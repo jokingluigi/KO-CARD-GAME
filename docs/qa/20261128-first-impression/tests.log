@@ -1,0 +1,42 @@
+✔ collector rejects unknown payload fields, PII labels and unsupported event names (30.975309ms)
+✔ collector logs only anonymous milestones, excludes admins/test accounts, and bounds request rate (135.582683ms)
+✔ all six lessons use real published definitions without mutating the catalog (9.050434ms)
+✔ basics requires real mulligan, summon, turn passing and lethal champion attack (5.064434ms)
+✔ combat lesson uses actual combat damage and counterattack (4.482127ms)
+✔ spell selection cancellation preserves gold and hand; only actual committed spell completes (17.027282ms)
+✔ active completes on real use and stays unavailable after a new turn (3.073427ms)
+✔ champion lesson completes quest by actual ability cost and upgrades through existing rules (3.440369ms)
+✔ wrong actions, replayed completion, and unsupported catalogs do not silently advance (1.539107ms)
+✔ rush lesson can summon and attack a champion in the same turn through real rules (1.696574ms)
+✔ fetchCurrentUser preserves an unauthenticated response (1.342791ms)
+✔ fetchCurrentUser converts a timeout into a recoverable error (5.741934ms)
+✔ fetchCurrentUser surfaces a bounded server error without logging out (0.918012ms)
+✔ login timeout releases the form instead of waiting indefinitely (6.23094ms)
+✔ a late guest response from before login is replaced by current authentication (0.871582ms)
+✔ pending startup authentication obeys the caller deadline instead of blocking for a minute (6.679384ms)
+✔ parallel session restores share one request; a network failure does not cache logout (101.202317ms)
+✔ logout invalidates the navigation cache (0.812283ms)
+✔ a pending server wake never sends credentials; readiness submits exactly once (2.713375ms)
+✔ temporary gateway error retries only health reads, never the login POST (503.502355ms)
+✔ unavailable server times out without posting a password (5.99176ms)
+✔ leaving the form while waking cancels the eventual credential submission (0.685211ms)
+✔ a login POST failure is reported without automatic credential replay (3.10227ms)
+✔ normal login posts immediately without waiting for a health round trip (1.761186ms)
+✔ refused logout preserves a confirmed session instead of pretending to log out (0.704621ms)
+✔ confirmed nickname changes update navigation cache; failed changes keep the last confirmed name (0.546673ms)
+✔ unresolved server status never blocks entry (0.387604ms)
+✔ maintenance is shown only after explicit denial (0.21267ms)
+✔ only account-selected valid deck launches, never the first available deck (0.374443ms)
+✔ explicit rematch is honored only if it still exists and is valid; no fallback (0.321604ms)
+✔ auth return destination is local and allowlisted; external and query payloads are rejected (0.209416ms)
+✔ attribution preserves only bounded campaign labels, excluding email, URLs, credentials and unrelated queries (0.549598ms)
+✔ local development, admins and marked test accounts are excluded from ordinary player counts (0.262105ms)
+✔ journey milestones deduplicate in a tab, preserve campaign across routes, and tolerate disabled storage (2.419522ms)
+ℹ tests 34
+ℹ suites 0
+ℹ pass 34
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3076.386221

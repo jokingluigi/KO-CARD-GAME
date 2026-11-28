@@ -262,3 +262,8 @@
 .ko-tutorial-rewards button:disabled { opacity:.5; }
 .ko-tutorial-rewards li { display:flex; flex-wrap:wrap; justify-content:space-between; gap:4px 12px; padding:8px 0; border-bottom:1px solid #ffffff12; }
 .ko-tutorial-rewards li span { color:#b6aa91; }
+/* The guest follow-up stays in the existing lesson dialog, never over the board. */
+.ko-guest-next-step{border-top:1px solid #b7924b66;margin-top:16px;padding-top:16px}
+.ko-guest-next-step>p{font-size:14px;line-height:1.7}
+.ko-guest-next-step>a,.ko-tutorial-menu footer a{display:inline-flex;align-items:center;min-height:44px;padding:10px 12px;border:1px solid #b7924b66;color:#e4be69;margin:8px 8px 0 0;text-underline-offset:4px}
+.ko-guest-next-step>a:focus-visible,.ko-tutorial-menu footer a:focus-visible{outline:3px solid #e4be69;outline-offset:3px}

@@ -1,6 +1,7 @@
 
 import {TutorialRewardsPanel,type TutorialProof} from "./tutorial-rewards";
 import { useEffect, useState } from "react";
+import { Link } from "wouter";
 import { GameGuideDialogTrigger } from "../game-guide/game-guide-dialog";
 import {
   Dialog,
@@ -54,6 +55,7 @@ export function TutorialMenu({
   onRetry: () => void;
   onDeckEdit: () => void;
 }) {
+  const guest = accountId?.startsWith('guest-') ?? false;
   return (
     <>
       <main className="ko-tutorial-menu">
@@ -67,8 +69,7 @@ export function TutorialMenu({
         </header>
         <aside>
           기존 카드로 준비한 연습 상황이에요. 카드가 없어도 시작할 수 있고, 내
-          덱·전적은 바뀌지 않으며, 최초 실습 완료 보상은 계정에 지급돼요. 연습 상대는 공격하지 않으며 제한 시간도
-          없어요.
+          덱·전적은 바뀌지 않아요. {guest ? '게스트 실습 결과와 보상은 계정에 반영되지 않아요.' : '최초 실습 완료 보상은 계정에 지급돼요.'} 연습 상대는 공격하지 않아요.
         </aside>
         <TutorialRewardsPanel accountId={accountId}/>
         {catalog?.practiceSource === "PINNED" && (
@@ -116,9 +117,10 @@ export function TutorialMenu({
           inBattle={false}
         />
         <footer>
-          <p>연습 표시는 이 기기에, 보상 지급 기록은 계정에 저장돼요. 이전에 연습만 마쳤다면 다시 완료해 보상을 받으세요.</p>
+          <p>{guest ? '실습 다음에는 회원가입 또는 로그인 → 덱 편집기에서 출전 덱 준비 → 메인 메뉴의 AI 대전 순서로 진행하세요. 기존 덱은 그대로 사용할 수 있어요.' : '연습 표시는 이 기기에, 보상 지급 기록은 계정에 저장돼요. 이전에 연습만 마쳤다면 다시 완료해 보상을 받으세요.'}</p>
           <div>
-            <button onClick={onDeckEdit}>내 덱 준비하기</button>
+            <button onClick={onDeckEdit}>{guest ? '계정 만들고 덱 준비하기' : '내 덱 준비하기'}</button>
+            {guest && <Link href="/?auth=login&next=%2Fdecks">기존 계정으로 로그인</Link>}
             <button onClick={onBack}>메인 메뉴</button>
           </div>
         </footer>
@@ -161,7 +163,7 @@ export function TutorialCoach({
       setOpen(true);
     }, 750);
     return () => clearTimeout(t);
-  }, [goal.complete, busy]);
+  }, [goal.complete, busy, accountId]);
   const lesson = LESSONS.find((l) => l.id === id)!;
   return (
     <>
@@ -203,6 +205,7 @@ export function TutorialCoach({
               : setup}
           </DialogDescription>
           {goal.complete&&<TutorialRewardsPanel accountId={accountId} proof={rewardProof}/>}
+          {goal.complete && accountId?.startsWith('guest-') && <div className="ko-guest-next-step"><p>이제 내 덱으로 도전해 볼까요? 일반 AI 대전은 계정과 출전 덱이 필요해요.</p><Link href="/?auth=register&next=%2Fdecks">계정 만들고 덱 준비하기 →</Link><Link href="/?auth=login&next=%2Fdecks">기존 계정으로 로그인</Link></div>}
           {!goal.complete ? (
             <>
               <h2>{goal.title}</h2>

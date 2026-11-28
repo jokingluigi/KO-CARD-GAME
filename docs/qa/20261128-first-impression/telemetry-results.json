@@ -1,0 +1,53 @@
+{
+  "transport": "local intercepted HTTPS",
+  "events": [
+    {
+      "event": "landing_visit",
+      "audience": "visitor",
+      "attribution": {
+        "utm_source": "discord",
+        "utm_medium": "social",
+        "utm_campaign": "season4",
+        "utm_term": "cards",
+        "utm_content": "cta"
+      },
+      "session": "d6b6cb16-6041-4594-a8e9-9404299d2e70"
+    },
+    {
+      "event": "trial_click",
+      "audience": "visitor",
+      "attribution": {
+        "utm_source": "discord",
+        "utm_medium": "social",
+        "utm_campaign": "season4",
+        "utm_term": "cards",
+        "utm_content": "cta"
+      },
+      "session": "d6b6cb16-6041-4594-a8e9-9404299d2e70"
+    },
+    {
+      "event": "practice_start",
+      "audience": "visitor",
+      "attribution": {
+        "utm_source": "discord",
+        "utm_medium": "social",
+        "utm_campaign": "season4",
+        "utm_term": "cards",
+        "utm_content": "cta"
+      },
+      "session": "d6b6cb16-6041-4594-a8e9-9404299d2e70"
+    },
+    {
+      "event": "signup_start",
+      "audience": "visitor",
+      "attribution": {
+        "utm_source": "discord",
+        "utm_medium": "social",
+        "utm_campaign": "season4",
+        "utm_term": "cards",
+        "utm_content": "cta"
+      },
+      "session": "d6b6cb16-6041-4594-a8e9-9404299d2e70"
+    }
+  ]
+}

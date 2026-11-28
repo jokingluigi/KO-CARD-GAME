@@ -1,0 +1,22 @@
+{
+  "version": {
+    "revision": "1012b9759d620c05403564182f0ebb9ff0818323",
+    "builtAtUTC": "2026-11-28T03:32:55.392Z"
+  },
+  "blocked": {
+    "slot": {
+      "x": 273.71875,
+      "y": 163.40625,
+      "width": 45.140625,
+      "height": 63.1875,
+      "top": 163.40625,
+      "right": 318.859375,
+      "bottom": 226.59375,
+      "left": 273.71875
+    },
+    "hitElement": "relative overflow-hidden  ko-card-art-depth absolute inset-0 h-full w-full ",
+    "hitInsideSlot": false
+  },
+  "writesForwardedToProduction": 0,
+  "blockedWrites": []
+}

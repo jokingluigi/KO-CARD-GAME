@@ -1,0 +1,40 @@
+[
+  {
+    "mode": "login",
+    "destination": "/decks",
+    "authPosts": [
+      "/api/auth/login"
+    ],
+    "errors": []
+  },
+  {
+    "mode": "register",
+    "destination": "/decks",
+    "authPosts": [
+      "/api/auth/register"
+    ],
+    "errors": []
+  },
+  {
+    "mode": "refused",
+    "destination": "/",
+    "authPosts": [
+      "/api/auth/login"
+    ],
+    "errors": []
+  },
+  {
+    "mode": "restored",
+    "destination": "/decks",
+    "authPosts": [],
+    "errors": []
+  },
+  {
+    "mode": "unsafe",
+    "destination": "/",
+    "authPosts": [
+      "/api/auth/login"
+    ],
+    "errors": []
+  }
+]

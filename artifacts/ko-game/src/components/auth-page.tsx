@@ -2,6 +2,8 @@ import {Link} from 'wouter';
 import { FormEvent, useEffect, useRef, useState } from "react";
 import { ArrowRight, LockKeyhole, UserRound } from "lucide-react";
 import { submitAuth, type AuthUser } from "@/lib/auth-client";
+import { WelcomeLanding } from "./welcome-landing";
+import { recordJourney } from "@/lib/visitor-journey";
 
 export function AuthLoading() {
   return (
@@ -72,7 +74,20 @@ export function AuthPage({
   recoveryMessage?: string | null;
   onRetry?: () => void;
 }) {
-  const [mode, setMode] = useState<"login" | "register">("login");
+  if (!loginOnly) return <WelcomeLanding renderAuth={(mode, onModeChange) => <AuthForm embedded initialMode={mode} onModeChange={onModeChange} onAuthenticated={onAuthenticated} recoveryMessage={recoveryMessage} onRetry={onRetry} />} />;
+  return <AuthForm loginOnly onAuthenticated={onAuthenticated} recoveryMessage={recoveryMessage} onRetry={onRetry} />;
+}
+
+export function AuthForm({onAuthenticated, loginOnly=false, recoveryMessage, onRetry, embedded=false, initialMode="login", onModeChange}: {
+  onAuthenticated: (user: AuthUser) => void;
+  loginOnly?: boolean;
+  recoveryMessage?: string | null;
+  onRetry?: () => void;
+  embedded?: boolean;
+  initialMode?: "login" | "register";
+  onModeChange?: (mode: "login" | "register") => void;
+}) {
+  const [mode, setMode] = useState<"login" | "register">(initialMode);
   const [email, setEmail] = useState("");
   const [nickname, setNickname] = useState("");
   const [password, setPassword] = useState("");
@@ -85,6 +100,8 @@ export function AuthPage({
 
   function switchMode(nextMode: "login" | "register") {
     setMode(nextMode);
+    onModeChange?.(nextMode);
+    if (nextMode === "register") recordJourney("signup_start");
     setErrorMessage("");
     setPassword("");
     setPasswordConfirmation("");
@@ -110,7 +127,10 @@ export function AuthPage({
           onStage: (stage) => setConnecting(stage === "connecting"),
         },
       );
-      if (!controller.signal.aborted) onAuthenticated(user);
+      if (!controller.signal.aborted) {
+        if (mode === "register" && !loginOnly) recordJourney("signup_complete", user);
+        onAuthenticated(user);
+      }
     } catch (error) {
       if (!controller.signal.aborted)
         setErrorMessage(
@@ -127,19 +147,19 @@ export function AuthPage({
     }
   }
 
+  const Wrapper = embedded ? "div" : "main";
   return (
-    <main className="ko-auth-screen flex min-h-screen items-center justify-center px-5 py-10 text-white">
+    <Wrapper className={embedded ? "ko-welcome-auth" : "ko-auth-screen flex min-h-screen items-center justify-center px-5 py-10 text-white"}>
       <section className="ko-auth-card w-full max-w-[380px]">
-        <header className="mb-9 text-center">
+        {!embedded && <header className="mb-9 text-center">
           <h1 className="ko-main-menu__logo font-display font-black text-white">
             KO
           </h1>
           <p className="ko-main-menu__tagline font-display font-bold text-neutral-500">
             CARD BATTLE
           </p>
-        </header>
+        </header>}
 
-        {!loginOnly&&<section className="ko-auth-introduction"><h2>선수 네 명, 챔피언 하나.<br/>다음 한 수로 뒤집는 카드 배틀.</h2><p>선수를 소환하고 고유능력을 활용해 상대 챔피언을 KO시키세요.</p><Link href="/practice" className="ko-surface-action">로그인 없이 직접 배워보기 →</Link><Link href="/guide" className="ko-auth-recovery-link">규칙 도움말 먼저 읽기 →</Link><small>연습 결과와 보상은 실제 계정에 반영되지 않아요.</small></section>}
         <div className="mb-7 flex border-b border-neutral-800">
           <button
             type="button"
@@ -269,7 +289,7 @@ export function AuthPage({
         {isSubmitting&&<button type="button" className="ko-auth-recovery-link" onClick={()=>{submission.current?.abort();submission.current=null;setIsSubmitting(false);setConnecting(false);setErrorMessage('요청 대기를 취소했어요. 이미 처리됐을 수 있어 로그인 상태를 다시 확인해 주세요.');}}>대기 취소</button>}
         {!loginOnly&&<p className="ko-auth-account-note">계정은 덱·보유 카드·꾸미기를 보관하는 데 사용돼요. 비밀번호는 다른 사이트와 다르게 설정하세요.</p>}
 
-        <p className="mt-7 flex items-center justify-center gap-2 text-xs text-neutral-500">
+        {!loginOnly && <p className="mt-7 flex items-center justify-center gap-2 text-xs text-neutral-500">
           {mode === "login" ? (
             <>
               <UserRound className="h-3.5 w-3.5" aria-hidden="true" />
@@ -297,8 +317,8 @@ export function AuthPage({
               </button>
             </>
           )}
-        </p>
+        </p>}
       </section>
-    </main>
+    </Wrapper>
   );
 }

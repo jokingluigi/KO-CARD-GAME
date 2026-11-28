@@ -1,0 +1,157 @@
+{
+  "unitTests": {
+    "total": 34,
+    "passed": 34,
+    "failed": 0
+  },
+  "types": {
+    "libraries": 0,
+    "frontend": 0,
+    "api": 0
+  },
+  "buildExitCodes": {
+    "frontend": 0,
+    "api": 0
+  },
+  "responsiveWidths": [
+    360,
+    390,
+    430,
+    768,
+    1440
+  ],
+  "responsive": [
+    {
+      "width": 360,
+      "noHorizontalOverflow": true,
+      "errors": [],
+      "writes": []
+    },
+    {
+      "width": 390,
+      "noHorizontalOverflow": true,
+      "errors": [],
+      "writes": []
+    },
+    {
+      "width": 430,
+      "noHorizontalOverflow": true,
+      "errors": [],
+      "writes": []
+    },
+    {
+      "width": 768,
+      "noHorizontalOverflow": true,
+      "errors": [],
+      "writes": []
+    },
+    {
+      "width": 1440,
+      "noHorizontalOverflow": true,
+      "errors": [],
+      "writes": []
+    },
+    {
+      "battle": "actual guided practice after legal summon",
+      "errors": [],
+      "writes": []
+    }
+  ],
+  "auth": [
+    {
+      "mode": "login",
+      "destination": "/decks",
+      "authPosts": [
+        "/api/auth/login"
+      ],
+      "errors": []
+    },
+    {
+      "mode": "register",
+      "destination": "/decks",
+      "authPosts": [
+        "/api/auth/register"
+      ],
+      "errors": []
+    },
+    {
+      "mode": "refused",
+      "destination": "/",
+      "authPosts": [
+        "/api/auth/login"
+      ],
+      "errors": []
+    },
+    {
+      "mode": "restored",
+      "destination": "/decks",
+      "authPosts": [],
+      "errors": []
+    },
+    {
+      "mode": "unsafe",
+      "destination": "/",
+      "authPosts": [
+        "/api/auth/login"
+      ],
+      "errors": []
+    }
+  ],
+  "practice": [
+    {
+      "width": 390,
+      "height": 844,
+      "sixLessonsCompletedThroughActualUi": true,
+      "noOwnedDeckRequired": true,
+      "wrongActionGuard": true,
+      "cancelThenCommit": true,
+      "actualActiveAndQuest": true,
+      "progressPersists": true,
+      "newLessonResets": true,
+      "firstImpressionScopeOnly": true,
+      "productionWritesSent": 0,
+      "blockedPresenceRequests": 0,
+      "errors": []
+    },
+    {
+      "width": 1440,
+      "height": 900,
+      "sixLessonsCompletedThroughActualUi": true,
+      "noOwnedDeckRequired": true,
+      "wrongActionGuard": true,
+      "cancelThenCommit": true,
+      "actualActiveAndQuest": true,
+      "progressPersists": true,
+      "newLessonResets": true,
+      "firstImpressionScopeOnly": true,
+      "productionWritesSent": 0,
+      "blockedPresenceRequests": 0,
+      "errors": []
+    }
+  ],
+  "knownFailure": {
+    "version": {
+      "revision": "1012b9759d620c05403564182f0ebb9ff0818323",
+      "builtAtUTC": "2026-11-28T03:32:55.392Z"
+    },
+    "blocked": {
+      "slot": {
+        "x": 273.71875,
+        "y": 163.40625,
+        "width": 45.140625,
+        "height": 63.1875,
+        "top": 163.40625,
+        "right": 318.859375,
+        "bottom": 226.59375,
+        "left": 273.71875
+      },
+      "hitElement": "relative overflow-hidden  ko-card-art-depth absolute inset-0 h-full w-full ",
+      "hitInsideSlot": false
+    },
+    "writesForwardedToProduction": 0,
+    "blockedWrites": []
+  },
+  "deploymentPerformed": false,
+  "productionDatabaseWrites": 0,
+  "externalBeginnerTests": 0
+}

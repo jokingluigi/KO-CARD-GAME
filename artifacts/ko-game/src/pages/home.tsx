@@ -7,6 +7,7 @@ import {useTutorialAutoReward} from "@/components/tutorial/tutorial-rewards";
 import {fetchTutorialCatalog} from '@/components/tutorial/tutorial-client';
 import { LESSONS, lessonUnavailable, createTutorialLesson, tutorialGoal, tutorialActionAllowed, type LessonId, type TutorialCatalog } from '@/components/tutorial/lesson-engine';
 import { TutorialMenu, TutorialCoach, readTutorialProgress, saveTutorialProgress } from '@/components/tutorial/lesson-ui';
+import { recordJourney } from '@/lib/visitor-journey';
 import {resolveLaunchDeck,launchDeckEditor} from "@/lib/launch-deck";
 import {confirmedCounterDamage} from "@/components/attack-animation-utils";
 import { questMusic } from '@/components/quest-media';
@@ -930,6 +931,12 @@ export default function Home({ initialAuthUser }: { initialAuthUser?: AuthUser }
   }, [gameState.status, matchReady]);
 
   useEffect(() => {
+    if (!isAiMatch || isBossMatch || isAdminSource || isAdminTestMatch || !matchReady || !authUser || authUser.id.startsWith('guest-')) return;
+    recordJourney('first_ai_start',authUser);
+    if (gameState.status === 'FINISHED') recordJourney('first_ai_complete',authUser);
+  }, [isAiMatch,isBossMatch,isAdminSource,isAdminTestMatch,matchReady,authUser?.id,gameState.status]);
+
+  useEffect(() => {
     if (lastAudioEventCountRef.current === null) {
       lastAudioEventCountRef.current = gameState.events.length;
       return;
@@ -1015,7 +1022,10 @@ export default function Home({ initialAuthUser }: { initialAuthUser?: AuthUser }
   useTutorialAutoReward(authUser?.id,isTutorial&&tutorialLesson&&practiceGoal?.complete?{lessonId:tutorialLesson,gameId:gameState.gameId,actions:tutorialActionsRef.current}:undefined);
   useEffect(()=>{
     if(!isTutorial||!tutorialLesson||!practiceGoal?.complete||!authUser)return;
-    saveTutorialProgress(authUser.id,tutorialLesson);setPracticeCompleted(readTutorialProgress(authUser.id));
+    saveTutorialProgress(authUser.id,tutorialLesson);
+    const completed=readTutorialProgress(authUser.id);
+    setPracticeCompleted(completed);
+    if (authUser.id.startsWith('guest-') && completed.length === LESSONS.length) recordJourney('practice_complete');
   },[isTutorial,tutorialLesson,practiceGoal?.complete,authUser?.id]);
   function startPractice(id:LessonId) {
     if(!practiceCatalog)return;
@@ -1026,6 +1036,7 @@ export default function Home({ initialAuthUser }: { initialAuthUser?: AuthUser }
       setSelectedCardId(null);setSelectedAttackerId(null);setPlayAnimation(null);setAttackAnimation(null);setAttackImpactTriggered(false);
       setPresentationBusy(false);presentationBusyRef.current=false;
       latestGameStateRef.current=state;setGameState(state);setTutorialCancelled(false);setTutorialLesson(id);setPlayError(null);setMatchReady(true);
+      if (authUser?.id.startsWith('guest-')) recordJourney('practice_start');
     }catch(error){setPlayError(error instanceof Error?error.message:'실습을 시작하지 못했어요.');}
   }
   function allowPractice(action:GameAction) {
@@ -1580,7 +1591,7 @@ export default function Home({ initialAuthUser }: { initialAuthUser?: AuthUser }
     );
   }
 
-  if(isTutorial&&!tutorialLesson)return <TutorialMenu accountId={authUser?.id} catalog={practiceCatalog} error={playError} completed={practiceCompleted} onStart={startPractice} onBack={()=>navigate('/')} onDeckEdit={()=>navigate(ROUTES.DECKS)} onRetry={()=>setTutorialRetry(v=>v+1)}/>;
+  if(isTutorial&&!tutorialLesson)return <TutorialMenu accountId={authUser?.id} catalog={practiceCatalog} error={playError} completed={practiceCompleted} onStart={startPractice} onBack={()=>navigate('/')} onDeckEdit={()=>navigate(authUser?.id.startsWith('guest-')?'/?auth=register&next=%2Fdecks':ROUTES.DECKS)} onRetry={()=>setTutorialRetry(v=>v+1)}/>;
   if (!testCardId && !testChampionId && !isAdminSource && !isAiMatch && !isTutorial) {
     return (
       <MainMenu

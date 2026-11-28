@@ -1,0 +1,57 @@
+{
+  "baselineRevision": "1012b9759d620c05403564182f0ebb9ff0818323",
+  "hero": {
+    "source": "https://ko-card-game.onrender.com/api/storage/objects/uploads/game-backgrounds/4e351688-093b-4fd2-ae6d-71f75d19654c.png",
+    "originalDimensions": [
+      1672,
+      941
+    ],
+    "processing": "Only proportional downsize and WebP compression; no art/pose edits."
+  },
+  "screenshots": {
+    "source": "Actual guest practice through current Home and common battle UI; public pinned tutorial catalog; no synthetic interface overlays.",
+    "captureScript": "docs/qa/20261128-first-impression/browser.mjs",
+    "battle": "spell lesson after selecting the actual hand card",
+    "champion": "champion lesson before using ability, progression prefilled by existing tutorial",
+    "finisher": "same lesson after legal ability use completes preparation",
+    "details": "Rectangular crops of those screenshots only. Full source is available in the welcome preview."
+  },
+  "assets": {
+    "mafia-vs-hero-1672.webp": {
+      "bytes": 405290,
+      "sha256": "d4d948b1b4674ad53a52e2d6a9f80d974aa4abf9f1d706f8dddd78feb48013b3"
+    },
+    "mafia-vs-hero-640.webp": {
+      "bytes": 97934,
+      "sha256": "1b438bb82f4e762aa5118aa98535fa71d0f8df5538cc6e9191e2aa6ed49c0da0"
+    },
+    "mafia-vs-hero-960.webp": {
+      "bytes": 184052,
+      "sha256": "1cb8ec0cd5211f9de5f5fc2dafc4563188adeb1b023d1a73377e091135007770"
+    },
+    "practice-battle-detail.webp": {
+      "bytes": 18422,
+      "sha256": "9c2d3f18fbbce96aab8d6adefd488227521a2e98b9208235cbdcf16446762216"
+    },
+    "practice-battle.webp": {
+      "bytes": 145196,
+      "sha256": "95286c3ba9523b2929b80a58ff1883fdaf805c32c4b7c091ab1788d267601426"
+    },
+    "practice-champion-detail.webp": {
+      "bytes": 51668,
+      "sha256": "9b8934b025f33f2953d1118ce1c05b29eef3461e1721ef564d9b84ce4e7da8ca"
+    },
+    "practice-champion.webp": {
+      "bytes": 129442,
+      "sha256": "735e6aeac0d2110a21d5e36f0ce2b9971e3396ab69b6f0a883d2da86b2e6aac0"
+    },
+    "practice-finisher-detail.webp": {
+      "bytes": 8474,
+      "sha256": "1da6a8670203d10f063e37d73f898edcdea879126808657990516ceeb15cc8f7"
+    },
+    "practice-finisher.webp": {
+      "bytes": 127394,
+      "sha256": "92d3b0b4973e2e3da24dda6a15207dc98f1dc96b31f5cb2a3650c935155c3e23"
+    }
+  }
+}

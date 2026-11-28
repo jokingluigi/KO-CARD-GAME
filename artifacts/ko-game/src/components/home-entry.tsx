@@ -1,5 +1,7 @@
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { AuthPage, AuthLoading } from "./auth-page";
+import { useLocation } from "wouter";
+import { safeEntryDestination } from "@/lib/visitor-journey";
 import {
   AuthRequestError,
   fetchCurrentUser,
@@ -7,6 +9,7 @@ import {
 } from "@/lib/auth-client";
 const Home = lazy(() => import("@/pages/home"));
 export default function HomeEntry() {
+  const [, navigate] = useLocation();
   const guestPractice=window.location.pathname.endsWith('/practice');
   const [user, setUser] = useState<AuthUser | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -49,7 +52,12 @@ export default function HomeEntry() {
       clearTimeout(timer);
       clearTimeout(revealForm);
     };
-  }, [retry]);
+  }, [retry, guestPractice]);
+  useEffect(() => {
+    if (!user || guestPractice) return;
+    const params = new URLSearchParams(window.location.search);
+    if (params.has('next')) navigate(safeEntryDestination(params.get('next')), {replace:true});
+  }, [user, guestPractice, navigate]);
   if(guestPractice)return <Suspense fallback={<AuthLoading/>}><Home initialAuthUser={{id:'guest-practice',email:'',nickname:'연습 플레이어',role:'USER',currency:0,currencyBalance:0,prismBalance:0,championPrismBalance:0,isTestAccount:false}}/></Suspense>;
   if (user)
     return (
@@ -70,6 +78,8 @@ export default function HomeEntry() {
         generation.current++;
         setError(null);
         setUser(next);
+        const params = new URLSearchParams(window.location.search);
+        if (params.has('auth') || params.has('next')) navigate(safeEntryDestination(params.get('next') ?? window.location.pathname), {replace:true});
       }}
     />
   );
