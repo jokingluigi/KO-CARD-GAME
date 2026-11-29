@@ -1,0 +1,380 @@
+[
+  {
+    "width": 390,
+    "height": 844,
+    "boxes": {
+      ".ko-game-stage": {
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 844,
+        "top": 0,
+        "right": 390,
+        "bottom": 844,
+        "left": 0,
+        "row": "auto",
+        "column": "auto"
+      },
+      ".ko-opponent-hud": {
+        "x": 8,
+        "y": 16,
+        "width": 374,
+        "height": 185.671875,
+        "top": 16,
+        "right": 382,
+        "bottom": 201.671875,
+        "left": 8,
+        "row": "2",
+        "column": "1"
+      },
+      ".ko-player-info": {
+        "x": 8,
+        "y": 519.296875,
+        "width": 374,
+        "height": 185.671875,
+        "top": 519.296875,
+        "right": 382,
+        "bottom": 704.96875,
+        "left": 8,
+        "row": "6",
+        "column": "1"
+      },
+      ".ko-opponent-champion": {
+        "x": 114.921875,
+        "y": 16,
+        "width": 160.140625,
+        "height": 185.671875,
+        "top": 16,
+        "right": 275.0625,
+        "bottom": 201.671875,
+        "left": 114.921875,
+        "row": "1 / -1",
+        "column": "2"
+      },
+      ".ko-player-champion": {
+        "x": 114.921875,
+        "y": 519.296875,
+        "width": 160.140625,
+        "height": 185.671875,
+        "top": 519.296875,
+        "right": 275.0625,
+        "bottom": 704.96875,
+        "left": 114.921875,
+        "row": "auto",
+        "column": "auto"
+      },
+      ".ko-player-board-row": {
+        "x": 8,
+        "y": 386.484375,
+        "width": 374,
+        "height": 130.8125,
+        "top": 386.484375,
+        "right": 382,
+        "bottom": 517.296875,
+        "left": 8,
+        "row": "5",
+        "column": "1"
+      },
+      ".ko-opponent-board-row": {
+        "x": 8,
+        "y": 203.671875,
+        "width": 374,
+        "height": 130.8125,
+        "top": 203.671875,
+        "right": 382,
+        "bottom": 334.484375,
+        "left": 8,
+        "row": "3",
+        "column": "1"
+      },
+      ".ko-game-controls": {
+        "x": 8,
+        "y": 336.484375,
+        "width": 374,
+        "height": 48,
+        "top": 336.484375,
+        "right": 382,
+        "bottom": 384.484375,
+        "left": 8,
+        "row": "4",
+        "column": "1"
+      },
+      ".ko-player-hand": {
+        "x": 8,
+        "y": 706.96875,
+        "width": 374,
+        "height": 135.03125,
+        "top": 706.96875,
+        "right": 382,
+        "bottom": 842,
+        "left": 8,
+        "row": "7",
+        "column": "1"
+      },
+      ".ko-champion-speech": {
+        "x": 12,
+        "y": 211.671875,
+        "width": 366,
+        "height": 75.75,
+        "top": 211.671875,
+        "right": 378,
+        "bottom": 287.421875,
+        "left": 12,
+        "row": "auto",
+        "column": "auto"
+      }
+    }
+  },
+  {
+    "width": 1440,
+    "height": 900,
+    "boxes": {
+      ".ko-game-stage": {
+        "x": 0,
+        "y": 0,
+        "width": 1440,
+        "height": 900,
+        "top": 0,
+        "right": 1440,
+        "bottom": 900,
+        "left": 0,
+        "row": "auto",
+        "column": "auto"
+      },
+      ".ko-opponent-hud": {
+        "x": 1152,
+        "y": 8,
+        "width": 280,
+        "height": 651,
+        "top": 8,
+        "right": 1432,
+        "bottom": 659,
+        "left": 1152,
+        "row": "1 / 5",
+        "column": "3"
+      },
+      ".ko-player-info": {
+        "x": 8,
+        "y": 241,
+        "width": 280,
+        "height": 651,
+        "top": 241,
+        "right": 288,
+        "bottom": 892,
+        "left": 8,
+        "row": "3 / 6",
+        "column": "1"
+      },
+      ".ko-opponent-champion": {
+        "x": 1152,
+        "y": 8,
+        "width": 280,
+        "height": 448,
+        "top": 8,
+        "right": 1432,
+        "bottom": 456,
+        "left": 1152,
+        "row": "1",
+        "column": "1"
+      },
+      ".ko-player-champion": {
+        "x": 8,
+        "y": 241,
+        "width": 280,
+        "height": 448,
+        "top": 241,
+        "right": 288,
+        "bottom": 689,
+        "left": 8,
+        "row": "auto",
+        "column": "auto"
+      },
+      ".ko-player-board-row": {
+        "x": 300,
+        "y": 394,
+        "width": 840,
+        "height": 242,
+        "top": 394,
+        "right": 1140,
+        "bottom": 636,
+        "left": 300,
+        "row": "4",
+        "column": "2"
+      },
+      ".ko-opponent-board-row": {
+        "x": 300,
+        "y": 44,
+        "width": 840,
+        "height": 242,
+        "top": 44,
+        "right": 1140,
+        "bottom": 286,
+        "left": 300,
+        "row": "2",
+        "column": "2"
+      },
+      ".ko-game-controls": {
+        "x": 300,
+        "y": 290,
+        "width": 840,
+        "height": 100,
+        "top": 290,
+        "right": 1140,
+        "bottom": 390,
+        "left": 300,
+        "row": "3",
+        "column": "2"
+      },
+      ".ko-player-hand": {
+        "x": 300,
+        "y": 640,
+        "width": 840,
+        "height": 252,
+        "top": 640,
+        "right": 1140,
+        "bottom": 892,
+        "left": 300,
+        "row": "5",
+        "column": "2"
+      },
+      ".ko-champion-speech": {
+        "x": 440,
+        "y": 466,
+        "width": 560,
+        "height": 75.75,
+        "top": 466,
+        "right": 1000,
+        "bottom": 541.75,
+        "left": 440,
+        "row": "auto",
+        "column": "auto"
+      }
+    }
+  },
+  {
+    "width": 844,
+    "height": 390,
+    "boxes": {
+      ".ko-game-stage": {
+        "x": 0,
+        "y": 0,
+        "width": 844,
+        "height": 390,
+        "top": 0,
+        "right": 844,
+        "bottom": 390,
+        "left": 0,
+        "row": "auto",
+        "column": "auto"
+      },
+      ".ko-opponent-hud": {
+        "x": 667.203125,
+        "y": 8,
+        "width": 168.796875,
+        "height": 337,
+        "top": 8,
+        "right": 836,
+        "bottom": 345,
+        "left": 667.203125,
+        "row": "1 / 5",
+        "column": "3"
+      },
+      ".ko-player-info": {
+        "x": 8,
+        "y": 45,
+        "width": 168.796875,
+        "height": 337,
+        "top": 45,
+        "right": 176.796875,
+        "bottom": 382,
+        "left": 8,
+        "row": "3 / 6",
+        "column": "1"
+      },
+      ".ko-opponent-champion": {
+        "x": 667.203125,
+        "y": 8,
+        "width": 168.796875,
+        "height": 134,
+        "top": 8,
+        "right": 836,
+        "bottom": 142,
+        "left": 667.203125,
+        "row": "1",
+        "column": "1"
+      },
+      ".ko-player-champion": {
+        "x": 8,
+        "y": 45,
+        "width": 168.796875,
+        "height": 134,
+        "top": 45,
+        "right": 176.796875,
+        "bottom": 179,
+        "left": 8,
+        "row": "auto",
+        "column": "auto"
+      },
+      ".ko-player-board-row": {
+        "x": 188.796875,
+        "y": 177,
+        "width": 466.40625,
+        "height": 81,
+        "top": 177,
+        "right": 655.203125,
+        "bottom": 258,
+        "left": 188.796875,
+        "row": "4",
+        "column": "2"
+      },
+      ".ko-opponent-board-row": {
+        "x": 188.796875,
+        "y": 36,
+        "width": 466.40625,
+        "height": 81,
+        "top": 36,
+        "right": 655.203125,
+        "bottom": 117,
+        "left": 188.796875,
+        "row": "2",
+        "column": "2"
+      },
+      ".ko-game-controls": {
+        "x": 188.796875,
+        "y": 121,
+        "width": 466.40625,
+        "height": 52,
+        "top": 121,
+        "right": 655.203125,
+        "bottom": 173,
+        "left": 188.796875,
+        "row": "3",
+        "column": "2"
+      },
+      ".ko-player-hand": {
+        "x": 188.796875,
+        "y": 262,
+        "width": 466.40625,
+        "height": 120,
+        "top": 262,
+        "right": 655.203125,
+        "bottom": 382,
+        "left": 188.796875,
+        "row": "5",
+        "column": "2"
+      },
+      ".ko-champion-speech": {
+        "x": 142,
+        "y": 152,
+        "width": 560,
+        "height": 75.75,
+        "top": 152,
+        "right": 702,
+        "bottom": 227.75,
+        "left": 142,
+        "row": "auto",
+        "column": "auto"
+      }
+    }
+  }
+]

@@ -1,51 +1,91 @@
 import { ChampionSpeechBubble } from "./champion-speech-bubble";
 import type { KoChampionLine } from "./champion-ko-lines";
+import { championCaptionDuration } from "./champion-caption-policy";
 import { useEffect, useRef, type RefObject } from "react";
 import { createPortal } from "react-dom";
 import "./champion-ko-dialogue.css";
-/** Text is independent of the shattered portrait's visibility. Both champions speak together. */
+/** Explicit result-only stage. Never reuses a normal caption's position or state. */
 export function ChampionKoDialogue({
   id,
   lines,
   selfId,
-  selfAnchor,
-  opponentAnchor,
   onComplete,
 }: {
   id: string;
   lines: KoChampionLine[];
   selfId: string;
-  selfAnchor: RefObject<HTMLDivElement | null>;
-  opponentAnchor: RefObject<HTMLDivElement | null>;
+  selfAnchor?: RefObject<HTMLDivElement | null>;
+  opponentAnchor?: RefObject<HTMLDivElement | null>;
   onComplete: () => void;
 }) {
-  const root = useRef<HTMLDivElement>(null),
-    complete = useRef(onComplete);
+  const complete = useRef(onComplete);
   complete.current = onComplete;
+  const duration = Math.max(
+    3200,
+    ...lines.map((l) => championCaptionDuration(l.text, l.speaker)),
+  );
+  const held = useRef(new Set<string>()),
+    remaining = useRef(duration),
+    started = useRef(0),
+    timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const schedule = () => {
+    if (timer.current) clearTimeout(timer.current);
+    started.current = Date.now();
+    timer.current = setTimeout(() => complete.current(), remaining.current);
+  };
+  const hold = (playerId: string, paused: boolean) => {
+    const previouslyHeld = held.current.size > 0;
+    if (paused) held.current.add(playerId);
+    else held.current.delete(playerId);
+    const nowHeld = held.current.size > 0;
+    if (previouslyHeld === nowHeld) return;
+    if (nowHeld) {
+      if (timer.current) clearTimeout(timer.current);
+      remaining.current = Math.max(
+        1,
+        remaining.current - (Date.now() - started.current),
+      );
+    } else schedule();
+  };
   useEffect(() => {
-    const timer = window.setTimeout(() => complete.current(), 2600);
-    return () => clearTimeout(timer);
-  }, [id]);
+    remaining.current = duration;
+    held.current.clear();
+    schedule();
+    return () => {
+      if (timer.current) clearTimeout(timer.current);
+    };
+  }, [id, duration]);
   return createPortal(
     <div
-      ref={root}
       className="ko-champion-dialogue"
       role="status"
       aria-label="챔피언 승패 대사"
     >
       {lines.map((line) => (
-        <ChampionSpeechBubble
+        <div
+          className="ko-result-caption"
+          data-caption-side={line.playerId === selfId ? "self" : "opponent"}
           key={line.playerId}
-          anchor={line.playerId === selfId ? selfAnchor : opponentAnchor}
-          playerId={line.playerId}
-          speaker={line.speaker}
-          text={line.text}
-          portal={false}
-          ko
-          outcome={line.outcome}
-          label={line.outcome === "VICTORY" ? "승리 / 챔피언" : "패배 / 챔피언"}
-        />
+        >
+          <ChampionSpeechBubble
+            playerId={line.playerId}
+            speaker={line.speaker}
+            text={line.text}
+            ko
+            outcome={line.outcome}
+            label={`${line.outcome === "VICTORY" ? "승리" : "패배"} · ${line.playerId === selfId ? "나" : "상대"}`}
+            onHold={(paused) => hold(line.playerId, paused)}
+            onDismiss={() => complete.current()}
+          />
+        </div>
       ))}
+      <button
+        className="ko-result-caption-skip"
+        type="button"
+        onClick={() => complete.current()}
+      >
+        대사 넘기기
+      </button>
     </div>,
     document.body,
   );

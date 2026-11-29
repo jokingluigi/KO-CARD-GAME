@@ -1,0 +1,281 @@
+{
+  "before": [
+    [
+      "player-2",
+      161,
+      8,
+      374,
+      64
+    ],
+    [
+      "player-1",
+      496,
+      8,
+      374,
+      64
+    ]
+  ],
+  "after": [
+    [
+      "player-2",
+      161,
+      8,
+      374,
+      64
+    ],
+    [
+      "player-1",
+      496,
+      8,
+      374,
+      64
+    ]
+  ],
+  "frames": [
+    {
+      "translate": "0px",
+      "scale": "1",
+      "transform": "none",
+      "rotate": "0deg",
+      "collisions": []
+    },
+    {
+      "translate": "0px",
+      "scale": "1",
+      "transform": "none",
+      "rotate": "0deg",
+      "collisions": []
+    },
+    {
+      "translate": "30.491px 30.491px",
+      "scale": "1.08187",
+      "transform": "none",
+      "rotate": "1.06107deg",
+      "collisions": []
+    },
+    {
+      "translate": "36.9422px 36.9422px",
+      "scale": "1.1",
+      "transform": "none",
+      "rotate": "1.296deg",
+      "collisions": []
+    },
+    {
+      "translate": "36.5618px 36.5618px",
+      "scale": "1.1",
+      "transform": "none",
+      "rotate": "1.296deg",
+      "collisions": []
+    },
+    {
+      "translate": "36.1744px 36.1744px",
+      "scale": "1.1",
+      "transform": "none",
+      "rotate": "1.296deg",
+      "collisions": []
+    },
+    {
+      "translate": "35.7893px 35.7893px",
+      "scale": "1.1",
+      "transform": "none",
+      "rotate": "1.296deg",
+      "collisions": []
+    },
+    {
+      "translate": "35.4066px 35.4066px",
+      "scale": "1.1",
+      "transform": "none",
+      "rotate": "1.296deg",
+      "collisions": []
+    },
+    {
+      "translate": "35.0215px 35.0215px",
+      "scale": "1.1",
+      "transform": "none",
+      "rotate": "1.296deg",
+      "collisions": []
+    },
+    {
+      "translate": "34.6388px 34.6388px",
+      "scale": "1.1",
+      "transform": "none",
+      "rotate": "1.296deg",
+      "collisions": []
+    },
+    {
+      "translate": "33.4823px 33.7399px",
+      "scale": "1.09985",
+      "transform": "none",
+      "rotate": "1.26557deg",
+      "collisions": []
+    },
+    {
+      "translate": "1.24273px 12.1374px",
+      "scale": "1.09373",
+      "transform": "none",
+      "rotate": "0.00893888deg",
+      "collisions": []
+    },
+    {
+      "translate": "-31.191px -9.59524px",
+      "scale": "1.08757",
+      "transform": "none",
+      "rotate": "-1.25526deg",
+      "collisions": []
+    },
+    {
+      "translate": "-16.9112px -5.51374px",
+      "scale": "1.08141",
+      "transform": "none",
+      "rotate": "-0.650079deg",
+      "collisions": []
+    },
+    {
+      "translate": "11.714px 6.5179px",
+      "scale": "1.07529",
+      "transform": "none",
+      "rotate": "0.528976deg",
+      "collisions": []
+    },
+    {
+      "translate": "16.2441px 7.59238px",
+      "scale": "1.06913",
+      "transform": "none",
+      "rotate": "0.691504deg",
+      "collisions": []
+    },
+    {
+      "translate": "-3.32595px -2.28665px",
+      "scale": "1.06297",
+      "transform": "none",
+      "rotate": "-0.162529deg",
+      "collisions": []
+    },
+    {
+      "translate": "-14.4541px -8.11919px",
+      "scale": "1.05681",
+      "transform": "none",
+      "rotate": "-0.654474deg",
+      "collisions": []
+    },
+    {
+      "translate": "0.128308px -1.62492px",
+      "scale": "1.05069",
+      "transform": "none",
+      "rotate": "-0.0435698deg",
+      "collisions": []
+    },
+    {
+      "translate": "14.7985px 4.90848px",
+      "scale": "1.04453",
+      "transform": "none",
+      "rotate": "0.571015deg",
+      "collisions": []
+    },
+    {
+      "translate": "4.58104px 0.483526px",
+      "scale": "1.03841",
+      "transform": "none",
+      "rotate": "0.146583deg",
+      "collisions": []
+    },
+    {
+      "translate": "-6.07043px -4.13207px",
+      "scale": "1.03225",
+      "transform": "none",
+      "rotate": "-0.295953deg",
+      "collisions": []
+    },
+    {
+      "translate": "-4.15633px -2.36164px",
+      "scale": "1.02613",
+      "transform": "none",
+      "rotate": "-0.189016deg",
+      "collisions": []
+    },
+    {
+      "translate": "2.63923px 1.90109px",
+      "scale": "1.01994",
+      "transform": "none",
+      "rotate": "0.131715deg",
+      "collisions": []
+    },
+    {
+      "translate": "4.03766px 2.62735px",
+      "scale": "1.01378",
+      "transform": "none",
+      "rotate": "0.193267deg",
+      "collisions": []
+    },
+    {
+      "translate": "-0.572166px -0.58226px",
+      "scale": "1.00769",
+      "transform": "none",
+      "rotate": "-0.033675deg",
+      "collisions": []
+    },
+    {
+      "translate": "-3.64658px -2.67408px",
+      "scale": "1.00253",
+      "transform": "none",
+      "rotate": "-0.183611deg",
+      "collisions": []
+    },
+    {
+      "translate": "-0.429541px -0.192684px",
+      "scale": "1.0013",
+      "transform": "none",
+      "rotate": "-0.0182145deg",
+      "collisions": []
+    },
+    {
+      "translate": "2.78749px 2.28871px",
+      "scale": "1.00007",
+      "transform": "none",
+      "rotate": "0.147182deg",
+      "collisions": []
+    },
+    {
+      "translate": "0.852502px 0.66781px",
+      "scale": "1",
+      "transform": "none",
+      "rotate": "0.0442096deg",
+      "collisions": []
+    },
+    {
+      "translate": "-1.40019px -1.20706px",
+      "scale": "1",
+      "transform": "none",
+      "rotate": "-0.0753394deg",
+      "collisions": []
+    },
+    {
+      "translate": "-1.01037px -0.837551px",
+      "scale": "1",
+      "transform": "none",
+      "rotate": "-0.0533329deg",
+      "collisions": []
+    },
+    {
+      "translate": "0.565999px 0.540165px",
+      "scale": "1",
+      "transform": "none",
+      "rotate": "0.0322478deg",
+      "collisions": []
+    },
+    {
+      "translate": "0.914556px 0.971813px",
+      "scale": "1",
+      "transform": "none",
+      "rotate": "0.0548449deg",
+      "collisions": []
+    },
+    {
+      "translate": "-0.38024px 0.139507px",
+      "scale": "1",
+      "transform": "none",
+      "rotate": "-0.00679088deg",
+      "collisions": []
+    }
+  ]
+}

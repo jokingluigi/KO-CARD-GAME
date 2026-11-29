@@ -37,7 +37,8 @@ import {confirmedCounterDamage} from "./attack-animation-utils";
 import {ChampionPortraitFrame} from "./champion-portrait-frame";
 import {ChampionBattleActor} from "./champion-battle-actor";
 import { legendaryDialogueDuration } from "./wrestler-dialogue-timing";
-import {ChampionSpeechBubble} from "./champion-speech-bubble";
+import {ChampionCaptionDock} from "./champion-caption-dock";
+import {useChampionCaptions} from "./use-champion-captions";
 import {WrestlerDialogue,type WrestlerSpeech} from "./wrestler-dialogue";
 import { ChampionKoDialogue } from "./champion-ko-dialogue";
 import { koChampionLines, type KoChampionLine } from "./champion-ko-lines";
@@ -126,13 +127,14 @@ import { prefersReducedMotion } from './presentation-config';
 import { displayHealth } from './match-display-utils';
 import { getCardRuntimeRulesText, getVisibleCardKeywords } from '../lib/card-display-state';
 import { getActiveCardKeywords } from '../game/cards/granted-text';
-import { CHAMPION_EMOTES, CHAMPION_EMOTE_LABELS, championVoiceLine, type ChampionEmote } from '../game/champions/types';
+import { type ChampionEmote } from '../game/champions/types';
 import "./battle-viewport.css";
 import "./mobile-champion-layout.css";
 import "./hs-board-cues.css";
 import "./battle-declutter.css";
 import { FinalBlowLens } from "./final-blow";
 import "./field-frame.css";
+import "./champion-caption-layout.css";
 
 // CLASSIC is retained for isolated visual comparisons; production uses the reviewed board.
 
@@ -291,14 +293,11 @@ export function GameStatePreview({
   React.useEffect(() => {
     audioManager.preloadAttackSounds(['1-2', '3-5', '6-9', '10-plus'].map((tier) => `${import.meta.env.BASE_URL}sfx/combat-hit-${tier}.wav?v=1`).concat(`${import.meta.env.BASE_URL}sfx/combat-finisher.wav?v=1`,`${import.meta.env.BASE_URL}sfx/champion-glass-shatter.wav`));
   }, []);
-  const [spokenLine, setSpokenLine] = React.useState<{ text: string; playerId: string; speaker: string; id: number; questCompletion?: boolean; gameId?: string } | null>(null);
   const [wrestlerSpeech,setWrestlerSpeech]=React.useState<WrestlerSpeech[]>([]);
   const markSpeechLanding=React.useCallback((instanceId:string)=>setWrestlerSpeech(lines=>{
     const index=lines.findIndex(line=>line.instanceId===instanceId&&!line.ready);
     return index<0?lines:lines.map((line,i)=>i===index?{...line,ready:true}:line);
   }),[]);
-  const spokenTimerRef = React.useRef<number | null>(null);
-  React.useEffect(() => () => { if (spokenTimerRef.current !== null) window.clearTimeout(spokenTimerRef.current); }, []);
   const publicCardIds=usePublicCardIds(state);
   const [controlsSeen,setControlsSeen]=React.useState(()=>{try{return localStorage.getItem('ko-controls-hint-v1')==='done';}catch{return false;}});
   const [handSort,setHandSort]=React.useState("DRAW");
@@ -578,7 +577,7 @@ export function GameStatePreview({
   const finalCamera=lethalStrike?'strike':finalLens&&(defeatPhase==='WAITING'||defeatPhase==='FREEZE')?'freeze':finalLens&&defeatPhase==='PLAYING'?'burst':undefined;
 
   const processedEventCountRef = React.useRef<number | null>(null);
-  React.useEffect(()=>{setSpokenLine(null);setWrestlerSpeech([]);if(spokenTimerRef.current!==null)window.clearTimeout(spokenTimerRef.current);processedEventCountRef.current=null;},[state.gameId]);
+  React.useEffect(()=>{championCaptions.clear();setWrestlerSpeech([]);processedEventCountRef.current=null;},[state.gameId]);
   React.useEffect(()=>{
     if(state.status==='FINISHED'){setWrestlerSpeech([]);return;}
     if(wrestlerSpeech[0]&&!wrestlerSpeech[0].ready&&!playAnimation&&!generatedPlayAnimations.length)markSpeechLanding(wrestlerSpeech[0].instanceId);
@@ -587,6 +586,7 @@ export function GameStatePreview({
   const processedEventKeysRef = React.useRef(new Set<string>());
   const presentedQuestCompletionsRef = React.useRef(new Set<string>());
   const questPresentationAllowed = canPresentBattleQuest(state);
+  const championCaptions = useChampionCaptions(state,questPresentationAllowed);
   React.useEffect(() => {
     if (!questPresentationAllowed) setPresentationQueue(current => current.filter(cue => !['QUEST_COMPLETE', 'QUEST_PROGRESS'].includes(cue.kind)));
   }, [questPresentationAllowed]);
@@ -711,8 +711,8 @@ export function GameStatePreview({
       previousCardStatsRef.current = currentCardStats;
       previousCardsRef.current = currentCardSnapshot;
       if (eventLogReset) {
-        setSpokenLine(null);setWrestlerSpeech([]);
-        if(spokenTimerRef.current!==null)window.clearTimeout(spokenTimerRef.current);
+        championCaptions.clear();setWrestlerSpeech([]);
+
         setGeneratedPlayAnimations([]);
         setCardLeaveAnimations([]);
         setDestroyBursts([]);
@@ -748,42 +748,14 @@ export function GameStatePreview({
     if (flights.length) setDrawFlights(current=>[...current,...flights].slice(-12));
     const incomingSpeech:WrestlerSpeech[]=[];
     for (const event of newEvents) {
-      let line: string | null = null;
-      let speaker = state.players.find((player) => player.id === event.playerId)?.champion?.name ?? '챔피언';
-      if (event.type === 'CHAMPION_GAME_START_ABILITY') {
-        const start = state.players.find(p => p.id === event.playerId)?.champion?.gameStartAbility;
-        line = start ? start.name + ': ' + start.description : null;
-      }
-      if (event.type === 'CHAMPION_EMOTE' && event.playerId) {
-        const owner = state.players.find((player) => player.id === event.playerId);
-        const emote = event.reason as ChampionEmote;
-        if (CHAMPION_EMOTES.includes(emote)) {
-          line = championVoiceLine(owner?.champion?.presentationLines, event.tags?.includes('AFTER_QUEST') ?? false, emote) ?? CHAMPION_EMOTE_LABELS[emote];
-        }
-      }
       const wrestlerLine = wrestlerEventLine(event, state.cardPool ?? [], previousCardsRef.current, currentCardSnapshot);
       if (wrestlerLine && event.playerId && event.cardInstanceId && state.status!=='FINISHED') {
         const instance=currentCardSnapshot.get(event.cardInstanceId)??previousCardsRef.current.get(event.cardInstanceId);
         const definitionId=event.cardDefinitionId??instance?.definitionId;
         if(definitionId)incomingSpeech.push({id:newEventEntries.find(entry=>entry.event===event)!.key,text:wrestlerLine.text,speaker:wrestlerLine.speaker,playerId:event.playerId,instanceId:event.cardInstanceId,definitionId,phase:event.type as WrestlerSpeech['phase'],ready:event.type!=='ENTER_FIELD'});
       }
-      if (line && event.playerId) {
-        setSpokenLine({ text: line, playerId: event.playerId, speaker, id: Date.now() });
-        if (spokenTimerRef.current !== null) window.clearTimeout(spokenTimerRef.current);
-        spokenTimerRef.current = window.setTimeout(() => setSpokenLine(null), 2600);
-      }
     }
     if(incomingSpeech.length)setWrestlerSpeech(current=>[...current,...incomingSpeech].slice(0,8));
-    // Completion speech takes precedence over token/summon dialogue in the same
-    // reward batch. Event-key tracking above/below prevents replay on reconnect.
-    const completionEvent = questPresentationAllowed ? newEvents.find(event => event.type === 'CHAMPION_QUEST_COMPLETED' && event.playerId) : undefined;
-    const completionOwner = completionEvent ? state.players.find(player => player.id === completionEvent.playerId) : undefined;
-    const completionText = completionOwner?.champion?.presentationLines?.QUEST_COMPLETE;
-    if (typeof completionText === 'string' && completionText.trim() && completionOwner) {
-      setSpokenLine({text:completionText.trim(),playerId:completionOwner.id,speaker:completionOwner.champion?.name ?? '챔피언',id:Date.now(),questCompletion:true,gameId:state.gameId});
-      if (spokenTimerRef.current !== null) window.clearTimeout(spokenTimerRef.current);
-      spokenTimerRef.current = window.setTimeout(() => setSpokenLine(null),2600);
-    }
     const newEventKeys = newEventEntries.map(({ key }) => key);
     if (state.status === "FINISHED" && state.loserId &&
       !newEvents.some((event) => event.type === "ATTACK_DECLARED") &&
@@ -1233,6 +1205,10 @@ export function GameStatePreview({
   const opponentChampionPortrait=questPortraitForSkin(opp.champion,cosmetics[opp.id]);
   const playerChampionPortrait=questPortraitForSkin(me.champion,cosmetics[me.id]);
 
+  const visibleCaption=(playerId:string)=>{
+    const line=championCaptions.lines[playerId];
+    return line && line.gameId===state.gameId && state.status!=='FINISHED' && !koSpeechActive && !introActive && !effectTargeting && !selectedCardId && !selectedAttackerId && !settingsOpen && !historyOpen && !emoteOpen && !openGraveyardPlayerId && (line.kind!=='QUEST_COMPLETE'||questPresentationAllowed) ? line : undefined;
+  };
   const visibleWrestlerSpeech=wrestlerSpeech[0]?.ready && !koSpeechActive && state.status!=='FINISHED' && !playError && !attackHint && !effectTargeting && !selectedCardId && !selectedAttackerId && !confirmEndTurn && !introActive && !settingsOpen && !historyOpen && !emoteOpen && !openGraveyardPlayerId ? wrestlerSpeech[0] : null;
   const headSpeech=wrestlerSpeech[0];
   const speechDuration=headSpeech && getCardDefinition(headSpeech.definitionId)?.rarity==='LEGENDARY' ? legendaryDialogueDuration(headSpeech.text) : 2600;
@@ -1442,7 +1418,7 @@ export function GameStatePreview({
 
   return (
     <BattleCosmeticsContext.Provider value={cosmetics}><RenderCardCatalog.Provider value={getCardDefinition}><CinematicProvider key={state.gameId} allowQuestCompletion={questPresentationAllowed}><AltInspectProvider>
-     <div ref={shellRef} data-final-blow={finalCamera} data-tutorial-focus={tutorialFocus} data-quiet-board={combatPreferences.quietBoard} className={`ko-game-shell ${blackGold ? `ko-board-preview${backgroundAssetUrl || selectedBackground ? " ko-board-preview--scenic" : " ko-has-table"}` : ""} flex min-h-[100dvh] w-full flex-col overflow-x-hidden overflow-y-auto bg-neutral-950 font-sans text-neutral-100 selection:bg-primary selection:text-black md:overflow-hidden ${me.champion?.questCompleted && questPresentationAllowed ? 'ko-quest-awakened--mine' : ''} ${opp.champion?.questCompleted && questPresentationAllowed ? 'ko-quest-awakened--theirs' : ''}`}>
+     <div ref={shellRef} data-final-blow={finalCamera} data-tutorial-focus={tutorialFocus} data-quiet-board={combatPreferences.quietBoard} className={`ko-game-shell ko-caption-layout ${blackGold ? `ko-board-preview${backgroundAssetUrl || selectedBackground ? " ko-board-preview--scenic" : " ko-has-table"}` : ""} flex min-h-[100dvh] w-full flex-col overflow-x-hidden overflow-y-auto bg-neutral-950 font-sans text-neutral-100 selection:bg-primary selection:text-black md:overflow-hidden ${me.champion?.questCompleted && questPresentationAllowed ? 'ko-quest-awakened--mine' : ''} ${opp.champion?.questCompleted && questPresentationAllowed ? 'ko-quest-awakened--theirs' : ''}`}>
       <Dialog open={effectDetails && effectTargeting} onOpenChange={setEffectDetails}>
         <DialogContent className="ko-action-explanation-dialog" overlayClassName="ko-action-explanation-overlay">
           <DialogTitle>{effectExplanation?.name ?? '효과 설명'}</DialogTitle>
@@ -1490,7 +1466,7 @@ export function GameStatePreview({
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_rgba(26,26,36,0.08)_0%,_rgba(5,5,5,0.18)_100%)]" />
       </div>
 
-      <div data-effect-targeting={Boolean(effectTargeting&&state.targetingState?.playerId===me.id)} data-hand-selection={Boolean(selectedCardId)} data-active-side={isMyTurn ? "player" : "opponent"} data-targeting={Boolean(effectTargeting || selectedAttackerId)} onClick={event=>{const target=event.target as Element;if(target!==event.currentTarget&&!target.matches('.ko-opponent-board-row,.ko-player-board-row,.ko-board-cards'))return;if(effectTargeting){if((!state.targetingState?.catalogChoice && !((state.targetingState!.minTargets>0 && state.targetingState!.maxTargets>state.targetingState!.minTargets)) && !hasPendingProgram(state) && (!hasPendingFinisherCast(state) || state.targetingState?.cancelable))&&!state.targetingState!.finisherChoice&&!state.targetingState!.handAddition&&!state.targetingState!.championRewardReplacement&&(!hasCommittedFusion(state.targetingState)||state.targetingState!.cancelable))onCancelEffectTargeting();}else if(selectedCardId)onSelectCard(selectedCardId);else if(selectedAttackerId)onSelectAttacker(selectedAttackerId);}} data-critical={me.health > 0 && me.health <= 5} className={`ko-game-stage ${blackGold ? "ko-champion-arena" : ""} relative mx-auto flex min-h-[100dvh] w-full max-w-5xl flex-1 flex-col justify-between pb-0 pt-2 md:h-[100dvh] md:min-h-0 md:pt-4 `} style={{
+      <div data-effect-targeting={Boolean(effectTargeting&&state.targetingState?.playerId===me.id)} data-hand-selection={Boolean(selectedCardId)} data-active-side={isMyTurn ? "player" : "opponent"} data-targeting={Boolean(effectTargeting || selectedAttackerId)} onClick={event=>{const target=event.target as Element;if(target!==event.currentTarget&&!target.matches('.ko-opponent-board-row,.ko-player-board-row,.ko-board-cards'))return;if(effectTargeting){if((!state.targetingState?.catalogChoice && !((state.targetingState!.minTargets>0 && state.targetingState!.maxTargets>state.targetingState!.minTargets)) && !hasPendingProgram(state) && (!hasPendingFinisherCast(state) || state.targetingState?.cancelable))&&!state.targetingState!.finisherChoice&&!state.targetingState!.handAddition&&!state.targetingState!.championRewardReplacement&&(!hasCommittedFusion(state.targetingState)||state.targetingState!.cancelable))onCancelEffectTargeting();}else if(selectedCardId)onSelectCard(selectedCardId);else if(selectedAttackerId)onSelectAttacker(selectedAttackerId);}} data-critical={me.health > 0 && me.health <= 5} className={`ko-game-stage ko-caption-stage ${blackGold ? "ko-champion-arena" : ""} relative mx-auto flex min-h-[100dvh] w-full max-w-5xl flex-1 flex-col justify-between pb-0 pt-2 md:h-[100dvh] md:min-h-0 md:pt-4 `} style={{
         '--shake-direction': attackAnimation?.geometry
           ? Math.sign(attackAnimation.geometry.target.left - attackAnimation.geometry.source.left) || 1
           : 1,
@@ -1518,6 +1494,7 @@ export function GameStatePreview({
                )}
             </div>
 
+            <ChampionCaptionDock playerId={opp.id} self={false} line={visibleCaption(opp.id)} onHold={championCaptions.hold} onDismiss={championCaptions.dismiss}/>
             {/* Mirrored opponent HUD */}
             <div className="ko-opponent-hud ml-auto flex w-[180px] flex-col items-end gap-1 md:w-48 md:gap-2">
                   {blackGold && opponentZones}
@@ -2023,6 +2000,7 @@ export function GameStatePreview({
            <div className="ko-player-footer relative z-[90] flex min-h-[160px] shrink-0 items-end justify-start px-2 pb-2 md:min-h-[220px] md:px-4 md:pb-4">
 
             {/* Player Stats & Champion */}
+             <ChampionCaptionDock playerId={me.id} self line={visibleCaption(me.id)} onHold={championCaptions.hold} onDismiss={championCaptions.dismiss}/>
              <div className="ko-player-info z-[95] flex w-[180px] shrink-0 flex-col gap-1 md:w-48 md:gap-2">
                {blackGold && playerZones}
                <span className="ko-champion-heading !flex min-w-0 items-center gap-1 text-[11px] font-black text-white md:text-sm"><span className="min-w-0 flex-1 truncate" data-testid="text-online-player-nickname">{blackGold ? (playerNickname || "나") : `${playerNickname || "나"} · ${playerChampionName || me.champion?.name || "챔피언"}`}</span><CosmeticEmoteTools onSend={onImageEmote} hide={hideImageEmotes} onHide={setHideImageEmotes}/></span>
@@ -2221,8 +2199,8 @@ export function GameStatePreview({
         onBurst={() => {
           const lines = koChampionLines(state);
           if (!lines.length) return;
-          setSpokenLine(null);
-          if (spokenTimerRef.current !== null) window.clearTimeout(spokenTimerRef.current);
+          championCaptions.clear();
+
           setKoSpeech({ gameId: state.gameId, lines });
         }}
         onComplete={()=>setDefeatPhase('DONE')} />}
@@ -2233,9 +2211,6 @@ export function GameStatePreview({
       )}
       {legendarySpotlight && wrestlerDialogue}
       {!blackGold && !legendarySpotlight && wrestlerDialogue && <div className="ko-wrestler-dialogue-classic">{wrestlerDialogue}</div>}
-      {spokenLine && state.status!=="FINISHED" && !koSpeechActive && !introActive && !effectTargeting && !selectedCardId && !selectedAttackerId && !settingsOpen && !historyOpen && !emoteOpen && (!spokenLine.questCompletion || (questPresentationAllowed && spokenLine.gameId === state.gameId)) && <React.Fragment>
-        <ChampionSpeechBubble key={spokenLine.id} anchor={spokenLine.playerId===me.id?playerChampionRef:championRef} playerId={spokenLine.playerId} speaker={spokenLine.speaker} text={spokenLine.text} quest={spokenLine.questCompletion} label={spokenLine.questCompletion?'피니셔 준비 완료 / 챔피언':'챔피언'} />
-      </React.Fragment>}
       {activePresentationCues.map(cue =>
         (cue.kind !== 'QUEST_COMPLETE' || questPresentationAllowed) &&
         !introActive &&

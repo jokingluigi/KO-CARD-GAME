@@ -4,3 +4,75 @@
   z-index: 276;
   pointer-events: none;
 }
+/* Final lines have their own two-sided scene, independent of shattered HUDs. */
+.ko-champion-dialogue {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 16px;
+  padding: max(16px, env(safe-area-inset-top))
+    max(16px, env(safe-area-inset-right)) max(68px, env(safe-area-inset-bottom))
+    max(16px, env(safe-area-inset-left));
+}
+.ko-result-caption {
+  min-width: 0;
+  max-width: 440px;
+  max-height: 100%;
+  display: flex;
+  pointer-events: none;
+}
+.ko-result-caption[data-caption-side="opponent"] {
+  grid-column: 2;
+  grid-row: 1;
+  justify-self: end;
+  align-self: start;
+}
+.ko-result-caption[data-caption-side="self"] {
+  grid-column: 1;
+  grid-row: 2;
+  align-self: end;
+}
+.ko-result-caption .ko-champion-speech {
+  position: relative;
+  inset: auto;
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  max-height: min(240px, 32dvh);
+  overflow: auto;
+  pointer-events: auto;
+  animation: ko-caption-arrive 140ms ease-out both !important;
+  transform: none !important;
+}
+.ko-result-caption .ko-champion-speech__text {
+  overflow: visible;
+  white-space: pre-wrap;
+}
+.ko-result-caption-skip {
+  position: absolute;
+  bottom: max(12px, env(safe-area-inset-bottom));
+  right: max(16px, env(safe-area-inset-right));
+  min-height: 44px;
+  padding: 8px 16px;
+  color: #f0e8d8;
+  background: #121317;
+  border: 1px solid #b99a60;
+  pointer-events: auto;
+}
+@media (max-width: 767px) {
+  .ko-champion-dialogue {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ko-result-caption[data-caption-side="opponent"],
+  .ko-result-caption[data-caption-side="self"] {
+    grid-column: 1;
+  }
+  .ko-result-caption .ko-champion-speech__text {
+    font-size: calc(18px * var(--ko-dialogue-scale, 1));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ko-result-caption .ko-champion-speech {
+    animation: none !important;
+  }
+}

@@ -1,0 +1,314 @@
+/* Space belongs to the board layout, not a floating viewport notification.
+   Two fixed-height wells survive replacement/expiration without shifting cards. */
+.ko-champion-caption-dock {
+  --caption-well: 64px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+  min-width: 0;
+  min-height: var(--caption-well);
+  height: var(--caption-well);
+  pointer-events: none;
+  isolation: isolate;
+}
+.ko-champion-caption-dock[data-caption-side="opponent"] {
+  justify-content: flex-end;
+}
+.ko-champion-caption-dock .ko-champion-speech {
+  position: relative;
+  inset: auto;
+  visibility: visible;
+  z-index: 1;
+  box-sizing: border-box;
+  flex: 0 1 auto;
+  display: block;
+  width: max-content;
+  max-width: min(420px, calc(100% - 48px));
+  height: auto;
+  max-height: 100%;
+  padding: 6px 10px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  pointer-events: auto;
+  animation: ko-caption-arrive 140ms ease-out both !important;
+  transform: none !important;
+  scrollbar-width: thin;
+  outline-offset: -3px;
+}
+.ko-champion-caption-dock .ko-champion-speech__header {
+  margin-bottom: 3px;
+  line-height: 1.25;
+}
+.ko-champion-caption-dock .ko-champion-speech__header > span {
+  font-size: 12px;
+}
+.ko-champion-caption-dock .ko-champion-speech__header > strong {
+  font-size: calc(14px * var(--ko-dialogue-scale, 1));
+  overflow-wrap: anywhere;
+  word-break: keep-all;
+}
+.ko-champion-caption-dock .ko-champion-speech__text {
+  font-size: calc(18px * var(--ko-dialogue-scale, 1));
+  line-height: 1.5;
+  overflow: visible;
+  overflow-wrap: anywhere;
+  word-break: keep-all;
+  white-space: pre-wrap;
+}
+.ko-champion-speech:focus-visible,
+.ko-caption-dismiss:focus-visible {
+  outline: 2px solid #ffe2a0;
+  outline-offset: 2px;
+}
+.ko-caption-dismiss {
+  align-self: center;
+  flex: 0 0 44px;
+  width: 44px;
+  min-height: 44px;
+  color: #d9bb7b;
+  background: #181612;
+  border: 1px solid #6d5b3c;
+  cursor: pointer;
+  font-size: 24px;
+  pointer-events: auto;
+}
+.ko-caption-dismiss:hover {
+  background: #302719;
+  color: #fff0cb;
+}
+.ko-game-shell.ko-board-preview
+  .ko-game-stage.ko-champion-arena.ko-caption-stage {
+  --caption-well: 64px;
+}
+.ko-game-shell.ko-board-preview
+  .ko-game-stage.ko-champion-arena.ko-caption-stage
+  > .ko-champion-caption-dock,
+.ko-game-shell.ko-board-preview
+  .ko-game-stage.ko-champion-arena.ko-caption-stage
+  .ko-champion-caption-dock {
+  --caption-well: 64px;
+  grid-column: 1;
+  align-self: stretch;
+  margin: 0;
+}
+@media (max-width: 999px) and (orientation: portrait) {
+  .ko-game-shell.ko-board-preview.ko-caption-layout:has(.ko-caption-stage) {
+    --fit-hud-h: clamp(136px, 17dvh, 164px);
+    overflow-y: auto;
+    --fit-field-h: max(
+      64px,
+      calc(
+        (
+            100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) -
+              2 * var(--fit-hud-h) - var(--fit-hand-h) - var(--fit-controls-h) -
+              164px
+          ) /
+          2
+      )
+    );
+  }
+  .ko-game-shell.ko-board-preview
+    .ko-game-stage.ko-champion-arena.ko-caption-stage {
+    height: 100%;
+    min-height: calc(
+      12px + 2 * var(--fit-hud-h) + 128px + 128px + var(--fit-controls-h) +
+        var(--fit-hand-h) + 24px
+    );
+    max-height: none;
+    grid-template-rows: 12px var(--fit-hud-h) 64px minmax(64px, 1fr) var(
+        --fit-controls-h
+      ) minmax(64px, 1fr) 64px var(--fit-hud-h) var(--fit-hand-h);
+  }
+  .ko-game-shell.ko-board-preview
+    .ko-game-stage.ko-champion-arena.ko-caption-stage
+    .ko-opponent-hud {
+    grid-row: 2;
+  }
+  .ko-game-shell.ko-board-preview
+    .ko-game-stage.ko-champion-arena.ko-caption-stage
+    [data-caption-side="opponent"] {
+    grid-row: 3;
+    justify-content: flex-end;
+  }
+  .ko-game-shell.ko-board-preview
+    .ko-game-stage.ko-champion-arena.ko-caption-stage
+    .ko-opponent-board-row {
+    grid-row: 4;
+  }
+  .ko-game-shell.ko-board-preview
+    .ko-game-stage.ko-champion-arena.ko-caption-stage
+    .ko-game-controls {
+    grid-row: 5;
+  }
+  .ko-game-shell.ko-board-preview
+    .ko-game-stage.ko-champion-arena.ko-caption-stage
+    .ko-player-board-row {
+    grid-row: 6;
+  }
+  .ko-game-shell.ko-board-preview
+    .ko-game-stage.ko-champion-arena.ko-caption-stage
+    [data-caption-side="self"] {
+    grid-row: 7;
+    justify-content: flex-start;
+  }
+  .ko-game-shell.ko-board-preview
+    .ko-game-stage.ko-champion-arena.ko-caption-stage
+    .ko-player-info {
+    grid-row: 8;
+  }
+  .ko-game-shell.ko-board-preview
+    .ko-game-stage.ko-champion-arena.ko-caption-stage
+    .ko-player-hand {
+    grid-row: 9;
+  }
+}
+@media (min-width: 1000px), (orientation: landscape) {
+  .ko-game-shell.ko-board-preview.ko-caption-layout:has(.ko-caption-stage) {
+    --fit-field-h: calc(
+      (
+          100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) -
+            var(--fit-hand-h) - 100px - 72px - 136px
+        ) /
+        2
+    );
+  }
+  .ko-game-shell.ko-board-preview
+    .ko-game-stage.ko-champion-arena.ko-caption-stage {
+    grid-template-rows:
+      32px 64px minmax(0, 1fr) var(--fit-controls-h)
+      64px minmax(0, 1fr) var(--fit-hand-h);
+  }
+  .ko-game-shell.ko-board-preview
+    .ko-game-stage.ko-champion-arena.ko-caption-stage
+    .ko-opponent-hud {
+    grid-row: 1 / -1;
+    align-self: start;
+  }
+  .ko-game-shell.ko-board-preview
+    .ko-game-stage.ko-champion-arena.ko-caption-stage
+    .ko-player-info {
+    grid-row: 1 / -1;
+    align-self: end;
+  }
+  .ko-game-shell.ko-board-preview
+    .ko-game-stage.ko-champion-arena.ko-caption-stage
+    .ko-champion-caption-dock {
+    grid-column: 2;
+  }
+  .ko-game-shell.ko-board-preview
+    .ko-game-stage.ko-champion-arena.ko-caption-stage
+    [data-caption-side="opponent"] {
+    grid-row: 2;
+  }
+  .ko-game-shell.ko-board-preview
+    .ko-game-stage.ko-champion-arena.ko-caption-stage
+    .ko-opponent-board-row {
+    grid-row: 3;
+  }
+  .ko-game-shell.ko-board-preview
+    .ko-game-stage.ko-champion-arena.ko-caption-stage
+    .ko-game-controls {
+    grid-row: 4;
+  }
+  .ko-game-shell.ko-board-preview
+    .ko-game-stage.ko-champion-arena.ko-caption-stage
+    [data-caption-side="self"] {
+    grid-row: 5;
+  }
+  .ko-game-shell.ko-board-preview
+    .ko-game-stage.ko-champion-arena.ko-caption-stage
+    .ko-player-board-row {
+    grid-row: 6;
+  }
+  .ko-game-shell.ko-board-preview
+    .ko-game-stage.ko-champion-arena.ko-caption-stage
+    .ko-player-hand {
+    grid-row: 7;
+  }
+}
+/* A short viewport scrolls the real layout instead of placing text over targets
+   or reducing cards/text to unreadable sizes. Side HUD controls scroll with it. */
+@media (max-height: 600px) and (orientation: landscape) {
+  .ko-game-shell.ko-board-preview.ko-caption-layout:has(.ko-caption-stage) {
+    overflow-y: auto;
+    --fit-field-h: 88px;
+  }
+  .ko-game-shell.ko-board-preview
+    .ko-game-stage.ko-champion-arena.ko-caption-stage {
+    height: auto;
+    min-height: calc(
+      32px + 128px + 176px + var(--fit-controls-h) + var(--fit-hand-h) + 48px
+    );
+    grid-template-rows:
+      32px 64px minmax(88px, 1fr) var(--fit-controls-h)
+      64px minmax(88px, 1fr) var(--fit-hand-h);
+    max-height: none;
+  }
+}
+.ko-game-shell:not(.ko-board-preview) .ko-opponent-header,
+.ko-game-shell:not(.ko-board-preview) .ko-player-footer {
+  flex-wrap: wrap;
+}
+.ko-game-shell:not(.ko-board-preview) .ko-champion-caption-dock {
+  flex-basis: 100%;
+}
+@keyframes ko-caption-arrive {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ko-champion-caption-dock .ko-champion-speech {
+    animation: none !important;
+  }
+}
+html[data-reduced-motion="true"] .ko-champion-caption-dock .ko-champion-speech {
+  animation: none !important;
+}
+/* Instructions retain their own control row in the same coordinate space.
+   The former fixed HUD strip became relative to a transformed stage mid-shake. */
+.ko-game-shell.ko-board-preview.ko-caption-layout:has(.ko-caption-stage) {
+  --fit-controls-h: 100px;
+}
+.ko-game-shell.ko-board-preview
+  .ko-game-stage.ko-champion-arena.ko-caption-stage
+  .ko-game-controls {
+  position: relative;
+  height: 100px;
+  grid-template-rows: 44px minmax(44px, 1fr);
+}
+.ko-game-shell.ko-board-preview
+  .ko-game-stage.ko-champion-arena.ko-caption-stage
+  .ko-battle-command {
+  position: relative;
+  inset: auto;
+  width: auto;
+  height: auto;
+  min-height: 44px;
+  grid-row: 2;
+  grid-column: 1/-1;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+}
+.ko-game-shell.ko-board-preview
+  .ko-game-stage.ko-champion-arena.ko-caption-stage
+  .ko-battle-command
+  p {
+  min-width: 0;
+  flex: 1;
+  max-height: 40px;
+  overflow: auto;
+}
+.ko-game-shell.ko-board-preview
+  .ko-game-stage.ko-champion-arena.ko-caption-stage
+  .ko-battle-command
+  button {
+  width: auto;
+  min-height: 44px;
+  align-self: center;
+}

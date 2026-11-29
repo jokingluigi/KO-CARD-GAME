@@ -1,0 +1,281 @@
+{
+  "before": [
+    [
+      "player-2",
+      44,
+      300,
+      840,
+      64
+    ],
+    [
+      "player-1",
+      394,
+      300,
+      840,
+      64
+    ]
+  ],
+  "after": [
+    [
+      "player-2",
+      44,
+      300,
+      840,
+      64
+    ],
+    [
+      "player-1",
+      394,
+      300,
+      840,
+      64
+    ]
+  ],
+  "frames": [
+    {
+      "translate": "0px",
+      "scale": "1",
+      "transform": "none",
+      "rotate": "0deg",
+      "collisions": []
+    },
+    {
+      "translate": "0px",
+      "scale": "1",
+      "transform": "none",
+      "rotate": "0deg",
+      "collisions": []
+    },
+    {
+      "translate": "39.9943px 39.9943px",
+      "scale": "1.08162",
+      "transform": "none",
+      "rotate": "1.05776deg",
+      "collisions": []
+    },
+    {
+      "translate": "48.6091px 48.6091px",
+      "scale": "1.1",
+      "transform": "none",
+      "rotate": "1.296deg",
+      "collisions": []
+    },
+    {
+      "translate": "48.1054px 48.1054px",
+      "scale": "1.1",
+      "transform": "none",
+      "rotate": "1.296deg",
+      "collisions": []
+    },
+    {
+      "translate": "47.0921px 47.0921px",
+      "scale": "1.1",
+      "transform": "none",
+      "rotate": "1.296deg",
+      "collisions": []
+    },
+    {
+      "translate": "46.5854px 46.5854px",
+      "scale": "1.1",
+      "transform": "none",
+      "rotate": "1.296deg",
+      "collisions": []
+    },
+    {
+      "translate": "46.0817px 46.0817px",
+      "scale": "1.1",
+      "transform": "none",
+      "rotate": "1.296deg",
+      "collisions": []
+    },
+    {
+      "translate": "43.9321px 44.3115px",
+      "scale": "1.09983",
+      "transform": "none",
+      "rotate": "1.26193deg",
+      "collisions": []
+    },
+    {
+      "translate": "1.51211px 15.8877px",
+      "scale": "1.09371",
+      "transform": "none",
+      "rotate": "0.00530525deg",
+      "collisions": []
+    },
+    {
+      "translate": "-22.1423px -7.20892px",
+      "scale": "1.08139",
+      "transform": "none",
+      "rotate": "-0.646669deg",
+      "collisions": []
+    },
+    {
+      "translate": "15.5226px 8.62214px",
+      "scale": "1.07527",
+      "transform": "none",
+      "rotate": "0.532385deg",
+      "collisions": []
+    },
+    {
+      "translate": "-19.0781px -10.7103px",
+      "scale": "1.05683",
+      "transform": "none",
+      "rotate": "-0.656388deg",
+      "collisions": []
+    },
+    {
+      "translate": "0.224069px -2.11362px",
+      "scale": "1.05068",
+      "transform": "none",
+      "rotate": "-0.0418033deg",
+      "collisions": []
+    },
+    {
+      "translate": "5.98714px 0.619011px",
+      "scale": "1.0384",
+      "transform": "none",
+      "rotate": "0.145311deg",
+      "collisions": []
+    },
+    {
+      "translate": "-8.02725px -5.45367px",
+      "scale": "1.03224",
+      "transform": "none",
+      "rotate": "-0.297225deg",
+      "collisions": []
+    },
+    {
+      "translate": "3.44506px 2.48362px",
+      "scale": "1.01996",
+      "transform": "none",
+      "rotate": "0.130722deg",
+      "collisions": []
+    },
+    {
+      "translate": "5.33166px 3.46961px",
+      "scale": "1.0138",
+      "transform": "none",
+      "rotate": "0.193983deg",
+      "collisions": []
+    },
+    {
+      "translate": "-0.770771px -0.778953px",
+      "scale": "1.00768",
+      "transform": "none",
+      "rotate": "-0.0343352deg",
+      "collisions": []
+    },
+    {
+      "translate": "-0.553416px -0.2446px",
+      "scale": "1.00129",
+      "transform": "none",
+      "rotate": "-0.0177391deg",
+      "collisions": []
+    },
+    {
+      "translate": "3.65416px 3.00077px",
+      "scale": "1.00007",
+      "transform": "none",
+      "rotate": "0.146667deg",
+      "collisions": []
+    },
+    {
+      "translate": "1.11271px 0.871651px",
+      "scale": "1",
+      "transform": "none",
+      "rotate": "0.0438681deg",
+      "collisions": []
+    },
+    {
+      "translate": "-1.83383px -1.58004px",
+      "scale": "1",
+      "transform": "none",
+      "rotate": "-0.0749694deg",
+      "collisions": []
+    },
+    {
+      "translate": "-1.33647px -1.1073px",
+      "scale": "1",
+      "transform": "none",
+      "rotate": "-0.0535994deg",
+      "collisions": []
+    },
+    {
+      "translate": "1.19836px 1.27508px",
+      "scale": "1",
+      "transform": "none",
+      "rotate": "0.0546678deg",
+      "collisions": []
+    },
+    {
+      "translate": "-0.49463px 0.186385px",
+      "scale": "1",
+      "transform": "none",
+      "rotate": "-0.00659896deg",
+      "collisions": []
+    },
+    {
+      "translate": "-1.67945px -0.627966px",
+      "scale": "1",
+      "transform": "none",
+      "rotate": "-0.0506368deg",
+      "collisions": []
+    },
+    {
+      "translate": "-0.269436px -0.0351327px",
+      "scale": "1",
+      "transform": "none",
+      "rotate": "-0.00656005deg",
+      "collisions": []
+    },
+    {
+      "translate": "1.14907px 0.561272px",
+      "scale": "1",
+      "transform": "none",
+      "rotate": "0.0377823deg",
+      "collisions": []
+    },
+    {
+      "translate": "1.0367px 0.498974px",
+      "scale": "1",
+      "transform": "none",
+      "rotate": "0.0339109deg",
+      "collisions": []
+    },
+    {
+      "translate": "0.763414px 0.367437px",
+      "scale": "1",
+      "transform": "none",
+      "rotate": "0.0249715deg",
+      "collisions": []
+    },
+    {
+      "translate": "0.491759px 0.236688px",
+      "scale": "1",
+      "transform": "none",
+      "rotate": "0.0160856deg",
+      "collisions": []
+    },
+    {
+      "translate": "0.218469px 0.105151px",
+      "scale": "1",
+      "transform": "none",
+      "rotate": "0.00714618deg",
+      "collisions": []
+    },
+    {
+      "translate": "none",
+      "scale": "none",
+      "transform": "none",
+      "rotate": "none",
+      "collisions": []
+    },
+    {
+      "translate": "none",
+      "scale": "none",
+      "transform": "none",
+      "rotate": "none",
+      "collisions": []
+    }
+  ]
+}

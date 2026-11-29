@@ -1,0 +1,43 @@
+{
+  speech: '<div class="ko-champion-speech" role="status" aria-label="챔피언 대사" data-champion-speaker="player-2" tabindex="0"><div class="ko-champion-speech__header"><span>상대</span><strong>피 스타 세븐</strong></div><div class="ko-champion-speech__text">안녕!</div></div>',
+  state: [
+    {
+      type: 'CHAMPION_EMOTE',
+      playerId: 'player-2',
+      championId: '0e9d8ab0-9af7-4db3-a03e-ff6ee3d5789f',
+      source: [Object],
+      target: [Object],
+      reason: 'HELLO',
+      tags: []
+    }
+  ]
+}
+{
+  speech: '<div class="ko-champion-speech" role="status" aria-label="챔피언 대사" data-champion-speaker="player-2" tabindex="0"><div class="ko-champion-speech__header"><span>상대</span><strong>피 스타 세븐</strong></div><div class="ko-champion-speech__text">안녕!</div></div>',
+  state: [
+    {
+      type: 'CHAMPION_EMOTE',
+      playerId: 'player-2',
+      championId: '0e9d8ab0-9af7-4db3-a03e-ff6ee3d5789f',
+      source: [Object],
+      target: [Object],
+      reason: 'HELLO',
+      tags: []
+    }
+  ]
+}
+{
+  speech: '<div class="ko-champion-speech" role="status" aria-label="챔피언 대사" data-champion-speaker="player-2" tabindex="0"><div class="ko-champion-speech__header"><span>상대</span><strong>피 스타 세븐</strong></div><div class="ko-champion-speech__text">안녕!</div></div>',
+  state: [
+    {
+      type: 'CHAMPION_EMOTE',
+      playerId: 'player-2',
+      championId: '0e9d8ab0-9af7-4db3-a03e-ff6ee3d5789f',
+      source: [Object],
+      target: [Object],
+      reason: 'HELLO',
+      tags: []
+    }
+  ]
+}
+[{"width":390,"height":844,"boxes":{".ko-game-stage":{"x":0,"y":0,"width":390,"height":844,"top":0,"right":390,"bottom":844,"left":0,"row":"auto","column":"auto"},".ko-opponent-hud":{"x":8,"y":16,"width":374,"height":143.46875,"top":16,"right":382,"bottom":159.46875,"left":8,"row":"2","column":"1"},".ko-player-info":{"x":8,"y":561.5,"width":374,"height":143.46875,"top":561.5,"right":382,"bottom":704.96875,"left":8,"row":"8","column":"1"},".ko-opponent-champion":{"x":133.125,"y":16,"width":123.75,"height":143.46875,"top":16,"right":256.875,"bottom":159.46875,"left":133.125,"row":"1 / -1","column":"2"},".ko-player-champion":{"x":133.125,"y":561.5,"width":123.75,"height":143.46875,"top":561.5,"right":256.875,"bottom":704.96875,"left":133.125,"row":"auto","column":"auto"},".ko-player-board-row":{"x":8,"y":412.484375,"width":374,"height":81.015625,"top":412.484375,"right":382,"bottom":493.5,"left":8,"row":"6","column":"1"},".ko-opponent-board-row":{"x":8,"y":227.46875,"width":374,"height":81.015625,"top":227.46875,"right":382,"bottom":308.484375,"left":8,"row":"4","column":"1"},".ko-game-controls":{"x":8,"y":310.484375,"width":374,"height":100,"top":310.484375,"right":382,"bottom":410.484375,"left":8,"row":"5","column":"1"},".ko-player-hand":{"x":8,"y":706.96875,"width":374,"height":135.03125,"top":706.96875,"right":382,"bottom":842,"left":8,"row":"9","column":"1"},".ko-champion-speech":{"x":201.25,"y":161.46875,"width":132.75,"height":61.5,"top":161.46875,"right":334,"bottom":222.96875,"left":201.25,"row":"auto","column":"auto"}}},{"width":1440,"height":900,"boxes":{".ko-game-stage":{"x":0,"y":0,"width":1440,"height":900,"top":0,"right":1440,"bottom":900,"left":0,"row":"auto","column":"auto"},".ko-opponent-hud":{"x":1152,"y":8,"width":280,"height":651,"top":8,"right":1432,"bottom":659,"left":1152,"row":"1 / -1","column":"3"},".ko-player-info":{"x":8,"y":241,"width":280,"height":651,"top":241,"right":288,"bottom":892,"left":8,"row":"1 / -1","column":"1"},".ko-opponent-champion":{"x":1152,"y":8,"width":280,"height":448,"top":8,"right":1432,"bottom":456,"left":1152,"row":"1","column":"1"},".ko-player-champion":{"x":8,"y":241,"width":280,"height":448,"top":241,"right":288,"bottom":689,"left":8,"row":"auto","column":"auto"},".ko-player-board-row":{"x":300,"y":462,"width":840,"height":174,"top":462,"right":1140,"bottom":636,"left":300,"row":"6","column":"2"},".ko-opponent-board-row":{"x":300,"y":112,"width":840,"height":174,"top":112,"right":1140,"bottom":286,"left":300,"row":"3","column":"2"},".ko-game-controls":{"x":300,"y":290,"width":840,"height":100,"top":290,"right":1140,"bottom":390,"left":300,"row":"4","column":"2"},".ko-player-hand":{"x":300,"y":640,"width":840,"height":252,"top":640,"right":1140,"bottom":892,"left":300,"row":"7","column":"2"},".ko-champion-speech":{"x":959.25,"y":44,"width":132.75,"height":61.5,"top":44,"right":1092,"bottom":105.5,"left":959.25,"row":"auto","column":"auto"}}},{"width":844,"height":390,"boxes":{".ko-game-stage":{"x":0,"y":0,"width":844,"height":604,"top":0,"right":844,"bottom":604,"left":0,"row":"auto","column":"auto"},".ko-opponent-hud":{"x":667.203125,"y":8,"width":168.796875,"height":337,"top":8,"right":836,"bottom":345,"left":667.203125,"row":"1 / -1","column":"3"},".ko-player-info":{"x":8,"y":259,"width":168.796875,"height":337,"top":259,"right":176.796875,"bottom":596,"left":8,"row":"1 / -1","column":"1"},".ko-opponent-champion":{"x":667.203125,"y":8,"width":168.796875,"height":134,"top":8,"right":836,"bottom":142,"left":667.203125,"row":"1","column":"1"},".ko-player-champion":{"x":8,"y":259,"width":168.796875,"height":134,"top":259,"right":176.796875,"bottom":393,"left":8,"row":"auto","column":"auto"},".ko-player-board-row":{"x":188.796875,"y":380,"width":466.40625,"height":92,"top":380,"right":655.203125,"bottom":472,"left":188.796875,"row":"6","column":"2"},".ko-opponent-board-row":{"x":188.796875,"y":112,"width":466.40625,"height":92,"top":112,"right":655.203125,"bottom":204,"left":188.796875,"row":"3","column":"2"},".ko-game-controls":{"x":188.796875,"y":208,"width":466.40625,"height":100,"top":208,"right":655.203125,"bottom":308,"left":188.796875,"row":"4","column":"2"},".ko-player-hand":{"x":188.796875,"y":476,"width":466.40625,"height":120,"top":476,"right":655.203125,"bottom":596,"left":188.796875,"row":"7","column":"2"},".ko-champion-speech":{"x":474.453125,"y":44,"width":132.75,"height":61.5,"top":44,"right":607.203125,"bottom":105.5,"left":474.453125,"row":"auto","column":"auto"}}}]

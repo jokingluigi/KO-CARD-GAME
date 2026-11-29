@@ -1,0 +1,21 @@
+{
+  "checkedAt": "2026-11-29T01:53:16.361644+00:00",
+  "localBase": "696771b2671a2399275bc3839f792e55a37e9e18",
+  "records": [
+    {
+      "url": "https://ko-card-game-vr69.onrender.com/version.json",
+      "response": {
+        "revision": "696771b2671a2399275bc3839f792e55a37e9e18",
+        "builtAtUTC": "2026-11-28T16:17:03.702Z"
+      }
+    },
+    {
+      "url": "https://ko-card-game.onrender.com/api/healthz",
+      "response": {
+        "status": "ok",
+        "revision": "696771b2671a2399275bc3839f792e55a37e9e18",
+        "cardTextRevisions": "20261120"
+      }
+    }
+  ]
+}

@@ -1,0 +1,140 @@
+[
+  {
+    "width": 390,
+    "height": 844,
+    "reduced": false,
+    "readingPauseAndResume": true,
+    "gameUnchangedWhileReading": true,
+    "motion": [
+      {
+        "mode": "FULL",
+        "zoom": 1,
+        "settingReduced": false,
+        "moved": true
+      },
+      {
+        "mode": "OFF",
+        "zoom": 1,
+        "settingReduced": false,
+        "moved": true
+      },
+      {
+        "mode": "FULL",
+        "zoom": 0,
+        "settingReduced": false,
+        "moved": true
+      },
+      {
+        "mode": "OFF",
+        "zoom": 0,
+        "settingReduced": false,
+        "moved": false
+      },
+      {
+        "mode": "FULL",
+        "zoom": 1,
+        "settingReduced": true,
+        "moved": false
+      }
+    ],
+    "attackLowHeal": true,
+    "preparationTransition": true,
+    "actualLethalAndKo": true,
+    "resultTransition": true,
+    "noWrongSpeakerFrame": true,
+    "errors": [],
+    "writes": []
+  },
+  {
+    "width": 1440,
+    "height": 900,
+    "reduced": false,
+    "readingPauseAndResume": true,
+    "gameUnchangedWhileReading": true,
+    "motion": [
+      {
+        "mode": "FULL",
+        "zoom": 1,
+        "settingReduced": false,
+        "moved": true
+      },
+      {
+        "mode": "OFF",
+        "zoom": 1,
+        "settingReduced": false,
+        "moved": true
+      },
+      {
+        "mode": "FULL",
+        "zoom": 0,
+        "settingReduced": false,
+        "moved": true
+      },
+      {
+        "mode": "OFF",
+        "zoom": 0,
+        "settingReduced": false,
+        "moved": false
+      },
+      {
+        "mode": "FULL",
+        "zoom": 1,
+        "settingReduced": true,
+        "moved": false
+      }
+    ],
+    "attackLowHeal": true,
+    "preparationTransition": true,
+    "actualLethalAndKo": true,
+    "resultTransition": true,
+    "noWrongSpeakerFrame": true,
+    "errors": [],
+    "writes": []
+  },
+  {
+    "width": 390,
+    "height": 844,
+    "reduced": true,
+    "readingPauseAndResume": true,
+    "gameUnchangedWhileReading": true,
+    "motion": [
+      {
+        "mode": "FULL",
+        "zoom": 1,
+        "settingReduced": false,
+        "moved": false
+      },
+      {
+        "mode": "OFF",
+        "zoom": 1,
+        "settingReduced": false,
+        "moved": false
+      },
+      {
+        "mode": "FULL",
+        "zoom": 0,
+        "settingReduced": false,
+        "moved": false
+      },
+      {
+        "mode": "OFF",
+        "zoom": 0,
+        "settingReduced": false,
+        "moved": false
+      },
+      {
+        "mode": "FULL",
+        "zoom": 1,
+        "settingReduced": true,
+        "moved": false
+      }
+    ],
+    "attackLowHeal": true,
+    "preparationTransition": true,
+    "actualLethalAndKo": true,
+    "resultTransition": true,
+    "noWrongSpeakerFrame": true,
+    "errors": [],
+    "writes": []
+  }
+]
