@@ -82,3 +82,6 @@ html[data-contrast-targets="true"]
 /* 카드 상세의 제작·분해 영역: 카드/설명 아래 전체 폭. 버튼 이름은 어절 단위로만 줄바꿈. */
 .ko-card-detail-footer { margin-top: 1rem; }
 .ko-card-detail-footer :is(button, label, p) { word-break: keep-all; overflow-wrap: anywhere; }
+/* 전투 설정 묶음(Q): 기존 '전투 연출'·'읽기 · 접근성' 구역과 같은 모양의 제목과 구분선 */
+.ko-settings-group { border-top: 1px solid rgba(180, 130, 40, 0.35); padding-top: 0.75rem; }
+.ko-settings-group__title { font-size: 0.75rem; font-weight: 800; color: #fde68a; margin: 0 0 0.25rem; }

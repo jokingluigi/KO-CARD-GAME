@@ -1881,12 +1881,67 @@ export function GameStatePreview({
                  {!surrenderConfirming ? (
                    <div className="space-y-3">
                      {adminTestTools && <section aria-label="관리자 테스트 도구" className="border-b border-amber-800 pb-3" onClick={event=>{if((event.target as HTMLElement).closest('button'))closeSettings();}}>{adminTestTools}</section>}
-                     <button type="button" onClick={() => { closeSettings(); setTutorialStep(0); }}
+                     {/* 설정을 용도별로 묶는다(Q). 각 항목의 동작·저장값은 그대로. */}
+                     <section aria-label="도움말 · 기록" className="ko-settings-group space-y-2">
+                       <h3 className="ko-settings-group__title">도움말 · 기록</h3>
+                       <button type="button" onClick={() => { closeSettings(); setTutorialStep(0); }}
                        className="w-full rounded border border-amber-600 bg-amber-950/40 px-3 py-2 text-xs font-black text-amber-200">
                        빠른 조작 안내
                      </button>
-                     <GameGuideDialogTrigger/>
-                      {onReturnToAdmin && (
+                       <GameGuideDialogTrigger/>
+                       <button type="button" data-testid="button-open-match-history" className="min-h-10 w-full border border-amber-700 bg-black px-3 text-left text-xs font-bold text-amber-300" onClick={() => { setSettingsOpen(false); setHistoryOpen(true); }}>경기 로그 보기</button>
+                       {onBattleInfo&&<button type="button" className="min-h-12 w-full border border-primary bg-black px-3 text-primary" onClick={()=>{setSettingsOpen(false);onBattleInfo();}}>능력·유물 정보</button>}
+                       <div data-testid="player-battle-tools" className="flex shrink-0 flex-col gap-2 text-amber-100"><label className="text-xs">손패 정렬 <select aria-label="손패 정렬" className="min-h-11 bg-neutral-950" value={handSort} onChange={e=>setHandSort(e.target.value)}><option value="DRAW">획득순</option><option value="COST">코스트순</option></select></label><HandReader state={state} definition={getCardDefinition}/><BattleHelp/><PublicCards state={state} ids={publicCardIds}/><SaveBattleImage state={state}/></div>
+                     </section>
+                     <section aria-label="소리 · 진동" className="ko-settings-group space-y-3">
+                       <h3 className="ko-settings-group__title">소리 · 진동</h3>
+                       <label className="flex items-center justify-between gap-3 text-xs font-bold text-neutral-300">
+                       <span>배경 음악 음소거</span>
+                       <button
+                         type="button"
+                         role="switch"
+                         aria-checked={bgmMuted}
+                         onClick={() => onBgmMutedChange(!bgmMuted)}
+                         className={`rounded-full border px-3 py-1 text-[10px] font-black transition-colors ${
+                           bgmMuted
+                             ? 'border-neutral-700 bg-neutral-800 text-neutral-400'
+                             : 'border-primary bg-primary text-black'
+                         }`}
+                       >
+                         {bgmMuted ? 'ON' : 'OFF'}
+                       </button>
+                     </label>
+                       <label className="block text-xs font-bold text-neutral-300">
+                       <span className="flex items-center justify-between gap-3">
+                         <span>배경 음악 볼륨</span>
+                         <span className="text-[10px] text-amber-300">{bgmVolume}%</span>
+                       </span>
+                       <input
+                         type="range"
+                         min="0"
+                         max="100"
+                         step="1"
+                         value={bgmVolume}
+                         onChange={(event) => onBgmVolumeChange(Number(event.target.value))}
+                         className="mt-2 w-full accent-amber-400"
+                         aria-label="배경 음악 볼륨"
+                       />
+                     </label>
+                       <SfxVolumeControl />
+                       <EntranceVolumeControl />
+                       <label className="flex items-center justify-between gap-2 text-xs font-bold text-neutral-300">
+                       모바일 진동
+                       <input type="checkbox" checked={hapticsEnabled} className="h-4 w-4 accent-amber-400"
+                         onChange={(event) => {
+                           setHapticsEnabled(event.target.checked);
+                           try { window.localStorage.setItem('ko-match-haptics', event.target.checked ? 'on' : 'off'); } catch { /* optional */ }
+                         }} />
+                     </label>
+                     </section>
+                     <ScreenShakeSetting /><CombatSettings />
+                     <section aria-label="경기" className="ko-settings-group space-y-2">
+                       <h3 className="ko-settings-group__title">경기</h3>
+                       {onReturnToAdmin && (
                         <button
                           type="button"
                           onClick={onReturnToAdmin}
@@ -1905,51 +1960,6 @@ export function GameStatePreview({
                            메인 화면으로
                          </button>
                        )}
-                     <label className="flex items-center justify-between gap-3 text-xs font-bold text-neutral-300">
-                       <span>배경 음악 음소거</span>
-                       <button
-                         type="button"
-                         role="switch"
-                         aria-checked={bgmMuted}
-                         onClick={() => onBgmMutedChange(!bgmMuted)}
-                         className={`rounded-full border px-3 py-1 text-[10px] font-black transition-colors ${
-                           bgmMuted
-                             ? 'border-neutral-700 bg-neutral-800 text-neutral-400'
-                             : 'border-primary bg-primary text-black'
-                         }`}
-                       >
-                         {bgmMuted ? 'ON' : 'OFF'}
-                       </button>
-                     </label>
-                     <label className="block text-xs font-bold text-neutral-300">
-                       <span className="flex items-center justify-between gap-3">
-                         <span>배경 음악 볼륨</span>
-                         <span className="text-[10px] text-amber-300">{bgmVolume}%</span>
-                       </span>
-                       <input
-                         type="range"
-                         min="0"
-                         max="100"
-                         step="1"
-                         value={bgmVolume}
-                         onChange={(event) => onBgmVolumeChange(Number(event.target.value))}
-                         className="mt-2 w-full accent-amber-400"
-                         aria-label="배경 음악 볼륨"
-                       />
-                     </label>
-                     <button type="button" data-testid="button-open-match-history" className="min-h-10 w-full border border-amber-700 bg-black px-3 text-left text-xs font-bold text-amber-300" onClick={() => { setSettingsOpen(false); setHistoryOpen(true); }}>경기 로그 보기</button>
-                     {onBattleInfo&&<button type="button" className="min-h-12 w-full border border-primary bg-black px-3 text-primary" onClick={()=>{setSettingsOpen(false);onBattleInfo();}}>능력·유물 정보</button>}
-                     <SfxVolumeControl />
-                     <EntranceVolumeControl />
-                     <label className="flex items-center justify-between gap-2 text-xs font-bold text-neutral-300">
-                       모바일 진동
-                       <input type="checkbox" checked={hapticsEnabled} className="h-4 w-4 accent-amber-400"
-                         onChange={(event) => {
-                           setHapticsEnabled(event.target.checked);
-                           try { window.localStorage.setItem('ko-match-haptics', event.target.checked ? 'on' : 'off'); } catch { /* optional */ }
-                         }} />
-                     </label>
-                     <div data-testid="player-battle-tools" className="flex shrink-0 flex-col gap-2 text-amber-100"><button type="button" data-testid="button-settings-open-log" className="ko-menu-log min-h-11 border border-neutral-700 bg-neutral-950 px-3 text-left text-sm font-bold" onClick={()=>{setSettingsOpen(false);setHistoryOpen(true);}}>경기 기록 보기</button><label className="text-xs">손패 정렬 <select aria-label="손패 정렬" className="min-h-11 bg-neutral-950" value={handSort} onChange={e=>setHandSort(e.target.value)}><option value="DRAW">획득순</option><option value="COST">코스트순</option></select></label><HandReader state={state} definition={getCardDefinition}/><BattleHelp/><PublicCards state={state} ids={publicCardIds}/><SaveBattleImage state={state}/></div><ScreenShakeSetting /><CombatSettings />
                      <button
                        type="button"
                        disabled={state.status === 'FINISHED'}
@@ -1958,6 +1968,7 @@ export function GameStatePreview({
                      >
                        항복
                      </button>
+                     </section>
                    </div>
                  ) : (
                    <div className="space-y-3">

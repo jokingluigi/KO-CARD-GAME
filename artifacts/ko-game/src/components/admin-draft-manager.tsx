@@ -19,6 +19,20 @@ import {
   type CardDefinition,
 } from "@workspace/game-engine";
 import { CARD_RARITY_LABELS } from "@/game/cards/types";
+import { generateCardInstance } from "@/game/cards/generation";
+import { applyDraftMutation, type DraftMutation } from "@/game/cards/draft-mutation";
+import type { CardDefinition as MutationCardDefinition } from "@/game/cards/types";
+
+/** 개조 후 실제 수치(엔진의 개조 적용 함수를 복제 카드에 실행). 실패하면 null. */
+function mutationOutcome(def: MutationCardDefinition | undefined, m: DraftMutation) {
+  if (!def || def.cardType === "TECHNIQUE") return null;
+  try {
+    const card = applyDraftMutation(generateCardInstance(def, { instanceId: "mutation-preview" }), m);
+    return { cost: card.currentCost, attack: card.currentAttack, health: card.maxHealth, keywords: card.keywords };
+  } catch {
+    return null;
+  }
+}
 const button =
   "min-h-11 rounded border border-primary/60 bg-primary/10 px-4 py-2 text-sm font-bold disabled:opacity-40";
 export function AdminDraftManager({
@@ -514,6 +528,14 @@ export function AdminDraftManager({
                             CHAOS: "카오스",
                           }[own.specialPick]
                         }
+                        {/* 실제 생성 규칙: 해당 범위 카드를 먼저 고르고, 부족하면 일반 후보로 채운다(P). */}
+                        {(
+                          {
+                            EPIC: " · 에픽 1장 이상 우선",
+                            HIGH_COST: " · 4~6코스트 우선(부족하면 다른 카드)",
+                            LOW_COST: " · 1~2코스트 우선(부족하면 다른 카드)",
+                          } as Record<string, string>
+                        )[own.specialPick] ?? ""}
                       </span>
                     )}
                     <button
@@ -544,6 +566,21 @@ export function AdminDraftManager({
                       ? "개조를 선택하세요"
                       : "선수 카드 한 장을 선택하세요"}
                   </h3>
+                  {!own.mutationEvent.targetId ? (
+                    <p className="text-sm text-neutral-300">
+                      카드를 고르면 개조 후보가 나옵니다. 한 번 고른 카드는 다른 카드로 바꿀 수 없어요.
+                    </p>
+                  ) : (() => {
+                    // 개조할 카드와 현재 수치를 계속 보여 준다(P).
+                    const copy = own.cards?.find((c) => c.instanceId === own.mutationEvent!.targetId);
+                    const def = copy ? cardMap.get(copy.definitionId) : undefined;
+                    return def ? (
+                      <p className="text-sm" data-testid="draft-mutation-target">
+                        개조할 카드: <b>{def.name}</b> · 현재 비용 {def.cost} · 공격 {def.attack} · 체력 {def.health}
+                        {def.keywords?.length ? ` · ${def.keywords.map((k) => KEYWORD_LABELS[k] ?? k).join(" · ")}` : ""}
+                      </p>
+                    ) : null;
+                  })()}
                   <button
                     className={button}
                     disabled={busy}
@@ -592,6 +629,16 @@ export function AdminDraftManager({
                                 {m.health} · 비용 {m.cost >= 0 ? "+" : ""}
                                 {m.cost}
                               </p>
+                              {(() => {
+                                const copy = own.cards?.find((c) => c.instanceId === own.mutationEvent!.targetId);
+                                const def = copy ? cardMap.get(copy.definitionId) : undefined;
+                                const after = mutationOutcome(def, m);
+                                return def && after ? (
+                                  <p className="text-sm text-primary" data-testid="draft-mutation-outcome">
+                                    결과: 비용 {def.cost}→{after.cost} · 공격 {def.attack}→{after.attack} · 체력 {def.health}→{after.health}
+                                  </p>
+                                ) : null;
+                              })()}
                               <p>
                                 {m.keywords
                                   .map((k) => KEYWORD_LABELS[k])

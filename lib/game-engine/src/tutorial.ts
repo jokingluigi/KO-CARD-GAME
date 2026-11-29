@@ -332,7 +332,8 @@ export function tutorialGoal(
   return goal(
     "champion",
     "고유능력으로 퀘스트 완료",
-    `${c.champion!.ability.name}을 사용하세요. 훈련 시작 시 퀘스트를 ${c.champion!.quest!.requiredProgress - c.champion!.abilityCost}/${c.champion!.quest!.requiredProgress}로 맞췄어요. 실제 비용 지불로 마지막 조건을 채워요.`,
+    // 화면 버튼 이름은 '고유 능력'이므로 버튼 이름을 먼저, 능력 이름은 괄호로(C: 안내 문구와 실제 버튼 일치).
+    `'고유 능력' 버튼(${c.champion!.ability.name})을 눌러 사용하세요. 훈련 시작 시 퀘스트를 ${c.champion!.quest!.requiredProgress - c.champion!.abilityCost}/${c.champion!.quest!.requiredProgress}로 맞췄어요. 실제 비용 지불로 마지막 조건을 채워요.`,
     "ABILITY",
     events.some((e) => e.type === "CHAMPION_ABILITY_USED") &&
       me.champion?.questCompleted === true,
