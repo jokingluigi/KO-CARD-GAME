@@ -11,6 +11,7 @@ import {
   type InterfaceCue,
 } from "./interface-motion-policy";
 import "./interface-motion.css";
+import { viewportHeight, viewportWidth } from "../../lib/viewport-size";
 /** Opt-in surfaces only; no combat/admin DOM polling, input locks or server actions. */
 export function InterfaceMotionBridge() {
   const [path] = useLocation(),
@@ -36,7 +37,7 @@ export function InterfaceMotionBridge() {
     ) => {
       if (document.hidden || !node.isConnected) return;
       const r = node.getBoundingClientRect();
-      if (r.bottom < 0 || r.top > innerHeight || r.width <= 0) return;
+      if (r.bottom < 0 || r.top > viewportHeight() || r.width <= 0) return;
       running.get(node)?.cancel();
       try {
         const animation = node.animate(frames, {
@@ -106,7 +107,7 @@ export function InterfaceMotionBridge() {
         panels.forEach(node => {
           if (staged.has(node)) return;
           const r = node.getBoundingClientRect();
-          if (!r.width || !r.height || r.top > innerHeight || r.bottom < 0) return;
+          if (!r.width || !r.height || r.top > viewportHeight() || r.bottom < 0) return;
           staged.add(node);
           play(node, reduced()
             ? [{opacity:.85},{opacity:1}]

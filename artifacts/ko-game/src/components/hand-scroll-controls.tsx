@@ -22,7 +22,7 @@ export function HandScrollControls({
     observer.observe(node);
     if (node.firstElementChild) observer.observe(node.firstElementChild);
     node.addEventListener("scroll", update, { passive: true });
-    update();
+    // 처음 값도 ResizeObserver가 레이아웃 직후 알려 준다(즉시 읽으면 손패가 바뀔 때마다 레이아웃이 강제됨).
     return () => {
       observer.disconnect();
       node.removeEventListener("scroll", update);

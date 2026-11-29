@@ -10,6 +10,7 @@ import type { CardDefinition } from "../game/cards/types";
 import type { WrestlerSpeech } from "./wrestler-dialogue";
 import "./legendary-dialogue-spotlight.css";
 import { legendaryDialogueDuration } from "./wrestler-dialogue-timing";
+import { viewportHeight, viewportWidth } from "../lib/viewport-size";
 /** An entrance beat, not an instruction toast or a new input/presentation lock. */
 export function LegendaryDialogueSpotlight({
   speech,
@@ -47,10 +48,10 @@ export function LegendaryDialogueSpotlight({
     const place = () => {
       const node = root.current;
       if (!node) return;
-      const width = Math.min(680, innerWidth - 24);
+      const width = Math.min(680, viewportWidth() - 24);
       // Viewport overlay: independent of board layout, camera motion and scroll.
-      let height = innerWidth > 768 ? 132 : 152;
-      const left = (innerWidth - width) / 2;
+      let height = viewportWidth() > 768 ? 132 : 152;
+      const left = (viewportWidth() - width) / 2;
       const edge = Math.max(
         12,
         parseFloat(
@@ -59,7 +60,7 @@ export function LegendaryDialogueSpotlight({
           ),
         ) || 0,
       );
-      const bottom = innerHeight - edge;
+      const bottom = viewportHeight() - edge;
       let top = own ? bottom - height : edge;
       // Keep live controls exposed even after browser focus scrolls the board.
       const controls = own
@@ -83,7 +84,7 @@ export function LegendaryDialogueSpotlight({
               top = Math.max(8, r.top - height - 8);
             }
           } else {
-            top = Math.min(innerHeight - height - 8, r.bottom + 8);
+            top = Math.min(viewportHeight() - height - 8, r.bottom + 8);
           }
         }
       }

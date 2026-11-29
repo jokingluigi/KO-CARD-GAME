@@ -184,11 +184,15 @@ export function AttackAnimation({
       ],{duration,fill:'both'});
     }catch{}
     // A champion hit moves the actual portrait, not an empty circular proxy.
-    const championNode=animation.targetKind==='CHAMPION'
-      ? Array.from(document.querySelectorAll<HTMLElement>('.ko-player-champion,.ko-opponent-champion')).find(node=>{
+    // 맞은 챔피언은 소유자 ID로 바로 찾는다(위치를 재서 비교하면 공격마다 레이아웃이 강제 계산됨).
+    // 표시가 없는 예전 화면에서만 위치 비교로 찾는다.
+    const ownedChampion=animation.targetKind==='CHAMPION'&&animation.targetPlayerId
+      ? document.querySelector<HTMLElement>(`[data-champion-owner="${CSS.escape(animation.targetPlayerId)}"]`)
+      : null;
+    const championNode=animation.targetKind!=='CHAMPION' ? undefined : ownedChampion ?? Array.from(document.querySelectorAll<HTMLElement>('.ko-player-champion,.ko-opponent-champion')).find(node=>{
           const r=node.getBoundingClientRect();
           return Math.abs(r.left+r.width/2-(target.left+target.width/2))<r.width/2 && Math.abs(r.top+r.height/2-(target.top+target.height/2))<r.height/2;
-        }) : undefined;
+        });
     const targetMotion=championNode?.querySelector(".ko-sprite-visual")?undefined:animate(championNode??targetRef.current,targetReactionFrames(dx,dy,animation.damage,timeline,reduced));
     // Committed attack only: a short visual focus during existing anticipation,
     // without moving hit areas or adding any timing to the battle.
@@ -212,9 +216,10 @@ export function AttackAnimation({
       // 1. 휴대폰 소리 지연만큼 '퍽' 소리를 먼저
       if(lead>0&&time>=impactDelay-lead)playImpactSound();
       if(time>=impactDelay) impact();
-      else if(phaseRef.current)phaseRef.current.dataset.attackPhase=time<100?'ANTICIPATION':'ACCELERATION';
+      // 같은 값을 매 프레임 다시 쓰면 스타일 재계산이 반복되므로 바뀔 때만 쓴다.
+      else if(phaseRef.current){const phase=time<100?'ANTICIPATION':'ACCELERATION';if(phaseRef.current.dataset.attackPhase!==phase)phaseRef.current.dataset.attackPhase=phase;}
       if(time>=timeline.release)release();
-      if(time>=duration*.84&&phaseRef.current)phaseRef.current.dataset.attackPhase='RECOVERY';
+      if(time>=duration*.84&&phaseRef.current&&phaseRef.current.dataset.attackPhase!=='RECOVERY')phaseRef.current.dataset.attackPhase='RECOVERY';
       if(!completedRef.current) frame=requestAnimationFrame(tick);
     };
     frame=requestAnimationFrame(tick);

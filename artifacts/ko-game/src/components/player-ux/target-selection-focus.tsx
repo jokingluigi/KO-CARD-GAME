@@ -7,6 +7,7 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 import { clipFocusRect, type FocusRect } from "./target-focus-policy";
+import { viewportHeight, viewportWidth } from "../../lib/viewport-size";
 type Props = {
   active: boolean;
   ids: string[];
@@ -97,7 +98,7 @@ export function TargetSelectionFocus({
     let resize: ResizeObserver | null = null;
     const observed = new Set<HTMLElement>();
     const measure = () => {
-      const viewport = { x: 0, y: 0, width: innerWidth, height: innerHeight };
+      const viewport = { x: 0, y: 0, width: viewportWidth(), height: viewportHeight() };
       const nodes = collectNodes();
       if (resize) {
         const current = new Set(nodes.map((n) => n.node));

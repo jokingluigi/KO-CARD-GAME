@@ -4,6 +4,7 @@ import { audioManager } from '../audio/audio-manager';
 import { readCombatPreferences } from './combat-preferences';
 import { onAudience, type AudienceMood, type AudienceSignal } from './audience-bus';
 import './audience-layer.css';
+import { viewportHeight, viewportWidth } from "../lib/viewport-size";
 
 /**
  * 관중 연출 (화면·소리 전용).
@@ -93,9 +94,9 @@ export function AudienceLayer({ gameId, tension, finished, captionHost, captions
     return () => window.removeEventListener('ko-combat-preferences', changed);
   }, []);
 
-  const [small, setSmall] = React.useState(() => (typeof window === 'undefined' ? false : window.innerWidth < 700));
+  const [small, setSmall] = React.useState(() => (typeof window === 'undefined' ? false : viewportWidth() < 700));
   React.useEffect(() => {
-    const resize = () => setSmall(window.innerWidth < 700);
+    const resize = () => setSmall(viewportWidth() < 700);
     window.addEventListener('resize', resize);
     return () => window.removeEventListener('resize', resize);
   }, []);
@@ -167,7 +168,9 @@ export function AudienceLayer({ gameId, tension, finished, captionHost, captions
       // 경기장 배경 소리라서 배경음악을 따른다: 음악 끄면 같이 꺼짐
       const music = audioManager.isBgmMuted() ? 0 : audioManager.getBgmVolume() / 100;
       const want = Math.min(1, (.025 + tension * .035 + swell.current * .06) * music);
-      audio.volume = audio.volume + (want - audio.volume) * .5;
+      // 값이 거의 같으면 다시 넣지 않는다(설정할 때마다 소리 요소 이벤트가 발생).
+      const nextVolume = audio.volume + (want - audio.volume) * .5;
+      if (Math.abs(nextVolume - audio.volume) > 0.001) audio.volume = nextVolume;
     }, 250);
     return () => window.clearInterval(id);
   }, [tension]);

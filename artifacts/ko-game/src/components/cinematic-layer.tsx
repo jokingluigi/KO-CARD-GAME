@@ -14,6 +14,7 @@ import {cameraLevel,cinematicDuration,emptyCinematicState,finishCinematic,offerC
 import './cinematic-presentation.css';
 import {ScreenImpactContext,useScreenImpactManager} from './screen-impact';
 import {specialImpact} from './screen-impact-policy';
+import { viewportHeight, viewportWidth } from "../lib/viewport-size";
 const noop=(_event:CinematicRequest)=>{};
 const CinematicContext=createContext<(event:CinematicRequest)=>void>(noop);
 export const useCinematic=()=>useContext(CinematicContext);
@@ -51,8 +52,8 @@ export function CinematicProvider({children,speed='NORMAL',allowQuestCompletion=
   const motions:Animation[]=[];
   if(!prefersReducedMotion()&&!screen.api.isActive()){
    const preferences=readCombatPreferences(),shake=screen.api.mode==='OFF'?0:screen.api.mode==='REDUCED'?.5:1,zoom=preferences.zoom;
-   const level=cameraLevel(event),x=shake*Math.max(-6,Math.min(6,((event.focus?.x??innerWidth/2)/innerWidth-.5)*level*3));
-   const y=shake*Math.max(-4,Math.min(4,((event.focus?.y??innerHeight/2)/innerHeight-.5)*level*2));
+   const level=cameraLevel(event),x=shake*Math.max(-6,Math.min(6,((event.focus?.x??viewportWidth()/2)/viewportWidth()-.5)*level*3));
+   const y=shake*Math.max(-4,Math.min(4,((event.focus?.y??viewportHeight()/2)/viewportHeight()-.5)*level*2));
    const boards=Array.from(container.current?.querySelectorAll('.ko-opponent-board-row,.ko-player-board-row')??[]);
    const background=container.current?.querySelector('.ko-cinematic-background');
    // Individual transform properties leave existing impact recoil transforms intact.
@@ -63,7 +64,7 @@ export function CinematicProvider({children,speed='NORMAL',allowQuestCompletion=
    }
   }
   cameraMotions.current=motions;
-  const special=['AWAKENING','BOSS','HIDDEN_BOSS'].includes(event.kind)?window.setTimeout(()=>screen.api.request({id:'special:'+event.id,profile:specialImpact(event.kind as 'AWAKENING'|'BOSS'|'HIDDEN_BOSS'),x:innerWidth/2,y:innerHeight*.4,radial:true,nearby:true}),Math.round(event.duration*.35)):null;
+  const special=['AWAKENING','BOSS','HIDDEN_BOSS'].includes(event.kind)?window.setTimeout(()=>screen.api.request({id:'special:'+event.id,profile:specialImpact(event.kind as 'AWAKENING'|'BOSS'|'HIDDEN_BOSS'),x:viewportWidth()/2,y:viewportHeight()*.4,radial:true,nearby:true}),Math.round(event.duration*.35)):null;
   if(cameraLevel(event)>=3)audioManager.duckForPresentation(event.kind==='FINISHER'?.4:.6,Math.min(650,event.duration));
   const finish=()=>setState(s=>finishCinematic(s,event.id,performance.now()));
   const fallback=window.setTimeout(finish,event.duration+80);
@@ -74,7 +75,7 @@ export function CinematicProvider({children,speed='NORMAL',allowQuestCompletion=
 }
 export function CinematicScene({event}:{event:CinematicEvent}){
  const major=!['ATTACK','SUMMON'].includes(event.kind),level=cameraLevel(event);
- const style={'--cinematic-duration':event.duration+'ms','--cinematic-x':(event.focus?.x??innerWidth/2)+'px','--cinematic-y':(event.focus?.y??innerHeight/2)+'px'} as CSSProperties;
+ const style={'--cinematic-duration':event.duration+'ms','--cinematic-x':(event.focus?.x??viewportWidth()/2)+'px','--cinematic-y':(event.focus?.y??viewportHeight()/2)+'px'} as CSSProperties;
  return <div aria-hidden="true" data-cinematic-kind={event.kind} data-camera-level={level} className={`ko-cinematic ko-cinematic--${event.kind.toLowerCase()} ${major?'ko-cinematic--major':''}`} style={style}>
 
 

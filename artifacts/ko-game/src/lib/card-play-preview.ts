@@ -127,3 +127,60 @@ export function cardPlayPreviewText(preview: CardPlayPreview): string {
     ? `${cost} (선택 전까지의 비용) · 대상에 따른 업그레이드 추가 지불은 선택 후 결정`
     : `${cost} · ${preview.upgraded ? "업그레이드 적용" : `업그레이드 미적용 (${preview.failReason === "GOLD" ? "남은 골드 부족" : "대상·조건 미충족"})`}${preview.stats ? ` · 소환 시 ${preview.stats}` : ""}`;
 }
+
+/**
+ * 필드 칸 부족 사전 안내(규칙은 그대로).
+ * 추가 소환은 빈 칸이 없으면 조용히 생략된다. 사용 전에 알려 주기 위해
+ * 실제 상태 복제본과 "내 필드를 비운" 복제본에서 같은 카드를 시험해, 추가로 나오는 카드 수를 비교한다.
+ * 실제 복제본에서 필드가 가득 찼을 때만 두 번째 시험을 하므로 평소 비용은 거의 없다.
+ */
+export interface SummonSpacePreview {
+  /** 이 카드로 추가 소환되는 장수(필드가 넉넉할 때) */
+  wanted: number;
+  /** 지금 필드에서 실제로 나오는 장수 */
+  actual: number;
+}
+const spacePreviews = new WeakMap<GameState, Map<string, SummonSpacePreview | null>>();
+export function summonSpacePreview(state: GameState, playerId: string, card: CardInstance, slot: BoardSlot = 0): SummonSpacePreview | null {
+  const key = playerId + ":" + card.instanceId + ":" + slot;
+  let cache = spacePreviews.get(state);
+  if (cache?.has(key)) return cache.get(key)!;
+  const result = computeSummonSpacePreview(state, playerId, card, slot);
+  if (!cache) { cache = new Map(); spacePreviews.set(state, cache); }
+  cache.set(key, result);
+  return result;
+}
+function hasSummonEffect(card: CardInstance) {
+  return getActiveCardAbilities(card).some((ability) =>
+    ability.effects.some((effect) => effect.type === "STRUCTURED" && ["SUMMON", "REVIVE"].includes(effect.action as string)),
+  );
+}
+function computeSummonSpacePreview(state: GameState, playerId: string, card: CardInstance, slot: BoardSlot): SummonSpacePreview | null {
+  if (!hasSummonEffect(card)) return null;
+  const action =
+    card.cardType === "WRESTLER"
+      ? { type: "PLAY_WRESTLER" as const, playerId, cardInstanceId: card.instanceId, boardSlot: slot }
+      : { type: "PLAY_TECHNIQUE" as const, playerId, cardInstanceId: card.instanceId };
+  const summoned = (before: GameState, after: GameState) =>
+    after.events
+      .slice(before.events.length)
+      .filter((event) => event.type === "ENTER_FIELD" && event.playerId === playerId && event.cardInstanceId !== card.instanceId).length;
+  const real = executeAction(structuredClone(state), action);
+  if (!real.success || real.state.targetingState) return null;
+  const owner = real.state.players.find((player) => player.id === playerId);
+  if (!owner || owner.board.some((unit) => !unit)) return null; // 빈 칸이 남았다면 생략된 소환은 없다
+  const roomy = structuredClone(state);
+  const roomyOwner = roomy.players.find((player) => player.id === playerId);
+  if (!roomyOwner) return null;
+  // 다른 아군 카드를 묘지로 보내지 않고 칸만 비운다(복제본 안에서만).
+  roomyOwner.board = roomyOwner.board.map(() => null) as typeof roomyOwner.board;
+  const spacious = executeAction(roomy, action);
+  if (!spacious.success) return null;
+  const wanted = summoned(roomy, spacious.state);
+  const actual = summoned(state, real.state);
+  return wanted > actual ? { wanted, actual } : null;
+}
+export function summonSpaceText(preview: SummonSpacePreview): string {
+  const skipped = preview.wanted - preview.actual;
+  return `필드 칸 부족: 추가 소환 ${preview.wanted}장 중 ${skipped}장은 나오지 않아요`;
+}

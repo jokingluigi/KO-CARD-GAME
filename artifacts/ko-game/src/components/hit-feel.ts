@@ -3,6 +3,7 @@ import { readCombatPreferences } from './combat-preferences';
 import { juiceSound } from './battle-juice';
 import './hit-feel.css';
 import { audience, shout } from './audience-bus';
+import { viewportHeight, viewportWidth } from "../lib/viewport-size";
 
 /**
  * 타격감 2차 (화면·소리 연출 전용 — 게임 규칙·카드 정보와 무관).
@@ -264,7 +265,7 @@ export function arenaQuake(damage: number, finisher = false) {
   for (let i = 0; i < count; i++) {
     const big = Math.random() < .25;
     const speck = layer(`kh-dust${big ? ' kh-dust--chunk' : ''}`, { left: `${Math.random() * 100}%` });
-    const fall = innerHeight * (.35 + Math.random() * .55);
+    const fall = viewportHeight() * (.35 + Math.random() * .55);
     const drift = (Math.random() - .5) * 60;
     play(speck, [
       { opacity: 0, transform: 'translate(0,-12px) rotate(0deg)' },

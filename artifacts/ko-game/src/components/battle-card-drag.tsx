@@ -9,6 +9,7 @@ import {
 } from "./card-play-animation-utils";
 import { prefersReducedMotion } from "./presentation-config";
 import { createSwing, stepSwing, swingTarget, swingTransform, type SwingState } from "./card-swing-physics";
+import { viewportHeight, viewportWidth } from "../lib/viewport-size";
 
 type Props = {
   state: GameState;
@@ -274,8 +275,8 @@ export function BattleCardDrag(props: Props) {
       g.lastY = e.clientY;
       g.lastAt = now;
       g.lift = Math.min(24,Math.abs(dy)*.08);
-      g.x = Math.max(0, Math.min(innerWidth - g.source.width, e.clientX - g.offsetX));
-      g.y = Math.max(0, Math.min(innerHeight - g.source.height, e.clientY - g.offsetY));
+      g.x = Math.max(0, Math.min(viewportWidth() - g.source.width, e.clientX - g.offsetX));
+      g.y = Math.max(0, Math.min(viewportHeight() - g.source.height, e.clientY - g.offsetY));
       if (prefersReducedMotion() || g.frame === null) {
         g.ghost!.style.boxShadow = `0 ${8+g.lift}px ${6+g.lift*.4}px #0008`;
         g.ghost!.style.transform = `translate3d(${g.x}px,${g.y}px,0) scale(${prefersReducedMotion()?1:1.025})`;

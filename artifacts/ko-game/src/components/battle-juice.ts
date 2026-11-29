@@ -2,6 +2,7 @@ import { audioManager } from '../audio/audio-manager';
 import { readCombatPreferences } from './combat-preferences';
 import './battle-juice.css';
 import { audience, shout } from './audience-bus';
+import { viewportHeight, viewportWidth } from "../lib/viewport-size";
 
 /**
  * 타격감·연출 모음 (화면 연출 전용).
@@ -21,8 +22,8 @@ const live = () => typeof document !== 'undefined' && !document.hidden;
 export function synth(name: string) { return `${import.meta.env.BASE_URL}vendor/ko-synth/${name}`; }
 /** 화면 왼쪽에서 난 소리는 왼쪽 스피커에서 더 크게 (43). */
 export function panAt(x: number | undefined) {
-  if (x === undefined || typeof innerWidth !== 'number' || !innerWidth) return undefined;
-  return Math.max(-1, Math.min(1, (x / innerWidth) * 2 - 1)) * .7;
+  if (x === undefined || !viewportWidth()) return undefined;
+  return Math.max(-1, Math.min(1, (x / viewportWidth()) * 2 - 1)) * .7;
 }
 export function juiceSound(name: string, volume: number, priority = 3, x?: number, pitch?: number) {
   if (!live()) return;
@@ -73,7 +74,7 @@ export function registerComboHit(mine: boolean) {
     : [{ opacity: 0, transform: 'translate(-50%,-50%) scale(2.2) rotate(-8deg)' }, { opacity: 1, transform: 'translate(-50%,-50%) scale(.92) rotate(-4deg)', offset: .08 },
       { transform: 'translate(-50%,-50%) scale(1.06) rotate(-5deg)', offset: .14 }, { opacity: 1, transform: 'translate(-50%,-50%) scale(1) rotate(-5deg)', offset: .8 },
       { opacity: 0, transform: 'translate(-50%,-62%) scale(.96) rotate(-5deg)' }], { duration: 1500, easing: 'ease-out' });
-  juiceSound('combo-hit.mp3', 30 + Math.min(20, n * 4), 3, mine ? innerWidth * .3 : innerWidth * .7, 1 + Math.min(.4, (n - 2) * .08));
+  juiceSound('combo-hit.mp3', 30 + Math.min(20, n * 4), 3, mine ? viewportWidth() * .3 : viewportWidth() * .7, 1 + Math.min(.4, (n - 2) * .08));
   return n;
 }
 

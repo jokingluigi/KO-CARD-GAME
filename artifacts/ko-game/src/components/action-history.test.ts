@@ -81,3 +81,17 @@ test('V23: 같은 카드의 연속 피해는 공격·반격·효과로 구분하
   assert.match(counter, /1 피해 · 반격 \(체력 1 → 0\)/);
   assert.match(reaction, /1 피해 · 효과 \(체력 0 → 0, 초과 피해 1\)/);
 });
+
+test('N: 사라진 토큰의 소환 기록도 실제 이름과 챔피언 능력 출처를 보여 준다', () => {
+  const state = createInitialGameState();
+  const owner = state.players[0]!;
+  const champion = owner.champion!;
+  const definition = state.players[0]!.deck[0]!;
+  const title = eventTitle(state, {
+    type: 'ENTER_FIELD', playerId: owner.id, cardInstanceId: 'gone-token-1', cardDefinitionId: definition.definitionId,
+    source: { type: 'CARD', cardInstanceId: `champion-${champion.id}` },
+    sourceContext: { sourcePlayerId: owner.id, sourceActionType: 'USE_CHAMPION_ABILITY', sourceChampionDefinitionId: champion.id, sourceAbilityId: champion.ability.id },
+  }, owner.id);
+  assert.doesNotMatch(title, /알 수 없는 카드/);
+  assert.match(title, new RegExp(`소환 \\(${champion.name} 능력`));
+});

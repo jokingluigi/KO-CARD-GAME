@@ -4,6 +4,7 @@ import tableWood from "./battle-board-assets/walnut-material-wide.webp";
 import rimWood from "./battle-board-assets/board-rim-wood.webp";
 import "./table-scene.css";
 import "./battle-tabletop.css";
+import { viewportHeight, viewportWidth } from "../lib/viewport-size";
 
 /**
  * 대전 화면 = 나무 테이블 위에 펼쳐 둔 보드게임판.
@@ -16,7 +17,7 @@ function measure(): Box | null {
   const opp = document.querySelector(".ko-opponent-board-row")?.getBoundingClientRect();
   const me = document.querySelector(".ko-player-board-row")?.getBoundingClientRect();
   if (!opp || !me || !opp.width || !me.width) return null;
-  return { L: Math.min(opp.left, me.left), R: Math.max(opp.right, me.right), T: opp.top, B: me.bottom, W: innerWidth, H: innerHeight };
+  return { L: Math.min(opp.left, me.left), R: Math.max(opp.right, me.right), T: opp.top, B: me.bottom, W: viewportWidth(), H: viewportHeight() };
 }
 
 export function TableScene() {
@@ -39,7 +40,14 @@ export function TableScene() {
       if (node) observer.observe(node);
     }
     addEventListener("resize", update);
-    const timer = window.setInterval(update, 1500);
+    // 크기 변화는 ResizeObserver가 잡는다. 위치만 밀리는 드문 경우를 위한 보조 확인은
+    // 연출 프레임과 겹치지 않게 브라우저가 한가할 때만, 4초 간격으로 한다(측정이 레이아웃을 강제하므로).
+    const idle = (window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number }).requestIdleCallback;
+    const timer = window.setInterval(() => {
+      if (document.hidden) return;
+      if (idle) idle(() => update(), { timeout: 2000 });
+      else update();
+    }, 4000);
     return () => { cancelAnimationFrame(frame); observer.disconnect(); removeEventListener("resize", update); clearInterval(timer); };
   }, []);
 

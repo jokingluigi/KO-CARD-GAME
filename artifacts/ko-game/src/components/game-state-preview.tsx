@@ -4,7 +4,7 @@ import { HandScrollControls } from './hand-scroll-controls';
 import { targetChoiceProgress } from '../lib/target-choice-progress';
 import { actionUnavailableReason } from '../game/actions/action-availability';
 import { ownsEffectChoice, effectChoiceExplanation, championAbilityExplanation } from '../lib/battle-action-explanation';
-import { cardPlayPreview, cardPlayPreviewShortText, cardPlayPreviewText } from '../lib/card-play-preview';
+import { cardPlayPreview, cardPlayPreviewShortText, cardPlayPreviewText, summonSpacePreview, summonSpaceText } from '../lib/card-play-preview';
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from './ui/dialog';
 import './battle-action-explanation.css';
 import './perf-smooth.css';
@@ -58,6 +58,7 @@ import { BattleAttackDrag } from './battle-attack-drag';
 import { AttackAim } from './attack-aim';
 import { BattleCardDrag } from './battle-card-drag';
 import { wrestlerEventLine } from './wrestler-event-line';
+import { viewportHeight, viewportWidth } from "../lib/viewport-size";
 import { wrestlerPlayCost } from '@/game/engine/play-wrestler';
 import { AwakeningStatus } from './awakening-status';
 import { ChampionEmoteMenu } from './champion-emote-menu';
@@ -735,11 +736,15 @@ export function GameStatePreview({
       return;
     }
 
-    const eventKeys = state.events.map((event, index) =>
-      presentationEventKey(event, index, state.events),
+    // 이벤트는 뒤에 추가만 된다. 이미 처리한 앞부분 전체의 키를 매번 다시 만들면
+    // 긴 경기에서 상태가 바뀔 때마다 수천 개의 문자열을 만들게 된다(렉).
+    // 처리하지 않은 부분 + 안전 여유 64개만 키를 만들어 확인한다(이미 처리한 키는 그대로 기억).
+    const keyWindowStart = Math.max(0, Math.min(processedEventCountRef.current ?? 0, state.events.length) - 64);
+    const eventKeys = state.events.slice(keyWindowStart).map((event, offset) =>
+      presentationEventKey(event, keyWindowStart + offset, state.events),
     );
-    const newEventEntries = state.events
-      .map((event, index) => ({ event, key: eventKeys[index]! }))
+    const newEventEntries = state.events.slice(keyWindowStart)
+      .map((event, offset) => ({ event, key: eventKeys[offset]! }))
       .filter(({ key }) => !processedEventKeysRef.current.has(key))
       .filter(({ event }) => questPresentationAllowed || (!['CHAMPION_QUEST_COMPLETED', 'CHAMPION_QUEST_PROGRESS'].includes(event.type) && event.reason !== 'CHAMPION_QUEST_REWARD' && !(event.type === 'ENTER_FIELD' && 'entryCause' in event && event.entryCause === 'CHAMPION_DEPLOY')));
     const newEvents = newEventEntries.map(({ event }) => event);
@@ -750,10 +755,10 @@ export function GameStatePreview({
       const destination = !opponent && event.cardInstanceId ? handCardRefs.current.get(event.cardInstanceId) ?? playerHandRef.current : opponentHandRef.current;
       const to = destination?.getBoundingClientRect();
       motion.react((opponent ? opponentDeckRef : playerDeckRef).current,"ZONE");
-      return [{ id: key, fromX: from ? from.left + from.width / 2 : window.innerWidth * .9,
-        fromY: from ? from.top + from.height / 2 : window.innerHeight * .45,
-        toX: to ? to.left + to.width / 2 : window.innerWidth * .4,
-        toY: to ? to.top + to.height / 2 : opponent ? window.innerHeight * .1 : window.innerHeight * .85,
+      return [{ id: key, fromX: from ? from.left + from.width / 2 : viewportWidth() * .9,
+        fromY: from ? from.top + from.height / 2 : viewportHeight() * .45,
+        toX: to ? to.left + to.width / 2 : viewportWidth() * .4,
+        toY: to ? to.top + to.height / 2 : opponent ? viewportHeight() * .1 : viewportHeight() * .85,
         opponent }];
     });
     if (flights.length) setDrawFlights(current=>[...current,...flights].slice(-12));
@@ -906,7 +911,7 @@ export function GameStatePreview({
             : opponentHandRef.current;
           const source = sourceElement
             ? rectSnapshot(sourceElement.getBoundingClientRect())
-            : { left: window.innerWidth / 2 - 90, top: window.innerHeight * 0.42 - 135, width: 180, height: 270 };
+            : { left: viewportWidth() / 2 - 90, top: viewportHeight() * 0.42 - 135, width: 180, height: 270 };
           animations.push({
             kind: "TECHNIQUE",
             card: technique,
@@ -1141,7 +1146,11 @@ export function GameStatePreview({
       if ((action.type === 'PLAY_WRESTLER' || action.type === 'PLAY_TECHNIQUE') && action.cardInstanceId === selectedHandCard.instanceId) {
         const slot = action.type === 'PLAY_WRESTLER' ? action.boardSlot : 0;
         const preview = cardPlayPreview(state, me.id, selectedHandCard, slot);
-        if (preview) previews.set(slot, { short: cardPlayPreviewShortText(preview), full: cardPlayPreviewText(preview) });
+        // 추가 소환이 칸 부족으로 생략되면 사용 전에 알린다(I).
+        const space = summonSpacePreview(state, me.id, selectedHandCard, slot);
+        const spaceNote = space ? summonSpaceText(space) : '';
+        if (preview) previews.set(slot, { short: [cardPlayPreviewShortText(preview), spaceNote].filter(Boolean).join(' · '), full: [cardPlayPreviewText(preview), spaceNote].filter(Boolean).join(' · ') });
+        else if (spaceNote) previews.set(slot, { short: spaceNote, full: spaceNote });
       }
     }
     return previews;
@@ -1211,7 +1220,11 @@ export function GameStatePreview({
   const activePresentationCue = presentationQueue[0];
   const activePresentationCardId = activePresentationCue?.cardInstanceId;
   const activePresentationChampionId = activePresentationCue?.championId;
-  const championUnavailableReason = championActionReady ? '' : actionUnavailableReason(state,{type:'USE_CHAMPION_ABILITY',playerId:me.id});
+  // 상대 턴에는 엔진도 항상 '상대의 턴입니다.'를 돌려준다. 상대 턴 동안 상태가 바뀔 때마다
+  // 전체 상태를 복제해 시험 실행하지 않도록 같은 문구를 바로 쓴다(내 턴에는 기존처럼 실제 엔진으로 확인).
+  const championUnavailableReason = championActionReady ? ''
+    : state.status === 'IN_PROGRESS' && !state.openingMulligan && state.activePlayerId !== me.id && !state.targetingState?.active ? '상대의 턴입니다.'
+    : actionUnavailableReason(state,{type:'USE_CHAMPION_ABILITY',playerId:me.id});
   const selectedBackground = mediaCatalog.backgrounds.find(
     (item) => item.id === state.backgroundId,
   );
@@ -1255,8 +1268,23 @@ export function GameStatePreview({
     setSurrenderConfirming(false);
   }
 
+  // 카드가 화면에 붙는 순간(React 반영 도중) 위치를 재면 카드마다 레이아웃이 강제 계산된다.
+  // 붙을 때의 위치는 다음 프레임에 한 번에 모아서 잰다. 떠날 때의 마지막 위치 측정은 그대로 유지.
+  const pendingPositionReads = React.useRef(new Map<string, () => void>());
+  const positionReadFrame = React.useRef(0);
+  const queuePositionRead = (key: string, read: () => void) => {
+    pendingPositionReads.current.set(key, read);
+    if (positionReadFrame.current) return;
+    positionReadFrame.current = requestAnimationFrame(() => {
+      positionReadFrame.current = 0;
+      const reads = [...pendingPositionReads.current.values()];
+      pendingPositionReads.current.clear();
+      for (const read of reads) read();
+    });
+  };
+  React.useEffect(() => () => cancelAnimationFrame(positionReadFrame.current), []);
   function setHandCardRef(cardId: string, element: HTMLDivElement | null) {
-    if (element) { handCardRefs.current.set(cardId, element); lastHandPositionsRef.current.set(cardId, element.getBoundingClientRect()); }
+    if (element) { handCardRefs.current.set(cardId, element); queuePositionRead('hand:' + cardId, () => { if (element.isConnected) lastHandPositionsRef.current.set(cardId, element.getBoundingClientRect()); }); }
     else { const old=handCardRefs.current.get(cardId); if(old?.isConnected)lastHandPositionsRef.current.set(cardId,old.getBoundingClientRect()); handCardRefs.current.delete(cardId); }
   }
 
@@ -1275,7 +1303,7 @@ export function GameStatePreview({
       const rect = node.getBoundingClientRect();
       lastCardPositionsRef.current.set(cardId, { left: rect.left, top: rect.top, width: rect.width, height: rect.height });
     };
-    if (element) { boardCardRefs.current.set(cardId, element); remember(element); }
+    if (element) { boardCardRefs.current.set(cardId, element); queuePositionRead('board:' + cardId, () => { if (element.isConnected) remember(element); }); }
     else { const old = boardCardRefs.current.get(cardId); if (old?.isConnected) remember(old); boardCardRefs.current.delete(cardId); }
   }
   // 잔렉 방지: 카드마다 '고정된' 연결 함수를 써서, 화면이 다시 그려질 때마다
@@ -1316,9 +1344,9 @@ export function GameStatePreview({
       if (rect) return { left: rect.left + rect.width / 2, top: rect.top + rect.height * 0.35 };
     }
     if (cue.kind === "QUEST_COMPLETE") {
-      return { left: window.innerWidth / 2, top: window.innerHeight / 2 };
+      return { left: viewportWidth() / 2, top: viewportHeight() / 2 };
     }
-    return { left: window.innerWidth / 2, top: window.innerHeight * 0.42 };
+    return { left: viewportWidth() / 2, top: viewportHeight() * 0.42 };
   }
 
   function currentCards(nextState: GameState) {
@@ -1521,6 +1549,7 @@ export function GameStatePreview({
                 <div className="ko-champion-core flex items-start gap-2 md:gap-3">
                  <div
                     ref={championRef}
+                    data-champion-owner={opp.id}
                     data-champion-protected={opponentChampionProtected}
                     data-defeated={state.status === "FINISHED" && state.loserId === opp.id}
                     className={`ko-opponent-champion group relative flex h-28 w-20 flex-col items-center justify-center rounded-sm border-2 bg-neutral-900 md:h-40 md:w-28 ${
@@ -2042,6 +2071,7 @@ export function GameStatePreview({
                         else if (onEmote && state.status === 'IN_PROGRESS') setEmoteOpen((open) => !open);
                       }
                     }}
+                    data-champion-owner={me.id}
                     className={`ko-player-champion relative flex h-28 w-20 shrink-0 cursor-pointer flex-col items-center justify-center overflow-hidden rounded-sm border-2 bg-neutral-900 md:h-40 md:w-28 ${me.champion?.questCompleted && questPresentationAllowed ? 'ko-quest-awakened-portrait border-amber-400' : effectTargeting && validEffectTargetIds.has(me.id) ? 'cursor-crosshair border-amber-400 shadow-[0_0_15px_rgba(251,191,36,0.5)]' : 'border-blue-600 shadow-[0_0_15px_rgba(37,99,235,0.2)]'} ${activePresentationChampionId === me.champion?.id || activePresentationCue?.playerId === me.id ? 'presentation-card-pulse' : ''}`}
                   >
                     {blackGold && <ChampionPortraitFrame awakened={Boolean(me.champion?.questCompleted)} name={playerChampionName || me.champion?.name || "챔피언"} health={mySurvivalHealth} maxHealth={me.champion?.maxHealth ?? 20}/>}

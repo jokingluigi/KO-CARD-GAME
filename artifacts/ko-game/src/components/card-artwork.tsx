@@ -69,13 +69,19 @@ function CardArtworkRequest({
   useLayoutEffect(() => {
     const el = boxRef.current;
     if (!el || !resizable) return;
-    const measure = () => {
-      const w = el.getBoundingClientRect().width;
+    const pick = (w: number) =>
       setBoxW((old) => (w > 0 && (old === 0 || w > old * 1.25 || w < old * .6) ? Math.ceil(w) : old));
-    };
-    measure();
-    if (typeof ResizeObserver === "undefined") return undefined;
-    const ro = new ResizeObserver(measure);
+    // 그림이 나타날 때마다 즉시 재면 그때마다 레이아웃이 강제 계산된다(카드가 많으면 렉).
+    // ResizeObserver는 레이아웃 직후 크기를 알려 주므로 그 값만 쓴다. 미지원 브라우저만 직접 잰다.
+    if (typeof ResizeObserver === "undefined") {
+      pick(el.getBoundingClientRect().width);
+      return undefined;
+    }
+    const ro = new ResizeObserver((entries) => {
+      const entry = entries[entries.length - 1];
+      const box = entry?.borderBoxSize?.[0];
+      pick(box ? box.inlineSize : entry?.contentRect.width ?? 0);
+    });
     ro.observe(el);
     return () => ro.disconnect();
   }, [resizable, displaySrc]);

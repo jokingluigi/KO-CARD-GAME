@@ -193,3 +193,36 @@ test("V18: 업그레이드 실패는 실제 이유 하나만 짧게 보여 준�
   assert.equal(cardPlayPreviewShortText(preview), "2골드 · 업그레이드 안 됨: 골드 부족 · 소환 시 3/2");
   assert.doesNotMatch(cardPlayPreviewText(preview), /·유효|조건 미충족\)/);
 });
+
+test("I: 추가 소환이 필드 칸 부족으로 생략되면 사용 전에 알려 준다(규칙은 그대로)", async () => {
+  const { summonSpacePreview, summonSpaceText } = await import("./card-play-preview");
+  const token = { ...definitions.find((d) => d.cardType === "WRESTLER")!, id: "space-token", name: "칸 시험 토큰", isToken: true };
+  const summoner = {
+    id: "space-summoner", name: "칸 시험 소환사", cardType: "WRESTLER" as const,
+    cost: 1, attack: 1, health: 1, keywords: [],
+    abilities: [{ trigger: "ENTER_FIELD" as const, effects: [{ type: "STRUCTURED" as const, action: "SUMMON" as const,
+      values: { definitionRef: { id: "space-token" }, count: 2 } }] }],
+  };
+  const state = fixture(5);
+  for (const p of state.players) p.champion!.quest = null;
+  state.cardPool = [...definitions, token as never, summoner as never];
+  const card = generateCardInstance(summoner as never, { instanceId: "space-card" });
+  state.players[0].hand = [card];
+  // 빈 칸 하나만 남긴다
+  const filler = definitions.find((d) => d.cardType === "WRESTLER")!;
+  state.players[0].board = [0, 1, 2, 3].map((i) => (i < 3 ? { ...generateCardInstance(filler, { instanceId: "fill-" + i }), boardSlot: i } : null)) as never;
+  const before = structuredClone(state);
+  const preview = summonSpacePreview(state, "player-1", card, 3);
+  assert.deepEqual(state, before, "미리보기는 실제 상태를 바꾸지 않는다");
+  assert.ok(preview, "칸 부족 안내가 나와야 한다");
+  assert.equal(preview!.wanted, 2);
+  assert.equal(preview!.actual, 0);
+  assert.match(summonSpaceText(preview!), /2장 중 2장은 나오지 않아요/);
+  // 실제 규칙: 본체만 나오고 추가 소환은 생략(변경 없음)
+  const played = executeAction(structuredClone(state), { type: "PLAY_WRESTLER", playerId: "player-1", cardInstanceId: "space-card", boardSlot: 3 });
+  assert.ok(played.success);
+  // 칸이 넉넉하면 안내 없음
+  const roomy = structuredClone(state);
+  roomy.players[0].board = [null, null, null, null] as never;
+  assert.equal(summonSpacePreview(roomy, "player-1", roomy.players[0].hand[0]!, 0), null);
+});

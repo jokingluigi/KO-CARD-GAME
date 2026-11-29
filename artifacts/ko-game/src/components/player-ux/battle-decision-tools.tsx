@@ -18,6 +18,7 @@ import {
   basicAttackForecast,
   FORECAST_LIMITATION,
 } from "./attack-forecast-policy";
+import { viewportHeight, viewportWidth } from "../../lib/viewport-size";
 type Nodes = RefObject<Map<string, HTMLDivElement>>;
 /** Fit actual text dimensions, including larger reading settings, inside the viewport. */
 function AnchoredNotice({
@@ -51,7 +52,7 @@ function AnchoredNotice({
       const left = Math.max(
         8,
         Math.min(
-          innerWidth - box.width - 8,
+          viewportWidth() - box.width - 8,
           anchor.x + anchor.width / 2 - box.width / 2,
         ),
       );
@@ -61,7 +62,7 @@ function AnchoredNotice({
           : anchor.bottom + 8;
       const top = Math.max(
         8,
-        Math.min(innerHeight - box.height - 8, preferred),
+        Math.min(viewportHeight() - box.height - 8, preferred),
       );
       setPosition((old) =>
         old?.left === left && old.top === top ? old : { left, top },
@@ -187,8 +188,8 @@ export function AttackForecast({
         const r = entry[1]!.getBoundingClientRect();
         return {
           id: entry[0],
-          x: Math.min(Math.max(8, r.x), Math.max(8, innerWidth - 220)),
-          y: r.y > 132 ? r.y - 118 : Math.min(innerHeight - 116, r.bottom + 4),
+          x: Math.min(Math.max(8, r.x), Math.max(8, viewportWidth() - 220)),
+          y: r.y > 132 ? r.y - 118 : Math.min(viewportHeight() - 116, r.bottom + 4),
         };
       });
     };

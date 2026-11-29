@@ -133,6 +133,33 @@ export function eventTitle(
   const visibleName = (id?: string) =>
     (id?.startsWith("champion-") ? championSourceName(state, id, event.sourceContext) : null) ??
     cardName(state, id, viewerPlayerId);
+  // 소환·생성된 토큰이 이후 게임에서 사라지면(소멸) 어느 구역에도 남지 않아 이름을 못 찾았다.
+  // 소환은 공개 정보이고 생성은 본인에게만 보이므로, 그 경우 이벤트에 기록된 카드 종류로 이름을 찾는다.
+  const namedOrDefinition = (id?: string) => {
+    const named = visibleName(id);
+    if (named !== "알 수 없는 카드" || !event.cardDefinitionId) return named;
+    return (
+      state.cardPool?.find((definition) => definition.id === event.cardDefinitionId)?.name ??
+      getCardDefinition(event.cardDefinitionId)?.name ??
+      named
+    );
+  };
+  // 무엇 때문에 생겼는지: 챔피언 능력 또는 다른 카드의 효과
+  const sourceSuffix = () => {
+    const context = event.sourceContext;
+    const champion = context?.sourceChampionDefinitionId
+      ? championSourceName(state, `champion-${context.sourceChampionDefinitionId}`, context)
+      : event.source?.type === "CARD" && event.source.cardInstanceId?.startsWith("champion-")
+        ? championSourceName(state, event.source.cardInstanceId, context)
+        : null;
+    if (champion) return ` (${champion})`;
+    const sourceId = event.source?.type === "CARD" ? event.source.cardInstanceId : undefined;
+    if (sourceId && sourceId !== event.cardInstanceId) {
+      const name = visibleName(sourceId);
+      if (name !== "알 수 없는 카드") return ` (${name} 효과)`;
+    }
+    return "";
+  };
   const subject = (target: GameEvent["target"]) =>
     target?.type === "CARD"
       ? visibleName(target.cardInstanceId)
@@ -160,11 +187,11 @@ export function eventTitle(
     case "CARD_PLAYED":
       return `${visibleName(event.cardInstanceId)} 플레이`;
     case "ENTER_FIELD":
-      return `${visibleName(event.cardInstanceId)} 소환`;
+      return `${namedOrDefinition(event.cardInstanceId)} 소환${sourceSuffix()}`;
     case "CARD_GENERATED":
       return event.playerId === viewerPlayerId
-        ? `${visibleName(event.cardInstanceId)} 생성`
-        : "카드 생성";
+        ? `${namedOrDefinition(event.cardInstanceId)} 생성${sourceSuffix()}`
+        : `카드 생성${sourceSuffix()}`;
     case "CARD_TRANSFORMED": {
       const next =
         state.cardPool?.find((definition) => definition.id === event.reason) ??

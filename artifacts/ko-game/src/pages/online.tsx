@@ -3,6 +3,7 @@ import "@/components/lux-quiet.css";
 import { ArrowLeft, Bot, Crown, Layers, LoaderCircle, Shield, Swords, Users } from "lucide-react";
 import { CardArtwork } from "@/components/card-artwork";
 import { fetchDecks, type Deck } from "@/lib/decks-client";
+import { fetchBosses } from "@/lib/boss-client";
 import { SitePresenceLight } from "@/components/site-presence";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useLocation } from "wouter";
@@ -39,6 +40,15 @@ export default function Online() {
       clearTimeout(timer);
     };
   }, [retryDraft]);
+  // 보스전: 들어가기 전에 열린 보스가 있는지 버튼에 알려 준다(드래프트와 같은 방식).
+  const [bossCount, setBossCount] = useState<number | "loading" | "error">("loading");
+  useEffect(() => {
+    let active = true;
+    fetchBosses()
+      .then((value) => { if (active) setBossCount(value.bosses?.length ?? 0); })
+      .catch(() => { if (active) setBossCount("error"); });
+    return () => { active = false; };
+  }, []);
   const [, navigate] = useLocation();
   const [activeMatchId, setActiveMatchId] = useState<string | null>(null);
   const [checkingActiveMatch, setCheckingActiveMatch] = useState(true);
@@ -137,7 +147,7 @@ export default function Online() {
                 </button>
                 <div className="kplay-sub">
                   <button type="button" className="kplay-tile" data-testid="button-mode-ai" onClick={() => navigate(ROUTES.AI_MATCH)}><Bot className="h-6 w-6" aria-hidden="true" /><b>AI 대전</b><small>컴퓨터와 연습해요</small></button>
-                  <button type="button" className="kplay-tile" data-testid="button-mode-boss" onClick={() => navigate("/boss")}><Crown className="h-6 w-6" aria-hidden="true" /><b>보스전</b><small>강한 보스를 차례로 쓰러뜨려요</small></button>
+                  <button type="button" className="kplay-tile" data-testid="button-mode-boss" disabled={bossCount === 0} onClick={() => navigate("/boss")}><Crown className="h-6 w-6" aria-hidden="true" /><b>보스전</b><small>{bossCount === "loading" ? "확인 중…" : bossCount === "error" ? "강한 보스를 차례로 쓰러뜨려요" : bossCount === 0 ? "지금은 열린 보스 없음" : `열린 보스 ${bossCount}명`}</small></button>
                   <button type="button" className="kplay-tile" data-testid="button-online-friendly" onClick={() => navigate(ROUTES.ONLINE_FRIENDLY)}><Users className="h-6 w-6" aria-hidden="true" /><b>친선전</b><small>방 코드로 친구와</small></button>
                   <button type="button" className="kplay-tile" data-testid="button-mode-draft" disabled={draft !== "enabled"} onClick={() => navigate("/draft")}><Layers className="h-6 w-6" aria-hidden="true" /><b>드래프트</b><small>{draft === "enabled" ? "카드를 골라 새 덱으로" : draft === "loading" ? "확인 중…" : draft === "error" ? "상태 확인 실패" : "지금은 쉬는 중"}</small></button>
                 </div>

@@ -293,7 +293,8 @@ export function ChampionBattleActor({
   const setReady = (url: string, sprite: boolean) => setLoaded({ id: loadIdentity, url, sprite });
   const displayUrl = ready || selected?.url;
   // 화면에 그릴 땐 줄인 그림 (휴대폰 메모리 절약). 표정 판단은 원래 주소로.
-  const spriteW = useRef(spriteImageWidth());
+  const spriteW = useRef<number>(0);
+  if (!spriteW.current) spriteW.current = spriteImageWidth();
   const shownUrl = sizedImage(displayUrl, spriteW.current);
   const currentSet =
     displayAwakened && config?.awakening === "REPLACE"

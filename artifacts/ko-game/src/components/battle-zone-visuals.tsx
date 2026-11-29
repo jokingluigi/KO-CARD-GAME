@@ -7,13 +7,20 @@ import './effect-readability.css';
 type Refs={hand:RefObject<Map<string,HTMLDivElement>>;board:RefObject<Map<string,HTMLDivElement>>};
 /** A bounded decorative channel. It never joins the action/presentation busy gate. */
 export function BattleZoneVisuals({state,hand,board,introActive}:{state:GameState;introActive:boolean}&Refs){
- const host=useRef<HTMLSpanElement>(null),previous=useRef(state),positions=useRef(new Map<string,DOMRect>()),motions=useRef<Animation[]>([]);
+ const host=useRef<HTMLSpanElement>(null),previous=useRef(state),positions=useRef(new Map<string,DOMRect>()),motions=useRef<Animation[]>([]),snapshotFrame=useRef(0);
  const ready=state.status==='IN_PROGRESS'&&!introActive&&!state.openingMulligan;
  const wasReady=useRef(ready),[flights,setFlights]=useState<CardLeaveAnimationState[]>([]);
  useEffect(()=>{
   const before=previous.current;previous.current=state;
   const root=host.current?.closest('.ko-game-stage'),old=positions.current;
-  const current=new Map<string,DOMRect>();for(const [id,n]of [...board.current,...hand.current])current.set(id,n.getBoundingClientRect());positions.current=current;
+  // 위치 측정은 레이아웃을 강제하므로(상태가 바뀔 때마다 모든 카드 측정 = 렉) 필요할 때만 한다.
+  // current: 이번 상태의 위치. 떠나는 카드가 있을 때만 즉시 잰다.
+  // 다음 비교용 스냅샷은 렌더가 끝난 다음 프레임에 잰다(레이아웃이 이미 계산된 시점).
+  let currentCache:Map<string,DOMRect>|null=null;
+  const measureAll=()=>{const m=new Map<string,DOMRect>();for(const [id,n]of [...board.current,...hand.current])m.set(id,n.getBoundingClientRect());return m;};
+  const currentRect=(id:string)=>{currentCache??=measureAll();return currentCache.get(id);};
+  cancelAnimationFrame(snapshotFrame.current);
+  snapshotFrame.current=requestAnimationFrame(()=>{positions.current=currentCache??measureAll();});
   const reset=before.gameId!==state.gameId||before.events.length>state.events.length;
   motions.current.forEach(a=>a.cancel());motions.current=[];
   const animate=(n:Element|null|undefined,frames:Keyframe[],duration=260,delay=0)=>{if(!n||prefersReducedMotion())return;try{motions.current.push(n.animate(frames,{duration,delay,easing:'ease-out'}));}catch{}};
@@ -32,7 +39,7 @@ export function BattleZoneVisuals({state,hand,board,introActive}:{state:GameStat
    const self=p.playerId===state.players[0].id,side=self?'player':'opponent';
    const destination=p.kind==='RETURN_DECK'?root?.querySelector(`.ko-${side}-zones [data-deck-count]`):self&&p.card?hand.current.get(p.card.instanceId):root?.querySelector(`.ko-${side}-hand`);
    if(!destination)continue;const target=destination.getBoundingClientRect();
-   const source=old.get(p.sourceId??'')??current.get(p.sourceId??'');
+   const source=old.get(p.sourceId??'')??currentRect(p.sourceId??'');
    const card=p.card;
    if(!card&&self)continue;
    const from=source??{left:target.left,top:target.top-24,width:Math.min(80,target.width),height:112};
@@ -46,7 +53,7 @@ export function BattleZoneVisuals({state,hand,board,introActive}:{state:GameStat
    if(state.events.slice(before.events.length).some(e=>e.type==='CARD_TEXT_GRANTED'&&e.cardInstanceId===card.instanceId))animate(node.querySelector('[data-card-rules]'),[{filter:'brightness(1.6)'},{filter:'brightness(1)'}]);
   }
  },[state,introActive,ready,hand,board]);
- useLayoutEffect(()=>()=>{motions.current.forEach(a=>a.cancel());},[]);
+ useLayoutEffect(()=>()=>{motions.current.forEach(a=>a.cancel());cancelAnimationFrame(snapshotFrame.current);},[]);
  useLayoutEffect(()=>{const clear=()=>{setFlights([]);positions.current=new Map([...board.current,...hand.current].map(([id,node])=>[id,node.getBoundingClientRect()]));};window.addEventListener('resize',clear);return()=>window.removeEventListener('resize',clear);},[]);
  return <><span ref={host} hidden/>{flights.map(animation=><CardLeaveAnimation key={animation.id} animation={animation} onComplete={()=>setFlights(items=>items.filter(x=>x.id!==animation.id))}/>)}</>;
 }

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react';
 import { prefersReducedMotion } from './presentation-config';
 import { MOTION_EASING } from './presentation-policy';
+import { viewportHeight, viewportWidth } from "../lib/viewport-size";
 
 /** Cosmetic Web Animations are optional, including implementations that exist but reject a property. */
 function animatePresentation(element: HTMLElement | null | undefined, frames: Keyframe[], options: KeyframeAnimationOptions): Animation | undefined {
@@ -43,7 +44,7 @@ export function useHandMotion(elements:RefObject<ReadonlyMap<string,HTMLElement>
   for(const a of running.current)a.cancel();running.current=[];
   const next=new Map<string,DOMRect>();
   for(const [id,element] of elements.current??[])next.set(id,element.getBoundingClientRect());
-  if(!prefersReducedMotion()&&(!viewport.current||viewport.current===`${window.innerWidth}x${window.innerHeight}`)) {
+  if(!prefersReducedMotion()&&(!viewport.current||viewport.current===`${viewportWidth()}x${viewportHeight()}`)) {
    for(const [id,element] of elements.current??[]) {
     if(element.closest('[data-dragging=true],[data-drag-returning=true],.ko-hand-card--selected')||element.querySelector('[data-dragging=true]'))continue;
     const before=interrupted.get(id)??previous.current.get(id),after=next.get(id)!;
@@ -57,7 +58,7 @@ export function useHandMotion(elements:RefObject<ReadonlyMap<string,HTMLElement>
     }
    }
   }
-  viewport.current=`${window.innerWidth}x${window.innerHeight}`;previous.current=next;
+  viewport.current=`${viewportWidth()}x${viewportHeight()}`;previous.current=next;
  },[elements,identity]);
  useEffect(()=>{
   const stop=()=>{for(const a of running.current)a.cancel();running.current=[];};

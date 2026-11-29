@@ -24,6 +24,7 @@ import {
 } from "@workspace/cosmetics";
 import "./cosmetics.css";
 import { prefersReducedMotion } from "./presentation-config";
+import { viewportHeight, viewportWidth } from "../lib/viewport-size";
 export const BattleCosmeticsContext = createContext<MatchCosmetics>({});
 /** Current controller owns presentation, determined by canonical player ID, never screen position. */
 export function useCosmeticImage(
@@ -116,7 +117,7 @@ function ChampionEmoteBubble({
       const windowNode=anchor.current?.querySelector<HTMLElement>('.ko-portrait-window')??anchor.current;
       const rect=windowNode?.getBoundingClientRect();
       if(!rect)return;
-      const {left,top,size,tail}=championEmoteLayout(rect,{width:innerWidth,height:innerHeight},self);
+      const {left,top,size,tail}=championEmoteLayout(rect,{width:viewportWidth(),height:viewportHeight()},self);
       setLayout((old) =>
         old &&
         old.left === left &&
@@ -279,7 +280,7 @@ export function CosmeticEmoteTools({
               left: Math.max(
                 8,
                 Math.min(
-                  innerWidth - Math.min(320, innerWidth - 16) - 8,
+                  viewportWidth() - Math.min(320, viewportWidth() - 16) - 8,
                   rect?.left ?? 8,
                 ),
               ),
@@ -288,7 +289,7 @@ export function CosmeticEmoteTools({
               top: Math.max(
                 8,
                 Math.min(
-                  innerHeight - Math.min(420, innerHeight - 16),
+                  viewportHeight() - Math.min(420, viewportHeight() - 16),
                   rect?.bottom ?? 8,
                 ),
               ),

@@ -2,6 +2,7 @@ import {createContext,useCallback,useContext,useEffect,useRef,useState,type RefO
 import {boardHop,boardHopFrames,effectiveImpact,combatCameraFrames,impactFrames,impactRank,parseShakeMode,SHAKE_STORAGE_KEY,type ScreenImpact,type ShakeMode} from './screen-impact-policy';
 import {readCombatPreferences,impactMultiplier} from './combat-preferences';
 import {prefersReducedMotion} from './presentation-config';
+import { viewportHeight, viewportWidth } from "../lib/viewport-size";
 type ImpactApi={request:(impact:ScreenImpact)=>boolean;mode:ShakeMode;setMode:(mode:ShakeMode)=>void;isActive:()=>boolean};
 const fallback:ImpactApi={request:()=>false,mode:'FULL',setMode:()=>{},isActive:()=>false};
 export const ScreenImpactContext=createContext<ImpactApi>(fallback);
@@ -32,7 +33,7 @@ export function useScreenImpactManager(container:RefObject<HTMLDivElement|null>,
   const active=current.current;
   if(active&&performance.now()<active.until&&(impactRank(active.event.profile)>impactRank(event.profile)||(impactRank(active.event.profile)===impactRank(event.profile)&&active.event.profile.amplitude>event.profile.amplitude)))return false;
   clear();
-  const reduced=prefersReducedMotion(),multiplier=impactMultiplier(readCombatPreferences().intensity),profile=effectiveImpact({...event.profile,amplitude:event.profile.amplitude*multiplier,wave:event.profile.wave*multiplier},{width:innerWidth,height:innerHeight},modeRef.current,reduced);
+  const reduced=prefersReducedMotion(),multiplier=impactMultiplier(readCombatPreferences().intensity),profile=effectiveImpact({...event.profile,amplitude:event.profile.amplitude*multiplier,wave:event.profile.wave*multiplier},{width:viewportWidth(),height:viewportHeight()},modeRef.current,reduced);
   current.current={event,until:performance.now()+profile.duration};
   const stage=container.current?.querySelector<HTMLElement>('.ko-game-stage'),background=container.current?.querySelector<HTMLElement>('.ko-cinematic-background');
   const animate=(node:HTMLElement|null|undefined,frames:Keyframe[],duration:number)=>{

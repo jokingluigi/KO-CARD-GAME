@@ -1,5 +1,6 @@
 import {useLayoutEffect,useEffect,useRef,type RefObject} from 'react';
 import {prefersReducedMotion} from './presentation-config';
+import { viewportHeight, viewportWidth } from "../lib/viewport-size";
 const flights=new Set<()=>void>();
 export function clearInterfaceFlights(){for(const stop of [...flights])stop();}
 export function flyBetween(from:Element|null|undefined,to:Element|null|undefined,reverse=false) {
@@ -25,14 +26,14 @@ export function useGridReflow(root:RefObject<HTMLElement|null>,signature:unknown
    visual.set(n.dataset.motionKey!,{x:old.x+(Number.isFinite(offset[0])?offset[0]:0),y:old.y+(Number.isFinite(offset[1])?offset[1]:0)});
   });
   motions.current.forEach(a=>a.cancel());motions.current.clear();
-  const next=new Map<string,DOMRect>(),size=`${innerWidth}x${innerHeight}`;
+  const next=new Map<string,DOMRect>(),size=`${viewportWidth()}x${viewportHeight()}`;
   root.current?.querySelectorAll<HTMLElement>('[data-motion-key]').forEach(n=>{
    const id=n.dataset.motionKey!,r=n.getBoundingClientRect(),old=visual.get(id);next.set(id,new DOMRect(r.x+scrollX,r.y+scrollY,r.width,r.height));
-   if(prefersReducedMotion()||!r.width||!r.height||r.bottom<0||r.top>innerHeight||(viewport.current&&viewport.current!==size))return;
+   if(prefersReducedMotion()||!r.width||!r.height||r.bottom<0||r.top>viewportHeight()||(viewport.current&&viewport.current!==size))return;
    const dx=old?old.x-r.x-scrollX:0,dy=old?old.y-r.y-scrollY:0;
    const moved=old&&Math.hypot(dx,dy)>1;
    if(!moved&&(!previous.current.size||old))return;
-   const local=moved&&Math.abs(dx)<innerWidth*.7&&Math.abs(dy)<innerHeight*.7;
+   const local=moved&&Math.abs(dx)<viewportWidth()*.7&&Math.abs(dy)<viewportHeight()*.7;
    try{
     const animation=n.animate(local?[{translate:`${dx}px ${dy}px`},{translate:'0px 0px'}]:[{opacity:.35,translate:'0px 5px'},{opacity:1,translate:'0px 0px'}],{duration:local?240:160,easing:'cubic-bezier(.2,.8,.2,1)'});
     motions.current.set(n,animation);
@@ -71,6 +72,6 @@ export function returnToCatalogCard(node:HTMLElement|null) {
  if(!node?.isConnected)return;
  node.focus({preventScroll:true});
  const rect=node.getBoundingClientRect();
- if(rect.top<0||rect.bottom>window.innerHeight)node.scrollIntoView({block:'nearest',behavior:'instant'});
+ if(rect.top<0||rect.bottom>viewportHeight())node.scrollIntoView({block:'nearest',behavior:'instant'});
  try{node.animate([{outline:'2px solid #e8c777',outlineOffset:'3px'},{outline:'2px solid transparent',outlineOffset:'3px'}],{duration:prefersReducedMotion()?180:650});}catch{}
 }

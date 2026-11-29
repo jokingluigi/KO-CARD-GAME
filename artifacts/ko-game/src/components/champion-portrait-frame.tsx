@@ -108,10 +108,11 @@ function HealthTrack({
     setTrail((current) => Math.max(current, old.ratio));
     setMode("hit");
     // 3차 6. 깎인 만큼의 체력바 조각이 떨어져 나간다 (숫자는 그대로 진짜 값)
-    spawnHealthChunk(barRef.current, old.ratio, ratio);
+    // 체력바 위치 측정은 레이아웃을 강제하므로 다음 프레임에서 한다(조각은 1프레임 늦게 떨어질 뿐).
+    const chunkFrame = requestAnimationFrame(() => spawnHealthChunk(barRef.current, old.ratio, ratio));
     const hold = setTimeout(() => { setMode("drain"); setTrail(ratio); }, 520);
     const rest = setTimeout(() => setMode("idle"), 1300);
-    return () => { clearTimeout(hold); clearTimeout(rest); };
+    return () => { cancelAnimationFrame(chunkFrame); clearTimeout(hold); clearTimeout(rest); };
   }, [ratio, maxHealth]);
   return (
     <span ref={barRef} className="ko-portrait-health-track" data-mode={mode} aria-hidden="true">

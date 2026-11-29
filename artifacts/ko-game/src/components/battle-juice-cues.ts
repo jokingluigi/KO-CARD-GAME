@@ -2,6 +2,7 @@ import type { PresentationCue } from './presentation-feedback';
 import { audience, shout } from './audience-bus';
 import { arenaQuake, arenaTail, dodgeMoment, finisherSilence, isMyChampionAt, noteTargetDamage, resetDamageStreak, spawnArmorShatter, spawnFocusLines, spawnHurtVignette, spawnKoStamp } from './hit-feel';
 import { juiceSound, registerComboHit, spawnClashSparks, cardElement, crowdReact, fadeScorches, resetCombo, spawnChromaSplit, spawnMiss, spawnOverkill, spawnScorch, spawnShieldTing, spawnSilenceInk, spawnStatPop, spawnTableLight, spawnTurnSweep } from './battle-juice';
+import { viewportHeight, viewportWidth } from "../lib/viewport-size";
 
 /** 효과 연출 신호(cue)마다 덧붙는 타격감. 전투 공격은 attack-animation 쪽에서 따로 처리한다. */
 export function juiceForCue(cue: PresentationCue, lethal = false) {
@@ -42,7 +43,7 @@ export function juiceForCue(cue: PresentationCue, lethal = false) {
 export function attackJuice(animation: { damage: number; counterDamage?: number; finishingBlow?: boolean; targetKind: 'CARD' | 'CHAMPION'; geometry: { source: { top: number; height: number; left?: number; width?: number } };
     target?: { instanceId: string; currentHealth: number } | null; attacker?: { instanceId: string; currentHealth: number }; targetPlayerId?: string },
   contact: { x: number; y: number }, target: { left: number; top: number; width: number; height: number }) {
-  const mine = animation.geometry.source.top + animation.geometry.source.height / 2 > innerHeight / 2;
+  const mine = animation.geometry.source.top + animation.geometry.source.height / 2 > viewportHeight() / 2;
   const dmg = Math.max(0, animation.damage);
   if (dmg > 0) registerComboHit(mine);
   if ((animation.counterDamage ?? 0) > 0 && animation.targetKind === 'CARD') spawnClashSparks(contact.x, contact.y, Math.max(dmg, animation.counterDamage ?? 0));

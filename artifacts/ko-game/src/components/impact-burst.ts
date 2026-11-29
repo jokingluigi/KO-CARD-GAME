@@ -2,6 +2,7 @@ import {canvasRatio} from "./canvas-budget";
 import { readCombatPreferences } from './combat-preferences';
 import { crackShapes, damageSplashPath, impactBurstProfile, type ImpactBurstProfile } from './impact-burst-model';
 import './impact-burst.css';
+import { viewportHeight, viewportWidth } from "../lib/viewport-size";
 
 /**
  * Slam effects are fire-and-forget DOM layers on document.body: the dust and the
@@ -19,7 +20,7 @@ function profileFor(damage: number, finisher: boolean, reduced: boolean): Impact
     quality: prefs.quality,
     flash: prefs.flash,
     reduced: reduced || prefs.reducedMotion,
-    viewportMin: Math.min(window.innerWidth, window.innerHeight),
+    viewportMin: Math.min(viewportWidth(), viewportHeight()),
   });
 }
 
@@ -56,9 +57,9 @@ export function spawnImpactBurst({ x, y, dx, dy, damage, finisher = false, reduc
   document.body.appendChild(root);
 
   const context = canvas.getContext('2d');
-  const ratio = canvasRatio(window.innerWidth,window.innerHeight,2,canvas);
-  canvas.width = Math.round(window.innerWidth * ratio);
-  canvas.height = Math.round(window.innerHeight * ratio);
+  const ratio = canvasRatio(viewportWidth(),viewportHeight(),2,canvas);
+  canvas.width = Math.round(viewportWidth() * ratio);
+  canvas.height = Math.round(viewportHeight() * ratio);
   context?.scale(ratio, ratio);
 
   const rand = (a: number, b: number) => a + Math.random() * (b - a);
@@ -95,7 +96,7 @@ export function spawnImpactBurst({ x, y, dx, dy, damage, finisher = false, reduc
   if (cracks.length) {
     crackCanvas = document.createElement('canvas');
     crackCanvas.className = 'ko-impact-cracks';
-    const width = stageRect?.width ?? window.innerWidth, height = stageRect?.height ?? window.innerHeight;
+    const width = stageRect?.width ?? viewportWidth(), height = stageRect?.height ?? viewportHeight();
     crackCanvas.width = Math.round(width * ratio);
     crackCanvas.height = Math.round(height * ratio);
     crackCanvas.style.width = `${width}px`;
@@ -123,7 +124,7 @@ export function spawnImpactBurst({ x, y, dx, dy, damage, finisher = false, reduc
     const step = Math.max(0, Math.min(34, now - last));
     last = now;
     if (context) {
-      context.clearRect(0, 0, window.innerWidth, window.innerHeight);
+      context.clearRect(0, 0, viewportWidth(), viewportHeight());
       const elapsed = (now - start) / profile.life;
       // Cracks split open fast (revealed outward from the centre), hold, then fade.
       if (crackContext && crackCanvas) {
@@ -297,9 +298,9 @@ export function spawnLandingDust({ left, top, width, height, weight }: {
   root.appendChild(canvas);
   document.body.appendChild(root);
   const context = canvas.getContext('2d');
-  const ratio = canvasRatio(window.innerWidth,window.innerHeight,2,canvas);
-  canvas.width = Math.round(window.innerWidth * ratio);
-  canvas.height = Math.round(window.innerHeight * ratio);
+  const ratio = canvasRatio(viewportWidth(),viewportHeight(),2,canvas);
+  canvas.width = Math.round(viewportWidth() * ratio);
+  canvas.height = Math.round(viewportHeight() * ratio);
   context?.scale(ratio, ratio);
   const rand = (a: number, b: number) => a + Math.random() * (b - a);
   const life = 520 + w * 120;
@@ -323,7 +324,7 @@ export function spawnLandingDust({ left, top, width, height, weight }: {
     const now = performance.now(), step = Math.max(0, Math.min(34, now - last));
     last = now;
     if (context) {
-      context.clearRect(0, 0, window.innerWidth, window.innerHeight);
+      context.clearRect(0, 0, viewportWidth(), viewportHeight());
       for (const d of puffs) {
         d.age += step;
         if (d.age >= d.life) continue;

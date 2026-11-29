@@ -21,6 +21,7 @@ import { audioManager } from '../audio/audio-manager';
 
 import {useScreenImpact} from './screen-impact';
 import {impactRank,summonImpact,summonTimeline,summonFrames,summonPose,hasBoardWideImpact,type SummonPose} from './screen-impact-policy';
+import { viewportHeight, viewportWidth } from "../lib/viewport-size";
 
 export const TECHNIQUE_REVEAL_HOLD_MS = 160;
 export const TECHNIQUE_REVEAL_TOTAL_MS = PRESENTATION_CONFIG.techniqueRevealMs;
@@ -58,9 +59,9 @@ export function CardPlayAnimation({
   const [landed,setLanded]=useState(false);
   const screen=useScreenImpact(),screenRef=useRef(screen);screenRef.current=screen;
   const managed=useCinematicAvailable();
-  const [viewport,setViewport]=useState(()=>({width:window.innerWidth,height:window.innerHeight}));
+  const [viewport,setViewport]=useState(()=>({width:viewportWidth(),height:viewportHeight()}));
   useEffect(()=>{
-    const resize=()=>setViewport({width:window.innerWidth,height:window.innerHeight});
+    const resize=()=>setViewport({width:viewportWidth(),height:viewportHeight()});
     window.addEventListener('resize',resize);
     return()=>window.removeEventListener('resize',resize);
   },[]);
@@ -96,10 +97,10 @@ export function CardPlayAnimation({
     : target ? Math.min(target.width/Math.max(source.width,1),target.height/Math.max(source.height,1)) : 1;
   const targetLeft = animation.kind === "TECHNIQUE"
     ? reveal.left
-    : target ? target.left + (target.width - source.width * targetScale) / 2 : window.innerWidth / 2 - source.width / 2;
+    : target ? target.left + (target.width - source.width * targetScale) / 2 : viewportWidth() / 2 - source.width / 2;
   const targetTop = animation.kind === "TECHNIQUE"
     ? reveal.top
-    : target ? target.top + (target.height - source.height * targetScale) / 2 : window.innerHeight / 2 - source.height / 2;
+    : target ? target.top + (target.height - source.height * targetScale) / 2 : viewportHeight() / 2 - source.height / 2;
   const travelX = targetLeft - source.left;
   const travelY = targetTop - source.top;
   const style = {
@@ -122,7 +123,7 @@ export function CardPlayAnimation({
   useEffect(() => {
     completedRef.current=false;landedRef.current=false;setLanded(false);
     // 15. 낸 카드의 코스트만큼 골드 동전이 카드로 빨려 들어간다 (직접 낸 카드만).
-    if(!animation.batchId&&!document.hidden)try{const golds=document.querySelectorAll('[data-resource="gold"]');const mine=source.top+source.height/2>innerHeight/2;spawnCostCoins(golds[mine?golds.length-1:0]?.getBoundingClientRect(),{x:source.left+source.width/2,y:source.top+source.height/2},Math.max(0,animation.card.currentCost??0));}catch{/* visual only */}
+    if(!animation.batchId&&!document.hidden)try{const golds=document.querySelectorAll('[data-resource="gold"]');const mine=source.top+source.height/2>viewportHeight()/2;spawnCostCoins(golds[mine?golds.length-1:0]?.getBoundingClientRect(),{x:source.left+source.width/2,y:source.top+source.height/2},Math.max(0,animation.card.currentCost??0));}catch{/* visual only */}
     if(finisherSpell)audioManager.playImpactOverlay(import.meta.env.BASE_URL+'sfx/spell-cast.wav',34,6);
     // A soft whoosh as a card leaves the hand.
     else if(animation.kind==='WRESTLER'&&!reduced&&!document.hidden)audioManager.playImpactOverlay(import.meta.env.BASE_URL+'sfx/card-lift.wav',arrival?32:26,3);
@@ -133,12 +134,12 @@ export function CardPlayAnimation({
     // turning light rays and a glowing card while it hangs over its slot.
     // On phones a legendary / champion hovers big and centred so its art reads through the effects.
     let pose:SummonPose=summonPose(profile);
-    if(arrival&&window.innerWidth<700){
+    if(arrival&&viewportWidth()<700){
       const tw=source.width*targetScale,th=source.height*targetScale;
-      const boost=Math.max(pose.boost,Math.min(window.innerWidth*.46,window.innerHeight*.34*(tw/Math.max(1,th)))/Math.max(1,tw));
+      const boost=Math.max(pose.boost,Math.min(viewportWidth()*.46,viewportHeight()*.34*(tw/Math.max(1,th)))/Math.max(1,tw));
       const bw=tw*boost,bh=th*boost;
-      const left=Math.min(Math.max(8,targetLeft-(bw-tw)/2),window.innerWidth-bw-8);
-      const top=Math.max(56,Math.min(targetTop-pose.lift,window.innerHeight*.46-bh/2));
+      const left=Math.min(Math.max(8,targetLeft-(bw-tw)/2),viewportWidth()-bw-8);
+      const top=Math.max(56,Math.min(targetTop-pose.lift,viewportHeight()*.46-bh/2));
       pose={...pose,boost,lift:targetTop-top,dx:left-targetLeft};
     }
     const hangStart=Math.max(0,timing.landing-pose.slam-pose.hang);
@@ -192,7 +193,7 @@ export function CardPlayAnimation({
       frame=requestAnimationFrame(tick);
       if(motion)motion.onfinish=()=>{land();finish();};
     }
-    const spellImpact=animation.kind==='TECHNIQUE'&&(finisherSpell||hasBoardWideImpact(definition?.abilities))?window.setTimeout(()=>{if(!finisherSpell)audioManager.playImpactOverlay(import.meta.env.BASE_URL+'sfx/spell-impact.wav',40,6);screenRef.current.request({id:'spell-impact:'+occurrenceId,profile:finisherSpell?summonImpact(6,'CHAMPION'):summonImpact(Math.max(5,impactCost)),x:innerWidth/2,y:innerHeight*.45,radial:true,nearby:true});},finisherSpell?Math.round(duration*.78):Math.min(360,Math.round(duration*.28))):null;
+    const spellImpact=animation.kind==='TECHNIQUE'&&(finisherSpell||hasBoardWideImpact(definition?.abilities))?window.setTimeout(()=>{if(!finisherSpell)audioManager.playImpactOverlay(import.meta.env.BASE_URL+'sfx/spell-impact.wav',40,6);screenRef.current.request({id:'spell-impact:'+occurrenceId,profile:finisherSpell?summonImpact(6,'CHAMPION'):summonImpact(Math.max(5,impactCost)),x:viewportWidth()/2,y:viewportHeight()*.45,radial:true,nearby:true});},finisherSpell?Math.round(duration*.78):Math.min(360,Math.round(duration*.28))):null;
     // Spells burn away into arcane dust once they have been read.
     let burn:Animation|undefined;
     const burnAt=Math.round(duration*.78);

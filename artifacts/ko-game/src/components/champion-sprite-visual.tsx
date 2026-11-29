@@ -33,6 +33,7 @@ import { audioManager } from "../audio/audio-manager";
 import { spawnArrivalBlast } from "./card-arrival";
 import { spawnImpactBurst } from "./impact-burst";
 import { auraStyle, hitSilhouette, idleFidget, landingThud, speakBounce, turnLean } from "./champion-life";
+import { viewportHeight, viewportWidth } from "../lib/viewport-size";
 export function ChampionSpriteVisual({
   children,
   cue,
@@ -85,12 +86,12 @@ export function ChampionSpriteVisual({
     if (!host.current) return;
     // 잔렉 방지: 크기 감시기가 이미 알려주는 높이를 쓰고, 다시 재지 않는다.
     let lastHeight = -1;
-    const update = (measured?: number) => {
-      if (!host.current) return;
-      const height = measured ?? host.current.getBoundingClientRect().height;
-      if (Math.abs(height - lastHeight) < 0.5) return;
-      lastHeight = height;
-      setHeight(height);
+    // 배치용 CSS 변수(세로 축·최소 움직임)는 화면 배치가 바뀔 때만 달라진다.
+    // 크기 변화 알림마다 getComputedStyle을 부르면 스타일 계산이 강제되므로, 처음과 창 크기 변경 때만 읽는다.
+    let cssDirty = true;
+    const readLayoutVars = () => {
+      if (!cssDirty || !host.current) return;
+      cssDirty = false;
       const css = getComputedStyle(host.current);
       setCentered(
         css.getPropertyValue("--sprite-battle-axis").trim() === "vertical",
@@ -99,13 +100,29 @@ export function ChampionSpriteVisual({
         Number(css.getPropertyValue("--sprite-motion-floor")) || 0.35,
       );
     };
+    const update = (measured?: number) => {
+      if (!host.current) return;
+      const height = measured ?? host.current.getBoundingClientRect().height;
+      if (Math.abs(height - lastHeight) < 0.5) return;
+      lastHeight = height;
+      setHeight(height);
+      readLayoutVars();
+    };
     update();
     const observer = new ResizeObserver((entries) => {
       const box = entries[entries.length - 1]?.borderBoxSize?.[0];
       update(box ? box.blockSize : entries[entries.length - 1]?.contentRect.height);
     });
     observer.observe(host.current);
-    return () => observer.disconnect();
+    const layoutChanged = () => {
+      cssDirty = true;
+      lastHeight = -1;
+    };
+    window.addEventListener("resize", layoutChanged);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", layoutChanged);
+    };
   }, []);
   const motionKey = JSON.stringify(motion ?? {});
   const profile = resolveMotion(motion);
@@ -148,7 +165,22 @@ export function ChampionSpriteVisual({
     }
     played.current = cue.id;
     if (document.hidden) return;
-    const node = body.current,
+    // 렉 방지: 반영 직후(레이아웃 효과 안)에서 위치를 재면 레이아웃이 강제로 한 번 더 계산되고,
+    // 이어지는 상태 변경으로 또 계산된다. 다음 프레임에서 시작해 브라우저의 원래 레이아웃 계산과 합친다
+    // (움직임 시작이 1프레임 늦어질 뿐 동작·순서는 같다).
+    let disposeRun: (() => void) | undefined;
+    const activeCue = cue;
+    const startFrame = requestAnimationFrame(() => {
+      if (!body.current || !host.current) return;
+      disposeRun = run();
+    });
+    return () => {
+      cancelAnimationFrame(startFrame);
+      disposeRun?.();
+    };
+    function run(): () => void {
+    const cue = activeCue;
+    const node = body.current!,
       anchor = host.current!,
       rect = anchor.getBoundingClientRect(),
       motions: Animation[] = [];
@@ -223,7 +255,7 @@ export function ChampionSpriteVisual({
       gestureDirection,
       motion,
       vertical,
-    ),rect,{width:innerWidth,height:innerHeight});
+    ),rect,{width:viewportWidth(),height:viewportHeight()});
     const saved = continuity.current;
     if (saved?.identity === identity && saved.set === setIdentity) {
       frames[0] = {
@@ -331,6 +363,7 @@ export function ChampionSpriteVisual({
       document.removeEventListener("visibilitychange", hidden);
       window.removeEventListener("resize", clear);
     };
+    }
   }, [cue?.id, identity, setIdentity, reduced, revision, motionKey]);
   // 9. 상대 턴에 가끔 까딱 / 14. 말할 때 통통
   const movingRef = useRef(false);
