@@ -247,7 +247,15 @@ export async function deliverImage(
     send(response, original, IMMUTABLE_CACHE);
     return true;
   }
-  convertInBackground(key, raw, folder, webp, width);
+  const conversion=convertInBackground(key, raw, folder, webp, width);
+  // A small requested thumbnail often encodes faster than transferring its PNG.
+  // Give it a short bounded chance; keep the original fallback and concurrency/RSS guards.
+  if(width&&width<=640&&conversion){
+    let timer:ReturnType<typeof setTimeout>|undefined;
+    const quick=await Promise.race([conversion,new Promise<null>(resolve=>{timer=setTimeout(()=>resolve(null),150);})]);
+    if(timer)clearTimeout(timer);
+    if(quick){send(response,quick,IMMUTABLE_CACHE);return true;}
+  }
   send(response, { buffer: raw.buffer, contentType: type }, SHORT_CACHE);
   return true;
 }

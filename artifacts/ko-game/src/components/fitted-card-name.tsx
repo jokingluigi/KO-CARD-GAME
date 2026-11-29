@@ -1,6 +1,6 @@
-import { useLayoutEffect, useRef } from "react";
+import { memo, useLayoutEffect, useRef } from "react";
 /** Keep the complete title within the actual frame nameplate, including late-loaded custom frames. */
-export function FittedCardName({
+function FittedCardNameView({
   text,
   className,
 }: {
@@ -14,9 +14,13 @@ export function FittedCardName({
     if (!element || !box) return;
     let disposed = false,
       frame = 0;
+    let lastBox = "";
     const measure = () => {
       frame = 0;
       if (disposed || !box.clientWidth || !box.clientHeight) return;
+      const key = box.clientWidth + ":" + box.clientHeight;
+      if (lastBox === key) return;
+      lastBox = key;
       element.style.fontSize = "";
       const style = getComputedStyle(element),
         base = parseFloat(style.fontSize),
@@ -40,14 +44,19 @@ export function FittedCardName({
     };
     const observer = new ResizeObserver(schedule);
     observer.observe(box);
-    document.fonts.addEventListener("loadingdone", schedule);
-    void document.fonts.ready.then(schedule);
+    const fontChanged = () => {
+      lastBox = "";
+      schedule();
+    };
+    document.fonts.addEventListener("loadingdone", fontChanged);
+    if (document.fonts.status !== "loaded")
+      void document.fonts.ready.then(fontChanged);
     measure();
     return () => {
       disposed = true;
       observer.disconnect();
       cancelAnimationFrame(frame);
-      document.fonts.removeEventListener("loadingdone", schedule);
+      document.fonts.removeEventListener("loadingdone", fontChanged);
     };
   }, [text, className]);
   return (
@@ -60,3 +69,5 @@ export function FittedCardName({
     </span>
   );
 }
+
+export const FittedCardName = memo(FittedCardNameView);

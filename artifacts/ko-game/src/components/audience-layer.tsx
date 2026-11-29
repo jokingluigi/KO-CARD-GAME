@@ -1,3 +1,4 @@
+import {createPortal} from 'react-dom';
 import React from 'react';
 import { audioManager } from '../audio/audio-manager';
 import { readCombatPreferences } from './combat-preferences';
@@ -74,7 +75,9 @@ function LiveCounter({ gameId }: { gameId: string }) {
   );
 }
 
-export function AudienceLayer({ gameId, tension, finished }: {
+export function AudienceLayer({ gameId, tension, finished, captionHost, captionsAllowed=true }: {
+  captionHost?:HTMLElement|null;
+  captionsAllowed?:boolean;
   gameId: string;
   /** 0~1: 체력이 낮아지고 경기가 길어질수록 커진다 */
   tension: number;
@@ -128,16 +131,19 @@ export function AudienceLayer({ gameId, tension, finished }: {
   // 4·6. 외침과 중계 자막
   const [shouts, setShouts] = React.useState<Array<{ id: number; text: string; side: 'top' | 'bottom'; x: number }>>([]);
   const [caption, setCaption] = React.useState<{ id: number; text: string; tone: string } | null>(null);
-  const captionQueue = React.useRef<Array<{ text: string; tone: string }>>([]);
+  const captionQueue = React.useRef<Array<{ text: string; tone: string;at:number }>>([]);
   const captionBusy = React.useRef(false);
+  const captionTimer=React.useRef<number|null>(null);
+  const recentCaption=React.useRef({text:"",at:0});
   const showNextCaption = React.useCallback(() => {
-    const next = captionQueue.current.shift();
+    const next = captionQueue.current.splice(0).filter(c=>Date.now()-c.at<1500).at(-1);
     if (!next) { captionBusy.current = false; setCaption(null); return; }
     captionBusy.current = true;
     setCaption({ id: Date.now() + Math.random(), ...next });
-    window.setTimeout(showNextCaption, 2600);
+    captionTimer.current=window.setTimeout(showNextCaption, 2600);
   }, []);
 
+  React.useEffect(()=>{captionQueue.current=[];setCaption(null);captionBusy.current=false;if(captionTimer.current)clearTimeout(captionTimer.current);return()=>{if(captionTimer.current)clearTimeout(captionTimer.current);};},[gameId,captionsAllowed]);
   // 2. 웅성거림
   const murmur = React.useRef<HTMLAudioElement | null>(null);
   const swell = React.useRef(0);
@@ -198,8 +204,9 @@ export function AudienceLayer({ gameId, tension, finished }: {
         return;
       }
       case 'caption':
-        if (captionQueue.current.length > 2) captionQueue.current.shift();
-        captionQueue.current.push({ text: signal.text, tone: signal.tone ?? 'info' });
+        if(!captionsAllowed||recentCaption.current.text===signal.text&&Date.now()-recentCaption.current.at<6000)return;
+        recentCaption.current={text:signal.text,at:Date.now()};
+        captionQueue.current=[{ text: signal.text, tone: signal.tone ?? 'info',at:Date.now() }];
         if (!captionBusy.current) showNextCaption();
         return;
       case 'boo': {
@@ -211,7 +218,7 @@ export function AudienceLayer({ gameId, tension, finished }: {
       case 'chant': chant(); return;
       case 'sweep': return; // 관중석이 상시 없으니 조명 훑기도 없음
     }
-  }), [enabled, setTemp, showNextCaption, chant, gameId]);
+  }), [enabled, setTemp, showNextCaption, chant, gameId,captionsAllowed]);
 
   if (!enabled) return null;
   return (
@@ -224,11 +231,11 @@ export function AudienceLayer({ gameId, tension, finished }: {
       {shouts.map((s) => (
         <span key={s.id} className={`ka-shout ka-shout--${s.side}`} style={{ left: `${s.x}%` }} aria-hidden="true">{s.text}</span>
       ))}
-      {caption && (
-        <div key={caption.id} className={`ka-caption ka-caption--${caption.tone}`} role="status">
+      {caption && captionsAllowed && captionHost && createPortal(
+        <span key={caption.id} className={`ka-caption ka-caption--${caption.tone}`} role="status">
           <span className="ka-caption__tag">중계</span>
           <span className="ka-caption__text">{caption.text}</span>
-        </div>
+        </span>,captionHost
       )}
     </div>
   );

@@ -1,0 +1,24 @@
+[
+  {
+    "width": 390,
+    "height": 844,
+    "noTarget": true,
+    "sequentialChoice": true,
+    "committedCancel": true,
+    "protectedClock": true,
+    "handNavigation": true,
+    "errors": [],
+    "writes": []
+  },
+  {
+    "width": 1440,
+    "height": 900,
+    "noTarget": true,
+    "sequentialChoice": true,
+    "committedCancel": true,
+    "protectedClock": true,
+    "handNavigation": true,
+    "errors": [],
+    "writes": []
+  }
+]

@@ -1,0 +1,17 @@
+✔ current Blackmac empty enemy field is illegal, explains the engine reason and never spends gold (10.100281ms)
+✔ gold and valid-target explanations are actual engine failures (1.372556ms)
+✔ current Life Exchange: two serialized stages, first commitment pays once, second cancellation preserves committed cost and graveyard (11.819997ms)
+✔ invalid second target does not commit another charge or discard the valid selection (2.12272ms)
+✔ linked generated identity agrees with the reviewed text, without rewriting unrelated character speech (0.37373ms)
+✔ existing completion copy already prioritizes linked finisher over stale upgrade reward text (0.796644ms)
+✔ one input state explains connectivity, server wait, playback and off-turn choices consistently (0.232919ms)
+✔ authority grants bounded event playback, optional text earns no credit, replay cannot add time (0.780669ms)
+✔ canonical match unit is shared by raw draft result 22 and combat 22: both 11 (0.154822ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1462.858035

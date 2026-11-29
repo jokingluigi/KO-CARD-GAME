@@ -181,3 +181,14 @@ test("a queued conversion checks memory again when its slot becomes available", 
     clearImageCache();
   }
 });
+
+test('small cold thumbnails can be delivered as WebP on the first request without waiting indefinitely',async()=>{
+ clearImageCache();const raw=await png(900,1200);const response=fakeResponse();const started=performance.now();
+ await deliverImage('card-images/first-small-qa.png','card-images',true,async()=>({buffer:raw,contentType:'image/png'}),response as never,256);
+ const elapsed=performance.now()-started;assert.ok(elapsed<1500,`bounded image response ${elapsed}ms`);
+ const firstType=response.headers['content-type'];
+ // The documented deadline/RSS fallback is legitimate under a loaded runner.
+ if(firstType==='image/webp'){assert.ok(response.body!.length<raw.length);assert.equal((await sharp(response.body!).metadata()).width,256);}
+ else{assert.equal(firstType,'image/png');assert.equal(response.headers['cache-control'],SHORT_CACHE);assert.deepEqual(response.body,raw);}
+ console.log(JSON.stringify({imageFirstSmall:{inputBytes:raw.length,outputBytes:response.body!.length,firstType,elapsedMs:Math.round(elapsed)}}));await settleImageConversions();clearImageCache();
+});

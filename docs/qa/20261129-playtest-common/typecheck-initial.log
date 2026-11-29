@@ -1,0 +1,5 @@
+artifacts/ko-game/src/lib/target-choice-progress.ts(28,111): error TS2345: Argument of type 'ScriptTarget | StructuredTarget | undefined' is not assignable to parameter of type 'StructuredTarget | undefined'.
+  Type 'ScriptTarget' is not assignable to type 'StructuredTarget'.
+    Types of property 'owner' are incompatible.
+      Type '"SELF" | "ALL" | "ENEMY" | undefined' is not assignable to type '"SELF" | "ALL" | "ENEMY"'.
+        Type 'undefined' is not assignable to type '"SELF" | "ALL" | "ENEMY"'.

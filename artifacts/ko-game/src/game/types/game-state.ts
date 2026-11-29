@@ -134,6 +134,10 @@ export interface GameState {
   waitingForFinisherPlayerId?: string;
   waitingForProgramPlayerId?: string;
   waitingForFinisherCastPlayerId?: string;
+  /** Presentation metadata granted by the match authority, never a client claim. */
+  presentationDeadlineAt?: number;
+  presentationClockMs?: number;
+  presentationTurnCreditMs?: number;
   targetingState?: {
     catalogChoice?: {definitionIds:string[]};
     finisherChoice?: { optionIds: string[] };
@@ -147,6 +151,8 @@ export interface GameState {
     championRewardReplacement?: { championId: string; token: CardInstance };
      phase?: 'PRE_COMMIT' | 'POST_COMMIT';
      playRollback?: GameState;
+     /** Safe public cancellation hint; never serializes the hidden undo snapshot. */
+     cancelRestoresPayment?: boolean;
      pendingAction?: {
        type: 'PLAY_TECHNIQUE' | 'USE_ACTIVE' | 'USE_CHAMPION_ABILITY';
        cardInstanceId?: string;

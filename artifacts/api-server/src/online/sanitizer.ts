@@ -72,6 +72,7 @@ function sanitizeTargetingState(
   const safe = { ...targetingState };
   if(safe.handAddition?.playerId!==viewerId)delete safe.handAddition;
   // Undo snapshots are authoritative server state, including hidden zones.
+  safe.cancelRestoresPayment=Boolean(targetingState.playRollback);
   delete safe.playRollback;
   safe.validTargetIds = targetingState.validTargetIds.filter((id) => !hiddenCardIds.has(id));
   safe.selectedTargetIds = targetingState.selectedTargetIds.filter((id) => !hiddenCardIds.has(id));

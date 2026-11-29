@@ -78,22 +78,20 @@ export const TRAINING_DUMMY_DEFINITIONS: CardDefinition[] = [
 
 let runtimeCardDefinitions: CardDefinition[] = [];
 
+let definitionLookup:Map<string,CardDefinition>|null=null;
+let catalogSnapshot:CardDefinition[]|null=null;
 export function setRuntimeCardDefinitions(
   definitions: CardDefinition[],
 ): void {
   runtimeCardDefinitions = definitions;
+  definitionLookup=null;catalogSnapshot=null;
 }
 
 export function getCardDefinition(
   definitionId: string,
 ): CardDefinition | undefined {
-  return [
-    ...runtimeCardDefinitions,
-    ...TEST_CARD_DEFINITIONS,
-    ...KEYWORD_TEST_CARD_DEFINITIONS,
-    TEST_CHAMPION_TOKEN_DEFINITION,
-    ...TRAINING_DUMMY_DEFINITIONS,
-  ].find((card) => card.id === definitionId);
+  if(!definitionLookup){definitionLookup=new Map();for(const card of [...runtimeCardDefinitions,...TEST_CARD_DEFINITIONS,...KEYWORD_TEST_CARD_DEFINITIONS,TEST_CHAMPION_TOKEN_DEFINITION,...TRAINING_DUMMY_DEFINITIONS])if(!definitionLookup.has(card.id))definitionLookup.set(card.id,card);}
+  return definitionLookup.get(definitionId);
 }
 
 export function createTestDeck(
@@ -126,5 +124,6 @@ export function createDeckFromDefinitionIds(
 }
 
 export function getCardDefinitions(): CardDefinition[] {
-  return [...new Map([...runtimeCardDefinitions, ...TEST_CARD_DEFINITIONS, ...KEYWORD_TEST_CARD_DEFINITIONS, TEST_CHAMPION_TOKEN_DEFINITION].map(card => [card.id, card])).values()];
+  catalogSnapshot??=[...new Map([...runtimeCardDefinitions, ...TEST_CARD_DEFINITIONS, ...KEYWORD_TEST_CARD_DEFINITIONS, TEST_CHAMPION_TOKEN_DEFINITION].map(card => [card.id, card])).values()];
+  return catalogSnapshot.slice();
 }

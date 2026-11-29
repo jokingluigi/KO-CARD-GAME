@@ -108,12 +108,14 @@ export function ResultTools({
   deck,
   onRematch,
   onChooseDeck,
+  chooseDeckLabel = "덱 바꿔 대전",
   disabled,
 }: {
   state: GameState;
   deck?: DeckRecord;
   onRematch?: () => void | Promise<void>;
   onChooseDeck?: () => void;
+  chooseDeckLabel?: string;
   disabled?: boolean;
 }) {
   const shelf = useShelf(),
@@ -211,7 +213,7 @@ export function ResultTools({
           disabled={disabled}
           onClick={onChooseDeck}
         >
-          덱 바꿔 대전
+          {chooseDeckLabel}
         </button>
       )}
       <button

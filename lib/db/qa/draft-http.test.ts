@@ -1160,3 +1160,20 @@ test("cosmetic snapshots and image emotes also use the real public Draft PvP tra
   assert.equal((await request('cos-a',`/draft/sessions/${id}/commands`,'POST',{type:'ABORT',version:current.version,requestId:crypto.randomUUID()})).status,200);
  }
 });
+
+test('forced playback credits persist in Draft HTTP, duplicate actions do not grant more, and optional emotes grant none',async()=>{
+ const {fixture}=await import('../../../artifacts/ko-game/qa/playtest-common-fixture');
+ let v=(await request('cos-a','/draft/sessions','POST',{mode:'PVP'})).body;
+ const invite=(await request('cos-b',`/draft/sessions/${v.id}/invitation`)).body;
+ const joined=await request('cos-b',`/draft/sessions/${v.id}/commands`,'POST',{type:'JOIN',version:invite.version,requestId:crypto.randomUUID()});assert.equal(joined.status,200,JSON.stringify(joined.body));
+ const initial=fixture();initial.players[0].id='PLAYER_ONE';initial.players[1].id='PLAYER_TWO';initial.activePlayerId='PLAYER_ONE';initial.gameId=v.id;
+ const start=Date.now();await replaceState(v.id,s=>{s.phase='BATTLE';s.seats.forEach((seat:any)=>seat.championId='hero');s.battle=initial;s.gameplayStartsAt=start-1;s.turnDeadline=start+90000;s.lastSeen=[start,start];});
+ const send=async(action:any,requestId=crypto.randomUUID())=>{const r=await stored(v.id);return request('cos-a',`/draft/sessions/${v.id}/actions`,'POST',{expectedVersion:r.version,requestId,action});};
+ const begun=await send({type:'BEGIN_TARGETED_ACTION',action:{type:'PLAY_TECHNIQUE',cardInstanceId:'spell'}});assert.equal(begun.status,200,JSON.stringify(begun.body));
+ const before=await stored(v.id),id=crypto.randomUUID();const selected=await send({type:'CONFIRM_PRECOMMIT_TARGET',targetId:'ally'},id);assert.equal(selected.status,200,JSON.stringify(selected.body));
+ const after=await stored(v.id);assert.ok(after.state.battle.presentationClockMs>=1400);assert.equal(after.state.turnDeadline-before.state.turnDeadline,after.state.battle.presentationClockMs);assert.ok(after.state.battle.presentationDeadlineAt>Date.now());
+ const duplicate=await request('cos-a',`/draft/sessions/${v.id}/actions`,'POST',{expectedVersion:before.version,requestId:id,action:{type:'CONFIRM_PRECOMMIT_TARGET',targetId:'ally'}});assert.equal(duplicate.status,200);const replay=await stored(v.id);assert.equal(replay.state.turnDeadline,after.state.turnDeadline);assert.equal(replay.state.battle.presentationClockMs,after.state.battle.presentationClockMs);
+ const emote=await send({type:'EMOTE',emote:'HELLO'});assert.equal(emote.status,200);const optional=await stored(v.id);assert.equal(optional.state.turnDeadline,replay.state.turnDeadline);assert.equal(optional.state.battle.presentationClockMs,replay.state.battle.presentationClockMs);
+ const snapshot=(await request('cos-a',`/draft/sessions/${v.id}/battle`)).body;assert.equal(snapshot.turnDeadlineAt,optional.state.turnDeadline);assert.equal(snapshot.state.presentationDeadlineAt,optional.state.battle.presentationDeadlineAt);
+ const abort=await request('cos-a',`/draft/sessions/${v.id}/commands`,'POST',{type:'ABORT',version:optional.version,requestId:crypto.randomUUID()});assert.equal(abort.status,200);
+});

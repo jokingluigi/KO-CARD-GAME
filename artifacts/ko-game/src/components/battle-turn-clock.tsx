@@ -11,11 +11,13 @@ export function BattleTurnClock({
   deadline,
   offset = 0,
   compact = false,
+  pauseUntil,
 }: {
   seconds: number;
   deadline?: number | null;
   offset?: number;
   compact?: boolean;
+  pauseUntil?: number;
 }) {
   const [, setNow] = useState(Date.now);
   useEffect(() => {
@@ -40,7 +42,7 @@ export function BattleTurnClock({
       window.removeEventListener("focus", update);
     };
   }, [deadline, offset]);
-  const remaining = secondsUntil(deadline, offset, Date.now(), seconds);
+  const remaining = Math.min(seconds,secondsUntil(deadline, offset, Math.max(Date.now(),(pauseUntil??0)-offset), seconds));
   const rope=!compact&&deadline!=null&&remaining<=ROPE_SECONDS&&remaining>0;
   if (compact)
     return (

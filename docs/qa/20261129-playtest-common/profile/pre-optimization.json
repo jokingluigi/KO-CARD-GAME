@@ -1,0 +1,450 @@
+[
+  {
+    "phase": "baseline",
+    "metrics": [
+      {
+        "history": 0,
+        "elapsed": 5402,
+        "long": [
+          {
+            "duration": 71,
+            "start": 2501.599999997765
+          },
+          {
+            "duration": 898,
+            "start": 2573.699999999255
+          },
+          {
+            "duration": 270,
+            "start": 3507.39999999851
+          },
+          {
+            "duration": 198,
+            "start": 3844.89999999851
+          },
+          {
+            "duration": 68,
+            "start": 4235.599999997765
+          },
+          {
+            "duration": 381,
+            "start": 4312.599999997765
+          },
+          {
+            "duration": 97,
+            "start": 4768.39999999851
+          },
+          {
+            "duration": 88,
+            "start": 4917.599999997765
+          },
+          {
+            "duration": 276,
+            "start": 5171.699999999255
+          },
+          {
+            "duration": 152,
+            "start": 5481
+          },
+          {
+            "duration": 253,
+            "start": 5708.699999999255
+          },
+          {
+            "duration": 376,
+            "start": 6121.199999999255
+          },
+          {
+            "duration": 257,
+            "start": 6520.39999999851
+          },
+          {
+            "duration": 269,
+            "start": 6847.89999999851
+          },
+          {
+            "duration": 293,
+            "start": 7221.699999999255
+          },
+          {
+            "duration": 253,
+            "start": 7542.300000000745
+          }
+        ]
+      },
+      {
+        "history": 1500,
+        "elapsed": 6497,
+        "long": [
+          {
+            "duration": 274,
+            "start": 8060.5
+          },
+          {
+            "duration": 894,
+            "start": 8347.300000000745
+          },
+          {
+            "duration": 480,
+            "start": 9246.39999999851
+          },
+          {
+            "duration": 325,
+            "start": 9826.89999999851
+          },
+          {
+            "duration": 271,
+            "start": 10194.199999999255
+          },
+          {
+            "duration": 84,
+            "start": 10466.300000000745
+          },
+          {
+            "duration": 157,
+            "start": 10590.5
+          },
+          {
+            "duration": 121,
+            "start": 10749.599999997765
+          },
+          {
+            "duration": 110,
+            "start": 10872
+          },
+          {
+            "duration": 546,
+            "start": 10997.5
+          },
+          {
+            "duration": 338,
+            "start": 11949.599999997765
+          },
+          {
+            "duration": 176,
+            "start": 12323.39999999851
+          },
+          {
+            "duration": 262,
+            "start": 12572.89999999851
+          },
+          {
+            "duration": 53,
+            "start": 12863
+          },
+          {
+            "duration": 329,
+            "start": 12987.39999999851
+          },
+          {
+            "duration": 176,
+            "start": 13346.800000000745
+          },
+          {
+            "duration": 266,
+            "start": 13595.599999997765
+          },
+          {
+            "duration": 209,
+            "start": 13952.199999999255
+          },
+          {
+            "duration": 127,
+            "start": 14178.800000000745
+          }
+        ]
+      }
+    ],
+    "errors": [],
+    "hottest": [
+      [
+        "(program) ",
+        3610
+      ],
+      [
+        "exports.jsxDEV react_jsx-dev-runtime.js?v=125d97de",
+        2048
+      ],
+      [
+        "getBoundingClientRect ",
+        1455
+      ],
+      [
+        "(idle) ",
+        525
+      ],
+      [
+        "Scene black-gold-board.tsx",
+        216
+      ],
+      [
+        "ReactElement react_jsx-dev-runtime.js?v=125d97de",
+        132
+      ],
+      [
+        "measure fitted-card-rules.tsx",
+        108
+      ],
+      [
+        "exports.jsx chunk-EFOJUQG6.js?v=588ffe23",
+        99
+      ],
+      [
+        "measure fitted-card-name.tsx",
+        89
+      ],
+      [
+        "react-stack-bottom-frame react-dom_client.js?v=78c09497",
+        87
+      ],
+      [
+        "(garbage collector) ",
+        83
+      ],
+      [
+        "createTask ",
+        66
+      ],
+      [
+        "get ready ",
+        63
+      ],
+      [
+        "run ",
+        61
+      ],
+      [
+        "CardRenderer card-renderer.tsx",
+        58
+      ]
+    ]
+  },
+  {
+    "phase": "work",
+    "metrics": [
+      {
+        "history": 0,
+        "elapsed": 5055,
+        "long": [
+          {
+            "duration": 77,
+            "start": 2117.10000000149
+          },
+          {
+            "duration": 885,
+            "start": 2194.2000000029802
+          },
+          {
+            "duration": 279,
+            "start": 3081
+          },
+          {
+            "duration": 51,
+            "start": 3407.800000000745
+          },
+          {
+            "duration": 227,
+            "start": 3460.400000002235
+          },
+          {
+            "duration": 81,
+            "start": 3915.60000000149
+          },
+          {
+            "duration": 310,
+            "start": 4015.400000002235
+          },
+          {
+            "duration": 96,
+            "start": 4367.60000000149
+          },
+          {
+            "duration": 282,
+            "start": 4808.900000002235
+          },
+          {
+            "duration": 135,
+            "start": 5126.900000002235
+          },
+          {
+            "duration": 233,
+            "start": 5425.300000000745
+          },
+          {
+            "duration": 274,
+            "start": 5770.10000000149
+          },
+          {
+            "duration": 159,
+            "start": 6065
+          },
+          {
+            "duration": 265,
+            "start": 6294.60000000149
+          },
+          {
+            "duration": 60,
+            "start": 6577.20000000298
+          },
+          {
+            "duration": 232,
+            "start": 6703.10000000149
+          },
+          {
+            "duration": 132,
+            "start": 6957.10000000149
+          }
+        ]
+      },
+      {
+        "history": 1500,
+        "elapsed": 5747,
+        "long": [
+          {
+            "duration": 332,
+            "start": 7244.900000002235
+          },
+          {
+            "duration": 947,
+            "start": 7577.5
+          },
+          {
+            "duration": 372,
+            "start": 8524.800000000745
+          },
+          {
+            "duration": 224,
+            "start": 8986.20000000298
+          },
+          {
+            "duration": 61,
+            "start": 9244.60000000149
+          },
+          {
+            "duration": 205,
+            "start": 9323.300000000745
+          },
+          {
+            "duration": 72,
+            "start": 9529
+          },
+          {
+            "duration": 79,
+            "start": 9609.10000000149
+          },
+          {
+            "duration": 60,
+            "start": 9691.10000000149
+          },
+          {
+            "duration": 330,
+            "start": 9762.900000002235
+          },
+          {
+            "duration": 128,
+            "start": 10139.800000000745
+          },
+          {
+            "duration": 253,
+            "start": 10620.70000000298
+          },
+          {
+            "duration": 139,
+            "start": 10893.900000002235
+          },
+          {
+            "duration": 214,
+            "start": 11101.20000000298
+          },
+          {
+            "duration": 245,
+            "start": 11445.5
+          },
+          {
+            "duration": 167,
+            "start": 11713.20000000298
+          },
+          {
+            "duration": 288,
+            "start": 11944.800000000745
+          },
+          {
+            "duration": 53,
+            "start": 12260.20000000298
+          },
+          {
+            "duration": 261,
+            "start": 12382
+          },
+          {
+            "duration": 164,
+            "start": 12661.20000000298
+          }
+        ]
+      }
+    ],
+    "errors": [],
+    "hottest": [
+      [
+        "(program) ",
+        3013
+      ],
+      [
+        "exports.jsxDEV react_jsx-dev-runtime.js?v=da784b18",
+        2000
+      ],
+      [
+        "getBoundingClientRect ",
+        1462
+      ],
+      [
+        "(idle) ",
+        594
+      ],
+      [
+        "measure fitted-card-name.tsx",
+        155
+      ],
+      [
+        "Scene black-gold-board.tsx?t=1795918604255",
+        128
+      ],
+      [
+        "ReactElement react_jsx-dev-runtime.js?v=da784b18",
+        118
+      ],
+      [
+        "measure fitted-card-rules.tsx?t=1795918433948",
+        100
+      ],
+      [
+        "react-stack-bottom-frame react-dom_client.js?v=9673246d",
+        86
+      ],
+      [
+        "exports.jsx chunk-EFOJUQG6.js?v=f06c4289",
+        78
+      ],
+      [
+        "createTask ",
+        64
+      ],
+      [
+        "get ready ",
+        62
+      ],
+      [
+        "run ",
+        58
+      ],
+      [
+        "validateProperty react-dom_client.js?v=9673246d",
+        58
+      ],
+      [
+        "runWithFiberInDEV react-dom_client.js?v=9673246d",
+        54
+      ]
+    ]
+  }
+]

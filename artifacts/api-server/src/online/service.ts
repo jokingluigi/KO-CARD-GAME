@@ -1,3 +1,5 @@
+import { withPresentationWindow } from '@workspace/game-engine';
+import { actionUnavailableReason } from '@workspace/game-engine';
 import {hasPendingProgram,hasPendingFinisherCast,hasPendingHandAddition} from '@workspace/game-engine';
 import {cloneBattleState} from '@workspace/game-engine/online-catalog';
 import {recordPerformance} from './performance';
@@ -659,10 +661,16 @@ async function commitTransition(
     turnDeadlineAt: runtime.turnDeadlineAt,
     gameplayStartsAt: runtime.gameplayStartsAt,
   };
-  runtime.state = turnChanged ? state : state;
+  runtime.state = withPresentationWindow(runtime.state,state,Date.now());
   runtime.version += 1;
   runtime.resultReason = resultReason;
-  if ((turnChanged || openingFinished) && runtime.state.status !== "FINISHED") setNextTurnDeadline(runtime);
+  if ((turnChanged || openingFinished) && runtime.state.status !== "FINISHED") {
+    setNextTurnDeadline(runtime);
+    const grace=Math.max(0,(runtime.state.presentationDeadlineAt??Date.now())-Date.now());
+    runtime.turnStartedAt!+=grace;runtime.turnDeadlineAt!+=grace;
+  } else if(runtime.turnDeadlineAt&&runtime.state.status!=='FINISHED') {
+    runtime.turnDeadlineAt+=Math.max(0,(runtime.state.presentationClockMs??0)-(previous.state.presentationClockMs??0));
+  }
   try {
     await persistRuntime(runtime, eventStart);
   } catch (error) {
@@ -677,7 +685,7 @@ async function commitTransition(
   if (runtime.state.status === "FINISHED") {
     clearTurnTimer(runtime);
     for (const seat of ["PLAYER_ONE", "PLAYER_TWO"] as const) clearDisconnectTimer(runtime, seat);
-  } else if (turnChanged || openingFinished) {
+  } else if (turnChanged || openingFinished || runtime.turnDeadlineAt!==previous.turnDeadlineAt) {
     scheduleTurnTimer(runtime);
   }
   return { version: runtime.version, eventStart };
@@ -1287,7 +1295,7 @@ export async function applyMatchAction(
         code,
         message: code === "INVALID_TARGET"
           ? "선택한 대상이 현재 유효하지 않습니다."
-          : "현재 상태에서 허용되지 않는 action입니다.",
+          : actionUnavailableReason(runtime.state, action),
       };
     }
 

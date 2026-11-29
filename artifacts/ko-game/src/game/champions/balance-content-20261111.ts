@@ -260,7 +260,7 @@ export function reviewedNovember11Champion(
       if (
         clean(record.abilityText) ===
         clean(
-          "선택한 상대 선수 카드에게 3 데미지를 줍니다. 이 효과로 상대 선수 카드가 리타이어했다면 아군 필드에 '로마니 마피아 따까리'를 소환합니다.",
+          "선택한 상대 선수 카드에게 3 데미지를 줍니다. 이 효과로 상대 선수 카드가 리타이어했다면 아군 필드에 '로마니 마피아 신입'을 소환합니다.",
         )
       )
         effects([

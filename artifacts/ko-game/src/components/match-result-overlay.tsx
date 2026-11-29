@@ -30,7 +30,7 @@ import { celebrate } from "@/lib/celebrate";
 import { countUp } from "./visual-polish";
 
 export function MatchResultOverlay({
-  state, onRematch,onChooseDeck,deckRecord,
+  state, onRematch,onChooseDeck,deckRecord,chooseDeckLabel,
   cosmetics: providedCosmetics,
   onReturnToMainMenu,
   reward,
@@ -45,6 +45,7 @@ export function MatchResultOverlay({
   continueLabel = "메인 화면으로",
 }: {
   onRematch?:()=>void|Promise<void>;onChooseDeck?:()=>void;deckRecord?:DeckRecord;
+  chooseDeckLabel?: string;
   continueLabel?: string;
   recap?: MatchRecap | null;
   mediaCatalog?: GameMediaCatalog;
@@ -392,7 +393,7 @@ export function MatchResultOverlay({
               <span>{rewardStatus==="error"?"보상 확인 실패 · 위에서 다시 확인하세요":"경기 종료 · GG"}</span>
             )}
           </div>
-<ResultTools state={state} deck={deckRecord} onRematch={onRematch} onChooseDeck={onChooseDeck} disabled={rewardStatus==="pending"||rewardStatus==="error"||Boolean(questError)}/>
+<ResultTools state={state} deck={deckRecord} onRematch={onRematch} onChooseDeck={onChooseDeck} chooseDeckLabel={chooseDeckLabel} disabled={rewardStatus==="pending"||rewardStatus==="error"||Boolean(questError)}/>
           <button
             type="button"
             onClick={onReturnToMainMenu}

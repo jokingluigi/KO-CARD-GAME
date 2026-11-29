@@ -1,3 +1,4 @@
+import { battleInputState } from '@/lib/battle-input-state';
 import { useMatchMusicPreload } from '@/audio/use-match-music-preload';
 
 import {acceptsEffectSelection} from '@/lib/online-target-actions';
@@ -18,7 +19,7 @@ import { advanceOnlineEventSequence } from '@/lib/online-event-sequence';
 import { mergeOnlineCardCatalog, type MatchCardCatalog } from "@/lib/online-card-catalog";
 import type { MatchRecap, CardDefinition, ChampionDefinition } from '@workspace/game-engine';
 import { DraftBattleClient, draftRequest, abandonDraft } from '@/lib/draft-client';
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { CircleAlert, LoaderCircle } from "lucide-react";
 import { useLocation, useParams } from "wouter";
 
@@ -134,6 +135,7 @@ function OnlineMatchPage({ draft = false }: { draft?: boolean }) {
   const [pendingCardId,setPendingCardId]=useState<string|null>(null);
   type LocalTarget={action:Extract<OnlineActionPayload,{type:'BEGIN_TARGETED_ACTION'}>['action'];frame:NonNullable<GameState['targetingState']>};
   const [localTarget,setLocalTarget]=useState<LocalTarget|null>(null);
+  const projectedBoardState=useMemo(()=>state&&localTarget?{...state,targetingState:localTarget.frame}:state,[state,localTarget]);
   const localTargetRef=useRef(localTarget);localTargetRef.current=localTarget;
   const receivedStateRef=useRef<{version:number;at:number}|null>(null);
   const [recap, setRecap] = useState<MatchRecap | null>(null);
@@ -634,7 +636,10 @@ function OnlineMatchPage({ draft = false }: { draft?: boolean }) {
   }, [awaitingAuthoritativeMatch, matchId, state?.status]);
   const isMyTurn = Boolean(me && state?.status === "IN_PROGRESS" && state.activePlayerId === me.id);
   const introFinished = useDeadlineReached(gameplayStartsAt, serverOffset);
-  const canAct = Boolean(isConnected && (!state?.waitingForFinisherCastPlayerId || state.waitingForFinisherCastPlayerId===me?.id) && (!state?.waitingForFinisherPlayerId || state.waitingForFinisherPlayerId===me?.id) && (!state?.waitingForProgramPlayerId || state.waitingForProgramPlayerId===me?.id) && (!state?.waitingForHandDiscardPlayerId || state.waitingForHandDiscardPlayerId===me?.id) && introFinished && (state?.targetingState?.active ? state.targetingState.playerId === me?.id : isMyTurn) && !state?.openingMulligan && !pendingAction && !presentationBusy);
+  const presentationDeadlineReached=useDeadlineReached(state?.presentationDeadlineAt??null,serverOffset);
+  const choiceOwner=state?.targetingState?.playerId??state?.waitingForFinisherCastPlayerId??state?.waitingForFinisherPlayerId??state?.waitingForProgramPlayerId??state?.waitingForHandDiscardPlayerId;
+  const inputState=battleInputState({connected:isConnected,pending:pendingAction,finished:state?.status==='FINISHED',intro:!introFinished,presentation:!presentationDeadlineReached||presentationBusy||Boolean(playAnimation)||Boolean(attackAnimation),mulligan:Boolean(state?.openingMulligan),myTurn:isMyTurn,choiceOwner:choiceOwner?(choiceOwner===me?.id?'self':'other'):undefined});
+  const canAct=inputState.canAct;
 
   function prepareOwnAttackAnimation(previous: GameState | null, next: GameState) {
     const pending = pendingAttackRef.current;
@@ -1008,11 +1013,11 @@ function OnlineMatchPage({ draft = false }: { draft?: boolean }) {
       )}
       <div className="pointer-events-none fixed left-1/2 top-2 z-[220] flex max-w-[calc(100vw-16px)] -translate-x-1/2 flex-wrap justify-center items-center gap-x-3 gap-y-1 rounded-sm border border-neutral-700 bg-black/80 px-4 py-2 text-[10px] font-black tracking-[0.16em] text-neutral-300 shadow-lg">
         <span className={isConnected ? "text-emerald-400" : "text-red-300"} data-testid="status-online-match-connection">
-          {sessionReplaced ? "다른 기기에서 접속됨" : !isConnected ? "재연결·서버 상태 확인 중" : pendingAction ? "입력 전송·서버 확인 중" : state.activePlayerId!==me.id ? "상대 행동 대기" : "연결됨 · 내 행동 가능"}
+          {sessionReplaced ? "다른 기기에서 접속됨" : inputState.label}
         </span>
         <span data-testid="text-online-match-version">v{version ?? "-"}</span>
         <span>{seat ?? "SEAT UNKNOWN"}</span>
-        {state.status === "IN_PROGRESS" && <BattleTurnClock compact seconds={TURN_TIME_LIMIT_SECONDS} deadline={turnDeadlineAt} offset={serverOffset} />}
+        {state.status === "IN_PROGRESS" && <BattleTurnClock compact seconds={TURN_TIME_LIMIT_SECONDS} deadline={turnDeadlineAt} offset={serverOffset} pauseUntil={state.presentationDeadlineAt} />}
         {connectionStates && <span className="hidden sm:inline">{connectionStates.PLAYER_ONE === "CONNECTED" && connectionStates.PLAYER_TWO === "CONNECTED" ? "LIVE" : "GRACE"}</span>}
       </div>
       {(playError || notice || !isConnected) && (
@@ -1062,11 +1067,11 @@ function OnlineMatchPage({ draft = false }: { draft?: boolean }) {
       )}
       <GameStatePreview cosmetics={cosmetics} imageEmotes={imageEmotes} onImageEmote={isConnected?(slot)=>{if(matchId)client.send({type:"IMAGE_EMOTE",matchId,requestId:crypto.randomUUID(),...(typeof slot==='string'?{itemId:slot}:{slot})});}:undefined}
         key={`${matchId}:${presentationEpoch}`}
-        state={localTarget?{...state,targetingState:localTarget.frame}:state}
+        state={projectedBoardState??state}
         selectedCardId={selectedCardId}
         selectedAttackerId={selectedAttackerId}
         mediaCatalog={mediaCatalog}
-        interactionStatus={pendingAction ? "행동 결과를 서버에서 확인 중이에요." : !isConnected ? "연결을 복구하고 있어요." : presentationBusy ? "전투 연출 중이에요. 잠시 후 다음 행동을 할 수 있어요." : null}
+        interactionStatus={inputState.reason}
         playError={playError}
         turnSecondsRemaining={TURN_TIME_LIMIT_SECONDS}
         pendingCardInstanceId={pendingAction?pendingCardId:null}
@@ -1075,16 +1080,7 @@ function OnlineMatchPage({ draft = false }: { draft?: boolean }) {
         onEndTurn={() => sendAction({ type: "END_TURN" }, { allowDuringPresentation: true })}
         onMulligan={(cardInstanceIds) => sendAction({ type: "MULLIGAN", cardInstanceIds }, { allowOffTurn: true })}
         introActive={!introFinished}
-        canEndTurn={Boolean(
-          isConnected &&
-          introFinished &&
-          isMyTurn &&
-          !state.openingMulligan &&
-          !pendingAction &&
-          !state.targetingState?.active &&
-          !playAnimation &&
-          !attackAnimation,
-        )}
+        canEndTurn={canAct && isMyTurn && !state.targetingState?.active}
         bgmMuted={bgmMuted}
         onBgmMutedChange={setBgmMuted}
         bgmVolume={bgmVolume}
@@ -1096,7 +1092,7 @@ function OnlineMatchPage({ draft = false }: { draft?: boolean }) {
         onUseTechnique={handleUseTechnique}
         playAnimation={playAnimation}
         onPlayAnimationComplete={() => {
-          setPlayAnimation(null);
+          setPlayAnimation(current=>current===playAnimation?null:current);
         }}
         attackAnimation={attackAnimation}
         attackImpactTriggered={attackImpactTriggered}
@@ -1108,7 +1104,7 @@ function OnlineMatchPage({ draft = false }: { draft?: boolean }) {
           if (attackAnimation) playAttackSound(attackAnimation);
         }}
         onAttackAnimationComplete={() => {
-          setAttackAnimation(null);
+          setAttackAnimation(current=>current===attackAnimation?null:current);
           setAttackImpactTriggered(false);
         }}
         onSelectAttacker={handleSelectAttacker}
@@ -1148,7 +1144,7 @@ function OnlineMatchPage({ draft = false }: { draft?: boolean }) {
         onReturnToMainMenu={() => navigate(returnRoute)}
       />
       {matchResultVisible && (
-        <MatchResultOverlay onChooseDeck={()=>navigate(draft?returnRoute:launchDeckEditor())} cosmetics={cosmetics} opponentNickname={opponentPublicPlayer?.displayName} state={state} mediaCatalog={mediaCatalog} recap={recap} reward={matchReward} rewardStatus={rewardStatus} rewardError={rewardError}
+        <MatchResultOverlay chooseDeckLabel={draft?"새 드래프트":undefined} onChooseDeck={()=>navigate(draft?"/draft?new=1":launchDeckEditor())} cosmetics={cosmetics} opponentNickname={opponentPublicPlayer?.displayName} state={state} mediaCatalog={mediaCatalog} recap={recap} reward={matchReward} rewardStatus={rewardStatus} rewardError={rewardError}
           onRetryReward={() => setRewardRetry((count) => count + 1)} onReturnToMainMenu={() => navigate(returnRoute)} />
       )}
     </>

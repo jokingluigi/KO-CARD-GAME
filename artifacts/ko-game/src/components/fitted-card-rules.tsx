@@ -1,11 +1,12 @@
-import { createContext, useLayoutEffect, useRef, useState } from "react";
+import { fitFontSize } from "../lib/fit-font-size";
+import { memo, createContext, useLayoutEffect, useRef, useState } from "react";
 import { CardRulesText } from "./card-rules-text";
 
 /** The archived QA comparison can still render the original, unfitted card face. */
 export const FittedCardRulesContext = createContext(true);
 
 /** Fit a card-face snippet; the detail dialog continues to render the full effect. */
-export function FittedCardRules({
+function FittedCardRulesView({
   text,
   fitFull = false,
   fitThenClip = false,
@@ -21,6 +22,7 @@ export function FittedCardRules({
 }) {
   const ref = useRef<HTMLSpanElement>(null);
   const [copy, setCopy] = useState({ original: text, value: text });
+  const [nativeClip, setNativeClip] = useState(false);
   const visible = copy.original === text ? copy.value : text;
   useLayoutEffect(() => {
     const element = ref.current;
@@ -28,14 +30,18 @@ export function FittedCardRules({
     if (!element || !box) return;
     let disposed = false;
     let frame = 0;
+    let lastBox = "";
     const probe = document.createElement("span");
     probe.setAttribute("aria-hidden", "true");
     probe.style.cssText =
-      "position:fixed;left:-10000px;top:0;visibility:hidden;display:block;padding:0;border:0;pointer-events:none";
+      "position:fixed;left:-10000px;top:0;visibility:hidden;display:block;padding:0;border:0;pointer-events:none;contain:layout style paint";
     document.body.append(probe);
     const measure = () => {
       frame = 0;
       if (disposed) return;
+      const boxKey = box.clientWidth + ":" + box.clientHeight;
+      if (boxKey === lastBox) return;
+      lastBox = boxKey;
       if (fitFull || fitThenClip) element.style.fontSize = "";
       const style = getComputedStyle(element),
         parent = getComputedStyle(box);
@@ -49,6 +55,29 @@ export function FittedCardRules({
         parseFloat(parent.paddingLeft) -
         parseFloat(parent.paddingRight);
       if (!Number.isFinite(line) || height <= 0 || width <= 0) return;
+      if (!fitFull && !fitThenClip) {
+        // Card-face summaries use native line layout: no character-by-character
+        // hidden-DOM probes and no second tokenization of a sliced string.
+        element.style.display = "-webkit-box";
+        element.style.setProperty("-webkit-box-orient", "vertical");
+        element.style.setProperty(
+          "-webkit-line-clamp",
+          String(Math.max(1, Math.floor(height / line))),
+        );
+        element.style.overflow = "hidden";
+        setCopy((previous) =>
+          previous.original === text && previous.value === text
+            ? previous
+            : { original: text, value: text },
+        );
+        setNativeClip(element.scrollHeight > height + 0.5);
+        return;
+      }
+      element.style.display = "";
+      element.style.removeProperty("-webkit-line-clamp");
+      element.style.removeProperty("-webkit-box-orient");
+      element.style.overflow = "";
+      setNativeClip(false);
       for (const property of [
         "font-family",
         "font-size",
@@ -71,27 +100,25 @@ export function FittedCardRules({
         const base = parseFloat(style.fontSize),
           ratio = line / base,
           floor = Math.min(base, Math.max(11, base * 0.7));
-        let chosen = base;
-        for (; chosen > floor; chosen -= 0.25) {
-          probe.style.fontSize = `${chosen}px`;
-          probe.style.lineHeight = `${chosen * ratio}px`;
-          if (probe.getBoundingClientRect().height <= height + 0.5) break;
-        }
-        chosen = Math.max(floor, chosen);
+        const chosen = fitFontSize(base, floor, (size) => {
+          probe.style.fontSize = `${size}px`;
+          probe.style.lineHeight = `${size * ratio}px`;
+          return probe.getBoundingClientRect().height <= height + 0.5;
+        });
         element.style.fontSize = `${chosen}px`;
         probe.style.fontSize = `${chosen}px`;
         probe.style.lineHeight = `${chosen * ratio}px`;
-        limit = Math.max(1, Math.floor(height / (chosen * ratio))) * chosen * ratio;
+        limit =
+          Math.max(1, Math.floor(height / (chosen * ratio))) * chosen * ratio;
       }
       if (fitFull) {
         const base = parseFloat(style.fontSize),
           ratio = line / base;
-        let chosen = base;
-        for (; chosen > 8; chosen -= 0.25) {
-          probe.style.fontSize = `${chosen}px`;
-          probe.style.lineHeight = `${chosen * ratio}px`;
-          if (probe.getBoundingClientRect().height <= height + 0.5) break;
-        }
+        const chosen = fitFontSize(base, 8, (size) => {
+          probe.style.fontSize = `${size}px`;
+          probe.style.lineHeight = `${size * ratio}px`;
+          return probe.getBoundingClientRect().height <= height + 0.5;
+        });
         element.style.fontSize = `${Math.max(8, chosen)}px`;
         setCopy((previous) =>
           previous.original === text && previous.value === text
@@ -125,15 +152,20 @@ export function FittedCardRules({
     };
     const observer = new ResizeObserver(schedule);
     observer.observe(box);
-    observer.observe(element);
-    document.fonts.addEventListener("loadingdone", schedule);
-    void document.fonts.ready.then(schedule);
+
+    const fontChanged = () => {
+      lastBox = "";
+      schedule();
+    };
+    document.fonts.addEventListener("loadingdone", fontChanged);
+    if (document.fonts.status !== "loaded")
+      void document.fonts.ready.then(fontChanged);
     measure();
     return () => {
       disposed = true;
       cancelAnimationFrame(frame);
       observer.disconnect();
-      document.fonts.removeEventListener("loadingdone", schedule);
+      document.fonts.removeEventListener("loadingdone", fontChanged);
       probe.remove();
     };
   }, [text, className, fitFull, fitThenClip]);
@@ -142,10 +174,12 @@ export function FittedCardRules({
       ref={ref}
       className={`ko-card-rules-copy ${className}`}
       data-card-rules="true"
-      data-truncated={String(visible !== text)}
+      data-truncated={String(nativeClip || visible !== text)}
       data-full-text={text}
     >
       <CardRulesText text={visible} interactive={interactive} />
     </span>
   );
 }
+
+export const FittedCardRules = memo(FittedCardRulesView);

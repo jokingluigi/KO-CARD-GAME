@@ -1,0 +1,100 @@
+.ko-game-shell.ko-board-preview
+  .ko-game-stage.ko-champion-arena
+  .ko-player-hand {
+  display: grid;
+  grid-template-rows: 28px minmax(0, 1fr);
+  overflow: hidden;
+  padding-top: 0;
+}
+.ko-hand-scroll {
+  min-height: 0;
+  min-width: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  touch-action: pan-x;
+  scrollbar-width: thin;
+}
+.ko-hand-navigation {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  min-width: 0;
+  background: #17130dd9;
+  color: #e0c58c;
+  font-size: 12px;
+  line-height: 1.3;
+}
+.ko-hand-navigation span {
+  min-width: 0;
+  text-align: center;
+}
+.ko-hand-navigation button {
+  min-width: 44px;
+  align-self: stretch;
+  border: 1px solid #8d754a;
+  background: #211a10;
+}
+.ko-hand-navigation button:disabled {
+  opacity: 0.35;
+}
+.ko-hand-navigation button:focus-visible {
+  outline: 2px solid #ffe1a3;
+  outline-offset: -2px;
+}
+/* Transient labels have their own bounded text layout, not card-body typography. */
+.presentation-feedback__label {
+  display: block;
+  max-width: min(180px, calc(100vw - 32px));
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: keep-all;
+  line-height: 1.2;
+}
+.ko-commentary-host {
+  display: block;
+  min-width: 0;
+}
+.ko-commentary-host .ka-caption {
+  position: static;
+  translate: none;
+  max-width: 100%;
+  animation: none;
+  box-shadow: none;
+  display: flex;
+  font-size: 12px;
+}
+.ko-commentary-host .ka-caption__tag {
+  font-size: 11px;
+  padding: 0 4px;
+  background: #473019;
+}
+.ko-commentary-host .ka-caption__text {
+  font-size: 12px;
+  line-height: 1.3;
+  padding: 0 4px;
+  white-space: normal;
+  overflow: visible;
+  border: 0;
+  background: none;
+}
+/* Leave real room for the stat gems below the navigation row. Selected cards
+   stay in that space; the inspector/mobile expanded hand provides enlargement. */
+.ko-hand-scroll {
+  padding-top: 12px;
+  padding-bottom: 3px;
+}
+.ko-game-shell.ko-board-preview
+  .ko-game-stage.ko-champion-arena
+  .ko-player-hand:not([data-zoomed])
+  .ko-hand-card {
+  height: calc(var(--fit-hand-h) - 44px);
+  width: calc((var(--fit-hand-h) - 44px) / 1.4);
+}
+.ko-game-shell.ko-board-preview
+  .ko-game-stage.ko-champion-arena
+  .ko-player-hand:not([data-zoomed])
+  .ko-hand-card--selected {
+  transform: scale(1.02);
+}

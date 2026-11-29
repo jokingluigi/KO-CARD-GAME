@@ -26,3 +26,10 @@ test('a timeout does not poison later requests for the identical URL',async()=>{
   working=true;assert.equal(await loadPortrait('/recover-after-timeout.png',100),'/recover-after-timeout.png');
  } finally {Object.defineProperty(globalThis,'Image',{configurable:true,value:previous});}
 });
+
+test('uploaded portrait warming requests the same bounded-size source used by the battle actor',async()=>{
+ const prior=globalThis.Image,requests:string[]=[];
+ class ImageFixture{naturalWidth=800;complete=false;onload:(()=>void)|null=null;onerror:(()=>void)|null=null;decoding='';fetchPriority='';set src(url:string){requests.push(url);queueMicrotask(()=>{this.complete=true;this.onload?.();});}}
+ Object.defineProperty(globalThis,'Image',{configurable:true,value:ImageFixture});
+ try{const url='/api/storage/objects/uploads/card-images/prewarm-sized.png';const result=await loadPortrait(url,100);assert.match(result!,/\?w=1024$/);assert.equal(cachedPortrait(url),result);await loadPortrait(url,100);assert.equal(requests.length,1);}finally{Object.defineProperty(globalThis,'Image',{configurable:true,value:prior});}
+});

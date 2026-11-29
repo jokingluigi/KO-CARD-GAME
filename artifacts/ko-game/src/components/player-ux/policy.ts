@@ -1,3 +1,4 @@
+import {getLegalActions} from '@/game';
 import type { CardInstance, GameState } from "@/game";
 /** Explains observable prerequisites only. Existing engine remains the authority. */
 export function handUnavailableReason(
@@ -12,7 +13,7 @@ export function handUnavailableReason(
     return "먼저 강조된 대상을 선택하거나 선택을 취소하세요.";
   if (me.currentGold < payable)
     return `골드가 ${payable - me.currentGold} 부족해요. 필요 ${payable} · 보유 ${me.currentGold}`;
-  if (card.cardType === "WRESTLER" && me.board.every(Boolean))
+  if (card.cardType === "WRESTLER" && me.board.every(Boolean) && !getLegalActions(state,me.id).some(a=>a.type==='PLAY_WRESTLER'&&a.cardInstanceId===card.instanceId))
     return "필드가 가득 찼어요. 빈 슬롯이 필요해요.";
   return null;
 }

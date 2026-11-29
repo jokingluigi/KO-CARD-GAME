@@ -1,3 +1,5 @@
+import { effectReferenceLabels } from '../lib/effect-reference-labels';
+import { getCardDefinitions as referenceCatalog } from '../game/cards/test-cards';
 import {CardIntroduction} from "./card-introduction";
 import './inspector-peek.css';
 import { KEYWORD_LOOKS } from './keyword-fx';
@@ -713,6 +715,7 @@ export function ChampionAbilityInspectContent({
       <div className="text-[clamp(0.875rem,1.1vw,1rem)] font-bold tracking-widest text-blue-300">챔피언 고유 능력</div>
       <div className="my-3 font-display text-[clamp(1rem,1.3vw,1.125rem)] font-bold text-primary">비용 {ability.cost ?? champion.abilityCost} 골드</div>
       <p className="ko-readable-content text-neutral-300"><CardRulesText text={ability.description}/></p>
+      {effectReferenceLabels(ability.effects,referenceCatalog()).map(ref=><p key={ref.id} className="ko-readable-content text-amber-200">효과가 참조하는 카드: {ref.name}</p>)}
       <div className={`mt-3 text-[clamp(0.875rem,1.1vw,1rem)] font-bold ${available ? 'text-emerald-300' : 'text-red-300'}`}>
         {available ? '현재 사용할 수 있습니다.' : unavailableReason}
       </div>

@@ -1,4 +1,6 @@
 export {hasPendingProgram,hasPendingFinisherCast} from '../../../artifacts/ko-game/src/game/engine/program';
+export { actionUnavailableReason } from '../../../artifacts/ko-game/src/game/actions/action-availability';
+export { forcedPresentationMs,withPresentationWindow,MAX_FORCED_PRESENTATION_MS } from './presentation-window';
 export {normalizePandoraTargeting} from '../../../artifacts/ko-game/src/game/champions/pandora-targeting';
 /**
  * Server-safe adapter for the existing KO rules engine.

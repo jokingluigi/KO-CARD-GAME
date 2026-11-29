@@ -3,7 +3,7 @@ import {useTagLabels,displayTagReferences} from '@/lib/tag-labels';
 import { cardSilenceProtection } from '../lib/card-protection-display';
 import { SilenceImmunityNotice } from './silence-immunity-notice';
 import {RecoverableArtwork} from "./recoverable-artwork";
-import { useEffect, useRef, useState } from 'react';
+import { memo, useEffect, useRef, useState } from 'react';
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from './ui/dialog';
 import { getCardDefinitions } from '../game/cards/test-cards';
 import { fetchPublicCardTagCatalog } from '../game/cards/published-cards';
@@ -17,7 +17,7 @@ const KEYWORD_ALIASES:Record<string,string>={'연격':'MULTI_STRIKE','공격 불
 const GLOSSARY:Record<string,string>={'무적':'피해를 전혀 받지 않으며, 파괴되거나 리타이어되지 않습니다.'};
 
 /** Uses real catalog entries, never invented cards, for references in effect text. */
-export function CardRulesText({text,interactive=true}:{text:string;interactive?:boolean}) {
+function CardRulesTextView({text,interactive=true}:{text:string;interactive?:boolean}) {
  const tagLabels=useTagLabels();
  text=displayTagReferences(upgradeDisplayText(text),tagLabels);
  const indexRef=useRef<{cards:CardDefinition[];pattern:RegExp|null;names:string[];byName:Map<string,CardDefinition>}|null>(null);
@@ -96,6 +96,8 @@ export function CardRulesText({text,interactive=true}:{text:string;interactive?:
   </DialogContent>}
  </Dialog></>;
 }
+
+export const CardRulesText=memo(CardRulesTextView);
 
 /** Tag chips for a card's quick look: pressing one opens the shared tag browser (it outlives the quick look). */
 export function TagLinks({tags}:{tags:string[]}) {

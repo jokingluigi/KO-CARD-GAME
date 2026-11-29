@@ -1,3 +1,4 @@
+import { withPresentationWindow } from '@workspace/game-engine';
 import { dispatchLocalGameAction } from "@/game/actions/local-game-action";
 import { useMatchMusicPreload } from '@/audio/use-match-music-preload';
 
@@ -270,7 +271,12 @@ export default function Home({ initialAuthUser }: { initialAuthUser?: AuthUser }
   const matchReadyRef = useRef(matchReady);
   matchReadyRef.current = matchReady;
   latestGameStateRef.current = gameState;
-  const executeLocalAction = (action: GameAction) => dispatchLocalGameAction(latestGameStateRef, action);
+  const executeLocalAction = (action: GameAction) => {
+    const previous=latestGameStateRef.current;
+    const result=dispatchLocalGameAction(latestGameStateRef,action);
+    if(result.success){result.state=withPresentationWindow(previous,result.state,Date.now());latestGameStateRef.current=result.state;}
+    return result;
+  };
 
   useEffect(() => {
     if (!aiOpeningActive || !aiOpening) return;
@@ -817,7 +823,7 @@ export default function Home({ initialAuthUser }: { initialAuthUser?: AuthUser }
       actionDelayMs: 1900,
       onAction: (action) => { aiMatchActionsRef.current.push({ ...action, actor: 'AI' }); },
       getState: () => latestGameStateRef.current,
-      onState: (state) => { latestGameStateRef.current = state; setGameState(state); },
+      onState: (state) => { const next=withPresentationWindow(latestGameStateRef.current,state,Date.now()); latestGameStateRef.current = next; setGameState(next); },
     }).finally(() => {
       aiDecision.dispose();
       if (aiSchedulerGenerationRef.current === schedulerGeneration) {
@@ -978,7 +984,8 @@ export default function Home({ initialAuthUser }: { initialAuthUser?: AuthUser }
   }, [gameState.events, playAnimation]);
 
   function handlePlayAnimationComplete() {
-    window.setTimeout(() => setPlayAnimation(null), ENTRANCE_EFFECT_DELAY_MS);
+    const completing=playAnimation;
+    window.setTimeout(() => setPlayAnimation(current=>current===completing?null:current), ENTRANCE_EFFECT_DELAY_MS);
   }
 
   useEffect(() => {
@@ -993,17 +1000,18 @@ export default function Home({ initialAuthUser }: { initialAuthUser?: AuthUser }
       return;
     }
 
-    turnStartedAtRef.current = Date.now();
+    turnStartedAtRef.current = Math.max(Date.now(),gameState.presentationDeadlineAt??0);
+    const initialCredit=gameState.presentationClockMs??0;
     timeoutHandledTurnRef.current = null;
     setTurnSecondsRemaining(TURN_TIME_LIMIT_SECONDS);
 
     const intervalId = window.setInterval(() => {
       const elapsedSeconds = Math.floor(
-        (Date.now() - turnStartedAtRef.current) / 1000,
+        (Date.now() - turnStartedAtRef.current - Math.max(0,(latestGameStateRef.current.presentationClockMs??0)-initialCredit)) / 1000,
       );
       const secondsRemaining = Math.max(
         0,
-        TURN_TIME_LIMIT_SECONDS - elapsedSeconds,
+        Math.min(TURN_TIME_LIMIT_SECONDS,TURN_TIME_LIMIT_SECONDS - elapsedSeconds),
       );
       setTurnSecondsRemaining(secondsRemaining);
 
@@ -1429,7 +1437,7 @@ export default function Home({ initialAuthUser }: { initialAuthUser?: AuthUser }
   }
 
   function handleAttackAnimationComplete() {
-    setAttackAnimation(null);
+    setAttackAnimation(current=>current===attackAnimation?null:current);
     setAttackImpactTriggered(false);
   }
 

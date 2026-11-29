@@ -1,3 +1,5 @@
+import { withPresentationWindow } from '@workspace/game-engine';
+import { actionUnavailableReason } from '@workspace/game-engine';
 import {loadMatchCosmetics} from './cosmetics';
 import {latestDraftCosmeticEmotes,type CosmeticDraftSnapshot} from './draft-cosmetics';
 import {draftSessionDue} from "./draft-due";
@@ -329,6 +331,7 @@ function beginBattle(s: DraftState, snapshot: DraftSnapshot, now: number) {
 }
 function syncBattle(s: DraftState, old: GameState | null, now: number) {
   if (!s.battle) return;
+  if(old)s.battle=withPresentationWindow(old,s.battle,now);
   if (s.battle.status === "FINISHED") {
     s.phase = "FINISHED";
     s.turnDeadline = null;
@@ -338,8 +341,9 @@ function syncBattle(s: DraftState, old: GameState | null, now: number) {
     old?.activePlayerId !== s.battle.activePlayerId ||
     old?.turn !== s.battle.turn ||
     old?.openingMulligan !== s.battle.openingMulligan
-  )
-    s.turnDeadline = now + (s.battle.openingMulligan ? 20000 : 90000);
+  ) {
+    s.turnDeadline = now + (s.battle.openingMulligan ? 20000 : 90000) + Math.max(0,(s.battle.presentationDeadlineAt??now)-now);
+  } else if(s.turnDeadline&&old) s.turnDeadline+=Math.max(0,(s.battle.presentationClockMs??0)-(old.presentationClockMs??0));
 }
 function advance(s: DraftState, snapshot: DraftSnapshot, now: number) {
   if (s.phase === "DRAFT" && s.mode === "PVP")
@@ -815,7 +819,7 @@ export async function mutateDraft(
         )
           throw new DraftError(
             "INVALID_ACTION",
-            "현재 허용되지 않는 행동입니다.",
+            actionUnavailableReason(s.battle, action),
           );
         const old = s.battle,
           r = executeAction(s.battle, action);

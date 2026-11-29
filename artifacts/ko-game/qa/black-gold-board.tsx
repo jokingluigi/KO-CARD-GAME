@@ -31,6 +31,7 @@ function Scene() {
   const introStart=useRef(Date.now());
   useEffect(()=>{if(!qaIntro)return;const t=setTimeout(()=>setQaIntro(false),4500);return()=>clearTimeout(t);},[qaIntro]);
   const [qaSeconds,setQaSeconds]=useState(60);
+  const [qaDeadline,setQaDeadline]=useState<number|null>(null);
   const [cosmetics,setCosmetics]=useState<MatchCosmetics>({});
   const [state, setState] = useState(boardFixture),
     [selected, setSelected] = useState<string | null>(null),
@@ -60,6 +61,7 @@ function Scene() {
       const next = (e as CustomEvent).detail;
       setCosmetics(next.cosmetics ?? {});
       setQaSeconds(next.turnSecondsRemaining ?? 60);
+      setQaDeadline(next.turnDeadlineAt??null);
       setRuntimeCardDefinitions(next.definitions ?? definitions);
       setPlay(null);
       setAttacks([]);
@@ -185,7 +187,7 @@ function Scene() {
         selectedCardId={selected}
         selectedAttackerId={attacker}
         playError={error}
-        turnSecondsRemaining={qaSeconds}
+        turnSecondsRemaining={qaSeconds} turnDeadlineAt={qaDeadline}
         canEndTurn={
           !busy && state.activePlayerId === "player-1" && !state.targetingState
         }

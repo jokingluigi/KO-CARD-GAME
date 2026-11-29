@@ -1,3 +1,4 @@
+import { matchTurnNumber } from '../../../../lib/game-engine/src/rules';
 
 import { ArrowRight, Bot, Swords } from "lucide-react";
 import { MatchRecapPanel } from "./match-recap-panel";
@@ -46,8 +47,8 @@ export function AdminDraftManager({
     const data = await draftRequest<DraftSettings>("");
     setSettings(data);
     const id =
-      data.currentId ??
-      new URLSearchParams(window.location.search).get("session");
+      new URLSearchParams(window.location.search).get("new") === "1" ? null : (data.currentId ??
+      new URLSearchParams(window.location.search).get("session"));
     if (id && data.enabled)
       setView(
         await draftRequest<DraftView>(`/sessions/${encodeURIComponent(id)}`),
@@ -728,11 +729,12 @@ export function AdminDraftManager({
               )}
               {view.phase === "FINISHED" && (
                 <div>
+                  <button className={button} onClick={()=>{setView(null);navigate((administration?'/admin/draft':'/draft')+'?new=1');}}>새 드래프트</button>
                   {view.result && (
                     <div className="mb-4 space-y-2">
                       <h3 className="text-lg font-black">
                         {view.result.won ? "승리" : "패배"} ·{" "}
-                        {view.result.turns}턴
+                        {matchTurnNumber(view.result.turns)}턴
                       </h3>
                       <p className="text-sm">승자: {view.result.winnerName}</p>
                       {view.recap && (
@@ -758,8 +760,7 @@ export function AdminDraftManager({
                     className={button}
                     onClick={() => {
                       setView(null);
-                      navigate(administration ? "/admin/draft" : "/draft");
-                      void load();
+                      navigate((administration ? '/admin/draft' : '/draft')+'?new=1');
                     }}
                   >
                     새 드래프트

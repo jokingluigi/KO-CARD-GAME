@@ -1,3 +1,8 @@
+import {presentationIdentity} from '../lib/presentation-identity';
+import { useDeadlineReached } from '../lib/use-deadline-reached';
+import { HandScrollControls } from './hand-scroll-controls';
+import { targetChoiceProgress } from '../lib/target-choice-progress';
+import { actionUnavailableReason } from '../game/actions/action-availability';
 import { ownsEffectChoice, effectChoiceExplanation, championAbilityExplanation } from '../lib/battle-action-explanation';
 import { cardPlayPreview, cardPlayPreviewShortText, cardPlayPreviewText } from '../lib/card-play-preview';
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from './ui/dialog';
@@ -135,6 +140,7 @@ import "./battle-declutter.css";
 import { FinalBlowLens } from "./final-blow";
 import "./field-frame.css";
 import "./champion-caption-layout.css";
+import "./playtest-readability.css";
 
 // CLASSIC is retained for isolated visual comparisons; production uses the reviewed board.
 
@@ -256,7 +262,7 @@ export function GameStatePreview({
   onOpponentAttackPresentation,
   onSelfPlayPresentation,
   onUseActive,
-  interactionStatus = null,
+  interactionStatus: providedInteractionStatus = null,
   onUseChampionAbility,
   onCancelEffectTargeting,
   onEffectTarget,
@@ -301,6 +307,7 @@ export function GameStatePreview({
   const publicCardIds=usePublicCardIds(state);
   const [controlsSeen,setControlsSeen]=React.useState(()=>{try{return localStorage.getItem('ko-controls-hint-v1')==='done';}catch{return false;}});
   const [handSort,setHandSort]=React.useState("DRAW");
+  const [commentaryHost,setCommentaryHost]=React.useState<HTMLSpanElement|null>(null);
   const [historyOpen, setHistoryOpen] = React.useState(false);
   const [abilityDetails, setAbilityDetails] = React.useState(false);
   const [effectDetails, setEffectDetails] = React.useState(false);
@@ -649,9 +656,11 @@ export function GameStatePreview({
 
   },[state.gameId,state.status,hapticsEnabled,motion.react]);
 
+  const presentationDeadlineReached=useDeadlineReached(state.presentationDeadlineAt??null,serverOffset);
+  const presentationWindowExpired=presentationDeadlineReached&&state.presentationDeadlineAt!==undefined&&state.status==='IN_PROGRESS';
   React.useEffect(() => {
-    onPresentationBusyChange(Boolean(
-      playBlocksInput ||
+    onPresentationBusyChange(!presentationWindowExpired && Boolean(
+      !presentationDeadlineReached || playBlocksInput ||
       attackAnimation ||
       generatedBlocksInput ||
       cardLeaveAnimations.length ||
@@ -660,6 +669,8 @@ export function GameStatePreview({
       effectFinisher || defeatPhase==='WAITING' || defeatPhase==='FREEZE' || defeatPhase==='PLAYING' || koSpeechActive,
     ));
   }, [
+    presentationWindowExpired,
+    presentationDeadlineReached,
     attackAnimation,
     cardLeaveAnimations.length,
     generatedBlocksInput,
@@ -1068,6 +1079,16 @@ export function GameStatePreview({
     return <div className="flex h-screen items-center justify-center bg-black font-sans text-white">게임을 초기화하는 중입니다...</div>;
   }
 
+  const handScrollRef=React.useRef<HTMLDivElement>(null);
+  const releasedWindow=React.useRef('');
+  React.useEffect(()=>{
+    const key=[state.gameId,state.presentationDeadlineAt,playAnimation?presentationIdentity(playAnimation):0,attackAnimation?presentationIdentity(attackAnimation):0,presentationQueue.length,generatedPlayAnimations.length,cardLeaveAnimations.length,pendingEffectFinisher,effectFinisher].join(':');
+    if(!presentationWindowExpired||releasedWindow.current===key)return;
+    releasedWindow.current=key;setPresentationQueue([]);setGeneratedPlayAnimations([]);setCardLeaveAnimations([]);setPendingEffectFinisher(false);setEffectFinisher(false);
+    if(playAnimation)onPlayAnimationComplete();if(attackAnimation)onAttackAnimationComplete();
+  },[presentationWindowExpired,state.gameId,state.presentationDeadlineAt,playAnimation,attackAnimation,presentationQueue.length,generatedPlayAnimations.length,cardLeaveAnimations.length,pendingEffectFinisher,effectFinisher,onPlayAnimationComplete,onAttackAnimationComplete]);
+  const visualInputBusy=!presentationWindowExpired&&Boolean(!presentationDeadlineReached||playBlocksInput||attackAnimation||generatedBlocksInput||cardLeaveAnimations.length||presentationBlocksActions(activePresentationCues)||pendingEffectFinisher||effectFinisher);
+  const interactionStatus=providedInteractionStatus??(visualInputBusy?'전투 연출 중이에요. 연출 시간은 턴 제한 시간에서 제외돼요.':null);
   const me = state.players[0];
   const renderMulliganCard = (card: typeof me.hand[number]) => {
     const def = getCardDefinition(card.definitionId);
@@ -1101,13 +1122,14 @@ export function GameStatePreview({
         state.targetingState.maxTargets > state.targetingState.minTargets)),
   );
   const validEffectTargetIds = new Set(state.targetingState?.playerId === me.id ? state.targetingState.validTargetIds : []);
-  const selectedEffectTargetIds = new Set(effectTargeting ? state.targetingState?.selectedTargetIds ?? [] : []);
+  const choiceProgress=targetChoiceProgress(state);
+  const selectedEffectTargetIds = new Set(effectTargeting ? choiceProgress?.selectedIds ?? [] : []);
 
   const isMyTurn = state.activePlayerId === me.id;
   const selectedHandCard = me.hand.find((card) => card.instanceId === selectedCardId);
   const attackerSelectionActive = isMyTurn && !selectedHandCard && !effectTargeting;
 
-  const canEndTurn = !pendingEffect && (canEndTurnOverride ?? (
+  const canEndTurn = !interactionStatus && !pendingEffect && (canEndTurnOverride ?? (
     isCurrentPlayer(state, me.id) && !pendingEffect
   ));
   const legalActions = getLegalActions(state, me.id);
@@ -1145,7 +1167,7 @@ export function GameStatePreview({
   const contextGuide=useBattleContextGuide(effectTargeting?"TARGET":selectedAttackerId?"ATTACK":selectedHandCard?.cardType==="WRESTLER"?"SUMMON":isMyTurn&&legalActiveCardIds.size?"ACTIVE":null);
   const selectedChampionAbility = currentChampionAbility(me.champion);
   const championAbilityCost = selectedChampionAbility?.cost ?? me.champion?.abilityCost ?? 0;
-  const canUseChampion = canUseChampionAbility(state, me.id);
+  const canUseChampion = legalActions.some(action=>action.type==='USE_CHAMPION_ABILITY');
   const championActionReady = canUseChampion && canEndTurn && !effectTargeting && !interactionStatus;
   // 공격이 날아가는 중(맞기 전)에는 맞을 쪽 체력을 '맞기 직전 진짜 값'으로 보여준다.
   // 서버 결과는 공격 시작과 동시에 오지만, 숫자는 맞는 순간에 줄어야 순서가 맞다.
@@ -1189,13 +1211,7 @@ export function GameStatePreview({
   const activePresentationCue = presentationQueue[0];
   const activePresentationCardId = activePresentationCue?.cardInstanceId;
   const activePresentationChampionId = activePresentationCue?.championId;
-  const championUnavailableReason = !isMyTurn
-    ? '내 턴에만 사용할 수 있습니다.'
-    : me.championAbilityUsedThisTurn
-      ? '이번 턴에는 이미 사용했습니다.'
-    : me.champion && me.currentGold < championAbilityCost
-      ? `골드가 ${championAbilityCost-me.currentGold} 부족해요. 필요 ${championAbilityCost} · 보유 ${me.currentGold}`
-      : '현재 사용할 수 없습니다.';
+  const championUnavailableReason = championActionReady ? '' : actionUnavailableReason(state,{type:'USE_CHAMPION_ABILITY',playerId:me.id});
   const selectedBackground = mediaCatalog.backgrounds.find(
     (item) => item.id === state.backgroundId,
   );
@@ -1207,7 +1223,7 @@ export function GameStatePreview({
 
   const visibleCaption=(playerId:string)=>{
     const line=championCaptions.lines[playerId];
-    return line && line.gameId===state.gameId && state.status!=='FINISHED' && !koSpeechActive && !introActive && !effectTargeting && !selectedCardId && !selectedAttackerId && !settingsOpen && !historyOpen && !emoteOpen && !openGraveyardPlayerId && (line.kind!=='QUEST_COMPLETE'||questPresentationAllowed) ? line : undefined;
+    return line && line.gameId===state.gameId && state.status!=='FINISHED' && !koSpeechActive && !activePresentationCues.some(c=>c.kind==='TURN'||c.kind==='QUEST_COMPLETE') && !introActive && !effectTargeting && !selectedCardId && !selectedAttackerId && !settingsOpen && !historyOpen && !emoteOpen && !openGraveyardPlayerId && (line.kind!=='QUEST_COMPLETE'||questPresentationAllowed) ? line : undefined;
   };
   const visibleWrestlerSpeech=wrestlerSpeech[0]?.ready && !koSpeechActive && state.status!=='FINISHED' && !playError && !attackHint && !effectTargeting && !selectedCardId && !selectedAttackerId && !confirmEndTurn && !introActive && !settingsOpen && !historyOpen && !emoteOpen && !openGraveyardPlayerId ? wrestlerSpeech[0] : null;
   const headSpeech=wrestlerSpeech[0];
@@ -1423,8 +1439,9 @@ export function GameStatePreview({
         <DialogContent className="ko-action-explanation-dialog" overlayClassName="ko-action-explanation-overlay">
           <DialogTitle>{effectExplanation?.name ?? '효과 설명'}</DialogTitle>
           <DialogDescription>{effectExplanation?.description || '현재 처리 중인 효과의 대상을 선택합니다.'}</DialogDescription>
-          <p>{effectExplanation?.target} · {state.targetingState?.minTargets ?? 1}개 선택</p>
-          <p>{effectExplanation?.cost}</p>
+          <p>{choiceProgress ? `${choiceProgress.step}/${choiceProgress.total} 단계 · ` : ''}{choiceProgress?.target ?? effectExplanation?.target} · {state.targetingState?.minTargets ?? 1}개 선택</p>
+          {!!choiceProgress?.selected.length && <p>선택 완료: {choiceProgress.selected.map(c=>c.name).join(' · ')}</p>}
+          <p>{choiceProgress?.cost ?? effectExplanation?.cost}</p>
           <p>현재 선택 가능한 대상: {validEffectTargetIds.size}개</p>
         </DialogContent>
       </Dialog>
@@ -1454,7 +1471,7 @@ export function GameStatePreview({
       <ActionHistory state={state} viewerPlayerId={presentationPlayerId ?? me.id} mobileOpen={historyOpen} onMobileClose={() => setHistoryOpen(false)} />
 
       {blackGold && !backgroundAssetUrl && !selectedBackground && <TableScene />}
-      {blackGold && <AudienceLayer gameId={state.gameId} tension={audienceTension} lowHp={audienceLow} finished={state.status==='FINISHED'} />}
+      {blackGold && <AudienceLayer captionHost={commentaryHost} captionsAllowed={!interactionStatus&&!introActive&&!effectTargeting&&!Object.keys(championCaptions.lines).length&&!activePresentationCues.some(c=>c.kind==='TURN'||c.kind==='QUEST_COMPLETE')} gameId={state.gameId} tension={audienceTension} lowHp={audienceLow} finished={state.status==='FINISHED'} />}
       {/* Background Ambience */}
       <div className="ko-cinematic-background pointer-events-none absolute inset-0 z-0 bg-neutral-950">
         {(backgroundAssetUrl || selectedBackground) && (
@@ -1645,11 +1662,12 @@ export function GameStatePreview({
                      ? `${state.cardPool?.find((card) => card.id === state.targetingState!.sourceCard!.definitionId)?.name ?? getCardDefinition(state.targetingState!.sourceCard!.definitionId)?.name ?? '선수'}의 효과`
                      : '효과'} 발동 중</strong>
                  {effectExplanation?.description && <p className="ko-effect-description">{effectExplanation.description}</p>}
-                 {effectExplanation && <p className="ko-effect-description">{effectExplanation.target} · {effectExplanation.cost}</p>}
+                 {effectExplanation && <p className="ko-effect-description">{choiceProgress&&`${choiceProgress.step}/${choiceProgress.total} 단계 · `}{choiceProgress?.target??effectExplanation.target} · {effectExplanation.cost}</p>}
+                 {choiceProgress&&<><p className="ko-effect-description">{choiceProgress.cost}</p>{choiceProgress.selected.length>0&&<p className="ko-effect-description">선택 완료: {choiceProgress.selected.map(c=>c.name).join(' · ')} · 앞 단계는 이미 확정됨</p>}</>}
                  {state.targetingState!.fusion?.stage === 'CHOOSE' ? '합체 대상 선택 · 취소하면 카드와 골드 복원' : state.targetingState!.championRewardReplacement ? '준비 완료 토큰 소환: 돌려보낼 아군 선수 1장을 선택하세요' : <>대상 선택 ({state.targetingState!.selectedTargetIds.length}/{state.targetingState!.minTargets})</>}
                  {state.targetingState!.championRewardReplacement && <span className="block">손패가 가득 차면 기존 손패 1장을 골라 버린 뒤 받습니다.</span>}
                  <span className="mt-1 block text-[9px] text-amber-200/80">금색으로 강조된 대상만 선택 가능</span>
-                 {(!state.targetingState?.catalogChoice && !((state.targetingState!.minTargets>0 && state.targetingState!.maxTargets>state.targetingState!.minTargets)) && !hasPendingProgram(state) && (!hasPendingFinisherCast(state) || state.targetingState?.cancelable)) && !state.targetingState!.finisherChoice&&!state.targetingState!.handAddition && !state.targetingState!.championRewardReplacement && (!hasCommittedFusion(state.targetingState) || state.targetingState!.cancelable) && <button type="button" onClick={onCancelEffectTargeting} className="mt-1 block w-full rounded border border-amber-600 px-1 py-0.5 text-[9px]">취소</button>}
+                 {(!state.targetingState?.catalogChoice && !((state.targetingState!.minTargets>0 && state.targetingState!.maxTargets>state.targetingState!.minTargets)) && !hasPendingProgram(state) && (!hasPendingFinisherCast(state) || state.targetingState?.cancelable)) && !state.targetingState!.finisherChoice&&!state.targetingState!.handAddition && !state.targetingState!.championRewardReplacement && (!hasCommittedFusion(state.targetingState) || state.targetingState!.cancelable) && <button type="button" onClick={onCancelEffectTargeting} className="mt-1 block w-full rounded border border-amber-600 px-1 py-0.5 text-[9px]">{choiceProgress?.cancelLabel??'취소'}</button>}
                </div>
              )}
              {!blackGold && effectTargeting && (!state.targetingState?.catalogChoice && !((state.targetingState!.minTargets>0 && state.targetingState!.maxTargets>state.targetingState!.minTargets)) && !hasPendingProgram(state) && (!hasPendingFinisherCast(state) || state.targetingState?.cancelable)) && !state.targetingState!.finisherChoice&&!state.targetingState!.handAddition && !state.targetingState!.championRewardReplacement && (!hasCommittedFusion(state.targetingState) || state.targetingState!.cancelable) && (
@@ -1662,7 +1680,7 @@ export function GameStatePreview({
                    {isMyTurn ? '내 턴' : '상대 턴'}
                  </div>
                </div>
-               {showTurnTimer && <TurnClockSlot source={turnSecondsRemaining} deadline={turnDeadlineAt} offset={serverOffset} />}
+               {showTurnTimer && <TurnClockSlot source={turnSecondsRemaining} deadline={turnDeadlineAt} offset={serverOffset} pauseUntil={state.presentationDeadlineAt} />}
             </div>
             <button
               type="button"
@@ -1711,7 +1729,7 @@ export function GameStatePreview({
                 {playError || interactionStatus || (selectedUpgradeHint && !effectTargeting && !otherEffectTargeting ? selectedUpgradeHint : null) || attackHint || (confirmEndTurn ? '아직 공격이나 능력 사용이 남아 있어요.'
                   : effectTargeting ? state.targetingState?.fusion?.stage === 'CHOOSE' ? '합체할 다른 아군 선수를 선택하세요.'
                     : state.targetingState?.championRewardReplacement ? '돌려보낼 아군 선수를 선택하세요. 손패가 가득 차면 기존 손패 1장을 골라 버립니다.'
-                    : `대상 선택 · ${effectExplanation?.name??"현재 효과"} · ${effectExplanation?.cost ?? ''} · ${effectExplanation?.target ?? '강조된 대상'} ${state.targetingState?.minTargets ?? 1}개 · ${state.targetingState?.selectedTargetIds.length ?? 0}/${state.targetingState?.minTargets ?? 1}`
+                    : `${choiceProgress?`${choiceProgress.step}/${choiceProgress.total} 단계 · `:''}${choiceProgress?.selected.length?`선택 완료: ${choiceProgress.selected.map(c=>c.name).join('·')} · `:''}${effectExplanation?.name??"현재 효과"} · ${choiceProgress?.cost??effectExplanation?.cost??''} · ${choiceProgress?.target??effectExplanation?.target ?? '강조된 대상'} ${state.targetingState?.minTargets ?? 1}개 · ${state.targetingState?.selectedTargetIds.length ?? 0}/${state.targetingState?.minTargets ?? 1}`
                   : otherEffectTargeting ? '상대가 효과의 대상을 선택하고 있어요.'
                   : selectedUpgradeHint ? selectedUpgradeHint
                   : contextGuide.text ? contextGuide.text
@@ -1720,13 +1738,14 @@ export function GameStatePreview({
                   : selectedAttackerId ? '상대 선수나 챔피언을 선택해 공격하세요.'
                   : selectedHandCard ? selectedHandCard.cardType === 'TECHNIQUE' ? '주문을 사용하거나 대상에게 드래그하세요.' : '빈 슬롯을 선택하거나 드래그해 소환하세요.'
                   : !controlsSeen ? '손패 선택 → 빈 슬롯에 소환 · 설정에서 조작 안내를 볼 수 있어요.' : '')}
+                <span ref={setCommentaryHost} className="ko-commentary-host"/>
               </p>)}
               <AttackForecast state={state} attackerId={selectedAttackerId} valid={legalAttackTargets} board={boardCardRefs} champion={championRef} enabled={!interactionStatus&&!settingsOpen&&!historyOpen&&!emoteOpen&&!attackAnimation&&!effectTargeting&&!confirmEndTurn}/>
               {!tutorialGuide&&contextGuide.text&&!effectTargeting&&!selectedCardId&&!selectedAttackerId&&<button type="button" onClick={contextGuide.dismiss}>안내 확인</button>}
               <div className="ko-battle-command-actions">
               {effectTargeting && effectExplanation && <button type="button" onClick={() => setEffectDetails(true)}>효과 설명</button>}
               {confirmEndTurn ? <button type="button" onClick={() => setConfirmEndTurn(false)}>계속 플레이</button>
-                : effectTargeting ? (!state.targetingState?.catalogChoice && !((state.targetingState!.minTargets>0 && state.targetingState!.maxTargets>state.targetingState!.minTargets)) && !hasPendingProgram(state) && (!hasPendingFinisherCast(state) || state.targetingState?.cancelable)) && !state.targetingState!.finisherChoice&&!state.targetingState!.handAddition && !state.targetingState!.championRewardReplacement && (!hasCommittedFusion(state.targetingState) || state.targetingState!.cancelable) && <button type="button" onClick={onCancelEffectTargeting}>선택 취소</button>
+                : effectTargeting ? (!state.targetingState?.catalogChoice && !((state.targetingState!.minTargets>0 && state.targetingState!.maxTargets>state.targetingState!.minTargets)) && !hasPendingProgram(state) && (!hasPendingFinisherCast(state) || state.targetingState?.cancelable)) && !state.targetingState!.finisherChoice&&!state.targetingState!.handAddition && !state.targetingState!.championRewardReplacement && (!hasCommittedFusion(state.targetingState) || state.targetingState!.cancelable) && <button type="button" onClick={onCancelEffectTargeting}>{choiceProgress?.cancelLabel??'선택 취소'}</button>
                 : selectedCardId ? <button type="button" onClick={() => {contextGuide.dismiss();onSelectCard(selectedCardId);}}>선택 취소</button>
                 : selectedAttackerId ? <button type="button" onClick={() => {contextGuide.dismiss();onSelectAttacker(selectedAttackerId);}}>선택 취소</button> : !tutorialGuide&&!controlsSeen&&isMyTurn&&!wrestlerDialogue ? <button type="button" onClick={()=>{setControlsSeen(true);try{localStorage.setItem('ko-controls-hint-v1','done');}catch{}}}>확인</button> : null}
               </div>
@@ -1760,7 +1779,7 @@ export function GameStatePreview({
                          attackAnimation?.target?.instanceId === card?.instanceId
                     }
                      selected={card?.instanceId === selectedAttackerId || !!card && selectedEffectTargetIds.has(card.instanceId)}
-                    attackReady={!!card && getAttackLegality(state, me.id, card.instanceId).allowed}
+                    attackReady={!interactionStatus && !!card && getAttackLegality(state, me.id, card.instanceId).allowed}
                     attackSelectionActive={attackerSelectionActive}
                     attackReason={card
                       ? (() => {
@@ -1772,10 +1791,11 @@ export function GameStatePreview({
                     presentationActive={activePresentationCardId === card?.instanceId || (!!effectTargeting && state.targetingState?.sourceInstanceId === card?.instanceId)}
                     targetable={!!card && !!effectTargeting && validEffectTargetIds.has(card.instanceId)}
                      activeReady={!!card && !card.isSilenced && !card.isAbilityDisabled && card.abilities.some(ability => ability.trigger === 'ACTIVE')}
-                     activeUsable={!!card && legalActiveCardIds.has(card.instanceId)}
-                     onUseActive={() => onUseActive(card!.instanceId)}
+                     activeUsable={!interactionStatus && !!card && legalActiveCardIds.has(card.instanceId)}
+                     onUseActive={() => {if(interactionStatus)explainAt(card!.instanceId,interactionStatus);else onUseActive(card!.instanceId);}}
                    onClick={(idOrIdx) => {
                       if (typeof idOrIdx === 'string') {
+                        if(interactionStatus){explainAt(idOrIdx,interactionStatus);return;}
                         if (effectTargeting) {
                           onEffectTarget(idOrIdx);
                         } else {
@@ -2091,11 +2111,13 @@ export function GameStatePreview({
             {/* Player Hand */}
              <div ref={playerHandRef} role="region" aria-label="손패" tabIndex={0} data-zoomed={handZoom || undefined}
                onClickCapture={(event) => {
-                 if (handZoom || effectTargeting || me.hand.length === 0 || justLongPressed()) return;
+                 if ((event.target as Element).closest('button,[data-hand-navigation]') || handZoom || effectTargeting || me.hand.length === 0 || justLongPressed()) return;
                  if (typeof window === 'undefined' || !window.matchMedia('(max-width: 768px)').matches) return;
                  event.stopPropagation(); event.preventDefault(); setHandZoom(true);
                }}
                className="ko-player-hand relative z-[100] flex h-full min-w-0 flex-1 items-end overflow-x-auto scrollbar-none pt-12 md:pt-16">
+                <HandScrollControls scroller={handScrollRef} count={me.hand.length}/>
+                <div className="ko-hand-scroll" ref={handScrollRef} tabIndex={0} aria-label="손패 카드 목록">
                 <div ref={handSpringRef} className="ko-hand-cards relative z-[100] flex w-max justify-start gap-2 px-4 pb-3 md:mx-0 md:px-0 md:justify-start md:gap-3">
                  {me.hand.length === 0 ? (
                     <span className="py-4 text-xs font-bold text-neutral-600">손패 없음</span>
@@ -2103,7 +2125,7 @@ export function GameStatePreview({
                     (handSort==="DRAW"?me.hand:[...me.hand].sort((a,b)=>a.currentCost-b.currentCost)).map((card, i) => {
                       const isSelected = selectedCardId === card.instanceId;
                       const payableCost = card.cardType === 'WRESTLER' ? wrestlerPlayCost(state, me.id, card) : card.currentCost;
-                      const canAfford = isMyTurn && playableHandIds.has(card.instanceId);
+                      const canAfford = isMyTurn && playableHandIds.has(card.instanceId) && !interactionStatus && !introActive;
                      const density =
                        me.hand.length >= 7 ? 'small' : me.hand.length >= 5 ? 'medium' : 'regular';
                      return (
@@ -2117,7 +2139,7 @@ export function GameStatePreview({
                            targetingActive={!!effectTargeting}
                            presentationActive={activePresentationCardId === card.instanceId}
                            targetable={!!effectTargeting && validEffectTargetIds.has(card.instanceId)}
-                          onClick={() => {if(effectTargeting){if(validEffectTargetIds.has(card.instanceId))onEffectTarget(card.instanceId);return;}const reason=handUnavailableReason(state,card,payableCost);if(reason){explainAt(card.instanceId,reason);return;}if(!playableHandIds.has(card.instanceId)){explainAt(card.instanceId,"현재 사용 조건을 충족하지 못했거나 선택할 수 있는 대상이 없어요. 카드를 꾹 누르면(PC는 마우스를 올리면) 효과를 볼 수 있어요.");return;}if(interactionStatus){explainAt(card.instanceId,interactionStatus);return;}setLocalReason(null);setAttackHint(null);onSelectCard(card.instanceId);}}
+                          onClick={() => {if(effectTargeting){if(validEffectTargetIds.has(card.instanceId))onEffectTarget(card.instanceId);return;}const reason=handUnavailableReason(state,card,payableCost);if(reason){explainAt(card.instanceId,reason);return;}if(!playableHandIds.has(card.instanceId)){explainAt(card.instanceId,actionUnavailableReason(state,card.cardType==='TECHNIQUE'?{type:'PLAY_TECHNIQUE',playerId:me.id,cardInstanceId:card.instanceId}:{type:'PLAY_WRESTLER',playerId:me.id,cardInstanceId:card.instanceId,boardSlot:0}));return;}if(interactionStatus){explainAt(card.instanceId,interactionStatus);return;}setLocalReason(null);setAttackHint(null);onSelectCard(card.instanceId);}}
                            cardRef={stableCardRef('hand', card.instanceId)}
                            density={density}
                           style={{ zIndex: isSelected ? 50 : i }}
@@ -2125,6 +2147,7 @@ export function GameStatePreview({
                       );
                     })
                  )}
+               </div>
                </div>
             </div>
 
@@ -2138,7 +2161,7 @@ export function GameStatePreview({
         championValid={selectedAttackerId ? legalAttackTargets.has(opp.id) : validEffectTargetIds.has(opp.id)}
       />
       {playAnimation && (
-        <CardPlayAnimation
+        <CardPlayAnimation key={presentationIdentity(playAnimation)}
           animation={playAnimation.playerId?playAnimation:{...playAnimation,playerId:me.id}}
           hapticsEnabled={hapticsEnabled}
           onLand={markSpeechLanding}
@@ -2149,7 +2172,7 @@ export function GameStatePreview({
       )}
       {activeGeneratedPlays.map(animation => (
         <CardPlayAnimation
-          key={`generated-play-${animation.batchId}-${animation.card.instanceId}-${animation.kind}`}
+          key={presentationIdentity(animation)}
           animation={animation}
           hapticsEnabled={hapticsEnabled}
           viewerPlayerId={me.id}
@@ -2184,7 +2207,7 @@ export function GameStatePreview({
         style={{ '--draw-from-x': `${flight.fromX}px`, '--draw-from-y': `${flight.fromY}px`,
           '--draw-to-x': `${flight.toX}px`, '--draw-to-y': `${flight.toY}px`, '--draw-mid-x': `${(flight.fromX+flight.toX)/2}px`, '--draw-mid-y': `${(flight.fromY+flight.toY)/2-28}px`, '--draw-delay': `${(index%4)*35}ms` } as React.CSSProperties} />)}
       {attackAnimation && (
-        <AttackAnimation
+        <AttackAnimation key={presentationIdentity(attackAnimation)}
           animation={attackAnimation}
           slowMotion={lethalStrike}
           onImpact={onAttackImpact}
@@ -2228,7 +2251,14 @@ export function GameStatePreview({
   );
 }
 
-function HandCard({
+function HandCard(props:Parameters<typeof HandCardVisual>[0]) {
+  const clickRef=React.useRef(props.onClick);clickRef.current=props.onClick;
+  const click=React.useCallback(()=>clickRef.current(),[]);
+  const style=React.useMemo(()=>props.style,[props.style?.zIndex]);
+  return <MemoHandCard {...props} onClick={click} style={style}/>;
+}
+const MemoHandCard=React.memo(HandCardVisual);
+function HandCardVisual({
   pending=false,
   cosmeticOwnerId,
   card,
@@ -2641,7 +2671,7 @@ function GraveyardModal({
 }
 
 /** 남은 시간만 다시 그리는 작은 시계 자리 (대전 화면 전체가 매초 다시 그려지지 않게). */
-function TurnClockSlot({ source, deadline, offset }: { source: number | SecondsStore; deadline: React.ComponentProps<typeof BattleTurnClock>['deadline']; offset: React.ComponentProps<typeof BattleTurnClock>['offset'] }) {
+function TurnClockSlot({ source, deadline, offset, pauseUntil }: { source: number | SecondsStore; deadline: React.ComponentProps<typeof BattleTurnClock>['deadline']; offset: React.ComponentProps<typeof BattleTurnClock>['offset'];pauseUntil?:number }) {
   const seconds = useSecondsValue(source);
-  return <BattleTurnClock seconds={seconds} deadline={deadline} offset={offset} />;
+  return <BattleTurnClock seconds={seconds} deadline={deadline} offset={offset} pauseUntil={pauseUntil} />;
 }

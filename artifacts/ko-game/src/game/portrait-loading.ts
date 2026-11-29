@@ -1,8 +1,11 @@
+import {sizedImage,spriteImageWidth} from '../lib/sized-image';
+const requestSource=(url:string)=>sizedImage(url,spriteImageWidth());
 /** Shared, bounded portrait requests: retries never permanently blacklist a URL. */
 const loaded = new Map<string, string>();
 const pending = new Map<string, Promise<string | null>>();
-export function cachedPortrait(url: string | null | undefined) { return url ? loaded.get(url) : undefined; }
+export function cachedPortrait(url: string | null | undefined) { return url ? loaded.get(requestSource(url)) : undefined; }
 export function loadPortrait(url: string, timeoutMs = 8000): Promise<string | null> {
+ url=requestSource(url);
  if (loaded.has(url)) return Promise.resolve(loaded.get(url)!);
  if (pending.has(url)) return pending.get(url)!;
  if (typeof Image === 'undefined') return Promise.resolve(null);

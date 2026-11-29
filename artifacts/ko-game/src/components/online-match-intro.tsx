@@ -50,8 +50,8 @@ function Portrait({ player, side }: PortraitProps) {
     }
     return () => { active = false; };
   }, [player.portraitUrl, player.originalPortraitUrl]);
-  const portraitUrl = [player.portraitUrl, player.originalPortraitUrl]
-    .filter((url):url is string=>Boolean(url)).map(url=>ready[url]??cachedPortrait(url)).find(Boolean);
+  const portraitSource = [player.portraitUrl, player.originalPortraitUrl].filter((url):url is string=>Boolean(url)).find(url=>ready[url]??cachedPortrait(url));
+  const portraitUrl=portraitSource?(ready[portraitSource]??cachedPortrait(portraitSource)):undefined;
 
   return (
     <div className={styles.portraitWrap} data-testid={`portrait-${side}`}>
@@ -64,7 +64,7 @@ function Portrait({ player, side }: PortraitProps) {
             className={styles.portraitImage}
             key={portraitUrl}
             src={portraitUrl}
-            style={portraitUrl===player.portraitUrl && player.portraitSettings ? {
+            style={portraitSource===player.portraitUrl && player.portraitSettings ? {
               objectFit:player.portraitSettings.imageDisplayMode==='CONTAIN'?'contain':'cover',
               objectPosition:`${player.portraitSettings.imagePositionX}% ${player.portraitSettings.imagePositionY}%`,
               transform:`scale(${player.portraitSettings.imageScale})`,transformOrigin:`${player.portraitSettings.imagePositionX}% ${player.portraitSettings.imagePositionY}%`,

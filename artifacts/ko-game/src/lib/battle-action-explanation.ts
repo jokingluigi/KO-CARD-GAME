@@ -13,10 +13,10 @@ export function ownsEffectChoice(state: GameState, playerId: string): boolean {
   );
 }
 
-export function targetDescription(target?: StructuredTarget): string {
+export function targetDescription(target?: Pick<StructuredTarget,"zone"|"zones"|"cardType"|"filter"> & {owner?:StructuredTarget["owner"]}): string {
   if (!target) return "효과에 표시된 대상";
   const owner =
-    target.owner === "SELF"
+    (target.owner??"SELF") === "SELF"
       ? "아군"
       : target.owner === "ENEMY"
         ? "상대"
