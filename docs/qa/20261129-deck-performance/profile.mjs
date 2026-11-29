@@ -1,0 +1,23 @@
+import assert from 'node:assert/strict';
+import{readFile,writeFile}from'node:fs/promises';import{createHash}from'node:crypto';
+import{chromium}from'../black-gold-playwright.mjs';
+const phase=process.argv[2]??'before';const fixture=JSON.parse(await readFile(new URL('./fixture.json',import.meta.url),'utf8'));const b=await chromium.launch();const results=[];
+try{for(const[width,height]of[[1440,900],[390,844]]){
+ const p=await b.newPage({viewport:{width,height},reducedMotion:'reduce',isMobile:width<700,hasTouch:width<700});const errors=[],writes=[],images=[];p.on('pageerror',e=>errors.push(e.message));p.on('dialog',d=>d.accept());
+ await p.addInitScript(()=>{window.__long=[];window.__rects=0;const read=Element.prototype.getBoundingClientRect;Element.prototype.getBoundingClientRect=function(...args){window.__rects++;return read.apply(this,args);};new PerformanceObserver(l=>window.__long.push(...l.getEntries().map(e=>e.duration))).observe({type:'longtask',buffered:true});});
+ await p.route('**/api/**',async r=>{const q=r.request(),url=new URL(q.url());if(q.method()!=='GET'){writes.push(url.pathname);return r.abort();}if(url.pathname.includes('/storage/')){images.push(url.pathname+url.search);try{return r.fulfill({contentType:'image/png',body:await readFile('/tmp/ko-dialogue-art/'+createHash('sha256').update(url.pathname).digest('hex'))});}catch{return r.fulfill({status:404,body:''});}}
+ if(url.pathname==='/api/auth/me')return r.fulfill({json:{authenticated:true,user:{id:'deck-qa',email:'qa@example.invalid',nickname:'QA',role:'USER',isTestAccount:false,currency:0,currencyBalance:0,prismBalance:0,championPrismBalance:0}}});
+ if(url.pathname==='/api/decks/options')return r.fulfill({json:fixture.options});if(url.pathname==='/api/decks')return r.fulfill({json:{decks:[fixture.deck]}});return r.fulfill({json:{frames:[],cards:[],items:[],labels:{}}});});
+ await p.goto('http://127.0.0.1:5193/qa/deck-editor.html?edit=qa-deck');await p.getByTestId('grid-card-collection').waitFor({timeout:60000});const cdp=await p.context().newCDPSession(p);await cdp.send('Emulation.setCPUThrottlingRate',{rate:4});await cdp.send('Profiler.enable');
+ for(const expanded of[false,true]){
+ if(expanded){for(let i=0;i<8;i++){const more=p.getByRole('button',{name:'카드 40장 더 보기',exact:true});if(!await more.count())break;await more.evaluate(n=>n.click());await p.waitForTimeout(100);}}
+ await p.waitForTimeout(1000);await cdp.send('Profiler.startPreciseCoverage',{callCount:true,detailed:true});await p.evaluate(()=>{window.__long=[];window.__rects=0;});const latencies=[];
+ for(let i=0;i<4;i++)for(const action of['remove','add']){const selector=`[data-testid="button-${action}-card${action==='add'?'-action':''}-${fixture.deck.cardDefinitionIds[0]}"]`;
+ latencies.push(await p.evaluate(async selector=>{const n=document.querySelector(selector);if(!n)throw new Error(selector);const start=performance.now();n.click();await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));return performance.now()-start;},selector));assert.equal((await p.getByTestId('text-deck-card-count').textContent()).replace(/\s/g,''),`${action==='remove'?24:25}/25`);}
+ if(width<700)await p.locator('.kdb-peek').click();
+ await p.getByTestId('input-deck-name').fill('성능 확인');await p.getByTestId('input-deck-name').fill(fixture.deck.name);if(width<700)await p.getByRole('button',{name:'덱 닫기',exact:true}).click();await p.waitForTimeout(150);
+ const coverage=(await cdp.send('Profiler.takePreciseCoverage')).result;await cdp.send('Profiler.stopPreciseCoverage');const calls={};for(const script of coverage)for(const fn of script.functions)if(['CardRenderer','CardArtworkRequest','FittedCardNameView','FittedCardRulesView'].includes(fn.functionName))calls[fn.functionName]=(calls[fn.functionName]??0)+fn.ranges[0].count;
+ results.push({width,expanded,cards:await p.locator('.kdb-grid > article').count(),mountedFaces:await p.locator('.kdb-grid .ko-card-depth').count(),latencies,long:await p.evaluate(()=>window.__long),rects:await p.evaluate(()=>window.__rects),calls});await writeFile(new URL(`./${phase}.json`,import.meta.url),JSON.stringify(results,null,2));console.log('PASS',phase,width,expanded);
+ }
+ assert.deepEqual(errors,[]);assert.deepEqual(writes,[]);assert.match(await p.getByTestId('text-deck-card-count').textContent(),/25/);await p.screenshot({path:new URL(`./${phase}-${width}.png`,import.meta.url).pathname});results.push({width,errors,writes,imageRequests:images.length,originalRequests:images.filter(u=>!u.includes('?w=')).length});await p.close();
+}await writeFile(new URL(`./${phase}.json`,import.meta.url),JSON.stringify(results,null,2));console.log(JSON.stringify(results,null,2));}finally{await b.close();}

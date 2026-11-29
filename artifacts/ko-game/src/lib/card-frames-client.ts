@@ -18,6 +18,8 @@ const apiBase = `${import.meta.env.BASE_URL.replace(/\/$/, "")}/api`;
 const listeners = new Set<() => void>();
 let snapshot: CardFrameDefinition[] = [];
 let loading: Promise<void> | null = null;
+let loadedAt: number | null = null;
+const FRESH_MS = 60_000;
 
 function notify() {
   listeners.forEach((listener) => listener());
@@ -28,12 +30,17 @@ async function loadCardFrames() {
     const response = await fetch(`${apiBase}/card-frames`, { credentials: "include" });
     if (!response.ok) return;
     const body = await response.json() as { frames?: CardFrameDefinition[] };
-    snapshot = (body.frames ?? []).filter((frame) =>
+    const next = (body.frames ?? []).filter((frame) =>
       (frame.cardType === "WRESTLER" || frame.cardType === "TECHNIQUE") &&
        (frame.rarity === "EPIC" || frame.rarity === "NORMAL" || frame.rarity === "LEGENDARY" || frame.rarity === "CHAMPION" || frame.rarity === "TOKEN") &&
       frame.enabled,
     );
-    notify();
+    loadedAt = Date.now();
+    // Mounting another card/preview must not invalidate every existing card.
+    if (JSON.stringify(next) !== JSON.stringify(snapshot)) {
+      snapshot = next;
+      notify();
+    }
   } catch {
     // The bundled frame is the intentional offline and server-error fallback.
   } finally {
@@ -41,7 +48,10 @@ async function loadCardFrames() {
   }
 }
 
-function ensureLoaded() {
+function ensureLoaded(force = false) {
+  if (loading) return loading;
+  if (!force && loadedAt !== null && Date.now() - loadedAt < FRESH_MS)
+    return Promise.resolve();
   if (!loading) {
     loading = loadCardFrames();
   }
@@ -49,8 +59,9 @@ function ensureLoaded() {
 }
 
 export function refreshCardFrames() {
-  loading = null;
-  return ensureLoaded();
+  // Admin saves require a read that starts after any older request. Coalesce
+  // simultaneous refreshes without allowing an old response to overwrite one.
+  return loading ? loading.then(() => ensureLoaded(true)) : ensureLoaded(true);
 }
 
 export function useCardFrameDefinition(

@@ -1,0 +1,38 @@
+✔ catalog cards share one observer, ignore released targets and release the observer when unused (2.111366ms)
+✔ browsers without IntersectionObserver render every card rather than hiding the catalog (0.222014ms)
+✔ observable hand prerequisites explain blocked input without mutating state (0.614384ms)
+✔ targeting takes precedence over a misleading gold explanation (0.105608ms)
+✔ draft recovery is explicit, bounded and scoped by account (0.415145ms)
+✔ independent presentation settings keep old defaults and reject malformed values (0.351909ms)
+✔ zoom and shake can be controlled independently and return to identity (0.590058ms)
+✔ 공식 덱 크기와 Legendary 제한을 공통 validator가 적용한다 (0.26603ms)
+✔ slow deck GET is retried once and the actual selected response is preserved (37.872897ms)
+✔ unavailable deck GET terminates after two bounded attempts without returning a fake empty deck (21.639199ms)
+✔ server recovery is retried for reads; auth and validation failures are not retried (1.751996ms)
+✔ cancellation prevents a second request and malformed responses are not valid empty decks (0.734905ms)
+✔ compact UTF-8 UUID snapshot round-trips identically through a URL without I/O (10.176857ms)
+✔ original edits cannot mutate an encoded snapshot; stable ID remains and revisions warn of current changes (1.338884ms)
+✔ damaged, oversized, unknown-version, malformed and hostile inputs are rejected (2.35981ms)
+✔ malicious valid-checksum duplicate records are rejected by the decoder (0.33191ms)
+✔ public catalog only; hidden cards, tokens, missing cards, copy/legendary limits cannot be exported (0.664609ms)
+✔ recipient uses their own quantities/champion ownership; missing and disabled items remain previewable but unsavable (0.401134ms)
+✔ unowned published card offers craft instead of deck add (0.204237ms)
+✔ owned card remains addable but owned-copy limits still apply (0.226881ms)
+✔ legendary duplicate and total limits remain enforced (0.100732ms)
+✔ tokens cannot be added and full deck remains protected (0.085779ms)
+✔ ownership remains immutable while deck count and availability are derived (0.153591ms)
+✔ a single owned copy cannot be added twice and full decks stay blocked (0.208003ms)
+✔ AI-style cards without ownership limits do not borrow player counts (0.148353ms)
+✔ draft card can be added only by its owner or an administrator (0.091948ms)
+✔ existing normal cards are legal at the owned limit; adding one more is disabled (0.360031ms)
+✔ legendary equality is legal, while a second copy exceeds the separate duplicate rule (0.10633ms)
+✔ a 25-card owned deck allows exactly three distinct legendaries, not four or 24/26 cards (0.209946ms)
+✔ saved and live errors for the same card are not repeated, and real errors identify the card (0.432821ms)
+ℹ tests 30
+ℹ suites 0
+ℹ pass 30
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1969.955262

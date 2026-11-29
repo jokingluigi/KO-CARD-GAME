@@ -1,0 +1,102 @@
+[
+  {
+    "width": 1440,
+    "realAddRemove": true,
+    "fullDeckDenied": true,
+    "search": true,
+    "detailsFreshCache": true,
+    "explicitFrameRefresh": true,
+    "failedRefreshPreservesFrames": true,
+    "draftRecovery": true,
+    "singleSave": true,
+    "errors": [],
+    "writes": [
+      {
+        "path": "/api/decks/qa-deck",
+        "method": "PATCH",
+        "body": {
+          "name": "성능 패치 검증",
+          "championDefinitionId": "07c65d00-5efb-435d-a4fa-172b9bfcfd20",
+          "cardDefinitionIds": [
+            "epic-spell-forced-silence",
+            "56223c21-1970-49b4-bfd1-faa08680b587",
+            "cb226840-3d8d-4c2c-a596-acb886fdb2d5",
+            "595fe36e-03fb-4f31-aaa3-904c999030aa",
+            "0070ec99-c8ea-4d6c-acaf-39e6a0e1544b",
+            "d5911f5e-1273-4281-86f2-f35dba4dbf8d",
+            "2519b37a-74ea-4b26-afe2-2227f40a03bc",
+            "4dba4dcd-d07f-41b0-b546-ac011a73d927",
+            "epic-spell-forbidden-contract",
+            "4ffa6b14-6a68-454e-97c8-c54d913967b3",
+            "12a86603-4412-409c-a5a2-ec361f57863c",
+            "cd84d2e5-1622-4f41-b8db-b77b439d6753",
+            "64e55d20-de58-477a-9312-e49caebef116",
+            "latest-wrestler-10",
+            "99514068-68c8-46ca-b9f5-7f16b2ea4253",
+            "31b1e88f-87cb-43e0-9ccd-d45e90b65ee1",
+            "7726188a-3f87-44ef-bb8f-c97397121c3f",
+            "7cde9981-40fe-46b5-a0f0-1e0e0c7179b1",
+            "29473daa-309c-41e0-bff4-c4b69b062d2f",
+            "latest-wrestler-3",
+            "505f864f-65cc-47fb-a894-8385ac439031",
+            "a68c743b-8752-4bbf-817a-397e71d41569",
+            "855e87f9-1769-4036-ad49-491ab4b2058a",
+            "6dd8a678-e2fc-45a2-9bd6-831d7a990333",
+            "5d568663-55e8-4ad9-88b3-3afadae538d0"
+          ]
+        }
+      }
+    ],
+    "originalImageRequests": 0
+  },
+  {
+    "width": 390,
+    "realAddRemove": true,
+    "fullDeckDenied": true,
+    "search": true,
+    "detailsFreshCache": true,
+    "explicitFrameRefresh": true,
+    "failedRefreshPreservesFrames": true,
+    "draftRecovery": true,
+    "singleSave": true,
+    "errors": [],
+    "writes": [
+      {
+        "path": "/api/decks/qa-deck",
+        "method": "PATCH",
+        "body": {
+          "name": "성능 패치 검증",
+          "championDefinitionId": "07c65d00-5efb-435d-a4fa-172b9bfcfd20",
+          "cardDefinitionIds": [
+            "epic-spell-forced-silence",
+            "56223c21-1970-49b4-bfd1-faa08680b587",
+            "cb226840-3d8d-4c2c-a596-acb886fdb2d5",
+            "595fe36e-03fb-4f31-aaa3-904c999030aa",
+            "0070ec99-c8ea-4d6c-acaf-39e6a0e1544b",
+            "d5911f5e-1273-4281-86f2-f35dba4dbf8d",
+            "2519b37a-74ea-4b26-afe2-2227f40a03bc",
+            "4dba4dcd-d07f-41b0-b546-ac011a73d927",
+            "epic-spell-forbidden-contract",
+            "4ffa6b14-6a68-454e-97c8-c54d913967b3",
+            "12a86603-4412-409c-a5a2-ec361f57863c",
+            "cd84d2e5-1622-4f41-b8db-b77b439d6753",
+            "64e55d20-de58-477a-9312-e49caebef116",
+            "latest-wrestler-10",
+            "99514068-68c8-46ca-b9f5-7f16b2ea4253",
+            "31b1e88f-87cb-43e0-9ccd-d45e90b65ee1",
+            "7726188a-3f87-44ef-bb8f-c97397121c3f",
+            "7cde9981-40fe-46b5-a0f0-1e0e0c7179b1",
+            "29473daa-309c-41e0-bff4-c4b69b062d2f",
+            "latest-wrestler-3",
+            "505f864f-65cc-47fb-a894-8385ac439031",
+            "a68c743b-8752-4bbf-817a-397e71d41569",
+            "855e87f9-1769-4036-ad49-491ab4b2058a",
+            "6dd8a678-e2fc-45a2-9bd6-831d7a990333",
+            "5d568663-55e8-4ad9-88b3-3afadae538d0"
+          ]
+        }
+      }
+    ],
+    "originalImageRequests": 0
+  }
+]

@@ -14,7 +14,9 @@ import {useDeckRecovery} from "@/components/player-ux/use-deck-recovery";
 import {sameDraft} from "@/components/player-ux/policy";
 import {flyBetween,useGridReflow} from "@/components/physical-feedback";
 import { CardCatalogFilters, EMPTY_CATALOG_FILTERS, matchesCatalogFilters } from "@/components/card-catalog-filters";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { sizedImage } from "@/lib/sized-image";
+import { CatalogCardWindow } from "@/components/catalog-card-window";
 import { AlertTriangle, ArrowLeft, Check, ChevronDown, ChevronUp, Hammer, Info, Plus, RefreshCw, Search, Share2, Shield, SlidersHorizontal, Star, Swords, Trash2, X } from "lucide-react";
 import "@/components/deck-builder.css";
 import "@/components/lux-quiet.css";
@@ -69,6 +71,40 @@ function cardSettings(card: DeckCard) {
     imagePositionY: card.imagePositionY,
   };
 }
+
+// Inventory records are immutable until an API refresh. Editing the deck count,
+// name or notice must not render every illustrated card again. Context updates
+// (frames, cosmetics, accessibility) still reach the card's own subscribers.
+const DeckCardFace = memo(function DeckCardFace({ card, catalog = false }: { card: DeckCard; catalog?: boolean }) {
+  const face = <CardRenderer cardId={card.id} keywords={card.keywords} keywordConfig={card.effectConfig}
+    name={card.name} cardType={card.cardType} cost={card.cost} attack={card.attack} health={card.health}
+    rulesText={card.text} imageUrl={card.imageUrl} rarity={card.rarity as "NORMAL" | "EPIC" | "LEGENDARY" | "CHAMPION"}
+    imageDisplaySettings={cardSettings(card)} size="detail" rulesOverflow={catalog ? "clip" : "scroll"}
+    artworkLoading={catalog ? "lazy" : "eager"} className={catalog ? "w-full" : "mx-auto w-60 max-w-full"} />;
+  return catalog ? <CatalogCardWindow>{face}</CatalogCardWindow> : face;
+});
+
+const DeckCatalogCard = memo(function DeckCatalogCard({card,count,kind,bump,isTestAccount,onAction,onDetails}: {
+  card: DeckCard; count: number; kind: ReturnType<typeof getDeckCardAction>["kind"];
+  bump?: "add" | "remove"; isTestAccount: boolean;
+  onAction: (card: DeckCard) => void; onDetails: (card: DeckCard) => void;
+}) {
+  const unowned = kind === "CRAFT";
+  const limit = card.rarity === "LEGENDARY" ? 1 : maxCardCopies(card.rarity);
+  return <article data-motion-key={card.id} className="kdb-card" data-unowned={unowned || undefined}
+    data-maxed={(!unowned && kind === "DISABLED") || undefined} data-in-deck={count>0||undefined}
+    data-bump={bump} data-testid={`card-collection-${card.id}`}>
+    <button type="button" className="kdb-card__hit" data-testid={`button-add-card-action-${card.id}`}
+      aria-label={unowned ? `${card.name} 제작 정보` : `${card.name} 덱에 넣기`}
+      onClick={()=>onAction(card)} onContextMenu={event=>{event.preventDefault();onDetails(card);}}>
+      <DeckCardFace card={card} catalog />
+    </button>
+    <button type="button" className="kdb-card__info" aria-label={`${card.name} 자세히 보기`}
+      data-testid={`button-card-details-${card.id}`} onClick={()=>onDetails(card)}><Info className="h-3.5 w-3.5" aria-hidden="true" /></button>
+    {unowned ? <span className="kdb-card__tag kdb-card__tag--craft"><Hammer className="h-3 w-3" aria-hidden="true" />제작</span>
+      : <span className="kdb-card__tag" data-testid={`text-card-ownership-${card.id}`}>{count>0?<b>{count}</b>:null}{count>0?' / ':''}{limit}장{card.quantity!==undefined&&!isTestAccount?` · 보유 ${card.quantity}`:''}</span>}
+  </article>;
+});
 
 function unique<T>(values: T[]) {
   return Array.from(new Set(values));
@@ -477,6 +513,18 @@ export default function Decks() {
   const [changedCard,setChangedCard]=useState<{id:string;kind:"add"|"remove"}|null>(null);
   useEffect(()=>{if(!changedCard)return;const timer=setTimeout(()=>setChangedCard(null),650);return()=>clearTimeout(timer);},[changedCard]);
 
+  const catalogAction = useRef<(card: DeckCard) => void>(() => {});
+  catalogAction.current = card => {
+    const action = getDeckCardAction(card, { count: counts.get(card.id) ?? 0, deckCount: cardIds.length,
+      deckSize: DECK_SIZE, legendaryCount, maxLegendaryCards: MAX_LEGENDARY_CARDS,
+      isTestAccount: options.isTestAccount === true, isAdmin: authUser?.role === "ADMIN" });
+    if (action.kind === "CRAFT") { void openCraftFlow(card); return; }
+    if (action.kind === "DISABLED") { setNotice(action.reason ?? "더 넣을 수 없어요."); return; }
+    addCard(card);
+  };
+  const onCatalogAction = useCallback((card: DeckCard) => catalogAction.current(card), []);
+  const onCatalogDetails = useCallback((card: DeckCard) => setDetailCard(card), []);
+
   function addCard(card: DeckCard) {
     if (mutationLock.current) return;
     const reason = cardLimitReason(card, counts.get(card.id) ?? 0, legendaryCount, MAX_LEGENDARY_CARDS);
@@ -744,25 +792,18 @@ export default function Decks() {
                 <button type="button" className="kdb-ghost" onClick={()=>{setSearch("");setFilter("ALL");setFavoritesOnly(false);setCostBucket(null);setCatalogFilters({...EMPTY_CATALOG_FILTERS});}}>검색·필터 초기화</button>
               </div>
             ) : (
-              <div className="kdb-grid" data-testid="grid-card-collection">
+              <div className="kdb-grid" data-testid="grid-card-collection" data-full={cardIds.length>=DECK_SIZE||undefined}>
                 {filteredCards.slice(0,catalog.limit).map((card) => {
                   const count = counts.get(card.id) ?? 0;
-                  const action = getDeckCardAction(card, { count, deckCount: cardIds.length, deckSize: DECK_SIZE, legendaryCount, maxLegendaryCards: MAX_LEGENDARY_CARDS, isTestAccount: options.isTestAccount === true, isAdmin: authUser?.role === "ADMIN" });
-                  const unowned = action.kind === "CRAFT";
-                  const limit = card.rarity === "LEGENDARY" ? 1 : maxCardCopies(card.rarity);
-                  return (
-                    <article key={card.id} data-motion-key={card.id} className="kdb-card" data-unowned={unowned || undefined} data-maxed={(!unowned && action.kind === "DISABLED") || undefined} data-in-deck={count>0||undefined} data-bump={changedCard?.id===card.id?changedCard.kind:undefined} data-testid={`card-collection-${card.id}`}>
-                      <button type="button" className="kdb-card__hit" data-testid={`button-add-card-action-${card.id}`}
-                        aria-label={unowned ? `${card.name} 제작 정보` : `${card.name} 덱에 넣기`}
-                        onClick={()=>{ if(unowned){void openCraftFlow(card);return;} if(action.kind==="DISABLED"){setNotice(action.reason ?? "더 넣을 수 없어요.");return;} addCard(card); }}
-                        onContextMenu={(event)=>{event.preventDefault();setDetailCard(card);}}>
-                        <CardRenderer cardId={card.id} keywords={card.keywords} keywordConfig={card.effectConfig} name={card.name} cardType={card.cardType} cost={card.cost} attack={card.attack} health={card.health} rulesText={card.text} imageUrl={card.imageUrl} rarity={card.rarity as "NORMAL" | "EPIC" | "LEGENDARY" | "CHAMPION"} imageDisplaySettings={cardSettings(card)} size="detail" rulesOverflow="clip" className="w-full" />
-                      </button>
-                      <button type="button" className="kdb-card__info" aria-label={`${card.name} 자세히 보기`} data-testid={`button-card-details-${card.id}`} onClick={()=>setDetailCard(card)}><Info className="h-3.5 w-3.5" aria-hidden="true" /></button>
-                      {unowned ? <span className="kdb-card__tag kdb-card__tag--craft"><Hammer className="h-3 w-3" aria-hidden="true" />제작</span>
-                        : <span className="kdb-card__tag" data-testid={`text-card-ownership-${card.id}`}>{count>0?<b>{count}</b>:null}{count>0?' / ':''}{limit}장{card.quantity!==undefined&&!options.isTestAccount?` · 보유 ${card.quantity}`:''}</span>}
-                    </article>
-                  );
+                  // Deck fullness is one grid flag. Per-card limits stay on the
+                  // tile; the actual click always checks the latest full rules.
+                  const availability = { count, deckCount: cardIds.length, deckSize: DECK_SIZE, legendaryCount, maxLegendaryCards: MAX_LEGENDARY_CARDS, isTestAccount: options.isTestAccount === true, isAdmin: authUser?.role === "ADMIN" };
+                  const action = getDeckCardAction(card, availability);
+                  const kind = action.kind === "DISABLED" && cardIds.length >= DECK_SIZE &&
+                    getDeckCardAction(card, {...availability, deckCount: 0}).kind === "ADD" ? "ADD" : action.kind;
+                  return <DeckCatalogCard key={card.id} card={card} count={count} kind={kind}
+                    bump={changedCard?.id===card.id?changedCard.kind:undefined} isTestAccount={options.isTestAccount===true}
+                    onAction={onCatalogAction} onDetails={onCatalogDetails} />;
                 })}
               </div>
             )}
@@ -802,11 +843,11 @@ export default function Decks() {
                 <ul className="kdb-list" data-testid="list-selected-cards" data-deck-target>
                   {selectedRows.map(({ id, count, card }) => (
                     <li key={id} className="kdb-row" data-testid={`row-selected-card-${id}`} data-invalid={problematicCardIds.has(id) ? "true" : undefined} data-rarity={card?.rarity} data-edit-cue={changedCard?.id===id?changedCard.kind:undefined}>
-                      <Inspectable className="flex min-w-0 flex-1" touchInspectTriggerOnly showOnHover content={card ? <CardRenderer cardId={card.id} keywords={card.keywords} keywordConfig={card.effectConfig} name={card.name} cardType={card.cardType} cost={card.cost} attack={card.attack} health={card.health} rulesText={card.text} imageUrl={card.imageUrl} rarity={card.rarity as "NORMAL" | "EPIC" | "LEGENDARY" | "CHAMPION"} imageDisplaySettings={cardSettings(card)} size="detail" className="mx-auto w-60 max-w-full" /> : <p className="text-xs text-neutral-400">알 수 없는 카드</p>}>
+                      <Inspectable className="flex min-w-0 flex-1" touchInspectTriggerOnly showOnHover content={card ? <DeckCardFace card={card} /> : <p className="text-xs text-neutral-400">알 수 없는 카드</p>}>
                         <button type="button" className="kdb-row__btn" data-testid={`button-remove-card-${id}`} aria-label={`${card?.name ?? id} 한 장 빼기`} onClick={() => removeCard(id)} onContextMenu={(event)=>{event.preventDefault();if(card)setDetailCard(card);}}>
                           <span className="kdb-row__cost">{card?.cost ?? "?"}</span>
                           <span className="kdb-row__name">{card?.name ?? `확인할 수 없는 카드`}{problematicCardIds.has(id) && <AlertTriangle className="ml-1 inline-block h-3 w-3" aria-label="문제 있음" />}</span>
-                          {card?.imageUrl && <span className="kdb-row__art" style={{backgroundImage:`url("${card.imageUrl}")`}} aria-hidden="true" />}
+                          {card?.imageUrl && <span className="kdb-row__art" style={{backgroundImage:`url("${sizedImage(card.imageUrl,256)}")`}} aria-hidden="true" />}
                           <span key={count} className="kdb-row__qty" data-testid={`text-card-count-${id}`}>{card?.rarity==='LEGENDARY'?'★':count>1?`×${count}`:''}</span>
                         </button>
                       </Inspectable>
