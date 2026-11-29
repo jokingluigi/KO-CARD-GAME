@@ -106,10 +106,10 @@ test at artifacts/api-server/src/lib/image-delivery.test.ts:96:1
 ✖ 변환이 한꺼번에 몰려도 대기열 안의 것만 변환하고 나머지는 다음 요청 때 (메모리 보호) (230.207593ms)
   AssertionError [ERR_ASSERTION]: 뒤에서 변환된 WebP가 준비됨
   + actual - expected
-  
+
   + undefined
   - 'image/webp'
-  
+
       at TestContext.<anonymous> (file:///workspace/ko-champion-dialogue-20261128/artifacts/api-server/src/lib/image-delivery.test.ts:111:12)
       at async Test.run (node:internal/test_runner/test:1389:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
@@ -125,11 +125,11 @@ test at artifacts/api-server/src/lib/image-delivery.test.ts:114:1
 ✖ requested width makes a smaller variant, and the original is downloaded only once (45.38271ms)
   AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
   + actual - expected
-  
+
   + 'image/png'
   - 'image/webp'
            ^
-  
+
       at TestContext.<anonymous> (file:///workspace/ko-champion-dialogue-20261128/artifacts/api-server/src/lib/image-delivery.test.ts:132:12)
       at async Test.run (node:internal/test_runner/test:1389:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
