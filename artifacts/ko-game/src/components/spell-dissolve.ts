@@ -1,3 +1,4 @@
+import {canvasRatio} from "./canvas-budget";
 import { readCombatPreferences } from './combat-preferences';
 import './spell-dissolve.css';
 
@@ -14,6 +15,9 @@ export function spawnSpellDissolve({ left, top, width, height, finisher = false 
   const tones = finisher ? ['#fff1d6', '#ffc46b', '#ff7a3a', '#ffe3a0'] : ['#ffffff', '#e6dcff', '#b79bff', '#8fd3ff'];
   const glow = finisher ? '255,150,60' : '170,130,255';
   const els: HTMLElement[] = [];
+  let frame=0, stopped=false;
+  const timers: ReturnType<typeof setTimeout>[]=[];
+  const cleanup=()=>{stopped=true;cancelAnimationFrame(frame);timers.forEach(clearTimeout);els.forEach(el=>el.remove());};
 
   // A soft flash where the card was.
   if (prefs.flash > 0) {
@@ -24,7 +28,7 @@ export function spawnSpellDissolve({ left, top, width, height, finisher = false 
     f.style.setProperty('--glow', glow);
     document.body.appendChild(f);
     try { f.animate([{ opacity: 0, transform: 'scale(.8)' }, { offset: .2, opacity: .9, transform: 'scale(1)' }, { opacity: 0, transform: 'scale(1.25)' }], { duration: 520, easing: 'ease-out', fill: 'both' }).onfinish = () => f.remove(); } catch { /* visual only */ }
-    window.setTimeout(() => f.remove(), 800);
+    timers.push(setTimeout(() => f.remove(), 800));
     els.push(f);
   }
 
@@ -33,13 +37,13 @@ export function spawnSpellDissolve({ left, top, width, height, finisher = false 
   const canvas = document.createElement('canvas');
   canvas.className = 'ko-spell-dissolve';
   canvas.setAttribute('aria-hidden', 'true');
-  const ratio = Math.min(1.5, window.devicePixelRatio || 1);
+  const ratio = canvasRatio(W,H,1.5,canvas);
   Object.assign(canvas.style, { left: `${ox}px`, top: `${oy}px`, width: `${W}px`, height: `${H}px` });
   canvas.width = Math.round(W * ratio); canvas.height = Math.round(H * ratio);
   document.body.appendChild(canvas);
   els.push(canvas);
   const ctx = canvas.getContext('2d');
-  if (!ctx) { canvas.remove(); return () => els.forEach((el) => el.remove()); }
+  if (!ctx) { canvas.remove(); return cleanup; }
   ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
   const count = prefs.quality === 'LOW' ? 70 : finisher ? 240 : 180;
   const cx = left + width / 2 - ox, cy = top + height / 2 - oy;
@@ -54,6 +58,7 @@ export function spawnSpellDissolve({ left, top, width, height, finisher = false 
   const t0 = performance.now();
   let last = t0;
   const step = (now: number) => {
+    if(stopped)return;
     const t = now - t0, dt = Math.max(0, Math.min(40, now - last)) / 1000; last = now;
     ctx.clearRect(0, 0, W, H);
     ctx.globalCompositeOperation = 'lighter';
@@ -71,11 +76,11 @@ export function spawnSpellDissolve({ left, top, width, height, finisher = false 
       ctx.globalAlpha = a * .25; ctx.beginPath(); ctx.arc(p.x, p.y, p.size * 3, 0, 7); ctx.fill();
       ctx.globalAlpha = a; ctx.beginPath(); ctx.arc(p.x, p.y, p.size * (1 - k * .5), 0, 7); ctx.fill();
     }
-    if (alive && t < 1600) requestAnimationFrame(step); else canvas.remove();
+    if (alive && t < 1600) frame=requestAnimationFrame(step); else cleanup();
   };
-  requestAnimationFrame(step);
-  window.setTimeout(() => canvas.remove(), 1900);
-  return () => els.forEach((el) => el.remove());
+  frame=requestAnimationFrame(step);
+  timers.push(setTimeout(cleanup,1900));
+  return cleanup;
 }
 
 /** The card itself: flares bright, then burns away bottom-up while the dust takes over. */

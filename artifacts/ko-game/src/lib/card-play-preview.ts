@@ -19,7 +19,11 @@ export interface CardPlayPreview {
 /** Only probe the selected upgrade card, not every card on every animation frame.
  * Clone first: the rules, discounts, target eligibility and payments stay authoritative.
  * Never expose simulated random victims, draws or opponent cards. */
-export function cardPlayPreview(
+const previews = new WeakMap<GameState,Map<string,CardPlayPreview|null>>();
+export function cardPlayPreview(state:GameState,playerId:string,card:CardInstance,slot:BoardSlot=0):CardPlayPreview|null {
+const key=playerId+":"+card.instanceId+":"+slot;let cache=previews.get(state);if(cache?.has(key))return cache.get(key)!;const result=computeCardPlayPreview(state,playerId,card,slot);if(!cache){cache=new Map();previews.set(state,cache);}cache.set(key,result);return result;
+}
+function computeCardPlayPreview(
   state: GameState,
   playerId: string,
   card: CardInstance,

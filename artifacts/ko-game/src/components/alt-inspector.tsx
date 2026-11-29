@@ -228,22 +228,20 @@ export function AltInspectProvider({ children }: { children: ReactNode }) {
     if(!target.anchor.isConnected||!target.anchor.getClientRects().length){clear();return;}
     const anchorRect = target.anchor.getBoundingClientRect();
     const panelRect = panelRef.current.getBoundingClientRect();
-    setPanelPosition(
-      calculateInspectorPosition(
+    setPanelPosition(previous => { const next = calculateInspectorPosition(
         anchorRect,
         panelRect,
         window.innerWidth,
         window.innerHeight,
-      ),
-    );
+      ); return previous.left===next.left && previous.top===next.top ? previous : next; });
   }, [target,clear]);
 
   useLayoutEffect(() => {
     if (!isVisible) return;
 
-    const frame = window.requestAnimationFrame(updatePanelPosition);
+    let frame = window.requestAnimationFrame(()=>{frame=0;updatePanelPosition();});
     const handleViewportChange = () => {
-      window.requestAnimationFrame(updatePanelPosition);
+      if(!frame) frame=window.requestAnimationFrame(()=>{frame=0;updatePanelPosition();});
     };
 
     window.addEventListener('resize', handleViewportChange);

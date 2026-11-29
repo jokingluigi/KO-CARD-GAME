@@ -80,11 +80,12 @@ let runtimeCardDefinitions: CardDefinition[] = [];
 
 let definitionLookup:Map<string,CardDefinition>|null=null;
 let catalogSnapshot:CardDefinition[]|null=null;
+let names:Map<string,CardDefinition>|null=null;
 export function setRuntimeCardDefinitions(
   definitions: CardDefinition[],
 ): void {
   runtimeCardDefinitions = definitions;
-  definitionLookup=null;catalogSnapshot=null;
+  definitionLookup=null;catalogSnapshot=null;names=null;
 }
 
 export function getCardDefinition(
@@ -127,3 +128,5 @@ export function getCardDefinitions(): CardDefinition[] {
   catalogSnapshot??=[...new Map([...runtimeCardDefinitions, ...TEST_CARD_DEFINITIONS, ...KEYWORD_TEST_CARD_DEFINITIONS, TEST_CHAMPION_TOKEN_DEFINITION].map(card => [card.id, card])).values()];
   return catalogSnapshot.slice();
 }
+
+export function getCardDefinitionByName(name:string):CardDefinition|undefined{if(!names){names=new Map();for(const d of getCardDefinitions())if(!names.has(d.name))names.set(d.name,d);}return names.get(name);}

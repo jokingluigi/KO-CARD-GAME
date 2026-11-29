@@ -105,7 +105,7 @@ class AudioManager {
       if (this.preparedMusic.size >= 16) break;
       try {
         const audio = new Audio(url);
-        audio.preload = 'auto';
+        audio.preload = this.preparedMusic.size<2 ? 'auto' : 'metadata';
         this.preparedMusic.set(url, audio);
         audio.addEventListener('error', () => {
           if (this.preparedMusic.get(url) === audio) this.preparedMusic.delete(url);
@@ -119,6 +119,7 @@ class AudioManager {
     const prepared = this.preparedMusic.get(url);
     this.preparedMusic.delete(url);
     const audio = prepared && !prepared.error ? prepared : new Audio(url);
+    audio.preload="auto";
     const start = audioStartSeconds(url);
     if (start > 0) {
       const seek = () => {
@@ -266,6 +267,7 @@ class AudioManager {
       const audio = new Audio(url);
       audio.preload = 'auto';
       audio.load?.();
+      if(this.cachedAttackAudio.size>=32){const first=this.cachedAttackAudio.keys().next().value;if(first){const old=this.cachedAttackAudio.get(first);if(old!==this.attackAudio){old?.pause();old?.removeAttribute?.("src");old?.load?.();}this.cachedAttackAudio.delete(first);}}
       this.cachedAttackAudio.set(url, audio);
     }
   }

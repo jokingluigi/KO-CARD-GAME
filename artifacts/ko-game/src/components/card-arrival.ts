@@ -1,3 +1,4 @@
+import {canvasRatio} from "./canvas-budget";
 import { readCombatPreferences } from './combat-preferences';
 import './card-arrival.css';
 
@@ -279,7 +280,7 @@ function localCanvas(className: string, x: number, y: number, w: number, h: numb
   const canvas = document.createElement('canvas');
   canvas.className = className;
   canvas.setAttribute('aria-hidden', 'true');
-  const ratio = Math.min(1.5, window.devicePixelRatio || 1);
+  const ratio = canvasRatio(w,h,1.5,canvas);
   const ox = x - w / 2, oy = y - h * ay;
   Object.assign(canvas.style, { left: `${ox}px`, top: `${oy}px`, width: `${w}px`, height: `${h}px` });
   canvas.width = Math.round(w * ratio); canvas.height = Math.round(h * ratio);
@@ -301,6 +302,7 @@ function motes(x: number, y: number, size: number, start: number, landing: numbe
   }));
   const end = landing + 200;
   const step = (now: number) => {
+    if(!canvas.isConnected)return;
     const t = now - t0;
     ctx.clearRect(0, 0, W, H);
     ctx.globalCompositeOperation = 'lighter';
@@ -337,6 +339,7 @@ function lightning(x: number, y: number, size: number, start: number, landing: n
     bolts.push({ pts, born: now, w: 1.2 + Math.random() * 1.6 });
   };
   const step = (now: number) => {
+    if(!canvas.isConnected)return;
     const t = now - t0;
     ctx.clearRect(0, 0, W, H);
     if (t >= start && t < landing) {
@@ -379,6 +382,7 @@ function particles(x: number, y: number, base: number, count: number, mode: 'ris
   });
   let last = performance.now();
   const step = (now: number) => {
+    if(!canvas.isConnected)return;
     const dt = Math.max(0, Math.min(40, now - last)) / 1000; last = now;
     ctx.clearRect(0, 0, W, H);
     let alive = 0;

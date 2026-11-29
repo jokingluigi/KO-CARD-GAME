@@ -195,10 +195,11 @@ function OnlineMatchPage({ draft = false }: { draft?: boolean }) {
   useEffect(()=>{
     if(!matchId||!('sample' in client))return;
     let frame=0,last=0,count=0;
-    const tick=(at:number)=>{if(!document.hidden&&last&&++count%30===0)client.sample('frameGapMs',at-last);last=document.hidden?0:at;frame=requestAnimationFrame(tick);};
+    const tick=(at:number)=>{if(!document.hidden&&last&&++count%30===0)client.sample('frameGapMs',at-last);last=document.hidden?0:at;if(!document.hidden)frame=requestAnimationFrame(tick);};
+    const resume=()=>{if(!document.hidden){cancelAnimationFrame(frame);last=0;frame=requestAnimationFrame(tick);}};document.addEventListener("visibilitychange",resume);
     frame=requestAnimationFrame(tick);
     const timer=setInterval(()=>client.flushPerformance(matchId),5000);
-    return()=>{cancelAnimationFrame(frame);clearInterval(timer);};
+    return()=>{cancelAnimationFrame(frame);clearInterval(timer);document.removeEventListener("visibilitychange",resume);};
   },[client,matchId]);
   useEffect(()=>{const sample=receivedStateRef.current;if(!('sample' in client)||!sample||sample.version!==version)return;const frame=requestAnimationFrame(()=>{if(!document.hidden)client.sample('stateApplyMs',performance.now()-sample.at);});return()=>cancelAnimationFrame(frame);},[version,client]);
 

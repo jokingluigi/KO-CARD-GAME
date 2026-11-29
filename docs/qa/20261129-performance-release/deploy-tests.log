@@ -1,0 +1,19 @@
+✔ current and newer descendants pass; old source fails closed (63.112661ms)
+✔ checkout mismatch, unavailable floor and invalid hashes fail (37.533039ms)
+✔ live revision can only move forward, never backwards or onto unrelated history (42.770863ms)
+✔ old commits without the guard cannot execute the protected build entrypoint (51.382998ms)
+✔ Render settings use production and an externally pinned advancing floor (0.344228ms)
+✔ hosted archives validate immutable ancestry without local git history (2.351215ms)
+✔ hosted ancestry rejects behind, diverged, wrong head and unavailable verification (7.942159ms)
+✔ external build approval stops every different commit before source scripts or dependency installation (52.832107ms)
+✔ missing approval cannot approve an unset revision (27.103131ms)
+✔ both services approve the environment variable before updating their static command (1.106223ms)
+✔ approval validation and failed environment updates stop before changing service settings (0.346692ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 351.584018

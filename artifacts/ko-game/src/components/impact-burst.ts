@@ -1,3 +1,4 @@
+import {canvasRatio} from "./canvas-budget";
 import { readCombatPreferences } from './combat-preferences';
 import { crackShapes, damageSplashPath, impactBurstProfile, type ImpactBurstProfile } from './impact-burst-model';
 import './impact-burst.css';
@@ -55,7 +56,7 @@ export function spawnImpactBurst({ x, y, dx, dy, damage, finisher = false, reduc
   document.body.appendChild(root);
 
   const context = canvas.getContext('2d');
-  const ratio = Math.min(2, window.devicePixelRatio || 1);
+  const ratio = canvasRatio(window.innerWidth,window.innerHeight,2,canvas);
   canvas.width = Math.round(window.innerWidth * ratio);
   canvas.height = Math.round(window.innerHeight * ratio);
   context?.scale(ratio, ratio);
@@ -117,6 +118,7 @@ export function spawnImpactBurst({ x, y, dx, dy, damage, finisher = false, reduc
     crackCanvas?.remove();
   };
   const draw = () => {
+    if(!root.isConnected)return;
     const now = performance.now();
     const step = Math.max(0, Math.min(34, now - last));
     last = now;
@@ -295,7 +297,7 @@ export function spawnLandingDust({ left, top, width, height, weight }: {
   root.appendChild(canvas);
   document.body.appendChild(root);
   const context = canvas.getContext('2d');
-  const ratio = Math.min(2, window.devicePixelRatio || 1);
+  const ratio = canvasRatio(window.innerWidth,window.innerHeight,2,canvas);
   canvas.width = Math.round(window.innerWidth * ratio);
   canvas.height = Math.round(window.innerHeight * ratio);
   context?.scale(ratio, ratio);
@@ -317,6 +319,7 @@ export function spawnLandingDust({ left, top, width, height, weight }: {
   let last = start, frame = 0, done = false;
   const finish = () => { if (!done) { done = true; cancelAnimationFrame(frame); root.remove(); } };
   const draw = () => {
+    if(!root.isConnected)return;
     const now = performance.now(), step = Math.max(0, Math.min(34, now - last));
     last = now;
     if (context) {

@@ -1,0 +1,201 @@
+vite v7.3.6 building client environment for production...
+transforming...
+artifacts/ko-game/src/components/ui/tooltip.tsx (2:0): Error when using sourcemap for reporting an error: Can't resolve original location of error.
+artifacts/ko-game/src/components/ui/dropdown-menu.tsx (2:0): Error when using sourcemap for reporting an error: Can't resolve original location of error.
+✓ 2364 modules transformed.
+Export "LESSONS" of module "lib/game-engine/src/tutorial.ts" was reexported through module "lib/game-engine/src/index.ts" while both modules are dependencies of each other and will end up in different chunks by current Rollup settings. This scenario is not well supported at the moment as it will produce a circular dependency between chunks and will likely lead to broken execution order.
+Either change the import in "artifacts/ko-game/src/components/tutorial/tutorial-client.ts" to point directly to the exporting module or reconfigure "output.manualChunks" to ensure these modules end up in the same chunk.
+Export "lessonUnavailable" of module "lib/game-engine/src/tutorial.ts" was reexported through module "lib/game-engine/src/index.ts" while both modules are dependencies of each other and will end up in different chunks by current Rollup settings. This scenario is not well supported at the moment as it will produce a circular dependency between chunks and will likely lead to broken execution order.
+Either change the import in "artifacts/ko-game/src/components/tutorial/tutorial-client.ts" to point directly to the exporting module or reconfigure "output.manualChunks" to ensure these modules end up in the same chunk.
+Export "tutorialCatalog" of module "lib/game-engine/src/tutorial.ts" was reexported through module "lib/game-engine/src/index.ts" while both modules are dependencies of each other and will end up in different chunks by current Rollup settings. This scenario is not well supported at the moment as it will produce a circular dependency between chunks and will likely lead to broken execution order.
+Either change the import in "artifacts/ko-game/src/components/tutorial/tutorial-client.ts" to point directly to the exporting module or reconfigure "output.manualChunks" to ensure these modules end up in the same chunk.
+Export "LESSONS" of module "lib/game-engine/src/tutorial.ts" was reexported through module "lib/game-engine/src/index.ts" while both modules are dependencies of each other and will end up in different chunks by current Rollup settings. This scenario is not well supported at the moment as it will produce a circular dependency between chunks and will likely lead to broken execution order.
+Either change the import in "artifacts/ko-game/src/components/tutorial/lesson-ui.tsx" to point directly to the exporting module or reconfigure "output.manualChunks" to ensure these modules end up in the same chunk.
+Export "lessonUnavailable" of module "lib/game-engine/src/tutorial.ts" was reexported through module "lib/game-engine/src/index.ts" while both modules are dependencies of each other and will end up in different chunks by current Rollup settings. This scenario is not well supported at the moment as it will produce a circular dependency between chunks and will likely lead to broken execution order.
+Either change the import in "artifacts/ko-game/src/components/tutorial/lesson-ui.tsx" to point directly to the exporting module or reconfigure "output.manualChunks" to ensure these modules end up in the same chunk.
+Export "tutorialGoal" of module "lib/game-engine/src/tutorial.ts" was reexported through module "lib/game-engine/src/index.ts" while both modules are dependencies of each other and will end up in different chunks by current Rollup settings. This scenario is not well supported at the moment as it will produce a circular dependency between chunks and will likely lead to broken execution order.
+Either change the import in "artifacts/ko-game/src/pages/home.tsx" to point directly to the exporting module or reconfigure "output.manualChunks" to ensure these modules end up in the same chunk.
+Export "LESSONS" of module "lib/game-engine/src/tutorial.ts" was reexported through module "lib/game-engine/src/index.ts" while both modules are dependencies of each other and will end up in different chunks by current Rollup settings. This scenario is not well supported at the moment as it will produce a circular dependency between chunks and will likely lead to broken execution order.
+Either change the import in "artifacts/ko-game/src/pages/home.tsx" to point directly to the exporting module or reconfigure "output.manualChunks" to ensure these modules end up in the same chunk.
+Export "lessonUnavailable" of module "lib/game-engine/src/tutorial.ts" was reexported through module "lib/game-engine/src/index.ts" while both modules are dependencies of each other and will end up in different chunks by current Rollup settings. This scenario is not well supported at the moment as it will produce a circular dependency between chunks and will likely lead to broken execution order.
+Either change the import in "artifacts/ko-game/src/pages/home.tsx" to point directly to the exporting module or reconfigure "output.manualChunks" to ensure these modules end up in the same chunk.
+Export "createTutorialLesson" of module "lib/game-engine/src/tutorial.ts" was reexported through module "lib/game-engine/src/index.ts" while both modules are dependencies of each other and will end up in different chunks by current Rollup settings. This scenario is not well supported at the moment as it will produce a circular dependency between chunks and will likely lead to broken execution order.
+Either change the import in "artifacts/ko-game/src/pages/home.tsx" to point directly to the exporting module or reconfigure "output.manualChunks" to ensure these modules end up in the same chunk.
+Export "tutorialActionAllowed" of module "lib/game-engine/src/tutorial.ts" was reexported through module "lib/game-engine/src/index.ts" while both modules are dependencies of each other and will end up in different chunks by current Rollup settings. This scenario is not well supported at the moment as it will produce a circular dependency between chunks and will likely lead to broken execution order.
+Either change the import in "artifacts/ko-game/src/pages/home.tsx" to point directly to the exporting module or reconfigure "output.manualChunks" to ensure these modules end up in the same chunk.
+rendering chunks...
+computing gzip size...
+dist/public/version.json                                            0.07 kB │ gzip:   0.09 kB
+dist/public/index.html                                              1.54 kB │ gzip:   0.67 kB
+dist/public/assets/oswald-latin-700-normal-vy6hmKSr.woff2          12.67 kB
+dist/public/assets/oswald-latin-500-normal-B-eyT0Dw.woff2          12.70 kB
+dist/public/assets/board-rim-wood-g9pQJqhO.webp                    27.33 kB
+dist/public/assets/neodgm-pro-1.020-3kqB7DAE.woff2                 38.14 kB
+dist/public/assets/walnut-material-portrait-DH-wYOEp.webp         104.38 kB
+dist/public/assets/walnut-material-wide-PiyMySER.webp             133.45 kB
+dist/public/assets/ai-decision.worker-CFBskEXR.js                 275.71 kB
+dist/public/assets/noto-sans-kr-korean-900-normal-DBM0ezAo.woff2  489.25 kB
+dist/public/assets/noto-sans-kr-korean-400-normal-CmjJz_gz.woff2  541.86 kB
+dist/public/assets/noto-sans-kr-korean-700-normal-DvnDzSjd.woff2  559.19 kB
+dist/public/assets/home-background-image-DjdDSD76.css               0.57 kB │ gzip:   0.19 kB
+dist/public/assets/pack-opening-DL8FlqaD.css                        0.77 kB │ gzip:   0.33 kB
+dist/public/assets/claim-all-rewards-CxVY8INY.css                   2.29 kB │ gzip:   0.83 kB
+dist/public/assets/draft-Cac3xVTd.css                               2.74 kB │ gzip:   0.90 kB
+dist/public/assets/admin-usage-statistics-zIUkQJsY.css              2.89 kB │ gzip:   0.92 kB
+dist/public/assets/game-guide-BPxGQUUH.css                          3.61 kB │ gzip:   1.17 kB
+dist/public/assets/admin-boss-manager-DZSa-GU7.css                  3.68 kB │ gzip:   1.09 kB
+dist/public/assets/boss-dialogue-Ccl4yALT.css                       4.03 kB │ gzip:   1.48 kB
+dist/public/assets/player-ux-DzhRtTAq.css                           4.12 kB │ gzip:   1.33 kB
+dist/public/assets/online-BfhVWcAe.css                              4.85 kB │ gzip:   1.48 kB
+dist/public/assets/boss-COvFxjub.css                                5.56 kB │ gzip:   1.70 kB
+dist/public/assets/admin-battle-sprites--f7a71fe.css                6.76 kB │ gzip:   1.64 kB
+dist/public/assets/alt-inspector-eA6n5Ocg.css                       6.94 kB │ gzip:   2.00 kB
+dist/public/assets/champion-battle-actor-DuZY9KbU.css               7.92 kB │ gzip:   1.50 kB
+dist/public/assets/cosmetics-8oip41O_.css                           9.78 kB │ gzip:   2.51 kB
+dist/public/assets/spelling-helper-Bf_zNCRS.css                    10.21 kB │ gzip:   2.52 kB
+dist/public/assets/keyword-fx-B4-9spKC.css                         10.57 kB │ gzip:   3.34 kB
+dist/public/assets/admin-kit-BJLpuWWz.css                          12.38 kB │ gzip:   2.94 kB
+dist/public/assets/card-renderer-ByJQXfdm.css                      12.50 kB │ gzip:   3.69 kB
+dist/public/assets/admin-game-media-manager-BW4EjsKT.css           17.40 kB │ gzip:   3.68 kB
+dist/public/assets/game-page-header-DhtwF1ph.css                   21.58 kB │ gzip:   4.68 kB
+dist/public/assets/deck-builder-D2DXF3Uu.css                       22.82 kB │ gzip:   5.48 kB
+dist/public/assets/home-DO-B2qS8.css                               24.19 kB │ gzip:   5.00 kB
+dist/public/assets/admin-BE1-7mKb.css                              36.62 kB │ gzip:   7.31 kB
+dist/public/assets/champion-sprite-visual-DmwGhV6l.css             51.68 kB │ gzip:  12.18 kB
+dist/public/assets/online-match-intro-Rna3Qb_M.css                160.01 kB │ gzip:  33.14 kB
+dist/public/assets/index-Bldwm3je.css                             334.55 kB │ gzip:  59.32 kB
+dist/public/assets/constants-Dh-q2Yxp.js                            0.12 kB │ gzip:   0.12 kB
+dist/public/assets/check-DW6McfSE.js                                0.12 kB │ gzip:   0.14 kB
+dist/public/assets/chevron-down-C-lqE3in.js                         0.13 kB │ gzip:   0.14 kB
+dist/public/assets/chevron-right--xYmXNaQ.js                        0.13 kB │ gzip:   0.14 kB
+dist/public/assets/loader-circle-CQP5xaVx.js                        0.14 kB │ gzip:   0.15 kB
+dist/public/assets/plus-Cnuqn9lu.js                                 0.15 kB │ gzip:   0.15 kB
+dist/public/assets/arrow-left-DnD8BKgV.js                           0.17 kB │ gzip:   0.16 kB
+dist/public/assets/search-E-MRljPX.js                               0.17 kB │ gzip:   0.16 kB
+dist/public/assets/circle-check-BL7eSj3q.js                         0.17 kB │ gzip:   0.17 kB
+dist/public/assets/rotate-ccw-y5TnHmdm.js                           0.20 kB │ gzip:   0.18 kB
+dist/public/assets/log-out-DUCQV7qN.js                              0.23 kB │ gzip:   0.19 kB
+dist/public/assets/copy-DlWIyJtA.js                                 0.23 kB │ gzip:   0.21 kB
+dist/public/assets/circle-alert-DtPsm-oo.js                         0.25 kB │ gzip:   0.19 kB
+dist/public/assets/triangle-alert-cXDtGGnK.js                       0.27 kB │ gzip:   0.21 kB
+dist/public/assets/shield-30xDkKV1.js                               0.27 kB │ gzip:   0.22 kB
+dist/public/assets/coins-CGym2_C6.js                                0.28 kB │ gzip:   0.22 kB
+dist/public/assets/users-j5ugIkXZ.js                                0.31 kB │ gzip:   0.23 kB
+dist/public/assets/bot-c3bif3eb.js                                  0.33 kB │ gzip:   0.23 kB
+dist/public/assets/routes-B2uPogcz.js                               0.33 kB │ gzip:   0.25 kB
+dist/public/assets/calendar-check-2-N7yK_GJh.js                     0.33 kB │ gzip:   0.23 kB
+dist/public/assets/trash-2-BQp6kQWb.js                              0.33 kB │ gzip:   0.22 kB
+dist/public/assets/crown-DJT2-YOO.js                                0.36 kB │ gzip:   0.26 kB
+dist/public/assets/pack-probabilities-REvKwi_I.js                   0.37 kB │ gzip:   0.27 kB
+dist/public/assets/upload-nBweC-6p.js                               0.45 kB │ gzip:   0.31 kB
+dist/public/assets/direct-champion-COKCt3Sc.js                      0.47 kB │ gzip:   0.26 kB
+dist/public/assets/star-Bq-I1J1a.js                                 0.47 kB │ gzip:   0.29 kB
+dist/public/assets/sparkles-B-zzf2yO.js                             0.50 kB │ gzip:   0.28 kB
+dist/public/assets/image-display-slider-CT5GlNKZ.js                 0.54 kB │ gzip:   0.34 kB
+dist/public/assets/home-background-image-KdtV_YTT.js                0.62 kB │ gzip:   0.41 kB
+dist/public/assets/tag-label-D0vFRBms.js                            0.64 kB │ gzip:   0.43 kB
+dist/public/assets/launch-deck-dczHW_Aj.js                          0.65 kB │ gzip:   0.43 kB
+dist/public/assets/celebrate-DCGc-OiP.js                            0.74 kB │ gzip:   0.46 kB
+dist/public/assets/shield-check-CWD9dOrC.js                         0.76 kB │ gzip:   0.39 kB
+dist/public/assets/display-labels-CKIrqrCl.js                       0.77 kB │ gzip:   0.39 kB
+dist/public/assets/not-found-mXBpAcus.js                            0.99 kB │ gzip:   0.64 kB
+dist/public/assets/game-guide-BBatYTtp.js                           1.02 kB │ gzip:   0.67 kB
+dist/public/assets/finisher-config--5VJe_k2.js                      1.04 kB │ gzip:   0.47 kB
+dist/public/assets/tag-labels-nw7u3rut.js                           1.11 kB │ gzip:   0.68 kB
+dist/public/assets/ai-decks-client-DbP5pmyl.js                      1.19 kB │ gzip:   0.59 kB
+dist/public/assets/cosmetics-client-Cwl9ggGL.js                     1.20 kB │ gzip:   0.79 kB
+dist/public/assets/types-Gn1WZFSG.js                                1.22 kB │ gzip:   0.57 kB
+dist/public/assets/boss-client-CBpLLpcN.js                          1.26 kB │ gzip:   0.71 kB
+dist/public/assets/game-page-header-8Y38wbHp.js                     1.29 kB │ gzip:   0.66 kB
+dist/public/assets/wishlist-c2X6211e.js                             1.31 kB │ gzip:   0.77 kB
+dist/public/assets/reward-display-DIJvaaA7.js                       1.51 kB │ gzip:   0.78 kB
+dist/public/assets/rewards-client-Bwl2g33P.js                       1.62 kB │ gzip:   0.79 kB
+dist/public/assets/boss-dialogue-Cwcmzuzx.js                        1.87 kB │ gzip:   0.91 kB
+dist/public/assets/decks-client-C7G63Mpf.js                         1.92 kB │ gzip:   1.05 kB
+dist/public/assets/shop-deck-detail-qrytyiei.js                     2.11 kB │ gzip:   1.24 kB
+dist/public/assets/collection-action-animation-BeOkaxXY.js          2.29 kB │ gzip:   1.22 kB
+dist/public/assets/cosmetic-preview-GoG4DYxw.js                     2.41 kB │ gzip:   1.09 kB
+dist/public/assets/index-DKMYju70.js                                2.47 kB │ gzip:   1.02 kB
+dist/public/assets/audio-start-control-DwjYE6c_.js                  2.52 kB │ gzip:   1.25 kB
+dist/public/assets/account-recovery-CqVHXBlq.js                     2.56 kB │ gzip:   1.35 kB
+dist/public/assets/admin-multiplayer-performance-DIl_eJbo.js        2.68 kB │ gzip:   1.53 kB
+dist/public/assets/collection-client-C5_lIWXS.js                    3.00 kB │ gzip:   1.47 kB
+dist/public/assets/admin-draft-settings-DAsEyJ5T.js                 3.06 kB │ gzip:   1.50 kB
+dist/public/assets/types-DvFwCD4z.js                                3.25 kB │ gzip:   1.45 kB
+dist/public/assets/admin-system-Bbd0F6Pc.js                         3.32 kB │ gzip:   1.64 kB
+dist/public/assets/admin-prism-manager-B4ydE_bt.js                  3.36 kB │ gzip:   1.57 kB
+dist/public/assets/admin-notices-manager-Cjd8qK2w.js                3.38 kB │ gzip:   1.78 kB
+dist/public/assets/deck-share-code-Q3jzE7fq.js                      3.40 kB │ gzip:   1.78 kB
+dist/public/assets/match-recap-panel-CAO4B7uW.js                    3.71 kB │ gzip:   1.40 kB
+dist/public/assets/card-artwork-C1RVGQ9I.js                         3.82 kB │ gzip:   1.83 kB
+dist/public/assets/admin-dashboard-CAAQt4Gh.js                      3.89 kB │ gzip:   1.76 kB
+dist/public/assets/settings-DILrgj6M.js                             3.89 kB │ gzip:   1.83 kB
+dist/public/assets/keyword-fx-DtjLVYfe.js                           4.00 kB │ gzip:   1.77 kB
+dist/public/assets/alert-dialog-B4om7Rh1.js                         4.51 kB │ gzip:   1.63 kB
+dist/public/assets/presentation-motion-CBfEdXz5.js                  4.54 kB │ gzip:   1.81 kB
+dist/public/assets/shelf-Ce45Ez_i.js                                4.81 kB │ gzip:   2.00 kB
+dist/public/assets/skin-battle-preview-X3gp73LM.js                  4.87 kB │ gzip:   2.35 kB
+dist/public/assets/boss-DZQ5Drhq.js                                 4.95 kB │ gzip:   2.13 kB
+dist/public/assets/draft-config-fields-CS-8tzwx.js                  5.21 kB │ gzip:   1.90 kB
+dist/public/assets/draft-client-CzuiovBp.js                         5.46 kB │ gzip:   2.14 kB
+dist/public/assets/admin-card-frame-manager-BdfSd_Dg.js             6.17 kB │ gzip:   2.99 kB
+dist/public/assets/admin-shop-manager-CouQ3Abr.js                   6.58 kB │ gzip:   2.88 kB
+dist/public/assets/alt-inspector-utils-BzHbE16E.js                  6.66 kB │ gzip:   3.04 kB
+dist/public/assets/attendance-Nae09Ck1.js                           6.74 kB │ gzip:   2.88 kB
+dist/public/assets/awakening-definitions-DQlFaZtz.js                6.77 kB │ gzip:   2.85 kB
+dist/public/assets/admin-tag-manager-B-z11GGc.js                    6.79 kB │ gzip:   3.00 kB
+dist/public/assets/online-CzZFlrL3.js                               7.13 kB │ gzip:   2.57 kB
+dist/public/assets/admin-rewards-manager-BjEHdJta.js                7.70 kB │ gzip:   3.40 kB
+dist/public/assets/admin-kit-DmVz-Rl7.js                            7.82 kB │ gzip:   3.26 kB
+dist/public/assets/online-quick--gBB0RwV.js                         8.08 kB │ gzip:   3.41 kB
+dist/public/assets/online-lobby-ui-BaEm8zvZ.js                      8.30 kB │ gzip:   2.93 kB
+dist/public/assets/spelling-helper-DoJAzvXW.js                      8.54 kB │ gzip:   3.77 kB
+dist/public/assets/player-notebook-DaMdxGRc.js                      8.62 kB │ gzip:   3.33 kB
+dist/public/assets/combat-settings-B4DPsX1g.js                      8.69 kB │ gzip:   3.30 kB
+dist/public/assets/admin-audio-field-fHoUgJau.js                    8.77 kB │ gzip:   3.56 kB
+dist/public/assets/battle-sprite-_R75xe-s.js                        8.79 kB │ gzip:   3.28 kB
+dist/public/assets/deck-builder-CRV9UgKj.js                         9.12 kB │ gzip:   3.74 kB
+dist/public/assets/admin-hubs-BxWDcn1F.js                           9.57 kB │ gzip:   3.84 kB
+dist/public/assets/admin-shop-decks-CU1ZkIUF.js                     9.83 kB │ gzip:   4.12 kB
+dist/public/assets/daily-quests-CWbW5ynG.js                         9.94 kB │ gzip:   3.90 kB
+dist/public/assets/screen-impact-C6JNYng_.js                       10.13 kB │ gzip:   4.42 kB
+dist/public/assets/pack-detail-dialog-coENQ5EA.js                  10.61 kB │ gzip:   3.57 kB
+dist/public/assets/confetti.module-C2jkTI5u.js                     10.70 kB │ gzip:   4.29 kB
+dist/public/assets/admin-pack-manager-B1EKhpih.js                  10.92 kB │ gzip:   4.60 kB
+dist/public/assets/admin-usage-statistics-D2z-se3n.js              11.42 kB │ gzip:   4.25 kB
+dist/public/assets/cosmetics-B6c1rrxL.js                           11.43 kB │ gzip:   4.32 kB
+dist/public/assets/online-friendly-DU-M1ZpA.js                     11.78 kB │ gzip:   3.87 kB
+dist/public/assets/packs-z0NcrL1l.js                               11.78 kB │ gzip:   4.74 kB
+dist/public/assets/card-detail-dialog-Cag1nlZI.js                  11.93 kB │ gzip:   4.49 kB
+dist/public/assets/index-0pJihu0A.js                               13.36 kB │ gzip:   5.32 kB
+dist/public/assets/pack-opening-Br3AvobF.js                        14.03 kB │ gzip:   4.73 kB
+dist/public/assets/admin-cosmetics-DLKCt66l.js                     14.57 kB │ gzip:   6.02 kB
+dist/public/assets/admin-ai-deck-manager-DjvfS0sK.js               14.99 kB │ gzip:   5.86 kB
+dist/public/assets/champion-battle-actor-CbYAWNBs.js               16.14 kB │ gzip:   6.07 kB
+dist/public/assets/shop-D36D8bZ9.js                                17.31 kB │ gzip:   6.55 kB
+dist/public/assets/admin-boss-manager-B0MR6YN9.js                  17.70 kB │ gzip:   6.68 kB
+dist/public/assets/claim-all-rewards--sIw0h3K.js                   18.11 kB │ gzip:   6.95 kB
+dist/public/assets/admin-champion-studio-CJ7sIuUo.js               18.42 kB │ gzip:   6.67 kB
+dist/public/assets/admin-quest-manager-WPd9RUYu.js                 19.22 kB │ gzip:   6.64 kB
+dist/public/assets/draft-BrIy-IG7.js                               20.11 kB │ gzip:   6.66 kB
+dist/public/assets/published-champions-BqMFM3aR.js                 20.69 kB │ gzip:   6.03 kB
+dist/public/assets/game-guide-content-C9cYSIpW.js                  24.53 kB │ gzip:   8.77 kB
+dist/public/assets/admin-card-studio-DDqQVToj.js                   24.71 kB │ gzip:   8.88 kB
+dist/public/assets/collection-BkZGDTLP.js                          24.75 kB │ gzip:   7.85 kB
+dist/public/assets/admin-game-media-manager-6-fqqp0h.js            26.53 kB │ gzip:   8.95 kB
+dist/public/assets/index-CYBvHB0Q.js                               30.74 kB │ gzip:   9.21 kB
+dist/public/assets/online-match-BRf3VoOy.js                        30.94 kB │ gzip:  11.10 kB
+dist/public/assets/admin-CD1DhT3h.js                               31.15 kB │ gzip:  11.09 kB
+dist/public/assets/admin-battle-sprites-ghzvwYN9.js                37.92 kB │ gzip:  12.13 kB
+dist/public/assets/card-renderer-BvDgyGvQ.js                       38.01 kB │ gzip:  14.10 kB
+dist/public/assets/decks-DJYy5cah.js                               50.52 kB │ gzip:  16.71 kB
+dist/public/assets/alt-inspector-DBH0UQlU.js                       54.82 kB │ gzip:  16.53 kB
+dist/public/assets/admin-champion-manager-DjEZyn1o.js              57.30 kB │ gzip:  15.46 kB
+dist/public/assets/admin-card-manager-D0PWolhH.js                  60.69 kB │ gzip:  21.00 kB
+dist/public/assets/champion-sprite-visual-CUYB1S38.js              85.44 kB │ gzip:  27.46 kB
+dist/public/assets/home-KeFTwwC9.js                               124.10 kB │ gzip:  41.01 kB
+dist/public/assets/create-initial-game-state-CAW1KFSz.js          167.06 kB │ gzip:  37.26 kB
+dist/public/assets/finisher-preparation-DBUpuLPz.js               194.96 kB │ gzip:  52.69 kB
+dist/public/assets/online-match-intro-BtDh-zqB.js                 311.03 kB │ gzip: 100.05 kB
+dist/public/assets/index-fbS-Rl8D.js                              445.28 kB │ gzip: 146.02 kB
+✓ built in 7.41s

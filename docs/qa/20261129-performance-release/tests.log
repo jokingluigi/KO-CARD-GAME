@@ -1,0 +1,142 @@
+✔ WebP를 받는 브라우저에는 줄인 WebP, 아니면 원본 (374.369744ms)
+✔ 투명 배경은 유지된다 (87.574636ms)
+✔ 그림이 아닌 파일(JSON)은 그대로 (0.31913ms)
+✔ 같은 그림은 저장소에서 한 번만 내려받고, 오래 보관하라고 알린다 (58.537705ms)
+✔ 없는 파일은 false (0.762757ms)
+✔ Accept 헤더 판별 (0.327242ms)
+✔ 메모리에서 밀려나도 디스크 보관함에서 다시 꺼내 Supabase에 다시 묻지 않는다 (80.585175ms)
+✖ 변환이 한꺼번에 몰려도 대기열 안의 것만 변환하고 나머지는 다음 요청 때 (메모리 보호) (230.207593ms)
+✖ requested width makes a smaller variant, and the original is downloaded only once (45.38271ms)
+✔ a burst of uncached images downloads only a few originals at a time (157.240309ms)
+✔ a queued conversion checks memory again when its slot becomes available (73.656253ms)
+{"imageFirstSmall":{"inputBytes":2394790,"outputBytes":2394790,"firstType":"image/png","elapsedMs":1}}
+✔ small cold thumbnails can be delivered as WebP on the first request without waiting indefinitely (119.740595ms)
+✔ an old rejected play promise cannot clear a newer use of the same cached sound; stop removes listeners (1.883003ms)
+✔ 음악은 0에서 fade-in되고 공격 SFX는 BGM mute와 독립된 채널을 사용한다 (0.710329ms)
+✔ effect volume changes attack sounds independently of the BGM (0.263126ms)
+✔ admin silence cancels playing and pending music and ignores late background loads (0.440332ms)
+✔ admin explicit audio preview works without restoring automatic background music (0.683458ms)
+✔ 음소거 상태에서 모드가 바뀌고 새 배경음이 로드되어도 음악이 들리지 않는다 (0.27969ms)
+✔ 카드 등장 볼륨은 타격 효과음 볼륨과 독립적으로 조절된다 (0.274362ms)
+✔ 등장 음악 뒤에는 가장 최근 Quest 음악 base로 복귀한다 (0.360131ms)
+✔ 같은 메인 BGM을 다시 적용해도 audio instance를 중복 생성하지 않는다 (0.182495ms)
+✔ autoplay 거부 뒤에도 base 인스턴스를 보존하고 앱 unlock에서 같은 트랙을 재시도한다 (0.450308ms)
+✔ missing BGM assets are reported as media errors, not autoplay locks (0.297277ms)
+✔ 비전투 경로 전환은 같은 base audio 인스턴스와 재생 위치를 유지한다 (0.164497ms)
+✔ 전투 선택 BGM은 전투 경로에서 재생되고 메인 BGM은 전투 중 정지한다 (0.198499ms)
+✔ 팩 희귀 Reveal 음악은 중앙 채널에서 시작하고 명시적으로 cleanup된다 (0.333542ms)
+✔ Legendary 등장 음악은 persistent 음악의 재생 위치를 보존하고 같은 인스턴스를 resume한다 (0.510668ms)
+✔ Legendary 중 새 Quest가 완료되면 이전 paused track 대신 최신 Quest를 재생한다 (0.263367ms)
+✔ 오래된 Legendary callback은 새 override를 종료하거나 persistent 음악을 재생하지 않는다 (0.312791ms)
+✔ finisher sound keeps priority until expiry and overlays remain bounded (0.643799ms)
+✔ weaker duck never lifts a finisher early and restores the same music position (0.226371ms)
+✔ first-entry match cleanup preserves menu music and playback position (0.221353ms)
+✔ first-entry cleanup retains blocked menu audio for the first user gesture (0.324719ms)
+✔ slow legendary loading preserves a full ten seconds after playback starts (0.217547ms)
+✔ unresponsive legendary media releases the paused base at the loading deadline (0.264327ms)
+✔ blocked legendary entrance retries the same media on the next user gesture (0.325881ms)
+✔ result music plays once, survives battle shutdown and is NOT silenced by the BGM mute; unlock never restarts a completed track (0.254503ms)
+✔ result music stops at the menu boundary; old result cleanup does not stop new menu music (0.113691ms)
+✔ repeated quest snapshots do not restart the pending music crossfade (0.133491ms)
+✔ Legendary entrance gain is trimmed 15 percent independently of ordinary entrances (0.129995ms)
+✔ prepared entrance and BGM elements are reused, with the next BGM loading during fade-out (0.180281ms)
+✔ preparation is bounded and failed prepared media can be retried (0.206511ms)
+✔ ordinary entrance follows the newest summon immediately and never queues behind legendary music (0.173692ms)
+✔ saved music starts at its offset after metadata, and offset BGM loops return to that offset (0.284809ms)
+✔ preview and legendary playback honor the same offset and seek safely within short files (0.235104ms)
+✔ 배경음악을 꺼도 승리·패배 음악은 들린다 (0.163947ms)
+✔ 배경음 음소거여도 터치할 때 결과 음악의 재생 권한을 미리 받아 두고, 그 음악을 그대로 쓴다 (휴대폰) (0.14577ms)
+✔ catalog cards share one observer, ignore released targets and release the observer when unused (0.370147ms)
+✔ browsers without IntersectionObserver render every card rather than hiding the catalog (0.116766ms)
+✔ observable hand prerequisites explain blocked input without mutating state (0.643007ms)
+✔ targeting takes precedence over a misleading gold explanation (0.121583ms)
+✔ draft recovery is explicit, bounded and scoped by account (0.332521ms)
+✔ independent presentation settings keep old defaults and reject malformed values (0.280532ms)
+✔ zoom and shake can be controlled independently and return to identity (0.539992ms)
+✔ default AI pauses after presentation before executing its decision (7.927948ms)
+✔ AI 감정표현은 퀘스트 완료와 막타 피해 상황에 반응하고 같은 턴 반복하지 않는다 (0.66456ms)
+✔ AI auto-ends a turn with no action beyond END_TURN without waiting for timeout (1.266616ms)
+✔ AI scheduler keeps using the post-action state and presentation pause does not cancel the turn (1.317702ms)
+✔ AI never auto-ends while an unresolved target selection is pending (0.83748ms)
+✔ AI does not overwrite an externally committed END_TURN during its wait (1.264933ms)
+✔ AI does not overwrite an externally committed SURRENDER during its wait (0.767585ms)
+✔ a worker result cannot overwrite surrender committed while it was computing (0.781155ms)
+✔ cancelling an in-flight worker does not commit its fallback END_TURN (0.647534ms)
+✔ the public snapshot contains seven playable upgrade effects, separate from the waiver aura (0.067982ms)
+✔ 신입 사이드킥: shared preview and actual upgrade payment (13.002392ms)
+✔ 신입 사이드킥: shared preview and actual upgrade payment with the public waiver aura (2.077705ms)
+✔ 떼껄룩(에스페란사): shared preview and actual upgrade payment (3.52986ms)
+✔ 떼껄룩(에스페란사): shared preview and actual upgrade payment with the public waiver aura (1.823443ms)
+✔ 라 토마티나: shared preview and actual upgrade payment (3.48295ms)
+✔ 라 토마티나: shared preview and actual upgrade payment with the public waiver aura (1.950995ms)
+✔ 레인보우 라이더: shared preview and actual upgrade payment (2.17276ms)
+✔ 레인보우 라이더: shared preview and actual upgrade payment with the public waiver aura (1.820379ms)
+✔ 세라핌 블로우: shared preview and actual upgrade payment (1.737594ms)
+✔ 세라핌 블로우: shared preview and actual upgrade payment with the public waiver aura (1.670924ms)
+✔ 스칼렛 파우더: shared preview and actual upgrade payment (2.465239ms)
+✔ 스칼렛 파우더: shared preview and actual upgrade payment with the public waiver aura (2.00695ms)
+✔ 파일럿 사이드킥: shared preview and actual upgrade payment (1.812026ms)
+✔ 파일럿 사이드킥: shared preview and actual upgrade payment with the public waiver aura (1.331883ms)
+✔ a newly authored upgrade with an unknown name and ID needs no preview registration (1.112744ms)
+✔ V18: 업그레이드 실패는 실제 이유 하나만 짧게 보여 준다(골드 부족) (1.118473ms)
+✔ unowned published card offers craft instead of deck add (0.212589ms)
+✔ owned card remains addable but owned-copy limits still apply (0.197497ms)
+✔ legendary duplicate and total limits remain enforced (0.09242ms)
+✔ tokens cannot be added and full deck remains protected (0.078257ms)
+✔ ownership remains immutable while deck count and availability are derived (0.127913ms)
+✔ a single owned copy cannot be added twice and full decks stay blocked (0.188013ms)
+✔ AI-style cards without ownership limits do not borrow player counts (0.099039ms)
+✔ draft card can be added only by its owner or an administrator (0.091678ms)
+✔ existing normal cards are legal at the owned limit; adding one more is disabled (0.315545ms)
+✔ legendary equality is legal, while a second copy exceeds the separate duplicate rule (0.215735ms)
+✔ a 25-card owned deck allows exactly three distinct legendaries, not four or 24/26 cards (0.184668ms)
+✔ saved and live errors for the same card are not repeated, and real errors identify the card (0.291388ms)
+ℹ tests 92
+ℹ suites 0
+ℹ pass 90
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2803.726658
+
+✖ failing tests:
+
+test at artifacts/api-server/src/lib/image-delivery.test.ts:96:1
+✖ 변환이 한꺼번에 몰려도 대기열 안의 것만 변환하고 나머지는 다음 요청 때 (메모리 보호) (230.207593ms)
+  AssertionError [ERR_ASSERTION]: 뒤에서 변환된 WebP가 준비됨
+  + actual - expected
+  
+  + undefined
+  - 'image/webp'
+  
+      at TestContext.<anonymous> (file:///workspace/ko-champion-dialogue-20261128/artifacts/api-server/src/lib/image-delivery.test.ts:111:12)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: 'image/webp',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at artifacts/api-server/src/lib/image-delivery.test.ts:114:1
+✖ requested width makes a smaller variant, and the original is downloaded only once (45.38271ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'image/png'
+  - 'image/webp'
+           ^
+  
+      at TestContext.<anonymous> (file:///workspace/ko-champion-dialogue-20261128/artifacts/api-server/src/lib/image-delivery.test.ts:132:12)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'image/png',
+    expected: 'image/webp',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

@@ -1177,3 +1177,12 @@ test('forced playback credits persist in Draft HTTP, duplicate actions do not gr
  const snapshot=(await request('cos-a',`/draft/sessions/${v.id}/battle`)).body;assert.equal(snapshot.turnDeadlineAt,optional.state.turnDeadline);assert.equal(snapshot.state.presentationDeadlineAt,optional.state.battle.presentationDeadlineAt);
  const abort=await request('cos-a',`/draft/sessions/${v.id}/commands`,'POST',{type:'ABORT',version:optional.version,requestId:crypto.randomUUID()});assert.equal(abort.status,200);
 });
+
+test('collection shared catalog query preserves published crafting and token/ownership filtering',async()=>{
+ for(const role of ['cos-a','admin']){
+  const r=await request(role,'/collection');assert.equal(r.status,200,JSON.stringify(r.body));
+  assert.ok(Array.isArray(r.body.cards));assert.ok(Array.isArray(r.body.craftableCards));
+  for(const c of r.body.craftableCards){assert.equal(c.status,'PUBLISHED');assert.ok(['NORMAL','EPIC','LEGENDARY'].includes(c.rarity));assert.ok(!c.isToken&&!c.isChampionToken);}
+  assert.ok(!r.body.cards.some((c:any)=>c.id==='support-token'));
+ }
+});

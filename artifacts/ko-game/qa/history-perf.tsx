@@ -1,0 +1,2 @@
+import React from'react';import{createRoot}from'react-dom/client';import{ActionHistory}from'../src/components/action-history';import{fixture}from'./playtest-common-fixture';import '../src/index.css';
+if(import.meta.env.DEV){const s=fixture();s.events=Array.from({length:300},(_,i)=>({type:'CARD_PLAYED' as const,playerId:s.players[0].id,cardInstanceId:'spell',sequenceNumber:i}));createRoot(document.getElementById('root')!).render(<ActionHistory state={s} viewerPlayerId={s.players[0].id} mobileOpen onMobileClose={()=>{}}/>);}

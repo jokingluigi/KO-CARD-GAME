@@ -3,7 +3,7 @@ import {FittedCardName} from "./fitted-card-name";
 import {frameWindowsFromImage,type DetectedFrameWindows} from "@/lib/card-frame-windows";
 import {cardSilenceProtection} from '../lib/card-protection-display';
 import {SILENCE_IMMUNITY_DESCRIPTION} from './silence-immunity-notice';
-import {getCardDefinition} from '../game/cards/test-cards';
+import {getCardDefinition,getCardDefinitionByName} from '../game/cards/test-cards';
 import {rememberCardOrigin} from "./physical-feedback";
 import "./physical-card.css";
 import {useCosmeticImage} from './cosmetic-battle';
@@ -263,8 +263,8 @@ export function CardRenderer({
     rulesText,
     visibleRuntimeKeywords,
   );
-  const armorValue = keywordConfig?.armor ?? getCardDefinitions().find(card => card.name === name)?.effectConfig?.armor;
-  const countdownValue = countdownRemaining ?? configuredCountdownTurns({countdownTurns:countdownTurns ?? keywordConfig?.countdownTurns ?? getCardDefinitions().find(card=>card.name===name)?.effectConfig?.countdownTurns});
+  const armorValue = keywordConfig?.armor ?? getCardDefinitionByName(name)?.effectConfig?.armor;
+  const countdownValue = countdownRemaining ?? configuredCountdownTurns({countdownTurns:countdownTurns ?? keywordConfig?.countdownTurns ?? getCardDefinitionByName(name)?.effectConfig?.countdownTurns});
   const armoredRulesText = typeof armorValue === 'number' ? displayRulesTextWithoutArmor.replace(/아머(?!\s*\()/g, `아머(${armorValue})`) : displayRulesTextWithoutArmor;
   const displayRulesText = upgradeDisplayText(visibleRuntimeKeywords.includes('COUNTDOWN') ? armoredRulesText.replace(/카운트다운(?:\s*\(\d+\)|\s+\d+\s*턴)?/g, `카운트다운(${countdownValue})`) : armoredRulesText);
   const normalizedRarity = isChampionToken && cardType !== "TECHNIQUE"

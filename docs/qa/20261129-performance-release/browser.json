@@ -1,0 +1,24 @@
+[
+  {
+    "width": 390,
+    "total": 151,
+    "mounted": 12,
+    "favorite": true,
+    "cancellation": {
+      "pixels": 1999744,
+      "remaining": 0
+    },
+    "errors": []
+  },
+  {
+    "width": 1440,
+    "total": 151,
+    "mounted": 21,
+    "favorite": true,
+    "cancellation": {
+      "pixels": 1999744,
+      "remaining": 0
+    },
+    "errors": []
+  }
+]

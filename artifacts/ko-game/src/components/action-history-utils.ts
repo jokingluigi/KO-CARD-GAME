@@ -312,7 +312,9 @@ export function historyDetailLines(state: GameState, group: HistoryGroup, viewer
     .filter(line => line.text);
 }
 /** Explicit effect identities win. Legacy records use actual action boundaries, never time gaps. */
+const groupCache=new WeakMap<GameState,HistoryGroup[]>();
 export function historyGroups(state: GameState, limit = 12): HistoryGroup[] {
+  const cached=groupCache.get(state);if(cached)return cached.slice(0,limit);
   const visible = new Set(historyEvents(state, Number.POSITIVE_INFINITY));
   const groups = new Map<string, HistoryGroup>(),
     aliases = new Map<string, string>();
@@ -356,7 +358,7 @@ export function historyGroups(state: GameState, limit = 12): HistoryGroup[] {
         primary: event,
       });
   });
-  return [...groups.values()].sort((a, b) => b.last - a.last).slice(0, limit);
+  const result=[...groups.values()].sort((a,b)=>b.last-a.last);groupCache.set(state,result);return result.slice(0,limit);
 }
 export function historyGroupSummary(group: HistoryGroup) {
   const damage = group.events

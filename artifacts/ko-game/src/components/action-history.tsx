@@ -1,6 +1,6 @@
 import { CardArtwork } from "./card-artwork";
 import { CardDetailDialog, type CardDetailRecord } from "./card-detail-dialog";
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useMemo } from "react";
 import {
   Dialog,
   DialogContent,
@@ -118,9 +118,9 @@ function buildRows(state: GameState, viewerPlayerId: string, limit: number): Row
   const groups = historyGroups(state, Number.POSITIVE_INFINITY);
   const turnStarts = state.events.flatMap((event, index) => event.type === "TURN_STARTED" ? [{ index, playerId: event.playerId }] : []);
   const turnOf = (index: number) => {
-    let found = -1;
-    for (let i = 0; i < turnStarts.length; i += 1) if (turnStarts[i]!.index <= index) found = i;
-    return found;
+    let low=0, high=turnStarts.length;
+    while(low<high){const mid=(low+high)>>>1;if(turnStarts[mid]!.index<=index)low=mid+1;else high=mid;}
+    return low-1;
   };
   const rows: Row[] = [];
   let lastTurn: number | null = null;
@@ -187,7 +187,10 @@ function HistoryList({
 }) {
   const [detail, setDetail] = useState<CardDetailRecord | null>(null);
   const [open, setOpen] = useState<Set<string>>(() => new Set());
-  const rows = buildRows(state, viewerPlayerId, expanded ? Number.POSITIVE_INFINITY : 14);
+  const [limit,setLimit]=useState(100);
+  useEffect(()=>setLimit(100),[state.gameId,expanded]);
+  const allRows=useMemo(()=>buildRows(state,viewerPlayerId,expanded?Number.POSITIVE_INFINITY:14),[state,viewerPlayerId,expanded]);
+  const rows=expanded?allRows.slice(0,limit):allRows;
   return (
     <>
       <CardDetailDialog card={detail} open={!!detail} onOpenChange={(next) => { if (!next) setDetail(null); }} />
@@ -248,6 +251,7 @@ function HistoryList({
           </li>
         )}
       </ol>
+      {expanded&&limit<allRows.length&&<button type="button" onClick={()=>setLimit(n=>n+100)}>이전 기록 더 보기 ({allRows.length-limit}개)</button>}
     </>
   );
 }

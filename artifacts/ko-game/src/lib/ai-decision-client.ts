@@ -13,7 +13,7 @@ export function createAIDecisionClient() {
     disposed = false;
   const pending = new Map<
     number,
-    { resolve: (action: GameAction) => void; fallback: () => GameAction }
+    { resolve: (action: GameAction) => void; fallback: () => GameAction; timer: ReturnType<typeof setTimeout> }
   >();
   try {
     if (typeof Worker !== "undefined")
@@ -26,7 +26,7 @@ export function createAIDecisionClient() {
   const fail = () => {
     worker?.terminate();
     worker = null;
-    for (const p of pending.values()) p.resolve(p.fallback());
+    for (const p of pending.values()) { clearTimeout(p.timer);p.resolve(p.fallback()); }
     pending.clear();
   };
   if (worker) {
@@ -36,6 +36,7 @@ export function createAIDecisionClient() {
     ) => {
       const job = pending.get(event.data.id);
       if (!job) return;
+      clearTimeout(job.timer);
       pending.delete(event.data.id);
       job.resolve(event.data.action ?? job.fallback());
     };
@@ -50,10 +51,10 @@ export function createAIDecisionClient() {
       const visible = aiInformationState(state, playerId);
       const fallback = () =>
         chooseBestAction(visible, actions, playerId, DEFAULT_AI_DIFFICULTY);
-      if (!worker) return Promise.resolve(fallback());
+      if (!worker) return new Promise(resolve=>setTimeout(()=>resolve(disposed?{type:"END_TURN",playerId}:fallback()),0));
       const id = ++sequence;
       return new Promise((resolve) => {
-        pending.set(id, { resolve, fallback });
+        pending.set(id, { resolve, fallback, timer:setTimeout(fail,10000) });
         try {
           worker!.postMessage({ id, state: visible, actions, playerId });
         } catch {
@@ -65,8 +66,8 @@ export function createAIDecisionClient() {
       disposed = true;
       worker?.terminate();
       worker = null;
-      for (const p of pending.values())
-        p.resolve({ type: "END_TURN", playerId: "" });
+      for (const p of pending.values()) {
+        clearTimeout(p.timer);p.resolve({ type: "END_TURN", playerId: "" });}
       pending.clear();
     },
   };

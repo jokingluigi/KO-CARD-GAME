@@ -62,6 +62,7 @@ export function useContinuousCatalog(
     const host = hostFor(root.current),
       saved = read(key);
     let frame = 0;
+    let saveTimer: ReturnType<typeof setTimeout> | undefined;
     const save = () => {
       if (
         !root.current ||
@@ -80,12 +81,14 @@ export function useContinuousCatalog(
       frame = requestAnimationFrame(() => {
         host.scrollTo({ top: saved.scroll, behavior: "instant" });
       });
-    host.addEventListener("scroll", save, { passive: true });
+    const scheduleSave=()=>{if(saveTimer===undefined)saveTimer=setTimeout(()=>{saveTimer=undefined;save();},150);};
+    host.addEventListener("scroll", scheduleSave, { passive: true });
     window.addEventListener("pagehide", save);
     return () => {
       cancelAnimationFrame(frame);
+      clearTimeout(saveTimer);
       save();
-      host.removeEventListener("scroll", save);
+      host.removeEventListener("scroll", scheduleSave);
       window.removeEventListener("pagehide", save);
     };
   }, [key, ready, root, view]);

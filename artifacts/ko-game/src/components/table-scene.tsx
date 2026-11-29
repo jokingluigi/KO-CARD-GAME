@@ -27,6 +27,7 @@ export function TableScene() {
     const update = () => {
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(() => {
+        if(document.hidden)return;
         const next = measure();
         setBox((old) => (old && next && (Object.keys(next) as (keyof Box)[]).every((k) => Math.abs(old[k] - next[k]) < 1) ? old : next));
       });

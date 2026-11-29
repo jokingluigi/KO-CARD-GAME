@@ -1,0 +1,36 @@
+✔ 피해 기록은 공격자, 대상, 실제 피해량을 보여준다 (2.90257ms)
+✔ 퀘스트 보상과 대상 챔피언은 화면 플레이어 기준으로 표시한다 (0.77005ms)
+✔ 변신 기록은 원래 카드와 변신 후 카드의 이름을 구분하고 전체 기록을 열 수 있다 (0.751692ms)
+✔ 턴/드로우/퀘스트 진행은 기존 이벤트에서 표시하며 상대 드로우 이름은 숨긴다 (0.7242ms)
+✔ V22: 챔피언 능력 피해는 "알 수 없는 카드"가 아니라 챔피언·능력 이름으로 보인다 (0.674415ms)
+✔ V23: 같은 카드의 연속 피해는 공격·반격·효과로 구분하고 음수 체력은 초과 피해로 보여 준다 (0.94955ms)
+✔ bulk quantity presets never exceed pack inventory (0.771322ms)
+✔ bulk opening enforces the server's safe integer quantity range (0.160131ms)
+✔ an unresolved open blocks a different quantity or pack until reconciled (0.572192ms)
+✔ a committed response lost to the network stays locked to the original request (0.378049ms)
+✔ unresolved intentions survive reload in user-scoped session storage (0.440252ms)
+✔ only definitive no-commit responses clear an opening intention (0.258118ms)
+✔ bulk results aggregate duplicate card rewards without merging different reward types (0.297068ms)
+✔ bulk emote summaries group by cosmetic ID without mixing skins or other emotes (0.196095ms)
+✔ current Blackmac empty enemy field is illegal, explains the engine reason and never spends gold (9.769138ms)
+✔ gold and valid-target explanations are actual engine failures (1.127578ms)
+✔ current Life Exchange: two serialized stages, first commitment pays once, second cancellation preserves committed cost and graveyard (9.854777ms)
+✔ invalid second target does not commit another charge or discard the valid selection (1.526518ms)
+✔ linked generated identity agrees with the reviewed text, without rewriting unrelated character speech (0.277498ms)
+✔ existing completion copy already prioritizes linked finisher over stale upgrade reward text (0.545021ms)
+✔ one input state explains connectivity, server wait, playback and off-turn choices consistently (0.151488ms)
+✔ authority grants bounded event playback, optional text earns no credit, replay cannot add time (0.559682ms)
+✔ canonical match unit is shared by raw draft result 22 and combat 22: both 11 (0.120211ms)
+✔ repeated refundable presentation bursts have a per-turn cap; unused UI polling changes no clock metadata (0.391449ms)
+✔ font fitting preserves the quarter-pixel result with bounded layout probes (3.090113ms)
+✔ card lookup cache invalidates on catalog replacement and returned lists cannot corrupt it (0.894016ms)
+✔ new animation flights never reuse the identity or completion owner of an older flight (1.702093ms)
+✔ background sprite warming decodes sequentially and cancels future requests (87.023415ms)
+ℹ tests 28
+ℹ suites 0
+ℹ pass 28
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1795.466518

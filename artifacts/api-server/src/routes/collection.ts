@@ -56,6 +56,7 @@ router.get("/", async (request, response): Promise<void> => {
   if (!user) return;
   const admin = user.role === "ADMIN";
   if (admin) await ensureAdminSkins(user.id);
+  const sharedCards = db.select().from(cardsTable).where(and(inArray(cardsTable.status,admin?["PUBLISHED","DRAFT"]:["PUBLISHED"]),eq(cardsTable.isToken,false),ne(cardsTable.rarity,"TOKEN"),eq(cardsTable.isChampionToken,false))).orderBy(asc(cardsTable.cost),asc(cardsTable.name)).then(rows=>rows);
   const [cardRows, championOwnershipRows, craftableCards, prismSettings, publishedTestCards, publishedChampions, championPrismSetting] = await Promise.all([
     db.select({
       quantity: userCardCollectionsTable.quantity,
@@ -77,25 +78,10 @@ router.get("/", async (request, response): Promise<void> => {
       obtainedAt: userChampionCollectionsTable.obtainedAt,
     }).from(userChampionCollectionsTable)
       .where(eq(userChampionCollectionsTable.userId, user.id)),
-    db.select().from(cardsTable)
-      .where(and(
-        eq(cardsTable.status, "PUBLISHED"),
-        inArray(cardsTable.rarity, [...PRISM_RARITIES]),
-        eq(cardsTable.isToken, false),
-        ne(cardsTable.rarity, "TOKEN"),
-        eq(cardsTable.isChampionToken, false),
-      ))
-      .orderBy(asc(cardsTable.cost), asc(cardsTable.name)),
+    sharedCards.then(rows=>rows.filter(card=>card.status==="PUBLISHED" && (PRISM_RARITIES as readonly string[]).includes(card.rarity))),
     db.select().from(prismEconomySettingsTable)
       .where(inArray(prismEconomySettingsTable.rarity, [...PRISM_RARITIES])),
-    db.select().from(cardsTable)
-      .where(and(
-        admin ? inArray(cardsTable.status, ["PUBLISHED", "DRAFT"]) : eq(cardsTable.status, "PUBLISHED"),
-        eq(cardsTable.isToken, false),
-        ne(cardsTable.rarity, "TOKEN"),
-        eq(cardsTable.isChampionToken, false),
-      ))
-      .orderBy(asc(cardsTable.cost), asc(cardsTable.name)),
+    sharedCards.then(rows=>rows.filter(card=>admin || card.status==="PUBLISHED")),
     db.select().from(championsTable)
       .where(inArray(championsTable.status, ["PUBLISHED", "DRAFT"]))
       .orderBy(asc(championsTable.name)),

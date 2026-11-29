@@ -92,7 +92,7 @@ export function ShopDecks({
           >
             <div className="mb-4 h-44">
               {item.imageUrl ? (
-                <CardArtwork
+                <CardArtwork loading="lazy"
                   src={item.imageUrl}
                   alt={item.name}
                   className="h-full w-full"

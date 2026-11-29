@@ -1,3 +1,4 @@
+import { CatalogCardWindow } from "@/components/catalog-card-window";
 import {championPreparationCopy} from '@/lib/champion-preparation-copy';
 import {isTokenCard} from "@/game/cards/types";
 import '@/components/catalog-browsing.css';
@@ -11,7 +12,7 @@ import {WishlistArrivals} from "@/components/player-tools/wishlist";
 import {MotionNumber} from "@/components/presentation-motion";
 import {useGridReflow} from "@/components/physical-feedback";
 import { CardCatalogFilters, EMPTY_CATALOG_FILTERS, matchesCatalogFilters } from "@/components/card-catalog-filters";
-import { useEffect, useMemo, useState, useRef, type KeyboardEvent, type ReactNode } from "react";
+import { memo, useEffect, useMemo, useState, useRef, type KeyboardEvent, type ReactNode } from "react";
 import { ArrowLeft, BookOpen, ChevronDown, Hammer, Search, Shield, SlidersHorizontal, Sparkles, Swords, Star, X } from "lucide-react";
 import "@/components/deck-builder.css";
 import "@/components/lux-quiet.css";
@@ -36,6 +37,10 @@ type CollectionTab = "cards" | "crafting" | "champions";
 type CardTypeFilter = "ALL" | "WRESTLER" | "TECHNIQUE";
 type CardSort = "COST" | "NAME" | "RARITY";
 type CollectionLoadState = "loading" | "ready" | "error";
+
+const CollectionCardFace = memo(function CollectionCardFace({card}:{card:CollectionCard}) {
+return <CatalogCardWindow><CardRenderer cardId={card.id} isToken={card.isToken} isChampionToken={card.isChampionToken} isSilenceImmune={card.isSilenceImmune} keywords={card.keywords} keywordConfig={card.effectConfig} name={card.name} cardType={card.cardType as "WRESTLER" | "TECHNIQUE"} cost={card.cost} attack={card.attack} health={card.health} rulesText={card.text} imageUrl={card.imageUrl} artworkLoading="lazy" rulesOverflow="clip" rarity={card.rarity as "NORMAL" | "EPIC" | "LEGENDARY" | "CHAMPION"} imageDisplaySettings={{imageDisplayMode: card.imageDisplayMode, imageScale: card.imageScale, imagePositionX: card.imagePositionX, imagePositionY: card.imagePositionY}} size="detail" className="w-full" /></CatalogCardWindow>;
+});
 
 function rarityLabel(rarity: string) {
   return rarity === "CHAMPION" ? "CHAMPION" : rarity === "EPIC" ? "EPIC" : rarity === "LEGENDARY" ? "LEGENDARY" : "NORMAL";
@@ -408,7 +413,7 @@ export default function CollectionPage() {
                   return (
                     <article key={card.id} data-motion-key={card.id} className="kdb-card" data-unowned={!owned||undefined}>
                       <button type="button" className="kdb-card__hit" aria-label={`${card.name} 자세히 보기`} onClick={()=>setSelectedCard(card)}>
-                        <CardRenderer cardId={card.id} isToken={card.isToken} isChampionToken={card.isChampionToken} isSilenceImmune={card.isSilenceImmune} keywords={card.keywords} keywordConfig={card.effectConfig} name={card.name} cardType={card.cardType as "WRESTLER" | "TECHNIQUE"} cost={card.cost} attack={card.attack} health={card.health} rulesText={card.text} imageUrl={card.imageUrl} artworkLoading="lazy" rulesOverflow="clip" rarity={card.rarity as "NORMAL" | "EPIC" | "LEGENDARY" | "CHAMPION"} imageDisplaySettings={{imageDisplayMode: card.imageDisplayMode, imageScale: card.imageScale, imagePositionX: card.imagePositionX, imagePositionY: card.imagePositionY}} size="detail" className="w-full" />
+                        <CollectionCardFace card={card} />
                       </button>
                       <button type="button" className="kdb-card__info kcol-fav" aria-pressed={fav} aria-label={`${card.name} ${fav ? '즐겨찾기 해제' : '즐겨찾기'}`} onClick={()=>toggleFavorite(card.id)}><Star className="h-3.5 w-3.5" /></button>
                       <span className={owned?"kdb-card__tag":"kdb-card__tag kdb-card__tag--craft"}>{collection.isTestAccount ? "∞ 보유" : owned ? <>보유 <b><MotionNumber value={card.quantity} format={n=>`${n}`}/></b>장</> : <><Hammer className="h-3 w-3" aria-hidden="true" />없음 · 눌러서 제작</>}</span>
