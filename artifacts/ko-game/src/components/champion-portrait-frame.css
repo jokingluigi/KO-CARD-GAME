@@ -72,7 +72,7 @@
   z-index: 4;
   left: 8px;
   right: 8px;
-  bottom: 52px;
+  bottom: 54px;
   color: #e3d5ad;
   font-size: 12px;
   line-height: 18px;
@@ -89,7 +89,12 @@
   translate: -50% 0;
   min-width: 104px;
   height: 52px;
-  padding: 3px 9px 5px;
+  /* Label, number and track each own a row, including during hit/heal trails. */
+  display: grid;
+  grid-template-rows: auto auto 5px;
+  align-content: center;
+  row-gap: 1px;
+  padding: 1px 9px;
   border: 2px solid var(--portrait-brass);
   border-radius: 11px 11px 20px 20px;
   background: #211316;

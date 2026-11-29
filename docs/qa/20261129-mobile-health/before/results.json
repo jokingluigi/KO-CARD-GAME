@@ -1,0 +1,3770 @@
+[
+  {
+    "width": 360,
+    "height": 740,
+    "cases": [
+      {
+        "health": 25,
+        "maxHealth": 25,
+        "plates": [
+          {
+            "speaker": "opponent",
+            "text": "체력25 / 25",
+            "plate": {
+              "x": 140.984375,
+              "y": 125,
+              "width": 78,
+              "height": 28,
+              "top": 125,
+              "right": 218.984375,
+              "bottom": 153,
+              "left": 140.984375
+            },
+            "label": {
+              "x": 148.984375,
+              "y": 128,
+              "width": 62,
+              "height": 8,
+              "top": 128,
+              "right": 210.984375,
+              "bottom": 136,
+              "left": 148.984375
+            },
+            "value": {
+              "x": 148.984375,
+              "y": 136,
+              "width": 62,
+              "height": 23,
+              "top": 136,
+              "right": 210.984375,
+              "bottom": 159,
+              "left": 148.984375
+            },
+            "track": {
+              "x": 148.890625,
+              "y": 145,
+              "width": 62.1875,
+              "height": 5,
+              "top": 145,
+              "right": 211.078125,
+              "bottom": 150,
+              "left": 148.890625
+            },
+            "name": {
+              "x": 129.34375,
+              "y": 114,
+              "width": 101.296875,
+              "height": 12,
+              "top": 114,
+              "right": 230.640625,
+              "bottom": 126,
+              "left": 129.34375
+            },
+            "barOverlapsValue": true,
+            "nameOverlapsPlate": true,
+            "contentEscapesPlate": true,
+            "trackMode": "idle",
+            "font": "20px"
+          },
+          {
+            "speaker": "self",
+            "text": "체력25 / 25",
+            "plate": {
+              "x": 140.984375,
+              "y": 633,
+              "width": 78,
+              "height": 28,
+              "top": 633,
+              "right": 218.984375,
+              "bottom": 661,
+              "left": 140.984375
+            },
+            "label": {
+              "x": 148.984375,
+              "y": 636,
+              "width": 62,
+              "height": 8,
+              "top": 636,
+              "right": 210.984375,
+              "bottom": 644,
+              "left": 148.984375
+            },
+            "value": {
+              "x": 148.984375,
+              "y": 644,
+              "width": 62,
+              "height": 23,
+              "top": 644,
+              "right": 210.984375,
+              "bottom": 667,
+              "left": 148.984375
+            },
+            "track": {
+              "x": 148.890625,
+              "y": 653,
+              "width": 62.1875,
+              "height": 5,
+              "top": 653,
+              "right": 211.078125,
+              "bottom": 658,
+              "left": 148.890625
+            },
+            "name": {
+              "x": 129.34375,
+              "y": 622,
+              "width": 101.296875,
+              "height": 12,
+              "top": 622,
+              "right": 230.640625,
+              "bottom": 634,
+              "left": 129.34375
+            },
+            "barOverlapsValue": true,
+            "nameOverlapsPlate": true,
+            "contentEscapesPlate": true,
+            "trackMode": "idle",
+            "font": "20px"
+          }
+        ]
+      },
+      {
+        "health": 4,
+        "maxHealth": 25,
+        "plates": [
+          {
+            "speaker": "opponent",
+            "text": "체력4 / 25",
+            "plate": {
+              "x": 140.984375,
+              "y": 125,
+              "width": 78,
+              "height": 28,
+              "top": 125,
+              "right": 218.984375,
+              "bottom": 153,
+              "left": 140.984375
+            },
+            "label": {
+              "x": 148.984375,
+              "y": 128,
+              "width": 62,
+              "height": 8,
+              "top": 128,
+              "right": 210.984375,
+              "bottom": 136,
+              "left": 148.984375
+            },
+            "value": {
+              "x": 148.984375,
+              "y": 136,
+              "width": 62,
+              "height": 23,
+              "top": 136,
+              "right": 210.984375,
+              "bottom": 159,
+              "left": 148.984375
+            },
+            "track": {
+              "x": 148.890625,
+              "y": 145,
+              "width": 62.1875,
+              "height": 5,
+              "top": 145,
+              "right": 211.078125,
+              "bottom": 150,
+              "left": 148.890625
+            },
+            "name": {
+              "x": 129.34375,
+              "y": 114,
+              "width": 101.296875,
+              "height": 12,
+              "top": 114,
+              "right": 230.640625,
+              "bottom": 126,
+              "left": 129.34375
+            },
+            "barOverlapsValue": true,
+            "nameOverlapsPlate": true,
+            "contentEscapesPlate": true,
+            "trackMode": "idle",
+            "font": "20px"
+          },
+          {
+            "speaker": "self",
+            "text": "체력4 / 25",
+            "plate": {
+              "x": 140.984375,
+              "y": 633,
+              "width": 78,
+              "height": 28,
+              "top": 633,
+              "right": 218.984375,
+              "bottom": 661,
+              "left": 140.984375
+            },
+            "label": {
+              "x": 148.984375,
+              "y": 636,
+              "width": 62,
+              "height": 8,
+              "top": 636,
+              "right": 210.984375,
+              "bottom": 644,
+              "left": 148.984375
+            },
+            "value": {
+              "x": 148.984375,
+              "y": 644,
+              "width": 62,
+              "height": 23,
+              "top": 644,
+              "right": 210.984375,
+              "bottom": 667,
+              "left": 148.984375
+            },
+            "track": {
+              "x": 148.890625,
+              "y": 653,
+              "width": 62.1875,
+              "height": 5,
+              "top": 653,
+              "right": 211.078125,
+              "bottom": 658,
+              "left": 148.890625
+            },
+            "name": {
+              "x": 129.34375,
+              "y": 622,
+              "width": 101.296875,
+              "height": 12,
+              "top": 622,
+              "right": 230.640625,
+              "bottom": 634,
+              "left": 129.34375
+            },
+            "barOverlapsValue": true,
+            "nameOverlapsPlate": true,
+            "contentEscapesPlate": true,
+            "trackMode": "idle",
+            "font": "20px"
+          }
+        ]
+      },
+      {
+        "health": 0,
+        "maxHealth": 25,
+        "plates": [
+          {
+            "speaker": "opponent",
+            "text": "체력0 / 25",
+            "plate": {
+              "x": 140.984375,
+              "y": 125,
+              "width": 78,
+              "height": 28,
+              "top": 125,
+              "right": 218.984375,
+              "bottom": 153,
+              "left": 140.984375
+            },
+            "label": {
+              "x": 148.984375,
+              "y": 128,
+              "width": 62,
+              "height": 8,
+              "top": 128,
+              "right": 210.984375,
+              "bottom": 136,
+              "left": 148.984375
+            },
+            "value": {
+              "x": 148.984375,
+              "y": 136,
+              "width": 62,
+              "height": 23,
+              "top": 136,
+              "right": 210.984375,
+              "bottom": 159,
+              "left": 148.984375
+            },
+            "track": {
+              "x": 148.890625,
+              "y": 145,
+              "width": 62.1875,
+              "height": 5,
+              "top": 145,
+              "right": 211.078125,
+              "bottom": 150,
+              "left": 148.890625
+            },
+            "name": {
+              "x": 129.34375,
+              "y": 114,
+              "width": 101.296875,
+              "height": 12,
+              "top": 114,
+              "right": 230.640625,
+              "bottom": 126,
+              "left": 129.34375
+            },
+            "barOverlapsValue": true,
+            "nameOverlapsPlate": true,
+            "contentEscapesPlate": true,
+            "trackMode": "idle",
+            "font": "20px"
+          },
+          {
+            "speaker": "self",
+            "text": "체력0 / 25",
+            "plate": {
+              "x": 140.984375,
+              "y": 633,
+              "width": 78,
+              "height": 28,
+              "top": 633,
+              "right": 218.984375,
+              "bottom": 661,
+              "left": 140.984375
+            },
+            "label": {
+              "x": 148.984375,
+              "y": 636,
+              "width": 62,
+              "height": 8,
+              "top": 636,
+              "right": 210.984375,
+              "bottom": 644,
+              "left": 148.984375
+            },
+            "value": {
+              "x": 148.984375,
+              "y": 644,
+              "width": 62,
+              "height": 23,
+              "top": 644,
+              "right": 210.984375,
+              "bottom": 667,
+              "left": 148.984375
+            },
+            "track": {
+              "x": 148.890625,
+              "y": 653,
+              "width": 62.1875,
+              "height": 5,
+              "top": 653,
+              "right": 211.078125,
+              "bottom": 658,
+              "left": 148.890625
+            },
+            "name": {
+              "x": 129.34375,
+              "y": 622,
+              "width": 101.296875,
+              "height": 12,
+              "top": 622,
+              "right": 230.640625,
+              "bottom": 634,
+              "left": 129.34375
+            },
+            "barOverlapsValue": true,
+            "nameOverlapsPlate": true,
+            "contentEscapesPlate": true,
+            "trackMode": "idle",
+            "font": "20px"
+          }
+        ]
+      },
+      {
+        "health": 12.5,
+        "maxHealth": 25,
+        "plates": [
+          {
+            "speaker": "opponent",
+            "text": "체력12.5 / 25",
+            "plate": {
+              "x": 140.984375,
+              "y": 125,
+              "width": 78,
+              "height": 28,
+              "top": 125,
+              "right": 218.984375,
+              "bottom": 153,
+              "left": 140.984375
+            },
+            "label": {
+              "x": 148.984375,
+              "y": 128,
+              "width": 62,
+              "height": 8,
+              "top": 128,
+              "right": 210.984375,
+              "bottom": 136,
+              "left": 148.984375
+            },
+            "value": {
+              "x": 148.984375,
+              "y": 136,
+              "width": 62,
+              "height": 23,
+              "top": 136,
+              "right": 210.984375,
+              "bottom": 159,
+              "left": 148.984375
+            },
+            "track": {
+              "x": 148.890625,
+              "y": 145,
+              "width": 62.1875,
+              "height": 5,
+              "top": 145,
+              "right": 211.078125,
+              "bottom": 150,
+              "left": 148.890625
+            },
+            "name": {
+              "x": 129.34375,
+              "y": 114,
+              "width": 101.296875,
+              "height": 12,
+              "top": 114,
+              "right": 230.640625,
+              "bottom": 126,
+              "left": 129.34375
+            },
+            "barOverlapsValue": true,
+            "nameOverlapsPlate": true,
+            "contentEscapesPlate": true,
+            "trackMode": "idle",
+            "font": "20px"
+          },
+          {
+            "speaker": "self",
+            "text": "체력12.5 / 25",
+            "plate": {
+              "x": 140.984375,
+              "y": 633,
+              "width": 78,
+              "height": 28,
+              "top": 633,
+              "right": 218.984375,
+              "bottom": 661,
+              "left": 140.984375
+            },
+            "label": {
+              "x": 148.984375,
+              "y": 636,
+              "width": 62,
+              "height": 8,
+              "top": 636,
+              "right": 210.984375,
+              "bottom": 644,
+              "left": 148.984375
+            },
+            "value": {
+              "x": 148.984375,
+              "y": 644,
+              "width": 62,
+              "height": 23,
+              "top": 644,
+              "right": 210.984375,
+              "bottom": 667,
+              "left": 148.984375
+            },
+            "track": {
+              "x": 148.890625,
+              "y": 653,
+              "width": 62.1875,
+              "height": 5,
+              "top": 653,
+              "right": 211.078125,
+              "bottom": 658,
+              "left": 148.890625
+            },
+            "name": {
+              "x": 129.34375,
+              "y": 622,
+              "width": 101.296875,
+              "height": 12,
+              "top": 622,
+              "right": 230.640625,
+              "bottom": 634,
+              "left": 129.34375
+            },
+            "barOverlapsValue": true,
+            "nameOverlapsPlate": true,
+            "contentEscapesPlate": true,
+            "trackMode": "idle",
+            "font": "20px"
+          }
+        ]
+      },
+      {
+        "health": 125,
+        "maxHealth": 150,
+        "plates": [
+          {
+            "speaker": "opponent",
+            "text": "체력125 / 25",
+            "plate": {
+              "x": 140.984375,
+              "y": 125,
+              "width": 78,
+              "height": 28,
+              "top": 125,
+              "right": 218.984375,
+              "bottom": 153,
+              "left": 140.984375
+            },
+            "label": {
+              "x": 148.984375,
+              "y": 128,
+              "width": 62,
+              "height": 8,
+              "top": 128,
+              "right": 210.984375,
+              "bottom": 136,
+              "left": 148.984375
+            },
+            "value": {
+              "x": 148.984375,
+              "y": 136,
+              "width": 62,
+              "height": 23,
+              "top": 136,
+              "right": 210.984375,
+              "bottom": 159,
+              "left": 148.984375
+            },
+            "track": {
+              "x": 148.890625,
+              "y": 145,
+              "width": 62.1875,
+              "height": 5,
+              "top": 145,
+              "right": 211.078125,
+              "bottom": 150,
+              "left": 148.890625
+            },
+            "name": {
+              "x": 129.34375,
+              "y": 114,
+              "width": 101.296875,
+              "height": 12,
+              "top": 114,
+              "right": 230.640625,
+              "bottom": 126,
+              "left": 129.34375
+            },
+            "barOverlapsValue": true,
+            "nameOverlapsPlate": true,
+            "contentEscapesPlate": true,
+            "trackMode": "idle",
+            "font": "20px"
+          },
+          {
+            "speaker": "self",
+            "text": "체력125 / 25",
+            "plate": {
+              "x": 140.984375,
+              "y": 633,
+              "width": 78,
+              "height": 28,
+              "top": 633,
+              "right": 218.984375,
+              "bottom": 661,
+              "left": 140.984375
+            },
+            "label": {
+              "x": 148.984375,
+              "y": 636,
+              "width": 62,
+              "height": 8,
+              "top": 636,
+              "right": 210.984375,
+              "bottom": 644,
+              "left": 148.984375
+            },
+            "value": {
+              "x": 148.984375,
+              "y": 644,
+              "width": 62,
+              "height": 23,
+              "top": 644,
+              "right": 210.984375,
+              "bottom": 667,
+              "left": 148.984375
+            },
+            "track": {
+              "x": 148.890625,
+              "y": 653,
+              "width": 62.1875,
+              "height": 5,
+              "top": 653,
+              "right": 211.078125,
+              "bottom": 658,
+              "left": 148.890625
+            },
+            "name": {
+              "x": 129.34375,
+              "y": 622,
+              "width": 101.296875,
+              "height": 12,
+              "top": 622,
+              "right": 230.640625,
+              "bottom": 634,
+              "left": 129.34375
+            },
+            "barOverlapsValue": true,
+            "nameOverlapsPlate": true,
+            "contentEscapesPlate": true,
+            "trackMode": "idle",
+            "font": "20px"
+          }
+        ]
+      }
+    ],
+    "errors": [],
+    "writes": []
+  },
+  {
+    "width": 390,
+    "height": 844,
+    "cases": [
+      {
+        "health": 25,
+        "maxHealth": 25,
+        "plates": [
+          {
+            "speaker": "opponent",
+            "text": "체력25 / 25",
+            "plate": {
+              "x": 156,
+              "y": 131.46875,
+              "width": 78,
+              "height": 28,
+              "top": 131.46875,
+              "right": 234,
+              "bottom": 159.46875,
+              "left": 156
+            },
+            "label": {
+              "x": 164,
+              "y": 134.46875,
+              "width": 62,
+              "height": 8,
+              "top": 134.46875,
+              "right": 226,
+              "bottom": 142.46875,
+              "left": 164
+            },
+            "value": {
+              "x": 164,
+              "y": 142.46875,
+              "width": 62,
+              "height": 23,
+              "top": 142.46875,
+              "right": 226,
+              "bottom": 165.46875,
+              "left": 164
+            },
+            "track": {
+              "x": 163.90625,
+              "y": 151.46875,
+              "width": 62.1875,
+              "height": 5,
+              "top": 151.46875,
+              "right": 226.09375,
+              "bottom": 156.46875,
+              "left": 163.90625
+            },
+            "name": {
+              "x": 141.125,
+              "y": 120.46875,
+              "width": 107.75,
+              "height": 12,
+              "top": 120.46875,
+              "right": 248.875,
+              "bottom": 132.46875,
+              "left": 141.125
+            },
+            "barOverlapsValue": true,
+            "nameOverlapsPlate": true,
+            "contentEscapesPlate": true,
+            "trackMode": "idle",
+            "font": "20px"
+          },
+          {
+            "speaker": "self",
+            "text": "체력25 / 25",
+            "plate": {
+              "x": 156,
+              "y": 676.96875,
+              "width": 78,
+              "height": 28,
+              "top": 676.96875,
+              "right": 234,
+              "bottom": 704.96875,
+              "left": 156
+            },
+            "label": {
+              "x": 164,
+              "y": 679.96875,
+              "width": 62,
+              "height": 8,
+              "top": 679.96875,
+              "right": 226,
+              "bottom": 687.96875,
+              "left": 164
+            },
+            "value": {
+              "x": 164,
+              "y": 687.96875,
+              "width": 62,
+              "height": 23,
+              "top": 687.96875,
+              "right": 226,
+              "bottom": 710.96875,
+              "left": 164
+            },
+            "track": {
+              "x": 163.90625,
+              "y": 696.96875,
+              "width": 62.1875,
+              "height": 5,
+              "top": 696.96875,
+              "right": 226.09375,
+              "bottom": 701.96875,
+              "left": 163.90625
+            },
+            "name": {
+              "x": 141.125,
+              "y": 665.96875,
+              "width": 107.75,
+              "height": 12,
+              "top": 665.96875,
+              "right": 248.875,
+              "bottom": 677.96875,
+              "left": 141.125
+            },
+            "barOverlapsValue": true,
+            "nameOverlapsPlate": true,
+            "contentEscapesPlate": true,
+            "trackMode": "idle",
+            "font": "20px"
+          }
+        ]
+      },
+      {
+        "health": 4,
+        "maxHealth": 25,
+        "plates": [
+          {
+            "speaker": "opponent",
+            "text": "체력4 / 25",
+            "plate": {
+              "x": 156,
+              "y": 131.46875,
+              "width": 78,
+              "height": 28,
+              "top": 131.46875,
+              "right": 234,
+              "bottom": 159.46875,
+              "left": 156
+            },
+            "label": {
+              "x": 164,
+              "y": 134.46875,
+              "width": 62,
+              "height": 8,
+              "top": 134.46875,
+              "right": 226,
+              "bottom": 142.46875,
+              "left": 164
+            },
+            "value": {
+              "x": 164,
+              "y": 142.46875,
+              "width": 62,
+              "height": 23,
+              "top": 142.46875,
+              "right": 226,
+              "bottom": 165.46875,
+              "left": 164
+            },
+            "track": {
+              "x": 163.90625,
+              "y": 151.46875,
+              "width": 62.1875,
+              "height": 5,
+              "top": 151.46875,
+              "right": 226.09375,
+              "bottom": 156.46875,
+              "left": 163.90625
+            },
+            "name": {
+              "x": 141.125,
+              "y": 120.46875,
+              "width": 107.75,
+              "height": 12,
+              "top": 120.46875,
+              "right": 248.875,
+              "bottom": 132.46875,
+              "left": 141.125
+            },
+            "barOverlapsValue": true,
+            "nameOverlapsPlate": true,
+            "contentEscapesPlate": true,
+            "trackMode": "idle",
+            "font": "20px"
+          },
+          {
+            "speaker": "self",
+            "text": "체력4 / 25",
+            "plate": {
+              "x": 156,
+              "y": 676.96875,
+              "width": 78,
+              "height": 28,
+              "top": 676.96875,
+              "right": 234,
+              "bottom": 704.96875,
+              "left": 156
+            },
+            "label": {
+              "x": 164,
+              "y": 679.96875,
+              "width": 62,
+              "height": 8,
+              "top": 679.96875,
+              "right": 226,
+              "bottom": 687.96875,
+              "left": 164
+            },
+            "value": {
+              "x": 164,
+              "y": 687.96875,
+              "width": 62,
+              "height": 23,
+              "top": 687.96875,
+              "right": 226,
+              "bottom": 710.96875,
+              "left": 164
+            },
+            "track": {
+              "x": 163.90625,
+              "y": 696.96875,
+              "width": 62.1875,
+              "height": 5,
+              "top": 696.96875,
+              "right": 226.09375,
+              "bottom": 701.96875,
+              "left": 163.90625
+            },
+            "name": {
+              "x": 141.125,
+              "y": 665.96875,
+              "width": 107.75,
+              "height": 12,
+              "top": 665.96875,
+              "right": 248.875,
+              "bottom": 677.96875,
+              "left": 141.125
+            },
+            "barOverlapsValue": true,
+            "nameOverlapsPlate": true,
+            "contentEscapesPlate": true,
+            "trackMode": "idle",
+            "font": "20px"
+          }
+        ]
+      },
+      {
+        "health": 0,
+        "maxHealth": 25,
+        "plates": [
+          {
+            "speaker": "opponent",
+            "text": "체력0 / 25",
+            "plate": {
+              "x": 156,
+              "y": 131.46875,
+              "width": 78,
+              "height": 28,
+              "top": 131.46875,
+              "right": 234,
+              "bottom": 159.46875,
+              "left": 156
+            },
+            "label": {
+              "x": 164,
+              "y": 134.46875,
+              "width": 62,
+              "height": 8,
+              "top": 134.46875,
+              "right": 226,
+              "bottom": 142.46875,
+              "left": 164
+            },
+            "value": {
+              "x": 164,
+              "y": 142.46875,
+              "width": 62,
+              "height": 23,
+              "top": 142.46875,
+              "right": 226,
+              "bottom": 165.46875,
+              "left": 164
+            },
+            "track": {
+              "x": 163.90625,
+              "y": 151.46875,
+              "width": 62.1875,
+              "height": 5,
+              "top": 151.46875,
+              "right": 226.09375,
+              "bottom": 156.46875,
+              "left": 163.90625
+            },
+            "name": {
+              "x": 141.125,
+              "y": 120.46875,
+              "width": 107.75,
+              "height": 12,
+              "top": 120.46875,
+              "right": 248.875,
+              "bottom": 132.46875,
+              "left": 141.125
+            },
+            "barOverlapsValue": true,
+            "nameOverlapsPlate": true,
+            "contentEscapesPlate": true,
+            "trackMode": "idle",
+            "font": "20px"
+          },
+          {
+            "speaker": "self",
+            "text": "체력0 / 25",
+            "plate": {
+              "x": 156,
+              "y": 676.96875,
+              "width": 78,
+              "height": 28,
+              "top": 676.96875,
+              "right": 234,
+              "bottom": 704.96875,
+              "left": 156
+            },
+            "label": {
+              "x": 164,
+              "y": 679.96875,
+              "width": 62,
+              "height": 8,
+              "top": 679.96875,
+              "right": 226,
+              "bottom": 687.96875,
+              "left": 164
+            },
+            "value": {
+              "x": 164,
+              "y": 687.96875,
+              "width": 62,
+              "height": 23,
+              "top": 687.96875,
+              "right": 226,
+              "bottom": 710.96875,
+              "left": 164
+            },
+            "track": {
+              "x": 163.90625,
+              "y": 696.96875,
+              "width": 62.1875,
+              "height": 5,
+              "top": 696.96875,
+              "right": 226.09375,
+              "bottom": 701.96875,
+              "left": 163.90625
+            },
+            "name": {
+              "x": 141.125,
+              "y": 665.96875,
+              "width": 107.75,
+              "height": 12,
+              "top": 665.96875,
+              "right": 248.875,
+              "bottom": 677.96875,
+              "left": 141.125
+            },
+            "barOverlapsValue": true,
+            "nameOverlapsPlate": true,
+            "contentEscapesPlate": true,
+            "trackMode": "idle",
+            "font": "20px"
+          }
+        ]
+      },
+      {
+        "health": 12.5,
+        "maxHealth": 25,
+        "plates": [
+          {
+            "speaker": "opponent",
+            "text": "체력12.5 / 25",
+            "plate": {
+              "x": 156,
+              "y": 131.46875,
+              "width": 78,
+              "height": 28,
+              "top": 131.46875,
+              "right": 234,
+              "bottom": 159.46875,
+              "left": 156
+            },
+            "label": {
+              "x": 164,
+              "y": 134.46875,
+              "width": 62,
+              "height": 8,
+              "top": 134.46875,
+              "right": 226,
+              "bottom": 142.46875,
+              "left": 164
+            },
+            "value": {
+              "x": 164,
+              "y": 142.46875,
+              "width": 62,
+              "height": 23,
+              "top": 142.46875,
+              "right": 226,
+              "bottom": 165.46875,
+              "left": 164
+            },
+            "track": {
+              "x": 163.90625,
+              "y": 151.46875,
+              "width": 62.1875,
+              "height": 5,
+              "top": 151.46875,
+              "right": 226.09375,
+              "bottom": 156.46875,
+              "left": 163.90625
+            },
+            "name": {
+              "x": 141.125,
+              "y": 120.46875,
+              "width": 107.75,
+              "height": 12,
+              "top": 120.46875,
+              "right": 248.875,
+              "bottom": 132.46875,
+              "left": 141.125
+            },
+            "barOverlapsValue": true,
+            "nameOverlapsPlate": true,
+            "contentEscapesPlate": true,
+            "trackMode": "idle",
+            "font": "20px"
+          },
+          {
+            "speaker": "self",
+            "text": "체력12.5 / 25",
+            "plate": {
+              "x": 156,
+              "y": 676.96875,
+              "width": 78,
+              "height": 28,
+              "top": 676.96875,
+              "right": 234,
+              "bottom": 704.96875,
+              "left": 156
+            },
+            "label": {
+              "x": 164,
+              "y": 679.96875,
+              "width": 62,
+              "height": 8,
+              "top": 679.96875,
+              "right": 226,
+              "bottom": 687.96875,
+              "left": 164
+            },
+            "value": {
+              "x": 164,
+              "y": 687.96875,
+              "width": 62,
+              "height": 23,
+              "top": 687.96875,
+              "right": 226,
+              "bottom": 710.96875,
+              "left": 164
+            },
+            "track": {
+              "x": 163.90625,
+              "y": 696.96875,
+              "width": 62.1875,
+              "height": 5,
+              "top": 696.96875,
+              "right": 226.09375,
+              "bottom": 701.96875,
+              "left": 163.90625
+            },
+            "name": {
+              "x": 141.125,
+              "y": 665.96875,
+              "width": 107.75,
+              "height": 12,
+              "top": 665.96875,
+              "right": 248.875,
+              "bottom": 677.96875,
+              "left": 141.125
+            },
+            "barOverlapsValue": true,
+            "nameOverlapsPlate": true,
+            "contentEscapesPlate": true,
+            "trackMode": "idle",
+            "font": "20px"
+          }
+        ]
+      },
+      {
+        "health": 125,
+        "maxHealth": 150,
+        "plates": [
+          {
+            "speaker": "opponent",
+            "text": "체력125 / 25",
+            "plate": {
+              "x": 156,
+              "y": 131.46875,
+              "width": 78,
+              "height": 28,
+              "top": 131.46875,
+              "right": 234,
+              "bottom": 159.46875,
+              "left": 156
+            },
+            "label": {
+              "x": 164,
+              "y": 134.46875,
+              "width": 62,
+              "height": 8,
+              "top": 134.46875,
+              "right": 226,
+              "bottom": 142.46875,
+              "left": 164
+            },
+            "value": {
+              "x": 164,
+              "y": 142.46875,
+              "width": 62,
+              "height": 23,
+              "top": 142.46875,
+              "right": 226,
+              "bottom": 165.46875,
+              "left": 164
+            },
+            "track": {
+              "x": 163.90625,
+              "y": 151.46875,
+              "width": 62.1875,
+              "height": 5,
+              "top": 151.46875,
+              "right": 226.09375,
+              "bottom": 156.46875,
+              "left": 163.90625
+            },
+            "name": {
+              "x": 141.125,
+              "y": 120.46875,
+              "width": 107.75,
+              "height": 12,
+              "top": 120.46875,
+              "right": 248.875,
+              "bottom": 132.46875,
+              "left": 141.125
+            },
+            "barOverlapsValue": true,
+            "nameOverlapsPlate": true,
+            "contentEscapesPlate": true,
+            "trackMode": "idle",
+            "font": "20px"
+          },
+          {
+            "speaker": "self",
+            "text": "체력125 / 25",
+            "plate": {
+              "x": 156,
+              "y": 676.96875,
+              "width": 78,
+              "height": 28,
+              "top": 676.96875,
+              "right": 234,
+              "bottom": 704.96875,
+              "left": 156
+            },
+            "label": {
+              "x": 164,
+              "y": 679.96875,
+              "width": 62,
+              "height": 8,
+              "top": 679.96875,
+              "right": 226,
+              "bottom": 687.96875,
+              "left": 164
+            },
+            "value": {
+              "x": 164,
+              "y": 687.96875,
+              "width": 62,
+              "height": 23,
+              "top": 687.96875,
+              "right": 226,
+              "bottom": 710.96875,
+              "left": 164
+            },
+            "track": {
+              "x": 163.90625,
+              "y": 696.96875,
+              "width": 62.1875,
+              "height": 5,
+              "top": 696.96875,
+              "right": 226.09375,
+              "bottom": 701.96875,
+              "left": 163.90625
+            },
+            "name": {
+              "x": 141.125,
+              "y": 665.96875,
+              "width": 107.75,
+              "height": 12,
+              "top": 665.96875,
+              "right": 248.875,
+              "bottom": 677.96875,
+              "left": 141.125
+            },
+            "barOverlapsValue": true,
+            "nameOverlapsPlate": true,
+            "contentEscapesPlate": true,
+            "trackMode": "idle",
+            "font": "20px"
+          }
+        ]
+      }
+    ],
+    "errors": [],
+    "writes": []
+  },
+  {
+    "width": 430,
+    "height": 932,
+    "cases": [
+      {
+        "health": 25,
+        "maxHealth": 25,
+        "plates": [
+          {
+            "speaker": "opponent",
+            "text": "체력25 / 25",
+            "plate": {
+              "x": 175.984375,
+              "y": 146.4375,
+              "width": 78,
+              "height": 28,
+              "top": 146.4375,
+              "right": 253.984375,
+              "bottom": 174.4375,
+              "left": 175.984375
+            },
+            "label": {
+              "x": 183.984375,
+              "y": 149.4375,
+              "width": 62,
+              "height": 8,
+              "top": 149.4375,
+              "right": 245.984375,
+              "bottom": 157.4375,
+              "left": 183.984375
+            },
+            "value": {
+              "x": 183.984375,
+              "y": 157.4375,
+              "width": 62,
+              "height": 23,
+              "top": 157.4375,
+              "right": 245.984375,
+              "bottom": 180.4375,
+              "left": 183.984375
+            },
+            "track": {
+              "x": 183.890625,
+              "y": 166.4375,
+              "width": 62.1875,
+              "height": 5,
+              "top": 166.4375,
+              "right": 246.078125,
+              "bottom": 171.4375,
+              "left": 183.890625
+            },
+            "name": {
+              "x": 154.671875,
+              "y": 135.4375,
+              "width": 120.640625,
+              "height": 12,
+              "top": 135.4375,
+              "right": 275.3125,
+              "bottom": 147.4375,
+              "left": 154.671875
+            },
+            "barOverlapsValue": true,
+            "nameOverlapsPlate": true,
+            "contentEscapesPlate": true,
+            "trackMode": "idle",
+            "font": "20px"
+          },
+          {
+            "speaker": "self",
+            "text": "체력25 / 25",
+            "plate": {
+              "x": 175.984375,
+              "y": 752,
+              "width": 78,
+              "height": 28,
+              "top": 752,
+              "right": 253.984375,
+              "bottom": 780,
+              "left": 175.984375
+            },
+            "label": {
+              "x": 183.984375,
+              "y": 755,
+              "width": 62,
+              "height": 8,
+              "top": 755,
+              "right": 245.984375,
+              "bottom": 763,
+              "left": 183.984375
+            },
+            "value": {
+              "x": 183.984375,
+              "y": 763,
+              "width": 62,
+              "height": 23,
+              "top": 763,
+              "right": 245.984375,
+              "bottom": 786,
+              "left": 183.984375
+            },
+            "track": {
+              "x": 183.890625,
+              "y": 772,
+              "width": 62.1875,
+              "height": 5,
+              "top": 772,
+              "right": 246.078125,
+              "bottom": 777,
+              "left": 183.890625
+            },
+            "name": {
+              "x": 154.671875,
+              "y": 741,
+              "width": 120.640625,
+              "height": 12,
+              "top": 741,
+              "right": 275.3125,
+              "bottom": 753,
+              "left": 154.671875
+            },
+            "barOverlapsValue": true,
+            "nameOverlapsPlate": true,
+            "contentEscapesPlate": true,
+            "trackMode": "idle",
+            "font": "20px"
+          }
+        ]
+      },
+      {
+        "health": 4,
+        "maxHealth": 25,
+        "plates": [
+          {
+            "speaker": "opponent",
+            "text": "체력4 / 25",
+            "plate": {
+              "x": 175.984375,
+              "y": 146.4375,
+              "width": 78,
+              "height": 28,
+              "top": 146.4375,
+              "right": 253.984375,
+              "bottom": 174.4375,
+              "left": 175.984375
+            },
+            "label": {
+              "x": 183.984375,
+              "y": 149.4375,
+              "width": 62,
+              "height": 8,
+              "top": 149.4375,
+              "right": 245.984375,
+              "bottom": 157.4375,
+              "left": 183.984375
+            },
+            "value": {
+              "x": 183.984375,
+              "y": 157.4375,
+              "width": 62,
+              "height": 23,
+              "top": 157.4375,
+              "right": 245.984375,
+              "bottom": 180.4375,
+              "left": 183.984375
+            },
+            "track": {
+              "x": 183.890625,
+              "y": 166.4375,
+              "width": 62.1875,
+              "height": 5,
+              "top": 166.4375,
+              "right": 246.078125,
+              "bottom": 171.4375,
+              "left": 183.890625
+            },
+            "name": {
+              "x": 154.671875,
+              "y": 135.4375,
+              "width": 120.640625,
+              "height": 12,
+              "top": 135.4375,
+              "right": 275.3125,
+              "bottom": 147.4375,
+              "left": 154.671875
+            },
+            "barOverlapsValue": true,
+            "nameOverlapsPlate": true,
+            "contentEscapesPlate": true,
+            "trackMode": "idle",
+            "font": "20px"
+          },
+          {
+            "speaker": "self",
+            "text": "체력4 / 25",
+            "plate": {
+              "x": 175.984375,
+              "y": 752,
+              "width": 78,
+              "height": 28,
+              "top": 752,
+              "right": 253.984375,
+              "bottom": 780,
+              "left": 175.984375
+            },
+            "label": {
+              "x": 183.984375,
+              "y": 755,
+              "width": 62,
+              "height": 8,
+              "top": 755,
+              "right": 245.984375,
+              "bottom": 763,
+              "left": 183.984375
+            },
+            "value": {
+              "x": 183.984375,
+              "y": 763,
+              "width": 62,
+              "height": 23,
+              "top": 763,
+              "right": 245.984375,
+              "bottom": 786,
+              "left": 183.984375
+            },
+            "track": {
+              "x": 183.890625,
+              "y": 772,
+              "width": 62.1875,
+              "height": 5,
+              "top": 772,
+              "right": 246.078125,
+              "bottom": 777,
+              "left": 183.890625
+            },
+            "name": {
+              "x": 154.671875,
+              "y": 741,
+              "width": 120.640625,
+              "height": 12,
+              "top": 741,
+              "right": 275.3125,
+              "bottom": 753,
+              "left": 154.671875
+            },
+            "barOverlapsValue": true,
+            "nameOverlapsPlate": true,
+            "contentEscapesPlate": true,
+            "trackMode": "idle",
+            "font": "20px"
+          }
+        ]
+      },
+      {
+        "health": 0,
+        "maxHealth": 25,
+        "plates": [
+          {
+            "speaker": "opponent",
+            "text": "체력0 / 25",
+            "plate": {
+              "x": 175.984375,
+              "y": 146.4375,
+              "width": 78,
+              "height": 28,
+              "top": 146.4375,
+              "right": 253.984375,
+              "bottom": 174.4375,
+              "left": 175.984375
+            },
+            "label": {
+              "x": 183.984375,
+              "y": 149.4375,
+              "width": 62,
+              "height": 8,
+              "top": 149.4375,
+              "right": 245.984375,
+              "bottom": 157.4375,
+              "left": 183.984375
+            },
+            "value": {
+              "x": 183.984375,
+              "y": 157.4375,
+              "width": 62,
+              "height": 23,
+              "top": 157.4375,
+              "right": 245.984375,
+              "bottom": 180.4375,
+              "left": 183.984375
+            },
+            "track": {
+              "x": 183.890625,
+              "y": 166.4375,
+              "width": 62.1875,
+              "height": 5,
+              "top": 166.4375,
+              "right": 246.078125,
+              "bottom": 171.4375,
+              "left": 183.890625
+            },
+            "name": {
+              "x": 154.671875,
+              "y": 135.4375,
+              "width": 120.640625,
+              "height": 12,
+              "top": 135.4375,
+              "right": 275.3125,
+              "bottom": 147.4375,
+              "left": 154.671875
+            },
+            "barOverlapsValue": true,
+            "nameOverlapsPlate": true,
+            "contentEscapesPlate": true,
+            "trackMode": "idle",
+            "font": "20px"
+          },
+          {
+            "speaker": "self",
+            "text": "체력0 / 25",
+            "plate": {
+              "x": 175.984375,
+              "y": 752,
+              "width": 78,
+              "height": 28,
+              "top": 752,
+              "right": 253.984375,
+              "bottom": 780,
+              "left": 175.984375
+            },
+            "label": {
+              "x": 183.984375,
+              "y": 755,
+              "width": 62,
+              "height": 8,
+              "top": 755,
+              "right": 245.984375,
+              "bottom": 763,
+              "left": 183.984375
+            },
+            "value": {
+              "x": 183.984375,
+              "y": 763,
+              "width": 62,
+              "height": 23,
+              "top": 763,
+              "right": 245.984375,
+              "bottom": 786,
+              "left": 183.984375
+            },
+            "track": {
+              "x": 183.890625,
+              "y": 772,
+              "width": 62.1875,
+              "height": 5,
+              "top": 772,
+              "right": 246.078125,
+              "bottom": 777,
+              "left": 183.890625
+            },
+            "name": {
+              "x": 154.671875,
+              "y": 741,
+              "width": 120.640625,
+              "height": 12,
+              "top": 741,
+              "right": 275.3125,
+              "bottom": 753,
+              "left": 154.671875
+            },
+            "barOverlapsValue": true,
+            "nameOverlapsPlate": true,
+            "contentEscapesPlate": true,
+            "trackMode": "idle",
+            "font": "20px"
+          }
+        ]
+      },
+      {
+        "health": 12.5,
+        "maxHealth": 25,
+        "plates": [
+          {
+            "speaker": "opponent",
+            "text": "체력12.5 / 25",
+            "plate": {
+              "x": 175.984375,
+              "y": 146.4375,
+              "width": 78,
+              "height": 28,
+              "top": 146.4375,
+              "right": 253.984375,
+              "bottom": 174.4375,
+              "left": 175.984375
+            },
+            "label": {
+              "x": 183.984375,
+              "y": 149.4375,
+              "width": 62,
+              "height": 8,
+              "top": 149.4375,
+              "right": 245.984375,
+              "bottom": 157.4375,
+              "left": 183.984375
+            },
+            "value": {
+              "x": 183.984375,
+              "y": 157.4375,
+              "width": 62,
+              "height": 23,
+              "top": 157.4375,
+              "right": 245.984375,
+              "bottom": 180.4375,
+              "left": 183.984375
+            },
+            "track": {
+              "x": 183.890625,
+              "y": 166.4375,
+              "width": 62.1875,
+              "height": 5,
+              "top": 166.4375,
+              "right": 246.078125,
+              "bottom": 171.4375,
+              "left": 183.890625
+            },
+            "name": {
+              "x": 154.671875,
+              "y": 135.4375,
+              "width": 120.640625,
+              "height": 12,
+              "top": 135.4375,
+              "right": 275.3125,
+              "bottom": 147.4375,
+              "left": 154.671875
+            },
+            "barOverlapsValue": true,
+            "nameOverlapsPlate": true,
+            "contentEscapesPlate": true,
+            "trackMode": "idle",
+            "font": "20px"
+          },
+          {
+            "speaker": "self",
+            "text": "체력12.5 / 25",
+            "plate": {
+              "x": 175.984375,
+              "y": 752,
+              "width": 78,
+              "height": 28,
+              "top": 752,
+              "right": 253.984375,
+              "bottom": 780,
+              "left": 175.984375
+            },
+            "label": {
+              "x": 183.984375,
+              "y": 755,
+              "width": 62,
+              "height": 8,
+              "top": 755,
+              "right": 245.984375,
+              "bottom": 763,
+              "left": 183.984375
+            },
+            "value": {
+              "x": 183.984375,
+              "y": 763,
+              "width": 62,
+              "height": 23,
+              "top": 763,
+              "right": 245.984375,
+              "bottom": 786,
+              "left": 183.984375
+            },
+            "track": {
+              "x": 183.890625,
+              "y": 772,
+              "width": 62.1875,
+              "height": 5,
+              "top": 772,
+              "right": 246.078125,
+              "bottom": 777,
+              "left": 183.890625
+            },
+            "name": {
+              "x": 154.671875,
+              "y": 741,
+              "width": 120.640625,
+              "height": 12,
+              "top": 741,
+              "right": 275.3125,
+              "bottom": 753,
+              "left": 154.671875
+            },
+            "barOverlapsValue": true,
+            "nameOverlapsPlate": true,
+            "contentEscapesPlate": true,
+            "trackMode": "idle",
+            "font": "20px"
+          }
+        ]
+      },
+      {
+        "health": 125,
+        "maxHealth": 150,
+        "plates": [
+          {
+            "speaker": "opponent",
+            "text": "체력125 / 25",
+            "plate": {
+              "x": 175.984375,
+              "y": 146.4375,
+              "width": 78,
+              "height": 28,
+              "top": 146.4375,
+              "right": 253.984375,
+              "bottom": 174.4375,
+              "left": 175.984375
+            },
+            "label": {
+              "x": 183.984375,
+              "y": 149.4375,
+              "width": 62,
+              "height": 8,
+              "top": 149.4375,
+              "right": 245.984375,
+              "bottom": 157.4375,
+              "left": 183.984375
+            },
+            "value": {
+              "x": 183.984375,
+              "y": 157.4375,
+              "width": 62,
+              "height": 23,
+              "top": 157.4375,
+              "right": 245.984375,
+              "bottom": 180.4375,
+              "left": 183.984375
+            },
+            "track": {
+              "x": 183.890625,
+              "y": 166.4375,
+              "width": 62.1875,
+              "height": 5,
+              "top": 166.4375,
+              "right": 246.078125,
+              "bottom": 171.4375,
+              "left": 183.890625
+            },
+            "name": {
+              "x": 154.671875,
+              "y": 135.4375,
+              "width": 120.640625,
+              "height": 12,
+              "top": 135.4375,
+              "right": 275.3125,
+              "bottom": 147.4375,
+              "left": 154.671875
+            },
+            "barOverlapsValue": true,
+            "nameOverlapsPlate": true,
+            "contentEscapesPlate": true,
+            "trackMode": "idle",
+            "font": "20px"
+          },
+          {
+            "speaker": "self",
+            "text": "체력125 / 25",
+            "plate": {
+              "x": 175.984375,
+              "y": 752,
+              "width": 78,
+              "height": 28,
+              "top": 752,
+              "right": 253.984375,
+              "bottom": 780,
+              "left": 175.984375
+            },
+            "label": {
+              "x": 183.984375,
+              "y": 755,
+              "width": 62,
+              "height": 8,
+              "top": 755,
+              "right": 245.984375,
+              "bottom": 763,
+              "left": 183.984375
+            },
+            "value": {
+              "x": 183.984375,
+              "y": 763,
+              "width": 62,
+              "height": 23,
+              "top": 763,
+              "right": 245.984375,
+              "bottom": 786,
+              "left": 183.984375
+            },
+            "track": {
+              "x": 183.890625,
+              "y": 772,
+              "width": 62.1875,
+              "height": 5,
+              "top": 772,
+              "right": 246.078125,
+              "bottom": 777,
+              "left": 183.890625
+            },
+            "name": {
+              "x": 154.671875,
+              "y": 741,
+              "width": 120.640625,
+              "height": 12,
+              "top": 741,
+              "right": 275.3125,
+              "bottom": 753,
+              "left": 154.671875
+            },
+            "barOverlapsValue": true,
+            "nameOverlapsPlate": true,
+            "contentEscapesPlate": true,
+            "trackMode": "idle",
+            "font": "20px"
+          }
+        ]
+      }
+    ],
+    "errors": [],
+    "writes": []
+  },
+  {
+    "width": 768,
+    "height": 1024,
+    "cases": [
+      {
+        "health": 25,
+        "maxHealth": 25,
+        "plates": [
+          {
+            "speaker": "opponent",
+            "text": "체력25 / 25",
+            "plate": {
+              "x": 345,
+              "y": 152,
+              "width": 78,
+              "height": 28,
+              "top": 152,
+              "right": 423,
+              "bottom": 180,
+              "left": 345
+            },
+            "label": {
+              "x": 353,
+              "y": 155,
+              "width": 62,
+              "height": 8,
+              "top": 155,
+              "right": 415,
+              "bottom": 163,
+              "left": 353
+            },
+            "value": {
+              "x": 353,
+              "y": 163,
+              "width": 62,
+              "height": 23,
+              "top": 163,
+              "right": 415,
+              "bottom": 186,
+              "left": 353
+            },
+            "track": {
+              "x": 352.90625,
+              "y": 172,
+              "width": 62.1875,
+              "height": 5,
+              "top": 172,
+              "right": 415.09375,
+              "bottom": 177,
+              "left": 352.90625
+            },
+            "name": {
+              "x": 321.28125,
+              "y": 141,
+              "width": 125.4375,
+              "height": 12,
+              "top": 141,
+              "right": 446.71875,
+              "bottom": 153,
+              "left": 321.28125
+            },
+            "barOverlapsValue": true,
+            "nameOverlapsPlate": true,
+            "contentEscapesPlate": true,
+            "trackMode": "idle",
+            "font": "20px"
+          },
+          {
+            "speaker": "self",
+            "text": "체력25 / 25",
+            "plate": {
+              "x": 345,
+              "y": 844,
+              "width": 78,
+              "height": 28,
+              "top": 844,
+              "right": 423,
+              "bottom": 872,
+              "left": 345
+            },
+            "label": {
+              "x": 353,
+              "y": 847,
+              "width": 62,
+              "height": 8,
+              "top": 847,
+              "right": 415,
+              "bottom": 855,
+              "left": 353
+            },
+            "value": {
+              "x": 353,
+              "y": 855,
+              "width": 62,
+              "height": 23,
+              "top": 855,
+              "right": 415,
+              "bottom": 878,
+              "left": 353
+            },
+            "track": {
+              "x": 352.90625,
+              "y": 864,
+              "width": 62.1875,
+              "height": 5,
+              "top": 864,
+              "right": 415.09375,
+              "bottom": 869,
+              "left": 352.90625
+            },
+            "name": {
+              "x": 321.28125,
+              "y": 833,
+              "width": 125.4375,
+              "height": 12,
+              "top": 833,
+              "right": 446.71875,
+              "bottom": 845,
+              "left": 321.28125
+            },
+            "barOverlapsValue": true,
+            "nameOverlapsPlate": true,
+            "contentEscapesPlate": true,
+            "trackMode": "idle",
+            "font": "20px"
+          }
+        ]
+      },
+      {
+        "health": 4,
+        "maxHealth": 25,
+        "plates": [
+          {
+            "speaker": "opponent",
+            "text": "체력4 / 25",
+            "plate": {
+              "x": 345,
+              "y": 152,
+              "width": 78,
+              "height": 28,
+              "top": 152,
+              "right": 423,
+              "bottom": 180,
+              "left": 345
+            },
+            "label": {
+              "x": 353,
+              "y": 155,
+              "width": 62,
+              "height": 8,
+              "top": 155,
+              "right": 415,
+              "bottom": 163,
+              "left": 353
+            },
+            "value": {
+              "x": 353,
+              "y": 163,
+              "width": 62,
+              "height": 23,
+              "top": 163,
+              "right": 415,
+              "bottom": 186,
+              "left": 353
+            },
+            "track": {
+              "x": 352.90625,
+              "y": 172,
+              "width": 62.1875,
+              "height": 5,
+              "top": 172,
+              "right": 415.09375,
+              "bottom": 177,
+              "left": 352.90625
+            },
+            "name": {
+              "x": 321.28125,
+              "y": 141,
+              "width": 125.4375,
+              "height": 12,
+              "top": 141,
+              "right": 446.71875,
+              "bottom": 153,
+              "left": 321.28125
+            },
+            "barOverlapsValue": true,
+            "nameOverlapsPlate": true,
+            "contentEscapesPlate": true,
+            "trackMode": "idle",
+            "font": "20px"
+          },
+          {
+            "speaker": "self",
+            "text": "체력4 / 25",
+            "plate": {
+              "x": 345,
+              "y": 844,
+              "width": 78,
+              "height": 28,
+              "top": 844,
+              "right": 423,
+              "bottom": 872,
+              "left": 345
+            },
+            "label": {
+              "x": 353,
+              "y": 847,
+              "width": 62,
+              "height": 8,
+              "top": 847,
+              "right": 415,
+              "bottom": 855,
+              "left": 353
+            },
+            "value": {
+              "x": 353,
+              "y": 855,
+              "width": 62,
+              "height": 23,
+              "top": 855,
+              "right": 415,
+              "bottom": 878,
+              "left": 353
+            },
+            "track": {
+              "x": 352.90625,
+              "y": 864,
+              "width": 62.1875,
+              "height": 5,
+              "top": 864,
+              "right": 415.09375,
+              "bottom": 869,
+              "left": 352.90625
+            },
+            "name": {
+              "x": 321.28125,
+              "y": 833,
+              "width": 125.4375,
+              "height": 12,
+              "top": 833,
+              "right": 446.71875,
+              "bottom": 845,
+              "left": 321.28125
+            },
+            "barOverlapsValue": true,
+            "nameOverlapsPlate": true,
+            "contentEscapesPlate": true,
+            "trackMode": "idle",
+            "font": "20px"
+          }
+        ]
+      },
+      {
+        "health": 0,
+        "maxHealth": 25,
+        "plates": [
+          {
+            "speaker": "opponent",
+            "text": "체력0 / 25",
+            "plate": {
+              "x": 345,
+              "y": 152,
+              "width": 78,
+              "height": 28,
+              "top": 152,
+              "right": 423,
+              "bottom": 180,
+              "left": 345
+            },
+            "label": {
+              "x": 353,
+              "y": 155,
+              "width": 62,
+              "height": 8,
+              "top": 155,
+              "right": 415,
+              "bottom": 163,
+              "left": 353
+            },
+            "value": {
+              "x": 353,
+              "y": 163,
+              "width": 62,
+              "height": 23,
+              "top": 163,
+              "right": 415,
+              "bottom": 186,
+              "left": 353
+            },
+            "track": {
+              "x": 352.90625,
+              "y": 172,
+              "width": 62.1875,
+              "height": 5,
+              "top": 172,
+              "right": 415.09375,
+              "bottom": 177,
+              "left": 352.90625
+            },
+            "name": {
+              "x": 321.28125,
+              "y": 141,
+              "width": 125.4375,
+              "height": 12,
+              "top": 141,
+              "right": 446.71875,
+              "bottom": 153,
+              "left": 321.28125
+            },
+            "barOverlapsValue": true,
+            "nameOverlapsPlate": true,
+            "contentEscapesPlate": true,
+            "trackMode": "idle",
+            "font": "20px"
+          },
+          {
+            "speaker": "self",
+            "text": "체력0 / 25",
+            "plate": {
+              "x": 345,
+              "y": 844,
+              "width": 78,
+              "height": 28,
+              "top": 844,
+              "right": 423,
+              "bottom": 872,
+              "left": 345
+            },
+            "label": {
+              "x": 353,
+              "y": 847,
+              "width": 62,
+              "height": 8,
+              "top": 847,
+              "right": 415,
+              "bottom": 855,
+              "left": 353
+            },
+            "value": {
+              "x": 353,
+              "y": 855,
+              "width": 62,
+              "height": 23,
+              "top": 855,
+              "right": 415,
+              "bottom": 878,
+              "left": 353
+            },
+            "track": {
+              "x": 352.90625,
+              "y": 864,
+              "width": 62.1875,
+              "height": 5,
+              "top": 864,
+              "right": 415.09375,
+              "bottom": 869,
+              "left": 352.90625
+            },
+            "name": {
+              "x": 321.28125,
+              "y": 833,
+              "width": 125.4375,
+              "height": 12,
+              "top": 833,
+              "right": 446.71875,
+              "bottom": 845,
+              "left": 321.28125
+            },
+            "barOverlapsValue": true,
+            "nameOverlapsPlate": true,
+            "contentEscapesPlate": true,
+            "trackMode": "idle",
+            "font": "20px"
+          }
+        ]
+      },
+      {
+        "health": 12.5,
+        "maxHealth": 25,
+        "plates": [
+          {
+            "speaker": "opponent",
+            "text": "체력12.5 / 25",
+            "plate": {
+              "x": 345,
+              "y": 152,
+              "width": 78,
+              "height": 28,
+              "top": 152,
+              "right": 423,
+              "bottom": 180,
+              "left": 345
+            },
+            "label": {
+              "x": 353,
+              "y": 155,
+              "width": 62,
+              "height": 8,
+              "top": 155,
+              "right": 415,
+              "bottom": 163,
+              "left": 353
+            },
+            "value": {
+              "x": 353,
+              "y": 163,
+              "width": 62,
+              "height": 23,
+              "top": 163,
+              "right": 415,
+              "bottom": 186,
+              "left": 353
+            },
+            "track": {
+              "x": 352.90625,
+              "y": 172,
+              "width": 62.1875,
+              "height": 5,
+              "top": 172,
+              "right": 415.09375,
+              "bottom": 177,
+              "left": 352.90625
+            },
+            "name": {
+              "x": 321.28125,
+              "y": 141,
+              "width": 125.4375,
+              "height": 12,
+              "top": 141,
+              "right": 446.71875,
+              "bottom": 153,
+              "left": 321.28125
+            },
+            "barOverlapsValue": true,
+            "nameOverlapsPlate": true,
+            "contentEscapesPlate": true,
+            "trackMode": "idle",
+            "font": "20px"
+          },
+          {
+            "speaker": "self",
+            "text": "체력12.5 / 25",
+            "plate": {
+              "x": 345,
+              "y": 844,
+              "width": 78,
+              "height": 28,
+              "top": 844,
+              "right": 423,
+              "bottom": 872,
+              "left": 345
+            },
+            "label": {
+              "x": 353,
+              "y": 847,
+              "width": 62,
+              "height": 8,
+              "top": 847,
+              "right": 415,
+              "bottom": 855,
+              "left": 353
+            },
+            "value": {
+              "x": 353,
+              "y": 855,
+              "width": 62,
+              "height": 23,
+              "top": 855,
+              "right": 415,
+              "bottom": 878,
+              "left": 353
+            },
+            "track": {
+              "x": 352.90625,
+              "y": 864,
+              "width": 62.1875,
+              "height": 5,
+              "top": 864,
+              "right": 415.09375,
+              "bottom": 869,
+              "left": 352.90625
+            },
+            "name": {
+              "x": 321.28125,
+              "y": 833,
+              "width": 125.4375,
+              "height": 12,
+              "top": 833,
+              "right": 446.71875,
+              "bottom": 845,
+              "left": 321.28125
+            },
+            "barOverlapsValue": true,
+            "nameOverlapsPlate": true,
+            "contentEscapesPlate": true,
+            "trackMode": "idle",
+            "font": "20px"
+          }
+        ]
+      },
+      {
+        "health": 125,
+        "maxHealth": 150,
+        "plates": [
+          {
+            "speaker": "opponent",
+            "text": "체력125 / 25",
+            "plate": {
+              "x": 345,
+              "y": 152,
+              "width": 78,
+              "height": 28,
+              "top": 152,
+              "right": 423,
+              "bottom": 180,
+              "left": 345
+            },
+            "label": {
+              "x": 353,
+              "y": 155,
+              "width": 62,
+              "height": 8,
+              "top": 155,
+              "right": 415,
+              "bottom": 163,
+              "left": 353
+            },
+            "value": {
+              "x": 353,
+              "y": 163,
+              "width": 62,
+              "height": 23,
+              "top": 163,
+              "right": 415,
+              "bottom": 186,
+              "left": 353
+            },
+            "track": {
+              "x": 352.90625,
+              "y": 172,
+              "width": 62.1875,
+              "height": 5,
+              "top": 172,
+              "right": 415.09375,
+              "bottom": 177,
+              "left": 352.90625
+            },
+            "name": {
+              "x": 321.28125,
+              "y": 141,
+              "width": 125.4375,
+              "height": 12,
+              "top": 141,
+              "right": 446.71875,
+              "bottom": 153,
+              "left": 321.28125
+            },
+            "barOverlapsValue": true,
+            "nameOverlapsPlate": true,
+            "contentEscapesPlate": true,
+            "trackMode": "idle",
+            "font": "20px"
+          },
+          {
+            "speaker": "self",
+            "text": "체력125 / 25",
+            "plate": {
+              "x": 345,
+              "y": 844,
+              "width": 78,
+              "height": 28,
+              "top": 844,
+              "right": 423,
+              "bottom": 872,
+              "left": 345
+            },
+            "label": {
+              "x": 353,
+              "y": 847,
+              "width": 62,
+              "height": 8,
+              "top": 847,
+              "right": 415,
+              "bottom": 855,
+              "left": 353
+            },
+            "value": {
+              "x": 353,
+              "y": 855,
+              "width": 62,
+              "height": 23,
+              "top": 855,
+              "right": 415,
+              "bottom": 878,
+              "left": 353
+            },
+            "track": {
+              "x": 352.90625,
+              "y": 864,
+              "width": 62.1875,
+              "height": 5,
+              "top": 864,
+              "right": 415.09375,
+              "bottom": 869,
+              "left": 352.90625
+            },
+            "name": {
+              "x": 321.28125,
+              "y": 833,
+              "width": 125.4375,
+              "height": 12,
+              "top": 833,
+              "right": 446.71875,
+              "bottom": 845,
+              "left": 321.28125
+            },
+            "barOverlapsValue": true,
+            "nameOverlapsPlate": true,
+            "contentEscapesPlate": true,
+            "trackMode": "idle",
+            "font": "20px"
+          }
+        ]
+      }
+    ],
+    "errors": [],
+    "writes": []
+  },
+  {
+    "width": 844,
+    "height": 390,
+    "cases": [
+      {
+        "health": 25,
+        "maxHealth": 25,
+        "plates": [
+          {
+            "speaker": "opponent",
+            "text": "체력25 / 25",
+            "plate": {
+              "x": 712.59375,
+              "y": 110,
+              "width": 78,
+              "height": 32,
+              "top": 110,
+              "right": 790.59375,
+              "bottom": 142,
+              "left": 712.59375
+            },
+            "label": {
+              "x": 720.59375,
+              "y": 113,
+              "width": 62,
+              "height": 8,
+              "top": 113,
+              "right": 782.59375,
+              "bottom": 121,
+              "left": 720.59375
+            },
+            "value": {
+              "x": 720.59375,
+              "y": 121,
+              "width": 62,
+              "height": 23,
+              "top": 121,
+              "right": 782.59375,
+              "bottom": 144,
+              "left": 720.59375
+            },
+            "track": {
+              "x": 720.5,
+              "y": 134,
+              "width": 62.1875,
+              "height": 5,
+              "top": 134,
+              "right": 782.6875,
+              "bottom": 139,
+              "left": 720.5
+            },
+            "name": {
+              "x": 675.203125,
+              "y": 100,
+              "width": 152.796875,
+              "height": 12,
+              "top": 100,
+              "right": 828,
+              "bottom": 112,
+              "left": 675.203125
+            },
+            "barOverlapsValue": true,
+            "nameOverlapsPlate": true,
+            "contentEscapesPlate": true,
+            "trackMode": "idle",
+            "font": "20px"
+          },
+          {
+            "speaker": "self",
+            "text": "체력25 / 25",
+            "plate": {
+              "x": 53.390625,
+              "y": 361,
+              "width": 78,
+              "height": 32,
+              "top": 361,
+              "right": 131.390625,
+              "bottom": 393,
+              "left": 53.390625
+            },
+            "label": {
+              "x": 61.390625,
+              "y": 364,
+              "width": 62,
+              "height": 8,
+              "top": 364,
+              "right": 123.390625,
+              "bottom": 372,
+              "left": 61.390625
+            },
+            "value": {
+              "x": 61.390625,
+              "y": 372,
+              "width": 62,
+              "height": 23,
+              "top": 372,
+              "right": 123.390625,
+              "bottom": 395,
+              "left": 61.390625
+            },
+            "track": {
+              "x": 61.296875,
+              "y": 385,
+              "width": 62.1875,
+              "height": 5,
+              "top": 385,
+              "right": 123.484375,
+              "bottom": 390,
+              "left": 61.296875
+            },
+            "name": {
+              "x": 16,
+              "y": 351,
+              "width": 152.796875,
+              "height": 12,
+              "top": 351,
+              "right": 168.796875,
+              "bottom": 363,
+              "left": 16
+            },
+            "barOverlapsValue": true,
+            "nameOverlapsPlate": true,
+            "contentEscapesPlate": true,
+            "trackMode": "idle",
+            "font": "20px"
+          }
+        ]
+      },
+      {
+        "health": 4,
+        "maxHealth": 25,
+        "plates": [
+          {
+            "speaker": "opponent",
+            "text": "체력4 / 25",
+            "plate": {
+              "x": 712.59375,
+              "y": 110,
+              "width": 78,
+              "height": 32,
+              "top": 110,
+              "right": 790.59375,
+              "bottom": 142,
+              "left": 712.59375
+            },
+            "label": {
+              "x": 720.59375,
+              "y": 113,
+              "width": 62,
+              "height": 8,
+              "top": 113,
+              "right": 782.59375,
+              "bottom": 121,
+              "left": 720.59375
+            },
+            "value": {
+              "x": 720.59375,
+              "y": 121,
+              "width": 62,
+              "height": 23,
+              "top": 121,
+              "right": 782.59375,
+              "bottom": 144,
+              "left": 720.59375
+            },
+            "track": {
+              "x": 720.5,
+              "y": 134,
+              "width": 62.1875,
+              "height": 5,
+              "top": 134,
+              "right": 782.6875,
+              "bottom": 139,
+              "left": 720.5
+            },
+            "name": {
+              "x": 675.203125,
+              "y": 100,
+              "width": 152.796875,
+              "height": 12,
+              "top": 100,
+              "right": 828,
+              "bottom": 112,
+              "left": 675.203125
+            },
+            "barOverlapsValue": true,
+            "nameOverlapsPlate": true,
+            "contentEscapesPlate": true,
+            "trackMode": "idle",
+            "font": "20px"
+          },
+          {
+            "speaker": "self",
+            "text": "체력4 / 25",
+            "plate": {
+              "x": 53.390625,
+              "y": 361,
+              "width": 78,
+              "height": 32,
+              "top": 361,
+              "right": 131.390625,
+              "bottom": 393,
+              "left": 53.390625
+            },
+            "label": {
+              "x": 61.390625,
+              "y": 364,
+              "width": 62,
+              "height": 8,
+              "top": 364,
+              "right": 123.390625,
+              "bottom": 372,
+              "left": 61.390625
+            },
+            "value": {
+              "x": 61.390625,
+              "y": 372,
+              "width": 62,
+              "height": 23,
+              "top": 372,
+              "right": 123.390625,
+              "bottom": 395,
+              "left": 61.390625
+            },
+            "track": {
+              "x": 61.296875,
+              "y": 385,
+              "width": 62.1875,
+              "height": 5,
+              "top": 385,
+              "right": 123.484375,
+              "bottom": 390,
+              "left": 61.296875
+            },
+            "name": {
+              "x": 16,
+              "y": 351,
+              "width": 152.796875,
+              "height": 12,
+              "top": 351,
+              "right": 168.796875,
+              "bottom": 363,
+              "left": 16
+            },
+            "barOverlapsValue": true,
+            "nameOverlapsPlate": true,
+            "contentEscapesPlate": true,
+            "trackMode": "idle",
+            "font": "20px"
+          }
+        ]
+      },
+      {
+        "health": 0,
+        "maxHealth": 25,
+        "plates": [
+          {
+            "speaker": "opponent",
+            "text": "체력0 / 25",
+            "plate": {
+              "x": 712.59375,
+              "y": 110,
+              "width": 78,
+              "height": 32,
+              "top": 110,
+              "right": 790.59375,
+              "bottom": 142,
+              "left": 712.59375
+            },
+            "label": {
+              "x": 720.59375,
+              "y": 113,
+              "width": 62,
+              "height": 8,
+              "top": 113,
+              "right": 782.59375,
+              "bottom": 121,
+              "left": 720.59375
+            },
+            "value": {
+              "x": 720.59375,
+              "y": 121,
+              "width": 62,
+              "height": 23,
+              "top": 121,
+              "right": 782.59375,
+              "bottom": 144,
+              "left": 720.59375
+            },
+            "track": {
+              "x": 720.5,
+              "y": 134,
+              "width": 62.1875,
+              "height": 5,
+              "top": 134,
+              "right": 782.6875,
+              "bottom": 139,
+              "left": 720.5
+            },
+            "name": {
+              "x": 675.203125,
+              "y": 100,
+              "width": 152.796875,
+              "height": 12,
+              "top": 100,
+              "right": 828,
+              "bottom": 112,
+              "left": 675.203125
+            },
+            "barOverlapsValue": true,
+            "nameOverlapsPlate": true,
+            "contentEscapesPlate": true,
+            "trackMode": "idle",
+            "font": "20px"
+          },
+          {
+            "speaker": "self",
+            "text": "체력0 / 25",
+            "plate": {
+              "x": 53.390625,
+              "y": 361,
+              "width": 78,
+              "height": 32,
+              "top": 361,
+              "right": 131.390625,
+              "bottom": 393,
+              "left": 53.390625
+            },
+            "label": {
+              "x": 61.390625,
+              "y": 364,
+              "width": 62,
+              "height": 8,
+              "top": 364,
+              "right": 123.390625,
+              "bottom": 372,
+              "left": 61.390625
+            },
+            "value": {
+              "x": 61.390625,
+              "y": 372,
+              "width": 62,
+              "height": 23,
+              "top": 372,
+              "right": 123.390625,
+              "bottom": 395,
+              "left": 61.390625
+            },
+            "track": {
+              "x": 61.296875,
+              "y": 385,
+              "width": 62.1875,
+              "height": 5,
+              "top": 385,
+              "right": 123.484375,
+              "bottom": 390,
+              "left": 61.296875
+            },
+            "name": {
+              "x": 16,
+              "y": 351,
+              "width": 152.796875,
+              "height": 12,
+              "top": 351,
+              "right": 168.796875,
+              "bottom": 363,
+              "left": 16
+            },
+            "barOverlapsValue": true,
+            "nameOverlapsPlate": true,
+            "contentEscapesPlate": true,
+            "trackMode": "idle",
+            "font": "20px"
+          }
+        ]
+      },
+      {
+        "health": 12.5,
+        "maxHealth": 25,
+        "plates": [
+          {
+            "speaker": "opponent",
+            "text": "체력12.5 / 25",
+            "plate": {
+              "x": 712.59375,
+              "y": 110,
+              "width": 78,
+              "height": 32,
+              "top": 110,
+              "right": 790.59375,
+              "bottom": 142,
+              "left": 712.59375
+            },
+            "label": {
+              "x": 720.59375,
+              "y": 113,
+              "width": 62,
+              "height": 8,
+              "top": 113,
+              "right": 782.59375,
+              "bottom": 121,
+              "left": 720.59375
+            },
+            "value": {
+              "x": 720.59375,
+              "y": 121,
+              "width": 62,
+              "height": 23,
+              "top": 121,
+              "right": 782.59375,
+              "bottom": 144,
+              "left": 720.59375
+            },
+            "track": {
+              "x": 720.5,
+              "y": 134,
+              "width": 62.1875,
+              "height": 5,
+              "top": 134,
+              "right": 782.6875,
+              "bottom": 139,
+              "left": 720.5
+            },
+            "name": {
+              "x": 675.203125,
+              "y": 100,
+              "width": 152.796875,
+              "height": 12,
+              "top": 100,
+              "right": 828,
+              "bottom": 112,
+              "left": 675.203125
+            },
+            "barOverlapsValue": true,
+            "nameOverlapsPlate": true,
+            "contentEscapesPlate": true,
+            "trackMode": "idle",
+            "font": "20px"
+          },
+          {
+            "speaker": "self",
+            "text": "체력12.5 / 25",
+            "plate": {
+              "x": 53.390625,
+              "y": 361,
+              "width": 78,
+              "height": 32,
+              "top": 361,
+              "right": 131.390625,
+              "bottom": 393,
+              "left": 53.390625
+            },
+            "label": {
+              "x": 61.390625,
+              "y": 364,
+              "width": 62,
+              "height": 8,
+              "top": 364,
+              "right": 123.390625,
+              "bottom": 372,
+              "left": 61.390625
+            },
+            "value": {
+              "x": 61.390625,
+              "y": 372,
+              "width": 62,
+              "height": 23,
+              "top": 372,
+              "right": 123.390625,
+              "bottom": 395,
+              "left": 61.390625
+            },
+            "track": {
+              "x": 61.296875,
+              "y": 385,
+              "width": 62.1875,
+              "height": 5,
+              "top": 385,
+              "right": 123.484375,
+              "bottom": 390,
+              "left": 61.296875
+            },
+            "name": {
+              "x": 16,
+              "y": 351,
+              "width": 152.796875,
+              "height": 12,
+              "top": 351,
+              "right": 168.796875,
+              "bottom": 363,
+              "left": 16
+            },
+            "barOverlapsValue": true,
+            "nameOverlapsPlate": true,
+            "contentEscapesPlate": true,
+            "trackMode": "idle",
+            "font": "20px"
+          }
+        ]
+      },
+      {
+        "health": 125,
+        "maxHealth": 150,
+        "plates": [
+          {
+            "speaker": "opponent",
+            "text": "체력125 / 25",
+            "plate": {
+              "x": 712.59375,
+              "y": 110,
+              "width": 78,
+              "height": 32,
+              "top": 110,
+              "right": 790.59375,
+              "bottom": 142,
+              "left": 712.59375
+            },
+            "label": {
+              "x": 720.59375,
+              "y": 113,
+              "width": 62,
+              "height": 8,
+              "top": 113,
+              "right": 782.59375,
+              "bottom": 121,
+              "left": 720.59375
+            },
+            "value": {
+              "x": 720.59375,
+              "y": 121,
+              "width": 62,
+              "height": 23,
+              "top": 121,
+              "right": 782.59375,
+              "bottom": 144,
+              "left": 720.59375
+            },
+            "track": {
+              "x": 720.5,
+              "y": 134,
+              "width": 62.1875,
+              "height": 5,
+              "top": 134,
+              "right": 782.6875,
+              "bottom": 139,
+              "left": 720.5
+            },
+            "name": {
+              "x": 675.203125,
+              "y": 100,
+              "width": 152.796875,
+              "height": 12,
+              "top": 100,
+              "right": 828,
+              "bottom": 112,
+              "left": 675.203125
+            },
+            "barOverlapsValue": true,
+            "nameOverlapsPlate": true,
+            "contentEscapesPlate": true,
+            "trackMode": "idle",
+            "font": "20px"
+          },
+          {
+            "speaker": "self",
+            "text": "체력125 / 25",
+            "plate": {
+              "x": 53.390625,
+              "y": 361,
+              "width": 78,
+              "height": 32,
+              "top": 361,
+              "right": 131.390625,
+              "bottom": 393,
+              "left": 53.390625
+            },
+            "label": {
+              "x": 61.390625,
+              "y": 364,
+              "width": 62,
+              "height": 8,
+              "top": 364,
+              "right": 123.390625,
+              "bottom": 372,
+              "left": 61.390625
+            },
+            "value": {
+              "x": 61.390625,
+              "y": 372,
+              "width": 62,
+              "height": 23,
+              "top": 372,
+              "right": 123.390625,
+              "bottom": 395,
+              "left": 61.390625
+            },
+            "track": {
+              "x": 61.296875,
+              "y": 385,
+              "width": 62.1875,
+              "height": 5,
+              "top": 385,
+              "right": 123.484375,
+              "bottom": 390,
+              "left": 61.296875
+            },
+            "name": {
+              "x": 16,
+              "y": 351,
+              "width": 152.796875,
+              "height": 12,
+              "top": 351,
+              "right": 168.796875,
+              "bottom": 363,
+              "left": 16
+            },
+            "barOverlapsValue": true,
+            "nameOverlapsPlate": true,
+            "contentEscapesPlate": true,
+            "trackMode": "idle",
+            "font": "20px"
+          }
+        ]
+      }
+    ],
+    "errors": [],
+    "writes": []
+  },
+  {
+    "width": 1440,
+    "height": 900,
+    "cases": [
+      {
+        "health": 25,
+        "maxHealth": 25,
+        "plates": [
+          {
+            "speaker": "opponent",
+            "text": "체력25 / 25",
+            "plate": {
+              "x": 1230,
+              "y": 398,
+              "width": 124,
+              "height": 58,
+              "top": 398,
+              "right": 1354,
+              "bottom": 456,
+              "left": 1230
+            },
+            "label": {
+              "x": 1241,
+              "y": 403,
+              "width": 102,
+              "height": 10,
+              "top": 403,
+              "right": 1343,
+              "bottom": 413,
+              "left": 1241
+            },
+            "value": {
+              "x": 1241,
+              "y": 413,
+              "width": 102,
+              "height": 39,
+              "top": 413,
+              "right": 1343,
+              "bottom": 452,
+              "left": 1241
+            },
+            "track": {
+              "x": 1241.59375,
+              "y": 448,
+              "width": 100.8125,
+              "height": 5,
+              "top": 448,
+              "right": 1342.40625,
+              "bottom": 453,
+              "left": 1241.59375
+            },
+            "name": {
+              "x": 1160,
+              "y": 374,
+              "width": 264,
+              "height": 22,
+              "top": 374,
+              "right": 1424,
+              "bottom": 396,
+              "left": 1160
+            },
+            "barOverlapsValue": true,
+            "nameOverlapsPlate": false,
+            "contentEscapesPlate": false,
+            "trackMode": "idle",
+            "font": "32px"
+          },
+          {
+            "speaker": "self",
+            "text": "체력25 / 25",
+            "plate": {
+              "x": 86,
+              "y": 631,
+              "width": 124,
+              "height": 58,
+              "top": 631,
+              "right": 210,
+              "bottom": 689,
+              "left": 86
+            },
+            "label": {
+              "x": 97,
+              "y": 636,
+              "width": 102,
+              "height": 10,
+              "top": 636,
+              "right": 199,
+              "bottom": 646,
+              "left": 97
+            },
+            "value": {
+              "x": 97,
+              "y": 646,
+              "width": 102,
+              "height": 39,
+              "top": 646,
+              "right": 199,
+              "bottom": 685,
+              "left": 97
+            },
+            "track": {
+              "x": 97.59375,
+              "y": 681,
+              "width": 100.8125,
+              "height": 5,
+              "top": 681,
+              "right": 198.40625,
+              "bottom": 686,
+              "left": 97.59375
+            },
+            "name": {
+              "x": 16,
+              "y": 607,
+              "width": 264,
+              "height": 22,
+              "top": 607,
+              "right": 280,
+              "bottom": 629,
+              "left": 16
+            },
+            "barOverlapsValue": true,
+            "nameOverlapsPlate": false,
+            "contentEscapesPlate": false,
+            "trackMode": "idle",
+            "font": "32px"
+          }
+        ]
+      },
+      {
+        "health": 4,
+        "maxHealth": 25,
+        "plates": [
+          {
+            "speaker": "opponent",
+            "text": "체력4 / 25",
+            "plate": {
+              "x": 1230,
+              "y": 398,
+              "width": 124,
+              "height": 58,
+              "top": 398,
+              "right": 1354,
+              "bottom": 456,
+              "left": 1230
+            },
+            "label": {
+              "x": 1241,
+              "y": 403,
+              "width": 102,
+              "height": 10,
+              "top": 403,
+              "right": 1343,
+              "bottom": 413,
+              "left": 1241
+            },
+            "value": {
+              "x": 1241,
+              "y": 413,
+              "width": 102,
+              "height": 39,
+              "top": 413,
+              "right": 1343,
+              "bottom": 452,
+              "left": 1241
+            },
+            "track": {
+              "x": 1241.59375,
+              "y": 448,
+              "width": 100.8125,
+              "height": 5,
+              "top": 448,
+              "right": 1342.40625,
+              "bottom": 453,
+              "left": 1241.59375
+            },
+            "name": {
+              "x": 1160,
+              "y": 374,
+              "width": 264,
+              "height": 22,
+              "top": 374,
+              "right": 1424,
+              "bottom": 396,
+              "left": 1160
+            },
+            "barOverlapsValue": true,
+            "nameOverlapsPlate": false,
+            "contentEscapesPlate": false,
+            "trackMode": "idle",
+            "font": "32px"
+          },
+          {
+            "speaker": "self",
+            "text": "체력4 / 25",
+            "plate": {
+              "x": 86,
+              "y": 631,
+              "width": 124,
+              "height": 58,
+              "top": 631,
+              "right": 210,
+              "bottom": 689,
+              "left": 86
+            },
+            "label": {
+              "x": 97,
+              "y": 636,
+              "width": 102,
+              "height": 10,
+              "top": 636,
+              "right": 199,
+              "bottom": 646,
+              "left": 97
+            },
+            "value": {
+              "x": 97,
+              "y": 646,
+              "width": 102,
+              "height": 39,
+              "top": 646,
+              "right": 199,
+              "bottom": 685,
+              "left": 97
+            },
+            "track": {
+              "x": 97.59375,
+              "y": 681,
+              "width": 100.8125,
+              "height": 5,
+              "top": 681,
+              "right": 198.40625,
+              "bottom": 686,
+              "left": 97.59375
+            },
+            "name": {
+              "x": 16,
+              "y": 607,
+              "width": 264,
+              "height": 22,
+              "top": 607,
+              "right": 280,
+              "bottom": 629,
+              "left": 16
+            },
+            "barOverlapsValue": true,
+            "nameOverlapsPlate": false,
+            "contentEscapesPlate": false,
+            "trackMode": "idle",
+            "font": "32px"
+          }
+        ]
+      },
+      {
+        "health": 0,
+        "maxHealth": 25,
+        "plates": [
+          {
+            "speaker": "opponent",
+            "text": "체력0 / 25",
+            "plate": {
+              "x": 1230,
+              "y": 398,
+              "width": 124,
+              "height": 58,
+              "top": 398,
+              "right": 1354,
+              "bottom": 456,
+              "left": 1230
+            },
+            "label": {
+              "x": 1241,
+              "y": 403,
+              "width": 102,
+              "height": 10,
+              "top": 403,
+              "right": 1343,
+              "bottom": 413,
+              "left": 1241
+            },
+            "value": {
+              "x": 1241,
+              "y": 413,
+              "width": 102,
+              "height": 39,
+              "top": 413,
+              "right": 1343,
+              "bottom": 452,
+              "left": 1241
+            },
+            "track": {
+              "x": 1241.59375,
+              "y": 448,
+              "width": 100.8125,
+              "height": 5,
+              "top": 448,
+              "right": 1342.40625,
+              "bottom": 453,
+              "left": 1241.59375
+            },
+            "name": {
+              "x": 1160,
+              "y": 374,
+              "width": 264,
+              "height": 22,
+              "top": 374,
+              "right": 1424,
+              "bottom": 396,
+              "left": 1160
+            },
+            "barOverlapsValue": true,
+            "nameOverlapsPlate": false,
+            "contentEscapesPlate": false,
+            "trackMode": "idle",
+            "font": "32px"
+          },
+          {
+            "speaker": "self",
+            "text": "체력0 / 25",
+            "plate": {
+              "x": 86,
+              "y": 631,
+              "width": 124,
+              "height": 58,
+              "top": 631,
+              "right": 210,
+              "bottom": 689,
+              "left": 86
+            },
+            "label": {
+              "x": 97,
+              "y": 636,
+              "width": 102,
+              "height": 10,
+              "top": 636,
+              "right": 199,
+              "bottom": 646,
+              "left": 97
+            },
+            "value": {
+              "x": 97,
+              "y": 646,
+              "width": 102,
+              "height": 39,
+              "top": 646,
+              "right": 199,
+              "bottom": 685,
+              "left": 97
+            },
+            "track": {
+              "x": 97.59375,
+              "y": 681,
+              "width": 100.8125,
+              "height": 5,
+              "top": 681,
+              "right": 198.40625,
+              "bottom": 686,
+              "left": 97.59375
+            },
+            "name": {
+              "x": 16,
+              "y": 607,
+              "width": 264,
+              "height": 22,
+              "top": 607,
+              "right": 280,
+              "bottom": 629,
+              "left": 16
+            },
+            "barOverlapsValue": true,
+            "nameOverlapsPlate": false,
+            "contentEscapesPlate": false,
+            "trackMode": "idle",
+            "font": "32px"
+          }
+        ]
+      },
+      {
+        "health": 12.5,
+        "maxHealth": 25,
+        "plates": [
+          {
+            "speaker": "opponent",
+            "text": "체력12.5 / 25",
+            "plate": {
+              "x": 1230,
+              "y": 398,
+              "width": 124,
+              "height": 58,
+              "top": 398,
+              "right": 1354,
+              "bottom": 456,
+              "left": 1230
+            },
+            "label": {
+              "x": 1241,
+              "y": 403,
+              "width": 102,
+              "height": 10,
+              "top": 403,
+              "right": 1343,
+              "bottom": 413,
+              "left": 1241
+            },
+            "value": {
+              "x": 1241,
+              "y": 413,
+              "width": 102,
+              "height": 39,
+              "top": 413,
+              "right": 1343,
+              "bottom": 452,
+              "left": 1241
+            },
+            "track": {
+              "x": 1241.59375,
+              "y": 448,
+              "width": 100.8125,
+              "height": 5,
+              "top": 448,
+              "right": 1342.40625,
+              "bottom": 453,
+              "left": 1241.59375
+            },
+            "name": {
+              "x": 1160,
+              "y": 374,
+              "width": 264,
+              "height": 22,
+              "top": 374,
+              "right": 1424,
+              "bottom": 396,
+              "left": 1160
+            },
+            "barOverlapsValue": true,
+            "nameOverlapsPlate": false,
+            "contentEscapesPlate": false,
+            "trackMode": "idle",
+            "font": "32px"
+          },
+          {
+            "speaker": "self",
+            "text": "체력12.5 / 25",
+            "plate": {
+              "x": 86,
+              "y": 631,
+              "width": 124,
+              "height": 58,
+              "top": 631,
+              "right": 210,
+              "bottom": 689,
+              "left": 86
+            },
+            "label": {
+              "x": 97,
+              "y": 636,
+              "width": 102,
+              "height": 10,
+              "top": 636,
+              "right": 199,
+              "bottom": 646,
+              "left": 97
+            },
+            "value": {
+              "x": 97,
+              "y": 646,
+              "width": 102,
+              "height": 39,
+              "top": 646,
+              "right": 199,
+              "bottom": 685,
+              "left": 97
+            },
+            "track": {
+              "x": 97.59375,
+              "y": 681,
+              "width": 100.8125,
+              "height": 5,
+              "top": 681,
+              "right": 198.40625,
+              "bottom": 686,
+              "left": 97.59375
+            },
+            "name": {
+              "x": 16,
+              "y": 607,
+              "width": 264,
+              "height": 22,
+              "top": 607,
+              "right": 280,
+              "bottom": 629,
+              "left": 16
+            },
+            "barOverlapsValue": true,
+            "nameOverlapsPlate": false,
+            "contentEscapesPlate": false,
+            "trackMode": "idle",
+            "font": "32px"
+          }
+        ]
+      },
+      {
+        "health": 125,
+        "maxHealth": 150,
+        "plates": [
+          {
+            "speaker": "opponent",
+            "text": "체력125 / 25",
+            "plate": {
+              "x": 1230,
+              "y": 398,
+              "width": 124,
+              "height": 58,
+              "top": 398,
+              "right": 1354,
+              "bottom": 456,
+              "left": 1230
+            },
+            "label": {
+              "x": 1241,
+              "y": 403,
+              "width": 102,
+              "height": 10,
+              "top": 403,
+              "right": 1343,
+              "bottom": 413,
+              "left": 1241
+            },
+            "value": {
+              "x": 1241,
+              "y": 413,
+              "width": 102,
+              "height": 39,
+              "top": 413,
+              "right": 1343,
+              "bottom": 452,
+              "left": 1241
+            },
+            "track": {
+              "x": 1241.59375,
+              "y": 448,
+              "width": 100.8125,
+              "height": 5,
+              "top": 448,
+              "right": 1342.40625,
+              "bottom": 453,
+              "left": 1241.59375
+            },
+            "name": {
+              "x": 1160,
+              "y": 374,
+              "width": 264,
+              "height": 22,
+              "top": 374,
+              "right": 1424,
+              "bottom": 396,
+              "left": 1160
+            },
+            "barOverlapsValue": true,
+            "nameOverlapsPlate": false,
+            "contentEscapesPlate": false,
+            "trackMode": "idle",
+            "font": "32px"
+          },
+          {
+            "speaker": "self",
+            "text": "체력125 / 25",
+            "plate": {
+              "x": 86,
+              "y": 631,
+              "width": 124,
+              "height": 58,
+              "top": 631,
+              "right": 210,
+              "bottom": 689,
+              "left": 86
+            },
+            "label": {
+              "x": 97,
+              "y": 636,
+              "width": 102,
+              "height": 10,
+              "top": 636,
+              "right": 199,
+              "bottom": 646,
+              "left": 97
+            },
+            "value": {
+              "x": 97,
+              "y": 646,
+              "width": 102,
+              "height": 39,
+              "top": 646,
+              "right": 199,
+              "bottom": 685,
+              "left": 97
+            },
+            "track": {
+              "x": 97.59375,
+              "y": 681,
+              "width": 100.8125,
+              "height": 5,
+              "top": 681,
+              "right": 198.40625,
+              "bottom": 686,
+              "left": 97.59375
+            },
+            "name": {
+              "x": 16,
+              "y": 607,
+              "width": 264,
+              "height": 22,
+              "top": 607,
+              "right": 280,
+              "bottom": 629,
+              "left": 16
+            },
+            "barOverlapsValue": true,
+            "nameOverlapsPlate": false,
+            "contentEscapesPlate": false,
+            "trackMode": "idle",
+            "font": "32px"
+          }
+        ]
+      }
+    ],
+    "errors": [],
+    "writes": []
+  }
+]

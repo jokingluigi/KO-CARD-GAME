@@ -124,24 +124,24 @@
   .ko-game-shell.ko-board-preview
     .ko-game-stage.ko-champion-arena
     .ko-portrait-window {
-    inset: 0 8px 32px;
+    inset: 0 8px 60px;
   }
   .ko-game-shell.ko-board-preview
     .ko-game-stage.ko-champion-arena
     .ko-portrait-plinth {
-    bottom: 25px;
-    height: 18px;
+    bottom: 30px;
+    height: 30px;
   }
   .ko-game-shell.ko-board-preview
     .ko-game-stage.ko-champion-arena
     .ko-portrait-name {
-    bottom: 27px;
+    bottom: 44px;
     line-height: 12px;
   }
   .ko-game-shell.ko-board-preview
     .ko-game-stage.ko-champion-arena
     .ko-portrait-health {
-    height: 28px;
+    height: 42px;
   }
   /* Reuse the opponent's unused ability rail for guidance/cancel, never the portrait. */
   .ko-game-shell.ko-board-preview

@@ -1,0 +1,56 @@
+[
+  {
+    "width": 390,
+    "plates": [
+      {
+        "viewport": "MOBILE",
+        "numberBottom": 324.828125,
+        "barTop": 325.828125,
+        "labelBottom": 300.828125,
+        "valueTop": 301.828125,
+        "nameBottom": 288.828125,
+        "plateTop": 290.828125,
+        "plateBottom": 332.828125,
+        "barBottom": 330.828125
+      },
+      {
+        "viewport": "PC",
+        "numberBottom": 936,
+        "barTop": 937,
+        "labelBottom": 896,
+        "valueTop": 897,
+        "nameBottom": 884,
+        "plateTop": 886,
+        "plateBottom": 944,
+        "barBottom": 942
+      }
+    ]
+  },
+  {
+    "width": 1440,
+    "plates": [
+      {
+        "viewport": "MOBILE",
+        "numberBottom": 324.828125,
+        "barTop": 325.828125,
+        "labelBottom": 300.828125,
+        "valueTop": 301.828125,
+        "nameBottom": 288.828125,
+        "plateTop": 290.828125,
+        "plateBottom": 332.828125,
+        "barBottom": 330.828125
+      },
+      {
+        "viewport": "PC",
+        "numberBottom": 937,
+        "barTop": 938,
+        "labelBottom": 897,
+        "valueTop": 898,
+        "nameBottom": 884,
+        "plateTop": 886,
+        "plateBottom": 944,
+        "barBottom": 943
+      }
+    ]
+  }
+]

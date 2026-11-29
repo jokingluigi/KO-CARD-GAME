@@ -67,12 +67,12 @@ export function ChampionPortraitFrame({
         data-low={health > 0 && health <= 5}
         aria-label={`${name} 체력 ${displayHealth(health)} / ${maxHealth}`}
       >
-        <HealthTrack health={health} maxHealth={maxHealth} />
         <span className="ko-portrait-health__label">체력</span>
         <span className="ko-portrait-health__value font-display">
-          <MotionNumber value={health} format={displayHealth} />
+          <MotionNumber value={health} format={displayHealth} motion="color" />
           <small> / {maxHealth}</small>
         </span>
+        <HealthTrack health={health} maxHealth={maxHealth} />
       </div>
     </>
   );

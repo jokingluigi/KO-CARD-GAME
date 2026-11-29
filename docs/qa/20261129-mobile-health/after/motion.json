@@ -1,0 +1,5897 @@
+[
+  {
+    "width": 390,
+    "height": 844,
+    "samples": [
+      {
+        "health": 4,
+        "frames": [
+          [
+            {
+              "numberTop": 128.46875,
+              "numberBottom": 148.46875,
+              "barTop": 152.46875,
+              "labelBottom": 127.46875,
+              "overlap": false,
+              "mode": "idle"
+            },
+            {
+              "numberTop": 673.96875,
+              "numberBottom": 693.96875,
+              "barTop": 697.96875,
+              "labelBottom": 672.96875,
+              "overlap": false,
+              "mode": "idle"
+            }
+          ],
+          [
+            {
+              "numberTop": 128.46875,
+              "numberBottom": 148.46875,
+              "barTop": 152.46875,
+              "labelBottom": 127.46875,
+              "overlap": false,
+              "mode": "hit"
+            },
+            {
+              "numberTop": 673.96875,
+              "numberBottom": 693.96875,
+              "barTop": 697.96875,
+              "labelBottom": 672.96875,
+              "overlap": false,
+              "mode": "hit"
+            }
+          ],
+          [
+            {
+              "numberTop": 128.46875,
+              "numberBottom": 148.46875,
+              "barTop": 152.46875,
+              "labelBottom": 127.46875,
+              "overlap": false,
+              "mode": "hit"
+            },
+            {
+              "numberTop": 673.96875,
+              "numberBottom": 693.96875,
+              "barTop": 697.96875,
+              "labelBottom": 672.96875,
+              "overlap": false,
+              "mode": "hit"
+            }
+          ],
+          [
+            {
+              "numberTop": 128.46875,
+              "numberBottom": 148.46875,
+              "barTop": 152.46875,
+              "labelBottom": 127.46875,
+              "overlap": false,
+              "mode": "hit"
+            },
+            {
+              "numberTop": 673.96875,
+              "numberBottom": 693.96875,
+              "barTop": 697.96875,
+              "labelBottom": 672.96875,
+              "overlap": false,
+              "mode": "hit"
+            }
+          ],
+          [
+            {
+              "numberTop": 128.46875,
+              "numberBottom": 148.46875,
+              "barTop": 152.46875,
+              "labelBottom": 127.46875,
+              "overlap": false,
+              "mode": "hit"
+            },
+            {
+              "numberTop": 673.96875,
+              "numberBottom": 693.96875,
+              "barTop": 697.96875,
+              "labelBottom": 672.96875,
+              "overlap": false,
+              "mode": "hit"
+            }
+          ],
+          [
+            {
+              "numberTop": 128.46875,
+              "numberBottom": 148.46875,
+              "barTop": 152.46875,
+              "labelBottom": 127.46875,
+              "overlap": false,
+              "mode": "hit"
+            },
+            {
+              "numberTop": 673.96875,
+              "numberBottom": 693.96875,
+              "barTop": 697.96875,
+              "labelBottom": 672.96875,
+              "overlap": false,
+              "mode": "hit"
+            }
+          ],
+          [
+            {
+              "numberTop": 128.46875,
+              "numberBottom": 148.46875,
+              "barTop": 152.46875,
+              "labelBottom": 127.46875,
+              "overlap": false,
+              "mode": "hit"
+            },
+            {
+              "numberTop": 673.96875,
+              "numberBottom": 693.96875,
+              "barTop": 697.96875,
+              "labelBottom": 672.96875,
+              "overlap": false,
+              "mode": "hit"
+            }
+          ],
+          [
+            {
+              "numberTop": 128.46875,
+              "numberBottom": 148.46875,
+              "barTop": 152.46875,
+              "labelBottom": 127.46875,
+              "overlap": false,
+              "mode": "hit"
+            },
+            {
+              "numberTop": 673.96875,
+              "numberBottom": 693.96875,
+              "barTop": 697.96875,
+              "labelBottom": 672.96875,
+              "overlap": false,
+              "mode": "hit"
+            }
+          ],
+          [
+            {
+              "numberTop": 128.46875,
+              "numberBottom": 148.46875,
+              "barTop": 152.46875,
+              "labelBottom": 127.46875,
+              "overlap": false,
+              "mode": "hit"
+            },
+            {
+              "numberTop": 673.96875,
+              "numberBottom": 693.96875,
+              "barTop": 697.96875,
+              "labelBottom": 672.96875,
+              "overlap": false,
+              "mode": "hit"
+            }
+          ],
+          [
+            {
+              "numberTop": 128.46875,
+              "numberBottom": 148.46875,
+              "barTop": 152.46875,
+              "labelBottom": 127.46875,
+              "overlap": false,
+              "mode": "hit"
+            },
+            {
+              "numberTop": 673.96875,
+              "numberBottom": 693.96875,
+              "barTop": 697.96875,
+              "labelBottom": 672.96875,
+              "overlap": false,
+              "mode": "hit"
+            }
+          ],
+          [
+            {
+              "numberTop": 128.46875,
+              "numberBottom": 148.46875,
+              "barTop": 152.46875,
+              "labelBottom": 127.46875,
+              "overlap": false,
+              "mode": "hit"
+            },
+            {
+              "numberTop": 673.96875,
+              "numberBottom": 693.96875,
+              "barTop": 697.96875,
+              "labelBottom": 672.96875,
+              "overlap": false,
+              "mode": "hit"
+            }
+          ],
+          [
+            {
+              "numberTop": 128.46875,
+              "numberBottom": 148.46875,
+              "barTop": 152.46875,
+              "labelBottom": 127.46875,
+              "overlap": false,
+              "mode": "hit"
+            },
+            {
+              "numberTop": 673.96875,
+              "numberBottom": 693.96875,
+              "barTop": 697.96875,
+              "labelBottom": 672.96875,
+              "overlap": false,
+              "mode": "hit"
+            }
+          ],
+          [
+            {
+              "numberTop": 128.46875,
+              "numberBottom": 148.46875,
+              "barTop": 152.46875,
+              "labelBottom": 127.46875,
+              "overlap": false,
+              "mode": "hit"
+            },
+            {
+              "numberTop": 673.96875,
+              "numberBottom": 693.96875,
+              "barTop": 697.96875,
+              "labelBottom": 672.96875,
+              "overlap": false,
+              "mode": "hit"
+            }
+          ],
+          [
+            {
+              "numberTop": 128.46875,
+              "numberBottom": 148.46875,
+              "barTop": 152.46875,
+              "labelBottom": 127.46875,
+              "overlap": false,
+              "mode": "hit"
+            },
+            {
+              "numberTop": 673.96875,
+              "numberBottom": 693.96875,
+              "barTop": 697.96875,
+              "labelBottom": 672.96875,
+              "overlap": false,
+              "mode": "hit"
+            }
+          ],
+          [
+            {
+              "numberTop": 128.46875,
+              "numberBottom": 148.46875,
+              "barTop": 152.46875,
+              "labelBottom": 127.46875,
+              "overlap": false,
+              "mode": "hit"
+            },
+            {
+              "numberTop": 673.96875,
+              "numberBottom": 693.96875,
+              "barTop": 697.96875,
+              "labelBottom": 672.96875,
+              "overlap": false,
+              "mode": "hit"
+            }
+          ],
+          [
+            {
+              "numberTop": 128.46875,
+              "numberBottom": 148.46875,
+              "barTop": 152.46875,
+              "labelBottom": 127.46875,
+              "overlap": false,
+              "mode": "hit"
+            },
+            {
+              "numberTop": 673.96875,
+              "numberBottom": 693.96875,
+              "barTop": 697.96875,
+              "labelBottom": 672.96875,
+              "overlap": false,
+              "mode": "hit"
+            }
+          ],
+          [
+            {
+              "numberTop": 128.46875,
+              "numberBottom": 148.46875,
+              "barTop": 152.46875,
+              "labelBottom": 127.46875,
+              "overlap": false,
+              "mode": "hit"
+            },
+            {
+              "numberTop": 673.96875,
+              "numberBottom": 693.96875,
+              "barTop": 697.96875,
+              "labelBottom": 672.96875,
+              "overlap": false,
+              "mode": "hit"
+            }
+          ],
+          [
+            {
+              "numberTop": 128.46875,
+              "numberBottom": 148.46875,
+              "barTop": 152.46875,
+              "labelBottom": 127.46875,
+              "overlap": false,
+              "mode": "hit"
+            },
+            {
+              "numberTop": 673.96875,
+              "numberBottom": 693.96875,
+              "barTop": 697.96875,
+              "labelBottom": 672.96875,
+              "overlap": false,
+              "mode": "hit"
+            }
+          ],
+          [
+            {
+              "numberTop": 128.46875,
+              "numberBottom": 148.46875,
+              "barTop": 152.46875,
+              "labelBottom": 127.46875,
+              "overlap": false,
+              "mode": "hit"
+            },
+            {
+              "numberTop": 673.96875,
+              "numberBottom": 693.96875,
+              "barTop": 697.96875,
+              "labelBottom": 672.96875,
+              "overlap": false,
+              "mode": "hit"
+            }
+          ],
+          [
+            {
+              "numberTop": 128.46875,
+              "numberBottom": 148.46875,
+              "barTop": 152.46875,
+              "labelBottom": 127.46875,
+              "overlap": false,
+              "mode": "hit"
+            },
+            {
+              "numberTop": 673.96875,
+              "numberBottom": 693.96875,
+              "barTop": 697.96875,
+              "labelBottom": 672.96875,
+              "overlap": false,
+              "mode": "hit"
+            }
+          ],
+          [
+            {
+              "numberTop": 128.46875,
+              "numberBottom": 148.46875,
+              "barTop": 152.46875,
+              "labelBottom": 127.46875,
+              "overlap": false,
+              "mode": "hit"
+            },
+            {
+              "numberTop": 673.96875,
+              "numberBottom": 693.96875,
+              "barTop": 697.96875,
+              "labelBottom": 672.96875,
+              "overlap": false,
+              "mode": "hit"
+            }
+          ],
+          [
+            {
+              "numberTop": 128.46875,
+              "numberBottom": 148.46875,
+              "barTop": 152.46875,
+              "labelBottom": 127.46875,
+              "overlap": false,
+              "mode": "hit"
+            },
+            {
+              "numberTop": 673.96875,
+              "numberBottom": 693.96875,
+              "barTop": 697.96875,
+              "labelBottom": 672.96875,
+              "overlap": false,
+              "mode": "hit"
+            }
+          ],
+          [
+            {
+              "numberTop": 128.46875,
+              "numberBottom": 148.46875,
+              "barTop": 152.46875,
+              "labelBottom": 127.46875,
+              "overlap": false,
+              "mode": "hit"
+            },
+            {
+              "numberTop": 673.96875,
+              "numberBottom": 693.96875,
+              "barTop": 697.96875,
+              "labelBottom": 672.96875,
+              "overlap": false,
+              "mode": "hit"
+            }
+          ],
+          [
+            {
+              "numberTop": 128.46875,
+              "numberBottom": 148.46875,
+              "barTop": 152.46875,
+              "labelBottom": 127.46875,
+              "overlap": false,
+              "mode": "hit"
+            },
+            {
+              "numberTop": 673.96875,
+              "numberBottom": 693.96875,
+              "barTop": 697.96875,
+              "labelBottom": 672.96875,
+              "overlap": false,
+              "mode": "hit"
+            }
+          ],
+          [
+            {
+              "numberTop": 128.46875,
+              "numberBottom": 148.46875,
+              "barTop": 152.46875,
+              "labelBottom": 127.46875,
+              "overlap": false,
+              "mode": "hit"
+            },
+            {
+              "numberTop": 673.96875,
+              "numberBottom": 693.96875,
+              "barTop": 697.96875,
+              "labelBottom": 672.96875,
+              "overlap": false,
+              "mode": "hit"
+            }
+          ],
+          [
+            {
+              "numberTop": 128.46875,
+              "numberBottom": 148.46875,
+              "barTop": 152.46875,
+              "labelBottom": 127.46875,
+              "overlap": false,
+              "mode": "hit"
+            },
+            {
+              "numberTop": 673.96875,
+              "numberBottom": 693.96875,
+              "barTop": 697.96875,
+              "labelBottom": 672.96875,
+              "overlap": false,
+              "mode": "hit"
+            }
+          ],
+          [
+            {
+              "numberTop": 128.46875,
+              "numberBottom": 148.46875,
+              "barTop": 152.46875,
+              "labelBottom": 127.46875,
+              "overlap": false,
+              "mode": "hit"
+            },
+            {
+              "numberTop": 673.96875,
+              "numberBottom": 693.96875,
+              "barTop": 697.96875,
+              "labelBottom": 672.96875,
+              "overlap": false,
+              "mode": "hit"
+            }
+          ],
+          [
+            {
+              "numberTop": 128.46875,
+              "numberBottom": 148.46875,
+              "barTop": 152.46875,
+              "labelBottom": 127.46875,
+              "overlap": false,
+              "mode": "hit"
+            },
+            {
+              "numberTop": 673.96875,
+              "numberBottom": 693.96875,
+              "barTop": 697.96875,
+              "labelBottom": 672.96875,
+              "overlap": false,
+              "mode": "hit"
+            }
+          ],
+          [
+            {
+              "numberTop": 128.46875,
+              "numberBottom": 148.46875,
+              "barTop": 152.46875,
+              "labelBottom": 127.46875,
+              "overlap": false,
+              "mode": "hit"
+            },
+            {
+              "numberTop": 673.96875,
+              "numberBottom": 693.96875,
+              "barTop": 697.96875,
+              "labelBottom": 672.96875,
+              "overlap": false,
+              "mode": "hit"
+            }
+          ],
+          [
+            {
+              "numberTop": 128.46875,
+              "numberBottom": 148.46875,
+              "barTop": 152.46875,
+              "labelBottom": 127.46875,
+              "overlap": false,
+              "mode": "hit"
+            },
+            {
+              "numberTop": 673.96875,
+              "numberBottom": 693.96875,
+              "barTop": 697.96875,
+              "labelBottom": 672.96875,
+              "overlap": false,
+              "mode": "hit"
+            }
+          ],
+          [
+            {
+              "numberTop": 128.46875,
+              "numberBottom": 148.46875,
+              "barTop": 152.46875,
+              "labelBottom": 127.46875,
+              "overlap": false,
+              "mode": "hit"
+            },
+            {
+              "numberTop": 673.96875,
+              "numberBottom": 693.96875,
+              "barTop": 697.96875,
+              "labelBottom": 672.96875,
+              "overlap": false,
+              "mode": "hit"
+            }
+          ],
+          [
+            {
+              "numberTop": 128.46875,
+              "numberBottom": 148.46875,
+              "barTop": 152.46875,
+              "labelBottom": 127.46875,
+              "overlap": false,
+              "mode": "hit"
+            },
+            {
+              "numberTop": 673.96875,
+              "numberBottom": 693.96875,
+              "barTop": 697.96875,
+              "labelBottom": 672.96875,
+              "overlap": false,
+              "mode": "hit"
+            }
+          ],
+          [
+            {
+              "numberTop": 128.46875,
+              "numberBottom": 148.46875,
+              "barTop": 152.46875,
+              "labelBottom": 127.46875,
+              "overlap": false,
+              "mode": "drain"
+            },
+            {
+              "numberTop": 673.96875,
+              "numberBottom": 693.96875,
+              "barTop": 697.96875,
+              "labelBottom": 672.96875,
+              "overlap": false,
+              "mode": "drain"
+            }
+          ],
+          [
+            {
+              "numberTop": 128.46875,
+              "numberBottom": 148.46875,
+              "barTop": 152.46875,
+              "labelBottom": 127.46875,
+              "overlap": false,
+              "mode": "drain"
+            },
+            {
+              "numberTop": 673.96875,
+              "numberBottom": 693.96875,
+              "barTop": 697.96875,
+              "labelBottom": 672.96875,
+              "overlap": false,
+              "mode": "drain"
+            }
+          ],
+          [
+            {
+              "numberTop": 128.46875,
+              "numberBottom": 148.46875,
+              "barTop": 152.46875,
+              "labelBottom": 127.46875,
+              "overlap": false,
+              "mode": "drain"
+            },
+            {
+              "numberTop": 673.96875,
+              "numberBottom": 693.96875,
+              "barTop": 697.96875,
+              "labelBottom": 672.96875,
+              "overlap": false,
+              "mode": "drain"
+            }
+          ],
+          [
+            {
+              "numberTop": 128.46875,
+              "numberBottom": 148.46875,
+              "barTop": 152.46875,
+              "labelBottom": 127.46875,
+              "overlap": false,
+              "mode": "drain"
+            },
+            {
+              "numberTop": 673.96875,
+              "numberBottom": 693.96875,
+              "barTop": 697.96875,
+              "labelBottom": 672.96875,
+              "overlap": false,
+              "mode": "drain"
+            }
+          ]
+        ]
+      },
+      {
+        "health": 12,
+        "frames": [
+          [
+            {
+              "numberTop": 128.46875,
+              "numberBottom": 148.46875,
+              "barTop": 152.46875,
+              "labelBottom": 127.46875,
+              "overlap": false,
+              "mode": "drain"
+            },
+            {
+              "numberTop": 673.96875,
+              "numberBottom": 693.96875,
+              "barTop": 697.96875,
+              "labelBottom": 672.96875,
+              "overlap": false,
+              "mode": "drain"
+            }
+          ],
+          [
+            {
+              "numberTop": 128.46875,
+              "numberBottom": 148.46875,
+              "barTop": 152.46875,
+              "labelBottom": 127.46875,
+              "overlap": false,
+              "mode": "drain"
+            },
+            {
+              "numberTop": 673.96875,
+              "numberBottom": 693.96875,
+              "barTop": 697.96875,
+              "labelBottom": 672.96875,
+              "overlap": false,
+              "mode": "drain"
+            }
+          ],
+          [
+            {
+              "numberTop": 128.46875,
+              "numberBottom": 148.46875,
+              "barTop": 152.46875,
+              "labelBottom": 127.46875,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 673.96875,
+              "numberBottom": 693.96875,
+              "barTop": 697.96875,
+              "labelBottom": 672.96875,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 128.46875,
+              "numberBottom": 148.46875,
+              "barTop": 152.46875,
+              "labelBottom": 127.46875,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 673.96875,
+              "numberBottom": 693.96875,
+              "barTop": 697.96875,
+              "labelBottom": 672.96875,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 128.46875,
+              "numberBottom": 148.46875,
+              "barTop": 152.46875,
+              "labelBottom": 127.46875,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 673.96875,
+              "numberBottom": 693.96875,
+              "barTop": 697.96875,
+              "labelBottom": 672.96875,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 128.46875,
+              "numberBottom": 148.46875,
+              "barTop": 152.46875,
+              "labelBottom": 127.46875,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 673.96875,
+              "numberBottom": 693.96875,
+              "barTop": 697.96875,
+              "labelBottom": 672.96875,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 128.46875,
+              "numberBottom": 148.46875,
+              "barTop": 152.46875,
+              "labelBottom": 127.46875,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 673.96875,
+              "numberBottom": 693.96875,
+              "barTop": 697.96875,
+              "labelBottom": 672.96875,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 128.46875,
+              "numberBottom": 148.46875,
+              "barTop": 152.46875,
+              "labelBottom": 127.46875,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 673.96875,
+              "numberBottom": 693.96875,
+              "barTop": 697.96875,
+              "labelBottom": 672.96875,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 128.46875,
+              "numberBottom": 148.46875,
+              "barTop": 152.46875,
+              "labelBottom": 127.46875,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 673.96875,
+              "numberBottom": 693.96875,
+              "barTop": 697.96875,
+              "labelBottom": 672.96875,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 128.46875,
+              "numberBottom": 148.46875,
+              "barTop": 152.46875,
+              "labelBottom": 127.46875,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 673.96875,
+              "numberBottom": 693.96875,
+              "barTop": 697.96875,
+              "labelBottom": 672.96875,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 128.46875,
+              "numberBottom": 148.46875,
+              "barTop": 152.46875,
+              "labelBottom": 127.46875,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 673.96875,
+              "numberBottom": 693.96875,
+              "barTop": 697.96875,
+              "labelBottom": 672.96875,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 128.46875,
+              "numberBottom": 148.46875,
+              "barTop": 152.46875,
+              "labelBottom": 127.46875,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 673.96875,
+              "numberBottom": 693.96875,
+              "barTop": 697.96875,
+              "labelBottom": 672.96875,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 128.46875,
+              "numberBottom": 148.46875,
+              "barTop": 152.46875,
+              "labelBottom": 127.46875,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 673.96875,
+              "numberBottom": 693.96875,
+              "barTop": 697.96875,
+              "labelBottom": 672.96875,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 128.46875,
+              "numberBottom": 148.46875,
+              "barTop": 152.46875,
+              "labelBottom": 127.46875,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 673.96875,
+              "numberBottom": 693.96875,
+              "barTop": 697.96875,
+              "labelBottom": 672.96875,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 128.46875,
+              "numberBottom": 148.46875,
+              "barTop": 152.46875,
+              "labelBottom": 127.46875,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 673.96875,
+              "numberBottom": 693.96875,
+              "barTop": 697.96875,
+              "labelBottom": 672.96875,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 128.46875,
+              "numberBottom": 148.46875,
+              "barTop": 152.46875,
+              "labelBottom": 127.46875,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 673.96875,
+              "numberBottom": 693.96875,
+              "barTop": 697.96875,
+              "labelBottom": 672.96875,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 128.46875,
+              "numberBottom": 148.46875,
+              "barTop": 152.46875,
+              "labelBottom": 127.46875,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 673.96875,
+              "numberBottom": 693.96875,
+              "barTop": 697.96875,
+              "labelBottom": 672.96875,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 128.46875,
+              "numberBottom": 148.46875,
+              "barTop": 152.46875,
+              "labelBottom": 127.46875,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 673.96875,
+              "numberBottom": 693.96875,
+              "barTop": 697.96875,
+              "labelBottom": 672.96875,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 128.46875,
+              "numberBottom": 148.46875,
+              "barTop": 152.46875,
+              "labelBottom": 127.46875,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 673.96875,
+              "numberBottom": 693.96875,
+              "barTop": 697.96875,
+              "labelBottom": 672.96875,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 128.46875,
+              "numberBottom": 148.46875,
+              "barTop": 152.46875,
+              "labelBottom": 127.46875,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 673.96875,
+              "numberBottom": 693.96875,
+              "barTop": 697.96875,
+              "labelBottom": 672.96875,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 128.46875,
+              "numberBottom": 148.46875,
+              "barTop": 152.46875,
+              "labelBottom": 127.46875,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 673.96875,
+              "numberBottom": 693.96875,
+              "barTop": 697.96875,
+              "labelBottom": 672.96875,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 128.46875,
+              "numberBottom": 148.46875,
+              "barTop": 152.46875,
+              "labelBottom": 127.46875,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 673.96875,
+              "numberBottom": 693.96875,
+              "barTop": 697.96875,
+              "labelBottom": 672.96875,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 128.46875,
+              "numberBottom": 148.46875,
+              "barTop": 152.46875,
+              "labelBottom": 127.46875,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 673.96875,
+              "numberBottom": 693.96875,
+              "barTop": 697.96875,
+              "labelBottom": 672.96875,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 128.46875,
+              "numberBottom": 148.46875,
+              "barTop": 152.46875,
+              "labelBottom": 127.46875,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 673.96875,
+              "numberBottom": 693.96875,
+              "barTop": 697.96875,
+              "labelBottom": 672.96875,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 128.46875,
+              "numberBottom": 148.46875,
+              "barTop": 152.46875,
+              "labelBottom": 127.46875,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 673.96875,
+              "numberBottom": 693.96875,
+              "barTop": 697.96875,
+              "labelBottom": 672.96875,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 128.46875,
+              "numberBottom": 148.46875,
+              "barTop": 152.46875,
+              "labelBottom": 127.46875,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 673.96875,
+              "numberBottom": 693.96875,
+              "barTop": 697.96875,
+              "labelBottom": 672.96875,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 128.46875,
+              "numberBottom": 148.46875,
+              "barTop": 152.46875,
+              "labelBottom": 127.46875,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 673.96875,
+              "numberBottom": 693.96875,
+              "barTop": 697.96875,
+              "labelBottom": 672.96875,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 128.46875,
+              "numberBottom": 148.46875,
+              "barTop": 152.46875,
+              "labelBottom": 127.46875,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 673.96875,
+              "numberBottom": 693.96875,
+              "barTop": 697.96875,
+              "labelBottom": 672.96875,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 128.46875,
+              "numberBottom": 148.46875,
+              "barTop": 152.46875,
+              "labelBottom": 127.46875,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 673.96875,
+              "numberBottom": 693.96875,
+              "barTop": 697.96875,
+              "labelBottom": 672.96875,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 128.46875,
+              "numberBottom": 148.46875,
+              "barTop": 152.46875,
+              "labelBottom": 127.46875,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 673.96875,
+              "numberBottom": 693.96875,
+              "barTop": 697.96875,
+              "labelBottom": 672.96875,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 128.46875,
+              "numberBottom": 148.46875,
+              "barTop": 152.46875,
+              "labelBottom": 127.46875,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 673.96875,
+              "numberBottom": 693.96875,
+              "barTop": 697.96875,
+              "labelBottom": 672.96875,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 128.46875,
+              "numberBottom": 148.46875,
+              "barTop": 152.46875,
+              "labelBottom": 127.46875,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 673.96875,
+              "numberBottom": 693.96875,
+              "barTop": 697.96875,
+              "labelBottom": 672.96875,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 128.46875,
+              "numberBottom": 148.46875,
+              "barTop": 152.46875,
+              "labelBottom": 127.46875,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 673.96875,
+              "numberBottom": 693.96875,
+              "barTop": 697.96875,
+              "labelBottom": 672.96875,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 128.46875,
+              "numberBottom": 148.46875,
+              "barTop": 152.46875,
+              "labelBottom": 127.46875,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 673.96875,
+              "numberBottom": 693.96875,
+              "barTop": 697.96875,
+              "labelBottom": 672.96875,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 128.46875,
+              "numberBottom": 148.46875,
+              "barTop": 152.46875,
+              "labelBottom": 127.46875,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 673.96875,
+              "numberBottom": 693.96875,
+              "barTop": 697.96875,
+              "labelBottom": 672.96875,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 128.46875,
+              "numberBottom": 148.46875,
+              "barTop": 152.46875,
+              "labelBottom": 127.46875,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 673.96875,
+              "numberBottom": 693.96875,
+              "barTop": 697.96875,
+              "labelBottom": 672.96875,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ]
+        ]
+      },
+      {
+        "health": 25,
+        "frames": [
+          [
+            {
+              "numberTop": 128.46875,
+              "numberBottom": 148.46875,
+              "barTop": 152.46875,
+              "labelBottom": 127.46875,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 673.96875,
+              "numberBottom": 693.96875,
+              "barTop": 697.96875,
+              "labelBottom": 672.96875,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 128.46875,
+              "numberBottom": 148.46875,
+              "barTop": 152.46875,
+              "labelBottom": 127.46875,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 673.96875,
+              "numberBottom": 693.96875,
+              "barTop": 697.96875,
+              "labelBottom": 672.96875,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 128.46875,
+              "numberBottom": 148.46875,
+              "barTop": 152.46875,
+              "labelBottom": 127.46875,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 673.96875,
+              "numberBottom": 693.96875,
+              "barTop": 697.96875,
+              "labelBottom": 672.96875,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 128.46875,
+              "numberBottom": 148.46875,
+              "barTop": 152.46875,
+              "labelBottom": 127.46875,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 673.96875,
+              "numberBottom": 693.96875,
+              "barTop": 697.96875,
+              "labelBottom": 672.96875,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 128.46875,
+              "numberBottom": 148.46875,
+              "barTop": 152.46875,
+              "labelBottom": 127.46875,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 673.96875,
+              "numberBottom": 693.96875,
+              "barTop": 697.96875,
+              "labelBottom": 672.96875,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 128.46875,
+              "numberBottom": 148.46875,
+              "barTop": 152.46875,
+              "labelBottom": 127.46875,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 673.96875,
+              "numberBottom": 693.96875,
+              "barTop": 697.96875,
+              "labelBottom": 672.96875,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 128.46875,
+              "numberBottom": 148.46875,
+              "barTop": 152.46875,
+              "labelBottom": 127.46875,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 673.96875,
+              "numberBottom": 693.96875,
+              "barTop": 697.96875,
+              "labelBottom": 672.96875,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 128.46875,
+              "numberBottom": 148.46875,
+              "barTop": 152.46875,
+              "labelBottom": 127.46875,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 673.96875,
+              "numberBottom": 693.96875,
+              "barTop": 697.96875,
+              "labelBottom": 672.96875,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 128.46875,
+              "numberBottom": 148.46875,
+              "barTop": 152.46875,
+              "labelBottom": 127.46875,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 673.96875,
+              "numberBottom": 693.96875,
+              "barTop": 697.96875,
+              "labelBottom": 672.96875,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 128.46875,
+              "numberBottom": 148.46875,
+              "barTop": 152.46875,
+              "labelBottom": 127.46875,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 673.96875,
+              "numberBottom": 693.96875,
+              "barTop": 697.96875,
+              "labelBottom": 672.96875,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 128.46875,
+              "numberBottom": 148.46875,
+              "barTop": 152.46875,
+              "labelBottom": 127.46875,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 673.96875,
+              "numberBottom": 693.96875,
+              "barTop": 697.96875,
+              "labelBottom": 672.96875,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 128.46875,
+              "numberBottom": 148.46875,
+              "barTop": 152.46875,
+              "labelBottom": 127.46875,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 673.96875,
+              "numberBottom": 693.96875,
+              "barTop": 697.96875,
+              "labelBottom": 672.96875,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 128.46875,
+              "numberBottom": 148.46875,
+              "barTop": 152.46875,
+              "labelBottom": 127.46875,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 673.96875,
+              "numberBottom": 693.96875,
+              "barTop": 697.96875,
+              "labelBottom": 672.96875,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 128.46875,
+              "numberBottom": 148.46875,
+              "barTop": 152.46875,
+              "labelBottom": 127.46875,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 673.96875,
+              "numberBottom": 693.96875,
+              "barTop": 697.96875,
+              "labelBottom": 672.96875,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 128.46875,
+              "numberBottom": 148.46875,
+              "barTop": 152.46875,
+              "labelBottom": 127.46875,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 673.96875,
+              "numberBottom": 693.96875,
+              "barTop": 697.96875,
+              "labelBottom": 672.96875,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 128.46875,
+              "numberBottom": 148.46875,
+              "barTop": 152.46875,
+              "labelBottom": 127.46875,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 673.96875,
+              "numberBottom": 693.96875,
+              "barTop": 697.96875,
+              "labelBottom": 672.96875,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 128.46875,
+              "numberBottom": 148.46875,
+              "barTop": 152.46875,
+              "labelBottom": 127.46875,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 673.96875,
+              "numberBottom": 693.96875,
+              "barTop": 697.96875,
+              "labelBottom": 672.96875,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 128.46875,
+              "numberBottom": 148.46875,
+              "barTop": 152.46875,
+              "labelBottom": 127.46875,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 673.96875,
+              "numberBottom": 693.96875,
+              "barTop": 697.96875,
+              "labelBottom": 672.96875,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 128.46875,
+              "numberBottom": 148.46875,
+              "barTop": 152.46875,
+              "labelBottom": 127.46875,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 673.96875,
+              "numberBottom": 693.96875,
+              "barTop": 697.96875,
+              "labelBottom": 672.96875,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 128.46875,
+              "numberBottom": 148.46875,
+              "barTop": 152.46875,
+              "labelBottom": 127.46875,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 673.96875,
+              "numberBottom": 693.96875,
+              "barTop": 697.96875,
+              "labelBottom": 672.96875,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 128.46875,
+              "numberBottom": 148.46875,
+              "barTop": 152.46875,
+              "labelBottom": 127.46875,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 673.96875,
+              "numberBottom": 693.96875,
+              "barTop": 697.96875,
+              "labelBottom": 672.96875,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 128.46875,
+              "numberBottom": 148.46875,
+              "barTop": 152.46875,
+              "labelBottom": 127.46875,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 673.96875,
+              "numberBottom": 693.96875,
+              "barTop": 697.96875,
+              "labelBottom": 672.96875,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 128.46875,
+              "numberBottom": 148.46875,
+              "barTop": 152.46875,
+              "labelBottom": 127.46875,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 673.96875,
+              "numberBottom": 693.96875,
+              "barTop": 697.96875,
+              "labelBottom": 672.96875,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 128.46875,
+              "numberBottom": 148.46875,
+              "barTop": 152.46875,
+              "labelBottom": 127.46875,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 673.96875,
+              "numberBottom": 693.96875,
+              "barTop": 697.96875,
+              "labelBottom": 672.96875,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 128.46875,
+              "numberBottom": 148.46875,
+              "barTop": 152.46875,
+              "labelBottom": 127.46875,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 673.96875,
+              "numberBottom": 693.96875,
+              "barTop": 697.96875,
+              "labelBottom": 672.96875,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 128.46875,
+              "numberBottom": 148.46875,
+              "barTop": 152.46875,
+              "labelBottom": 127.46875,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 673.96875,
+              "numberBottom": 693.96875,
+              "barTop": 697.96875,
+              "labelBottom": 672.96875,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 128.46875,
+              "numberBottom": 148.46875,
+              "barTop": 152.46875,
+              "labelBottom": 127.46875,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 673.96875,
+              "numberBottom": 693.96875,
+              "barTop": 697.96875,
+              "labelBottom": 672.96875,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 128.46875,
+              "numberBottom": 148.46875,
+              "barTop": 152.46875,
+              "labelBottom": 127.46875,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 673.96875,
+              "numberBottom": 693.96875,
+              "barTop": 697.96875,
+              "labelBottom": 672.96875,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 128.46875,
+              "numberBottom": 148.46875,
+              "barTop": 152.46875,
+              "labelBottom": 127.46875,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 673.96875,
+              "numberBottom": 693.96875,
+              "barTop": 697.96875,
+              "labelBottom": 672.96875,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 128.46875,
+              "numberBottom": 148.46875,
+              "barTop": 152.46875,
+              "labelBottom": 127.46875,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 673.96875,
+              "numberBottom": 693.96875,
+              "barTop": 697.96875,
+              "labelBottom": 672.96875,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 128.46875,
+              "numberBottom": 148.46875,
+              "barTop": 152.46875,
+              "labelBottom": 127.46875,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 673.96875,
+              "numberBottom": 693.96875,
+              "barTop": 697.96875,
+              "labelBottom": 672.96875,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 128.46875,
+              "numberBottom": 148.46875,
+              "barTop": 152.46875,
+              "labelBottom": 127.46875,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 673.96875,
+              "numberBottom": 693.96875,
+              "barTop": 697.96875,
+              "labelBottom": 672.96875,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 128.46875,
+              "numberBottom": 148.46875,
+              "barTop": 152.46875,
+              "labelBottom": 127.46875,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 673.96875,
+              "numberBottom": 693.96875,
+              "barTop": 697.96875,
+              "labelBottom": 672.96875,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 128.46875,
+              "numberBottom": 148.46875,
+              "barTop": 152.46875,
+              "labelBottom": 127.46875,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 673.96875,
+              "numberBottom": 693.96875,
+              "barTop": 697.96875,
+              "labelBottom": 672.96875,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 128.46875,
+              "numberBottom": 148.46875,
+              "barTop": 152.46875,
+              "labelBottom": 127.46875,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 673.96875,
+              "numberBottom": 693.96875,
+              "barTop": 697.96875,
+              "labelBottom": 672.96875,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 128.46875,
+              "numberBottom": 148.46875,
+              "barTop": 152.46875,
+              "labelBottom": 127.46875,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 673.96875,
+              "numberBottom": 693.96875,
+              "barTop": 697.96875,
+              "labelBottom": 672.96875,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "width": 844,
+    "height": 390,
+    "samples": [
+      {
+        "health": 4,
+        "frames": [
+          [
+            {
+              "numberTop": 111,
+              "numberBottom": 131,
+              "barTop": 135,
+              "labelBottom": 110,
+              "overlap": false,
+              "mode": "idle"
+            },
+            {
+              "numberTop": 362,
+              "numberBottom": 382,
+              "barTop": 386,
+              "labelBottom": 361,
+              "overlap": false,
+              "mode": "idle"
+            }
+          ],
+          [
+            {
+              "numberTop": 111,
+              "numberBottom": 131,
+              "barTop": 135,
+              "labelBottom": 110,
+              "overlap": false,
+              "mode": "hit"
+            },
+            {
+              "numberTop": 362,
+              "numberBottom": 382,
+              "barTop": 386,
+              "labelBottom": 361,
+              "overlap": false,
+              "mode": "hit"
+            }
+          ],
+          [
+            {
+              "numberTop": 111,
+              "numberBottom": 131,
+              "barTop": 135,
+              "labelBottom": 110,
+              "overlap": false,
+              "mode": "hit"
+            },
+            {
+              "numberTop": 362,
+              "numberBottom": 382,
+              "barTop": 386,
+              "labelBottom": 361,
+              "overlap": false,
+              "mode": "hit"
+            }
+          ],
+          [
+            {
+              "numberTop": 111,
+              "numberBottom": 131,
+              "barTop": 135,
+              "labelBottom": 110,
+              "overlap": false,
+              "mode": "hit"
+            },
+            {
+              "numberTop": 362,
+              "numberBottom": 382,
+              "barTop": 386,
+              "labelBottom": 361,
+              "overlap": false,
+              "mode": "hit"
+            }
+          ],
+          [
+            {
+              "numberTop": 111,
+              "numberBottom": 131,
+              "barTop": 135,
+              "labelBottom": 110,
+              "overlap": false,
+              "mode": "hit"
+            },
+            {
+              "numberTop": 362,
+              "numberBottom": 382,
+              "barTop": 386,
+              "labelBottom": 361,
+              "overlap": false,
+              "mode": "hit"
+            }
+          ],
+          [
+            {
+              "numberTop": 111,
+              "numberBottom": 131,
+              "barTop": 135,
+              "labelBottom": 110,
+              "overlap": false,
+              "mode": "hit"
+            },
+            {
+              "numberTop": 362,
+              "numberBottom": 382,
+              "barTop": 386,
+              "labelBottom": 361,
+              "overlap": false,
+              "mode": "hit"
+            }
+          ],
+          [
+            {
+              "numberTop": 111,
+              "numberBottom": 131,
+              "barTop": 135,
+              "labelBottom": 110,
+              "overlap": false,
+              "mode": "hit"
+            },
+            {
+              "numberTop": 362,
+              "numberBottom": 382,
+              "barTop": 386,
+              "labelBottom": 361,
+              "overlap": false,
+              "mode": "hit"
+            }
+          ],
+          [
+            {
+              "numberTop": 111,
+              "numberBottom": 131,
+              "barTop": 135,
+              "labelBottom": 110,
+              "overlap": false,
+              "mode": "hit"
+            },
+            {
+              "numberTop": 362,
+              "numberBottom": 382,
+              "barTop": 386,
+              "labelBottom": 361,
+              "overlap": false,
+              "mode": "hit"
+            }
+          ],
+          [
+            {
+              "numberTop": 111,
+              "numberBottom": 131,
+              "barTop": 135,
+              "labelBottom": 110,
+              "overlap": false,
+              "mode": "hit"
+            },
+            {
+              "numberTop": 362,
+              "numberBottom": 382,
+              "barTop": 386,
+              "labelBottom": 361,
+              "overlap": false,
+              "mode": "hit"
+            }
+          ],
+          [
+            {
+              "numberTop": 111,
+              "numberBottom": 131,
+              "barTop": 135,
+              "labelBottom": 110,
+              "overlap": false,
+              "mode": "hit"
+            },
+            {
+              "numberTop": 362,
+              "numberBottom": 382,
+              "barTop": 386,
+              "labelBottom": 361,
+              "overlap": false,
+              "mode": "hit"
+            }
+          ],
+          [
+            {
+              "numberTop": 111,
+              "numberBottom": 131,
+              "barTop": 135,
+              "labelBottom": 110,
+              "overlap": false,
+              "mode": "hit"
+            },
+            {
+              "numberTop": 362,
+              "numberBottom": 382,
+              "barTop": 386,
+              "labelBottom": 361,
+              "overlap": false,
+              "mode": "hit"
+            }
+          ],
+          [
+            {
+              "numberTop": 111,
+              "numberBottom": 131,
+              "barTop": 135,
+              "labelBottom": 110,
+              "overlap": false,
+              "mode": "hit"
+            },
+            {
+              "numberTop": 362,
+              "numberBottom": 382,
+              "barTop": 386,
+              "labelBottom": 361,
+              "overlap": false,
+              "mode": "hit"
+            }
+          ],
+          [
+            {
+              "numberTop": 111,
+              "numberBottom": 131,
+              "barTop": 135,
+              "labelBottom": 110,
+              "overlap": false,
+              "mode": "hit"
+            },
+            {
+              "numberTop": 362,
+              "numberBottom": 382,
+              "barTop": 386,
+              "labelBottom": 361,
+              "overlap": false,
+              "mode": "hit"
+            }
+          ],
+          [
+            {
+              "numberTop": 111,
+              "numberBottom": 131,
+              "barTop": 135,
+              "labelBottom": 110,
+              "overlap": false,
+              "mode": "hit"
+            },
+            {
+              "numberTop": 362,
+              "numberBottom": 382,
+              "barTop": 386,
+              "labelBottom": 361,
+              "overlap": false,
+              "mode": "hit"
+            }
+          ],
+          [
+            {
+              "numberTop": 111,
+              "numberBottom": 131,
+              "barTop": 135,
+              "labelBottom": 110,
+              "overlap": false,
+              "mode": "hit"
+            },
+            {
+              "numberTop": 362,
+              "numberBottom": 382,
+              "barTop": 386,
+              "labelBottom": 361,
+              "overlap": false,
+              "mode": "hit"
+            }
+          ],
+          [
+            {
+              "numberTop": 111,
+              "numberBottom": 131,
+              "barTop": 135,
+              "labelBottom": 110,
+              "overlap": false,
+              "mode": "hit"
+            },
+            {
+              "numberTop": 362,
+              "numberBottom": 382,
+              "barTop": 386,
+              "labelBottom": 361,
+              "overlap": false,
+              "mode": "hit"
+            }
+          ],
+          [
+            {
+              "numberTop": 111,
+              "numberBottom": 131,
+              "barTop": 135,
+              "labelBottom": 110,
+              "overlap": false,
+              "mode": "hit"
+            },
+            {
+              "numberTop": 362,
+              "numberBottom": 382,
+              "barTop": 386,
+              "labelBottom": 361,
+              "overlap": false,
+              "mode": "hit"
+            }
+          ],
+          [
+            {
+              "numberTop": 111,
+              "numberBottom": 131,
+              "barTop": 135,
+              "labelBottom": 110,
+              "overlap": false,
+              "mode": "hit"
+            },
+            {
+              "numberTop": 362,
+              "numberBottom": 382,
+              "barTop": 386,
+              "labelBottom": 361,
+              "overlap": false,
+              "mode": "hit"
+            }
+          ],
+          [
+            {
+              "numberTop": 111,
+              "numberBottom": 131,
+              "barTop": 135,
+              "labelBottom": 110,
+              "overlap": false,
+              "mode": "hit"
+            },
+            {
+              "numberTop": 362,
+              "numberBottom": 382,
+              "barTop": 386,
+              "labelBottom": 361,
+              "overlap": false,
+              "mode": "hit"
+            }
+          ],
+          [
+            {
+              "numberTop": 111,
+              "numberBottom": 131,
+              "barTop": 135,
+              "labelBottom": 110,
+              "overlap": false,
+              "mode": "hit"
+            },
+            {
+              "numberTop": 362,
+              "numberBottom": 382,
+              "barTop": 386,
+              "labelBottom": 361,
+              "overlap": false,
+              "mode": "hit"
+            }
+          ],
+          [
+            {
+              "numberTop": 111,
+              "numberBottom": 131,
+              "barTop": 135,
+              "labelBottom": 110,
+              "overlap": false,
+              "mode": "hit"
+            },
+            {
+              "numberTop": 362,
+              "numberBottom": 382,
+              "barTop": 386,
+              "labelBottom": 361,
+              "overlap": false,
+              "mode": "hit"
+            }
+          ],
+          [
+            {
+              "numberTop": 111,
+              "numberBottom": 131,
+              "barTop": 135,
+              "labelBottom": 110,
+              "overlap": false,
+              "mode": "hit"
+            },
+            {
+              "numberTop": 362,
+              "numberBottom": 382,
+              "barTop": 386,
+              "labelBottom": 361,
+              "overlap": false,
+              "mode": "hit"
+            }
+          ],
+          [
+            {
+              "numberTop": 111,
+              "numberBottom": 131,
+              "barTop": 135,
+              "labelBottom": 110,
+              "overlap": false,
+              "mode": "hit"
+            },
+            {
+              "numberTop": 362,
+              "numberBottom": 382,
+              "barTop": 386,
+              "labelBottom": 361,
+              "overlap": false,
+              "mode": "hit"
+            }
+          ],
+          [
+            {
+              "numberTop": 111,
+              "numberBottom": 131,
+              "barTop": 135,
+              "labelBottom": 110,
+              "overlap": false,
+              "mode": "hit"
+            },
+            {
+              "numberTop": 362,
+              "numberBottom": 382,
+              "barTop": 386,
+              "labelBottom": 361,
+              "overlap": false,
+              "mode": "hit"
+            }
+          ],
+          [
+            {
+              "numberTop": 111,
+              "numberBottom": 131,
+              "barTop": 135,
+              "labelBottom": 110,
+              "overlap": false,
+              "mode": "hit"
+            },
+            {
+              "numberTop": 362,
+              "numberBottom": 382,
+              "barTop": 386,
+              "labelBottom": 361,
+              "overlap": false,
+              "mode": "hit"
+            }
+          ],
+          [
+            {
+              "numberTop": 111,
+              "numberBottom": 131,
+              "barTop": 135,
+              "labelBottom": 110,
+              "overlap": false,
+              "mode": "hit"
+            },
+            {
+              "numberTop": 362,
+              "numberBottom": 382,
+              "barTop": 386,
+              "labelBottom": 361,
+              "overlap": false,
+              "mode": "hit"
+            }
+          ],
+          [
+            {
+              "numberTop": 111,
+              "numberBottom": 131,
+              "barTop": 135,
+              "labelBottom": 110,
+              "overlap": false,
+              "mode": "hit"
+            },
+            {
+              "numberTop": 362,
+              "numberBottom": 382,
+              "barTop": 386,
+              "labelBottom": 361,
+              "overlap": false,
+              "mode": "hit"
+            }
+          ],
+          [
+            {
+              "numberTop": 111,
+              "numberBottom": 131,
+              "barTop": 135,
+              "labelBottom": 110,
+              "overlap": false,
+              "mode": "hit"
+            },
+            {
+              "numberTop": 362,
+              "numberBottom": 382,
+              "barTop": 386,
+              "labelBottom": 361,
+              "overlap": false,
+              "mode": "hit"
+            }
+          ],
+          [
+            {
+              "numberTop": 111,
+              "numberBottom": 131,
+              "barTop": 135,
+              "labelBottom": 110,
+              "overlap": false,
+              "mode": "hit"
+            },
+            {
+              "numberTop": 362,
+              "numberBottom": 382,
+              "barTop": 386,
+              "labelBottom": 361,
+              "overlap": false,
+              "mode": "hit"
+            }
+          ],
+          [
+            {
+              "numberTop": 111,
+              "numberBottom": 131,
+              "barTop": 135,
+              "labelBottom": 110,
+              "overlap": false,
+              "mode": "hit"
+            },
+            {
+              "numberTop": 362,
+              "numberBottom": 382,
+              "barTop": 386,
+              "labelBottom": 361,
+              "overlap": false,
+              "mode": "hit"
+            }
+          ],
+          [
+            {
+              "numberTop": 111,
+              "numberBottom": 131,
+              "barTop": 135,
+              "labelBottom": 110,
+              "overlap": false,
+              "mode": "hit"
+            },
+            {
+              "numberTop": 362,
+              "numberBottom": 382,
+              "barTop": 386,
+              "labelBottom": 361,
+              "overlap": false,
+              "mode": "hit"
+            }
+          ],
+          [
+            {
+              "numberTop": 111,
+              "numberBottom": 131,
+              "barTop": 135,
+              "labelBottom": 110,
+              "overlap": false,
+              "mode": "hit"
+            },
+            {
+              "numberTop": 362,
+              "numberBottom": 382,
+              "barTop": 386,
+              "labelBottom": 361,
+              "overlap": false,
+              "mode": "hit"
+            }
+          ],
+          [
+            {
+              "numberTop": 111,
+              "numberBottom": 131,
+              "barTop": 135,
+              "labelBottom": 110,
+              "overlap": false,
+              "mode": "drain"
+            },
+            {
+              "numberTop": 362,
+              "numberBottom": 382,
+              "barTop": 386,
+              "labelBottom": 361,
+              "overlap": false,
+              "mode": "drain"
+            }
+          ],
+          [
+            {
+              "numberTop": 111,
+              "numberBottom": 131,
+              "barTop": 135,
+              "labelBottom": 110,
+              "overlap": false,
+              "mode": "drain"
+            },
+            {
+              "numberTop": 362,
+              "numberBottom": 382,
+              "barTop": 386,
+              "labelBottom": 361,
+              "overlap": false,
+              "mode": "drain"
+            }
+          ],
+          [
+            {
+              "numberTop": 111,
+              "numberBottom": 131,
+              "barTop": 135,
+              "labelBottom": 110,
+              "overlap": false,
+              "mode": "drain"
+            },
+            {
+              "numberTop": 362,
+              "numberBottom": 382,
+              "barTop": 386,
+              "labelBottom": 361,
+              "overlap": false,
+              "mode": "drain"
+            }
+          ],
+          [
+            {
+              "numberTop": 111,
+              "numberBottom": 131,
+              "barTop": 135,
+              "labelBottom": 110,
+              "overlap": false,
+              "mode": "drain"
+            },
+            {
+              "numberTop": 362,
+              "numberBottom": 382,
+              "barTop": 386,
+              "labelBottom": 361,
+              "overlap": false,
+              "mode": "drain"
+            }
+          ]
+        ]
+      },
+      {
+        "health": 12,
+        "frames": [
+          [
+            {
+              "numberTop": 111,
+              "numberBottom": 131,
+              "barTop": 135,
+              "labelBottom": 110,
+              "overlap": false,
+              "mode": "drain"
+            },
+            {
+              "numberTop": 362,
+              "numberBottom": 382,
+              "barTop": 386,
+              "labelBottom": 361,
+              "overlap": false,
+              "mode": "drain"
+            }
+          ],
+          [
+            {
+              "numberTop": 111,
+              "numberBottom": 131,
+              "barTop": 135,
+              "labelBottom": 110,
+              "overlap": false,
+              "mode": "drain"
+            },
+            {
+              "numberTop": 362,
+              "numberBottom": 382,
+              "barTop": 386,
+              "labelBottom": 361,
+              "overlap": false,
+              "mode": "drain"
+            }
+          ],
+          [
+            {
+              "numberTop": 111,
+              "numberBottom": 131,
+              "barTop": 135,
+              "labelBottom": 110,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 362,
+              "numberBottom": 382,
+              "barTop": 386,
+              "labelBottom": 361,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 111,
+              "numberBottom": 131,
+              "barTop": 135,
+              "labelBottom": 110,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 362,
+              "numberBottom": 382,
+              "barTop": 386,
+              "labelBottom": 361,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 111,
+              "numberBottom": 131,
+              "barTop": 135,
+              "labelBottom": 110,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 362,
+              "numberBottom": 382,
+              "barTop": 386,
+              "labelBottom": 361,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 111,
+              "numberBottom": 131,
+              "barTop": 135,
+              "labelBottom": 110,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 362,
+              "numberBottom": 382,
+              "barTop": 386,
+              "labelBottom": 361,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 111,
+              "numberBottom": 131,
+              "barTop": 135,
+              "labelBottom": 110,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 362,
+              "numberBottom": 382,
+              "barTop": 386,
+              "labelBottom": 361,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 111,
+              "numberBottom": 131,
+              "barTop": 135,
+              "labelBottom": 110,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 362,
+              "numberBottom": 382,
+              "barTop": 386,
+              "labelBottom": 361,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 111,
+              "numberBottom": 131,
+              "barTop": 135,
+              "labelBottom": 110,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 362,
+              "numberBottom": 382,
+              "barTop": 386,
+              "labelBottom": 361,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 111,
+              "numberBottom": 131,
+              "barTop": 135,
+              "labelBottom": 110,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 362,
+              "numberBottom": 382,
+              "barTop": 386,
+              "labelBottom": 361,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 111,
+              "numberBottom": 131,
+              "barTop": 135,
+              "labelBottom": 110,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 362,
+              "numberBottom": 382,
+              "barTop": 386,
+              "labelBottom": 361,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 111,
+              "numberBottom": 131,
+              "barTop": 135,
+              "labelBottom": 110,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 362,
+              "numberBottom": 382,
+              "barTop": 386,
+              "labelBottom": 361,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 111,
+              "numberBottom": 131,
+              "barTop": 135,
+              "labelBottom": 110,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 362,
+              "numberBottom": 382,
+              "barTop": 386,
+              "labelBottom": 361,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 111,
+              "numberBottom": 131,
+              "barTop": 135,
+              "labelBottom": 110,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 362,
+              "numberBottom": 382,
+              "barTop": 386,
+              "labelBottom": 361,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 111,
+              "numberBottom": 131,
+              "barTop": 135,
+              "labelBottom": 110,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 362,
+              "numberBottom": 382,
+              "barTop": 386,
+              "labelBottom": 361,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 111,
+              "numberBottom": 131,
+              "barTop": 135,
+              "labelBottom": 110,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 362,
+              "numberBottom": 382,
+              "barTop": 386,
+              "labelBottom": 361,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 111,
+              "numberBottom": 131,
+              "barTop": 135,
+              "labelBottom": 110,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 362,
+              "numberBottom": 382,
+              "barTop": 386,
+              "labelBottom": 361,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 111,
+              "numberBottom": 131,
+              "barTop": 135,
+              "labelBottom": 110,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 362,
+              "numberBottom": 382,
+              "barTop": 386,
+              "labelBottom": 361,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 111,
+              "numberBottom": 131,
+              "barTop": 135,
+              "labelBottom": 110,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 362,
+              "numberBottom": 382,
+              "barTop": 386,
+              "labelBottom": 361,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 111,
+              "numberBottom": 131,
+              "barTop": 135,
+              "labelBottom": 110,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 362,
+              "numberBottom": 382,
+              "barTop": 386,
+              "labelBottom": 361,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 111,
+              "numberBottom": 131,
+              "barTop": 135,
+              "labelBottom": 110,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 362,
+              "numberBottom": 382,
+              "barTop": 386,
+              "labelBottom": 361,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 111,
+              "numberBottom": 131,
+              "barTop": 135,
+              "labelBottom": 110,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 362,
+              "numberBottom": 382,
+              "barTop": 386,
+              "labelBottom": 361,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 111,
+              "numberBottom": 131,
+              "barTop": 135,
+              "labelBottom": 110,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 362,
+              "numberBottom": 382,
+              "barTop": 386,
+              "labelBottom": 361,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 111,
+              "numberBottom": 131,
+              "barTop": 135,
+              "labelBottom": 110,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 362,
+              "numberBottom": 382,
+              "barTop": 386,
+              "labelBottom": 361,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 111,
+              "numberBottom": 131,
+              "barTop": 135,
+              "labelBottom": 110,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 362,
+              "numberBottom": 382,
+              "barTop": 386,
+              "labelBottom": 361,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 111,
+              "numberBottom": 131,
+              "barTop": 135,
+              "labelBottom": 110,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 362,
+              "numberBottom": 382,
+              "barTop": 386,
+              "labelBottom": 361,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 111,
+              "numberBottom": 131,
+              "barTop": 135,
+              "labelBottom": 110,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 362,
+              "numberBottom": 382,
+              "barTop": 386,
+              "labelBottom": 361,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 111,
+              "numberBottom": 131,
+              "barTop": 135,
+              "labelBottom": 110,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 362,
+              "numberBottom": 382,
+              "barTop": 386,
+              "labelBottom": 361,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 111,
+              "numberBottom": 131,
+              "barTop": 135,
+              "labelBottom": 110,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 362,
+              "numberBottom": 382,
+              "barTop": 386,
+              "labelBottom": 361,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 111,
+              "numberBottom": 131,
+              "barTop": 135,
+              "labelBottom": 110,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 362,
+              "numberBottom": 382,
+              "barTop": 386,
+              "labelBottom": 361,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 111,
+              "numberBottom": 131,
+              "barTop": 135,
+              "labelBottom": 110,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 362,
+              "numberBottom": 382,
+              "barTop": 386,
+              "labelBottom": 361,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 111,
+              "numberBottom": 131,
+              "barTop": 135,
+              "labelBottom": 110,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 362,
+              "numberBottom": 382,
+              "barTop": 386,
+              "labelBottom": 361,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 111,
+              "numberBottom": 131,
+              "barTop": 135,
+              "labelBottom": 110,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 362,
+              "numberBottom": 382,
+              "barTop": 386,
+              "labelBottom": 361,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 111,
+              "numberBottom": 131,
+              "barTop": 135,
+              "labelBottom": 110,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 362,
+              "numberBottom": 382,
+              "barTop": 386,
+              "labelBottom": 361,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 111,
+              "numberBottom": 131,
+              "barTop": 135,
+              "labelBottom": 110,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 362,
+              "numberBottom": 382,
+              "barTop": 386,
+              "labelBottom": 361,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 111,
+              "numberBottom": 131,
+              "barTop": 135,
+              "labelBottom": 110,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 362,
+              "numberBottom": 382,
+              "barTop": 386,
+              "labelBottom": 361,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ]
+        ]
+      },
+      {
+        "health": 25,
+        "frames": [
+          [
+            {
+              "numberTop": 111,
+              "numberBottom": 131,
+              "barTop": 135,
+              "labelBottom": 110,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 362,
+              "numberBottom": 382,
+              "barTop": 386,
+              "labelBottom": 361,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 111,
+              "numberBottom": 131,
+              "barTop": 135,
+              "labelBottom": 110,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 362,
+              "numberBottom": 382,
+              "barTop": 386,
+              "labelBottom": 361,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 111,
+              "numberBottom": 131,
+              "barTop": 135,
+              "labelBottom": 110,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 362,
+              "numberBottom": 382,
+              "barTop": 386,
+              "labelBottom": 361,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 111,
+              "numberBottom": 131,
+              "barTop": 135,
+              "labelBottom": 110,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 362,
+              "numberBottom": 382,
+              "barTop": 386,
+              "labelBottom": 361,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 111,
+              "numberBottom": 131,
+              "barTop": 135,
+              "labelBottom": 110,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 362,
+              "numberBottom": 382,
+              "barTop": 386,
+              "labelBottom": 361,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 111,
+              "numberBottom": 131,
+              "barTop": 135,
+              "labelBottom": 110,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 362,
+              "numberBottom": 382,
+              "barTop": 386,
+              "labelBottom": 361,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 111,
+              "numberBottom": 131,
+              "barTop": 135,
+              "labelBottom": 110,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 362,
+              "numberBottom": 382,
+              "barTop": 386,
+              "labelBottom": 361,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 111,
+              "numberBottom": 131,
+              "barTop": 135,
+              "labelBottom": 110,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 362,
+              "numberBottom": 382,
+              "barTop": 386,
+              "labelBottom": 361,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 111,
+              "numberBottom": 131,
+              "barTop": 135,
+              "labelBottom": 110,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 362,
+              "numberBottom": 382,
+              "barTop": 386,
+              "labelBottom": 361,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 111,
+              "numberBottom": 131,
+              "barTop": 135,
+              "labelBottom": 110,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 362,
+              "numberBottom": 382,
+              "barTop": 386,
+              "labelBottom": 361,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 111,
+              "numberBottom": 131,
+              "barTop": 135,
+              "labelBottom": 110,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 362,
+              "numberBottom": 382,
+              "barTop": 386,
+              "labelBottom": 361,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 111,
+              "numberBottom": 131,
+              "barTop": 135,
+              "labelBottom": 110,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 362,
+              "numberBottom": 382,
+              "barTop": 386,
+              "labelBottom": 361,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 111,
+              "numberBottom": 131,
+              "barTop": 135,
+              "labelBottom": 110,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 362,
+              "numberBottom": 382,
+              "barTop": 386,
+              "labelBottom": 361,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 111,
+              "numberBottom": 131,
+              "barTop": 135,
+              "labelBottom": 110,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 362,
+              "numberBottom": 382,
+              "barTop": 386,
+              "labelBottom": 361,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 111,
+              "numberBottom": 131,
+              "barTop": 135,
+              "labelBottom": 110,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 362,
+              "numberBottom": 382,
+              "barTop": 386,
+              "labelBottom": 361,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 111,
+              "numberBottom": 131,
+              "barTop": 135,
+              "labelBottom": 110,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 362,
+              "numberBottom": 382,
+              "barTop": 386,
+              "labelBottom": 361,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 111,
+              "numberBottom": 131,
+              "barTop": 135,
+              "labelBottom": 110,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 362,
+              "numberBottom": 382,
+              "barTop": 386,
+              "labelBottom": 361,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 111,
+              "numberBottom": 131,
+              "barTop": 135,
+              "labelBottom": 110,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 362,
+              "numberBottom": 382,
+              "barTop": 386,
+              "labelBottom": 361,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 111,
+              "numberBottom": 131,
+              "barTop": 135,
+              "labelBottom": 110,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 362,
+              "numberBottom": 382,
+              "barTop": 386,
+              "labelBottom": 361,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 111,
+              "numberBottom": 131,
+              "barTop": 135,
+              "labelBottom": 110,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 362,
+              "numberBottom": 382,
+              "barTop": 386,
+              "labelBottom": 361,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 111,
+              "numberBottom": 131,
+              "barTop": 135,
+              "labelBottom": 110,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 362,
+              "numberBottom": 382,
+              "barTop": 386,
+              "labelBottom": 361,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 111,
+              "numberBottom": 131,
+              "barTop": 135,
+              "labelBottom": 110,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 362,
+              "numberBottom": 382,
+              "barTop": 386,
+              "labelBottom": 361,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 111,
+              "numberBottom": 131,
+              "barTop": 135,
+              "labelBottom": 110,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 362,
+              "numberBottom": 382,
+              "barTop": 386,
+              "labelBottom": 361,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 111,
+              "numberBottom": 131,
+              "barTop": 135,
+              "labelBottom": 110,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 362,
+              "numberBottom": 382,
+              "barTop": 386,
+              "labelBottom": 361,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 111,
+              "numberBottom": 131,
+              "barTop": 135,
+              "labelBottom": 110,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 362,
+              "numberBottom": 382,
+              "barTop": 386,
+              "labelBottom": 361,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 111,
+              "numberBottom": 131,
+              "barTop": 135,
+              "labelBottom": 110,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 362,
+              "numberBottom": 382,
+              "barTop": 386,
+              "labelBottom": 361,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 111,
+              "numberBottom": 131,
+              "barTop": 135,
+              "labelBottom": 110,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 362,
+              "numberBottom": 382,
+              "barTop": 386,
+              "labelBottom": 361,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 111,
+              "numberBottom": 131,
+              "barTop": 135,
+              "labelBottom": 110,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 362,
+              "numberBottom": 382,
+              "barTop": 386,
+              "labelBottom": 361,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 111,
+              "numberBottom": 131,
+              "barTop": 135,
+              "labelBottom": 110,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 362,
+              "numberBottom": 382,
+              "barTop": 386,
+              "labelBottom": 361,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 111,
+              "numberBottom": 131,
+              "barTop": 135,
+              "labelBottom": 110,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 362,
+              "numberBottom": 382,
+              "barTop": 386,
+              "labelBottom": 361,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 111,
+              "numberBottom": 131,
+              "barTop": 135,
+              "labelBottom": 110,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 362,
+              "numberBottom": 382,
+              "barTop": 386,
+              "labelBottom": 361,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 111,
+              "numberBottom": 131,
+              "barTop": 135,
+              "labelBottom": 110,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 362,
+              "numberBottom": 382,
+              "barTop": 386,
+              "labelBottom": 361,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 111,
+              "numberBottom": 131,
+              "barTop": 135,
+              "labelBottom": 110,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 362,
+              "numberBottom": 382,
+              "barTop": 386,
+              "labelBottom": 361,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 111,
+              "numberBottom": 131,
+              "barTop": 135,
+              "labelBottom": 110,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 362,
+              "numberBottom": 382,
+              "barTop": 386,
+              "labelBottom": 361,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 111,
+              "numberBottom": 131,
+              "barTop": 135,
+              "labelBottom": 110,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 362,
+              "numberBottom": 382,
+              "barTop": 386,
+              "labelBottom": 361,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 111,
+              "numberBottom": 131,
+              "barTop": 135,
+              "labelBottom": 110,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 362,
+              "numberBottom": 382,
+              "barTop": 386,
+              "labelBottom": 361,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "width": 1440,
+    "height": 900,
+    "samples": [
+      {
+        "health": 4,
+        "frames": [
+          [
+            {
+              "numberTop": 410,
+              "numberBottom": 444,
+              "barTop": 450,
+              "labelBottom": 409,
+              "overlap": false,
+              "mode": "idle"
+            },
+            {
+              "numberTop": 643,
+              "numberBottom": 677,
+              "barTop": 683,
+              "labelBottom": 642,
+              "overlap": false,
+              "mode": "idle"
+            }
+          ],
+          [
+            {
+              "numberTop": 410,
+              "numberBottom": 444,
+              "barTop": 450,
+              "labelBottom": 409,
+              "overlap": false,
+              "mode": "hit"
+            },
+            {
+              "numberTop": 643,
+              "numberBottom": 677,
+              "barTop": 683,
+              "labelBottom": 642,
+              "overlap": false,
+              "mode": "hit"
+            }
+          ],
+          [
+            {
+              "numberTop": 410,
+              "numberBottom": 444,
+              "barTop": 450,
+              "labelBottom": 409,
+              "overlap": false,
+              "mode": "hit"
+            },
+            {
+              "numberTop": 643,
+              "numberBottom": 677,
+              "barTop": 683,
+              "labelBottom": 642,
+              "overlap": false,
+              "mode": "hit"
+            }
+          ],
+          [
+            {
+              "numberTop": 410,
+              "numberBottom": 444,
+              "barTop": 450,
+              "labelBottom": 409,
+              "overlap": false,
+              "mode": "hit"
+            },
+            {
+              "numberTop": 643,
+              "numberBottom": 677,
+              "barTop": 683,
+              "labelBottom": 642,
+              "overlap": false,
+              "mode": "hit"
+            }
+          ],
+          [
+            {
+              "numberTop": 410,
+              "numberBottom": 444,
+              "barTop": 450,
+              "labelBottom": 409,
+              "overlap": false,
+              "mode": "hit"
+            },
+            {
+              "numberTop": 643,
+              "numberBottom": 677,
+              "barTop": 683,
+              "labelBottom": 642,
+              "overlap": false,
+              "mode": "hit"
+            }
+          ],
+          [
+            {
+              "numberTop": 410,
+              "numberBottom": 444,
+              "barTop": 450,
+              "labelBottom": 409,
+              "overlap": false,
+              "mode": "hit"
+            },
+            {
+              "numberTop": 643,
+              "numberBottom": 677,
+              "barTop": 683,
+              "labelBottom": 642,
+              "overlap": false,
+              "mode": "hit"
+            }
+          ],
+          [
+            {
+              "numberTop": 410,
+              "numberBottom": 444,
+              "barTop": 450,
+              "labelBottom": 409,
+              "overlap": false,
+              "mode": "hit"
+            },
+            {
+              "numberTop": 643,
+              "numberBottom": 677,
+              "barTop": 683,
+              "labelBottom": 642,
+              "overlap": false,
+              "mode": "hit"
+            }
+          ],
+          [
+            {
+              "numberTop": 410,
+              "numberBottom": 444,
+              "barTop": 450,
+              "labelBottom": 409,
+              "overlap": false,
+              "mode": "hit"
+            },
+            {
+              "numberTop": 643,
+              "numberBottom": 677,
+              "barTop": 683,
+              "labelBottom": 642,
+              "overlap": false,
+              "mode": "hit"
+            }
+          ],
+          [
+            {
+              "numberTop": 410,
+              "numberBottom": 444,
+              "barTop": 450,
+              "labelBottom": 409,
+              "overlap": false,
+              "mode": "hit"
+            },
+            {
+              "numberTop": 643,
+              "numberBottom": 677,
+              "barTop": 683,
+              "labelBottom": 642,
+              "overlap": false,
+              "mode": "hit"
+            }
+          ],
+          [
+            {
+              "numberTop": 410,
+              "numberBottom": 444,
+              "barTop": 450,
+              "labelBottom": 409,
+              "overlap": false,
+              "mode": "hit"
+            },
+            {
+              "numberTop": 643,
+              "numberBottom": 677,
+              "barTop": 683,
+              "labelBottom": 642,
+              "overlap": false,
+              "mode": "hit"
+            }
+          ],
+          [
+            {
+              "numberTop": 410,
+              "numberBottom": 444,
+              "barTop": 450,
+              "labelBottom": 409,
+              "overlap": false,
+              "mode": "hit"
+            },
+            {
+              "numberTop": 643,
+              "numberBottom": 677,
+              "barTop": 683,
+              "labelBottom": 642,
+              "overlap": false,
+              "mode": "hit"
+            }
+          ],
+          [
+            {
+              "numberTop": 410,
+              "numberBottom": 444,
+              "barTop": 450,
+              "labelBottom": 409,
+              "overlap": false,
+              "mode": "hit"
+            },
+            {
+              "numberTop": 643,
+              "numberBottom": 677,
+              "barTop": 683,
+              "labelBottom": 642,
+              "overlap": false,
+              "mode": "hit"
+            }
+          ],
+          [
+            {
+              "numberTop": 410,
+              "numberBottom": 444,
+              "barTop": 450,
+              "labelBottom": 409,
+              "overlap": false,
+              "mode": "hit"
+            },
+            {
+              "numberTop": 643,
+              "numberBottom": 677,
+              "barTop": 683,
+              "labelBottom": 642,
+              "overlap": false,
+              "mode": "hit"
+            }
+          ],
+          [
+            {
+              "numberTop": 410,
+              "numberBottom": 444,
+              "barTop": 450,
+              "labelBottom": 409,
+              "overlap": false,
+              "mode": "hit"
+            },
+            {
+              "numberTop": 643,
+              "numberBottom": 677,
+              "barTop": 683,
+              "labelBottom": 642,
+              "overlap": false,
+              "mode": "hit"
+            }
+          ],
+          [
+            {
+              "numberTop": 410,
+              "numberBottom": 444,
+              "barTop": 450,
+              "labelBottom": 409,
+              "overlap": false,
+              "mode": "hit"
+            },
+            {
+              "numberTop": 643,
+              "numberBottom": 677,
+              "barTop": 683,
+              "labelBottom": 642,
+              "overlap": false,
+              "mode": "hit"
+            }
+          ],
+          [
+            {
+              "numberTop": 410,
+              "numberBottom": 444,
+              "barTop": 450,
+              "labelBottom": 409,
+              "overlap": false,
+              "mode": "hit"
+            },
+            {
+              "numberTop": 643,
+              "numberBottom": 677,
+              "barTop": 683,
+              "labelBottom": 642,
+              "overlap": false,
+              "mode": "hit"
+            }
+          ],
+          [
+            {
+              "numberTop": 410,
+              "numberBottom": 444,
+              "barTop": 450,
+              "labelBottom": 409,
+              "overlap": false,
+              "mode": "hit"
+            },
+            {
+              "numberTop": 643,
+              "numberBottom": 677,
+              "barTop": 683,
+              "labelBottom": 642,
+              "overlap": false,
+              "mode": "hit"
+            }
+          ],
+          [
+            {
+              "numberTop": 410,
+              "numberBottom": 444,
+              "barTop": 450,
+              "labelBottom": 409,
+              "overlap": false,
+              "mode": "hit"
+            },
+            {
+              "numberTop": 643,
+              "numberBottom": 677,
+              "barTop": 683,
+              "labelBottom": 642,
+              "overlap": false,
+              "mode": "hit"
+            }
+          ],
+          [
+            {
+              "numberTop": 410,
+              "numberBottom": 444,
+              "barTop": 450,
+              "labelBottom": 409,
+              "overlap": false,
+              "mode": "hit"
+            },
+            {
+              "numberTop": 643,
+              "numberBottom": 677,
+              "barTop": 683,
+              "labelBottom": 642,
+              "overlap": false,
+              "mode": "hit"
+            }
+          ],
+          [
+            {
+              "numberTop": 410,
+              "numberBottom": 444,
+              "barTop": 450,
+              "labelBottom": 409,
+              "overlap": false,
+              "mode": "hit"
+            },
+            {
+              "numberTop": 643,
+              "numberBottom": 677,
+              "barTop": 683,
+              "labelBottom": 642,
+              "overlap": false,
+              "mode": "hit"
+            }
+          ],
+          [
+            {
+              "numberTop": 410,
+              "numberBottom": 444,
+              "barTop": 450,
+              "labelBottom": 409,
+              "overlap": false,
+              "mode": "hit"
+            },
+            {
+              "numberTop": 643,
+              "numberBottom": 677,
+              "barTop": 683,
+              "labelBottom": 642,
+              "overlap": false,
+              "mode": "hit"
+            }
+          ],
+          [
+            {
+              "numberTop": 410,
+              "numberBottom": 444,
+              "barTop": 450,
+              "labelBottom": 409,
+              "overlap": false,
+              "mode": "hit"
+            },
+            {
+              "numberTop": 643,
+              "numberBottom": 677,
+              "barTop": 683,
+              "labelBottom": 642,
+              "overlap": false,
+              "mode": "hit"
+            }
+          ],
+          [
+            {
+              "numberTop": 410,
+              "numberBottom": 444,
+              "barTop": 450,
+              "labelBottom": 409,
+              "overlap": false,
+              "mode": "hit"
+            },
+            {
+              "numberTop": 643,
+              "numberBottom": 677,
+              "barTop": 683,
+              "labelBottom": 642,
+              "overlap": false,
+              "mode": "hit"
+            }
+          ],
+          [
+            {
+              "numberTop": 410,
+              "numberBottom": 444,
+              "barTop": 450,
+              "labelBottom": 409,
+              "overlap": false,
+              "mode": "hit"
+            },
+            {
+              "numberTop": 643,
+              "numberBottom": 677,
+              "barTop": 683,
+              "labelBottom": 642,
+              "overlap": false,
+              "mode": "hit"
+            }
+          ],
+          [
+            {
+              "numberTop": 410,
+              "numberBottom": 444,
+              "barTop": 450,
+              "labelBottom": 409,
+              "overlap": false,
+              "mode": "hit"
+            },
+            {
+              "numberTop": 643,
+              "numberBottom": 677,
+              "barTop": 683,
+              "labelBottom": 642,
+              "overlap": false,
+              "mode": "hit"
+            }
+          ],
+          [
+            {
+              "numberTop": 410,
+              "numberBottom": 444,
+              "barTop": 450,
+              "labelBottom": 409,
+              "overlap": false,
+              "mode": "hit"
+            },
+            {
+              "numberTop": 643,
+              "numberBottom": 677,
+              "barTop": 683,
+              "labelBottom": 642,
+              "overlap": false,
+              "mode": "hit"
+            }
+          ],
+          [
+            {
+              "numberTop": 410,
+              "numberBottom": 444,
+              "barTop": 450,
+              "labelBottom": 409,
+              "overlap": false,
+              "mode": "hit"
+            },
+            {
+              "numberTop": 643,
+              "numberBottom": 677,
+              "barTop": 683,
+              "labelBottom": 642,
+              "overlap": false,
+              "mode": "hit"
+            }
+          ],
+          [
+            {
+              "numberTop": 410,
+              "numberBottom": 444,
+              "barTop": 450,
+              "labelBottom": 409,
+              "overlap": false,
+              "mode": "hit"
+            },
+            {
+              "numberTop": 643,
+              "numberBottom": 677,
+              "barTop": 683,
+              "labelBottom": 642,
+              "overlap": false,
+              "mode": "hit"
+            }
+          ],
+          [
+            {
+              "numberTop": 410,
+              "numberBottom": 444,
+              "barTop": 450,
+              "labelBottom": 409,
+              "overlap": false,
+              "mode": "hit"
+            },
+            {
+              "numberTop": 643,
+              "numberBottom": 677,
+              "barTop": 683,
+              "labelBottom": 642,
+              "overlap": false,
+              "mode": "hit"
+            }
+          ],
+          [
+            {
+              "numberTop": 410,
+              "numberBottom": 444,
+              "barTop": 450,
+              "labelBottom": 409,
+              "overlap": false,
+              "mode": "drain"
+            },
+            {
+              "numberTop": 643,
+              "numberBottom": 677,
+              "barTop": 683,
+              "labelBottom": 642,
+              "overlap": false,
+              "mode": "drain"
+            }
+          ],
+          [
+            {
+              "numberTop": 410,
+              "numberBottom": 444,
+              "barTop": 450,
+              "labelBottom": 409,
+              "overlap": false,
+              "mode": "drain"
+            },
+            {
+              "numberTop": 643,
+              "numberBottom": 677,
+              "barTop": 683,
+              "labelBottom": 642,
+              "overlap": false,
+              "mode": "drain"
+            }
+          ],
+          [
+            {
+              "numberTop": 410,
+              "numberBottom": 444,
+              "barTop": 450,
+              "labelBottom": 409,
+              "overlap": false,
+              "mode": "drain"
+            },
+            {
+              "numberTop": 643,
+              "numberBottom": 677,
+              "barTop": 683,
+              "labelBottom": 642,
+              "overlap": false,
+              "mode": "drain"
+            }
+          ],
+          [
+            {
+              "numberTop": 410,
+              "numberBottom": 444,
+              "barTop": 450,
+              "labelBottom": 409,
+              "overlap": false,
+              "mode": "drain"
+            },
+            {
+              "numberTop": 643,
+              "numberBottom": 677,
+              "barTop": 683,
+              "labelBottom": 642,
+              "overlap": false,
+              "mode": "drain"
+            }
+          ],
+          [
+            {
+              "numberTop": 410,
+              "numberBottom": 444,
+              "barTop": 450,
+              "labelBottom": 409,
+              "overlap": false,
+              "mode": "drain"
+            },
+            {
+              "numberTop": 643,
+              "numberBottom": 677,
+              "barTop": 683,
+              "labelBottom": 642,
+              "overlap": false,
+              "mode": "drain"
+            }
+          ],
+          [
+            {
+              "numberTop": 410,
+              "numberBottom": 444,
+              "barTop": 450,
+              "labelBottom": 409,
+              "overlap": false,
+              "mode": "drain"
+            },
+            {
+              "numberTop": 643,
+              "numberBottom": 677,
+              "barTop": 683,
+              "labelBottom": 642,
+              "overlap": false,
+              "mode": "drain"
+            }
+          ],
+          [
+            {
+              "numberTop": 410,
+              "numberBottom": 444,
+              "barTop": 450,
+              "labelBottom": 409,
+              "overlap": false,
+              "mode": "drain"
+            },
+            {
+              "numberTop": 643,
+              "numberBottom": 677,
+              "barTop": 683,
+              "labelBottom": 642,
+              "overlap": false,
+              "mode": "drain"
+            }
+          ]
+        ]
+      },
+      {
+        "health": 12,
+        "frames": [
+          [
+            {
+              "numberTop": 410,
+              "numberBottom": 444,
+              "barTop": 450,
+              "labelBottom": 409,
+              "overlap": false,
+              "mode": "drain"
+            },
+            {
+              "numberTop": 643,
+              "numberBottom": 677,
+              "barTop": 683,
+              "labelBottom": 642,
+              "overlap": false,
+              "mode": "drain"
+            }
+          ],
+          [
+            {
+              "numberTop": 410,
+              "numberBottom": 444,
+              "barTop": 450,
+              "labelBottom": 409,
+              "overlap": false,
+              "mode": "drain"
+            },
+            {
+              "numberTop": 643,
+              "numberBottom": 677,
+              "barTop": 683,
+              "labelBottom": 642,
+              "overlap": false,
+              "mode": "drain"
+            }
+          ],
+          [
+            {
+              "numberTop": 410,
+              "numberBottom": 444,
+              "barTop": 450,
+              "labelBottom": 409,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 643,
+              "numberBottom": 677,
+              "barTop": 683,
+              "labelBottom": 642,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 410,
+              "numberBottom": 444,
+              "barTop": 450,
+              "labelBottom": 409,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 643,
+              "numberBottom": 677,
+              "barTop": 683,
+              "labelBottom": 642,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 410,
+              "numberBottom": 444,
+              "barTop": 450,
+              "labelBottom": 409,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 643,
+              "numberBottom": 677,
+              "barTop": 683,
+              "labelBottom": 642,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 410,
+              "numberBottom": 444,
+              "barTop": 450,
+              "labelBottom": 409,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 643,
+              "numberBottom": 677,
+              "barTop": 683,
+              "labelBottom": 642,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 410,
+              "numberBottom": 444,
+              "barTop": 450,
+              "labelBottom": 409,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 643,
+              "numberBottom": 677,
+              "barTop": 683,
+              "labelBottom": 642,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 410,
+              "numberBottom": 444,
+              "barTop": 450,
+              "labelBottom": 409,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 643,
+              "numberBottom": 677,
+              "barTop": 683,
+              "labelBottom": 642,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 410,
+              "numberBottom": 444,
+              "barTop": 450,
+              "labelBottom": 409,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 643,
+              "numberBottom": 677,
+              "barTop": 683,
+              "labelBottom": 642,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 410,
+              "numberBottom": 444,
+              "barTop": 450,
+              "labelBottom": 409,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 643,
+              "numberBottom": 677,
+              "barTop": 683,
+              "labelBottom": 642,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 410,
+              "numberBottom": 444,
+              "barTop": 450,
+              "labelBottom": 409,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 643,
+              "numberBottom": 677,
+              "barTop": 683,
+              "labelBottom": 642,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 410,
+              "numberBottom": 444,
+              "barTop": 450,
+              "labelBottom": 409,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 643,
+              "numberBottom": 677,
+              "barTop": 683,
+              "labelBottom": 642,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 410,
+              "numberBottom": 444,
+              "barTop": 450,
+              "labelBottom": 409,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 643,
+              "numberBottom": 677,
+              "barTop": 683,
+              "labelBottom": 642,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 410,
+              "numberBottom": 444,
+              "barTop": 450,
+              "labelBottom": 409,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 643,
+              "numberBottom": 677,
+              "barTop": 683,
+              "labelBottom": 642,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 410,
+              "numberBottom": 444,
+              "barTop": 450,
+              "labelBottom": 409,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 643,
+              "numberBottom": 677,
+              "barTop": 683,
+              "labelBottom": 642,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 410,
+              "numberBottom": 444,
+              "barTop": 450,
+              "labelBottom": 409,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 643,
+              "numberBottom": 677,
+              "barTop": 683,
+              "labelBottom": 642,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 410,
+              "numberBottom": 444,
+              "barTop": 450,
+              "labelBottom": 409,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 643,
+              "numberBottom": 677,
+              "barTop": 683,
+              "labelBottom": 642,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 410,
+              "numberBottom": 444,
+              "barTop": 450,
+              "labelBottom": 409,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 643,
+              "numberBottom": 677,
+              "barTop": 683,
+              "labelBottom": 642,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 410,
+              "numberBottom": 444,
+              "barTop": 450,
+              "labelBottom": 409,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 643,
+              "numberBottom": 677,
+              "barTop": 683,
+              "labelBottom": 642,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 410,
+              "numberBottom": 444,
+              "barTop": 450,
+              "labelBottom": 409,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 643,
+              "numberBottom": 677,
+              "barTop": 683,
+              "labelBottom": 642,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 410,
+              "numberBottom": 444,
+              "barTop": 450,
+              "labelBottom": 409,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 643,
+              "numberBottom": 677,
+              "barTop": 683,
+              "labelBottom": 642,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 410,
+              "numberBottom": 444,
+              "barTop": 450,
+              "labelBottom": 409,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 643,
+              "numberBottom": 677,
+              "barTop": 683,
+              "labelBottom": 642,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 410,
+              "numberBottom": 444,
+              "barTop": 450,
+              "labelBottom": 409,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 643,
+              "numberBottom": 677,
+              "barTop": 683,
+              "labelBottom": 642,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 410,
+              "numberBottom": 444,
+              "barTop": 450,
+              "labelBottom": 409,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 643,
+              "numberBottom": 677,
+              "barTop": 683,
+              "labelBottom": 642,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 410,
+              "numberBottom": 444,
+              "barTop": 450,
+              "labelBottom": 409,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 643,
+              "numberBottom": 677,
+              "barTop": 683,
+              "labelBottom": 642,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 410,
+              "numberBottom": 444,
+              "barTop": 450,
+              "labelBottom": 409,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 643,
+              "numberBottom": 677,
+              "barTop": 683,
+              "labelBottom": 642,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 410,
+              "numberBottom": 444,
+              "barTop": 450,
+              "labelBottom": 409,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 643,
+              "numberBottom": 677,
+              "barTop": 683,
+              "labelBottom": 642,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 410,
+              "numberBottom": 444,
+              "barTop": 450,
+              "labelBottom": 409,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 643,
+              "numberBottom": 677,
+              "barTop": 683,
+              "labelBottom": 642,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 410,
+              "numberBottom": 444,
+              "barTop": 450,
+              "labelBottom": 409,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 643,
+              "numberBottom": 677,
+              "barTop": 683,
+              "labelBottom": 642,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 410,
+              "numberBottom": 444,
+              "barTop": 450,
+              "labelBottom": 409,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 643,
+              "numberBottom": 677,
+              "barTop": 683,
+              "labelBottom": 642,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 410,
+              "numberBottom": 444,
+              "barTop": 450,
+              "labelBottom": 409,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 643,
+              "numberBottom": 677,
+              "barTop": 683,
+              "labelBottom": 642,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 410,
+              "numberBottom": 444,
+              "barTop": 450,
+              "labelBottom": 409,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 643,
+              "numberBottom": 677,
+              "barTop": 683,
+              "labelBottom": 642,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 410,
+              "numberBottom": 444,
+              "barTop": 450,
+              "labelBottom": 409,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 643,
+              "numberBottom": 677,
+              "barTop": 683,
+              "labelBottom": 642,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 410,
+              "numberBottom": 444,
+              "barTop": 450,
+              "labelBottom": 409,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 643,
+              "numberBottom": 677,
+              "barTop": 683,
+              "labelBottom": 642,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 410,
+              "numberBottom": 444,
+              "barTop": 450,
+              "labelBottom": 409,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 643,
+              "numberBottom": 677,
+              "barTop": 683,
+              "labelBottom": 642,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 410,
+              "numberBottom": 444,
+              "barTop": 450,
+              "labelBottom": 409,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 643,
+              "numberBottom": 677,
+              "barTop": 683,
+              "labelBottom": 642,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ]
+        ]
+      },
+      {
+        "health": 25,
+        "frames": [
+          [
+            {
+              "numberTop": 410,
+              "numberBottom": 444,
+              "barTop": 450,
+              "labelBottom": 409,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 643,
+              "numberBottom": 677,
+              "barTop": 683,
+              "labelBottom": 642,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 410,
+              "numberBottom": 444,
+              "barTop": 450,
+              "labelBottom": 409,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 643,
+              "numberBottom": 677,
+              "barTop": 683,
+              "labelBottom": 642,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 410,
+              "numberBottom": 444,
+              "barTop": 450,
+              "labelBottom": 409,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 643,
+              "numberBottom": 677,
+              "barTop": 683,
+              "labelBottom": 642,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 410,
+              "numberBottom": 444,
+              "barTop": 450,
+              "labelBottom": 409,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 643,
+              "numberBottom": 677,
+              "barTop": 683,
+              "labelBottom": 642,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 410,
+              "numberBottom": 444,
+              "barTop": 450,
+              "labelBottom": 409,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 643,
+              "numberBottom": 677,
+              "barTop": 683,
+              "labelBottom": 642,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 410,
+              "numberBottom": 444,
+              "barTop": 450,
+              "labelBottom": 409,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 643,
+              "numberBottom": 677,
+              "barTop": 683,
+              "labelBottom": 642,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 410,
+              "numberBottom": 444,
+              "barTop": 450,
+              "labelBottom": 409,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 643,
+              "numberBottom": 677,
+              "barTop": 683,
+              "labelBottom": 642,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 410,
+              "numberBottom": 444,
+              "barTop": 450,
+              "labelBottom": 409,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 643,
+              "numberBottom": 677,
+              "barTop": 683,
+              "labelBottom": 642,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 410,
+              "numberBottom": 444,
+              "barTop": 450,
+              "labelBottom": 409,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 643,
+              "numberBottom": 677,
+              "barTop": 683,
+              "labelBottom": 642,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 410,
+              "numberBottom": 444,
+              "barTop": 450,
+              "labelBottom": 409,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 643,
+              "numberBottom": 677,
+              "barTop": 683,
+              "labelBottom": 642,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 410,
+              "numberBottom": 444,
+              "barTop": 450,
+              "labelBottom": 409,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 643,
+              "numberBottom": 677,
+              "barTop": 683,
+              "labelBottom": 642,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 410,
+              "numberBottom": 444,
+              "barTop": 450,
+              "labelBottom": 409,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 643,
+              "numberBottom": 677,
+              "barTop": 683,
+              "labelBottom": 642,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 410,
+              "numberBottom": 444,
+              "barTop": 450,
+              "labelBottom": 409,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 643,
+              "numberBottom": 677,
+              "barTop": 683,
+              "labelBottom": 642,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 410,
+              "numberBottom": 444,
+              "barTop": 450,
+              "labelBottom": 409,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 643,
+              "numberBottom": 677,
+              "barTop": 683,
+              "labelBottom": 642,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 410,
+              "numberBottom": 444,
+              "barTop": 450,
+              "labelBottom": 409,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 643,
+              "numberBottom": 677,
+              "barTop": 683,
+              "labelBottom": 642,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 410,
+              "numberBottom": 444,
+              "barTop": 450,
+              "labelBottom": 409,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 643,
+              "numberBottom": 677,
+              "barTop": 683,
+              "labelBottom": 642,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 410,
+              "numberBottom": 444,
+              "barTop": 450,
+              "labelBottom": 409,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 643,
+              "numberBottom": 677,
+              "barTop": 683,
+              "labelBottom": 642,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 410,
+              "numberBottom": 444,
+              "barTop": 450,
+              "labelBottom": 409,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 643,
+              "numberBottom": 677,
+              "barTop": 683,
+              "labelBottom": 642,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 410,
+              "numberBottom": 444,
+              "barTop": 450,
+              "labelBottom": 409,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 643,
+              "numberBottom": 677,
+              "barTop": 683,
+              "labelBottom": 642,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 410,
+              "numberBottom": 444,
+              "barTop": 450,
+              "labelBottom": 409,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 643,
+              "numberBottom": 677,
+              "barTop": 683,
+              "labelBottom": 642,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 410,
+              "numberBottom": 444,
+              "barTop": 450,
+              "labelBottom": 409,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 643,
+              "numberBottom": 677,
+              "barTop": 683,
+              "labelBottom": 642,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 410,
+              "numberBottom": 444,
+              "barTop": 450,
+              "labelBottom": 409,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 643,
+              "numberBottom": 677,
+              "barTop": 683,
+              "labelBottom": 642,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 410,
+              "numberBottom": 444,
+              "barTop": 450,
+              "labelBottom": 409,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 643,
+              "numberBottom": 677,
+              "barTop": 683,
+              "labelBottom": 642,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 410,
+              "numberBottom": 444,
+              "barTop": 450,
+              "labelBottom": 409,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 643,
+              "numberBottom": 677,
+              "barTop": 683,
+              "labelBottom": 642,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 410,
+              "numberBottom": 444,
+              "barTop": 450,
+              "labelBottom": 409,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 643,
+              "numberBottom": 677,
+              "barTop": 683,
+              "labelBottom": 642,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 410,
+              "numberBottom": 444,
+              "barTop": 450,
+              "labelBottom": 409,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 643,
+              "numberBottom": 677,
+              "barTop": 683,
+              "labelBottom": 642,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 410,
+              "numberBottom": 444,
+              "barTop": 450,
+              "labelBottom": 409,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 643,
+              "numberBottom": 677,
+              "barTop": 683,
+              "labelBottom": 642,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 410,
+              "numberBottom": 444,
+              "barTop": 450,
+              "labelBottom": 409,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 643,
+              "numberBottom": 677,
+              "barTop": 683,
+              "labelBottom": 642,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 410,
+              "numberBottom": 444,
+              "barTop": 450,
+              "labelBottom": 409,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 643,
+              "numberBottom": 677,
+              "barTop": 683,
+              "labelBottom": 642,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 410,
+              "numberBottom": 444,
+              "barTop": 450,
+              "labelBottom": 409,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 643,
+              "numberBottom": 677,
+              "barTop": 683,
+              "labelBottom": 642,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 410,
+              "numberBottom": 444,
+              "barTop": 450,
+              "labelBottom": 409,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 643,
+              "numberBottom": 677,
+              "barTop": 683,
+              "labelBottom": 642,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 410,
+              "numberBottom": 444,
+              "barTop": 450,
+              "labelBottom": 409,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 643,
+              "numberBottom": 677,
+              "barTop": 683,
+              "labelBottom": 642,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 410,
+              "numberBottom": 444,
+              "barTop": 450,
+              "labelBottom": 409,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 643,
+              "numberBottom": 677,
+              "barTop": 683,
+              "labelBottom": 642,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 410,
+              "numberBottom": 444,
+              "barTop": 450,
+              "labelBottom": 409,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 643,
+              "numberBottom": 677,
+              "barTop": 683,
+              "labelBottom": 642,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 410,
+              "numberBottom": 444,
+              "barTop": 450,
+              "labelBottom": 409,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 643,
+              "numberBottom": 677,
+              "barTop": 683,
+              "labelBottom": 642,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ],
+          [
+            {
+              "numberTop": 410,
+              "numberBottom": 444,
+              "barTop": 450,
+              "labelBottom": 409,
+              "overlap": false,
+              "mode": "heal"
+            },
+            {
+              "numberTop": 643,
+              "numberBottom": 677,
+              "barTop": 683,
+              "labelBottom": 642,
+              "overlap": false,
+              "mode": "heal"
+            }
+          ]
+        ]
+      }
+    ]
+  }
+]
