@@ -1,0 +1,32 @@
+[
+  {
+    "events": 0,
+    "bytes": 94249,
+    "actions": 5,
+    "cloneMs": 0.667,
+    "jsonMs": 0.906,
+    "legalColdMs": 1.016,
+    "legalWarmMs": 0.001,
+    "aiMs": 10.312
+  },
+  {
+    "events": 1500,
+    "bytes": 217638,
+    "actions": 5,
+    "cloneMs": 1.17,
+    "jsonMs": 0.819,
+    "legalColdMs": 0.258,
+    "legalWarmMs": 0.002,
+    "aiMs": 9.71
+  },
+  {
+    "events": 10000,
+    "bytes": 923138,
+    "actions": 5,
+    "cloneMs": 5.652,
+    "jsonMs": 7.039,
+    "legalColdMs": 0.501,
+    "legalWarmMs": 0,
+    "aiMs": 17.776
+  }
+]

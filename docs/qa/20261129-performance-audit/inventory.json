@@ -1,0 +1,15 @@
+{
+  "frontendFilesScanned": 585,
+  "serverFilesScanned": 152,
+  "frontendPatternOccurrences": {
+    "requestAnimationFrame": 56,
+    "setInterval": 20,
+    "structuredClone": 17,
+    "new Audio": 11,
+    "new Image": 7,
+    "getBoundingClientRect": 130,
+    "backdrop-filter": 19,
+    "will-change": 21
+  },
+  "note": "Pattern counts are inventory, not confirmed bugs."
+}
