@@ -1,3 +1,4 @@
+import { correctRulesSpelling } from "@/lib/korean-copy-display";
 import {championPreparationCopy} from '@/lib/champion-preparation-copy';
 
 import {isTokenCard} from "@/game/cards/types";
@@ -1045,7 +1046,7 @@ export default function Decks() {
                     <strong>{champion.name}</strong>
                     <small>능력 {champion.abilityCost}골드{champion.hasQuest ? ' · 피니셔' : ''}</small>
                   </span>
-                  <span className="kdb-champ__text">{champion.abilityText || champion.description || "능력 설명 없음"}</span>
+                  <span className="kdb-champ__text">{correctRulesSpelling(champion.abilityText || champion.description || "능력 설명 없음")}</span>
                 </button>
               ))}
           </div>
@@ -1056,14 +1057,14 @@ export default function Decks() {
                 고유 능력 · 비용 {selectedChampion.abilityCost} 골드
               </p>
               <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-neutral-300">
-                {selectedChampion.abilityText || selectedChampion.description || "능력 설명 없음"}
+                {correctRulesSpelling(selectedChampion.abilityText || selectedChampion.description || "능력 설명 없음")}
               </p>
               {selectedChampion.hasQuest && (
                 <div className="mt-3 space-y-2 border-t border-neutral-800 pt-3 text-sm">
                   <p className="font-black text-emerald-300">피니셔 준비</p>
                   <p className="whitespace-pre-wrap text-neutral-300">{championPreparationCopy(selectedChampion).condition}</p>
                   {championPreparationCopy(selectedChampion).reward && <p className="whitespace-pre-wrap text-amber-200">피니셔 획득 / 현재 완료 효과 · {championPreparationCopy(selectedChampion).reward}</p>}
-                  {!championPreparationCopy(selectedChampion).linked && selectedChampion.upgradedAbilityText && <p className="whitespace-pre-wrap text-sky-200">강화 능력 · {selectedChampion.upgradedAbilityText}</p>}
+                  {!championPreparationCopy(selectedChampion).linked && selectedChampion.upgradedAbilityText && <p className="whitespace-pre-wrap text-sky-200">강화 능력 · {correctRulesSpelling(selectedChampion.upgradedAbilityText)}</p>}
                 </div>
               )}
             </div>

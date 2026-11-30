@@ -1,3 +1,4 @@
+import { correctRulesSpelling } from '@/lib/korean-copy-display';
 import {upgradeDisplayText} from "@workspace/effect-registry";
 import {useTagLabels,displayTagReferences} from '@/lib/tag-labels';
 import { cardSilenceProtection } from '../lib/card-protection-display';
@@ -19,7 +20,7 @@ const GLOSSARY:Record<string,string>={'무적':'피해를 전혀 받지 않으�
 /** Uses real catalog entries, never invented cards, for references in effect text. */
 function CardRulesTextView({text,interactive=true}:{text:string;interactive?:boolean}) {
  const tagLabels=useTagLabels();
- text=displayTagReferences(upgradeDisplayText(text),tagLabels);
+ text=displayTagReferences(upgradeDisplayText(correctRulesSpelling(text)),tagLabels);
  const indexRef=useRef<{cards:CardDefinition[];pattern:RegExp|null;names:string[];byName:Map<string,CardDefinition>}|null>(null);
  const [detail,setDetail]=useState<{title:string;text:string;card?:CardDefinition;tag?:string;tagCards?:CardDefinition[]}|null>(null);
  const [publicCards,setPublicCards]=useState<CardDefinition[]>([]);

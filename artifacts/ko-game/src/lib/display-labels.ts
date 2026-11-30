@@ -1,3 +1,5 @@
+import { correctRulesSpelling } from "./korean-copy-display";
+
 export function cardTypeLabel(cardType: string): string {
   if (cardType === "WRESTLER") return "선수";
   if (cardType === "TECHNIQUE") return "기술";
@@ -13,7 +15,7 @@ export function deckValidityLabel(isValid: boolean): string {
  * Runtime effect parsing continues to use the original text.
  */
 export function normalizeCardRulesText(text: string): string {
-  return text
+  return correctRulesSpelling(text)
     .replaceAll("현재 공격과 체력을의 수치 서로", "현재 공격력과 체력의 수치를 서로")
     .replaceAll("현재 공격과 체력을의 수치", "현재 공격력과 체력의 수치")
     .replaceAll("소환될때", "소환될 때")

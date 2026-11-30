@@ -1,3 +1,4 @@
+import { correctCopySpelling } from "./korean-copy-display";
 import type { MatchIntroPlayer } from "../components/online-match-intro";
 import type { ChampionDefinition } from "../game/champions/types";
 
@@ -25,8 +26,8 @@ export function createAiMatchOpening(
   startedAt: number,
   dialogue?: MatchIntroDialogue,
 ): AiMatchOpening {
-  const selfLine = dialogue ? dialogue.playerOneLine : playerChampion.introLineOne?.trim() || null;
-  const opponentLine = dialogue ? dialogue.playerTwoLine : opponentChampion.introLineOne?.trim() || null;
+  const selfLine = correctCopySpelling(dialogue ? dialogue.playerOneLine : playerChampion.introLineOne?.trim() || null);
+  const opponentLine = correctCopySpelling(dialogue ? dialogue.playerTwoLine : opponentChampion.introLineOne?.trim() || null);
   return {
     gameId,
     startedAt,

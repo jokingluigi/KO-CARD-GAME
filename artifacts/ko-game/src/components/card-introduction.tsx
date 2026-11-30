@@ -1,3 +1,4 @@
+import { correctCopySpelling } from "@/lib/korean-copy-display";
 /** Lore is plain editorial text, never effect/keyword markup. */
 export function CardIntroduction({ lore }: { lore?: string | null }) {
   if (!lore?.trim()) return null;
@@ -11,7 +12,7 @@ export function CardIntroduction({ lore }: { lore?: string | null }) {
         카드 소개
       </h4>
       <p className="whitespace-pre-wrap break-words text-sm leading-7 text-neutral-300 [overflow-wrap:anywhere]">
-        {lore}
+        {correctCopySpelling(lore)}
       </p>
     </section>
   );

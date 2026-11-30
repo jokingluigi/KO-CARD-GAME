@@ -1,3 +1,4 @@
+import { correctRulesSpelling } from "@/lib/korean-copy-display";
 import { CatalogCardWindow } from "@/components/catalog-card-window";
 import {championPreparationCopy} from '@/lib/champion-preparation-copy';
 import {isTokenCard} from "@/game/cards/types";
@@ -134,7 +135,7 @@ function ChampionCollectionItem({ champion, onOpen }: { champion: CollectionCham
       </div>
       <div className="p-4">
         <h3 className="font-black text-white">{champion.name}</h3>
-        <p className="mt-2 line-clamp-2 text-xs leading-5 text-neutral-400">{champion.owned ? (champion.abilityText || champion.description) : "미보유 챔피언 · 상세 정보를 확인하고 제작할 수 있습니다."}</p>
+        <p className="mt-2 line-clamp-2 text-xs leading-5 text-neutral-400">{champion.owned ? correctRulesSpelling(champion.abilityText || champion.description || "") : "미보유 챔피언 · 상세 정보를 확인하고 제작할 수 있습니다."}</p>
         <p className="mt-3 text-[10px] font-bold uppercase tracking-wider text-amber-300">고유 능력</p>
       </div>
     </button>
@@ -436,7 +437,7 @@ export default function CollectionPage() {
                 {champion.owned ? (
                   <span className="kcol-champ__summary">
                     {champion.abilityName ? <b>{champion.abilityName}</b> : null}
-                    <span className="kcol-champ__gist">{champion.abilityText || champion.description}</span>
+                    <span className="kcol-champ__gist">{correctRulesSpelling(champion.abilityText || champion.description || "")}</span>
                   </span>
                 ) : (
                   <span className="kdb-champ__text">상세 정보를 보고 챔피언 프리즘으로 만들 수 있어요.</span>
