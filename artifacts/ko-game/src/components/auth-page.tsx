@@ -8,15 +8,13 @@ import { isAppShell } from "@/lib/app-shell";
 import { recordJourney } from "@/lib/visitor-journey";
 
 export function AuthLoading() {
+  // 게임을 켤 때 계정 확인하는 동안 보이는 화면(PC 프로그램 시작 화면과 같은 모양)
   return (
-    <main className="ko-auth-screen flex min-h-screen items-center justify-center px-5 text-white">
-      <div className="ko-auth-loading text-center">
-        <p className="font-display text-xs font-bold tracking-[0.45em] text-amber-400">
-          KO
-        </p>
-        <p className="mt-4 text-xs font-bold tracking-[0.2em] text-neutral-500">
-          CARD BATTLE
-        </p>
+    <main className="ko-auth-screen kts-boot" aria-busy="true" aria-label="게임 불러오는 중">
+      <div className="kts-boot__inner">
+        <p className="kts-logo__ko font-display">KO</p>
+        <p className="kts-logo__sub font-display">CARD GAME</p>
+        <div className="kts-boot__bar" aria-hidden="true"><i /></div>
       </div>
     </main>
   );

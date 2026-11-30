@@ -17,6 +17,7 @@ export function TitleScreen({ renderAuth }: { renderAuth: (mode: AuthMode, onMod
     <main className="kts" data-testid="title-screen">
       <img className="kts-art" src={`${root}welcome/mafia-vs-hero-1672.webp`} srcSet={`${root}welcome/mafia-vs-hero-960.webp 960w, ${root}welcome/mafia-vs-hero-1672.webp 1672w`} sizes="100vw" alt="" aria-hidden="true" />
       <div className="kts-shade" aria-hidden="true" />
+      <div className="kts-dust" aria-hidden="true">{Array.from({ length: 14 }, (_, i) => <i key={i} />)}</div>
       <section className="kts-center">
         <h1 className="kts-logo" aria-label="KO CARD GAME">
           <span className="kts-logo__ko font-display">KO</span>

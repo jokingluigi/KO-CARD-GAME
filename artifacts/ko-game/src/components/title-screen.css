@@ -27,3 +27,24 @@
 /* 로그인 창: 타이틀과 같은 차분한 금색 버튼 */
 .kts-auth button[type='submit'] { background: #d2b06a !important; color: #17130b !important; border-color: #e3c789 !important; }
 .kts-auth button[type='submit']:hover { background: #ddbd78 !important; }
+/* 아주 은은하게 떠오르는 먼지(빛 번짐 없음) */
+.kts-dust { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.kts-dust i { position: absolute; bottom: -10px; width: 3px; height: 3px; border-radius: 50%; background: rgba(214, 196, 160, .35); animation: kts-rise linear infinite; }
+.kts-dust i:nth-child(odd) { width: 2px; height: 2px; background: rgba(214, 196, 160, .25); }
+.kts-dust i:nth-child(1){left:6%;animation-duration:19s;animation-delay:-3s}.kts-dust i:nth-child(2){left:13%;animation-duration:24s;animation-delay:-11s}
+.kts-dust i:nth-child(3){left:21%;animation-duration:17s;animation-delay:-6s}.kts-dust i:nth-child(4){left:29%;animation-duration:26s;animation-delay:-15s}
+.kts-dust i:nth-child(5){left:37%;animation-duration:21s;animation-delay:-2s}.kts-dust i:nth-child(6){left:45%;animation-duration:28s;animation-delay:-19s}
+.kts-dust i:nth-child(7){left:53%;animation-duration:18s;animation-delay:-8s}.kts-dust i:nth-child(8){left:61%;animation-duration:25s;animation-delay:-13s}
+.kts-dust i:nth-child(9){left:69%;animation-duration:20s;animation-delay:-5s}.kts-dust i:nth-child(10){left:76%;animation-duration:27s;animation-delay:-17s}
+.kts-dust i:nth-child(11){left:83%;animation-duration:22s;animation-delay:-9s}.kts-dust i:nth-child(12){left:90%;animation-duration:19s;animation-delay:-14s}
+.kts-dust i:nth-child(13){left:95%;animation-duration:30s;animation-delay:-21s}.kts-dust i:nth-child(14){left:33%;animation-duration:32s;animation-delay:-25s}
+@keyframes kts-rise { from { transform: translate(0, 0); opacity: 0; } 10% { opacity: 1; } 90% { opacity: .8; } to { transform: translate(28px, -105vh); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .kts-dust { display: none; } }
+/* 게임 켤 때(계정 확인 중) 화면 */
+.kts-boot { position: fixed; inset: 0; display: grid; place-items: center; background: radial-gradient(ellipse 80% 70% at 50% 45%, #15120d 0%, #070605 70%); color: #ece6da; }
+.kts-boot__inner { display: flex; flex-direction: column; align-items: center; animation: kts-in 500ms ease-out both; }
+.kts-boot .kts-logo__ko { margin: 0; font-size: clamp(64px, 10vw, 112px); line-height: 1; color: #e2c27e; text-shadow: 0 4px 0 #000; }
+.kts-boot .kts-logo__sub { margin: 8px 0 0; font-size: clamp(12px, 1.6vw, 16px); letter-spacing: .5em; padding-left: .5em; color: #9c8f73; }
+.kts-boot__bar { margin-top: 28px; width: 180px; height: 3px; border-radius: 2px; overflow: hidden; background: #2a2418; }
+.kts-boot__bar i { display: block; width: 40%; height: 100%; background: #c9a24b; animation: kts-bar 1.2s ease-in-out infinite; }
+@keyframes kts-bar { from { transform: translateX(-100%); } to { transform: translateX(250%); } }

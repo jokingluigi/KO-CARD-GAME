@@ -25,3 +25,9 @@ html.ko-native :is(input, textarea, select, [contenteditable="true"], .ko-select
 html.ko-native :focus:not(:focus-visible) {
   outline: none;
 }
+/* 설치형 프로그램(PC): 게임 전용 마우스 커서. 누를 수 있는 곳은 금색 화살표 */
+@media (pointer: fine) {
+  html.ko-app, html.ko-app body { cursor: url("/cursors/arrow.svg") 3 2, default; }
+  html.ko-app :is(a[href], button:not(:disabled), [role='button'], [role='tab'], summary, label[for], select, .cursor-pointer) { cursor: url("/cursors/pointer.svg") 3 2, pointer; }
+  html.ko-app :is(input[type='text'], input[type='search'], input[type='email'], input[type='password'], input[type='number'], textarea) { cursor: text; }
+}

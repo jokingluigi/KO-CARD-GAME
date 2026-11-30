@@ -12,11 +12,13 @@ import { ErrorBoundary } from '@/components/error-boundary';
 import { startAppInstallation } from '@/lib/install-app';
 import { refreshViewportSize } from '@/lib/viewport-size';
 import { startNativeFeel } from '@/lib/native-feel';
+import { startMenuSfx } from '@/audio/menu-sfx';
 
 // 화면 크기 캐시의 resize 감시를 가장 먼저 등록한다(다른 resize 처리보다 먼저 최신 값이 되도록).
 refreshViewportSize();
 startAppInstallation();
 startNativeFeel();
+startMenuSfx();
 
 createRoot(document.getElementById('root')!, {
   // Keeps caught errors off reportError(), which would raise the dev overlay.

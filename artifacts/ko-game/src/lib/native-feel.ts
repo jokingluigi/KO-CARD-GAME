@@ -1,3 +1,4 @@
+import { isAppShell } from './app-shell';
 /**
  * '웹게임 티' 없애기: 브라우저가 끼어드는 기본 동작만 막는다.
  * 게임이 직접 만든 조작(카드 끌어 내기, 공격 겨누기, 손패 넘기기, 길게 눌러 보기)은 건드리지 않는다.
@@ -16,6 +17,8 @@ const editable = (target: EventTarget | null) => target instanceof Element && Bo
 
 function sync() {
   document.documentElement.classList.toggle('ko-native', !isAdminPath());
+  // 설치형 프로그램에서는 게임 전용 마우스 커서
+  document.documentElement.classList.toggle('ko-app', !isAdminPath() && isAppShell());
 }
 
 let started = false;
