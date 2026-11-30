@@ -1,0 +1,29 @@
+/* 설치형 프로그램 첫 화면(타이틀). 블랙 메인·골드 포인트, 번쩍이는 금빛 없음. */
+.kts { position: fixed; inset: 0; overflow: hidden; background: #050504; color: #ece6da; display: grid; place-items: center; }
+.kts-art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 40%; transform: scale(1.04); animation: kts-drift 24s ease-in-out infinite alternate; }
+.kts-shade { position: absolute; inset: 0; background:
+  radial-gradient(ellipse 70% 60% at 50% 55%, rgba(5,5,4,.35) 0%, rgba(5,5,4,.78) 62%, rgba(5,5,4,.95) 100%),
+  linear-gradient(180deg, rgba(5,5,4,.25) 0%, rgba(5,5,4,.55) 60%, rgba(5,5,4,.9) 100%); }
+.kts-center { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: clamp(24px, 6vh, 56px); padding: 24px; animation: kts-in 600ms ease-out both; }
+.kts-logo { display: flex; flex-direction: column; align-items: center; margin: 0; line-height: 1; text-shadow: 0 4px 0 #000, 0 10px 30px rgba(0,0,0,.8); }
+.kts-logo__ko { font-size: clamp(88px, 16vw, 168px); color: #e2c27e; letter-spacing: .02em; }
+.kts-logo__sub { margin-top: 6px; font-size: clamp(16px, 2.6vw, 26px); letter-spacing: .5em; padding-left: .5em; color: #cdbf9f; }
+.kts-menu { display: flex; flex-direction: column; align-items: stretch; gap: 10px; width: min(320px, 78vw); }
+.kts-btn { display: flex; align-items: center; justify-content: center; min-height: 52px; padding: 0 20px; font-size: 17px; font-weight: 800; letter-spacing: .04em;
+  color: #e8dfcb; background: rgba(12, 11, 9, .82); border: 1px solid #4b4130; border-radius: 10px; box-shadow: inset 0 1px 0 rgba(255,255,255,.04), 0 6px 18px rgba(0,0,0,.5);
+  transition: border-color .15s, color .15s, transform .06s; cursor: pointer; text-decoration: none; }
+.kts-btn:hover { border-color: #c8a865; color: #fff4d8; }
+.kts-btn:active { transform: scale(.97); }
+.kts-btn--main { min-height: 60px; font-size: 20px; color: #17130b; background: #d2b06a; border-color: #e3c789; }
+.kts-btn--main:hover { color: #0c0a06; background: #ddbd78; }
+.kts-row { display: flex; justify-content: center; gap: 22px; margin-top: 6px; }
+.kts-link { background: none; border: 0; color: #a99f8c; font-size: 14px; font-weight: 700; cursor: pointer; text-decoration: none; padding: 8px 4px; }
+.kts-link:hover { color: #e2c27e; }
+.kts-version { position: absolute; z-index: 1; right: 16px; bottom: calc(10px + env(safe-area-inset-bottom)); margin: 0; font-size: 11px; color: #5d564a; letter-spacing: .2em; }
+@keyframes kts-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes kts-drift { from { transform: scale(1.04) translate(0, 0); } to { transform: scale(1.1) translate(-1.5%, -1%); } }
+@media (prefers-reduced-motion: reduce) { .kts-art, .kts-center { animation: none; } }
+@media (max-height: 520px) { .kts-center { flex-direction: row; gap: 40px; } .kts-logo__ko { font-size: 96px; } }
+/* 로그인 창: 타이틀과 같은 차분한 금색 버튼 */
+.kts-auth button[type='submit'] { background: #d2b06a !important; color: #17130b !important; border-color: #e3c789 !important; }
+.kts-auth button[type='submit']:hover { background: #ddbd78 !important; }

@@ -3,6 +3,8 @@ import { FormEvent, useEffect, useRef, useState } from "react";
 import { ArrowRight, LockKeyhole, UserRound } from "lucide-react";
 import { submitAuth, type AuthUser } from "@/lib/auth-client";
 import { WelcomeLanding } from "./welcome-landing";
+import { TitleScreen } from "./title-screen";
+import { isAppShell } from "@/lib/app-shell";
 import { recordJourney } from "@/lib/visitor-journey";
 
 export function AuthLoading() {
@@ -74,6 +76,7 @@ export function AuthPage({
   recoveryMessage?: string | null;
   onRetry?: () => void;
 }) {
+  if (!loginOnly && isAppShell()) return <TitleScreen renderAuth={(mode, onModeChange) => <AuthForm embedded initialMode={mode} onModeChange={onModeChange} onAuthenticated={onAuthenticated} recoveryMessage={recoveryMessage} onRetry={onRetry} />} />;
   if (!loginOnly) return <WelcomeLanding renderAuth={(mode, onModeChange) => <AuthForm embedded initialMode={mode} onModeChange={onModeChange} onAuthenticated={onAuthenticated} recoveryMessage={recoveryMessage} onRetry={onRetry} />} />;
   return <AuthForm loginOnly onAuthenticated={onAuthenticated} recoveryMessage={recoveryMessage} onRetry={onRetry} />;
 }
