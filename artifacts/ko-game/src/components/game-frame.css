@@ -30,28 +30,28 @@ html body:has(.ko-game-navigation) #root > :not(.ko-game-navigation):not(:empty)
 @media (min-width: 1100px) { html body:has(.ko-game-navigation) #root > :not(.ko-game-navigation):not(:empty) { padding-bottom: 104px; } }
 
 /* 2) 화면 제목: 웹 문서 제목 → 게임 화면 이름판 */
-html body:has(.ko-game-navigation) .lux-pagehead { justify-content: center; text-align: center; margin: 4px 0 18px; }
-html body:has(.ko-game-navigation) .lux-pagehead .lux-pagehead__titles { display: flex; flex-direction: column; align-items: center; }
-html body:has(.ko-game-navigation) :is(h1.lux-title, h1.kdb-title) {
+html body:is(:has(.ko-game-navigation), :has(main.ko-player-page)) .lux-pagehead { justify-content: center; text-align: center; margin: 4px 0 18px; }
+html body:is(:has(.ko-game-navigation), :has(main.ko-player-page)) .lux-pagehead .lux-pagehead__titles { display: flex; flex-direction: column; align-items: center; }
+html body:is(:has(.ko-game-navigation), :has(main.ko-player-page)) :is(h1.lux-title, h1.kdb-title) {
   display: inline-flex; align-items: center; gap: 14px; font-size: clamp(22px, 2.6vw, 30px) !important; letter-spacing: .06em;
 }
-html body:has(.ko-game-navigation) :is(h1.lux-title, h1.kdb-title)::after { content: ""; display: block; width: clamp(24px, 6vw, 64px); height: 1px; margin: 0 !important; background: linear-gradient(90deg, #8f7643, transparent) !important; }
-html body:has(.ko-game-navigation) .lux-pagehead .lux-title::before,
-html body:has(.ko-game-navigation) .lux-pagehead .lux-title::after {
+html body:is(:has(.ko-game-navigation), :has(main.ko-player-page)) :is(h1.lux-title, h1.kdb-title)::after { content: ""; display: block; width: clamp(24px, 6vw, 64px); height: 1px; margin: 0 !important; background: linear-gradient(90deg, #8f7643, transparent) !important; }
+html body:is(:has(.ko-game-navigation), :has(main.ko-player-page)) .lux-pagehead .lux-title::before,
+html body:is(:has(.ko-game-navigation), :has(main.ko-player-page)) .lux-pagehead .lux-title::after {
   content: ""; display: block; width: clamp(24px, 6vw, 64px); height: 1px; margin: 0 !important;
   background: linear-gradient(90deg, transparent, #8f7643) !important;
 }
-html body:has(.ko-game-navigation) .lux-pagehead .lux-title::after { background: linear-gradient(90deg, #8f7643, transparent) !important; }
-html body:has(.ko-game-navigation) .lux-pagehead .lux-sub { max-width: 40rem; margin-top: 6px; color: #8d8577; font-size: 13px; }
-html body:has(.ko-game-navigation) .lux-pagehead .lux-pagehead__aside { position: absolute; right: 0; top: 0; }
-html body:has(.ko-game-navigation) .lux-pagehead { position: relative; }
+html body:is(:has(.ko-game-navigation), :has(main.ko-player-page)) .lux-pagehead .lux-title::after { background: linear-gradient(90deg, #8f7643, transparent) !important; }
+html body:is(:has(.ko-game-navigation), :has(main.ko-player-page)) .lux-pagehead .lux-sub { max-width: 40rem; margin-top: 6px; color: #8d8577; font-size: 13px; }
+html body:is(:has(.ko-game-navigation), :has(main.ko-player-page)) .lux-pagehead .lux-pagehead__aside { position: absolute; right: 0; top: 0; }
+html body:is(:has(.ko-game-navigation), :has(main.ko-player-page)) .lux-pagehead { position: relative; }
 @media (max-width: 760px) {
-  html body:has(.ko-game-navigation) .lux-pagehead .lux-sub { display: none; }
-  html body:has(.ko-game-navigation) .lux-pagehead .lux-pagehead__aside { position: static; }
+  html body:is(:has(.ko-game-navigation), :has(main.ko-player-page)) .lux-pagehead .lux-sub { display: none; }
+  html body:is(:has(.ko-game-navigation), :has(main.ko-player-page)) .lux-pagehead .lux-pagehead__aside { position: static; }
 }
 
 /* 3) 배경: 평평한 검정 → 어두운 테이블 위 조명(가장자리 어둡게) */
-html body:has(.ko-game-navigation) {
+html body:is(:has(.ko-game-navigation), :has(main.ko-player-page)) {
   background: radial-gradient(ellipse 120% 80% at 50% 0%, #1a1712 0%, #0c0b09 55%, #050504 100%) fixed #070605 !important;
 }
 
@@ -73,3 +73,31 @@ html.ko-native ::-webkit-scrollbar-thumb:hover { background: #5a4b30; background
 
 /* 팩 개봉·모달 창이 떠 있으면 아래 메뉴 숨김 */
 html body:has([aria-modal='true']) .ko-game-navigation { display: none; }
+
+/* 설정·게임 규칙(아래 메뉴 없음): 가운데 '게임 옵션 창' 모양. 메인으로 돌아가는 버튼은 제목 왼쪽에 둔다 */
+html body main.ko-player-page:is(.ko-account-page, .ko-guide-page) .ko-page-content { max-width: 880px; margin-inline: auto; }
+html body main.ko-player-page:is(.ko-account-page, .ko-guide-page) .lux-pagehead > .lux-back { position: absolute; left: 0; top: 4px; display: inline-flex !important; }
+html body main.ko-account-page .ko-page-content {
+  margin-top: clamp(8px, 3vh, 32px); padding: clamp(16px, 3vw, 32px); border-radius: 16px;
+  background: linear-gradient(180deg, rgba(20,18,14,.92), rgba(10,9,7,.94));
+  box-shadow: inset 0 0 0 1px #3a3224, 0 24px 60px rgba(0,0,0,.6);
+}
+@media (max-width: 760px) {
+  html body main.ko-player-page:is(.ko-account-page, .ko-guide-page) .lux-pagehead { padding-top: 44px; }
+  html body main.ko-account-page .ko-page-content { margin-top: 0; border-radius: 0; box-shadow: none; background: transparent; padding-inline: 14px; }
+}
+
+/* 브라우저 기본 선택 상자(▾) → 게임식 선택 버튼 */
+html.ko-native body:not(:has(.ko-game-shell)) main:not(.ko-admin) select {
+  -webkit-appearance: none; appearance: none; min-height: 36px; padding: 6px 34px 6px 12px; border-radius: 8px; cursor: pointer;
+  color: #e8dfcb; background-color: #121009; border: 1px solid #4b4130;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23c8a865' stroke-width='1.8'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 12px center;
+}
+html.ko-native body:not(:has(.ko-game-shell)) main:not(.ko-admin) select:hover { border-color: #c8a865; }
+html.ko-native body:not(:has(.ko-game-shell)) main:not(.ko-admin) select option { background: #121009; color: #e8dfcb; }
+/* 체크박스도 금색 */
+html.ko-native body:not(:has(.ko-game-shell)) main input[type='checkbox'] { accent-color: #c8a865; }
+/* 제목이 두 줄로 쪼개지지 않게(휴대폰 컬렉션 등) */
+html body :is(h1.lux-title, h1.kdb-title) { white-space: nowrap; }
+@media (max-width: 480px) { html body :not(.lux-pagehead) > :is(h1.lux-title, h1.kdb-title)::after { display: none; } }
