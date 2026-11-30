@@ -1,0 +1,775 @@
+{
+  "results": [
+    {
+      "width": 360,
+      "height": 640,
+      "before": {
+        "portrait": {
+          "x": 121.34375,
+          "y": 525,
+          "width": 117.296875,
+          "height": 136,
+          "right": 238.640625,
+          "bottom": 661
+        },
+        "enemy": {
+          "x": 121.34375,
+          "y": 17,
+          "width": 117.296875,
+          "height": 136,
+          "right": 238.640625,
+          "bottom": 153
+        },
+        "field": {
+          "x": 86.578125,
+          "y": 392.40625,
+          "width": 43.703125,
+          "height": 61.171875,
+          "right": 130.28125,
+          "bottom": 453.578125
+        },
+        "hand": {
+          "x": 17,
+          "y": 697,
+          "width": 48.5625,
+          "height": 68,
+          "right": 65.5625,
+          "bottom": 765
+        },
+        "controls": {
+          "x": 8,
+          "y": 288,
+          "width": 344,
+          "height": 100,
+          "right": 352,
+          "bottom": 388
+        },
+        "stage": {
+          "x": 0,
+          "y": 0,
+          "width": 360,
+          "height": 776,
+          "right": 360,
+          "bottom": 776
+        },
+        "scroll": 776,
+        "docWidth": 360
+      },
+      "after": {
+        "portrait": {
+          "x": 119.28125,
+          "y": 383.203125,
+          "width": 121.4375,
+          "height": 140.796875,
+          "right": 240.71875,
+          "bottom": 524
+        },
+        "enemy": {
+          "x": 119.28125,
+          "y": 16,
+          "width": 121.4375,
+          "height": 140.796875,
+          "right": 240.71875,
+          "bottom": 156.796875
+        },
+        "field": {
+          "x": 56.296875,
+          "y": 297.40625,
+          "width": 58.84375,
+          "height": 82.375,
+          "right": 115.140625,
+          "bottom": 379.78125
+        },
+        "hand": {
+          "x": 17,
+          "y": 561,
+          "width": 48.5625,
+          "height": 68,
+          "right": 65.5625,
+          "bottom": 629
+        },
+        "controls": {
+          "x": 8,
+          "y": 246,
+          "width": 344,
+          "height": 48,
+          "right": 352,
+          "bottom": 294
+        },
+        "stage": {
+          "x": 0,
+          "y": 0,
+          "width": 360,
+          "height": 640,
+          "right": 360,
+          "bottom": 640
+        },
+        "scroll": 640,
+        "docWidth": 360
+      }
+    },
+    {
+      "width": 360,
+      "height": 740,
+      "before": {
+        "portrait": {
+          "x": 121.34375,
+          "y": 525,
+          "width": 117.296875,
+          "height": 136,
+          "right": 238.640625,
+          "bottom": 661
+        },
+        "enemy": {
+          "x": 121.34375,
+          "y": 17,
+          "width": 117.296875,
+          "height": 136,
+          "right": 238.640625,
+          "bottom": 153
+        },
+        "field": {
+          "x": 86.578125,
+          "y": 392.40625,
+          "width": 43.703125,
+          "height": 61.171875,
+          "right": 130.28125,
+          "bottom": 453.578125
+        },
+        "hand": {
+          "x": 17,
+          "y": 697,
+          "width": 53.140625,
+          "height": 74.390625,
+          "right": 70.140625,
+          "bottom": 771.390625
+        },
+        "controls": {
+          "x": 8,
+          "y": 288,
+          "width": 344,
+          "height": 100,
+          "right": 352,
+          "bottom": 388
+        },
+        "stage": {
+          "x": 0,
+          "y": 0,
+          "width": 360,
+          "height": 782.390625,
+          "right": 360,
+          "bottom": 782.390625
+        },
+        "scroll": 782,
+        "docWidth": 360
+      },
+      "after": {
+        "portrait": {
+          "x": 109.796875,
+          "y": 454.8125,
+          "width": 140.40625,
+          "height": 162.796875,
+          "right": 250.203125,
+          "bottom": 617.609375
+        },
+        "enemy": {
+          "x": 109.796875,
+          "y": 16,
+          "width": 140.40625,
+          "height": 162.796875,
+          "right": 250.203125,
+          "bottom": 178.796875
+        },
+        "field": {
+          "x": 20.859375,
+          "y": 344.203125,
+          "width": 76.5625,
+          "height": 107.1875,
+          "right": 97.421875,
+          "bottom": 451.390625
+        },
+        "hand": {
+          "x": 17,
+          "y": 654.609375,
+          "width": 53.140625,
+          "height": 74.390625,
+          "right": 70.140625,
+          "bottom": 729
+        },
+        "controls": {
+          "x": 8,
+          "y": 292.796875,
+          "width": 344,
+          "height": 48,
+          "right": 352,
+          "bottom": 340.796875
+        },
+        "stage": {
+          "x": 0,
+          "y": 0,
+          "width": 360,
+          "height": 740,
+          "right": 360,
+          "bottom": 740
+        },
+        "scroll": 740,
+        "docWidth": 360
+      }
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "before": {
+        "portrait": {
+          "x": 133.125,
+          "y": 561.5,
+          "width": 123.75,
+          "height": 143.46875,
+          "right": 256.875,
+          "bottom": 704.96875
+        },
+        "enemy": {
+          "x": 133.125,
+          "y": 16,
+          "width": 123.75,
+          "height": 143.46875,
+          "right": 256.875,
+          "bottom": 159.46875
+        },
+        "field": {
+          "x": 80.15625,
+          "y": 414.890625,
+          "width": 54.421875,
+          "height": 76.1875,
+          "right": 134.578125,
+          "bottom": 491.078125
+        },
+        "hand": {
+          "x": 17,
+          "y": 741.96875,
+          "width": 65.015625,
+          "height": 91.03125,
+          "right": 82.015625,
+          "bottom": 833
+        },
+        "controls": {
+          "x": 8,
+          "y": 310.484375,
+          "width": 374,
+          "height": 100,
+          "right": 382,
+          "bottom": 410.484375
+        },
+        "stage": {
+          "x": 0,
+          "y": 0,
+          "width": 390,
+          "height": 844,
+          "right": 390,
+          "bottom": 844
+        },
+        "scroll": 844,
+        "docWidth": 390
+      },
+      "after": {
+        "portrait": {
+          "x": 114.921875,
+          "y": 519.296875,
+          "width": 160.140625,
+          "height": 185.671875,
+          "right": 275.0625,
+          "bottom": 704.96875
+        },
+        "enemy": {
+          "x": 114.921875,
+          "y": 16,
+          "width": 160.140625,
+          "height": 185.671875,
+          "right": 275.0625,
+          "bottom": 201.671875
+        },
+        "field": {
+          "x": 8,
+          "y": 388.546875,
+          "width": 90.5,
+          "height": 126.6875,
+          "right": 98.5,
+          "bottom": 515.234375
+        },
+        "hand": {
+          "x": 17,
+          "y": 741.96875,
+          "width": 65.015625,
+          "height": 91.03125,
+          "right": 82.015625,
+          "bottom": 833
+        },
+        "controls": {
+          "x": 8,
+          "y": 336.484375,
+          "width": 374,
+          "height": 48,
+          "right": 382,
+          "bottom": 384.484375
+        },
+        "stage": {
+          "x": 0,
+          "y": 0,
+          "width": 390,
+          "height": 844,
+          "right": 390,
+          "bottom": 844
+        },
+        "scroll": 844,
+        "docWidth": 390
+      }
+    },
+    {
+      "width": 430,
+      "height": 932,
+      "before": {
+        "portrait": {
+          "x": 146.671875,
+          "y": 621.5625,
+          "width": 136.640625,
+          "height": 158.4375,
+          "right": 283.3125,
+          "bottom": 780
+        },
+        "enemy": {
+          "x": 146.671875,
+          "y": 16,
+          "width": 136.640625,
+          "height": 158.4375,
+          "right": 283.3125,
+          "bottom": 174.4375
+        },
+        "field": {
+          "x": 67.921875,
+          "y": 452.40625,
+          "width": 70.53125,
+          "height": 98.734375,
+          "right": 138.453125,
+          "bottom": 551.140625
+        },
+        "hand": {
+          "x": 17,
+          "y": 817,
+          "width": 74.28125,
+          "height": 104,
+          "right": 91.28125,
+          "bottom": 921
+        },
+        "controls": {
+          "x": 8,
+          "y": 348,
+          "width": 414,
+          "height": 100,
+          "right": 422,
+          "bottom": 448
+        },
+        "stage": {
+          "x": 0,
+          "y": 0,
+          "width": 430,
+          "height": 932,
+          "right": 430,
+          "bottom": 932
+        },
+        "scroll": 932,
+        "docWidth": 430
+      },
+      "after": {
+        "portrait": {
+          "x": 133.0625,
+          "y": 590,
+          "width": 163.875,
+          "height": 190,
+          "right": 296.9375,
+          "bottom": 780
+        },
+        "enemy": {
+          "x": 133.0625,
+          "y": 16,
+          "width": 163.875,
+          "height": 190,
+          "right": 296.9375,
+          "bottom": 206
+        },
+        "field": {
+          "x": 8,
+          "y": 435.65625,
+          "width": 100.5,
+          "height": 140.6875,
+          "right": 108.5,
+          "bottom": 576.34375
+        },
+        "hand": {
+          "x": 17,
+          "y": 817,
+          "width": 74.28125,
+          "height": 104,
+          "right": 91.28125,
+          "bottom": 921
+        },
+        "controls": {
+          "x": 8,
+          "y": 374,
+          "width": 414,
+          "height": 48,
+          "right": 422,
+          "bottom": 422
+        },
+        "stage": {
+          "x": 0,
+          "y": 0,
+          "width": 430,
+          "height": 932,
+          "right": 430,
+          "bottom": 932
+        },
+        "scroll": 932,
+        "docWidth": 430
+      }
+    },
+    {
+      "width": 768,
+      "height": 1024,
+      "before": {
+        "portrait": {
+          "x": 313.28125,
+          "y": 708,
+          "width": 141.4375,
+          "height": 164,
+          "right": 454.71875,
+          "bottom": 872
+        },
+        "enemy": {
+          "x": 313.28125,
+          "y": 16,
+          "width": 141.4375,
+          "height": 164,
+          "right": 454.71875,
+          "bottom": 180
+        },
+        "field": {
+          "x": 179.15625,
+          "y": 498.390625,
+          "width": 99.421875,
+          "height": 139.1875,
+          "right": 278.578125,
+          "bottom": 637.578125
+        },
+        "hand": {
+          "x": 17,
+          "y": 909,
+          "width": 74.28125,
+          "height": 104,
+          "right": 91.28125,
+          "bottom": 1013
+        },
+        "controls": {
+          "x": 8,
+          "y": 394,
+          "width": 752,
+          "height": 100,
+          "right": 760,
+          "bottom": 494
+        },
+        "stage": {
+          "x": 0,
+          "y": 0,
+          "width": 768,
+          "height": 1024,
+          "right": 768,
+          "bottom": 1024
+        },
+        "scroll": 1024,
+        "docWidth": 768
+      },
+      "after": {
+        "portrait": {
+          "x": 302.0625,
+          "y": 682,
+          "width": 163.875,
+          "height": 190,
+          "right": 465.9375,
+          "bottom": 872
+        },
+        "enemy": {
+          "x": 302.0625,
+          "y": 16,
+          "width": 163.875,
+          "height": 190,
+          "right": 465.9375,
+          "bottom": 206
+        },
+        "field": {
+          "x": 82,
+          "y": 471.40625,
+          "width": 148,
+          "height": 207.1875,
+          "right": 230,
+          "bottom": 678.59375
+        },
+        "hand": {
+          "x": 17,
+          "y": 909,
+          "width": 74.28125,
+          "height": 104,
+          "right": 91.28125,
+          "bottom": 1013
+        },
+        "controls": {
+          "x": 8,
+          "y": 420,
+          "width": 752,
+          "height": 48,
+          "right": 760,
+          "bottom": 468
+        },
+        "stage": {
+          "x": 0,
+          "y": 0,
+          "width": 768,
+          "height": 1024,
+          "right": 768,
+          "bottom": 1024
+        },
+        "scroll": 1024,
+        "docWidth": 768
+      }
+    },
+    {
+      "width": 844,
+      "height": 390,
+      "before": {
+        "portrait": {
+          "x": 8,
+          "y": 259,
+          "width": 168.796875,
+          "height": 134,
+          "right": 176.796875,
+          "bottom": 393
+        },
+        "enemy": {
+          "x": 667.203125,
+          "y": 8,
+          "width": 168.796875,
+          "height": 134,
+          "right": 836,
+          "bottom": 142
+        },
+        "field": {
+          "x": 294.296875,
+          "y": 383.40625,
+          "width": 60.84375,
+          "height": 85.171875,
+          "right": 355.140625,
+          "bottom": 468.578125
+        },
+        "hand": {
+          "x": 197.796875,
+          "y": 511,
+          "width": 54.28125,
+          "height": 76,
+          "right": 252.078125,
+          "bottom": 587
+        },
+        "controls": {
+          "x": 188.796875,
+          "y": 208,
+          "width": 466.40625,
+          "height": 100,
+          "right": 655.203125,
+          "bottom": 308
+        },
+        "stage": {
+          "x": 0,
+          "y": 0,
+          "width": 844,
+          "height": 604,
+          "right": 844,
+          "bottom": 604
+        },
+        "scroll": 604,
+        "docWidth": 844
+      },
+      "after": {
+        "portrait": {
+          "x": 8,
+          "y": 45,
+          "width": 168.796875,
+          "height": 134,
+          "right": 176.796875,
+          "bottom": 179
+        },
+        "enemy": {
+          "x": 667.203125,
+          "y": 8,
+          "width": 168.796875,
+          "height": 134,
+          "right": 836,
+          "bottom": 142
+        },
+        "field": {
+          "x": 304.296875,
+          "y": 178.40625,
+          "width": 55.84375,
+          "height": 78.171875,
+          "right": 360.140625,
+          "bottom": 256.578125
+        },
+        "hand": {
+          "x": 197.796875,
+          "y": 297,
+          "width": 54.28125,
+          "height": 76,
+          "right": 252.078125,
+          "bottom": 373
+        },
+        "controls": {
+          "x": 188.796875,
+          "y": 121,
+          "width": 466.40625,
+          "height": 52,
+          "right": 655.203125,
+          "bottom": 173
+        },
+        "stage": {
+          "x": 0,
+          "y": 0,
+          "width": 844,
+          "height": 390,
+          "right": 844,
+          "bottom": 390
+        },
+        "scroll": 390,
+        "docWidth": 844
+      }
+    },
+    {
+      "width": 1440,
+      "height": 900,
+      "before": {
+        "portrait": {
+          "x": 8,
+          "y": 241,
+          "width": 280,
+          "height": 448,
+          "right": 288,
+          "bottom": 689
+        },
+        "enemy": {
+          "x": 1152,
+          "y": 8,
+          "width": 280,
+          "height": 448,
+          "right": 1432,
+          "bottom": 456
+        },
+        "field": {
+          "x": 475.15625,
+          "y": 465.390625,
+          "width": 119.421875,
+          "height": 167.1875,
+          "right": 594.578125,
+          "bottom": 632.578125
+        },
+        "hand": {
+          "x": 309,
+          "y": 675,
+          "width": 148.5625,
+          "height": 208,
+          "right": 457.5625,
+          "bottom": 883
+        },
+        "controls": {
+          "x": 300,
+          "y": 290,
+          "width": 840,
+          "height": 100,
+          "right": 1140,
+          "bottom": 390
+        },
+        "stage": {
+          "x": 0,
+          "y": 0,
+          "width": 1440,
+          "height": 900,
+          "right": 1440,
+          "bottom": 900
+        },
+        "scroll": 900,
+        "docWidth": 1440
+      },
+      "after": {
+        "portrait": {
+          "x": 8,
+          "y": 241,
+          "width": 280,
+          "height": 448,
+          "right": 288,
+          "bottom": 689
+        },
+        "enemy": {
+          "x": 1152,
+          "y": 8,
+          "width": 280,
+          "height": 448,
+          "right": 1432,
+          "bottom": 456
+        },
+        "field": {
+          "x": 475.15625,
+          "y": 465.390625,
+          "width": 119.421875,
+          "height": 167.1875,
+          "right": 594.578125,
+          "bottom": 632.578125
+        },
+        "hand": {
+          "x": 309,
+          "y": 675,
+          "width": 148.5625,
+          "height": 208,
+          "right": 457.5625,
+          "bottom": 883
+        },
+        "controls": {
+          "x": 300,
+          "y": 290,
+          "width": 840,
+          "height": 100,
+          "right": 1140,
+          "bottom": 390
+        },
+        "stage": {
+          "x": 0,
+          "y": 0,
+          "width": 1440,
+          "height": 900,
+          "right": 1440,
+          "bottom": 900
+        },
+        "scroll": 900,
+        "docWidth": 1440
+      }
+    }
+  ],
+  "captionChecks": [
+    {
+      "owner": 0,
+      "speaker": "player-1",
+      "stable": true,
+      "dismissed": true
+    },
+    {
+      "owner": 1,
+      "speaker": "player-2",
+      "stable": true,
+      "dismissed": true
+    }
+  ],
+  "errors": []
+}
