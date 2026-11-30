@@ -28,3 +28,20 @@ export function useDeadlineReached(deadline: number | null, offset: number) {
   }, [deadline, offset]);
   return deadline === null || Date.now() + offset >= deadline;
 }
+
+/**
+ * 연출 창(서버가 준 최대 연출 시간) 동안 입력을 끝까지 막지 않고, 새 연출 창이 열린 뒤
+ * settleMs만 기다린다. 실제 애니메이션은 따로 입력을 막으므로, 애니메이션이 끝났는데도
+ * 남은 창 때문에 조작이 멈춰 있는 시간을 없앤다. (턴 시간 정지는 서버 창 그대로 유지)
+ */
+export function usePresentationSettled(deadline: number | null, offset: number, settleMs = 350) {
+  const reached = useDeadlineReached(deadline, offset);
+  const [settledFor, setSettledFor] = useState<number | null>(null);
+  useEffect(() => {
+    if (deadline === null) return;
+    setSettledFor(null);
+    const timer = setTimeout(() => setSettledFor(deadline), settleMs);
+    return () => clearTimeout(timer);
+  }, [deadline, settleMs]);
+  return reached || settledFor === deadline;
+}

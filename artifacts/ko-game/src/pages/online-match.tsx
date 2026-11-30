@@ -5,7 +5,7 @@ import {acceptsEffectSelection} from '@/lib/online-target-actions';
 import { currentChampionAbility } from '@/game/champions/types';
 import {launchDeckEditor} from "@/lib/launch-deck";
 import {acceptsSnapshotVersion} from "@/lib/online-snapshot-policy";
-import {useDeadlineReached} from "@/lib/use-deadline-reached";
+import {useDeadlineReached, usePresentationSettled} from "@/lib/use-deadline-reached";
 import {BattleTurnClock} from "@/components/battle-turn-clock";
 import {executeAction as previewBattleAction} from '@workspace/game-engine';
 
@@ -637,9 +637,9 @@ function OnlineMatchPage({ draft = false }: { draft?: boolean }) {
   }, [awaitingAuthoritativeMatch, matchId, state?.status]);
   const isMyTurn = Boolean(me && state?.status === "IN_PROGRESS" && state.activePlayerId === me.id);
   const introFinished = useDeadlineReached(gameplayStartsAt, serverOffset);
-  const presentationDeadlineReached=useDeadlineReached(state?.presentationDeadlineAt??null,serverOffset);
+  const presentationSettled=usePresentationSettled(state?.presentationDeadlineAt??null,serverOffset);
   const choiceOwner=state?.targetingState?.playerId??state?.waitingForFinisherCastPlayerId??state?.waitingForFinisherPlayerId??state?.waitingForProgramPlayerId??state?.waitingForHandDiscardPlayerId;
-  const inputState=battleInputState({connected:isConnected,pending:pendingAction,finished:state?.status==='FINISHED',intro:!introFinished,presentation:!presentationDeadlineReached||presentationBusy||Boolean(playAnimation)||Boolean(attackAnimation),mulligan:Boolean(state?.openingMulligan),myTurn:isMyTurn,choiceOwner:choiceOwner?(choiceOwner===me?.id?'self':'other'):undefined});
+  const inputState=battleInputState({connected:isConnected,pending:pendingAction,finished:state?.status==='FINISHED',intro:!introFinished,presentation:!presentationSettled||presentationBusy||Boolean(playAnimation)||Boolean(attackAnimation),mulligan:Boolean(state?.openingMulligan),myTurn:isMyTurn,choiceOwner:choiceOwner?(choiceOwner===me?.id?'self':'other'):undefined});
   const canAct=inputState.canAct;
 
   function prepareOwnAttackAnimation(previous: GameState | null, next: GameState) {

@@ -1,5 +1,5 @@
 import {presentationIdentity} from '../lib/presentation-identity';
-import { useDeadlineReached } from '../lib/use-deadline-reached';
+import { useDeadlineReached, usePresentationSettled } from '../lib/use-deadline-reached';
 import { HandScrollControls } from './hand-scroll-controls';
 import { targetChoiceProgress } from '../lib/target-choice-progress';
 import { actionUnavailableReason } from '../game/actions/action-availability';
@@ -663,10 +663,12 @@ export function GameStatePreview({
   },[state.gameId,state.status,hapticsEnabled,motion.react]);
 
   const presentationDeadlineReached=useDeadlineReached(state.presentationDeadlineAt??null,serverOffset);
+  // 입력 잠금용: 연출 창 시작 후 잠깐만 기다리고, 그 뒤엔 실제 애니메이션이 있을 때만 막는다.
+  const presentationSettled=usePresentationSettled(state.presentationDeadlineAt??null,serverOffset);
   const presentationWindowExpired=presentationDeadlineReached&&state.presentationDeadlineAt!==undefined&&state.status==='IN_PROGRESS';
   React.useEffect(() => {
     onPresentationBusyChange(!presentationWindowExpired && Boolean(
-      !presentationDeadlineReached || playBlocksInput ||
+      !presentationSettled || playBlocksInput ||
       attackAnimation ||
       generatedBlocksInput ||
       cardLeaveAnimations.length ||
@@ -677,6 +679,7 @@ export function GameStatePreview({
   }, [
     presentationWindowExpired,
     presentationDeadlineReached,
+    presentationSettled,
     attackAnimation,
     cardLeaveAnimations.length,
     generatedBlocksInput,
@@ -1097,7 +1100,7 @@ export function GameStatePreview({
     releasedWindow.current=key;setPresentationQueue([]);setGeneratedPlayAnimations([]);setCardLeaveAnimations([]);setPendingEffectFinisher(false);setEffectFinisher(false);
     if(playAnimation)onPlayAnimationComplete();if(attackAnimation)onAttackAnimationComplete();
   },[presentationWindowExpired,state.gameId,state.presentationDeadlineAt,playAnimation,attackAnimation,presentationQueue.length,generatedPlayAnimations.length,cardLeaveAnimations.length,pendingEffectFinisher,effectFinisher,onPlayAnimationComplete,onAttackAnimationComplete]);
-  const visualInputBusy=!presentationWindowExpired&&Boolean(!presentationDeadlineReached||playBlocksInput||attackAnimation||generatedBlocksInput||cardLeaveAnimations.length||presentationBlocksActions(activePresentationCues)||pendingEffectFinisher||effectFinisher);
+  const visualInputBusy=!presentationWindowExpired&&Boolean(!presentationSettled||playBlocksInput||attackAnimation||generatedBlocksInput||cardLeaveAnimations.length||presentationBlocksActions(activePresentationCues)||pendingEffectFinisher||effectFinisher);
   const interactionStatus=providedInteractionStatus??(visualInputBusy?'전투 연출 중이에요. 연출 시간은 턴 제한 시간에서 제외돼요.':null);
   const me = state.players[0];
   const renderMulliganCard = (card: typeof me.hand[number]) => {
