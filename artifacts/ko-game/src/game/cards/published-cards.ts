@@ -247,7 +247,9 @@ export function cardRecordToDefinition(card: PublishedCardRecord): CardDefinitio
   // effectConfig.effectText, while players see the new text.
   const effectText = (card.effectConfig as Record<string, unknown> | null | undefined)?.effectText;
   if (typeof effectText === 'string' && effectText.trim() && effectText !== card.text) {
-    const definition = cardRecordToDefinitionFromText({ ...card, text: effectText });
+    // 효과 기준 글이 2026-11-20 표시용 개정 글이면, 그 개정이 원래 가리키던 검토된 글로 효과를 푼다.
+    const source = revision && effectText === revision.to ? revision.from : effectText;
+    const definition = cardRecordToDefinitionFromText({ ...card, text: source });
     return { ...definition, rulesText: card.text, ...('text' in definition ? { text: card.text } : {}) } as CardDefinition;
   }
   return cardRecordToDefinitionFromText(card);

@@ -32,6 +32,9 @@ const COMMON: readonly Rule[] = [
   ["KO세계관", "KO 세계관"],
 ];
 
+/** 문장 끝 마침표 (관리자 도우미는 자체 규칙으로 따로 처리) */
+const END_PERIOD: Rule = [/([가-힣])다$/g, "$1다."];
+
 /** 카드·챔피언 효과 글에만 쓰는 규칙 */
 const RULES_ONLY: readonly Rule[] = [
   ["데미지를 줍니다 이로 리타이어하는데", "데미지를 줍니다. 이로 리타이어하는 데"],
@@ -46,7 +49,7 @@ const RULES_ONLY: readonly Rule[] = [
   ["넣어야될까봐요", "넣어야 될까 봐요"],
   [/\+1\/\+1 부여$/g, "+1/+1을 부여합니다."],
   ["소환됩니다,", "소환됩니다."],
-  [/([가-힣])다$/g, "$1다."],
+  END_PERIOD,
 ];
 
 /** 소개 글(로어)·대사·챔피언 등장 대사에만 쓰는 규칙 */
@@ -122,4 +125,22 @@ export function correctCopySpelling<T extends string | null | undefined>(text: T
 export function correctCopySpelling(text: string | null | undefined) {
   if (!text) return text;
   return copyCache.get(text) ?? remember(copyCache, text, apply(apply(text, COMMON), COPY_ONLY));
+}
+
+export type SpellingMatch = { start: number; end: number; to: string };
+const expand = (to: string, groups: string[]) => to.replace(/\$(\d)/g, (_, i: string) => groups[Number(i) - 1] ?? "");
+/** 관리자 맞춤법 도우미용: 원문 위치와 바꿀 글을 돌려준다(위 규칙과 같은 내용). */
+export function spellingMatches(text: string, kind: "rules" | "copy" = "rules"): SpellingMatch[] {
+  const out: SpellingMatch[] = [];
+  for (const rule of [...COMMON, ...(kind === "rules" ? RULES_ONLY : COPY_ONLY)]) {
+    if (rule === END_PERIOD) continue;
+    const [from, to] = rule;
+    if (typeof from === "string") {
+      for (let i = text.indexOf(from); i >= 0; i = text.indexOf(from, i + from.length)) out.push({ start: i, end: i + from.length, to });
+    } else {
+      const re = new RegExp(from.source, from.flags.includes("g") ? from.flags : from.flags + "g");
+      for (const m of text.matchAll(re)) out.push({ start: m.index!, end: m.index! + m[0].length, to: expand(to, m.slice(1) as string[]) });
+    }
+  }
+  return out.filter((m) => text.slice(m.start, m.end) !== m.to);
 }

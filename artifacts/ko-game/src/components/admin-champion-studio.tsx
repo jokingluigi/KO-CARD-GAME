@@ -38,6 +38,22 @@ export function AdminChampionStudio({ onUnauthorized, onOpenAdvanced, onTestGame
   const [linePhase, setLinePhase] = useState<"BEFORE_QUEST" | "AFTER_QUEST">("BEFORE_QUEST");
   const [rival, setRival] = useState("");
   const spellNames = useMemo(() => (list ?? []).map((c) => c.name), [list]);
+  useEffect(() => {
+    const c = draft;
+    if (!c || autoFixOnOpen.current !== c.id || !list) return;
+    autoFixOnOpen.current = null;
+    if (!spellAuto) return;
+    const patch: Partial<Champion> = {};
+    for (const field of ["abilityText", "questText", "questRewardText", "upgradedAbilityText", "gameStartAbilityText"] as const) {
+      const value = String(c[field] ?? ""); const fixed = value ? autoFixedText(value, spellNames) : null;
+      if (fixed !== null) (patch as Record<string, string>)[field] = fixed;
+    }
+    const fields = Object.keys(patch) as Array<keyof Champion>;
+    if (!fields.length) return;
+    const before = Object.fromEntries(fields.map((f) => [f, c[f]])) as Partial<Champion>;
+    change(patch, 300);
+    setSpellUndo({ field: String(fields[0]), label: "챔피언을 열 때 맞춤법을 자동으로 고쳤어요.", onUndo: () => { setSpellUndo(null); change(before, 300); } });
+  }, [draft, list, spellAuto, spellNames]);
 
   /** Effect-text box with the spelling helper under it (shown only when there is something to fix). */
   function TextBox({ field, label, rows = 3 }: { field: "abilityText" | "questText" | "questRewardText" | "upgradedAbilityText" | "gameStartAbilityText"; label: string; rows?: number }) {
@@ -69,7 +85,9 @@ export function AdminChampionStudio({ onUnauthorized, onOpenAdvanced, onTestGame
   }, []);
 
   function flush() { if (timer.current) { window.clearTimeout(timer.current); timer.current = null; } }
-  function select(c: Champion) { flushNow(); setSelectedId(c.id); setDraft(c); saved.current = c; setDecision(false); setSave({ kind: "idle" }); mobile.open(); }
+  function select(c: Champion) { flushNow(); setSelectedId(c.id); setDraft(c); saved.current = c; setDecision(false); setSave({ kind: "idle" }); mobile.open(); autoFixOnOpen.current = c.id; }
+  /** 챔피언을 열면(자동 고치기 켜짐) 저장된 능력·조건 글의 맞춤법을 고친다. 능력이 달라지면 평소처럼 확인을 묻는다. */
+  const autoFixOnOpen = useRef<string | null>(null);
 
   async function persist(next: Champion, label = "저장됨") {
     setSave({ kind: "saving" });

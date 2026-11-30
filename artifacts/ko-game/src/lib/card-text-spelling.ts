@@ -5,6 +5,8 @@
  * "묘지" (not 무덤), "데미지" (not 피해), sentences end with ".".
  */
 
+import { spellingMatches } from "./korean-copy-display";
+
 export type SpellingFix = { id: string; from: string; to: string; reason: string; start: number; end: number };
 
 const HANGUL_BASE = 0xac00;
@@ -98,6 +100,9 @@ export function checkCardText(text: string, names: readonly string[] = []): Spel
       if (m[0].length === 0) rule.re.lastIndex++;
     }
   }
+
+  // 게임 화면 표시 교정과 같은 규칙(자주 틀리는 맞춤법·띄어쓰기)
+  for (const m of spellingMatches(text, "rules")) push(m.start, m.end, m.to, "자주 틀리는 맞춤법·띄어쓰기");
 
   // 조사: after quoted words ('마피아'를), game nouns, known names, and numbers.
   const nouns = [...new Set([...names.filter((n) => n.trim().length >= 1), ...GAME_NOUNS])].sort((a, b) => b.length - a.length);

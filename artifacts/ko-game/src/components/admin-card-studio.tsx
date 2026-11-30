@@ -83,7 +83,10 @@ export function AdminCardStudio({ onUnauthorized, onOpenAdvanced, onTestGame }: 
     flush();
     setSelectedId(card.id); setDraft(card); saved.current = card; setDecision(null);
     setSave({ kind: "idle" }); setMobileEditing(true);
+    autoFixOnOpen.current = card.id;
   };
+  /** 카드를 열면(자동 고치기 켜짐) 저장된 글의 맞춤법을 고쳐 '글만 바꾸기(효과 그대로)'로 저장한다. */
+  const autoFixOnOpen = useRef<string | null>(null);
 
   /** Sends the whole card, exactly as the full editor does; the server replaces it and bumps its version. */
   const persist = useCallback(async (next: CardRow, label = "저장됨") => {
@@ -276,6 +279,21 @@ export function AdminCardStudio({ onUnauthorized, onOpenAdvanced, onTestGame }: 
   const auditCount = (status: string) => Object.values(audit ?? {}).filter((r) => r.status === status).length;
 
   const spellNames = useMemo(() => [...names, ...Object.values(tagLabels)], [names, tagLabels]);
+  useEffect(() => {
+    const card = draft;
+    if (!card || autoFixOnOpen.current !== card.id || !cards) return;
+    autoFixOnOpen.current = null;
+    if (!spellAuto || saved.current?.id !== card.id) return;
+    const before = card.text ?? "", fixed = autoFixedText(before, spellNames);
+    if (fixed === null) return;
+    const config = { ...(card.effectConfig ?? {}) } as Record<string, unknown>;
+    if (!(typeof config.effectText === "string" && config.effectText)) config.effectText = before;
+    const next = { ...card, text: fixed, effectConfig: config } as CardRow;
+    setDraft(next);
+    void persist(next, "맞춤법을 자동으로 고쳤어요 (효과 그대로)").then((ok) => {
+      if (ok) setSpellUndo({ label: "카드를 열 때 맞춤법을 자동으로 고쳤어요. 효과는 그대로예요.", onUndo: () => { setSpellUndo(null); void persist({ ...next, text: before, effectConfig: card.effectConfig } as CardRow, "되돌렸어요"); setDraft({ ...next, text: before, effectConfig: card.effectConfig } as CardRow); } });
+    });
+  }, [draft, cards, spellAuto, spellNames, persist]);
   const unknownRefs = draft
     ? [...(draft.text ?? "").matchAll(/['‘]([^'’\n]{2,24})['’]/g)].map((m) => m[1]!.trim())
       .filter((x) => !names.has(x) && !Object.values(tagLabels).includes(x) && !Object.keys(tagLabels).includes(x) && !QUICK_KEYWORDS.some(([, l]) => l === x) && !/^(어둠|파괴|지식)의 사자$|^무적$|^회피\(\d+\)$|^아머\(\d+\)$/.test(x))
