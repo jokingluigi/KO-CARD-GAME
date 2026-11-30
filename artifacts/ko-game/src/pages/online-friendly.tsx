@@ -215,7 +215,7 @@ function FriendlyMatchPage() {
           <div className="ko-online-panel flex flex-col items-start justify-between gap-5 rounded-xl p-6 sm:flex-row sm:items-center">
             <div>
               <p className="text-xs font-black tracking-[0.2em] text-neutral-500">PRIVATE ROOM CODE</p>
-              <p className="ko-online-code mt-2 text-3xl font-black text-amber-300" data-testid="text-room-code">{room.roomCode}</p>
+              <p className="ko-online-code ko-selectable mt-2 text-3xl font-black text-amber-300" data-testid="text-room-code">{room.roomCode}</p>
             </div>
             <div className="flex gap-2">
               <button type="button" data-testid="button-room-copy" onClick={copyCode} className="ko-online-action inline-flex items-center gap-2 rounded border border-amber-500/50 px-4 py-2.5 text-xs font-black text-amber-200 hover:bg-amber-400/10">
