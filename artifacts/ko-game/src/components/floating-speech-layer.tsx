@@ -11,19 +11,24 @@ import "./floating-speech.css";
  *   흔들림 때문에 엉뚱한 곳으로 튀던 문제가 생기지 않는다.
  * - 말한 사람의 위치(getAnchor)를 기준으로 자리를 고른다.
  */
-// [선택자, 가렸을 때의 나쁨 정도]: 필드·손패·핵심 버튼은 3배
+// [선택자, 가렸을 때의 나쁨 정도]
+// 3: 필드·손패·핵심 버튼 / 2.5: 골드·체력·퀘스트·이름 / 2: 초상화 그림(말한 사람 포함) / 0.3: 덱·묘지 개수 칸
 const PROTECTED_AREAS: Array<[string, number]> = [
-  [".ko-board-slot", 3],
-  [".ko-player-hand", 3],
-  [".ko-turn-end", 3],
-  [".ko-champion-ability", 3],
+  [".ko-board-slot", 10],
+  [".ko-player-hand", 10],
+  [".ko-turn-end", 10],
+  [".ko-champion-ability", 10],
   [".ko-battle-command", 2],
-  [".ko-player-champion", 1],
-  [".ko-opponent-champion", 1],
-  [".ko-player-stats", 1],
-  [".ko-opponent-stats", 1],
-  [".ko-player-quest", 1],
-  [".ko-opponent-quest", 1],
+  [".ko-portrait-plinth", 10],
+  [".ko-portrait-health", 10],
+  [".ko-player-stats", 2.5],
+  [".ko-opponent-stats", 2.5],
+  [".ko-player-quest", 2.5],
+  [".ko-opponent-quest", 2.5],
+  [".ko-champion-heading", 2.5],
+  [".ko-player-champion", 2],
+  [".ko-opponent-champion", 2],
+  [".ko-zone-stack", 0.3],
 ];
 
 export function FloatingSpeech({
@@ -71,14 +76,34 @@ export function FloatingSpeech({
             }),
           ).filter(({ rect }) => rect.width > 0 && rect.height > 0 && !isSpeaker(rect))
         : [];
-      const placement = placeSpeech(
-        anchor,
-        { width: element.offsetWidth, height: element.offsetHeight },
-        { width: viewportWidth(), height: viewportHeight() },
-        order,
-        protectRects,
-        align,
-      );
+      // 폭 후보: 원래 폭 + 말한 사람 옆 빈 칸에 맞춘 좁은 폭(좁으면 세로로 길어짐).
+      // 각 폭에서 높이를 재고 자리 비용이 가장 낮은 조합을 쓴다(초상화를 덜 가리도록).
+      const viewport = { width: viewportWidth(), height: viewportHeight() };
+      element.style.width = "";
+      const natural = element.offsetWidth;
+      const widths = [natural];
+      if (kind === "champion") {
+        const rooms = [viewport.width - (anchor.left + anchor.width) - 14, anchor.left - 14].map(Math.floor);
+        for (const narrow of [...rooms, 200, 170, 140]) {
+          if (narrow >= 96 && narrow < natural - 8 && !widths.includes(narrow)) widths.push(narrow);
+        }
+      }
+      let chosen: { placement: ReturnType<typeof placeSpeech>; width: number } | null = null;
+      for (const width of widths) {
+        element.style.width = width === natural ? "" : `${width}px`;
+        const placement = placeSpeech(
+          anchor,
+          { width: element.offsetWidth, height: element.offsetHeight },
+          viewport,
+          order,
+          protectRects,
+          align,
+        );
+        if (!chosen || placement.cost < chosen.placement.cost - 1) chosen = { placement, width };
+        if (placement.cost === 0) break;
+      }
+      element.style.width = chosen!.width === natural ? "" : `${chosen!.width}px`;
+      const placement = chosen!.placement;
       setPosition((previous) =>
         previous &&
         Math.abs(previous.left - placement.left) < 1 &&
@@ -100,7 +125,7 @@ export function FloatingSpeech({
       window.removeEventListener("resize", schedule);
       window.clearInterval(timer);
     };
-  }, [order.join(","), align, protect, expanded]);
+  }, [order.join(","), align, protect, expanded, kind]);
   // 3줄을 넘는 긴 대사인지 확인(넘을 때만 '전체 보기' 버튼)
   useLayoutEffect(() => {
     if (!expandable || expanded) return;

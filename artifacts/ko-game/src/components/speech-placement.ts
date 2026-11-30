@@ -10,7 +10,7 @@ export type SpeechRect = { left: number; top: number; width: number; height: num
 /** weight: 가렸을 때의 나쁨 정도(필드·손패·핵심 버튼은 크게). 기본 1 */
 export type ProtectedRect = SpeechRect & { weight?: number };
 export type SpeechSpot = "above" | "below" | "left" | "right" | "card-top" | "inside";
-export type SpeechPlacement = { left: number; top: number; spot: SpeechSpot; tail: "down" | "up" | "left" | "right" | "none" };
+export type SpeechPlacement = { left: number; top: number; spot: SpeechSpot; tail: "down" | "up" | "left" | "right" | "none"; cost: number };
 
 const GAP = 8;
 const MARGIN = 6;
@@ -54,6 +54,7 @@ export function placeSpeech(
   order: SpeechSpot[],
   protect: ProtectedRect[] = [],
   align: "start" | "end" = "start",
+  selfWeight = 2,
 ): SpeechPlacement {
   let best: (SpeechPlacement & { cost: number }) | null = null;
   for (const spot of order) {
@@ -68,13 +69,12 @@ export function placeSpeech(
     const top = Math.min(Math.max(MARGIN, raw.top), Math.max(MARGIN, viewport.height - MARGIN - size.height));
     const box = { left, top, width: size.width, height: size.height };
     const covered = protect.reduce((sum, rect) => sum + overlap(box, rect) * (rect.weight ?? 1), 0);
-    // 말한 사람 자신을 가리는 것은 다른 정보를 가리는 것보다 덜 나쁘다(가중치 1/4).
+    // 말한 챔피언 초상화는 최대한 가리지 않는다(가중치 2: 필드·손패·핵심 버튼(3)보다는 덜, 다른 정보보다는 더 나쁨).
     // 카드 위 말풍선은 일부러 겹치므로 비용 없음.
-    const selfCover = spot === "card-top" ? 0 : overlap(box, anchor) * 0.25;
+    const selfCover = spot === "card-top" ? 0 : overlap(box, anchor) * selfWeight;
     const cost = covered + selfCover + (fitsRaw ? 0 : 1);
-    if (cost === 0) return { left, top, spot, tail: raw.tail };
+    if (cost === 0) return { left, top, spot, tail: raw.tail, cost: 0 };
     if (!best || cost < best.cost) best = { left, top, spot, tail: fitsRaw ? raw.tail : "none", cost };
   }
-  const { cost: _cost, ...placement } = best!;
-  return placement;
+  return best!;
 }

@@ -13,12 +13,20 @@ test("말풍선: 첫 후보 자리가 비어 있으면 그 자리(말한 사람 
   assert.equal(p.tail, "down");
 });
 
-test("말풍선: 필드(가중치 3)를 가리는 자리보다 말한 사람 자신의 그림을 조금 가리는 자리를 고른다", () => {
+test("말풍선: 필드(가중치 3)를 가리는 자리보다 말한 사람 자신의 그림을 가리는 자리를 고른다", () => {
   const anchor = { left: 120, top: 520, width: 150, height: 180 };
   const field = { left: 0, top: 380, width: 390, height: 130, weight: 3 };
   const p = placeSpeech(anchor, size, viewport, ["above", "inside"], [field]);
   assert.equal(p.spot, "inside");
   assert.ok(p.top >= anchor.top, "필드 위로 올라가지 않는다");
+});
+
+test("말풍선: 초상화를 가리는 자리보다 덜 중요한 칸(덱·묘지)을 가리는 자리를 고른다", () => {
+  const anchor = { left: 120, top: 520, width: 150, height: 180 };
+  const field = { left: 0, top: 380, width: 390, height: 130, weight: 3 };
+  const zones = { left: 280, top: 520, width: 105, height: 80, weight: 0.3 };
+  const p = placeSpeech(anchor, { width: 100, height: 60 }, viewport, ["above", "right", "inside"], [field, zones]);
+  assert.equal(p.spot, "right");
 });
 
 test("말풍선: 항상 화면 안에 들어온다", () => {

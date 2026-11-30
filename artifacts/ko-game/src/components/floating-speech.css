@@ -202,3 +202,41 @@ html[data-reduced-motion="true"] .ko-card-speech { animation: none; }
     overflow: auto;
   }
 }
+
+/* 휴대폰 챔피언 말풍선: 닫기 버튼을 말풍선 안 오른쪽 위로(폭을 줄여 초상화를 덜 가림),
+   좁은 폭이 골라지면 세로로 길어진다 */
+@media (max-width: 999px) {
+  .ko-speech-float--champion {
+    position: fixed;
+    display: block;
+  }
+  .ko-speech-float--champion .ko-champion-speech {
+    width: auto;
+    max-width: 100%;
+  }
+  .ko-speech-float--champion .ko-champion-speech__header {
+    padding-right: 24px;
+  }
+  .ko-speech-float--champion .ko-caption-dismiss {
+    position: absolute;
+    top: 2px;
+    right: 2px;
+    width: 26px;
+    min-height: 26px;
+    height: 26px;
+    font-size: 16px;
+    line-height: 1;
+    padding: 0;
+    z-index: 2;
+    background: transparent;
+    border: 0;
+  }
+}
+
+/* 키가 작은 휴대폰(예: 360×640): 글자를 조금 줄여 말풍선을 작게 → 초상화·체력·손패를 덜 가림 */
+@media (max-width: 999px) and (max-height: 700px) {
+  .ko-speech-float--champion .ko-champion-speech__text {
+    font-size: 12px;
+    line-height: 1.3;
+  }
+}
