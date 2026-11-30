@@ -1,3 +1,4 @@
+import { rewardBurst } from "@/lib/reward-burst";
 
 import { useEffect, useRef, useState } from "react";
 import { Link } from "wouter";
@@ -74,7 +75,8 @@ export function ClaimAllRewardsButton({
       signalRewardsUpdated(id);
       if (alive.current) {
         setResult(response);
-
+        const coins = response.totals.filter((t) => t.rewardType === "CURRENCY").reduce((sum, t) => sum + (t.rewardAmount ?? 0), 0);
+        if (coins > 0) rewardBurst(coins, "크레딧", document.querySelector(".ko-claim-all-dialog"));
         onCompleted?.(response);
       }
       void refreshCurrentUser()

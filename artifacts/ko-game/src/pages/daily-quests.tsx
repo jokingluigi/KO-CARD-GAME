@@ -1,3 +1,4 @@
+import { rewardBurst } from "@/lib/reward-burst";
 
 import {ClaimAllRewardsButton} from "@/components/claim-all-rewards";
 import { MotionNumber } from "@/components/presentation-motion";
@@ -148,6 +149,7 @@ export default function DailyQuestsPage() {
 
       if (!mounted.current) return;
       if (result.reward) setLastBalance(result.reward.balanceAfter);
+      if (result.reward && !result.alreadyClaimed) rewardBurst(result.reward.amount);
       setQuests((current) =>
         current.map((item) =>
           item.id === quest.id ? result.assignment : item,

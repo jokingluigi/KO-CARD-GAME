@@ -1,3 +1,4 @@
+import { rewardBurst } from "@/lib/reward-burst";
 
 import {ClaimAllRewardsButton} from "@/components/claim-all-rewards";
 import { useEffect, useRef, useState } from "react";
@@ -90,6 +91,7 @@ export default function AttendancePage() {
       if (!mounted.current) return;
       setData(result.attendance);
       if (result.reward) setLastBalance(result.reward.balanceAfter);
+      if (result.reward && !result.alreadyClaimed) rewardBurst(result.reward.amount);
       setMessage(
         result.alreadyClaimed
           ? "오늘 출석은 이미 완료했어요."

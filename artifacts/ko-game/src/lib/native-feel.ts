@@ -21,6 +21,19 @@ function sync() {
   document.documentElement.classList.toggle('ko-app', !isAdminPath() && isAppShell());
 }
 
+/** 메뉴 화면끼리 이동할 때만 넘김 효과(대전 화면·관리자·움직임 줄이기 설정 제외) */
+const BATTLE = /\/(ai-match|practice|tutorial|online\/match|draft\/match)/;
+function shouldAnimate(url: string | URL | null | undefined) {
+  if (typeof document === 'undefined' || typeof document.startViewTransition !== 'function' || !active()) return false;
+  if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return false;
+  if (document.querySelector('.ko-game-shell')) return false;
+  try {
+    const next = new URL(String(url ?? ''), window.location.href);
+    if (next.pathname === window.location.pathname) return false;
+    return !BATTLE.test(next.pathname) && !BATTLE.test(window.location.pathname) && !next.pathname.includes('/admin');
+  } catch { return false; }
+}
+
 let started = false;
 export function startNativeFeel() {
   if (started || typeof window === 'undefined') return;
@@ -29,7 +42,17 @@ export function startNativeFeel() {
   // 화면 이동(주소 변경)마다 관리자 화면인지 다시 확인
   for (const method of ['pushState', 'replaceState'] as const) {
     const original = history[method].bind(history);
-    history[method] = ((...args: Parameters<History['pushState']>) => { const result = original(...args); sync(); return result; }) as History[typeof method];
+    history[method] = ((...args: Parameters<History['pushState']>) => {
+      if (method === 'pushState' && shouldAnimate(args[2])) {
+        let result: unknown;
+        // 새 화면이 그려질 때까지(두 프레임) 기다렸다가 넘김 효과
+        // 전환 중에는 화면 그리기가 멈춰 requestAnimationFrame이 돌지 않으므로 짧은 타이머로 새 화면 반영을 기다린다
+        const transition = document.startViewTransition!(() => { result = original(...args); sync(); return new Promise<void>((done) => setTimeout(done, 40)); });
+        for (const step of [transition.ready, transition.finished, transition.updateCallbackDone]) step?.catch(() => {});
+        return result as void;
+      }
+      const result = original(...args); sync(); return result;
+    }) as History[typeof method];
   }
   window.addEventListener('popstate', sync);
 

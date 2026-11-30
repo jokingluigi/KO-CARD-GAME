@@ -101,3 +101,49 @@ html.ko-native body:not(:has(.ko-game-shell)) main input[type='checkbox'] { acce
 /* 제목이 두 줄로 쪼개지지 않게(휴대폰 컬렉션 등) */
 html body :is(h1.lux-title, h1.kdb-title) { white-space: nowrap; }
 @media (max-width: 480px) { html body :not(.lux-pagehead) > :is(h1.lux-title, h1.kdb-title)::after { display: none; } }
+
+/* 보상 금화 날아가기 (lib/reward-burst.ts) */
+.ko-reward-burst { position: fixed; inset: 0; z-index: 400; pointer-events: none; }
+.ko-reward-burst__coin { position: fixed; width: 16px; height: 16px; border-radius: 50%; opacity: 0;
+  background: radial-gradient(circle at 35% 35%, #f1dca6 0 22%, #d2b06a 40%, #8f7643 100%); box-shadow: 0 0 0 1px #5d4c2b, 0 2px 4px rgba(0,0,0,.6); }
+.ko-reward-burst__text { position: fixed; white-space: nowrap; font-family: var(--font-display); font-size: 22px; color: #f1dca6; text-shadow: 0 2px 0 #000, 0 4px 12px rgba(0,0,0,.8); opacity: 0; }
+
+/* 알림: 오른쪽 아래 웹 알림 → 화면 위 가운데에서 내려오는 게임 알림 띠 */
+html body .ko-toast-viewport { top: calc(10px + env(safe-area-inset-top)) !important; bottom: auto !important; left: 50% !important; right: auto !important; transform: translateX(-50%); width: min(460px, 94vw) !important; max-width: none !important; flex-direction: column !important; padding: 0 !important; gap: 8px; }
+html body .ko-toast {
+  padding: 14px 40px 14px 18px !important; border-radius: 12px !important; border: 0 !important; color: #ece6da !important;
+  background: linear-gradient(180deg, rgba(24,21,16,.97), rgba(12,11,9,.97)) !important;
+  box-shadow: inset 4px 0 0 #c8a865, inset 0 0 0 1px #3a3224, 0 14px 36px rgba(0,0,0,.65) !important;
+}
+html body .ko-toast[data-state='open'] { animation: ko-toast-in 260ms cubic-bezier(.2,.9,.3,1.2) both !important; }
+html body .ko-toast.destructive { box-shadow: inset 4px 0 0 #c0503c, inset 0 0 0 1px #4a2a22, 0 14px 36px rgba(0,0,0,.65) !important; background: linear-gradient(180deg, rgba(34,16,12,.97), rgba(16,9,7,.97)) !important; }
+html body .ko-toast .text-sm.font-semibold { font-size: 15px; font-weight: 800; color: #f1e3bd; }
+@keyframes ko-toast-in { from { opacity: 0; transform: translateY(-14px) scale(.98); } to { opacity: 1; transform: none; } }
+
+/* PC 넓은 화면: 빈 곳이 휑하지 않게 아주 어둡게 깐 일러스트 배경(글자 가독성 우선) */
+@media (min-width: 1100px) {
+  html body:is(:has(.ko-game-navigation), :has(main.ko-player-page)) {
+    background:
+      radial-gradient(ellipse 75% 70% at 50% 45%, rgba(7,6,5,.88) 0%, rgba(7,6,5,.9) 55%, rgba(5,5,4,.96) 100%), linear-gradient(rgba(10,9,7,.35), rgba(10,9,7,.35)),
+      url("/welcome/mafia-vs-hero-1672.webp") center 30% / cover no-repeat fixed,
+      #070605 !important;
+  }
+  /* 화면 자체 바탕을 비워 위 배경이 보이게(카드·패널은 각자 바탕이 있어 글자는 그대로 잘 보임) */
+  html body:has(.ko-game-navigation) #root > main:is(.kdb, .lux, .ko-player-page) { background: transparent !important; }
+}
+
+/* 보스전 머리말을 다른 화면과 같은 이름판으로 */
+html body .kboss__head { position: relative; justify-content: center; text-align: center; }
+html body .kboss__head > div { display: flex; flex-direction: column; align-items: center; }
+html body .kboss__head h1 { display: inline-flex; align-items: center; gap: 10px; font-size: clamp(22px, 2.6vw, 30px); letter-spacing: .06em; }
+html body .kboss__head h1::before, html body .kboss__head h1::after { content: ""; width: clamp(20px, 5vw, 56px); height: 1px; background: linear-gradient(90deg, transparent, #8f7643); }
+html body .kboss__head h1::after { background: linear-gradient(90deg, #8f7643, transparent); }
+html body .kboss__head .kboss__back { position: absolute; left: 0; top: 4px; }
+html body .kboss__head .kboss__progress { position: absolute; right: 0; top: 6px; }
+@media (max-width: 760px) { html body .kboss__head p { display: none; } html body .kboss__head .kboss__progress { position: static; } html body .kboss__head { flex-wrap: wrap; padding-top: 44px; } html body .kboss__head h1::before, html body .kboss__head h1::after { width: 18px; } }
+
+/* 화면 넘김(브라우저 화면 전환 기능): 이전 화면은 왼쪽으로 살짝 빠지고 새 화면이 오른쪽에서 들어온다 */
+::view-transition-old(root) { animation: ko-vt-out 200ms ease-in both; }
+::view-transition-new(root) { animation: ko-vt-in 240ms ease-out both; }
+@keyframes ko-vt-out { to { opacity: 0; transform: translateX(-24px); } }
+@keyframes ko-vt-in { from { opacity: 0; transform: translateX(24px); } }
