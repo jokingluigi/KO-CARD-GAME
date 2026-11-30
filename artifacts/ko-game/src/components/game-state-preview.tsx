@@ -44,7 +44,9 @@ import {ChampionBattleActor} from "./champion-battle-actor";
 import { legendaryDialogueDuration } from "./wrestler-dialogue-timing";
 import {ChampionCaptionDock} from "./champion-caption-dock";
 import {useChampionCaptions} from "./use-champion-captions";
-import {WrestlerDialogue,type WrestlerSpeech} from "./wrestler-dialogue";
+import {WrestlerDialogue,WrestlerBubble,type WrestlerSpeech} from "./wrestler-dialogue";
+import {FloatingSpeech} from "./floating-speech-layer";
+import {ChampionSpeechBubble} from "./champion-speech-bubble";
 import { ChampionKoDialogue } from "./champion-ko-dialogue";
 import { koChampionLines, type KoChampionLine } from "./champion-ko-lines";
 import { ChampionDefeatBurst } from './champion-defeat-burst';
@@ -427,6 +429,9 @@ export function GameStatePreview({
   const boardSlotRefs = React.useRef(new Map<number, HTMLDivElement>());
   const opponentBoardSlotRefs = React.useRef(new Map<number, HTMLDivElement>());
   const boardCardRefs = React.useRef(new Map<string, HTMLDivElement>());
+  // 휴대폰 배치(999px 이하)에서는 챔피언 대사를 떠 있는 말풍선으로, PC는 기존 대사 줄 그대로.
+  const [compactSpeech,setCompactSpeech]=React.useState(()=>typeof window!=='undefined'&&!!window.matchMedia?.('(max-width: 999px)').matches);
+  React.useEffect(()=>{const query=window.matchMedia?.('(max-width: 999px)');if(!query)return;const update=()=>setCompactSpeech(query.matches);update();query.addEventListener?.('change',update);return()=>query.removeEventListener?.('change',update);},[]);
   const opponentHandRef = React.useRef<HTMLDivElement | null>(null);
   const championRef = React.useRef<HTMLDivElement | null>(null);
   const playerChampionRef = React.useRef<HTMLDivElement | null>(null);
@@ -1238,7 +1243,12 @@ export function GameStatePreview({
     const line=championCaptions.lines[playerId];
     return line && line.gameId===state.gameId && state.status!=='FINISHED' && !koSpeechActive && !activePresentationCues.some(c=>c.kind==='TURN'||c.kind==='QUEST_COMPLETE') && !introActive && !effectTargeting && !selectedCardId && !selectedAttackerId && !settingsOpen && !historyOpen && !emoteOpen && !openGraveyardPlayerId && (line.kind!=='QUEST_COMPLETE'||questPresentationAllowed) ? line : undefined;
   };
-  const visibleWrestlerSpeech=wrestlerSpeech[0]?.ready && !koSpeechActive && state.status!=='FINISHED' && !playError && !attackHint && !effectTargeting && !selectedCardId && !selectedAttackerId && !confirmEndTurn && !introActive && !settingsOpen && !historyOpen && !emoteOpen && !openGraveyardPlayerId ? wrestlerSpeech[0] : null;
+  // 대사 표시(J): 일반 선수 대사는 말한 카드 위 작은 말풍선이라 가운데 안내를 가리지 않으므로,
+  // 선택·대상 지정 중에도 보인다. 레전더리 스포트라이트는 기존 조건 그대로.
+  const speechScreenFree=wrestlerSpeech[0]?.ready && !koSpeechActive && state.status!=='FINISHED' && !introActive && !settingsOpen && !historyOpen && !emoteOpen && !openGraveyardPlayerId;
+  const headIsLegendary=!!wrestlerSpeech[0] && getCardDefinition(wrestlerSpeech[0].definitionId)?.rarity==='LEGENDARY';
+  const visibleWrestlerSpeech=speechScreenFree && headIsLegendary && !playError && !attackHint && !effectTargeting && !selectedCardId && !selectedAttackerId && !confirmEndTurn ? wrestlerSpeech[0] : null;
+  const bubbleWrestlerSpeech=speechScreenFree && !headIsLegendary ? wrestlerSpeech[0] : null;
   const headSpeech=wrestlerSpeech[0];
   const speechDuration=headSpeech && getCardDefinition(headSpeech.definitionId)?.rarity==='LEGENDARY' ? legendaryDialogueDuration(headSpeech.text) : 2600;
   React.useEffect(()=>{
@@ -1539,7 +1549,7 @@ export function GameStatePreview({
                )}
             </div>
 
-            <ChampionCaptionDock playerId={opp.id} self={false} line={visibleCaption(opp.id)} onHold={championCaptions.hold} onDismiss={championCaptions.dismiss}/>
+            <ChampionCaptionDock playerId={opp.id} self={false} line={compactSpeech?undefined:visibleCaption(opp.id)} onHold={championCaptions.hold} onDismiss={championCaptions.dismiss}/>
             {/* Mirrored opponent HUD */}
             <div className="ko-opponent-hud ml-auto flex w-[180px] flex-col items-end gap-1 md:w-48 md:gap-2">
                   {blackGold && opponentZones}
@@ -1754,7 +1764,7 @@ export function GameStatePreview({
                 </div>
               )}
             {blackGold && <div className="ko-battle-command" data-testid="battle-command-strip">
-              {tutorialGuide || ((!effectTargeting && !legendarySpotlight && wrestlerDialogue) || <p role="status" aria-live="polite" className={playError ? 'text-red-200' : ''} title={selectedUpgradeDetail || undefined}>
+              {tutorialGuide || (<p role="status" aria-live="polite" className={playError ? 'text-red-200' : ''} title={selectedUpgradeDetail || undefined}>
                 {playError || interactionStatus || (selectedUpgradeHint && !effectTargeting && !otherEffectTargeting ? selectedUpgradeHint : null) || attackHint || (confirmEndTurn ? '아직 공격이나 능력 사용이 남아 있어요.'
                   : effectTargeting ? state.targetingState?.fusion?.stage === 'CHOOSE' ? '합체할 다른 아군 선수를 선택하세요.'
                     : state.targetingState?.championRewardReplacement ? '돌려보낼 아군 선수를 선택하세요. 손패가 가득 차면 기존 손패 1장을 골라 버립니다.'
@@ -2060,7 +2070,7 @@ export function GameStatePreview({
            <div className="ko-player-footer relative z-[90] flex min-h-[160px] shrink-0 items-end justify-start px-2 pb-2 md:min-h-[220px] md:px-4 md:pb-4">
 
             {/* Player Stats & Champion */}
-             <ChampionCaptionDock playerId={me.id} self line={visibleCaption(me.id)} onHold={championCaptions.hold} onDismiss={championCaptions.dismiss}/>
+             <ChampionCaptionDock playerId={me.id} self line={compactSpeech?undefined:visibleCaption(me.id)} onHold={championCaptions.hold} onDismiss={championCaptions.dismiss}/>
              <div className="ko-player-info z-[95] flex w-[180px] shrink-0 flex-col gap-1 md:w-48 md:gap-2">
                {blackGold && playerZones}
                <span className="ko-champion-heading !flex min-w-0 items-center gap-1 text-[11px] font-black text-white md:text-sm"><span className="min-w-0 flex-1 truncate" data-testid="text-online-player-nickname">{blackGold ? (playerNickname || "나") : `${playerNickname || "나"} · ${playerChampionName || me.champion?.name || "챔피언"}`}</span><CosmeticEmoteTools onSend={onImageEmote} hide={hideImageEmotes} onHide={setHideImageEmotes}/></span>
@@ -2274,7 +2284,29 @@ export function GameStatePreview({
         <div className="effect-finisher" aria-hidden="true"><div className="attack-animation__finisher-slash" /><span>K.O.!</span></div>
       )}
       {legendarySpotlight && wrestlerDialogue}
-      {!blackGold && !legendarySpotlight && wrestlerDialogue && <div className="ko-wrestler-dialogue-classic">{wrestlerDialogue}</div>}
+      {/* 일반 선수 대사: 말한 카드 위 작은 말풍선. 같은 편 챔피언이 말하는 중이면 챔피언 대사 우선 */}
+      {bubbleWrestlerSpeech && !visibleCaption(bubbleWrestlerSpeech.playerId) && (
+        <FloatingSpeech key={bubbleWrestlerSpeech.id} kind="card" side={bubbleWrestlerSpeech.playerId===me.id?'self':'opponent'} order={['card-top']} protect={false}
+          getAnchor={()=>{const element=boardCardRefs.current.get(bubbleWrestlerSpeech.instanceId);if(element?.isConnected){const r=element.getBoundingClientRect();if(r.width>0)return r;}return lastCardPositionsRef.current.get(bubbleWrestlerSpeech.instanceId)??null;}}>
+          <WrestlerBubble speech={bubbleWrestlerSpeech} definition={getCardDefinition(bubbleWrestlerSpeech.definitionId)} selfId={me.id}/>
+        </FloatingSpeech>
+      )}
+      {/* 휴대폰: 챔피언 대사를 초상화 옆 떠 있는 말풍선으로(필드·손패·조작 줄을 피해 자리 선택) */}
+      {compactSpeech && [opp, me].map((player) => {
+        const line = visibleCaption(player.id);
+        if (!line) return null;
+        const self = player.id === me.id;
+        return (
+          <FloatingSpeech key={line.id} kind="champion" expandable side={self?'self':'opponent'} align={self?'start':'end'}
+            order={self?['above','right','below','left','inside']:['below','left','above','right','inside']}
+            getAnchor={()=>{const element=document.querySelector<HTMLElement>(`[data-champion-owner="${CSS.escape(player.id)}"]`);const r=element?.getBoundingClientRect();if(r&&r.width>0)return r;return {left:viewportWidth()/2,top:self?viewportHeight()*.7:viewportHeight()*.2,width:1,height:1};}}>
+            <ChampionSpeechBubble playerId={player.id} speaker={line.speaker} text={line.text}
+              label={line.kind==='QUEST_COMPLETE'?'피니셔 준비 완료':self?'나':'상대'} quest={line.kind==='QUEST_COMPLETE'}
+              onHold={(held)=>championCaptions.hold(player.id,held)} onDismiss={()=>championCaptions.dismiss(player.id)}/>
+            <button type="button" className="ko-caption-dismiss" onClick={()=>championCaptions.dismiss(player.id)} aria-label={`${self?'내':'상대'} 챔피언 대사 닫기`}>×</button>
+          </FloatingSpeech>
+        );
+      })}
       {activePresentationCues.map(cue =>
         (cue.kind !== 'QUEST_COMPLETE' || questPresentationAllowed) &&
         !introActive &&

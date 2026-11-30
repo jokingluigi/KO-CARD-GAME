@@ -102,3 +102,46 @@ export function WrestlerDialogue({
     </div>
   );
 }
+
+/**
+ * 일반 선수 대사: 말한 카드 위에 뜨는 작은 말풍선(가운데 안내 줄을 가리지 않음).
+ * 레전더리는 기존 스포트라이트 연출(WrestlerDialogue)을 그대로 쓴다.
+ */
+export function WrestlerBubble({
+  speech,
+  definition,
+  selfId,
+}: {
+  speech: WrestlerSpeech;
+  definition?: CardDefinition;
+  selfId: string;
+}) {
+  useEffect(() => {
+    if (speech.ready && !document.hidden) audioManager.playImpactOverlay(import.meta.env.BASE_URL + "sfx/dialogue-pop.wav", 26, 3);
+  }, [speech.id, speech.ready]);
+  const label =
+    speech.phase === "CARD_RETIRED"
+      ? "리타이어"
+      : speech.phase === "CARD_DESTROYED"
+        ? "파괴"
+        : definition?.isChampionToken
+          ? "토큰 등장"
+          : "등장";
+  return (
+    <div
+      role="status"
+      aria-label="선수 대사"
+      className="ko-card-speech"
+      data-wrestler-speaker={speech.instanceId}
+      data-dialogue-event={speech.id}
+    >
+      <div className="ko-card-speech__who">
+        <strong>{speech.speaker}</strong>
+        <span>
+          {speech.playerId === selfId ? "내" : "상대"} {label}
+        </span>
+      </div>
+      <div className="ko-card-speech__text">{speech.text}</div>
+    </div>
+  );
+}

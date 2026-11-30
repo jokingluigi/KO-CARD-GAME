@@ -1,0 +1,193 @@
+/* 떠 있는 말풍선(전투 무대 밖 document.body에 그림). 판 배치에 자리를 차지하지 않는다. */
+.ko-speech-float {
+  position: fixed;
+  z-index: 230;
+  box-sizing: border-box;
+  pointer-events: none;
+  max-width: min(320px, calc(100vw - 12px));
+}
+.ko-speech-float > * {
+  pointer-events: auto;
+}
+/* 기존 챔피언 말풍선 모양은 그대로 쓰고, 위치만 이 상자를 따른다. */
+.ko-speech-float .ko-champion-speech {
+  position: relative;
+  inset: auto;
+  width: max-content;
+  max-width: 100%;
+  max-height: 128px;
+  transform: none;
+}
+.ko-speech-float .ko-champion-speech::before {
+  display: none;
+}
+.ko-speech-float--champion {
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+}
+.ko-speech-float--champion .ko-champion-speech__header > span {
+  font-size: 11px;
+}
+.ko-speech-float--champion .ko-champion-speech__header > strong {
+  font-size: 13px;
+}
+.ko-speech-float--champion .ko-champion-speech__text {
+  font-size: 14px;
+  line-height: 1.45;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.ko-speech-float .ko-caption-dismiss {
+  flex: 0 0 36px;
+  width: 36px;
+  min-height: 36px;
+  font-size: 20px;
+  align-self: flex-start;
+}
+
+/* 말풍선 꼬리: 말한 사람 쪽을 가리킨다 */
+.ko-speech-float[data-speech-tail="down"] .ko-champion-speech::after,
+.ko-speech-float[data-speech-tail="up"] .ko-champion-speech::after {
+  content: "";
+  position: absolute;
+  left: 18px;
+  width: 9px;
+  height: 9px;
+  background: #121317;
+  transform: rotate(45deg);
+}
+.ko-speech-float[data-speech-tail="down"] .ko-champion-speech::after {
+  bottom: -6px;
+  border-right: 1px solid #b99a60;
+  border-bottom: 1px solid #b99a60;
+}
+.ko-speech-float[data-speech-tail="up"] .ko-champion-speech::after {
+  top: -6px;
+  border-left: 1px solid #b99a60;
+  border-top: 1px solid #b99a60;
+}
+.ko-speech-float[data-speech-side="opponent"][data-speech-tail="down"] .ko-champion-speech::after,
+.ko-speech-float[data-speech-side="opponent"][data-speech-tail="up"] .ko-champion-speech::after {
+  left: auto;
+  right: 18px;
+}
+
+/* 선수 카드 말풍선: 말한 카드 위에 작게, 두 줄까지 */
+.ko-speech-float--card {
+  max-width: min(220px, calc(100vw - 12px));
+}
+.ko-card-speech {
+  box-sizing: border-box;
+  padding: 5px 8px;
+  background: #121317f2;
+  border: 1px solid #b99a60;
+  border-radius: 6px;
+  color: #f0e8d8;
+  box-shadow: 0 3px 8px #0008;
+  animation: ko-card-speech-in 160ms ease-out both;
+}
+.ko-card-speech__who {
+  display: flex;
+  gap: 4px;
+  align-items: baseline;
+  font-size: 10px;
+  line-height: 1.2;
+  color: #b99a60;
+}
+.ko-card-speech__who > strong {
+  color: #d9bb7b;
+  font-size: 11px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ko-card-speech__text {
+  margin-top: 2px;
+  font-size: 13px;
+  line-height: 1.35;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+}
+@keyframes ko-card-speech-in {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: none; }
+}
+@media (max-width: 999px) {
+  .ko-speech-float {
+    max-width: min(260px, calc(100vw - 12px));
+  }
+  .ko-speech-float--card {
+    max-width: min(150px, calc(100vw - 12px));
+  }
+  .ko-speech-float--champion .ko-champion-speech__text {
+    font-size: 13px;
+  }
+  .ko-card-speech__text {
+    font-size: 12px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ko-card-speech { animation: none; }
+}
+html[data-reduced-motion="true"] .ko-card-speech { animation: none; }
+
+/* 휴대폰 긴 대사: 2줄까지, 말풍선을 누르면 펼침 */
+.ko-speech-float[data-speech-expandable="true"][data-speech-expanded="false"] .ko-champion-speech__text {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+}
+.ko-speech-float[data-speech-clamped="true"] .ko-champion-speech,
+.ko-speech-float[data-speech-expanded="true"] .ko-champion-speech {
+  cursor: pointer;
+}
+.ko-speech-float[data-speech-clamped="true"] .ko-champion-speech__header::after {
+  content: " · 더보기";
+  color: #ffe2a0;
+  font-size: 11px;
+  font-weight: 700;
+}
+.ko-speech-float[data-speech-expanded="true"] .ko-champion-speech__header::after {
+  content: " · 접기";
+  color: #b99a60;
+  font-size: 11px;
+}
+.ko-speech-float[data-speech-expanded="true"] .ko-champion-speech {
+  max-height: min(220px, 45vh);
+  overflow: auto;
+}
+.ko-speech-float--champion[data-speech-expandable="true"] {
+  max-width: min(200px, calc(100vw - 12px));
+}
+.ko-speech-float--champion[data-speech-expandable="true"][data-speech-expanded="false"] .ko-champion-speech {
+  max-width: 160px;
+}
+.ko-speech-float--champion[data-speech-expandable="true"] .ko-champion-speech__header {
+  flex-wrap: nowrap;
+  white-space: nowrap;
+}
+.ko-speech-float--champion[data-speech-expandable="true"] .ko-champion-speech__header > strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+/* 휴대폰 챔피언 말풍선: 짧은 대사와 같은 높이(약 65px)로 맞춰 초상화 옆 빈 자리에 들어가게 */
+@media (max-width: 999px) {
+  .ko-speech-float--champion .ko-champion-speech {
+    padding: 5px 8px;
+  }
+  .ko-speech-float--champion .ko-champion-speech__header {
+    margin-bottom: 2px;
+  }
+  .ko-speech-float--champion .ko-champion-speech__text {
+    line-height: 1.35;
+  }
+}
