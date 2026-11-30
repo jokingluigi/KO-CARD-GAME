@@ -3,6 +3,7 @@ import './index.css';
 import './battle-presentation.css';
 import './game-experience.css';
 import './lib/native-feel.css';
+import './components/game-frame.css';
 
 import { createRoot } from 'react-dom/client';
 

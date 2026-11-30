@@ -1,0 +1,71 @@
+/* 게임 밖 화면(메뉴·컬렉션·상점 등)을 '웹사이트'가 아니라 '게임 화면'처럼: 공통 틀.
+   대전 화면(.ko-game-shell)과 관리자 화면에는 영향 없음. 블랙 메인 + 골드 포인트, 번쩍이는 금빛 없음. */
+
+/* 1) 위쪽 웹식 메뉴줄 → 메인 화면과 같은 아래쪽 게임 메뉴(독) */
+html body .ko-game-navigation {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 60;
+  display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px;
+  padding: 6px clamp(6px, 2vw, 24px) calc(6px + env(safe-area-inset-bottom));
+  background: rgba(8, 7, 6, .94) !important;
+  border: 0 !important; border-top: 1px solid #2c2820 !important;
+  box-shadow: 0 -10px 28px rgba(0, 0, 0, .55) !important;
+  backdrop-filter: blur(8px);
+}
+html body .ko-game-navigation .ko-navigation-indicator { display: none; }
+html body .ko-game-navigation a {
+  flex-direction: column; gap: 4px; min-height: 56px; padding: 6px 0 !important;
+  border: 0 !important; border-radius: 10px; font-size: 12px; font-weight: 800;
+  color: #b9b09f !important; background: transparent !important;
+}
+html body .ko-game-navigation a svg { width: 21px; height: 21px; color: #c8a865; }
+html body .ko-game-navigation a span { font-size: 12px !important; }
+html body .ko-game-navigation a[aria-current='page'] { color: #f1e3bd !important; background: rgba(200, 168, 101, .1) !important; box-shadow: inset 0 -2px 0 #c8a865; }
+html body .ko-game-navigation a:hover { color: #ece6da !important; background: rgba(200, 168, 101, .06) !important; }
+@media (min-width: 1100px) {
+  html body .ko-game-navigation { left: 50%; right: auto; bottom: 14px; width: min(820px, 92vw); transform: translateX(-50%); border: 1px solid #2c2820 !important; border-radius: 16px; padding-bottom: 6px; }
+  html body .ko-game-navigation a span { font-size: 13px !important; }
+}
+/* 아래 메뉴에 내용이 가리지 않게 */
+html body:has(.ko-game-navigation) #root > :not(.ko-game-navigation):not(:empty) { padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
+@media (min-width: 1100px) { html body:has(.ko-game-navigation) #root > :not(.ko-game-navigation):not(:empty) { padding-bottom: 104px; } }
+
+/* 2) 화면 제목: 웹 문서 제목 → 게임 화면 이름판 */
+html body:has(.ko-game-navigation) .lux-pagehead { justify-content: center; text-align: center; margin: 4px 0 18px; }
+html body:has(.ko-game-navigation) .lux-pagehead .lux-pagehead__titles { display: flex; flex-direction: column; align-items: center; }
+html body:has(.ko-game-navigation) :is(h1.lux-title, h1.kdb-title) {
+  display: inline-flex; align-items: center; gap: 14px; font-size: clamp(22px, 2.6vw, 30px) !important; letter-spacing: .06em;
+}
+html body:has(.ko-game-navigation) :is(h1.lux-title, h1.kdb-title)::after { content: ""; display: block; width: clamp(24px, 6vw, 64px); height: 1px; margin: 0 !important; background: linear-gradient(90deg, #8f7643, transparent) !important; }
+html body:has(.ko-game-navigation) .lux-pagehead .lux-title::before,
+html body:has(.ko-game-navigation) .lux-pagehead .lux-title::after {
+  content: ""; display: block; width: clamp(24px, 6vw, 64px); height: 1px; margin: 0 !important;
+  background: linear-gradient(90deg, transparent, #8f7643) !important;
+}
+html body:has(.ko-game-navigation) .lux-pagehead .lux-title::after { background: linear-gradient(90deg, #8f7643, transparent) !important; }
+html body:has(.ko-game-navigation) .lux-pagehead .lux-sub { max-width: 40rem; margin-top: 6px; color: #8d8577; font-size: 13px; }
+html body:has(.ko-game-navigation) .lux-pagehead .lux-pagehead__aside { position: absolute; right: 0; top: 0; }
+html body:has(.ko-game-navigation) .lux-pagehead { position: relative; }
+@media (max-width: 760px) {
+  html body:has(.ko-game-navigation) .lux-pagehead .lux-sub { display: none; }
+  html body:has(.ko-game-navigation) .lux-pagehead .lux-pagehead__aside { position: static; }
+}
+
+/* 3) 배경: 평평한 검정 → 어두운 테이블 위 조명(가장자리 어둡게) */
+html body:has(.ko-game-navigation) {
+  background: radial-gradient(ellipse 120% 80% at 50% 0%, #1a1712 0%, #0c0b09 55%, #050504 100%) fixed #070605 !important;
+}
+
+/* 4) 화면이 바뀔 때 페이지가 '뚝' 바뀌지 않고 부드럽게 등장 */
+html body:has(.ko-game-navigation) #root > :not(.ko-game-navigation):not(:empty) { animation: ko-frame-enter 220ms ease-out both; }
+@keyframes ko-frame-enter { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { html body:has(.ko-game-navigation) #root > :not(.ko-game-navigation):not(:empty) { animation: none; } }
+
+/* 5) 버튼을 누르면 눌리는 느낌(대전 화면 제외) */
+html.ko-native body:not(:has(.ko-game-shell)) :is(button, a[href], [role='button']):not(:disabled):active { transform: scale(.97); transition: transform 60ms ease-out; }
+
+/* 6) 스크롤바: 브라우저 회색 막대 → 얇은 게임식 */
+html.ko-native { scrollbar-width: thin; scrollbar-color: #4a3f2a transparent; }
+html.ko-native ::-webkit-scrollbar { width: 8px; height: 8px; }
+html.ko-native ::-webkit-scrollbar-track { background: transparent; }
+html.ko-native ::-webkit-scrollbar-thumb { background: #3b3324; border-radius: 8px; border: 2px solid transparent; background-clip: padding-box; }
+html.ko-native ::-webkit-scrollbar-thumb:hover { background: #5a4b30; background-clip: padding-box; }
