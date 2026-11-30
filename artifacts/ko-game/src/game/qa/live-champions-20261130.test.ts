@@ -109,3 +109,4 @@ test('퀘스트 라 칼라베라: 묘지 언데드 8장', () => {
 });
 test('엘리트 호출 이후 예거 고유 능력은 엘리트 용병을 소환', () => { let s = setupWith('예거'); s = play(s, '엘리트 호출'); s.players[0].board = [null, null, null, null]; s = ability(s); assert.ok(s.players[0].board.some(c => c?.definitionId === def('엘리트 용병').id)); assert.ok(!s.players[0].board.some(c => c?.definitionId === def('용병').id)); });
 test('보디가드 호출 이후 고유 능력을 쓰면 여울의 보디가드 소환', () => { let s = setupWith('크루세이더즈'); s = play(s, '보디가드 호출'); s.players[0].board = [null, null, null, null]; s = ability(s); assert.ok(s.players[0].board.some(c => c?.definitionId === def('여울의 보디가드').id)); });
+test('대표 결정 반영: 라 칼라베라·피 스타 세븐 보상은 피니셔(강화 없음)', () => { for (const n of ['라 칼라베라', '피 스타 세븐']) { const q = champ(n).quest!; assert.ok(q.finisher); assert.doesNotMatch(q.rewardText ?? '', /강화/); } });

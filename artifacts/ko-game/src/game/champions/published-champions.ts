@@ -122,7 +122,10 @@ export function championRecordToDefinition(record: PublishedChampionRecord): Cha
     record.questName && record.questProgressRequired
     ? {
         id: `${record.id}-quest`, name: record.questName, description: record.questText ?? "",
-        rewardText: record.questRewardText?.trim() || undefined,
+        // 피니셔가 연결된 챔피언은 고유 능력이 강화되지 않는다(엔진 규칙). 예전 '강화' 보상 글은 피니셔 안내로 바꿔 보여 준다.
+        rewardText: configuredFinisher && /고유\s*능력.*강화/u.test(record.questRewardText ?? '')
+          ? (configuredFinisher.delivery === 'CAST' ? '연결한 피니셔를 즉시 발동합니다.' : '연결한 피니셔를 손패에 추가합니다.')
+          : record.questRewardText?.trim() || undefined,
         ...(!configuredChoices&&configuredFinisher?{finisher:configuredFinisher}:{}),
         ...(validAwakeningQuestConfig(record.questCondition.awakening) ? { awakening: record.questCondition.awakening } : {}),
         ...(validChampionQuestCondition(record.questCondition.condition) ? { condition: record.questCondition.condition } : {}),
