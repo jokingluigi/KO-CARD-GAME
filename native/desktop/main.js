@@ -1,0 +1,78 @@
+// KO CARD GAME PC 프로그램 — 브라우저 티(주소창·메뉴·새 창·확대)를 없앤 전용 게임 창.
+const { app, BrowserWindow, shell, Menu, ipcMain, screen } = require('electron');
+const path = require('node:path');
+const fs = require('node:fs');
+const { GAME_URL, ALLOWED_HOSTS } = require('./config');
+
+app.setName('KO CARD GAME');
+if (!app.requestSingleInstanceLock()) app.quit(); // 두 번 실행하면 기존 창을 앞으로
+
+const statePath = () => path.join(app.getPath('userData'), 'window-state.json');
+const readState = () => { try { return JSON.parse(fs.readFileSync(statePath(), 'utf8')); } catch { return {}; } };
+const saveState = (win) => {
+  try { fs.writeFileSync(statePath(), JSON.stringify({ bounds: win.getNormalBounds(), maximized: win.isMaximized(), fullScreen: win.isFullScreen() })); } catch { /* 저장 실패는 무시 */ }
+};
+const isGameUrl = (url) => { try { return ALLOWED_HOSTS.includes(new URL(url).hostname); } catch { return false; } };
+
+let win = null;
+let splash = null;
+
+function createSplash() {
+  splash = new BrowserWindow({ width: 520, height: 320, frame: false, resizable: false, show: true, backgroundColor: '#0a0a0a', alwaysOnTop: true, skipTaskbar: true, webPreferences: { sandbox: true } });
+  splash.loadFile(path.join(__dirname, 'pages', 'splash.html'));
+}
+
+function createWindow() {
+  const state = readState();
+  const area = screen.getPrimaryDisplay().workAreaSize;
+  win = new BrowserWindow({
+    width: state.bounds?.width ?? Math.min(1600, area.width), height: state.bounds?.height ?? Math.min(900, area.height),
+    x: state.bounds?.x, y: state.bounds?.y, minWidth: 960, minHeight: 600,
+    show: false, backgroundColor: '#0a0a0a', title: 'KO CARD GAME', autoHideMenuBar: true,
+    icon: path.join(__dirname, 'build', 'icon.png'),
+    webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: true, spellcheck: false },
+  });
+  Menu.setApplicationMenu(null); // 파일·편집 메뉴 없음
+  if (state.maximized) win.maximize();
+  if (state.fullScreen) win.setFullScreen(true);
+
+  // 게임 서버 밖 링크는 게임 창이 아니라 PC 기본 브라우저로 연다.
+  win.webContents.setWindowOpenHandler(({ url }) => { if (!isGameUrl(url)) void shell.openExternal(url); return { action: 'deny' }; });
+  win.webContents.on('will-navigate', (event, url) => { if (!isGameUrl(url) && !url.startsWith('file:')) { event.preventDefault(); void shell.openExternal(url); } });
+
+  // 단축키: F11 전체 화면, Alt+Enter 전체 화면, F12/개발자 도구 막음, Ctrl+R 새로고침은 허용하지 않음(게임 중 실수 방지)
+  win.webContents.on('before-input-event', (event, input) => {
+    if (input.type !== 'keyDown') return;
+    const key = input.key.toLowerCase();
+    if (key === 'f11' || (input.alt && key === 'enter')) { win.setFullScreen(!win.isFullScreen()); event.preventDefault(); }
+    else if (key === 'f12' || (input.control && input.shift && key === 'i')) event.preventDefault();
+    else if ((input.control || input.meta) && key === 'r') event.preventDefault();
+    else if (key === 'f5') event.preventDefault();
+  });
+  win.webContents.setZoomFactor(1);
+  win.webContents.on('zoom-changed', () => win.webContents.setZoomFactor(1));
+
+  // 접속 실패 시 브라우저 오류 화면 대신 게임 안내 화면
+  win.webContents.on('did-fail-load', (_event, code, _desc, url, isMainFrame) => {
+    if (!isMainFrame || code === -3) return; // -3: 사용자가 이동 취소
+    win.loadFile(path.join(__dirname, 'pages', 'offline.html'), { query: { retry: url || GAME_URL } });
+  });
+  win.once('ready-to-show', () => { splash?.destroy(); splash = null; win.show(); });
+  for (const event of ['resize', 'move', 'close']) win.on(event, () => saveState(win));
+  win.on('closed', () => { win = null; });
+  win.loadURL(GAME_URL);
+  // 점검용: KO_SHOT=파일경로 로 실행하면 화면을 찍고 종료
+  if (process.env.KO_SHOT) win.webContents.once('did-finish-load', () => setTimeout(async () => {
+    const image = await win.webContents.capturePage(); fs.writeFileSync(process.env.KO_SHOT, image.toPNG());
+    const probe = await win.webContents.executeJavaScript(`JSON.stringify({desktop: !!window.koDesktop?.isApp, native: document.documentElement.classList.contains('ko-native'), title: document.title, url: location.href})`).catch(e => String(e));
+    fs.writeFileSync(process.env.KO_SHOT + '.json', probe); app.quit();
+  }, Number(process.env.KO_SHOT_WAIT || 12000)));
+}
+
+ipcMain.handle('ko:toggle-fullscreen', () => { if (win) win.setFullScreen(!win.isFullScreen()); return win?.isFullScreen() ?? false; });
+ipcMain.handle('ko:retry', (_e, url) => { if (win) win.loadURL(isGameUrl(url) ? url : GAME_URL); });
+ipcMain.handle('ko:quit', () => app.quit());
+
+app.on('second-instance', () => { if (win) { if (win.isMinimized()) win.restore(); win.focus(); } });
+app.whenReady().then(() => { createSplash(); createWindow(); });
+app.on('window-all-closed', () => app.quit());

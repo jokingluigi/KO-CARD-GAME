@@ -1,0 +1,8 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self'">
+<style>html,body{margin:0;height:100%;background:#0a0a0a;color:#e9d29a;font-family:"Malgun Gothic",sans-serif;user-select:none}
+main{height:100%;display:grid;place-items:center;text-align:center}p{color:#9c8b62;font-size:14px;line-height:1.6}
+button{margin:8px;padding:12px 26px;font-size:15px;font-weight:700;color:#0a0a0a;background:#c9a24b;border:0;border-radius:8px;cursor:pointer}button.sub{background:#2a2418;color:#c9b27a}</style></head>
+<body><main><div><img src="../build/icon.png" alt="" width="84" height="84"><h1>서버에 연결할 수 없습니다</h1>
+<p>인터넷 연결을 확인해 주세요.<br>서버가 잠들어 있으면 깨어나는 데 1분 정도 걸릴 수 있습니다.</p>
+<button id="retry">다시 연결</button><button class="sub" id="quit">게임 종료</button></div></main>
+<script>const url=new URLSearchParams(location.search).get('retry');document.getElementById('retry').onclick=()=>window.koDesktop?.retry(url);document.getElementById('quit').onclick=()=>window.koDesktop?.quit();setTimeout(()=>window.koDesktop?.retry(url),15000);</script></body></html>
