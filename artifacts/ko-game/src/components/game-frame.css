@@ -56,8 +56,9 @@ html body:has(.ko-game-navigation) {
 }
 
 /* 4) 화면이 바뀔 때 페이지가 '뚝' 바뀌지 않고 부드럽게 등장 */
-html body:has(.ko-game-navigation) #root > :not(.ko-game-navigation):not(:empty) { animation: ko-frame-enter 220ms ease-out both; }
-@keyframes ko-frame-enter { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+html body:has(.ko-game-navigation) #root > :not(.ko-game-navigation):not(:empty) { animation: ko-frame-enter 220ms ease-out; }
+/* 위치 이동(transform) 없이 투명도만: transform이 남으면 화면 안의 '고정' 창(팩 개봉 등)이 화면 기준이 아니게 됨 */
+@keyframes ko-frame-enter { from { opacity: 0; } to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { html body:has(.ko-game-navigation) #root > :not(.ko-game-navigation):not(:empty) { animation: none; } }
 
 /* 5) 버튼을 누르면 눌리는 느낌(대전 화면 제외) */
@@ -69,3 +70,6 @@ html.ko-native ::-webkit-scrollbar { width: 8px; height: 8px; }
 html.ko-native ::-webkit-scrollbar-track { background: transparent; }
 html.ko-native ::-webkit-scrollbar-thumb { background: #3b3324; border-radius: 8px; border: 2px solid transparent; background-clip: padding-box; }
 html.ko-native ::-webkit-scrollbar-thumb:hover { background: #5a4b30; background-clip: padding-box; }
+
+/* 팩 개봉·모달 창이 떠 있으면 아래 메뉴 숨김 */
+html body:has([aria-modal='true']) .ko-game-navigation { display: none; }

@@ -4,6 +4,7 @@ import {flyBetween} from "./physical-feedback";
 import {prefersReducedMotion} from "./presentation-config";
 import "./physical-card.css";
 import "./pack-reveal.css";
+import "./pack-game.css";
 import { celebrate } from "@/lib/celebrate";
 import { CosmeticPreview } from "./cosmetic-preview";
 import { useEffect, useRef, useState } from "react";
@@ -139,7 +140,7 @@ export function PackOpening({ packName, rewards, packCount = 1, perPackRewards, 
 
   return (
     <section ref={openingRoot} className="fixed inset-0 z-50 overflow-y-auto bg-neutral-950/95 px-5 py-8 backdrop-blur-sm">
-      {sealVisible&&<button type="button" className="ko-pack-seal" data-open={opened} disabled={opened} onClick={()=>setOpened(true)} data-testid="button-unseal-pack"><span>{packName}</span><strong>KO</strong><span>봉인 열기 · 획득 보상 공개</span></button>}
+      {sealVisible&&<button type="button" className="ko-pack-seal" data-open={opened} disabled={opened} onClick={()=>setOpened(true)} data-testid="button-unseal-pack"><span>{packName}</span><strong>KO</strong><span>눌러서 개봉</span></button>}
       <div className="mx-auto max-w-5xl" role="dialog" aria-modal="true" aria-labelledby="pack-opening-title">
         <div className="text-center">
           <p className="font-display text-xs font-bold tracking-[0.25em] text-primary">{preview ? "PACK PREVIEW" : "PACK OPENING"}</p>
