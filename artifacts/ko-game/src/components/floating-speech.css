@@ -191,3 +191,14 @@ html[data-reduced-motion="true"] .ko-card-speech { animation: none; }
     line-height: 1.35;
   }
 }
+
+/* 휴대폰 챔피언 대사: 줄 제한 없이 전체 표시(대표님 요청). 아주 긴 대사만 화면 절반에서 스크롤 */
+@media (max-width: 999px) {
+  .ko-speech-float--champion {
+    max-width: min(240px, calc(100vw - 12px));
+  }
+  .ko-speech-float--champion .ko-champion-speech {
+    max-height: 45vh;
+    overflow: auto;
+  }
+}

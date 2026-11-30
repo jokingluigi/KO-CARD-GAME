@@ -2297,7 +2297,7 @@ export function GameStatePreview({
         if (!line) return null;
         const self = player.id === me.id;
         return (
-          <FloatingSpeech key={line.id} kind="champion" expandable side={self?'self':'opponent'} align={self?'start':'end'}
+          <FloatingSpeech key={line.id} kind="champion" side={self?'self':'opponent'} align={self?'start':'end'}
             order={self?['above','right','below','left','inside']:['below','left','above','right','inside']}
             getAnchor={()=>{const element=document.querySelector<HTMLElement>(`[data-champion-owner="${CSS.escape(player.id)}"]`);const r=element?.getBoundingClientRect();if(r&&r.width>0)return r;return {left:viewportWidth()/2,top:self?viewportHeight()*.7:viewportHeight()*.2,width:1,height:1};}}>
             <ChampionSpeechBubble playerId={player.id} speaker={line.speaker} text={line.text}
