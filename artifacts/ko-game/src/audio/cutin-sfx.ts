@@ -19,6 +19,51 @@ function ctx() {
 }
 const level = () => Math.max(0, Math.min(1, readStoredSfxVolume() / 100));
 
+/** 모든 컷인 소리가 지나가는 출구: 크게 때려도 찢어지지 않게 눌러 준다. */
+let bus: AudioNode | null = null;
+function out(audio: AudioContext) {
+  if (bus && bus.context === audio) return bus;
+  const comp = audio.createDynamicsCompressor();
+  comp.threshold.value = -14;
+  comp.knee.value = 8;
+  comp.ratio.value = 8;
+  comp.attack.value = 0.002;
+  comp.release.value = 0.25;
+  const makeup = audio.createGain();
+  makeup.gain.value = 1.5;
+  comp.connect(makeup).connect(audio.destination);
+  bus = comp;
+  return bus;
+}
+
+/** 게임에 있는 효과음 파일을 미리 받아 두고, 정확한 시각에 겹쳐 튼다. */
+const buffers = new Map<string, Promise<AudioBuffer | null>>();
+function loadBuffer(audio: AudioContext, name: string) {
+  let p = buffers.get(name);
+  if (!p) {
+    p = fetch(import.meta.env.BASE_URL + "sfx/" + name).then(r => r.arrayBuffer()).then(b => audio.decodeAudioData(b)).catch(() => null);
+    buffers.set(name, p);
+  }
+  return p;
+}
+const FINISHER_FILES = ["summon-bass-massive.wav", "impact-very-heavy.wav", "impact-heavy.wav", "combat-finisher.wav", "impact-finisher.wav", "champion-glass-shatter.wav", "summon-bass-champion.wav"];
+export function preloadCutinSfx() {
+  const audio = ctx();
+  if (audio) FINISHER_FILES.forEach(name => void loadBuffer(audio, name));
+}
+function sample(audio: AudioContext, name: string, at: number, gain: number, rate = 1) {
+  void loadBuffer(audio, name).then(buffer => {
+    if (!buffer) return;
+    const src = audio.createBufferSource();
+    src.buffer = buffer;
+    src.playbackRate.value = rate;
+    const g = audio.createGain();
+    g.gain.value = gain;
+    src.connect(g).connect(out(audio));
+    src.start(Math.max(audio.currentTime, at));
+  });
+}
+
 function noiseBuffer(audio: AudioContext, seconds: number) {
   const length = Math.floor(audio.sampleRate * seconds);
   const buffer = audio.createBuffer(1, length, audio.sampleRate);
@@ -40,7 +85,7 @@ function whoosh(audio: AudioContext, at: number, gain: number, seconds = 0.32, f
   g.gain.setValueAtTime(0.0001, at);
   g.gain.exponentialRampToValueAtTime(gain, at + seconds * 0.35);
   g.gain.exponentialRampToValueAtTime(0.0001, at + seconds);
-  src.connect(band).connect(g).connect(audio.destination);
+  src.connect(band).connect(g).connect(out(audio));
   src.start(at);
   src.stop(at + seconds);
 }
@@ -54,7 +99,7 @@ function thump(audio: AudioContext, at: number, gain: number, from = 140, to = 4
   const g = audio.createGain();
   g.gain.setValueAtTime(gain, at);
   g.gain.exponentialRampToValueAtTime(0.0001, at + seconds);
-  osc.connect(g).connect(audio.destination);
+  osc.connect(g).connect(out(audio));
   osc.start(at);
   osc.stop(at + seconds);
 }
@@ -70,7 +115,7 @@ function shing(audio: AudioContext, at: number, gain: number) {
     og.gain.setValueAtTime(0.0001, at);
     og.gain.exponentialRampToValueAtTime(gain * g, at + 0.006);
     og.gain.exponentialRampToValueAtTime(0.0001, at + len);
-    osc.connect(og).connect(audio.destination);
+    osc.connect(og).connect(out(audio));
     osc.start(at);
     osc.stop(at + len);
   }
@@ -82,7 +127,7 @@ function shing(audio: AudioContext, at: number, gain: number) {
   const ng = audio.createGain();
   ng.gain.setValueAtTime(gain * 0.9, at);
   ng.gain.exponentialRampToValueAtTime(0.0001, at + 0.12);
-  src.connect(high).connect(ng).connect(audio.destination);
+  src.connect(high).connect(ng).connect(out(audio));
   src.start(at);
 }
 
@@ -99,7 +144,7 @@ function riser(audio: AudioContext, at: number, seconds: number, gain: number) {
   g.gain.setValueAtTime(0.0001, at);
   g.gain.exponentialRampToValueAtTime(gain, at + seconds * 0.97);
   g.gain.linearRampToValueAtTime(0, at + seconds);
-  src.connect(band).connect(g).connect(audio.destination);
+  src.connect(band).connect(g).connect(out(audio));
   src.start(at);
   src.stop(at + seconds);
   const drone = audio.createOscillator();
@@ -113,14 +158,46 @@ function riser(audio: AudioContext, at: number, seconds: number, gain: number) {
   dg.gain.setValueAtTime(0.0001, at);
   dg.gain.exponentialRampToValueAtTime(gain * 0.9, at + seconds * 0.97);
   dg.gain.linearRampToValueAtTime(0, at + seconds);
-  drone.connect(low).connect(dg).connect(audio.destination);
+  drone.connect(low).connect(dg).connect(out(audio));
   drone.start(at);
   drone.stop(at + seconds);
 }
 
-const sfx = (name: string) => import.meta.env.BASE_URL + "sfx/" + name;
+/** 땅이 울리는 긴 저음 꼬리 + 잔해가 흩어지는 잡음. */
+function rumble(audio: AudioContext, at: number, seconds: number, gain: number) {
+  const src = audio.createBufferSource();
+  src.buffer = noiseBuffer(audio, seconds);
+  const low = audio.createBiquadFilter();
+  low.type = "lowpass";
+  low.frequency.setValueAtTime(900, at);
+  low.frequency.exponentialRampToValueAtTime(90, at + seconds);
+  const g = audio.createGain();
+  g.gain.setValueAtTime(gain, at);
+  g.gain.exponentialRampToValueAtTime(0.0001, at + seconds);
+  src.connect(low).connect(g).connect(out(audio));
+  src.start(at);
+}
 
-/** 고유 능력 컷인: 쉬익 → 쿵. */
+/** 찌그러뜨린 폭발음: 짧은 잡음 덩어리를 일부러 거칠게. */
+function blast(audio: AudioContext, at: number, gain: number) {
+  const src = audio.createBufferSource();
+  src.buffer = noiseBuffer(audio, 0.5);
+  const shaper = audio.createWaveShaper();
+  const curve = new Float32Array(1024);
+  for (let i = 0; i < 1024; i++) { const x = i / 512 - 1; curve[i] = Math.tanh(x * 6); }
+  shaper.curve = curve;
+  const low = audio.createBiquadFilter();
+  low.type = "lowpass";
+  low.frequency.setValueAtTime(5000, at);
+  low.frequency.exponentialRampToValueAtTime(300, at + 0.45);
+  const g = audio.createGain();
+  g.gain.setValueAtTime(gain, at);
+  g.gain.exponentialRampToValueAtTime(0.0001, at + 0.5);
+  src.connect(shaper).connect(low).connect(g).connect(out(audio));
+  src.start(at);
+}
+
+/** 고유 능력 컷인: 쉬익 → 쿵 → 스링. */
 export function playAbilityCutinSfx() {
   const v = level();
   const audio = ctx();
@@ -129,31 +206,46 @@ export function playAbilityCutinSfx() {
   whoosh(audio, now, 0.5 * v);
   thump(audio, now + 0.12, 0.55 * v, 120, 50, 0.3);
   shing(audio, now + 0.15, 0.12 * v);
-  audioManager.playImpactOverlay(sfx("summon-bass-champion.wav"), 38, 5);
+  sample(audio, "summon-bass-champion.wav", now, 0.38 * v);
 }
 
 /**
- * 피니셔: 칼날 번쩍 + 깊은 저음(멈춤) → 그림이 밀고 들어오는 바람 → 카드 꽂힘
- * → 긴장이 차오름 → 화면이 갈라지는 순간 가장 큰 일격 + 유리 깨짐.
+ * 피니셔(최강의 일격):
+ * 번쩍(칼날 + 거대한 저음) → 그림 돌진 → 카드 꽂힘 → 심장박동이 빨라지며 차오름
+ * → 금 가는 순간 숨 멈춤 → 화면이 산산조각 나며 모든 타격음이 한꺼번에 폭발 → 긴 울림.
  */
-export function playFinisherSplashSfx(crackMs: number): () => void {
+export function playFinisherSplashSfx(crackMs: number, burstMs: number): () => void {
   const v = level();
   const audio = ctx();
   if (!audio || v <= 0) return () => {};
-  const now = audio.currentTime + 0.01;
-  const crack = crackMs / 1000;
-  shing(audio, now, 0.3 * v);
-  audioManager.playImpactOverlay(sfx("summon-bass-massive.wav"), 70, 7);
-  thump(audio, now, 0.7 * v, 70, 30, 0.9);
-  whoosh(audio, now + 0.08, 0.4 * v, 0.42, 250, 1800);
-  const timers = [
-    window.setTimeout(() => audioManager.playImpactOverlay(sfx("impact-heavy.wav"), 45, 7), 470),
-    window.setTimeout(() => {
-      audioManager.playImpactOverlay(sfx("combat-finisher.wav"), 80, 8);
-      audioManager.playImpactOverlay(sfx("champion-glass-shatter.wav"), 60, 8);
-    }, crackMs),
-  ];
-  riser(audio, now + 0.6, crack - 0.6, 0.32 * v);
-  thump(audio, now + crack, 0.9 * v, 85, 28, 1.1);
-  return () => timers.forEach(t => window.clearTimeout(t));
+  preloadCutinSfx();
+  audioManager.duckForPresentation(0.25, 3200);
+  const now = audio.currentTime + 0.02;
+  const crack = crackMs / 1000, burst = burstMs / 1000;
+  // 1. 번쩍
+  shing(audio, now, 0.35 * v);
+  sample(audio, "summon-bass-massive.wav", now, 0.9 * v);
+  sample(audio, "impact-very-heavy.wav", now, 0.6 * v, 0.85);
+  thump(audio, now, 0.8 * v, 75, 28, 1.0);
+  // 2. 그림 돌진 · 카드 꽂힘
+  whoosh(audio, now + 0.08, 0.45 * v, 0.42, 250, 1800);
+  sample(audio, "impact-heavy.wav", now + 0.47, 0.55 * v);
+  // 3. 차오름: 빨라지는 심장박동 + 높아지는 바람
+  riser(audio, now + 0.55, crack - 0.55, 0.38 * v);
+  [0.75, 1.05, 1.28, 1.44, 1.56, 1.64].filter(t => t < crack - 0.03).forEach((t, i) => thump(audio, now + t, (0.45 + i * 0.07) * v, 95, 40, 0.22));
+  // 4. 금 가는 순간: 날카로운 균열음
+  shing(audio, now + crack, 0.25 * v);
+  sample(audio, "champion-glass-shatter.wav", now + crack, 0.35 * v, 1.4);
+  // 5. 산산조각: 모든 것을 한꺼번에
+  sample(audio, "combat-finisher.wav", now + burst, 1.0 * v);
+  sample(audio, "impact-finisher.wav", now + burst, 0.9 * v, 0.9);
+  sample(audio, "impact-very-heavy.wav", now + burst, 0.9 * v, 0.75);
+  sample(audio, "summon-bass-massive.wav", now + burst, 1.0 * v, 0.8);
+  sample(audio, "champion-glass-shatter.wav", now + burst + 0.02, 0.9 * v);
+  sample(audio, "champion-glass-shatter.wav", now + burst + 0.12, 0.55 * v, 0.8);
+  blast(audio, now + burst, 0.9 * v);
+  thump(audio, now + burst, 1.0 * v, 70, 22, 1.8);
+  whoosh(audio, now + burst + 0.02, 0.5 * v, 0.6, 3000, 300);
+  rumble(audio, now + burst + 0.05, 1.6, 0.35 * v);
+  return () => {};
 }

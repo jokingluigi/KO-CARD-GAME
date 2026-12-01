@@ -45,16 +45,41 @@
 @keyframes kpc-shine{to{background-position:-30% 0}}
 
 /* ---------- 피니셔 스플래시 ---------- */
-.kpc-fin__half{position:absolute;inset:0;overflow:hidden}
-.kpc-fin__half--a{clip-path:polygon(0 0,62% 0,38% 100%,0 100%);animation:kpc-split-a 2.3s cubic-bezier(.7,0,.3,1) forwards}
-.kpc-fin__half--b{clip-path:polygon(62% 0,100% 0,100% 100%,38% 100%);animation:kpc-split-b 2.3s cubic-bezier(.7,0,.3,1) forwards}
-@keyframes kpc-split-a{0%,80%{translate:0 0;opacity:1}100%{translate:-18% 12%;opacity:0}}
-@keyframes kpc-split-b{0%,80%{translate:0 0;opacity:1}100%{translate:18% -12%;opacity:0}}
-.kpc-fin__crack{position:absolute;inset:0;pointer-events:none;
-  clip-path:polygon(60% 0,64% 0,40% 100%,36% 100%);background:linear-gradient(180deg,#fff5d6,var(--kpc));opacity:0;animation:kpc-crack 2.3s linear forwards}
-@keyframes kpc-crack{0%,76%{opacity:0}79%{opacity:1}86%{opacity:0}100%{opacity:0}}
-.kpc-fin__flash{position:absolute;inset:0;background:radial-gradient(circle at 42% 50%,#fff8e2,var(--kpc) 70%);pointer-events:none;animation:kpc-flash 2.3s linear forwards}
-@keyframes kpc-flash{0%{opacity:1}5%{opacity:0}100%{opacity:0}}
+.kpc-fin__flash{position:absolute;inset:0;background:radial-gradient(circle at 42% 50%,#fff8e2,var(--kpc) 70%);pointer-events:none;animation:kpc-flash .14s linear forwards}
+@keyframes kpc-flash{0%{opacity:1}100%{opacity:0}}
+/* ---- 마지막 일격: 금 → 흔들림 → 산산조각 ---- */
+.kpc-fin__shake{position:absolute;inset:0}
+.kpc-fin__whole{position:absolute;inset:0;overflow:hidden}
+.kpc-fin__shard{position:absolute;inset:0;overflow:hidden;visibility:hidden}
+.kpc-fin--crack .kpc-fin__whole,.kpc-fin--burst .kpc-fin__whole{visibility:hidden}
+.kpc-fin--crack .kpc-fin__shard,.kpc-fin--burst .kpc-fin__shard{visibility:visible}
+.kpc-fin--crack .kpc-fin__shard,.kpc-fin--burst .kpc-fin__shard{will-change:transform,opacity;contain:strict}
+.kpc-fin--burst .kpc-fin__shard{animation:kpc-shard .75s var(--delay) cubic-bezier(.2,.7,.4,1) forwards}
+/* 조각 속 정지 화면: 애니메이션·필터 없이 마지막 모습 그대로 */
+.kpc-fin__still{position:absolute;inset:0}
+.kpc-fin__still *{animation:none!important}
+.kpc-fin__still .kpc-fin__bg{clip-path:none}
+.kpc-fin__still .kpc-fin__rays{rotate:11deg;-webkit-mask-image:none;mask-image:none;background:repeating-conic-gradient(from 0deg at 42% 50%,rgba(214,184,103,.4) 0 5deg,transparent 5deg 19deg)}
+.kpc-fin__still .kpc-fin__hero{transform:translateX(-3%) scale(1.02) rotate(-4deg);filter:none;opacity:1}
+.kpc-fin__still .kpc-fin__card{transform:rotate(9deg);box-shadow:none}
+@keyframes kpc-shard{0%{transform:none;opacity:1}
+  70%{opacity:1}
+  100%{transform:translate(var(--dx),var(--dy)) rotate(var(--rot)) scale(.82);opacity:0}}
+.kpc-fin__cracks{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;visibility:hidden;overflow:visible}
+.kpc-fin__cracks line{stroke:#fff3cf;vector-effect:non-scaling-stroke;stroke-width:3px;stroke-linecap:round}
+.kpc-fin__cracks line.glow{stroke:rgba(214,184,103,.55);stroke-width:11px}
+.kpc-fin--crack .kpc-fin__cracks{visibility:visible}
+.kpc-fin--crack .kpc-fin__shake{animation:kpc-shake .12s steps(2) infinite;will-change:translate}
+.kpc-fin--burst .kpc-fin__shake{animation:kpc-shake-big .45s cubic-bezier(.3,0,.3,1) forwards}
+@keyframes kpc-shake{0%{translate:-6px 4px}50%{translate:7px -5px}100%{translate:-4px -6px}}
+@keyframes kpc-shake-big{0%{translate:0 0;scale:1.04}10%{translate:-22px 14px}20%{translate:20px -16px}35%{translate:-14px 10px}50%{translate:10px -6px}70%{translate:-5px 3px}100%{translate:0 0;scale:1}}
+.kpc-fin__wave{position:absolute;left:46%;top:50%;width:260vmax;height:260vmax;margin:-130vmax 0 0 -130vmax;border-radius:50%;pointer-events:none;opacity:0;transform:scale(.01);will-change:transform,opacity;
+  background:radial-gradient(circle,transparent 60%,rgba(255,243,207,.0) 62%,rgba(255,243,207,.9) 66%,rgba(214,184,103,.5) 68%,transparent 71%)}
+.kpc-fin--burst .kpc-fin__wave{animation:kpc-wave .55s cubic-bezier(.1,.7,.3,1) forwards}
+@keyframes kpc-wave{0%{opacity:1;transform:scale(.01)}100%{opacity:0;transform:scale(1)}}
+.kpc-fin__burst-flash{position:absolute;inset:0;pointer-events:none;opacity:0;background:radial-gradient(circle at 46% 50%,#fffdf3 0%,#f3d78c 25%,rgba(214,184,103,0) 70%)}
+.kpc-fin--burst .kpc-fin__burst-flash{animation:kpc-bflash .4s ease-out forwards}
+@keyframes kpc-bflash{0%{opacity:1}100%{opacity:0}}
 .kpc-fin__bg{position:absolute;inset:0;background:radial-gradient(circle at 42% 50%,#3d3222 0%,var(--kpc-wood) 35%,var(--kpc-ink) 85%);animation:kpc-bg .35s cubic-bezier(.7,0,.2,1) both}
 @keyframes kpc-bg{from{clip-path:polygon(0 0,0 0,0 100%,0 100%)}to{clip-path:polygon(0 0,130% 0,100% 100%,0 100%)}}
 .kpc-fin__rays{position:absolute;inset:-50%;background:repeating-conic-gradient(from 0deg at 42% 50%,rgba(214,184,103,.55) 0 5deg,transparent 5deg 19deg);

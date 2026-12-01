@@ -60,13 +60,53 @@ function StampText({ text, delay = 0, step = 38, className = "" }: { text: strin
 }
 
 export const ABILITY_CUTIN_MS = 1100;
-export const FINISHER_SPLASH_MS = 2300;
+export const FINISHER_SPLASH_MS = 2600;
+/** 화면이 금 가는 순간과, 조각이 터져 나가는 순간 (ms). */
+export const FINISHER_CRACK_MS = 1700;
+export const FINISHER_BURST_MS = 1820;
+
+type Shard = { clip: string; dx: number; dy: number; rot: number; delay: number; edges: [number, number, number, number][] };
+/** 맞은 자리(P)에서 방사형으로 금이 가고, 고리 세 겹으로 나뉜 유리 조각들. */
+function makeShards(px = 46, py = 50): { shards: Shard[]; lines: [number, number, number, number][] } {
+  let seed = 7;
+  const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+  const rays = 8;
+  const angles = Array.from({ length: rays }, (_, i) => (i + 0.25 + rnd() * 0.5) / rays * Math.PI * 2);
+  const rings = [12 + rnd() * 3, 34 + rnd() * 6, 200];
+  const pt = (ring: number, a: number) => {
+    const wobble = ring < 100 ? 1 + (rnd() - 0.5) * 0.35 : 1;
+    return [px + Math.cos(a) * rings[ring] * wobble, py + Math.sin(a) * rings[ring] * wobble * 1.15] as [number, number];
+  };
+  const grid = rings.map((_, r) => angles.map(a => pt(r, a)));
+  const shards: Shard[] = [];
+  const lines: [number, number, number, number][] = [];
+  for (let i = 0; i < rays; i++) {
+    const j = (i + 1) % rays;
+    const mid = (angles[i] + (j === 0 ? angles[0] + Math.PI * 2 : angles[j])) / 2;
+    for (let r = 0; r < rings.length; r++) {
+      const poly: [number, number][] = r === 0 ? [[px, py], grid[0][i], grid[0][j]] : [grid[r - 1][i], grid[r][i], grid[r][j], grid[r - 1][j]];
+      const dist = (r + 1) * 16 + rnd() * 18;
+      shards.push({
+        clip: `polygon(${poly.map(([x, y]) => `${x.toFixed(2)}% ${y.toFixed(2)}%`).join(",")})`,
+        dx: Math.cos(mid) * dist, dy: Math.sin(mid) * dist + 10 + rnd() * 12,
+        rot: (rnd() - 0.5) * (r === 0 ? 120 : 70), delay: r * 18 + rnd() * 30, edges: [],
+      });
+      if (r < rings.length - 1) {
+        const [x1, y1] = r === 0 ? [px, py] : grid[r - 1][i];
+        lines.push([x1, y1, grid[r][i][0], grid[r][i][1]]);
+        if (r < 2) lines.push([grid[r][i][0], grid[r][i][1], grid[r][j][0], grid[r][j][1]]);
+      }
+    }
+  }
+  return { shards, lines };
+}
+const SHATTER = makeShards();
 
 export function AbilityCutin({ art, side = "player", onDone }: {
   art: CutinArt; side?: "player" | "opponent"; onDone: () => void;
 }) {
   const ready = useLifetime(ABILITY_CUTIN_MS, onDone, [art.src]);
-  useEffect(() => { if (ready) playAbilityCutinSfx(); }, [ready]);
+  useEffect(() => { if (ready) { try { playAbilityCutinSfx(); } catch { /* 소리 실패는 연출을 막지 않는다 */ } } }, [ready]);
   if (!ready) return null;
   return (
     <div className={`kpc-ability kpc-ability--${side}`} onPointerDown={onDone} role="presentation">
@@ -85,7 +125,14 @@ export function FinisherSplash({ art, championName, finisherName, cardArt, onDon
   art: CutinArt; championName: string; finisherName: string; cardArt?: string; onDone: () => void;
 }) {
   const ready = useLifetime(FINISHER_SPLASH_MS, onDone, [art.src, cardArt]);
-  useEffect(() => ready ? playFinisherSplashSfx(Math.round(FINISHER_SPLASH_MS * 0.78)) : undefined, [ready]);
+  const [phase, setPhase] = useState<"show" | "crack" | "burst">("show");
+  useEffect(() => {
+    if (!ready) return;
+    let stopSfx = () => {};
+    try { stopSfx = playFinisherSplashSfx(FINISHER_CRACK_MS, FINISHER_BURST_MS); } catch { /* 소리 실패는 연출을 막지 않는다 */ }
+    const timers = [window.setTimeout(() => setPhase("crack"), FINISHER_CRACK_MS), window.setTimeout(() => setPhase("burst"), FINISHER_BURST_MS)];
+    return () => { stopSfx(); timers.forEach(t => window.clearTimeout(t)); };
+  }, [ready]);
   const scene = (
     <>
       <div className="kpc-fin__bg" />
@@ -99,13 +146,31 @@ export function FinisherSplash({ art, championName, finisherName, cardArt, onDon
       </div>
     </>
   );
+  // 조각용 정지 화면: 움직임·그림자 효과 없이 가볍게 (조각 수만큼 복사되므로)
+  const still = (
+    <div className="kpc-fin__still">
+      <div className="kpc-fin__bg" />
+      <div className="kpc-fin__rays" />
+      {cardArt && <div className="kpc-fin__card" style={{ backgroundImage: `url("${cardArt}")` }} />}
+      <div className="kpc-fin__hero" style={{ backgroundImage: `url("${art.src}")`, backgroundPosition: `${art.positionX ?? 50}% ${art.positionY ?? 30}%` }} />
+    </div>
+  );
   if (!ready) return null;
   return (
-    <div className="kpc-fin" onPointerDown={onDone} role="presentation">
-      <div className="kpc-fin__half kpc-fin__half--a">{scene}</div>
-      <div className="kpc-fin__half kpc-fin__half--b">{scene}</div>
-      <div className="kpc-fin__crack" />
+    <div className={`kpc-fin kpc-fin--${phase}`} onPointerDown={onDone} role="presentation">
+      <div className="kpc-fin__shake">
+        <div className="kpc-fin__whole">{scene}</div>
+        {phase !== "show" && SHATTER.shards.map((shard, i) => (
+          <div key={i} className="kpc-fin__shard" style={{ clipPath: shard.clip, "--dx": `${shard.dx}vw`, "--dy": `${shard.dy}vh`, "--rot": `${shard.rot}deg`, "--delay": `${shard.delay}ms` } as CSSProperties}>{still}</div>
+        ))}
+        <svg className="kpc-fin__cracks" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+          {SHATTER.lines.map(([x1, y1, x2, y2], i) => <line key={"g" + i} className="glow" x1={x1} y1={y1} x2={x2} y2={y2} />)}
+          {SHATTER.lines.map(([x1, y1, x2, y2], i) => <line key={i} x1={x1} y1={y1} x2={x2} y2={y2} />)}
+        </svg>
+      </div>
+      <div className="kpc-fin__wave" />
       <div className="kpc-fin__flash" />
+      <div className="kpc-fin__burst-flash" />
     </div>
   );
 }

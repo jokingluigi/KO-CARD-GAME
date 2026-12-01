@@ -1,6 +1,7 @@
 /** 개발 전용: 고유 능력 컷인 · 피니셔 스플래시 시안 미리보기 (/cutin-preview). */
 import { useEffect, useState } from "react";
 import { AbilityCutin, FinisherSplash, preloadCutinArt } from "@/components/persona-cutin";
+import { preloadCutinSfx } from "@/audio/cutin-sfx";
 
 type Champ = { id: string; name: string; imageUrl?: string; imagePositionX?: number; imagePositionY?: number; abilityName?: string; questCondition?: { finisher?: { cardDefinitionId?: string } } };
 type Card = { id: string; name: string; imageUrl?: string };
@@ -17,6 +18,7 @@ export default function CutinPreview() {
   }, []);
   const champ = champs[index];
   const finisher = champ?.questCondition?.finisher?.cardDefinitionId ? cards[champ.questCondition.finisher.cardDefinitionId] : undefined;
+  useEffect(() => { preloadCutinSfx(); }, []);
   useEffect(() => { void preloadCutinArt(champ?.imageUrl, finisher?.imageUrl); }, [champ?.imageUrl, finisher?.imageUrl]);
   const art = champ ? { src: champ.imageUrl ?? "", positionX: Number(champ.imagePositionX ?? 50), positionY: Number(champ.imagePositionY ?? 50) } : null;
   return (
