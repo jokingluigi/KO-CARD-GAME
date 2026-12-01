@@ -1,5 +1,6 @@
 
 import {cosmeticAssetDisplay} from "@workspace/cosmetics";
+import { haptic } from "@/lib/haptics";
 import {flyBetween} from "./physical-feedback";
 import {prefersReducedMotion} from "./presentation-config";
 import "./physical-card.css";
@@ -98,6 +99,7 @@ export function PackOpening({ packName, rewards, packCount = 1, perPackRewards, 
         const reward=rewards[index];
         const area=reward?.alreadyOwned?87:({NORMAL_CARD:82,EPIC_CARD:83,LEGENDARY_CARD:84,CHAMPION_UNLOCK:85,SKIN:86,CHAMPION_SKIN:86,IMAGE_EMOTE:86} as Record<string,number>)[reward?.rewardType??'']??82;
         const target=openingRoot.current?.querySelectorAll('[data-pack-revealed]')[index];
+        if(!reward?.alreadyOwned)haptic(reward?.rewardType==='LEGENDARY_CARD'||reward?.rewardType==='CHAMPION_UNLOCK'?'legendReveal':reward?.rewardType==='EPIC_CARD'?'rareReveal':'tap');
 
       }
       const specials = newlyRevealed.filter(index =>

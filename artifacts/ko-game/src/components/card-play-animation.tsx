@@ -1,5 +1,6 @@
 
 import { spawnCostCoins } from './battle-juice';
+import { haptic } from "@/lib/haptics";
 import './battle-atmosphere.css';
 import {spawnLandingDust,spawnImpactBurst} from './impact-burst';
 import {spawnSpellDissolve,spellBurnFrames} from './spell-dissolve';
@@ -179,7 +180,7 @@ export function CardPlayAnimation({
       }else audioManager.playImpactOverlay(`${import.meta.env.BASE_URL}sfx/impact-${file}.wav`,impactRank(profile)>=3?65:36,priority);
       if(profile.bass&&!arrival)audioManager.playImpactOverlay(`${import.meta.env.BASE_URL}sfx/summon-bass-${profile.bass}.wav`,profile.rarity==='CHAMPION'?78:profile.rarity==='LEGENDARY'?58:60,priority);
       if(impactRank(profile)>=3)audioManager.duckForPresentation(.55,profile.duration+100);
-      if(hapticsEnabled&&!reduced&&window.matchMedia('(pointer: coarse)').matches&&typeof navigator.vibrate==='function'&&(impactCost>=5||profile.rarity==='LEGENDARY'||profile.rarity==='CHAMPION'))navigator.vibrate(impactRank(profile)>=4?55:30);
+      if(hapticsEnabled&&(impactCost>=5||profile.rarity==='LEGENDARY'||profile.rarity==='CHAMPION'))haptic(impactRank(profile)>=4?'cardBig':'hitMedium');
     };
     let shadow:Animation|undefined;
     if(animation.kind==='WRESTLER'){

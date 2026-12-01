@@ -1,3 +1,4 @@
+import { haptic } from "./haptics";
 /**
  * 재화 보상을 받을 때: 누른 버튼에서 금화가 튀어 올라 화면 오른쪽 위(보유 재화 쪽)로 날아가고 "+100 크레딧"이 떠오른다.
  * 화면 요소를 잠깐 만들었다가 지운다(게임 상태와 무관). 움직임 줄이기 설정이면 글자만 잠깐 보인다.
@@ -13,6 +14,7 @@ function pointOf(el: Element | null | undefined, fallback: { x: number; y: numbe
 
 export function rewardBurst(amount: number, label = "크레딧", origin?: Element | null) {
   if (typeof document === "undefined" || !(amount > 0)) return;
+  haptic("reward");
   const w = window.innerWidth, h = window.innerHeight;
   const from = pointOf(origin ?? (document.activeElement instanceof HTMLElement && document.activeElement !== document.body ? document.activeElement : null), { x: w / 2, y: h * 0.55 });
   const to = pointOf(document.querySelector(TARGETS), { x: w - 60, y: 40 });

@@ -1,5 +1,4 @@
 import './components/product-experience.css';
-import CutinPreview from "@/pages/cutin-preview";
 import './components/menu-theme.css';
 import './components/lux.css';
 import './components/lux-quiet.css';
@@ -11,6 +10,8 @@ import { GameNavigation } from '@/components/game-navigation';
 import {ServerMaintenanceGate} from '@/components/server-maintenance';
 import {SitePresenceBridge} from '@/components/site-presence';
 import { type ReactNode, useEffect, lazy, Suspense } from 'react';
+// 개발 전용 연출 시안 화면: 배포판에는 들어가지 않는다
+const CutinPreview = import.meta.env.DEV ? lazy(() => import("@/pages/cutin-preview")) : null;
 import { GameLoading } from '@/components/game-loading';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { ErrorBoundary } from '@/components/error-boundary';
@@ -83,7 +84,7 @@ function Router() {
         <Route path="/collection" component={Collection} />
         <Route path="/packs" component={Packs} />
         <Route path="/shop" component={Shop} />
-        {import.meta.env.DEV && <Route path="/cutin-preview" component={CutinPreview} />}
+        {CutinPreview && <Route path="/cutin-preview" component={CutinPreview} />}
         <Route path="/" component={Home} />
         <Route component={NotFound} />
       </Switch></Suspense>

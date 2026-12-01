@@ -1,4 +1,5 @@
 import {presentationIdentity} from '../lib/presentation-identity';
+import { haptic, hitHaptic } from "@/lib/haptics";
 import { useDeadlineReached, usePresentationSettled } from '../lib/use-deadline-reached';
 import { HandScrollControls } from './hand-scroll-controls';
 import { targetChoiceProgress } from '../lib/target-choice-progress';
@@ -505,6 +506,7 @@ export function GameStatePreview({
     if(state.status!=='FINISHED')return;
     const winner=state.winnerId===me.id?(playerChampionName||me.champion?.name):(opponentChampionName||opp.champion?.name);
     audience({type:'caption',text:`경기 종료! ${winner??'챔피언'} 승리!`,tone:'hype'});audience({type:'hype',amount:6});
+    if(hapticsEnabled) window.setTimeout(()=>haptic(state.winnerId===me.id?'victory':'defeat'),900);
   },[state.status,state.gameId]);
   // 10. 피니셔 준비가 오르면 빛 알갱이가 게이지로 빨려 들어간다
   const questProgressRef=React.useRef<Record<string,number>>({});
@@ -657,8 +659,8 @@ export function GameStatePreview({
       const sound=combatHitSound(damage);
       if(sound) audioManager.playAttack(sound,86);
     }
+    if(hapticsEnabled) hitHaptic(damage);
     if(prefersReducedMotion()) return;
-    if(hapticsEnabled && window.matchMedia?.('(pointer: coarse)').matches && typeof navigator.vibrate==='function') navigator.vibrate(damage>=6?35:12);
 
   },[state.gameId,state.status,hapticsEnabled,motion.react]);
 
@@ -794,10 +796,9 @@ export function GameStatePreview({
     previousCardStatsRef.current = currentCardStats;
     previousCardsRef.current = currentCardSnapshot;
 
-    if (hapticsEnabled && typeof navigator.vibrate === 'function' &&
-        window.matchMedia?.('(pointer: coarse)').matches && !prefersReducedMotion()) {
-      if (newEvents.some((event) => event.type === 'CHAMPION_QUEST_COMPLETED')) navigator.vibrate([28, 40, 58]);
-      else if (newEvents.some((event) => event.type === 'ENTER_FIELD')) navigator.vibrate(12);
+    if (hapticsEnabled) {
+      if (newEvents.some((event) => event.type === 'CHAMPION_QUEST_COMPLETED')) haptic('quest');
+      else if (newEvents.some((event) => event.type === 'ENTER_FIELD')) haptic('enter');
     }
     const animations: CardPlayAnimationState[] = [];
     const leaveAnimations: CardLeaveAnimationState[] = [];
@@ -1139,6 +1140,16 @@ export function GameStatePreview({
   const selectedEffectTargetIds = new Set(effectTargeting ? choiceProgress?.selectedIds ?? [] : []);
 
   const isMyTurn = state.activePlayerId === me.id;
+  // 내 차례가 시작되면 톡톡 (첫 차례·관전 제외)
+  const myTurnHapticRef = React.useRef<string>('');
+  React.useEffect(() => {
+    if (!isMyTurn || state.status !== 'IN_PROGRESS' || !hapticsEnabled) return;
+    const key = `${state.gameId}:${state.turn}`;
+    if (myTurnHapticRef.current === key) return;
+    const first = myTurnHapticRef.current === '';
+    myTurnHapticRef.current = key;
+    if (!first) haptic('myTurn');
+  }, [isMyTurn, state.gameId, state.turn, state.status, hapticsEnabled]);
   const selectedHandCard = me.hand.find((card) => card.instanceId === selectedCardId);
   const attackerSelectionActive = isMyTurn && !selectedHandCard && !effectTargeting;
 

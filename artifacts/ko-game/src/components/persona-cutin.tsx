@@ -5,6 +5,7 @@
  */
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import "./persona-cutin.css";
+import { haptic, stopHaptics } from "@/lib/haptics";
 import { playAbilityCutinSfx, playFinisherSplashSfx } from "@/audio/cutin-sfx";
 
 export type CutinArt = { src: string; positionX?: number; positionY?: number };
@@ -143,7 +144,7 @@ export function AbilityCutin({ art, side = "player", onDone }: {
   art: CutinArt; side?: "player" | "opponent"; onDone: () => void;
 }) {
   const ready = useLifetime(ABILITY_CUTIN_MS, onDone, [art.src]);
-  useEffect(() => { if (ready) { try { playAbilityCutinSfx(); } catch { /* 소리 실패는 연출을 막지 않는다 */ } } }, [ready]);
+  useEffect(() => { if (ready) { haptic("ability"); try { playAbilityCutinSfx(); } catch { /* 소리 실패는 연출을 막지 않는다 */ } } }, [ready]);
   if (!ready) return null;
   return (
     <div className={`kpc-ability kpc-ability--${side}`} onPointerDown={onDone} role="presentation">
@@ -166,6 +167,7 @@ export function FinisherSplash({ art, championName, finisherName, cardArt, onDon
   const SHATTER = useMemo(() => makeShards(typeof window === "undefined" ? 1.6 : window.innerWidth / Math.max(1, window.innerHeight)), []);
   useEffect(() => {
     if (!ready) return;
+    haptic("finisher");
     let stopSfx = () => {};
     try { stopSfx = playFinisherSplashSfx(FINISHER_CRACK_MS, FINISHER_BURST_MS); } catch { /* 소리 실패는 연출을 막지 않는다 */ }
     const timers = [window.setTimeout(() => setPhase("crack"), FINISHER_CRACK_MS), window.setTimeout(() => setPhase("burst"), FINISHER_BURST_MS)];
@@ -195,7 +197,7 @@ export function FinisherSplash({ art, championName, finisherName, cardArt, onDon
   );
   if (!ready) return null;
   return (
-    <div className={`kpc-fin kpc-fin--${phase}`} onPointerDown={onDone} role="presentation">
+    <div className={`kpc-fin kpc-fin--${phase}`} onPointerDown={() => { stopHaptics(); onDone(); }} role="presentation">
       <div className="kpc-fin__shake">
         <div className="kpc-fin__whole">{scene}</div>
         {phase !== "show" && SHATTER.shards.map((shard, i) => (

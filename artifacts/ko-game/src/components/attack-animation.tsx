@@ -1,4 +1,5 @@
 import {createPortal} from 'react-dom';
+import { hitHaptic } from "@/lib/haptics";
 import {combatContact} from './combat-contact';
 import { useEffect, useRef, useState } from "react";
 import type { CSSProperties } from "react";
@@ -143,8 +144,8 @@ export function AttackAnimation({
         if(health)healthPop=health.animate([{scale:'1',color:'#fff'},{offset:.12,scale:'1.75',color:'#fff',filter:'drop-shadow(0 0 6px #ff7a1a)'},{offset:.35,scale:'1.25',color:'#ff5a3a'},{scale:'1',filter:'none'}],{duration:hold+520,easing:'ease-out'});
         if(burst.shake>0)shudder=whiteNode.animate(shudderFrames(burst.shake,Math.max(4,Math.round(hold/16))).map(translate=>({translate,easing:'steps(1,end)'})),{duration:hold+40});
       }catch{}
-      if(hapticsRef.current && animation.damage>0 && !reduced && window.matchMedia?.('(pointer: coarse)').matches && typeof navigator.vibrate==='function') {
-        navigator.vibrate(animation.finishingBlow?70:animation.damage>=10?55:animation.damage>=6?35:12);
+      if(hapticsRef.current && animation.damage>0) {
+        hitHaptic(animation.damage, Boolean(animation.finishingBlow));
       }
       // Base hit playback clears old overlays; start the new bass layer afterwards.
       onImpactRef.current();
