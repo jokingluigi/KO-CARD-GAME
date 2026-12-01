@@ -1,4 +1,5 @@
 import './components/product-experience.css';
+import CutinPreview from "@/pages/cutin-preview";
 import './components/menu-theme.css';
 import './components/lux.css';
 import './components/lux-quiet.css';
@@ -82,6 +83,7 @@ function Router() {
         <Route path="/collection" component={Collection} />
         <Route path="/packs" component={Packs} />
         <Route path="/shop" component={Shop} />
+        {import.meta.env.DEV && <Route path="/cutin-preview" component={CutinPreview} />}
         <Route path="/" component={Home} />
         <Route component={NotFound} />
       </Switch></Suspense>

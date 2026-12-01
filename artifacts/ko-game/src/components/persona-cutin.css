@@ -1,0 +1,90 @@
+/* 고유 능력 컷인 · 피니셔 스플래시 (시안) — 3색 대비, 사선, 망점, 도장 글씨 */
+.kpc-ability,.kpc-fin{position:fixed;inset:0;z-index:2147483000;pointer-events:auto;overflow:hidden;--kpc:#d8222b;font-family:var(--font-display, "Black Han Sans", system-ui),system-ui,sans-serif}
+
+/* ---------- 도장 글씨 ---------- */
+.kpc-stamp{display:inline-flex;flex-wrap:wrap;align-items:flex-end;gap:.04em;line-height:1}
+.kpc-stamp__gap{width:.32em}
+.kpc-stamp__ch{display:inline-block;padding:.04em .1em .02em;background:#fff;color:#0b0b0b;transform:rotate(var(--r));
+  box-shadow:.06em .06em 0 #000;opacity:0;animation:kpc-stamp-in .22s cubic-bezier(.2,1.6,.4,1) forwards}
+.kpc-stamp__ch.is-inv{background:#0b0b0b;color:#fff;box-shadow:.06em .06em 0 var(--kpc)}
+.kpc-stamp__ch.is-big{font-size:1.28em}
+@keyframes kpc-stamp-in{0%{opacity:0;transform:rotate(var(--r)) scale(2.6)}60%{opacity:1}100%{opacity:1;transform:rotate(var(--r)) scale(1)}}
+
+/* ---------- 고유 능력 컷인 ---------- */
+.kpc-ability__dim{position:absolute;inset:0;background:rgba(0,0,0,.45);animation:kpc-fade 1.1s linear forwards}
+@keyframes kpc-fade{0%{opacity:0}10%,82%{opacity:1}100%{opacity:0}}
+.kpc-ability__band{position:absolute;left:-10vw;right:-10vw;top:34%;height:clamp(120px,26vh,240px);transform:rotate(-8deg);
+  background:var(--kpc);overflow:hidden;box-shadow:0 0 0 6px #000,0 0 0 10px #fff;
+  animation:kpc-band 1.1s cubic-bezier(.7,0,.2,1) forwards}
+.kpc-ability--opponent .kpc-ability__band{transform:rotate(8deg);animation-name:kpc-band-r}
+@keyframes kpc-band{0%{clip-path:inset(0 100% 0 0)}14%{clip-path:inset(0 0 0 0)}80%{clip-path:inset(0 0 0 0);transform:rotate(-8deg) scaleY(1)}100%{clip-path:inset(0 0 0 0);transform:rotate(-8deg) scaleY(0)}}
+@keyframes kpc-band-r{0%{clip-path:inset(0 0 0 100%)}14%{clip-path:inset(0 0 0 0)}80%{clip-path:inset(0 0 0 0);transform:rotate(8deg) scaleY(1)}100%{clip-path:inset(0 0 0 0);transform:rotate(8deg) scaleY(0)}}
+.kpc-ability__dots{position:absolute;inset:0;background-image:radial-gradient(rgba(0,0,0,.35) 22%,transparent 24%);background-size:10px 10px;mix-blend-mode:multiply}
+.kpc-ability__face{position:absolute;top:-20%;bottom:-20%;left:14%;width:58%;background-size:cover;transform:rotate(8deg) skewX(-8deg);
+  filter:contrast(1.15) saturate(1.1) drop-shadow(10px 0 0 #000);
+  animation:kpc-face 1.1s cubic-bezier(.2,.8,.2,1) forwards}
+.kpc-ability--opponent .kpc-ability__face{left:auto;right:14%;transform:rotate(-8deg) skewX(8deg);animation-name:kpc-face-r}
+@keyframes kpc-face{0%{translate:-30% 0;opacity:0}16%{translate:0 0;opacity:1}80%{translate:6% 0}100%{translate:8% 0}}
+@keyframes kpc-face-r{0%{translate:30% 0;opacity:0}16%{translate:0 0;opacity:1}80%{translate:-6% 0}100%{translate:-8% 0}}
+.kpc-ability__edge{position:absolute;left:0;right:0;height:10px;background:repeating-linear-gradient(90deg,#000 0 22px,#fff 22px 30px)}
+.kpc-ability__edge--a{top:0}.kpc-ability__edge--b{bottom:0}
+.kpc-ability__copy{position:absolute;right:6vw;top:calc(34% + clamp(120px,26vh,240px) - 18px);display:flex;flex-direction:column;align-items:flex-end;gap:8px;transform:rotate(-8deg);
+  animation:kpc-copy 1.1s linear forwards}
+.kpc-ability--opponent .kpc-ability__copy{right:auto;left:6vw;align-items:flex-start;transform:rotate(8deg)}
+@keyframes kpc-copy{0%,80%{opacity:1}100%{opacity:0}}
+.kpc-ability__tag{background:#000;color:#fff;padding:4px 12px;font-size:clamp(12px,1.4vw,18px);letter-spacing:.08em;border-left:6px solid var(--kpc);
+  animation:kpc-tag .2s .1s both cubic-bezier(.2,1.4,.4,1)}
+@keyframes kpc-tag{from{transform:translateX(60px);opacity:0}}
+.kpc-ability__name{font-size:clamp(28px,4.6vw,64px)}
+
+/* ---------- 피니셔 스플래시 ---------- */
+.kpc-fin__half{position:absolute;inset:0;overflow:hidden}
+.kpc-fin__half--a{clip-path:polygon(0 0,62% 0,38% 100%,0 100%);animation:kpc-split-a 2.3s cubic-bezier(.7,0,.3,1) forwards}
+.kpc-fin__half--b{clip-path:polygon(62% 0,100% 0,100% 100%,38% 100%);animation:kpc-split-b 2.3s cubic-bezier(.7,0,.3,1) forwards}
+@keyframes kpc-split-a{0%,80%{translate:0 0;opacity:1}100%{translate:-18% 12%;opacity:0}}
+@keyframes kpc-split-b{0%,80%{translate:0 0;opacity:1}100%{translate:18% -12%;opacity:0}}
+.kpc-fin__crack{position:absolute;inset:0;pointer-events:none;background:linear-gradient(to bottom right,transparent calc(50% - 3px),#fff calc(50% - 3px),#fff calc(50% + 3px),transparent calc(50% + 3px));
+  clip-path:polygon(60% 0,64% 0,40% 100%,36% 100%);background:#fff;opacity:0;animation:kpc-crack 2.3s linear forwards}
+@keyframes kpc-crack{0%,76%{opacity:0}79%{opacity:1}86%{opacity:0}100%{opacity:0}}
+.kpc-fin__flash{position:absolute;inset:0;background:#fff;pointer-events:none;animation:kpc-flash 2.3s linear forwards}
+@keyframes kpc-flash{0%{opacity:1}5%{opacity:0}100%{opacity:0}}
+.kpc-fin__bg{position:absolute;inset:0;background:var(--kpc);animation:kpc-bg .35s cubic-bezier(.7,0,.2,1) both}
+@keyframes kpc-bg{from{clip-path:polygon(0 0,0 0,0 100%,0 100%)}to{clip-path:polygon(0 0,130% 0,100% 100%,0 100%)}}
+.kpc-fin__rays{position:absolute;inset:-50%;background:repeating-conic-gradient(from 0deg at 42% 50%,rgba(0,0,0,.92) 0 7deg,transparent 7deg 19deg);
+  animation:kpc-rays 2.3s linear both;mix-blend-mode:multiply}
+@keyframes kpc-rays{from{rotate:0deg;opacity:0}12%{opacity:1}to{rotate:14deg;opacity:1}}
+.kpc-fin__dots{position:absolute;inset:0;background-image:radial-gradient(rgba(0,0,0,.4) 20%,transparent 22%);background-size:12px 12px;
+  -webkit-mask-image:linear-gradient(110deg,#000 0%,transparent 60%);mask-image:linear-gradient(110deg,#000 0%,transparent 60%)}
+.kpc-fin__card{position:absolute;right:6%;top:9%;width:min(24vw,240px);aspect-ratio:1060/1484;background-size:cover;background-position:center;
+  border:6px solid #fff;box-shadow:12px 12px 0 #000;transform:rotate(9deg);animation:kpc-card .5s .25s both cubic-bezier(.2,1.3,.4,1)}
+@keyframes kpc-card{from{transform:rotate(30deg) translate(60%,-40%) scale(.6);opacity:0}}
+.kpc-fin__hero{position:absolute;left:-4%;bottom:-6%;width:min(72vw,900px);height:112%;background-size:cover;
+  filter:drop-shadow(0 0 0 #fff) drop-shadow(5px 0 0 #fff) drop-shadow(-5px 0 0 #fff) drop-shadow(16px 14px 0 #000) contrast(1.12) saturate(1.15);
+  -webkit-mask-image:linear-gradient(to right,#000 72%,transparent 100%);mask-image:linear-gradient(to right,#000 72%,transparent 100%);
+  animation:kpc-hero 2.3s cubic-bezier(.15,.9,.25,1) both}
+@keyframes kpc-hero{0%{transform:translateX(35%) scale(1.35) rotate(-4deg);opacity:0}12%{opacity:1}22%{transform:translateX(0) scale(1.06) rotate(-4deg)}80%{transform:translateX(-3%) scale(1.02) rotate(-4deg)}100%{transform:translateX(-4%) scale(1.02) rotate(-4deg)}}
+.kpc-fin__copy{position:absolute;right:5%;bottom:13%;display:flex;flex-direction:column;align-items:flex-end;gap:10px;transform:rotate(-6deg);max-width:62vw}
+.kpc-fin__who{background:#000;color:#fff;padding:5px 14px;font-size:clamp(13px,1.6vw,22px);letter-spacing:.06em;border-right:8px solid #fff;animation:kpc-tag .2s .4s both}
+.kpc-fin__name{font-size:clamp(34px,6.4vw,96px);justify-content:flex-end}
+.kpc-fin__ko{position:absolute;left:50%;top:44%;display:flex;gap:.02em;font-size:clamp(70px,15vw,220px);line-height:.9;font-weight:900;color:#fff;
+  -webkit-text-stroke:.05em #000;paint-order:stroke;text-shadow:.07em .07em 0 #000;transform:translate(-50%,-50%) rotate(-10deg);pointer-events:none}
+.kpc-fin__ko span{display:inline-block;opacity:0;animation:kpc-ko .26s cubic-bezier(.2,1.8,.4,1) forwards}
+.kpc-fin__ko span:nth-child(1){animation-delay:1.05s}.kpc-fin__ko span:nth-child(2){animation-delay:1.12s}
+.kpc-fin__ko span:nth-child(3){animation-delay:1.18s;color:#0b0b0b;-webkit-text-stroke:.05em #fff;text-shadow:.07em .07em 0 var(--kpc),.1em .1em 0 #000}.kpc-fin__ko span:nth-child(4){animation-delay:1.28s}
+@keyframes kpc-ko{0%{opacity:0;transform:scale(3) rotate(12deg)}100%{opacity:1;transform:scale(1) rotate(0)}}
+
+/* 휴대폰 세로: 그림은 위, 글씨는 아래 */
+@media (max-aspect-ratio:3/4){
+  .kpc-ability__band{top:30%;height:22vh}
+  .kpc-ability__copy{top:calc(30% + 22vh - 8px);right:4vw}
+  .kpc-ability__face{left:4%;width:80%}
+  .kpc-fin__hero{left:-18%;width:130vw;height:74%;bottom:auto;top:-2%;
+    -webkit-mask-image:linear-gradient(to bottom,#000 80%,transparent 100%);mask-image:linear-gradient(to bottom,#000 80%,transparent 100%)}
+  .kpc-fin__card{width:30vw;right:5%;top:auto;bottom:24%;z-index:2}
+  .kpc-fin__ko{font-size:26vw;top:56%;z-index:3}
+  .kpc-fin__copy{right:4%;bottom:7%;max-width:92vw}
+  .kpc-fin__name{font-size:clamp(28px,9vw,54px)}
+}
+@media (prefers-reduced-motion:reduce){
+  .kpc-ability *,.kpc-fin *{animation-duration:1ms!important;animation-delay:0ms!important}
+}
