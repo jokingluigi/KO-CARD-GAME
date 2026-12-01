@@ -5,6 +5,7 @@
  */
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import "./persona-cutin.css";
+import { playAbilityCutinSfx, playFinisherSplashSfx } from "@/audio/cutin-sfx";
 
 export type CutinArt = { src: string; positionX?: number; positionY?: number };
 
@@ -65,6 +66,7 @@ export function AbilityCutin({ art, championName, side = "player", onDone }: {
   art: CutinArt; championName: string; side?: "player" | "opponent"; onDone: () => void;
 }) {
   const ready = useLifetime(ABILITY_CUTIN_MS, onDone, [art.src]);
+  useEffect(() => { if (ready) playAbilityCutinSfx(Array.from(championName.replace(/\s/g, "")).length, 220, 34); }, [ready, championName]);
   if (!ready) return null;
   return (
     <div className={`kpc-ability kpc-ability--${side}`} onPointerDown={onDone} role="presentation">
@@ -72,11 +74,11 @@ export function AbilityCutin({ art, championName, side = "player", onDone }: {
       <div className="kpc-ability__band">
         <div className="kpc-ability__dots" />
         <div className="kpc-ability__face" style={{ backgroundImage: `url("${art.src}")`, backgroundPosition: `${art.positionX ?? 50}% ${Math.max(0, (art.positionY ?? 50) - 34)}%` }} />
-        <div className="kpc-ability__edge kpc-ability__edge--a" />
-        <div className="kpc-ability__edge kpc-ability__edge--b" />
+        <div className="kpc-ability__streaks" />
+        <div className="kpc-ability__shine" />
       </div>
       <div className="kpc-ability__copy">
-        <StampText text={championName} delay={160} step={34} className="kpc-ability__name" />
+        <StampText text={championName} delay={220} step={34} className="kpc-ability__name" />
       </div>
     </div>
   );
@@ -86,6 +88,7 @@ export function FinisherSplash({ art, championName, finisherName, cardArt, onDon
   art: CutinArt; championName: string; finisherName: string; cardArt?: string; onDone: () => void;
 }) {
   const ready = useLifetime(FINISHER_SPLASH_MS, onDone, [art.src, cardArt]);
+  useEffect(() => ready ? playFinisherSplashSfx(Array.from(finisherName.replace(/\s/g, "")).length, 520, 55, Math.round(FINISHER_SPLASH_MS * 0.78)) : undefined, [ready, finisherName]);
   const scene = (
     <>
       <div className="kpc-fin__bg" />
@@ -97,7 +100,6 @@ export function FinisherSplash({ art, championName, finisherName, cardArt, onDon
         <span className="kpc-fin__who">{championName}의 피니셔</span>
         <StampText text={finisherName} delay={520} step={55} className="kpc-fin__name" />
       </div>
-      <div className="kpc-fin__ko"><span>K</span><span>.</span><span>O</span><span>!</span></div>
     </>
   );
   if (!ready) return null;
