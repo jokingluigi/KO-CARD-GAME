@@ -66,8 +66,17 @@
   70%{opacity:1}
   100%{transform:translate(var(--dx),var(--dy)) rotate(var(--rot)) scale(.82);opacity:0}}
 .kpc-fin__cracks{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;visibility:hidden;overflow:visible}
-.kpc-fin__cracks line{stroke:#fff3cf;vector-effect:non-scaling-stroke;stroke-width:3px;stroke-linecap:round}
-.kpc-fin__cracks line.glow{stroke:rgba(214,184,103,.55);stroke-width:11px}
+.kpc-fin__cracks path{fill:none;stroke:#fffaf0;vector-effect:non-scaling-stroke;stroke-linecap:round;stroke-linejoin:round}
+.kpc-fin__cracks path.glow{stroke:rgba(214,184,103,.45)}
+.kpc-fin--crack .kpc-fin__cracks{animation:kpc-crackgrow .1s cubic-bezier(.2,.8,.3,1) forwards}
+@keyframes kpc-crackgrow{from{clip-path:circle(0% at 46% 50%)}to{clip-path:circle(75% at 46% 50%)}}
+/* 금 가는 동안 카드 이름은 그대로 (조각에는 글자가 없으므로 위에 한 번 더) */
+.kpc-fin__copy--held,.kpc-fin__copy--held *{animation:none!important;opacity:1!important}
+/* 맞은 자리: 하얗게 달아오른 점 */
+.kpc-fin__core{position:absolute;left:46%;top:50%;width:12vmin;height:12vmin;margin:-6vmin 0 0 -6vmin;border-radius:50%;pointer-events:none;opacity:0;
+  background:radial-gradient(circle,#fff 0 12%,rgba(255,243,207,.85) 22%,rgba(214,184,103,.35) 45%,transparent 70%)}
+.kpc-fin--crack .kpc-fin__core{animation:kpc-core .12s ease-out forwards}
+@keyframes kpc-core{from{opacity:0;transform:scale(.3)}to{opacity:1;transform:scale(1)}}
 .kpc-fin--crack .kpc-fin__cracks{visibility:visible}
 .kpc-fin--crack .kpc-fin__shake{animation:kpc-shake .12s steps(2) infinite;will-change:translate}
 .kpc-fin--burst .kpc-fin__shake{animation:kpc-shake-big .45s cubic-bezier(.3,0,.3,1) forwards}

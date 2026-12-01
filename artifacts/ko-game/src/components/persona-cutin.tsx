@@ -65,42 +65,79 @@ export const FINISHER_SPLASH_MS = 2600;
 export const FINISHER_CRACK_MS = 1700;
 export const FINISHER_BURST_MS = 1820;
 
-type Shard = { clip: string; dx: number; dy: number; rot: number; delay: number; edges: [number, number, number, number][] };
-/** 맞은 자리(P)에서 방사형으로 금이 가고, 고리 세 겹으로 나뉜 유리 조각들. */
-function makeShards(px = 46, py = 50): { shards: Shard[]; lines: [number, number, number, number][] } {
-  let seed = 7;
+type Pt = [number, number];
+type Shard = { clip: string; dx: number; dy: number; rot: number; delay: number };
+type Crack = { d: string; w: number; delay: number };
+/**
+ * 맞은 자리(P)에서 뻗어 나가는 들쭉날쭉한 금. 조각 테두리도 같은 금을 따라가서
+ * 금이 간 모양 그대로 깨져 나간다.
+ */
+function makeShards(aspect: number, px = 46, py = 50): { shards: Shard[]; cracks: Crack[] } {
+  let seed = 11;
   const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
-  const rays = 8;
-  const angles = Array.from({ length: rays }, (_, i) => (i + 0.25 + rnd() * 0.5) / rays * Math.PI * 2);
-  const rings = [12 + rnd() * 3, 34 + rnd() * 6, 200];
-  const pt = (ring: number, a: number) => {
-    const wobble = ring < 100 ? 1 + (rnd() - 0.5) * 0.35 : 1;
-    return [px + Math.cos(a) * rings[ring] * wobble, py + Math.sin(a) * rings[ring] * wobble * 1.15] as [number, number];
+  const AY = Math.max(0.4, Math.min(2.2, aspect)); // 화면 가로/세로 비율 보정: 금이 둥글게 퍼지도록
+  const rays = 9;
+  const angles = Array.from({ length: rays }, (_, i) => (i + 0.15 + rnd() * 0.7) / rays * Math.PI * 2);
+  const rings = [7 + rnd() * 3, 22 + rnd() * 6, 140];
+  const at = (a: number, r: number): Pt => [px + Math.cos(a) * r, py + Math.sin(a) * r * AY];
+  // 꼭짓점(고리 r, 선 i): 각도·거리를 흔들어 자연스럽게
+  const node = rings.map((r, ri) => angles.map(a => ri === rings.length - 1 ? at(a, r) : at(a + (rnd() - 0.5) * 0.25, r * (0.8 + rnd() * 0.4))));
+  /** a→b 를 잘게 나눠 옆으로 흔든 들쭉날쭉한 선 */
+  const jag = (a: Pt, b: Pt, amount: number, steps: number): Pt[] => {
+    const out: Pt[] = [a];
+    const dx = b[0] - a[0], dy = b[1] - a[1], len = Math.hypot(dx, dy) || 1;
+    const nx = -dy / len, ny = dx / len;
+    for (let k = 1; k < steps; k++) {
+      const t = k / steps + (rnd() - 0.5) * 0.4 / steps;
+      const off = (rnd() - 0.5) * amount * len * 0.12;
+      out.push([a[0] + dx * t + nx * off, a[1] + dy * t + ny * off]);
+    }
+    out.push(b);
+    return out;
   };
-  const grid = rings.map((_, r) => angles.map(a => pt(r, a)));
+  const P: Pt = [px, py];
+  // 선(ray) i 의 구간 r: 고리 r-1(또는 P) → 고리 r
+  const raySeg = angles.map((_, i) => rings.map((_, r) => jag(r === 0 ? P : node[r - 1][i], node[r][i], r === 0 ? 1.4 : 1, r === 0 ? 3 : r === 1 ? 6 : 9)));
+  // 고리 r 의 호: 선 i → 선 i+1
+  const arcSeg = rings.map((_, r) => angles.map((_, i) => r === rings.length - 1 ? [node[r][i], node[r][(i + 1) % rays]] as Pt[] : jag(node[r][i], node[r][(i + 1) % rays], 1.2, r === 0 ? 3 : 5)));
   const shards: Shard[] = [];
-  const lines: [number, number, number, number][] = [];
   for (let i = 0; i < rays; i++) {
     const j = (i + 1) % rays;
     const mid = (angles[i] + (j === 0 ? angles[0] + Math.PI * 2 : angles[j])) / 2;
     for (let r = 0; r < rings.length; r++) {
-      const poly: [number, number][] = r === 0 ? [[px, py], grid[0][i], grid[0][j]] : [grid[r - 1][i], grid[r][i], grid[r][j], grid[r - 1][j]];
-      const dist = (r + 1) * 16 + rnd() * 18;
+      const poly: Pt[] = [...raySeg[i][r], ...arcSeg[r][i].slice(1), ...[...raySeg[j][r]].reverse().slice(1)];
+      if (r > 0) poly.push(...[...arcSeg[r - 1][i]].reverse().slice(1, -1));
+      const dist = (r + 1) * 14 + rnd() * 16;
       shards.push({
         clip: `polygon(${poly.map(([x, y]) => `${x.toFixed(2)}% ${y.toFixed(2)}%`).join(",")})`,
-        dx: Math.cos(mid) * dist, dy: Math.sin(mid) * dist + 10 + rnd() * 12,
-        rot: (rnd() - 0.5) * (r === 0 ? 120 : 70), delay: r * 18 + rnd() * 30, edges: [],
+        dx: Math.cos(mid) * dist, dy: Math.sin(mid) * dist + 8 + rnd() * 14,
+        rot: (rnd() - 0.5) * (r === 0 ? 140 : 80), delay: r * 22 + rnd() * 35,
       });
-      if (r < rings.length - 1) {
-        const [x1, y1] = r === 0 ? [px, py] : grid[r - 1][i];
-        lines.push([x1, y1, grid[r][i][0], grid[r][i][1]]);
-        if (r < 2) lines.push([grid[r][i][0], grid[r][i][1], grid[r][j][0], grid[r][j][1]]);
+    }
+  }
+  const path = (pts: Pt[]) => "M" + pts.map(([x, y]) => `${x.toFixed(2)} ${y.toFixed(2)}`).join("L");
+  const cracks: Crack[] = [];
+  for (let i = 0; i < rays; i++) {
+    // 가운데는 굵고 바깥으로 갈수록 가늘게
+    cracks.push({ d: path(raySeg[i][0]), w: 4, delay: 0 });
+    cracks.push({ d: path(raySeg[i][1]), w: 2.6, delay: 25 });
+    const outer = raySeg[i][2];
+    cracks.push({ d: path(outer.slice(0, 3 + Math.floor(rnd() * 4))), w: 1.6, delay: 55 });
+    if (rnd() < 0.75) cracks.push({ d: path(arcSeg[0][i]), w: 2, delay: 30 });
+    if (rnd() < 0.55) cracks.push({ d: path(arcSeg[1][i]), w: 1.4, delay: 60 });
+    // 잔금: 선 중간에서 옆으로 짧게 갈라지는 금
+    for (const seg of [raySeg[i][1], raySeg[i][2]]) {
+      if (rnd() < 0.6) {
+        const k = 1 + Math.floor(rnd() * (seg.length - 2));
+        const [x, y] = seg[k];
+        const a = angles[i] + (rnd() < 0.5 ? 1 : -1) * (0.5 + rnd() * 0.6);
+        const l = 2 + rnd() * 5;
+        cracks.push({ d: path(jag([x, y], [x + Math.cos(a) * l, y + Math.sin(a) * l * AY], 1.5, 3)), w: 1, delay: 70 });
       }
     }
   }
-  return { shards, lines };
+  return { shards, cracks };
 }
-const SHATTER = makeShards();
 
 export function AbilityCutin({ art, side = "player", onDone }: {
   art: CutinArt; side?: "player" | "opponent"; onDone: () => void;
@@ -126,6 +163,7 @@ export function FinisherSplash({ art, championName, finisherName, cardArt, onDon
 }) {
   const ready = useLifetime(FINISHER_SPLASH_MS, onDone, [art.src, cardArt]);
   const [phase, setPhase] = useState<"show" | "crack" | "burst">("show");
+  const SHATTER = useMemo(() => makeShards(typeof window === "undefined" ? 1.6 : window.innerWidth / Math.max(1, window.innerHeight)), []);
   useEffect(() => {
     if (!ready) return;
     let stopSfx = () => {};
@@ -163,10 +201,17 @@ export function FinisherSplash({ art, championName, finisherName, cardArt, onDon
         {phase !== "show" && SHATTER.shards.map((shard, i) => (
           <div key={i} className="kpc-fin__shard" style={{ clipPath: shard.clip, "--dx": `${shard.dx}vw`, "--dy": `${shard.dy}vh`, "--rot": `${shard.rot}deg`, "--delay": `${shard.delay}ms` } as CSSProperties}>{still}</div>
         ))}
+        {phase === "crack" && (
+          <div className="kpc-fin__copy kpc-fin__copy--held">
+            <span className="kpc-fin__who">{championName}의 피니셔</span>
+            <StampText text={finisherName} className="kpc-fin__name" />
+          </div>
+        )}
         <svg className="kpc-fin__cracks" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-          {SHATTER.lines.map(([x1, y1, x2, y2], i) => <line key={"g" + i} className="glow" x1={x1} y1={y1} x2={x2} y2={y2} />)}
-          {SHATTER.lines.map(([x1, y1, x2, y2], i) => <line key={i} x1={x1} y1={y1} x2={x2} y2={y2} />)}
+          {SHATTER.cracks.map((c, i) => <path key={"g" + i} className="glow" d={c.d} style={{ strokeWidth: c.w * 3.2 }} />)}
+          {SHATTER.cracks.map((c, i) => <path key={i} d={c.d} style={{ strokeWidth: c.w }} />)}
         </svg>
+        <div className="kpc-fin__core" />
       </div>
       <div className="kpc-fin__wave" />
       <div className="kpc-fin__flash" />
