@@ -95,6 +95,7 @@ import type {
   AttackDamageImpactLevel,
 } from './attack-animation-utils';
 import type { EnterFieldEvent } from '@/game/events/types';
+import { BattleCutinLayer, pickCutin, useCutinPreload, type CutinRequest } from './battle-cutins';
 import {
   attackDamageImpactLevel,
   attackImpactLevel,
@@ -467,6 +468,20 @@ export function GameStatePreview({
     return () => window.clearTimeout(timer);
   }, [drawFlights]);
   const [presentationQueue, setPresentationQueue] = React.useState<PresentationCue[]>([]);
+  // 고유 능력 컷인·피니셔 스플래시: 나오는 동안 다른 효과 표시는 잠깐 기다린다
+  const [cutin, setCutin] = React.useState<CutinRequest | null>(null);
+  useCutinPreload(state);
+  // 개발 서버 전용: 화면 확인용으로 컷인을 직접 띄우는 스위치 (배포판에는 없음)
+  React.useEffect(() => {
+    if (!import.meta.env.DEV) return;
+    const w = window as unknown as { __koCutin?: (kind: 'ABILITY' | 'FINISHER', who?: 'me' | 'opp') => void };
+    w.__koCutin = (kind, who = 'me') => {
+      const pl = state.players[who === 'me' ? 0 : 1];
+      const fid = (pl?.champion as unknown as { quest?: { finisher?: { cardDefinitionId?: string } } } | undefined)?.quest?.finisher?.cardDefinitionId;
+      if (pl) setCutin({ id: `dev:${Date.now()}`, kind, playerId: pl.id, definitionId: fid });
+    };
+    return () => { delete w.__koCutin; };
+  }, [state.players]);
   // Poking bare board: a little thud and puff of dust (only when nothing is selected).
   const idleBoardRef=React.useRef(true);
   idleBoardRef.current=!selectedCardId&&!selectedAttackerId&&!state.targetingState?.active;
@@ -529,7 +544,7 @@ export function GameStatePreview({
   // 공격이 맞는 순간엔 그 공격 피해(와 앞에 밀린 연출)를 기다리지 않고 바로 재생
   const impactGroup = attackAnimation && attackImpactTriggered ? presentationQueue.find(cue => cue.combat)?.group : undefined;
   const presentationBatchNow = React.useMemo(() => impactGroup ? presentationBatchThrough(presentationQueue, impactGroup) : presentationBatch(presentationQueue), [presentationQueue, impactGroup]);
-  const activePresentationCues = React.useMemo(() => cueResting && !impactGroup ? [] as typeof presentationBatchNow : presentationBatchNow, [cueResting, impactGroup, presentationBatchNow]);
+  const activePresentationCues = React.useMemo(() => (cueResting || cutin) && !impactGroup ? [] as typeof presentationBatchNow : presentationBatchNow, [cueResting, cutin, impactGroup, presentationBatchNow]);
   const presentationQueueRef = React.useRef(presentationQueue);
   presentationQueueRef.current = presentationQueue;
   const activeBatchIdsRef = React.useRef<string[]>([]);
@@ -550,8 +565,8 @@ export function GameStatePreview({
     if(previous.status!=='FINISHED'&&state.players.some(p=>p.id===state.loserId&&p.health<=0))setDefeatPhase('WAITING');
   },[state.gameId,state.status,state.loserId]);
   React.useEffect(()=>{
-    if(defeatPhase==='WAITING'&&!playAnimation&&!attackAnimation&&!generatedPlayAnimations.length&&!cardLeaveAnimations.length&&!presentationQueue.length&&!pendingEffectFinisher&&!effectFinisher)setDefeatPhase('FREEZE');
-  },[defeatPhase,playAnimation,attackAnimation,generatedPlayAnimations.length,cardLeaveAnimations.length,presentationQueue.length,pendingEffectFinisher,effectFinisher]);
+    if(defeatPhase==='WAITING'&&!cutin&&!playAnimation&&!attackAnimation&&!generatedPlayAnimations.length&&!cardLeaveAnimations.length&&!presentationQueue.length&&!pendingEffectFinisher&&!effectFinisher)setDefeatPhase('FREEZE');
+  },[defeatPhase,cutin,playAnimation,attackAnimation,generatedPlayAnimations.length,cardLeaveAnimations.length,presentationQueue.length,pendingEffectFinisher,effectFinisher]);
 
   // Final blow (Hearthstone-style): the lethal hit plays in slow motion while the camera leans in on the
   // beaten champion and the rest of the board stops; the zoom holds through the shatter.
@@ -592,7 +607,7 @@ export function GameStatePreview({
   const finalCamera=lethalStrike?'strike':finalLens&&(defeatPhase==='WAITING'||defeatPhase==='FREEZE')?'freeze':finalLens&&defeatPhase==='PLAYING'?'burst':undefined;
 
   const processedEventCountRef = React.useRef<number | null>(null);
-  React.useEffect(()=>{championCaptions.clear();setWrestlerSpeech([]);processedEventCountRef.current=null;},[state.gameId]);
+  React.useEffect(()=>{championCaptions.clear();setWrestlerSpeech([]);setCutin(null);processedEventCountRef.current=null;},[state.gameId]);
   React.useEffect(()=>{
     if(state.status==='FINISHED'){setWrestlerSpeech([]);return;}
     if(wrestlerSpeech[0]&&!wrestlerSpeech[0].ready&&!playAnimation&&!generatedPlayAnimations.length)markSpeechLanding(wrestlerSpeech[0].instanceId);
@@ -799,6 +814,10 @@ export function GameStatePreview({
     if (hapticsEnabled) {
       if (newEvents.some((event) => event.type === 'CHAMPION_QUEST_COMPLETED')) haptic('quest');
       else if (newEvents.some((event) => event.type === 'ENTER_FIELD')) haptic('enter');
+    }
+    if (state.status !== 'FINISHED' || newEvents.some((event) => event.type === 'CARD_PLAYED')) {
+      const nextCutin = pickCutin(state, newEventEntries);
+      if (nextCutin) setCutin(nextCutin);
     }
     const animations: CardPlayAnimationState[] = [];
     const leaveAnimations: CardLeaveAnimationState[] = [];
@@ -1101,7 +1120,7 @@ export function GameStatePreview({
     releasedWindow.current=key;setPresentationQueue([]);setGeneratedPlayAnimations([]);setCardLeaveAnimations([]);setPendingEffectFinisher(false);setEffectFinisher(false);
     if(playAnimation)onPlayAnimationComplete();if(attackAnimation)onAttackAnimationComplete();
   },[presentationWindowExpired,state.gameId,state.presentationDeadlineAt,playAnimation,attackAnimation,presentationQueue.length,generatedPlayAnimations.length,cardLeaveAnimations.length,pendingEffectFinisher,effectFinisher,onPlayAnimationComplete,onAttackAnimationComplete]);
-  const visualInputBusy=!presentationWindowExpired&&Boolean(!presentationSettled||playBlocksInput||attackAnimation||generatedBlocksInput||cardLeaveAnimations.length||presentationBlocksActions(activePresentationCues)||pendingEffectFinisher||effectFinisher);
+  const visualInputBusy=!presentationWindowExpired&&Boolean(cutin||!presentationSettled||playBlocksInput||attackAnimation||generatedBlocksInput||cardLeaveAnimations.length||presentationBlocksActions(activePresentationCues)||pendingEffectFinisher||effectFinisher);
   const interactionStatus=providedInteractionStatus??(visualInputBusy?'전투 연출 중이에요. 연출 시간은 턴 제한 시간에서 제외돼요.':null);
   const me = state.players[0];
   const renderMulliganCard = (card: typeof me.hand[number]) => {
@@ -1510,6 +1529,7 @@ export function GameStatePreview({
       <CardRevealPresentation state={state} />
       {cinematicIntro && <CinematicIntro event={cinematicIntro} />}
       {activePresentationCue && <CinematicCue cue={activePresentationCue} state={state} spriteManaged={blackGold} />}
+      <BattleCutinLayer request={cutin} state={state} meId={me.id} onDone={() => setCutin(null)} />
       <LocalActionFeedback message={!settingsOpen&&!historyOpen&&!emoteOpen?localReason?.message??null:null} node={localReason?.id===me.id?playerChampionRef.current:localReason?.id===opp.id?championRef.current:localReason?handCardRefs.current.get(localReason.id)??boardCardRefs.current.get(localReason.id)??null:null}/>
       <p role="status" aria-live="polite" aria-atomic="true" className="ko-battle-event-reader" data-testid="battle-event-caption">{eventCaption}</p>
       <OverdrawReveal state={state}/>
