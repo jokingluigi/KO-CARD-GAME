@@ -1,6 +1,6 @@
 /**
  * 고유 능력 컷인 / 피니셔 스플래시 (시안).
- * KO 카드게임 색(검정·금·크림, 포인트 빨강)으로 빠르고 강한 연출: 사선 띠 컷인(능력), 화면 가득 일러스트 + 도장 글씨 + 갈라지며 퇴장(피니셔).
+ * KO 카드게임 색(먹색·금·크림)으로 빠르고 강한 연출: 사선 빛줄기 컷인(능력), 화면 가득 일러스트 + 카드 + 갈라지며 퇴장(피니셔). 고유 능력에는 글자를 넣지 않고, 피니셔에만 카드 이름을 찍는다.
  * 화면을 누르면 바로 끝난다.
  */
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
@@ -62,11 +62,11 @@ function StampText({ text, delay = 0, step = 38, className = "" }: { text: strin
 export const ABILITY_CUTIN_MS = 1100;
 export const FINISHER_SPLASH_MS = 2300;
 
-export function AbilityCutin({ art, championName, side = "player", onDone }: {
-  art: CutinArt; championName: string; side?: "player" | "opponent"; onDone: () => void;
+export function AbilityCutin({ art, side = "player", onDone }: {
+  art: CutinArt; side?: "player" | "opponent"; onDone: () => void;
 }) {
   const ready = useLifetime(ABILITY_CUTIN_MS, onDone, [art.src]);
-  useEffect(() => { if (ready) playAbilityCutinSfx(Array.from(championName.replace(/\s/g, "")).length, 220, 34); }, [ready, championName]);
+  useEffect(() => { if (ready) playAbilityCutinSfx(); }, [ready]);
   if (!ready) return null;
   return (
     <div className={`kpc-ability kpc-ability--${side}`} onPointerDown={onDone} role="presentation">
@@ -77,9 +77,6 @@ export function AbilityCutin({ art, championName, side = "player", onDone }: {
         <div className="kpc-ability__streaks" />
         <div className="kpc-ability__shine" />
       </div>
-      <div className="kpc-ability__copy">
-        <StampText text={championName} delay={220} step={34} className="kpc-ability__name" />
-      </div>
     </div>
   );
 }
@@ -88,7 +85,7 @@ export function FinisherSplash({ art, championName, finisherName, cardArt, onDon
   art: CutinArt; championName: string; finisherName: string; cardArt?: string; onDone: () => void;
 }) {
   const ready = useLifetime(FINISHER_SPLASH_MS, onDone, [art.src, cardArt]);
-  useEffect(() => ready ? playFinisherSplashSfx(Array.from(finisherName.replace(/\s/g, "")).length, 520, 55, Math.round(FINISHER_SPLASH_MS * 0.78)) : undefined, [ready, finisherName]);
+  useEffect(() => ready ? playFinisherSplashSfx(Math.round(FINISHER_SPLASH_MS * 0.78)) : undefined, [ready]);
   const scene = (
     <>
       <div className="kpc-fin__bg" />

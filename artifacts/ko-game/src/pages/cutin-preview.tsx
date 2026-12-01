@@ -30,7 +30,7 @@ export default function CutinPreview() {
         <button onClick={() => setPlay({ kind: "ability", side: "opponent", key: Date.now() })} style={{ padding: 10, background: "#333" }}>고유 능력 (상대)</button>
         <button onClick={() => setPlay({ kind: "finisher", side: "player", key: Date.now() })} style={{ padding: 10, background: "#333" }}>피니셔</button>
       </div>
-      {play && champ && art && play.kind === "ability" && <AbilityCutin key={play.key} art={art} side={play.side} championName={champ.name} onDone={() => setPlay(null)} />}
+      {play && champ && art && play.kind === "ability" && <AbilityCutin key={play.key} art={art} side={play.side} onDone={() => setPlay(null)} />}
       {play && champ && art && play.kind === "finisher" && <FinisherSplash key={play.key} art={art} championName={champ.name} finisherName={finisher?.name ?? "피니셔"} cardArt={finisher?.imageUrl} onDone={() => setPlay(null)} />}
     </main>
   );
