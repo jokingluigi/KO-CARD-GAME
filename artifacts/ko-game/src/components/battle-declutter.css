@@ -6,8 +6,8 @@
 .ko-game-shell :is(.ko-hand-inspect-button,.ko-board-inspect-button){display:none!important}
 
 /* 2. field cards: no clipped rules text — the keyword names sit in the text box instead */
-.ko-game-shell .ko-card-depth[data-kfx] [data-card-rules]>*{visibility:hidden}
-.ko-game-shell .ko-card-depth[data-kfx] .kfx-names{top:auto;bottom:16%;left:8%;right:8%}
+:is(.ko-game-shell,.ko-field-proxy) .ko-card-depth[data-kfx] [data-card-rules]>*{visibility:hidden}
+:is(.ko-game-shell,.ko-field-proxy) .ko-card-depth[data-kfx] .kfx-names{top:auto;bottom:16%;left:8%;right:8%}
 /* hand cards on phones: the clipped text is unreadable anyway */
 @media (max-width:700px){.ko-game-shell .ko-hand-card [data-card-rules]>*{visibility:hidden}}
 

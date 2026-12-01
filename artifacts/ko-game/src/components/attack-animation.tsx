@@ -5,6 +5,7 @@ import type { CSSProperties } from "react";
 import {useScreenImpact} from './screen-impact';
 import {damageImpact,impactRank} from './screen-impact-policy';
 import { CardRenderer } from "./card-renderer";
+import { messengerKind } from "./keyword-fx";
 import { getCardDefinition } from "@/game";
 import { getActiveCardKeywords } from "../game/cards/granted-text";
 import { getCardRuntimeRulesText } from "../lib/card-display-state";
@@ -248,7 +249,7 @@ export function AttackAnimation({
     <div
       aria-hidden="true"
       ref={phaseRef} data-attack-phase="ANTICIPATION" data-hitstop-ms={timeline.release-timeline.impact}
-      className={`attack-animation attack-animation--cinematic ${impacted?'attack-animation--impacted':''} ${impactClass} attack-animation--rarity-${rarity.toLowerCase()} ${animation.target && animation.damage >= animation.target.currentHealth + 3 ? 'attack-animation--overkill' : ''} ${animation.finishingBlow ? "attack-animation--finisher" : ""}`}
+      className={`ko-field-proxy attack-animation attack-animation--cinematic ${impacted?'attack-animation--impacted':''} ${impactClass} attack-animation--rarity-${rarity.toLowerCase()} ${animation.target && animation.damage >= animation.target.currentHealth + 3 ? 'attack-animation--overkill' : ''} ${animation.finishingBlow ? "attack-animation--finisher" : ""}`}
       style={style}
     >
       {animation.finishingBlow && released && <div className="attack-animation__finisher"><div className="attack-animation__finisher-slash" /></div>}
@@ -272,6 +273,16 @@ export function AttackAnimation({
             isSilenced={animation.target.isSilenced}
             isStunned={animation.target.isStunned}
             isAbilityDisabled={animation.target.isAbilityDisabled}
+            keywordConfig={{ ...getCardDefinition(animation.target.definitionId)?.effectConfig, armor: animation.target.grantedText?.armor ?? animation.target.armor }}
+            dodgeCharges={animation.target.dodgeCharges ?? (animation.target.dodgeAvailable ? 1 : 0)}
+            countdownTurns={animation.target.grantedText?.countdownTurns ?? animation.target.countdownTurns}
+            countdownRemaining={animation.target.countdownRemaining}
+            countdownResolved={animation.target.countdownResolved}
+            isChampionToken={animation.target.isChampionToken}
+            isToken={animation.target.isToken}
+            isSilenceImmune={animation.target.isSilenceImmune}
+            messenger={messengerKind(animation.target)}
+            overlay={<div className="absolute inset-0 bg-gradient-to-t from-black/55 to-transparent" />}
             className="h-full w-full"
           />
         ) : (
@@ -297,6 +308,16 @@ export function AttackAnimation({
           isSilenced={animation.attacker.isSilenced}
           isStunned={animation.attacker.isStunned}
           isAbilityDisabled={animation.attacker.isAbilityDisabled}
+          keywordConfig={{ ...getCardDefinition(animation.attacker.definitionId)?.effectConfig, armor: animation.attacker.grantedText?.armor ?? animation.attacker.armor }}
+          dodgeCharges={animation.attacker.dodgeCharges ?? (animation.attacker.dodgeAvailable ? 1 : 0)}
+          countdownTurns={animation.attacker.grantedText?.countdownTurns ?? animation.attacker.countdownTurns}
+          countdownRemaining={animation.attacker.countdownRemaining}
+          countdownResolved={animation.attacker.countdownResolved}
+          isChampionToken={animation.attacker.isChampionToken}
+          isToken={animation.attacker.isToken}
+          isSilenceImmune={animation.attacker.isSilenceImmune}
+          messenger={messengerKind(animation.attacker)}
+          overlay={<div className="absolute inset-0 bg-gradient-to-t from-black/55 to-transparent" />}
           className="h-full w-full"
         />
       </div>
