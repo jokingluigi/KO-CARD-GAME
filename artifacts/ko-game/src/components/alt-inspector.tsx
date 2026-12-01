@@ -379,7 +379,9 @@ export function Inspectable({
         if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
         const element = event.currentTarget;
         cancelHover();
-        hoverTimer.current = window.setTimeout(() => { hoverTimer.current = null; if (element.isConnected) peek(element); }, 320);
+        // Dragging an attack onto a card (or the attack playing out) must not pop the big preview over the hit.
+        if (event.buttons !== 0) return;
+        hoverTimer.current = window.setTimeout(() => { hoverTimer.current = null; if (element.isConnected && !document.querySelector('.attack-animation')) peek(element); }, 320);
       }}
       onMouseDown={() => { cancelHover(); if (releaseHeldPeek || press.current.shown || Date.now() < press.current.suppressUntil) return; if (!context.isAltPressed && !context.isTouchInspecting) context.clear(); }}
       onMouseLeave={(event) => {
