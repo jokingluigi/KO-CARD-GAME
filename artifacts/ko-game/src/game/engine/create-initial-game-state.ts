@@ -1,9 +1,15 @@
 import type { GameState, PlayerState } from '../types/game-state';
 import type { CardDefinition } from '../cards/types';
 import { createDeckFromDefinitionIds, createTestDeck } from '../cards/test-cards';
-import { createChampionState } from '../champions/test-champions';
+import { TEST_CHAMPIONS, createChampionState } from '../champions/test-champions';
 import { MINION_A_ID, completeMinionACatalog } from '../champions/minion-a';
 import type { ChampionDefinition } from '../champions/types';
+
+function hasChampionChange(value: unknown): boolean {
+  if (!value || typeof value !== 'object') return false;
+  if ('action' in value && value.action === 'CHANGE_CHAMPION') return true;
+  return Object.values(value).some(hasChampionChange);
+}
 
 function createEmptyPlayer(
   id: string,
@@ -46,7 +52,8 @@ export function createInitialGameState(
   deckDefinitionIds?: readonly [readonly string[], readonly string[]],
   options?: { gameId?: string; randomSeed?: number; /** Complete effect catalog; retained name for saved-match compatibility. */ minionACardPool?: readonly CardDefinition[] },
 ): GameState {
-  const randomSeed = options?.randomSeed ?? (championIds.includes(MINION_A_ID) ? crypto.getRandomValues(new Uint32Array(1))[0] : undefined);
+  const replacementAvailable = hasChampionChange(cardDefinitions?.map(c => c.abilities)) || hasChampionChange(championDefinitions?.map(c => c.quest));
+  const randomSeed = options?.randomSeed ?? ((championIds.includes(MINION_A_ID) || replacementAvailable) ? crypto.getRandomValues(new Uint32Array(1))[0] : undefined);
   return {
     gameId: options?.gameId ?? 'local-prototype',
     ...(randomSeed === undefined ? {} : { randomSeed }),
@@ -55,7 +62,8 @@ export function createInitialGameState(
     cardPool: cardDefinitions || options?.minionACardPool
       ? [...new Map([...(options?.minionACardPool ?? []), ...(cardDefinitions ?? [])].map(card => [card.id, card])).values()]
       : undefined,
-    ...(championIds.includes(MINION_A_ID) ? { minionACardPool: [...(options?.minionACardPool ?? completeMinionACatalog((cardDefinitions ?? []).map(d => ({ ...d, text: d.rulesText, effectConfig: d.effectConfig ?? {} }))))] } : {}),
+    ...((championIds.includes(MINION_A_ID) || replacementAvailable) ? { minionACardPool: [...(options?.minionACardPool ?? completeMinionACatalog((cardDefinitions ?? []).map(d => ({ ...d, text: d.rulesText, effectConfig: d.effectConfig ?? {} }))))] } : {}),
+    championPool: structuredClone((championDefinitions ?? TEST_CHAMPIONS).filter(c => c.status === 'PUBLISHED' || c.status === undefined)),
     backgroundId: null,
     bgmId: null,
     latestQuestCompletedChampionId: null,

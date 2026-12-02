@@ -2,6 +2,7 @@ import {hasVacantBoardSlot, firstVacantBoardSlot} from '../engine/board-capacity
 import { effectCanPinfall } from '../engine/pinfall';
 import { UPGRADE_GOLD_COST } from "@workspace/effect-registry";
 import {validProgramValues} from '@workspace/effect-registry';
+import {beginChampionChange, selectChampionChange} from '../engine/champion-change';
 import {fieldInvulnerable,applyBalanceEffect,upgradeGoldCost,exactZeroDamage,applyGeneratedTagAuras,reviewedUpgradeValues,balanceUpgradeEligible} from '../engine/balance-effects';
 import {hasPendingProgram,hasPendingFinisherCast} from '../engine/program';
 import { validAbilityReplacement } from '@workspace/effect-registry';
@@ -1808,7 +1809,7 @@ export function resolvePendingEffects(state: GameState): GameState {
     return resolvePendingEffects(resumed);
   }
   // A script SELECT is already suspended; only selectEffectTarget may resume its program.
-  if (pending.catalogChoice || pending.scriptContinuation || pending.championRewardReplacement) return state;
+  if (pending.championChoice || pending.catalogChoice || pending.scriptContinuation || pending.championRewardReplacement) return state;
   // Keep this frame visible while automatic effects execute: a lethal/destroy
   // trigger can then install itself as a child continuation.
   let next: GameState = { ...state, targetingState: pending };
@@ -2007,6 +2008,10 @@ function applyTagChange(state: GameState, playerId: string, source: CardInstance
 export function selectEffectTarget(state: GameState, targetId: string): GameState {
   const pending = state.targetingState;
   if (!pending) return state;
+  if (pending.championChoice) {
+    const next = selectChampionChange(state, targetId);
+    return next === state ? state : resolvePendingEffects(next);
+  }
   if(pending.catalogChoice){
     const id=targetId.startsWith('catalog:')?targetId.slice(8):'';
     if(!pending.validTargetIds.includes(targetId)||!pending.catalogChoice.definitionIds.includes(id))return state;
@@ -2081,7 +2086,7 @@ export function selectEffectTarget(state: GameState, targetId: string): GameStat
 export function cancelEffectTargeting(state: GameState): GameState {
   const pending = state.targetingState;
   if (!pending) return state;
-  if (pending.catalogChoice || (pending.minTargets>0 && pending.maxTargets>pending.minTargets) || hasPendingProgram(state) || (hasPendingFinisherCast(state) && !pending.cancelable) || pending.handAddition || pending.championRewardReplacement || (pending.fusion && pending.fusion.stage !== 'CHOOSE')) return state;
+  if (pending.championChoice || pending.catalogChoice || (pending.minTargets>0 && pending.maxTargets>pending.minTargets) || hasPendingProgram(state) || (hasPendingFinisherCast(state) && !pending.cancelable) || pending.handAddition || pending.championRewardReplacement || (pending.fusion && pending.fusion.stage !== 'CHOOSE')) return state;
   if (hasCommittedFusion(pending) && !pending.cancelable) return state;
   if (pending.playRollback) return pending.playRollback;
   if (pending.phase === 'PRE_COMMIT') return { ...state, targetingState: undefined };
@@ -2239,6 +2244,7 @@ function applyEffectInternal(
       (s,owner,card,slot,cause)=>enterField(s,owner,card,slot,{type:'CARD',cardInstanceId:sourceCard.instanceId},undefined,cause,effect.values?.balance?.triggerEnter===true),
       (s,card,trigger)=>{const parent=s.targetingState;const child=resolveTriggeredAbilities({...s,targetingState:undefined},playerId,card,trigger);return child.targetingState?.active&&parent?appendEffectContinuation(child,parent):{...child,targetingState:child.targetingState??parent};});if(resolved)return resolved;}
     if(effect.action==='PROGRAM')return resolvePendingEffects({...state,targetingState:{active:true,playerId,sourceInstanceId:sourceCard.instanceId,sourceCard,effects:[effect],effectIndex:0,selectedTargetIds:[],lastTargetIds:[],validTargetIds:[],minTargets:0,maxTargets:0,mandatory:true,cancelable:false,continuation:state.targetingState}});
+    if (effect.action === 'CHANGE_CHAMPION') return beginChampionChange(state, playerId, sourceCard, effect.values);
     if (effect.action === 'REPLACE_CHAMPION_ABILITY') {
       const config=effect.values?.abilityReplacement,owner=state.players.find(p=>p.id===playerId);
       if(!owner?.champion || !validAbilityReplacement(config))return state;

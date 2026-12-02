@@ -14,6 +14,7 @@ export type GameEventType =
   | 'CARD_DRAWN'
   | 'CARD_ADDED_TO_HAND'
   | 'CARD_DISCARDED'
+  | 'CHAMPION_CHANGED'
   | 'CHAMPION_ABILITY_CHANGED'
   | 'CARD_PLAYED'
   | 'ENTER_FIELD'

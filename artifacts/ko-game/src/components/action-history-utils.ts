@@ -12,6 +12,7 @@ const VISIBLE_EVENT_TYPES = new Set<GameEvent["type"]>([
   "CARD_REVEALED",
   "CARD_ADDED_TO_HAND",
   "CARD_DISCARDED",
+  "CHAMPION_CHANGED",
   "CHAMPION_ABILITY_CHANGED",
   "CHAMPION_GAME_START_ABILITY",
   "CHAMPION_QUEST_PROGRESS",
@@ -174,6 +175,7 @@ export function eventTitle(
     case "CARD_ADDED_TO_HAND": return "카드를 손패에 추가";
     case "CARD_DISCARDED": return "손패 카드 버리기 · 묘지로 이동";
     case "CARD_REVEALED": return event.reason==="OVERDRAW" ? "손패 초과 · 공개 후 제외" : "카드 공개";
+    case "CHAMPION_CHANGED": return `챔피언 교체 · ${event.reason ?? ""}`;
     case "CHAMPION_ABILITY_CHANGED": return `고유 능력 변경 · ${event.reason??""} (비용 ${event.amount??0})`;
     case "CARD_DRAWN": {
       // Unknown (hidden or since-shuffled) cards read as a plain draw, never "알 수 없는 카드".

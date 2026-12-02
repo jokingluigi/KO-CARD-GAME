@@ -1,0 +1,41 @@
+{
+  "id": "d7d88243-1289-488d-bbed-20b632077aeb",
+  "name": "관찰자 리베라",
+  "cardType": "WRESTLER",
+  "cost": 7,
+  "attack": 3,
+  "health": 3,
+  "text": "등장:무작위 챔피언 중 3명을 선정하여 그 중 선택한 챔피언으로 현재 아군 챔피언을 변경합니다. 그후 아군 챔피언의 체력을 5 회복합니다.",
+  "lore": "",
+  "rarity": "LEGENDARY",
+  "isStarterGrant": false,
+  "keywords": [
+    "ARMOR"
+  ],
+  "tags": [
+    "기계"
+  ],
+  "isToken": false,
+  "isChampionToken": false,
+  "effectId": null,
+  "effectConfig": {
+    "armor": 2
+  },
+  "imageAssetId": "/objects/uploads/card-images/42340b18-c0ea-4d85-9f8e-03c17ba19c1d.png",
+  "imageUrl": "/api/storage/objects/uploads/card-images/42340b18-c0ea-4d85-9f8e-03c17ba19c1d.png",
+  "imageDisplayMode": "COVER",
+  "imageScale": 0.82,
+  "imagePositionX": 56.189,
+  "imagePositionY": 9.52148,
+  "entranceAudioAssetId": null,
+  "entranceAudioUrl": null,
+  "entranceAudioVolume": 100,
+  "entranceAudioEnabled": false,
+  "summonLine": null,
+  "retireLine": null,
+  "destroyLine": null,
+  "status": "DRAFT",
+  "version": 19,
+  "createdAt": "2026-12-02T12:38:25.444Z",
+  "updatedAt": "2026-12-02T12:44:45.577Z"
+}

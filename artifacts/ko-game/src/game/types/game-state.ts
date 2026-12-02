@@ -1,7 +1,7 @@
 import type {AttackTarget} from "../engine/combat";
 import type { CardInstance } from '../cards/types';
 import type { CardDefinition } from '../cards/types';
-import type { ChampionState } from '../champions/types';
+import type { ChampionDefinition, ChampionState } from '../champions/types';
 import type { EntryCause, EventAttribution, GameEvent } from '../events/types';
 import type { CardEffect, QueuedStructuredEffect, StructuredListener } from '../effects/types';
 import type { EffectScript, ScriptStep } from '@workspace/effect-registry';
@@ -98,6 +98,8 @@ export interface GameState {
   randomSeed?: number;
   /** Complete effect catalog; STANDARD random filters public non-token cards. */
   cardPool?: CardDefinition[];
+  /** Match-time public catalog, serialized so replacements survive reconnects. */
+  championPool?: ChampionDefinition[];
   /** Complete validated catalog, used only by Minion A; serialized with the match. */
   minionACardPool?: CardDefinition[];
   backgroundId: string | null;
@@ -134,11 +136,13 @@ export interface GameState {
   waitingForFinisherPlayerId?: string;
   waitingForProgramPlayerId?: string;
   waitingForFinisherCastPlayerId?: string;
+  waitingForChampionChoicePlayerId?: string;
   /** Presentation metadata granted by the match authority, never a client claim. */
   presentationDeadlineAt?: number;
   presentationClockMs?: number;
   presentationTurnCreditMs?: number;
   targetingState?: {
+    championChoice?: { definitionIds: string[] };
     catalogChoice?: {definitionIds:string[]};
     finisherChoice?: { optionIds: string[] };
     programPaid?: boolean;

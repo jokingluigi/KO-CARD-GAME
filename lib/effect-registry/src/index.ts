@@ -4,7 +4,7 @@ export const TRIGGERS = ["GAME_START", "ENTER_FIELD", "LEAVE_FIELD", "SELF_RETIR
 export const RULE_LISTENER_TRIGGERS = ["CARD_PLAYED", "TECHNIQUE_PLAYED", "CARD_RETIRED", "DAMAGE_TAKEN", "SOURCE_CAUSED_TARGET_REMOVAL"] as const;
 export const CONDITIONS = ["NEED_CONDITION", "BASE_COST_GTE", "SOURCE_ON_LEFT_SIDE", "SOURCE_ON_RIGHT_SIDE", "SOURCE_IS_ONLY_WRESTLER", "SOURCE_IN_HAND", "FIRST_ATTACK_GAIN"] as const;
 export const REFERENCES = ["SOURCE", "LAST_TARGET", "LAST_DRAWN_CARD", "LAST_ATTACKER", "LAST_DAMAGED_TARGET", "CAPTURED_CARD", "CURRENT_SLOT"] as const;
-export const ACTIONS = ["PROGRAM", "REPLACE_CHAMPION_ABILITY", "BUFF", "SET_STATS", "MODIFY_STAT", "MODIFY_MAX_HEALTH", "SET_STAT", "DAMAGE", "HEAL", "SILENCE", "DESTROY", "RETIRE", "ADD_GOLD", "ADD_NEXT_TURN_GOLD", "DRAW", "REDUCE_COST", "INCREASE_COST", "STUN", "DISABLE_ABILITY", "WEAKEN_TO_STUN_SILENCE", "ADD_KEYWORD", "REMOVE_KEYWORD", "SWAP_STATS", "ADD_DAMAGE_MODIFIER", "SUMMON", "SUMMON_FROM_HAND", "REVIVE", "GENERATE", "MOVE_TO_HAND", "MOVE_TO_DECK", "STEAL", "MILL", "SPEND_GOLD_BUFF_SELF", "DEPLOY_CHAMPION_TOKEN", "CAPTURE", "RELEASE_CAPTURED", "REMOVE_FROM_GAME", "SWITCH_EFFECT_BRANCH", "QUEUE_EFFECT", "ADD_AGGREGATED_ATTACK", "COPY_BEST_STATS", "REPEAT_TURN_END", "TRANSFORM_SOURCE", "TRANSFORM_TARGET", "REGISTER_DELAYED", "REGISTER_LISTENER", "PREVENT_DAMAGE", "PREVENT_RETIRE", "GRANT_RANDOM_CARD_TEXT", "FUSION", "VANISH"] as const;
+export const ACTIONS = ["CHANGE_CHAMPION", "PROGRAM", "REPLACE_CHAMPION_ABILITY", "BUFF", "SET_STATS", "MODIFY_STAT", "MODIFY_MAX_HEALTH", "SET_STAT", "DAMAGE", "HEAL", "SILENCE", "DESTROY", "RETIRE", "ADD_GOLD", "ADD_NEXT_TURN_GOLD", "DRAW", "REDUCE_COST", "INCREASE_COST", "STUN", "DISABLE_ABILITY", "WEAKEN_TO_STUN_SILENCE", "ADD_KEYWORD", "REMOVE_KEYWORD", "SWAP_STATS", "ADD_DAMAGE_MODIFIER", "SUMMON", "SUMMON_FROM_HAND", "REVIVE", "GENERATE", "MOVE_TO_HAND", "MOVE_TO_DECK", "STEAL", "MILL", "SPEND_GOLD_BUFF_SELF", "DEPLOY_CHAMPION_TOKEN", "CAPTURE", "RELEASE_CAPTURED", "REMOVE_FROM_GAME", "SWITCH_EFFECT_BRANCH", "QUEUE_EFFECT", "ADD_AGGREGATED_ATTACK", "COPY_BEST_STATS", "REPEAT_TURN_END", "TRANSFORM_SOURCE", "TRANSFORM_TARGET", "REGISTER_DELAYED", "REGISTER_LISTENER", "PREVENT_DAMAGE", "PREVENT_RETIRE", "GRANT_RANDOM_CARD_TEXT", "FUSION", "VANISH"] as const;
 export const KEYWORDS = ["PROGRAM", "RUSH", "SURPRISE", "TAUNT", "DODGE", "MULTI_STRIKE", "IMMUNE", "REGEN", "ARMOR", "CONDITION", "DEFENSE", "LIFESTEAL", "COUNTDOWN", "WANTED", "FUSION", "CANNOT_ATTACK"] as const;
 
 export function validCountdownTurns(value: unknown): value is number {
@@ -253,6 +253,9 @@ export type StructuredListener = {
 export type StructuredPrevention = { uses?: number; setHealth?: number };
 export type AbilityReplacement = { variant: "BASE" | "UPGRADED" } | { ability: { id: string; name: string; description: string; cost: number; effects: StructuredEffect[] } };
 export type StructuredEffectValues = {
+  /** Fixed replacement, or a mandatory choice from distinct published champions. */
+  championDefinitionId?: string;
+  championChoiceCount?: number;
   programCost?: number;
   programEffects?: StructuredQueuedEffect[];
   abilityReplacement?: AbilityReplacement;
@@ -327,7 +330,7 @@ const SCRIPT_FILTER_KEYS = new Set(["isGenerated", "minBaseCost", "minCost", "ma
 const SCRIPT_VALUE_KEYS = new Set(["kind", "value", "resultId", "offset", "left", "right"]);
 const SCRIPT_HISTORY_KEYS = new Set(["scope", "eventType", "owner", "cardType", "tag", "operation", "stat"]);
 const SCRIPT_EFFECT_KEYS = new Set(["action", "target", "values"]);
-const SCRIPT_EFFECT_VALUE_KEYS = new Set(["programCost", "programEffects", "abilityReplacement",
+const SCRIPT_EFFECT_VALUE_KEYS = new Set(["championDefinitionId", "championChoiceCount", "programCost", "programEffects", "abilityReplacement",
   "amount", "amountExpression", "attack", "attackExpression", "health", "healthExpression", "countExpression",
   "attackMultiplier", "healthMultiplier", "stat", "duration", "currentHealthOnly", "maxHealth", "maxHealthExpression",
   "keyword", "damageSource", "reference", "referenceStat", "amountReference", "minimum", "temporaryCost",
@@ -537,7 +540,7 @@ export const DISPLAY_LABELS = {
   BUFF: "강화", SET_STATS: "스탯 설정", MODIFY_STAT: "스탯 변경", MODIFY_MAX_HEALTH: "최대 체력 변경", SET_STAT: "스탯 설정", DAMAGE: "피해", HEAL: "회복", DESTROY: "파괴", RETIRE: "리타이어", DRAW: "드로우",
   ADD_GOLD: "골드 획득", ADD_NEXT_TURN_GOLD: "다음 턴 골드", REDUCE_COST: "비용 감소",
   INCREASE_COST: "비용 증가", ADD_KEYWORD: "키워드 부여", REMOVE_KEYWORD: "키워드 제거",
-  PROGRAM: "업그레이드", REPLACE_CHAMPION_ABILITY: "고유 능력 변경", SUMMON: "소환", GENERATE: "생성", DEPLOY_CHAMPION_TOKEN: "챔피언 토큰 전개", ADD_DAMAGE_MODIFIER: "피해 보정", RELEASE_CAPTURED: "포획 해방",
+  CHANGE_CHAMPION: "챔피언 교체", PROGRAM: "업그레이드", REPLACE_CHAMPION_ABILITY: "고유 능력 변경", SUMMON: "소환", GENERATE: "생성", DEPLOY_CHAMPION_TOKEN: "챔피언 토큰 전개", ADD_DAMAGE_MODIFIER: "피해 보정", RELEASE_CAPTURED: "포획 해방",
   SWITCH_EFFECT_BRANCH: "스위치", COPY_BEST_STATS: "최고 스탯 복사", REPEAT_TURN_END: "턴 종료 반복", TRANSFORM_SOURCE: "변신", TRANSFORM_TARGET: "대상 변신", RUSH: "러쉬", SURPRISE: "기습", TAUNT: "도발", DODGE: "회피",
   SILENCE: "침묵", STUN: "기절", DISABLE_ABILITY: "능력 비활성화", WEAKEN_TO_STUN_SILENCE: "공격력 감소 후 제어",
   MOVE_TO_HAND: "손패 이동", MOVE_TO_DECK: "덱 이동", MILL: "덱 파괴", SPEND_GOLD_BUFF_SELF: "남은 골드 강화",
@@ -545,6 +548,7 @@ export const DISPLAY_LABELS = {
 } as const;
 
 export const ACTION_SCHEMAS: Record<Action, EffectActionSchema> = {
+  CHANGE_CHAMPION: {target:false},
   PROGRAM: {target:false,program:true},
   REPLACE_CHAMPION_ABILITY: { target: false, abilityReplacement: true },
   ADD_GOLD: { target: false, amount: true }, ADD_NEXT_TURN_GOLD: { target: false, amount: true }, DRAW: { target: false, amount: true },
@@ -559,6 +563,13 @@ export const ACTION_SCHEMAS: Record<Action, EffectActionSchema> = {
   REGISTER_DELAYED: { target: false, delayed: true }, REGISTER_LISTENER: { target: false, listener: true }, PREVENT_DAMAGE: { target: false, prevention: true }, PREVENT_RETIRE: { target: false, prevention: true },
   GRANT_RANDOM_CARD_TEXT: { target: true },
 };
+
+export function validChampionChange(value: unknown): value is Record<string, unknown> & {championDefinitionId?: string; championChoiceCount?: number} {
+  if (!isRecord(value)) return false;
+  const fixed = typeof value.championDefinitionId === "string" && value.championDefinitionId.trim().length > 0;
+  const choice = Number.isInteger(value.championChoiceCount) && Number(value.championChoiceCount) >= 1 && Number(value.championChoiceCount) <= 20;
+  return fixed ? value.championChoiceCount === undefined : value.championDefinitionId === undefined && choice;
+}
 
 function finiteScriptNumber(value: unknown, min: number, max: number): value is number {
   return typeof value === "number" && Number.isFinite(value) && value >= min && value <= max;
@@ -588,14 +599,17 @@ function validScriptEffectValues(action: Action, rawValues: unknown, depth = 0):
   if (rawValues === undefined) {
     return !schema.amount && !schema.keyword && !schema.stat && !schema.duration &&
       !schema.stats && !schema.statMultiplier && !schema.referenceStat && !schema.dynamicValue &&
-      action !== "PROGRAM" && action !== "REPLACE_CHAMPION_ABILITY" && action !== "TRANSFORM_SOURCE" && action !== "TRANSFORM_TARGET";
+      action !== "CHANGE_CHAMPION" && action !== "PROGRAM" && action !== "REPLACE_CHAMPION_ABILITY" && action !== "TRANSFORM_SOURCE" && action !== "TRANSFORM_TARGET";
   }
   if (depth > SCRIPT_MAX_DEPTH || !isRecord(rawValues) ||
     !hasOnlyKeys(rawValues, SCRIPT_EFFECT_VALUE_KEYS)) return false;
   const values = rawValues;
+  if (action === "CHANGE_CHAMPION" && !validChampionChange(values)) return false;
   if(action === "PROGRAM" && !validProgramValues(values,depth+1))return false;
   if (action === "REPLACE_CHAMPION_ABILITY" && !validAbilityReplacement(values.abilityReplacement, depth+1)) return false;
   const allowed: Record<string, boolean> = {
+    championDefinitionId: action === "CHANGE_CHAMPION",
+    championChoiceCount: action === "CHANGE_CHAMPION",
     amount: Boolean(schema.amount || action === "MOVE_TO_HAND"),
     amountExpression: Boolean(schema.amount || action === "MOVE_TO_HAND"),
     attack: Boolean(schema.stats || schema.statMultiplier || schema.referenceStat || schema.dynamicValue),
@@ -775,6 +789,7 @@ function validScriptEffectValues(action: Action, rawValues: unknown, depth = 0):
 
 const ACTION_DESCRIPTIONS: Record<Action, string> = {
   PROGRAM: "남은 골드와 유효 대상을 검사한 뒤 1골드를 자동으로 추가 소비하고 효과를 해결합니다.",
+  CHANGE_CHAMPION: "현재 체력과 사용 횟수를 유지하고 챔피언을 교체합니다. 새 챔피언의 퀘스트는 처음부터 시작합니다.",
   REPLACE_CHAMPION_ABILITY: "현재 챔피언의 고유 능력을 변경합니다. 사용 횟수와 체력은 유지합니다.",
   FUSION: "필드의 원본 선수와 다른 아군 선수가 합체합니다. 현재 공격력·체력을 이전하고 양쪽 합체 효과 후 재료가 소멸합니다.", VANISH: "리타이어·파괴·묘지와 무관하게 현재 전투에서 완전히 제거합니다.",
   BUFF: "명시된 공격력/체력 채널만 변경합니다.", SET_STATS: "대상의 공격력과 체력을 지정한 값으로 설정합니다.", MODIFY_STAT: "대상의 비용, 공격력 또는 체력을 변경합니다.", MODIFY_MAX_HEALTH: "대상의 최대 체력만 변경합니다.", SET_STAT: "대상의 비용, 공격력 또는 체력을 지정한 값으로 설정합니다.", DAMAGE: "대상에게 피해를 줍니다.", HEAL: "대상의 체력을 회복합니다.",
@@ -879,7 +894,7 @@ export function validAbilityReplacementConfig(value:unknown):boolean {
  const walk=(node:unknown,depth:number):boolean=>{
   if(!node||typeof node!=='object')return true;
   if(depth>32||++visited>5000||seen.has(node))return false;seen.add(node);
-  if(!Array.isArray(node)){const record=node as Record<string,unknown>;if(record.action==='REPLACE_CHAMPION_ABILITY'){const v=record.values as Record<string,unknown>|undefined;if(!validAbilityReplacement(v?.abilityReplacement)||(v?.duration!==undefined&&!EFFECT_DURATIONS.includes(v.duration as EffectDuration)))return false;}}
+  if(!Array.isArray(node)){const record=node as Record<string,unknown>;if(record.action==='CHANGE_CHAMPION'&&!validChampionChange(record.values))return false;if(record.action==='REPLACE_CHAMPION_ABILITY'){const v=record.values as Record<string,unknown>|undefined;if(!validAbilityReplacement(v?.abilityReplacement)||(v?.duration!==undefined&&!EFFECT_DURATIONS.includes(v.duration as EffectDuration)))return false;}}
   const valid=Object.values(node).every(child=>walk(child,depth+1));seen.delete(node);return valid;
  };return walk(value,0);
 }
