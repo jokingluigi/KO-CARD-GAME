@@ -1,3 +1,4 @@
+import {isStandardChampion} from '@workspace/game-engine';
 import { expandNamedCardReferences } from '../lib/named-card-references';
 import { and, asc, eq, ne, or, inArray, gt } from "drizzle-orm";
 import { db, cardsTable, cardFrameDefinitionsTable, championsTable, userCardCollectionsTable, userChampionCollectionsTable } from "@workspace/db";
@@ -55,7 +56,7 @@ router.get("/champions", async (request, response): Promise<void> => {
     .where(user?.role === "ADMIN" ? ne(championsTable.status, "DISABLED") : or(eq(championsTable.status, "PUBLISHED"), and(eq(championsTable.status,"DRAFT"),inArray(championsTable.id,owned.map(row=>row.id)))))
     .orderBy(asc(championsTable.name));
   response.setHeader("Cache-Control", "no-store");
-  response.json({ champions:champions.filter(champion=>champion.id!=='champion-tower-vanilla') });
+  response.json({ champions:champions.filter(champion=>champion.id!=='champion-tower-vanilla' && (user?.role === 'ADMIN' || isStandardChampion(champion))) });
 });
 
 export default router;

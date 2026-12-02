@@ -1,3 +1,4 @@
+import {isStandardChampion} from '@workspace/game-engine';
 import { useEffect, useMemo, useState } from 'react';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from './ui/dialog';
 import { CardRenderer } from './card-renderer';
@@ -33,7 +34,7 @@ export function DeckShareDialog({ mode, snapshot, initialCode, options, onClose,
     const timeout = setTimeout(() => controller.abort(), 10000);
     fetch(`${import.meta.env.BASE_URL.replace(/\/$/, '')}/api/champions`, { credentials: 'include', signal: controller.signal })
       .then(async r => { if (!r.ok) throw new Error(); return r.json(); })
-      .then(body => { if (!controller.signal.aborted) setCatalog(body.champions.filter((c: DeckChampion) => c.status === 'PUBLISHED')); })
+      .then(body => { if (!controller.signal.aborted) setCatalog(body.champions.filter((c: DeckChampion) => c.status === 'PUBLISHED' && isStandardChampion(c))); })
       .catch(() => { if (controller.signal.reason !== 'closed') setCatalogError('챔피언 정보를 불러오지 못했습니다. 다시 시도해주세요.'); })
       .finally(() => clearTimeout(timeout));
     return () => { clearTimeout(timeout); controller.abort('closed'); };

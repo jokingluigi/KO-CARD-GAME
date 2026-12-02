@@ -1,3 +1,4 @@
+import {isStandardChampion} from '@workspace/game-engine';
 import { correctRulesSpelling } from "@/lib/korean-copy-display";
 import {championPreparationCopy} from '@/lib/champion-preparation-copy';
 
@@ -1036,7 +1037,7 @@ export default function Decks() {
           </DialogHeader>
           <div className="kdb-champs">
             {Array.from(championById.values())
-              .filter((champion) => champion.status === "PUBLISHED" || champion.status === "DRAFT")
+              .filter((champion) => isStandardChampion(champion) && (champion.status === "PUBLISHED" || champion.status === "DRAFT"))
               .map((champion) => (
                 <button key={champion.id} type="button" className="kdb-champ" data-active={champion.id === championId || undefined}
                   onClick={() => { setChampionId(champion.id); setChampionPickerOpen(false); }}

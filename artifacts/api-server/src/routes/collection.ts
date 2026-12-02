@@ -1,3 +1,4 @@
+import {isStandardChampion} from '@workspace/game-engine';
 import {isTokenCard} from "@workspace/game-engine";
 import {packCategory,validPackRates} from "@workspace/cosmetics";
 import {packEmotePool} from "../lib/pack-emote-pool";
@@ -98,6 +99,7 @@ router.get("/", async (request, response): Promise<void> => {
   const visibleChampionRows = publishedChampions.filter(champion => admin || champion.status === "PUBLISHED" || championOwnershipRows.some(row => row.championDefinitionId === champion.id && row.owned)).map((champion) => {
     const ownership = championOwnershipRows.find((row) => row.championDefinitionId === champion.id);
     return {
+      isCraftable: champion.isCraftable && isStandardChampion(champion),
       owned: admin || testAccount && champion.status === "PUBLISHED" || ownership?.owned === true,
       obtainedAt: testAccount ? null : ownership?.obtainedAt ?? null,
       champion,
@@ -109,7 +111,7 @@ router.get("/", async (request, response): Promise<void> => {
     championPrismSetting: toChampionPrismSettingView(championPrismSetting ?? undefined),
     isTestAccount: testAccount,
     cards: visibleCardRows.map((row) => ({ ...row.card, quantity: row.quantity, obtainedAt: row.obtainedAt })),
-    champions: visibleChampionRows.map((row) => ({ ...row.champion, owned: row.owned, obtainedAt: row.obtainedAt })),
+    champions: visibleChampionRows.map((row) => ({ ...row.champion, isCraftable: row.isCraftable, owned: row.owned, obtainedAt: row.obtainedAt })),
     craftableCards: craftableCards.map((card) => ({
       ...card,
       quantity: testAccount
@@ -163,6 +165,7 @@ async function rollPack(pack: typeof packDefinitionsTable.$inferSelect, executor
     pack.championPool.length ? executor.select().from(championsTable).where(and(
       inArray(championsTable.id, pack.championPool),
       eq(championsTable.status, "PUBLISHED"),
+      eq(championsTable.usageType, "STANDARD"),
     )) : [],
     pack.skinPool.length ? executor.select({
       skin: cardSkinDefinitionsTable,

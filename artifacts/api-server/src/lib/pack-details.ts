@@ -71,6 +71,7 @@ export async function getPackDetails(
       ? executor.select().from(championsTable).where(and(
         inArray(championsTable.id, pack.championPool),
         eq(championsTable.status, "PUBLISHED"),
+        eq(championsTable.usageType, "STANDARD"),
       ))
       : [],
     pack.skinPool.length

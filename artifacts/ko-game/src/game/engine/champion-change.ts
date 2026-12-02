@@ -1,3 +1,4 @@
+import {isStandardChampion} from '../../../../../lib/game-engine/src/champion-usage';
 import { validChampionChange } from '@workspace/effect-registry';
 import type { CardInstance } from '../cards/types';
 import type { GameState } from '../types/game-state';
@@ -40,7 +41,7 @@ export function beginChampionChange(state: GameState, playerId: string, source: 
   if (values.championDefinitionId) return changeChampion(state, playerId, values.championDefinitionId, source.instanceId);
   const pool = [...new Map((state.championPool ?? []).filter(c =>
     c.id !== owner.champion!.id && c.status !== 'DISABLED' &&
-      (values.championRandomScope === 'FULL' || c.status === 'PUBLISHED' || c.status === undefined)).map(c => [c.id,c])).values()];
+      (values.championRandomScope === 'FULL' || isStandardChampion(c) && (c.status === 'PUBLISHED' || c.status === undefined))).map(c => [c.id,c])).values()];
   pool.sort((a,b) => a.id.localeCompare(b.id));
   const choices = shuffle(pool, createDeterministicRandom(`${state.gameId}:${state.randomSeed ?? 0}:${source.instanceId}:${state.events.length}:champion`))
     .slice(0, values.championChoiceCount);

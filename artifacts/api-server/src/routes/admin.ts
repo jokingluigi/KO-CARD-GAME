@@ -1,3 +1,4 @@
+import {validChampionUsageType, type ChampionUsageType} from '@workspace/game-engine';
 import {audioStartSeconds,audioFileUrl,validAudioStartUrl,validAudioStartSeconds,withAudioStart} from '../../../../lib/game-engine/src/audio-start';
 import {championSaveValuesMatch} from '../../../../lib/game-engine/src/champion-save-values';
 import {logger} from '../lib/logger';
@@ -164,6 +165,7 @@ type CardInput = {
 };
 
 type ChampionInput = {
+  usageType: ChampionUsageType;
   name: string; description: string; imageAssetId: string | null; imageUrl: string | null;
   imageUploadToken: string | null;
   imageDisplayMode: (typeof IMAGE_DISPLAY_MODES)[number];
@@ -192,8 +194,10 @@ type ChampionInput = {
 function parseChampionInput(value: unknown, existing: Record<string, unknown> = {}): ChampionInput | null {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
   const input: Record<string, unknown> = { ...existing, ...value as Record<string, unknown> };
+  const usageType = input.usageType === undefined ? 'STANDARD' : input.usageType;
+  if (!validChampionUsageType(usageType)) return null;
   // Incomplete administrator drafts are saved; battle execution validates effects separately.
-  const result: Record<string, unknown> = {};
+  const result: Record<string, unknown> = {usageType};
   for (const key of ['name', 'description', 'abilityName', 'abilityText']) result[key] = typeof input[key] === 'string' ? input[key] : '';
   for (const key of ['imageAssetId','imageUrl','imageUploadToken','questCompletedPortraitAssetId','questCompletedPortraitUrl','questCompletedPortraitUploadToken','gameStartAbilityName','gameStartAbilityText','questName','questText','questRewardText','upgradedAbilityName','upgradedAbilityText','championTokenDefinitionId','abilityAudioAssetId','abilityAudioUrl','questCompleteAudioAssetId','questCompleteAudioUrl','questCompleteAudioUploadToken','introLineOne','introLineTwo']) result[key] = typeof input[key] === 'string' && input[key] !== '' ? input[key] : null;
   const number = (key: keyof ChampionInput, fallback: number | null, integer = true) => {
@@ -229,7 +233,7 @@ function parseChampionInput(value: unknown, existing: Record<string, unknown> = 
   return result as ChampionInput;
 }
 
-function championInputError(_value: unknown): string { return '챔피언 설정을 확인하세요. 피니셔 선택지는 서로 다른 ID의 2~8개 항목과 유효한 조건·카드 참조가 필요합니다.'; }
+function championInputError(_value: unknown): string { return '챔피언 등장 용도(일반·퀘스트 변신 전용·NPC 전용)와 설정을 확인하세요. 피니셔 선택지는 서로 다른 ID의 2~8개 항목과 유효한 조건·카드 참조가 필요합니다.'; }
 
 async function validatePublishedChampionToken(
   championTokenDefinitionId: string | null,

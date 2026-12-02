@@ -1,3 +1,4 @@
+import type {ChampionUsageType} from '../../../../../lib/game-engine/src/champion-usage';
 import type { ChampionQuestCondition } from '../../../../../lib/game-engine/src/champion-quest-conditions';
 import type { GameEventType } from '../events/types';
 import type { CardEffect } from '../effects/types';
@@ -74,6 +75,7 @@ export interface ChampionQuest {
 }
 
 export interface ChampionDefinition {
+  usageType?: ChampionUsageType;
   id: string;
   name: string;
   description?: string;
@@ -106,6 +108,7 @@ export interface ChampionDefinition {
 }
 
 export interface ChampionState {
+  usageType?: ChampionUsageType;
   finisherProgress?: Record<string, { counts: Record<string, number>; completed: boolean }>;
   finisherEventCursor?: number;
   finisherEventIdentities?: string[];

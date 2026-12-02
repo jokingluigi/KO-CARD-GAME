@@ -1,3 +1,4 @@
+import type {ChampionUsageType} from '@workspace/game-engine';
 import { requestJson } from "./client-request";
 import {readDeckList,type DeckReadOptions} from './deck-read';
 export type DeckCard = {
@@ -25,6 +26,7 @@ export type DeckCard = {
 };
 
 export type DeckChampion = {
+  usageType?: ChampionUsageType;
   id: string;
   name: string;
   description: string;

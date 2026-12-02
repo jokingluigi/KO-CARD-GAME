@@ -1,3 +1,4 @@
+import {isStandardChampion} from '@workspace/game-engine';
 import { randomUUID } from "node:crypto";
 import { and, eq, inArray, sql, asc } from "drizzle-orm";
 import {
@@ -164,7 +165,7 @@ export async function validateShopDeck(
       .from(championsTable)
       .where(eq(championsTable.id, product.recommendedChampionId));
     if (
-      !c ||
+      !c || !isStandardChampion(c) ||
       !(
         c.status === "PUBLISHED" ||
         (product.allowUnpublished && c.status === "DRAFT")
@@ -237,7 +238,7 @@ export async function purchaseShopDeck(
         .where(eq(championsTable.id, product.recommendedChampionId))
         .for("share");
       if (
-        !recommended ||
+        !recommended || !isStandardChampion(recommended) ||
         !(
           recommended.status === "PUBLISHED" ||
           (product.allowUnpublished && recommended.status === "DRAFT")
@@ -267,6 +268,7 @@ export async function purchaseShopDeck(
             eq(userChampionCollectionsTable.userId, userId),
             eq(userChampionCollectionsTable.owned, true),
             inArray(championsTable.status, ["PUBLISHED", "DRAFT"]),
+            eq(championsTable.usageType, "STANDARD"),
           ),
         )
         .orderBy(asc(championsTable.id));

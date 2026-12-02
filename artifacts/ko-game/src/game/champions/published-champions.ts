@@ -1,3 +1,4 @@
+import {championUsageType, type ChampionUsageType} from '../../../../../lib/game-engine/src/champion-usage';
 import {reviewedNovember18Champion} from './reviewed-admin-content-20261118';
 import {reviewedNovember11Champion} from './balance-content-20261111';
 import { validFinisherReward, validFinisherChoices } from './finisher-config';
@@ -16,6 +17,7 @@ type Structured = {
   scripts?: EffectScript[];
 };
 export type PublishedChampionRecord = {
+  usageType?: ChampionUsageType;
   id: string; name: string; description: string; imageAssetId: string | null; imageUrl: string | null;
   imageDisplayMode?: ImageDisplayMode; imageScale?: number; imagePositionX?: number; imagePositionY?: number;
   questCompletedPortraitEnabled?: boolean;
@@ -151,6 +153,7 @@ export function championRecordToDefinition(record: PublishedChampionRecord): Cha
       }
     : null;
   const definition: ChampionDefinition = {
+    usageType: championUsageType(record),
     id: record.id, name: record.name, description: record.description,
     imageAssetId: record.imageAssetId, imageUrl: record.imageUrl, maxHealth,
     imageDisplayMode: record.imageDisplayMode, imageScale: record.imageScale,

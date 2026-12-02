@@ -1,3 +1,4 @@
+import {canStartWithChampion,isStandardChampion} from '@workspace/game-engine';
 import { and, asc, eq, inArray, isNull, sql, ne } from "drizzle-orm";
 import { Router, type IRouter, type Request, type Response } from "express";
 import {
@@ -176,6 +177,8 @@ function resolveDeckRows(deck:DeckRecord,testAccount:boolean,admin:boolean,champ
     validationReasons.push({ scope: "DECK", reasonCode: "CHAMPION_UNAVAILABLE", message: "사용할 수 없는 Champion이 포함되어 있습니다." });
   } else if ((champion.status !== "PUBLISHED" && champion.status !== "DRAFT")) {
     validationReasons.push({ scope: "DECK", reasonCode: "CHAMPION_UNAVAILABLE", message: "사용할 수 없는 Champion이 포함되어 있습니다." });
+  } else if (!canStartWithChampion(champion)) {
+    validationReasons.push({scope:'DECK',reasonCode:'CHAMPION_UNAVAILABLE',message:'퀘스트 변신 전용·NPC 전용 챔피언은 출전 덱에 넣을 수 없습니다.'});
   } else if (ownedChampionRows.length === 0 && !admin && !(testAccount && champion.status === "PUBLISHED")) {
     validationReasons.push({ scope: "DECK", reasonCode: "CHAMPION_NOT_OWNED", message: "소유하지 않은 Champion이 포함되어 있습니다." });
   }
@@ -323,13 +326,14 @@ export async function validateReferences(payload: DeckPayload, userId: string, t
   testAccount ||= admin;
   if (payload.championDefinitionId) {
     const [champion] = await database
-      .select({ id: championsTable.id, status: championsTable.status })
+      .select({ id: championsTable.id, status: championsTable.status, usageType: championsTable.usageType })
       .from(championsTable)
       .where(eq(championsTable.id, payload.championDefinitionId))
       .limit(1);
     if (!champion || (champion.status !== "PUBLISHED" && champion.status !== "DRAFT")) {
       return "사용 가능한 Champion만 선택할 수 있습니다.";
     }
+    if (!canStartWithChampion(champion)) return "퀘스트 변신 전용·NPC 전용 챔피언은 출전 덱에 넣을 수 없습니다.";
     const [ownedChampion] = await database.select({ id: userChampionCollectionsTable.championDefinitionId })
       .from(userChampionCollectionsTable)
       .where(and(eq(userChampionCollectionsTable.userId, userId), eq(userChampionCollectionsTable.championDefinitionId, champion.id), eq(userChampionCollectionsTable.owned, true)));
@@ -443,7 +447,7 @@ router.get("/options", async (request, response): Promise<void> => {
   const ownedChampionIds = new Set(ownedChampions.map((champion) => champion.id));
   response.setHeader("Cache-Control", "no-store");
   const testAccount = isTestAccountUser(user) || user.role === "ADMIN";
-  const visibleChampions = champions.filter(champion => user.role === "ADMIN" || ownedChampionIds.has(champion.id) || testAccount && champion.status === "PUBLISHED");
+  const visibleChampions = champions.filter(champion => isStandardChampion(champion) && (user.role === "ADMIN" || ownedChampionIds.has(champion.id) || testAccount && champion.status === "PUBLISHED"));
   response.json({
     isTestAccount: testAccount,
     cards: getVisibleDeckOptionCards(cards, ownedCards, testAccount, TEST_ACCOUNT_UNLIMITED_QUANTITY, user.role === "ADMIN"),

@@ -1,3 +1,4 @@
+import {canStartWithChampion} from '@workspace/game-engine';
 import {isTokenCard} from "@workspace/game-engine";
 import {readAIDeckCosmetics} from "./ai-deck-cosmetics";
 import type {CosmeticLoadout} from "@workspace/cosmetics";
@@ -115,6 +116,9 @@ export async function validateAIDeckReferences(
     invalidReasons.push(`${context === "AI_DECK" ? "PUBLISHED 또는 DRAFT" : "PUBLISHED"} 상태의 Champion을 1명 선택해야 합니다.`);
   } else if (!allowedStatuses.includes(champion.status as typeof allowedStatuses[number])) {
     invalidReasons.push(`Champion 상태(${champion.status})는 사용할 수 없습니다.`);
+  }
+  if (champion && !canStartWithChampion(champion, context === 'AI_DECK' ? 'NPC' : 'PLAYER')) {
+    invalidReasons.push(context === 'AI_DECK' ? '퀘스트 변신 전용 챔피언은 AI 시작 챔피언으로 사용할 수 없습니다.' : '전용 챔피언은 플레이어 출전 덱에 넣을 수 없습니다.');
   }
   for (const reason of context === "PLAYER_DECK" ? validateDeckCounts({
     cardCount: cardDefinitionIds.length,

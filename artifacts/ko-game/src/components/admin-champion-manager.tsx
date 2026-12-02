@@ -1,3 +1,5 @@
+import {ChampionUsageSelect} from './champion-usage-select';
+import {championUsageType,CHAMPION_USAGE_LABELS,type ChampionUsageType} from '@workspace/game-engine';
 import {requestChampionSave} from '@/lib/champion-save-client';
 import {FinisherPublicationDialog,type FinisherPublicationCard} from './finisher-publication-dialog';
 import {FinisherLinkEditor} from "./finisher-link-editor";
@@ -38,6 +40,7 @@ type TokenCard = {
    isStarterGrant?: boolean;
 };
 type Champion = {
+  usageType: ChampionUsageType;
   id: string; name: string; description: string; imageUrl: string | null; imageAssetId: string | null;
   imageUploadToken: string | null;
   imageFileName: string | null;
@@ -67,6 +70,7 @@ type Champion = {
 };
 type Form = Omit<Champion, "id" | "status" | "version">;
 const empty: Form = {
+  usageType: "STANDARD",
   name: "", description: "", imageUrl: null, imageAssetId: null, imageUploadToken: null, imageFileName: null,
   ...DEFAULT_IMAGE_DISPLAY_SETTINGS, maxHealth: 20,
   questCompletedPortraitEnabled: false, questCompletedPortraitAssetId: null, questCompletedPortraitUrl: null,
@@ -359,6 +363,7 @@ export function AdminChampionManager({ onUnauthorized, editOnly = false, onDone 
       upgradedAbilityName: null, upgradedAbilityCost: null,
       upgradedAbilityText: null, upgradedAbilityEffects: null,
        championTokenDefinitionId: champion.championTokenDefinitionId,
+        usageType: championUsageType(champion),
         isCraftable: champion.isCraftable !== false,
         isStarterGrant: champion.isStarterGrant ?? false,
        abilityAudioAssetId: champion.abilityAudioAssetId,
@@ -561,7 +566,7 @@ export function AdminChampionManager({ onUnauthorized, editOnly = false, onDone 
           imagePositionY={champion.imagePositionY}
         />
       ) : <div className="h-24 w-20 rounded bg-neutral-900"/>}
-        <div><div className="text-xs text-primary">{STATUS_LABELS[champion.status]} · v{champion.version}</div><h3 className="text-lg font-black">{champion.name}</h3><p className="text-xs text-neutral-400">HP {champion.maxHealth} · {champion.abilityCost}G</p><p className="mt-1 line-clamp-2 text-sm">{champion.abilityText}</p>{champion.hasQuest && <p className="mt-1 text-xs text-amber-300">피니셔 준비 (0/{champion.questProgressRequired})</p>}</div></div>
+        <div><div className="text-xs text-primary">{STATUS_LABELS[champion.status]} · {CHAMPION_USAGE_LABELS[championUsageType(champion)]} · v{champion.version}</div><h3 className="text-lg font-black">{champion.name}</h3><p className="text-xs text-neutral-400">HP {champion.maxHealth} · {champion.abilityCost}G</p><p className="mt-1 line-clamp-2 text-sm">{champion.abilityText}</p>{champion.hasQuest && <p className="mt-1 text-xs text-amber-300">피니셔 준비 (0/{champion.questProgressRequired})</p>}</div></div>
        <div className="mt-3 flex flex-wrap gap-2 text-xs"><button type="button" onClick={()=>editor(champion)} className="rounded border px-2 py-1"><FilePenLine className="mr-1 inline h-3 w-3"/>수정</button><button type="button" onClick={()=>void mutate(champion.id,"duplicate")} className="rounded border px-2 py-1"><Copy className="mr-1 inline h-3 w-3"/>복제</button><button type="button" disabled={busy} onClick={()=>void deleteChampion(champion)} data-testid={`button-delete-champion-${champion.id}`} className="rounded border border-red-900 px-2 py-1 text-red-400 disabled:opacity-40"><Trash2 className="mr-1 inline h-3 w-3"/>삭제</button><button type="button" disabled={draftSelectionBusy || excludedDraftChampionIds === null} aria-pressed={excludedDraftChampionIds?.includes(champion.id) ?? false} title="새 드래프트의 챔피언 선택에서만 제외합니다." onClick={()=>void toggleDraftSelection(champion)} data-testid={"button-draft-champion-selection-" + champion.id} className="rounded border border-amber-800 px-2 py-1 text-amber-300 disabled:opacity-40">{excludedDraftChampionIds?.includes(champion.id) ? "드래프트 선택에 다시 표시" : "드래프트 선택에서 숨기기"}</button>{champion.status!=="PUBLISHED"&&<button type="button" onClick={()=>void mutate(champion.id,"status",{status:"PUBLISHED"})} className="rounded border border-emerald-800 px-2 py-1 text-emerald-400"><CheckCircle2 className="mr-1 inline h-3 w-3"/>공개</button>}{champion.status!=="DRAFT"&&<button type="button" disabled={busy} onClick={()=>void mutate(champion.id,"status",{status:"DRAFT"})} data-testid={"button-private-champion-" + champion.id} className="rounded border border-neutral-600 px-2 py-1 text-neutral-200 disabled:opacity-40">미공개</button>}{champion.status!=="DISABLED"&&<button type="button" onClick={()=>void mutate(champion.id,"status",{status:"DISABLED"})} className="rounded border border-red-900 px-2 py-1 text-red-400"><Ban className="mr-1 inline h-3 w-3"/>비활성화</button>}</div>
     </article>)}</div>
 <div className="admin-pagination"><button disabled={!listPage} onClick={()=>setListPage(p=>p-1)}>이전</button><span>{listPage+1} / {Math.max(1,Math.ceil(champions.length/20))} · {champions.length}명</span><button disabled={(listPage+1)*20>=champions.length} onClick={()=>setListPage(p=>p+1)}>다음</button></div>
@@ -590,15 +595,16 @@ export function AdminChampionManager({ onUnauthorized, editOnly = false, onDone 
       </details>
       <div className="grid gap-4 md:grid-cols-2">
         <AdminEditorSections panels={[{"id":"admin-champion-manager-0","label":"기본 정보"},{"id":"admin-champion-manager-1","label":"고유 · 시작 능력"},{"id":"admin-champion-manager-2","label":"피니셔 준비"},{"id":"admin-champion-manager-3","label":"피니셔 연결"},{"id":"admin-champion-manager-4","label":"대사"},{"id":"admin-champion-manager-5","label":"이미지"}]}>{[<><label>이름<input name="championName" className={input} value={form.name} onChange={e=>update("name",e.target.value)}/></label>
+<ChampionUsageSelect value={form.usageType} onChange={value=>update("usageType",value)} className={input}/>
 <label>최대 HP<input type="number" className={input} value={form.maxHealth} onChange={e=>update("maxHealth",Number(e.target.value))}/></label>
 <label className="md:col-span-2">설명<textarea className={input} value={form.description} onChange={e=>update("description",e.target.value)}/></label>
 <label className="flex items-center gap-2 text-sm">
-            <input type="checkbox" checked={form.isCraftable} onChange={e=>update("isCraftable", e.target.checked)} />
-            프리즘 제작 허용 (해제해도 피니셔 준비·보상 획득은 가능)
+            <input type="checkbox" checked={form.isCraftable} disabled={form.usageType !== "STANDARD"} onChange={e=>update("isCraftable", e.target.checked)} />
+            프리즘 제작 허용 (일반 챔피언에만 적용 · 해제해도 피니셔 준비·보상 획득은 가능)
           </label>
 <label className="md:col-span-2 flex items-center gap-2 rounded border border-amber-900/60 bg-amber-950/20 p-3 text-sm">
-            <input type="checkbox" checked={form.isStarterGrant} onChange={e=>update("isStarterGrant", e.target.checked)} />
-            신규 계정 Starter Champion
+            <input type="checkbox" checked={form.isStarterGrant} disabled={form.usageType !== "STANDARD"} onChange={e=>update("isStarterGrant", e.target.checked)} />
+            신규 계정 Starter Champion (일반 챔피언에만 적용)
           </label></>,
 <>
 <p className="md:col-span-2 text-sm text-neutral-400">효과 설명을 적어 저장하세요. 설명을 바꿔도 기존 동작은 유지되며, 새로운 효과는 별도로 구현합니다.</p>

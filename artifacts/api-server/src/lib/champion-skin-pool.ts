@@ -18,6 +18,7 @@ export async function championSkinPool(
         eq(cosmeticItemsTable.type, "CHAMPION_SKIN"),
         eq(cosmeticItemsTable.isActive, true),
         eq(championsTable.status, "PUBLISHED"),
+        eq(championsTable.usageType, "STANDARD"),
         ids ? inArray(cosmeticItemsTable.id, ids) : undefined,
       ),
     );

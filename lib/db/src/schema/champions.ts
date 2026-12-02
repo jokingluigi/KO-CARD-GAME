@@ -46,6 +46,7 @@ export const championsTable = pgTable("champions", {
   introLineOne: text("intro_line_one"),
   introLineTwo: text("intro_line_two"),
   presentationLines: jsonb("presentation_lines").$type<Record<string, unknown>>().notNull().default({}),
+  usageType: text("usage_type").$type<"STANDARD" | "QUEST_ONLY" | "NPC_ONLY">().notNull().default("STANDARD"),
   status: text("status").notNull().default("DRAFT"),
   isCraftable: boolean("is_craftable").notNull().default(true),
   isStarterGrant: boolean("is_starter_grant").notNull().default(false),

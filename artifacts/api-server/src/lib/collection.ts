@@ -17,7 +17,7 @@ export async function ensureStarterCollection(userId: string): Promise<void> {
       tx
         .select({ id: championsTable.id })
         .from(championsTable)
-        .where(and(eq(championsTable.status, "PUBLISHED"), eq(championsTable.isStarterGrant, true))),
+        .where(and(eq(championsTable.status, "PUBLISHED"), eq(championsTable.isStarterGrant, true), eq(championsTable.usageType, "STANDARD"))),
     ]);
 
     if (starterCards.length > 0) {

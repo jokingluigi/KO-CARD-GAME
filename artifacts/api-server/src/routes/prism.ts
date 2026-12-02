@@ -95,6 +95,7 @@ async function getCraftableChampion(championDefinitionId: string, executor: Quer
     eq(championsTable.id, championDefinitionId),
     eq(championsTable.status, "PUBLISHED"),
     eq(championsTable.isCraftable, true),
+    eq(championsTable.usageType, "STANDARD"),
   )).limit(1);
   return champion ?? null;
 }

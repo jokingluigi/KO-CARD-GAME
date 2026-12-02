@@ -1,3 +1,4 @@
+import {isStandardChampion} from '../champion-usage';
 import type { CardDefinition, ChampionDefinition } from "../index";
 import { DECK_SIZE, MAX_LEGENDARY_CARDS, maxCardCopies } from "../rules";
 export type DraftConfig = {
@@ -215,12 +216,12 @@ export function rareDraftCards(s: DraftSnapshot) {
 }
 export const RARE_DRAFT_CHANCE = 0.05;
 export function rareDraftChampions(s: DraftSnapshot) {
-  return s.champions.filter(c => c.status === "DRAFT" && !s.config.excludedChampionIds.includes(c.id));
+  return s.champions.filter(c => isStandardChampion(c) && c.status === "DRAFT" && !s.config.excludedChampionIds.includes(c.id));
 }
 export function selectableChampions(s: DraftSnapshot) {
   return s.champions.filter(
     (c) =>
-      c.status === "PUBLISHED" && !s.config.excludedChampionIds.includes(c.id),
+      isStandardChampion(c) && c.status === "PUBLISHED" && !s.config.excludedChampionIds.includes(c.id),
   );
 }
 const count = (deck: string[], id: string) =>
