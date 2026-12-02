@@ -1,0 +1,49 @@
+/* Reuse the mulligan stage without the generic modal's panel or transforms. */
+.ko-champion-choice-overlay{z-index:204;background:transparent}
+.ko-game-dialog.ko-champion-choice-stage{position:fixed;inset:0;z-index:205;display:flex;width:100%;max-width:none;height:100dvh;max-height:none;transform:none;translate:none;border:0;border-radius:0;background:none;box-shadow:none;padding:max(14px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));overflow:hidden;animation:none}
+.ko-champion-choice-stage>.ko-game-dialog-close{display:none}
+.ko-champion-choice-stage .ko-champion-choice-sheet{max-height:100%;gap:12px;overflow-y:auto;overflow-x:hidden;padding:10px 12px 4px;scrollbar-width:thin;scrollbar-color:#6b5320 transparent}
+.ko-champion-choice-stage .ko-champion-choice-row{flex-wrap:wrap;align-items:center;gap:clamp(10px,2.4vw,28px);padding:22px 8px 12px;flex-shrink:0}
+.ko-champion-choice-stage .ko-champion-choice-card{width:clamp(100px,19vw,210px);flex-shrink:0;background:none;border:0;color:var(--gold-hi)}
+.ko-champion-choice-stage .ko-champion-choice-face{display:flex;flex-direction:column;overflow:hidden;border:2px solid #8e6a22;background:#100d08;box-shadow:inset 0 0 0 3px #261c0c,0 10px 20px #0008}
+.ko-champion-choice-art{display:block;flex:1;min-height:0;width:100%;padding:7px 5px 0}
+.ko-champion-choice-art>div{width:100%;height:100%}
+.ko-champion-choice-stage .ko-champion-choice-face strong{display:block;flex:0 0 auto;height:auto;min-height:42px;padding:8px 4px;font-size:clamp(13px,1.6vw,18px);line-height:1.2;text-align:center;overflow-wrap:anywhere;border-top:1px solid #6b5320}
+.ko-champion-choice-stage .ko-champion-choice-card[data-picked=true],.ko-champion-choice-stage[data-dealt=true] .ko-champion-choice-card[data-picked=true]:hover,.ko-champion-choice-stage[data-dealt=true] .ko-champion-choice-card[data-picked=true]:focus-visible{transform:translateY(-8px) scale(1.04);filter:drop-shadow(0 0 12px #d6b86766)}
+.ko-champion-choice-stage .ko-champion-choice-card[data-picked=true] .ko-mull-face--front{filter:none;border-color:#f6dc8e}
+.ko-champion-choice-stage .ko-champion-choice-stamp{top:10%;rotate:-10deg}
+.ko-champion-choice-stamp em{color:#fff0bd;background:#302005;border-color:#f6dc8e}
+.ko-champion-choice-details{width:min(720px,100%);min-height:112px;max-height:22dvh;overflow-y:auto;flex-shrink:0;border-top:1px solid #6b5320;border-bottom:1px solid #6b5320;padding:10px 14px;color:#e8d6a6;font-size:14px;line-height:1.65;overflow-wrap:anywhere;background:#08070580}
+.ko-champion-choice-details h3{margin:0 0 4px;color:#f6dc8e;font-size:17px;font-weight:900}
+.ko-champion-choice-details p{margin:4px 0;white-space:pre-line}
+.ko-champion-choice-details b{color:#f6dc8e;margin-right:8px}
+.ko-champion-choice-hint{text-align:center;padding:22px 0}
+.ko-champion-choice-note{width:min(720px,100%);margin:0;color:#bfae89;font-size:12px;line-height:1.5;text-align:center}
+.ko-champion-choice-stage .ko-mull-actions{position:sticky;bottom:0;z-index:3;flex-shrink:0;padding:8px 0 4px;animation-delay:.3s;background:#090705ed}
+.ko-champion-choice-stage[data-leaving=true] .ko-champion-choice-card:not([data-picked=true]){opacity:0;transform:translateY(24px) scale(.94);transition:opacity .24s,transform .24s}
+.ko-champion-choice-stage[data-leaving=true] .ko-champion-choice-card[data-picked=true]{animation:ko-champion-choice-confirm .32s ease-in both}
+.ko-champion-choice-stage[data-leaving=true] .ko-mull-backdrop{animation:ko-mull-fade-out .32s ease-in both}
+@keyframes ko-champion-choice-confirm{to{opacity:0;transform:translateY(22vh) scale(.7)}}
+@media(max-width:640px){
+ .ko-champion-choice-stage .ko-champion-choice-sheet{gap:8px;padding-inline:0}
+ .ko-champion-choice-stage .ko-mull-title{gap:6px}
+ .ko-champion-choice-stage .ko-mull-title h2{font-size:clamp(20px,5.5vw,28px);letter-spacing:.02em}
+ .ko-champion-choice-stage .ko-mull-title__line{width:18px}
+ .ko-champion-choice-stage .ko-champion-choice-row{gap:9px;padding:18px 4px 10px}
+ .ko-champion-choice-stage .ko-champion-choice-card{width:calc((100vw - 60px) / 3);max-width:170px}
+ .ko-champion-choice-stage .ko-champion-choice-face strong{min-height:36px;font-size:13px;padding:6px 2px}
+ .ko-champion-choice-details{font-size:13px;padding:8px 10px;max-height:24dvh;min-height:105px}
+ .ko-champion-choice-stage .ko-mull-btn{min-height:48px;font-size:14px}
+}
+@media(max-height:560px){
+ .ko-champion-choice-stage .ko-champion-choice-sheet{gap:6px}
+ .ko-champion-choice-stage .ko-champion-choice-card{width:clamp(80px,20dvh,120px)}
+ .ko-champion-choice-stage .ko-champion-choice-row{padding-block:8px}
+ .ko-champion-choice-stage .ko-champion-choice-details{min-height:70px;max-height:24dvh;font-size:12px;padding:5px 10px}
+ .ko-champion-choice-stage .ko-mull-title h2{font-size:22px}
+ .ko-champion-choice-stage .ko-champion-choice-note{font-size:11px}
+}
+@media(prefers-reduced-motion:reduce){
+ .ko-champion-choice-stage *{transition:none!important}
+ .ko-champion-choice-stage[data-leaving=true] .ko-champion-choice-card{animation:none;transform:none}
+}
