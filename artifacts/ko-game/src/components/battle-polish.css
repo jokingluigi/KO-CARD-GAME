@@ -1,0 +1,49 @@
+/* 2026-12-03 점검 반영: 휴대폰 대전 화면 다듬기 */
+
+/* 3. 손패 부채꼴: 넘치면 살짝 겹쳐서 한 화면에 다 보이게 */
+@media (max-width: 767px) {
+  .ko-game-shell .ko-hand-cards[data-hand-fan] {
+    gap: 0 !important;
+    padding-inline: 6px !important;
+  }
+  .ko-game-shell .ko-hand-cards[data-hand-fan] > * + * {
+    margin-left: calc(var(--hand-overlap, 0px) * -1);
+  }
+  /* 고른 카드는 겹침을 풀고 위로 */
+  .ko-game-shell .ko-hand-cards[data-hand-fan] > :has(.ko-hand-card--selected),
+  .ko-game-shell .ko-hand-cards[data-hand-fan] > :has(.ko-hand-card--selected) + * {
+    margin-left: 4px;
+  }
+  .ko-game-shell .ko-hand-cards[data-hand-fan]:has(.ko-hand-card--selected) { gap: 0 !important; }
+  /* 겹쳐도 비용·공격·체력 숫자는 보이도록 살짝 그림자 */
+  .ko-game-shell .ko-hand-cards[data-hand-fan] > * + * { filter: drop-shadow(-3px 0 4px rgba(0, 0, 0, .55)); }
+}
+
+/* 1·2. 안내 칸: 상대 정보처럼 보이지 않게 '안내' 표시를 붙이고, 글이 잘리지 않게 */
+@media (max-width: 999px) and (orientation: portrait) {
+  .ko-game-shell.ko-board-preview .ko-game-stage.ko-champion-arena .ko-battle-command {
+    border: 1px solid rgba(214, 184, 103, .75) !important;
+    background: rgba(18, 14, 8, .94) !important;
+    border-radius: 6px;
+    padding: 14px 4px 4px !important;
+    justify-content: flex-start !important;
+    overflow: visible;
+  }
+  .ko-game-shell.ko-board-preview .ko-game-stage.ko-champion-arena .ko-battle-command::before {
+    content: "안내";
+    position: absolute; left: 6px; top: -8px;
+    padding: 1px 6px; border-radius: 3px;
+    background: #d6b867; color: #17130b;
+    font-size: 9px; line-height: 13px; letter-spacing: .08em;
+  }
+  .ko-game-shell.ko-board-preview .ko-game-stage.ko-champion-arena .ko-battle-command p {
+    max-height: none !important;
+    font-size: 10.5px !important; line-height: 13px !important;
+    display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 5; overflow: hidden;
+    word-break: keep-all;
+  }
+  .ko-game-shell.ko-board-preview .ko-game-stage.ko-champion-arena .ko-battle-command:has(button) p { -webkit-line-clamp: 3; }
+  /* 할 말이 없을 때는 빈 칸을 숨긴다 */
+  .ko-game-shell.ko-board-preview .ko-game-stage.ko-champion-arena .ko-battle-command:not(:has(button)):has(> p:empty),
+  .ko-game-shell.ko-board-preview .ko-game-stage.ko-champion-arena .ko-battle-command[data-quiet]:not(:has(button)) { visibility: hidden; }
+}

@@ -1,20 +1,20 @@
 import { useLayoutEffect, useRef } from "react";
 import { prefersReducedMotion } from "./presentation-config";
 import { Link, useLocation } from "wouter";
-import { BookOpen, Home, Layers3, ShoppingBag, Swords, Gift } from "lucide-react";
+import { ClipboardList, Home, Layers3, Library, ShoppingBag, Swords } from "lucide-react";
 
 // Deliberately allowlisted: never mounted over a battle, draft pick or admin form.
 const destinations = [
   { href: "/", label: "메인", icon: Home },
   { href: "/online", label: "대전", icon: Swords },
-  { href: "/decks", label: "덱 편집", icon: Layers3 },
-  { href: "/collection", label: "컬렉션", icon: BookOpen },
-  { href: "/player-notebook", label: "내 기록", icon: BookOpen },
-  { href: "/daily-quests", label: "보상", icon: Gift },
+  // 메인 화면 아래 메뉴(덱 · 컬렉션 · 상점 · 내 팩 · 퀘스트)와 같은 이름·그림·순서
+  { href: "/decks", label: "덱", icon: Layers3 },
+  { href: "/collection", label: "컬렉션", icon: Library },
   { href: "/shop", label: "상점", icon: ShoppingBag },
+  { href: "/daily-quests", label: "퀘스트", icon: ClipboardList },
 ];
-const parentRoute: Record<string,string> = {"/boss":"/online","/draft":"/online","/packs":"/shop","/attendance":"/daily-quests","/daily-quests":"/daily-quests","/cosmetics":"/collection","/settings":"/settings"};
-const sectionLabel:Record<string,string>={"/boss":"보스전","/draft":"드래프트","/packs":"내 팩","/attendance":"출석","/daily-quests":"퀘스트","/cosmetics":"꾸미기"};
+const parentRoute: Record<string,string> = {"/practice":"/online","/tutorial":"/online","/boss":"/online","/draft":"/online","/packs":"/shop","/attendance":"/daily-quests","/daily-quests":"/daily-quests","/cosmetics":"/collection","/settings":"/settings"};
+const sectionLabel:Record<string,string>={"/practice":"연습","/tutorial":"연습","/boss":"보스전","/draft":"드래프트","/packs":"내 팩","/attendance":"출석","/daily-quests":"퀘스트","/cosmetics":"꾸미기"};
 const routes = new Set([
   "/player-notebook",
   "/online",
@@ -28,7 +28,7 @@ const routes = new Set([
   "/attendance",
   "/cosmetics",
 ]);
-export function GameNavigation() {
+export function GameNavigation({ force = false }: { force?: boolean } = {}) {
   const [location] = useLocation();
   const nav = useRef<HTMLElement | null>(null),
     marker = useRef<HTMLElement | null>(null),
@@ -74,7 +74,7 @@ export function GameNavigation() {
       window.removeEventListener("resize", resize);
     };
   }, [location]);
-  if (!routes.has(location)) return null;
+  if (!force && !routes.has(location)) return null;
   return (
     <nav ref={nav} className="ko-game-navigation" aria-label={sectionLabel[location] ? `게임 화면 이동 · 현재 ${sectionLabel[location]}` : "게임 화면 이동"}>
       <i ref={marker} className="ko-navigation-indicator" aria-hidden="true" />

@@ -1,4 +1,5 @@
 import { withPresentationWindow } from '@workspace/game-engine';
+import { GameNavigation } from "@/components/game-navigation";
 import { dispatchLocalGameAction } from "@/game/actions/local-game-action";
 import { useMatchMusicPreload } from '@/audio/use-match-music-preload';
 
@@ -1601,7 +1602,8 @@ export default function Home({ initialAuthUser }: { initialAuthUser?: AuthUser }
     );
   }
 
-  if(isTutorial&&!tutorialLesson)return <TutorialMenu accountId={authUser?.id} catalog={practiceCatalog} error={playError} completed={practiceCompleted} onStart={startPractice} onBack={()=>navigate('/')} onDeckEdit={()=>navigate(authUser?.id.startsWith('guest-')?'/?auth=register&next=%2Fdecks':ROUTES.DECKS)} onRetry={()=>setTutorialRetry(v=>v+1)}/>;
+  // 연습 목록 화면은 다른 메뉴 화면과 같은 게임 액자·아래 메뉴로 (연습 대전이 시작되면 메뉴는 사라짐)
+  if(isTutorial&&!tutorialLesson)return <><main className="ko-player-page"><TutorialMenu accountId={authUser?.id} catalog={practiceCatalog} error={playError} completed={practiceCompleted} onStart={startPractice} onBack={()=>navigate('/')} onDeckEdit={()=>navigate(authUser?.id.startsWith('guest-')?'/?auth=register&next=%2Fdecks':ROUTES.DECKS)} onRetry={()=>setTutorialRetry(v=>v+1)}/></main><GameNavigation force/></>;
   if (!testCardId && !testChampionId && !isAdminSource && !isAiMatch && !isTutorial) {
     return (
       <MainMenu

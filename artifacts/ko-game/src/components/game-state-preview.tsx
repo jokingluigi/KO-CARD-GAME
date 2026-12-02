@@ -142,6 +142,7 @@ import "./battle-viewport.css";
 import "./mobile-champion-layout.css";
 import "./hs-board-cues.css";
 import "./battle-declutter.css";
+import "./battle-polish.css";
 import { FinalBlowLens } from "./final-blow";
 import "./field-frame.css";
 import "./champion-caption-layout.css";
@@ -1798,7 +1799,7 @@ export function GameStatePreview({
                   {attackHint}
                 </div>
               )}
-            {blackGold && <div className="ko-battle-command" data-testid="battle-command-strip">
+            {blackGold && <div className="ko-battle-command" data-testid="battle-command-strip" data-quiet={(!tutorialGuide && !playError && !interactionStatus && !attackHint && !confirmEndTurn && !effectTargeting && !otherEffectTargeting && !selectedUpgradeHint && !contextGuide.text && !selectedAttackerId && !selectedHandCard && (controlsSeen || !isMyTurn)) || undefined}>
               {tutorialGuide || (<p role="status" aria-live="polite" className={playError ? 'text-red-200' : ''} title={selectedUpgradeDetail || undefined}>
                 {playError || interactionStatus || (selectedUpgradeHint && !effectTargeting && !otherEffectTargeting ? selectedUpgradeHint : null) || attackHint || (confirmEndTurn ? '아직 공격이나 능력 사용이 남아 있어요.'
                   : effectTargeting ? state.targetingState?.fusion?.stage === 'CHOOSE' ? '합체할 다른 아군 선수를 선택하세요.'
@@ -1807,11 +1808,12 @@ export function GameStatePreview({
                   : otherEffectTargeting ? '상대가 효과의 대상을 선택하고 있어요.'
                   : selectedUpgradeHint ? selectedUpgradeHint
                   : contextGuide.text ? contextGuide.text
+                  : !controlsSeen && isMyTurn && !selectedCardId && !selectedAttackerId ? '손패를 빈 칸으로 끌어 소환해요. 조작법은 설정에 있어요.'
                   : eventCaption && !selectedCardId && !selectedAttackerId ? <span aria-hidden="true">{eventCaption}</span>
                   : !isMyTurn ? '상대가 행동하고 있어요.'
                   : selectedAttackerId ? '상대 선수나 챔피언을 선택해 공격하세요.'
                   : selectedHandCard ? selectedHandCard.cardType === 'TECHNIQUE' ? '주문을 사용하거나 대상에게 드래그하세요.' : '빈 슬롯을 선택하거나 드래그해 소환하세요.'
-                  : !controlsSeen ? '손패 선택 → 빈 슬롯에 소환 · 설정에서 조작 안내를 볼 수 있어요.' : '')}
+                  : !controlsSeen ? '손패를 빈 칸으로 끌어 소환해요. 조작법은 설정에 있어요.' : '')}
                 <span ref={setCommentaryHost} className="ko-commentary-host"/>
               </p>)}
               <AttackForecast state={state} attackerId={selectedAttackerId} valid={legalAttackTargets} board={boardCardRefs} champion={championRef} enabled={!interactionStatus&&!settingsOpen&&!historyOpen&&!emoteOpen&&!attackAnimation&&!effectTargeting&&!confirmEndTurn}/>

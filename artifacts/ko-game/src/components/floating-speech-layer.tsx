@@ -85,10 +85,11 @@ export function FloatingSpeech({
       if (kind === "champion") {
         const rooms = [viewport.width - (anchor.left + anchor.width) - 14, anchor.left - 14].map(Math.floor);
         for (const narrow of [...rooms, 200, 170, 140]) {
-          if (narrow >= 96 && narrow < natural - 8 && !widths.includes(narrow)) widths.push(narrow);
+          if (narrow >= 132 && narrow < natural - 8 && !widths.includes(narrow)) widths.push(narrow);
         }
       }
-      let chosen: { placement: ReturnType<typeof placeSpeech>; width: number } | null = null;
+      let chosen: { placement: ReturnType<typeof placeSpeech>; width: number; score: number } | null = null;
+      const naturalHeight = element.offsetHeight;
       for (const width of widths) {
         element.style.width = width === natural ? "" : `${width}px`;
         const placement = placeSpeech(
@@ -99,7 +100,9 @@ export function FloatingSpeech({
           protectRects,
           align,
         );
-        if (!chosen || placement.cost < chosen.placement.cost - 1) chosen = { placement, width };
+        // 좁혀서 줄이 늘어나면(짧은 대사가 3~4줄로 쪼개지면) 읽기 불편하므로 그만큼 비용을 더한다
+        const score = placement.cost + Math.max(0, element.offsetHeight - naturalHeight) / 14;
+        if (!chosen || score < chosen.score - 1) chosen = { placement, width, score };
         if (placement.cost === 0) break;
       }
       element.style.width = chosen!.width === natural ? "" : `${chosen!.width}px`;
