@@ -300,7 +300,7 @@ test('챔피언 능력은 같은 턴에 두 번 사용할 수 없고 다음 턴�
   assert.equal(canUseChampionAbility(nextOwnTurn.state, 'player-1'), true);
 });
 
-test('Champion의 SUMMON 능력과 카드 유형 Quest 조건 및 강화 능력이 실제 게임에서 연결된다', () => {
+test('Champion의 SUMMON 능력과 카드 유형 Quest 조건이 연결되고 완료 후 기본 능력을 유지한다', () => {
   const mercenary: CardDefinition = {
     id: 'test-mercenary',
     name: '용병',
@@ -406,7 +406,7 @@ test('Champion의 SUMMON 능력과 카드 유형 Quest 조건 및 강화 능력�
 
   const upgraded = useChampionAbility(completed, 'player-1');
   assert.equal(upgraded.success, true);
-  assert.equal(upgraded.state.players[0].board[1]?.definitionId, eliteMercenary.id);
+  assert.equal(upgraded.state.players[0].board[1]?.definitionId, mercenary.id);
 });
 
 test('골드가 부족하면 챔피언 능력을 사용할 수 없다', () => {
@@ -448,7 +448,7 @@ test('퀘스트는 지정된 게임 이벤트를 감지해 진행되고 완료�
   assert.equal(completed.players[0].champion?.questCompleted, true);
 });
 
-test('퀘스트 완료 후 강화된 챔피언 능력을 사용한다', () => {
+test('퀘스트 완료 후에도 기본 챔피언 능력을 사용한다', () => {
   const started = startGame(createInitialGameState(), fixedRandom);
   const completed = {
     ...started,
@@ -464,16 +464,16 @@ test('퀘스트 완료 후 강화된 챔피언 능력을 사용한다', () => {
   const result = useChampionAbility(completed, 'player-1');
 
   assert.equal(result.success, true);
-  assert.equal(result.state.players[0].currentGold, 2);
+  assert.equal(result.state.players[0].currentGold, 1);
   assert.equal(
     [...result.state.events].reverse().find(
       (event) => event.type === 'CHAMPION_ABILITY_USED',
     )?.reason,
-    'test-gain-gold-upgraded',
+    started.players[0].champion!.ability.id,
   );
 });
 
-test('DB 기반 강화 능력은 기본 능력과 다른 비용을 사용할 수 있다', () => {
+test('구형 강화 능력의 비용은 기본 능력 비용을 바꾸지 않는다', () => {
   const started = startGame(createInitialGameState(), fixedRandom);
   const completed = {
     ...started,
@@ -493,7 +493,7 @@ test('DB 기반 강화 능력은 기본 능력과 다른 비용을 사용할 수
   };
   const result = useChampionAbility(completed, 'player-1');
   assert.equal(result.success, true);
-  assert.equal(result.state.players[0].currentGold, 2);
+  assert.equal(result.state.players[0].currentGold, 1);
 });
 
 test('퀘스트 완료 보상으로 특별 보상을 지급할 수 있다', () => {

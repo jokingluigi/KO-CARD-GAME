@@ -75,7 +75,7 @@ test('unrestricted Champion PLAYER_CHOICE damages an ally or enemy wrestler and 
   assert.equal(enemyDamaged.players[1].board[0]?.currentHealth, 2);
 });
 
-test('unrestricted upgraded CHARACTER PLAYER_CHOICE can damage one own or enemy wrestler', () => {
+test('explicit replacement CHARACTER PLAYER_CHOICE can damage one own or enemy wrestler', () => {
   const base = TEST_CHAMPIONS.find((definition) => definition.id === 'test-champion-no-quest')!;
   const champion = {
     ...base,
@@ -106,6 +106,7 @@ test('unrestricted upgraded CHARACTER PLAYER_CHOICE can damage one own or enemy 
   state.players[0].currentGold = 5;
   if (!state.players[0].champion) throw new Error('test Champion missing');
   state.players[0].champion.questCompleted = true;
+  state.players[0].champion.abilityOverride = champion.upgradedAbility;
 
   const ally = {
     ...state.players[0].deck[0]!,

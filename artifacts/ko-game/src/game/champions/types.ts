@@ -176,8 +176,8 @@ export function championVoiceLine(
   return phase?.[kind]?.trim() || (questCompleted ? lines?.BEFORE_QUEST?.[kind]?.trim() : '') || null;
 }
 
-/** Per-match replacement wins over legacy preparation-completion upgrades. */
+/** Quest completion grants finishers; explicit card-driven replacements remain valid. */
 export function currentChampionAbility(champion: ChampionState | null | undefined): ChampionAbility | null {
- const ability = champion ? champion.abilityOverride ?? (champion.questCompleted && !champion.quest?.finisherChoices?.length && !champion.quest?.finisher && champion.upgradedAbility ? champion.upgradedAbility : champion.ability) : null;
+ const ability = champion ? champion.abilityOverride ?? champion.ability : null;
  return ability ? singleTargetNatomatoAbility(singleTargetPandoraAbility(ability)) : null;
 }

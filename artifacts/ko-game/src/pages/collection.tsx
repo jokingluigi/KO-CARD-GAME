@@ -592,7 +592,7 @@ function ChampionDetail({
           <InfoBlock icon={<Swords className="h-4 w-4" />} label={`고유 능력 · 비용 ${champion.abilityCost} 골드`} text={champion.abilityText || champion.description} />
           {champion.gameStartAbilityText && <InfoBlock label="게임 시작 능력" text={champion.gameStartAbilityText} />}
           {champion.hasQuest && <InfoBlock label="피니셔 준비" text={preparation.condition} />}
-          {champion.hasQuest && preparation.reward && <InfoBlock label="피니셔 획득 / 현재 완료 효과" text={`${preparation.reward}${!preparation.linked && champion.upgradedAbilityText ? `\n\n강화 고유 능력\n${champion.upgradedAbilityText}` : ""}`} />}
+          {champion.hasQuest && preparation.reward && <InfoBlock label="피니셔 획득 / 현재 완료 효과" text={preparation.reward} />}
           <RelatedCards id={champion.id} onSelect={setTokenDetail}/>
           <CardDetailDialog card={tokenDetail} open={Boolean(tokenDetail)} onOpenChange={open => {if(!open)setTokenDetail(null);}}/>
           <section className="rounded-lg border border-rose-800/60 bg-rose-950/20 p-4">

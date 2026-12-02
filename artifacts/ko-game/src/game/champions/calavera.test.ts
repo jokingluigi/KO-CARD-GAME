@@ -24,8 +24,8 @@ function damage(state: ReturnType<typeof setup>, owner: 'SELF' | 'ENEMY', action
   const effect: CardEffect = { type: 'STRUCTURED', action, target: { zone: 'BOARD', owner, selection: 'ALL', count: 4 }, values: { amount: 99 } };
   return processChampionQuestEvents(state, applyEffect(state, 'player-1', state.players[0].deck[0], effect));
 }
-for (const upgraded of [false, true]) test(`Calavera ${upgraded ? 'upgraded' : 'base'} summons and merges exact stats`, () => {
-  const amount = upgraded ? 2 : 1;
+for (const upgraded of [false, true]) test(`Calavera ${upgraded ? 'quest-completed base' : 'base'} summons and merges exact stats`, () => {
+  const amount = 1;
   const first = summon(setup(upgraded)); const zombie = first.players[0].board.find(c => c)!;
   assert.equal(zombie.currentCost, 1); assert.equal(zombie.currentAttack, amount); assert.equal(zombie.currentHealth, amount);
   const second = summon(first); const merged = second.players[0].board.find(c => c)!;
@@ -53,12 +53,12 @@ test('only allied retirements grow zombies and advance Calavera quest; DESTROY d
   const replay = resolveCardRetiredListeners(state, 'player-1', previous.players[0].board[1]!);
   assert.equal(replay.players[0].board[0]?.currentAttack, 2);
 });
-test('tenth allied retirement upgrades once; dead zombie cannot grow itself', () => {
+test('tenth allied retirement completes once and keeps base ability; dead zombie cannot grow itself', () => {
   const state = summon(setup()); state.players[0].champion!.questProgress = 9;
   const result = damage(state, 'SELF'); assert.equal(result.players[0].board[0], null);
   assert.equal(result.players[0].champion?.questProgress, 10); assert.equal(result.players[0].champion?.questCompleted, true);
   assert.equal(result.events.filter(e => e.type === 'CHAMPION_QUEST_COMPLETED').length, 1);
-  const after = summon(result); assert.equal(after.players[0].board[0]?.currentAttack, 2); assert.equal(after.players[0].board[0]?.currentHealth, 2);
+  const after = summon(result); assert.equal(after.players[0].board[0]?.currentAttack, 1); assert.equal(after.players[0].board[0]?.currentHealth, 1);
 });
 test('silence suppresses zombie retirement growth', () => {
   const state = summon(setup()); state.players[0].board[0]!.isSilenced = true;

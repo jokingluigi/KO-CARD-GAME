@@ -75,8 +75,7 @@ test("DB 챔피언을 직렬화 가능한 매치 스냅샷 정의로 변환한�
   assert.equal(definition.quest?.cardType, "WRESTLER");
   assert.equal(definition.quest?.progressPerEvent, 1);
   assert.deepEqual(definition.quest?.reward, { type: "UPGRADE_ABILITY", effects: [] });
-  assert.equal(definition.upgradedAbility?.name, "강화 지원");
-  assert.equal(definition.upgradedAbility?.cost, 1);
+  assert.equal(definition.upgradedAbility, null);
 });
 
 

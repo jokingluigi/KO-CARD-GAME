@@ -94,13 +94,7 @@ function ActiveQuestPresentation({
           <h2 className="ko-finisher-reward__name">{champion?.name ?? "Champion"}</h2>
           <p className="ko-finisher-reward__note">피니셔 카드 연계 전까지 아래 완료 효과가 적용돼요.</p>
           <p className="ko-finisher-reward__text">{champion ? championQuestRewardText(champion) : "피니셔 준비를 완료했습니다."}</p>
-          {reward?.type === "UPGRADE_ABILITY" && champion?.upgradedAbility ? (
-            <div className="ko-finisher-reward__upgrade">
-              <p className="ko-finisher-reward__upgrade-title">강화된 고유 능력</p>
-              {champion.upgradedAbility.cost !== undefined && <p className="mt-1 text-sm text-amber-300">비용 {champion.upgradedAbility.cost} 골드</p>}
-              <p className="ko-finisher-reward__upgrade-text">{champion.upgradedAbility.description}</p>
-            </div>
-          ) : reward?.type === "DIRECT_DEPLOY_CHAMPION_TOKEN" && token ? (
+          {reward?.type === "DIRECT_DEPLOY_CHAMPION_TOKEN" && token ? (
             <div className="mx-auto mt-5 w-40">
               <CardRenderer
                 cardId={token.id} cosmeticOwnerId={owner?.id}

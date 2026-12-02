@@ -108,9 +108,11 @@ const stats = (s: GameState, owner = 0) =>
 for (const owner of [0, 1])
   for (const upgraded of [false, true])
     for (const count of [2, 3, 4])
-      test(`${count} zombies all receive Calavera ${upgraded ? "awakened 2/2" : "normal 1/1"} absorption, owner ${owner}`, () => {
+      test(`${count} zombies all receive Calavera ${upgraded ? "explicit replacement 2/2" : "normal 1/1"} absorption, owner ${owner}`, () => {
         const s = setup(count, owner);
         s.players[owner].champion!.questCompleted = upgraded;
+        if(upgraded){const champion=s.players[owner].champion!;champion.abilityOverride={...champion.ability,id:'explicit-two-zombie',effects:champion.ability.effects.map(e=>e.type==='STRUCTURED' && e.action==='SUMMON'?{...e,values:{...e.values,generatedModifiers:{attack:1,health:1}}}:e)};}
+
         const prior = JSON.stringify(s),
           n = cast(s, owner),
           bonus = upgraded ? 2 : 1;

@@ -1,3 +1,4 @@
+import {getActiveCardAbilities} from '../cards/granted-text';
 import {presentationHealingAfter} from "./presentation-health";
 import type { CardInstance } from '../cards/types';
 import type { NewCardRule } from '../cards/new-card-effects';
@@ -7,7 +8,9 @@ export function hasNewCardRule(card:CardInstance|null|undefined,rule:NewCardRule
   return Boolean(card && !card.isAbilityDisabled && ((!card.isSilenced && card.contentRule===rule) || card.grantedText?.contentRule===rule));
 }
 export function silenceDamageReduction(target:CardInstance,source?:CardInstance):number {
-  return hasNewCardRule(target,'사일런스') && source?.isSilenced ? 2 : 0;
+  if(!source?.isSilenced || target.isAbilityDisabled)return 0;
+  const passive=getActiveCardAbilities(target).find(a=>'silencedSourceDamageReduction' in a);
+  return passive && 'silencedSourceDamageReduction' in passive ? passive.silencedSourceDamageReduction??0 : hasNewCardRule(target,'사일런스') ? 2 : 0;
 }
 export function healingTurn(state:GameState):number {
   for(let i=state.events.length-1;i>=0;i--) {
@@ -37,8 +40,15 @@ export function healNewCardAware(state:GameState,playerId:string,amount:number,t
 }
 
 /** Incoming vulnerability is a field aura, independent of temporary damage modifiers. */
-export function madokawaIncomingBonus(state:GameState,playerId:string,target:CardInstance):number {
-  return state.players.find(p=>p.id===playerId)?.board.reduce((sum,c)=>sum+(
-    c && c.instanceId!==target.instanceId && hasNewCardRule(c,'마도카와') && /받는\s*데미지가/u.test(c.grantedText?.rulesText ?? state.cardPool?.find(d=>d.id===c.definitionId)?.rulesText ?? '')
-      ? Number((c.grantedText?.rulesText ?? state.cardPool?.find(d=>d.id===c.definitionId)?.rulesText ?? '').match(/받는\s*데미지가\s*(\d+)/u)?.[1] ?? 0) : 0),0) ?? 0;
+export function madokawaIncomingBonus(state:GameState,playerId:string,target?:CardInstance):number {
+ return state.players.find(p=>p.id===playerId)?.board.reduce((sum,c)=>{
+  if(!c || c.instanceId===target?.instanceId || c.isAbilityDisabled)return sum;
+  const ability=getActiveCardAbilities(c).find(a=>'incomingDamageAura' in a);
+  if(ability && 'incomingDamageAura' in ability && ability.incomingDamageAura){
+   return sum + (target || ability.incomingDamageAura.includeChampion ? ability.incomingDamageAura.amount : 0);
+  }
+  // Old serialized matches retain the previous wrestler-only aura behavior.
+  const text=c.grantedText?.rulesText ?? state.cardPool?.find(d=>d.id===c.definitionId)?.rulesText ?? '';
+  return sum+(target && hasNewCardRule(c,'마도카와') && /받는\s*데미지가/u.test(text) ? Number(text.match(/받는\s*데미지가\s*(\d+)/u)?.[1] ?? 0):0);
+ },0) ?? 0;
 }

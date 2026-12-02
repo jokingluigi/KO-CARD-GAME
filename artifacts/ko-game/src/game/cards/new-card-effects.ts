@@ -62,7 +62,7 @@ export function newCardImplementation(card: PublishedCardRecord): {rule:NewCardR
     case '좀비 감염': return {rule,abilities:enter(fx('TRANSFORM_TARGET',board('ALL','PLAYER_CHOICE'),{definitionRef:{name:'좀비'}}))};
     case '카산드라': { const scope: StructuredTarget = /내\s*손과\s*필드/u.test(card.text) ? {...authority,zones:['HAND','BOARD'],zone:undefined,owner:'SELF',count:100} : authority; return {rule,abilities:[...enter(fx('BUFF',scope,{attack:0,health:1}),fx('ADD_KEYWORD',scope,{keyword:'REGEN'})),...end(fx('HEAL',{zone:'CHARACTER',owner:'SELF',selection:'ALL',count:5},{amount:1}))]}; }
     case '헬뻑': return {rule,abilities:end(fx('DAMAGE',board('ALL'),{amount:1}))};
-    case '마도카와': return {rule,abilities:[{trigger:'ENTER_FIELD',effects:[fx('ADD_DAMAGE_MODIFIER',undefined,{amount:Number(card.text.match(/데미지가\s*(\d+)\s*증가/u)?.[1] ?? 3),damageSource:'ALL'})]}]};
+    case '마도카와': return {rule,abilities:[{trigger:'ENTER_FIELD',incomingDamageAura:{amount:Number(card.text.match(/받는\s*데미지가\s*(\d+)/u)?.[1] ?? 0),includeChampion:/아군\s*전체/u.test(card.text)},effects:[fx('ADD_DAMAGE_MODIFIER',undefined,{amount:Number(card.text.match(/데미지가\s*(\d+)\s*증가/u)?.[1] ?? 3),damageSource:'ALL'})]}]};
     // These use small runtime hooks around the existing damage/retire/generation executors.
     case 'DEATH': case '지뢰닷!!!': return {rule,abilities:[{trigger:'TURN_END',condition:{type:'SOURCE_IN_HAND'},effects:[]}]};
     case '냥냥 펀치': return {rule,abilities:enter({type:'SCRIPT',script:{version:'SCRIPT_V1',trigger:'ENTER_FIELD',steps:[{type:'REPEAT',count:{kind:'CONSTANT',value:5},steps:[{type:'EFFECT',effect:{action:'DAMAGE',target:{zone:'CHARACTER',owner:'ENEMY',selection:'RANDOM',randomScope:'FULL',count:1},values:{amount:1}}}]}]}})};

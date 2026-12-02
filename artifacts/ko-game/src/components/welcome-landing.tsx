@@ -30,7 +30,7 @@ const pictures = {
     file: "practice-finisher.webp",
     title: "각성과 피니셔",
     text: "챔피언마다 정해진 조건을 달성하고, 고유한 보상으로 승부를 뒤집으세요.",
-    alt: "실제 챔피언 실습: 피니셔 준비를 달성한 뒤 강화된 고유 능력",
+    alt: "실제 챔피언 실습: 피니셔 준비 조건과 챔피언 능력",
     icon: Zap,
   },
 };

@@ -1,3 +1,4 @@
+import {reviewedDecember2Abilities} from './reviewed-admin-content-20261202';
 import { CARD_TEXT_REVISIONS_20261120 } from './card-text-revisions-20261120';
 import {reviewedNovember19Abilities} from './reviewed-admin-content-20261119';
 import {reviewedNovember25Abilities} from './reviewed-admin-content-20261125';
@@ -237,6 +238,9 @@ function normalizeAnywhereTargets<T>(value: T): T {
 }
 
 export function cardRecordToDefinition(card: PublishedCardRecord): CardDefinition {
+  // An explicitly reviewed rule change supersedes an old implementation-text
+  // snapshot. Unreviewed cosmetic rewordings retain the existing fallback below.
+  if (reviewedDecember2Abilities(card)) return cardRecordToDefinitionFromText(card);
   const revision = CARD_TEXT_REVISIONS_20261120[card.id];
   if (revision && card.text === revision.to) {
     // Reworded for readability only: resolve effects from the reviewed wording, show the new one.
@@ -256,7 +260,8 @@ export function cardRecordToDefinition(card: PublishedCardRecord): CardDefinitio
 }
 
 export function cardRecordToDefinitionFromText(card: PublishedCardRecord): CardDefinition {
-  const balanceAbilities=reviewedNovember25Abilities(card) ?? reviewedNovember19Abilities(card) ?? reviewedNovember18Abilities(card) ?? reviewedNovember11Abilities(card);
+  const balanceAbilities=reviewedDecember2Abilities(card) ?? reviewedNovember25Abilities(card) ?? reviewedNovember19Abilities(card) ?? reviewedNovember18Abilities(card) ?? reviewedNovember11Abilities(card);
+  if(card.id==='06356c51-b4ab-4b36-af7d-7c5e2f1b416b' && reviewedDecember2Abilities(card))card={...card,keywords:[...new Set([...card.keywords,'COUNTDOWN' as const])],effectConfig:{...card.effectConfig,countdownTurns:2}};
   if(balanceAbilities?.some(a=>'invulnerableWhileOtherAllyTag' in a && a.invulnerableWhileOtherAllyTag))card={...card,keywords:card.keywords.filter(k=>k!=='IMMUNE')};
   const awakening = createAwakeningCards().find(definition => definition.id === card.id);
   if (awakening) {
@@ -361,7 +366,7 @@ export function cardRecordToDefinitionFromText(card: PublishedCardRecord): CardD
       ...(['TANK', 'HEALER', 'DEALER'].includes(String(card.effectConfig.awakeningStage)) ? { awakeningStage: card.effectConfig.awakeningStage as 'TANK' | 'HEALER' | 'DEALER' } : {}),
       keywords: [...new Set([...(reviewedCurrentAdminKeywords(card) ?? repairedLegacyCardKeywords(card)), ...(programAbilities || balanceAbilities?.some(a=>a.effects.some(e=>e.type==='STRUCTURED'&&e.action==='PROGRAM')) ? ['PROGRAM' as const] : [])])],
        tags: Array.isArray(card.tags) ? [...card.tags] : [],
-      ...(implementation ? {contentRule: implementation.rule} : {}),
+      ...(implementation ? {contentRule: implementation.rule} : balanceAbilities && card.id==='55e36a1b-9b1d-4ab1-ba42-f097ba4449b5' ? {contentRule:'사일런스' as const} : {}),
       abilities: (balanceAbilities ?? programAbilities ?? latestReviewed ?? reviewedOctober24Abilities(card) ?? reviewedOctober21Abilities(card) ?? reviewedCurrent ?? reviewedAdmin ?? reviewedContentAbilities(card) ?? textCardAbilities(card) ?? implementation?.abilities ?? repairedLegacyCardAbilities(card) ?? (zombieAbsorption
         ? [{ trigger: 'ENTER_FIELD' as const, effects: [{ type: 'STRUCTURED' as const,
             action: 'COPY_BEST_STATS' as const,

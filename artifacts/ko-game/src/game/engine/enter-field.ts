@@ -20,6 +20,7 @@ export function enterField(
   },
   chosenTargetInstanceIds?: string[],
   entryCause: EntryCause = 'PLAY_FROM_HAND',
+  resolveEntryEffects = false,
 ): GameState {
   const player = state.players.find((candidate) => candidate.id === playerId);
 
@@ -74,7 +75,7 @@ export function enterField(
   };
 
   const enteredState = refreshPersistentFieldGrants(fieldState);
-  const afterEnter = entryCause === 'PLAY_FROM_HAND' || entryCause === 'CHAMPION_DEPLOY'
+  const afterEnter = resolveEntryEffects || entryCause === 'PLAY_FROM_HAND' || entryCause === 'CHAMPION_DEPLOY'
     ? resolveTriggeredAbilities(
       enteredState,
       playerId,

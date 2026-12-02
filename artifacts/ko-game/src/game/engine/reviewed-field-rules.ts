@@ -1,9 +1,20 @@
+import {silenceCard,isCardSilenceImmune} from './card-status';
 import type { GameState } from '../types/game-state';
 import { getActiveCardAbilities, getActiveCardKeywords } from '../cards/granted-text';
 import { hasCardTag } from '../cards/tags';
 
 /** Grants are acquired once per field entry and persist after their condition leaves. */
 export function refreshPersistentFieldGrants(state: GameState): GameState {
+ // Zero-attack silence is a field rule, not a positive-stat-change listener.
+ // Re-evaluate after entry, weakening and other normal effect mutations.
+ for(const owner of state.players){
+  const current=state.players.find(p=>p.id===owner.id)!;
+  if(!current.board.some(c=>c && c.currentHealth>0 && !c.isAbilityDisabled && getActiveCardAbilities(c).some(a=>'silenceZeroAttackEnemies' in a && a.silenceZeroAttackEnemies)))continue;
+  for(const enemy of state.players.filter(p=>p.id!==owner.id))for(const c of enemy.board){
+   if(c && c.currentHealth>0 && c.currentAttack<=0 && (!c.isSilenced || c.grantedText) && !isCardSilenceImmune(state,c))state=silenceCard(state,c.instanceId);
+  }
+ }
+
  const keys = new Set(state.consumedNewCardEventKeys ?? []);
  let changed = false;
  const players = state.players.map(player => {

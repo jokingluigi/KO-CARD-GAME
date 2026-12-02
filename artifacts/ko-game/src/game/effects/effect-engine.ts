@@ -2236,13 +2236,13 @@ function applyEffectInternal(
   if (effect.type === 'STRUCTURED') {
     if(effect.values?.balance){const resolved=applyBalanceEffect(state,playerId,sourceCard,effect,chosenTargetInstanceIds,triggerContext,
       (s,actor,e,ids,context)=>applyEffect(s,playerId,actor,e,ids,context),
-      (s,owner,card,slot,cause)=>enterField(s,owner,card,slot,{type:'CARD',cardInstanceId:sourceCard.instanceId},undefined,cause),
+      (s,owner,card,slot,cause)=>enterField(s,owner,card,slot,{type:'CARD',cardInstanceId:sourceCard.instanceId},undefined,cause,effect.values?.balance?.triggerEnter===true),
       (s,card,trigger)=>{const parent=s.targetingState;const child=resolveTriggeredAbilities({...s,targetingState:undefined},playerId,card,trigger);return child.targetingState?.active&&parent?appendEffectContinuation(child,parent):{...child,targetingState:child.targetingState??parent};});if(resolved)return resolved;}
     if(effect.action==='PROGRAM')return resolvePendingEffects({...state,targetingState:{active:true,playerId,sourceInstanceId:sourceCard.instanceId,sourceCard,effects:[effect],effectIndex:0,selectedTargetIds:[],lastTargetIds:[],validTargetIds:[],minTargets:0,maxTargets:0,mandatory:true,cancelable:false,continuation:state.targetingState}});
     if (effect.action === 'REPLACE_CHAMPION_ABILITY') {
       const config=effect.values?.abilityReplacement,owner=state.players.find(p=>p.id===playerId);
       if(!owner?.champion || !validAbilityReplacement(config))return state;
-      const replacement='variant' in config ? (config.variant==='UPGRADED'?owner.champion.upgradedAbility:owner.champion.ability) : {
+      const replacement='variant' in config ? (config.variant==='UPGRADED'?null:owner.champion.ability) : {
         ...config.ability, effects:config.ability.effects.map(e=>({type:'STRUCTURED' as const,action:e.action,target:e.target,values:e.values,conditions:e.conditions} as Extract<CardEffect,{type:'STRUCTURED'}>)),
       };
       if(!replacement)return state;
@@ -2360,7 +2360,7 @@ function applyEffectInternal(
     const referenceAmount = effect.action === 'BUFF' && effect.values?.reference && effect.values.referenceStat
       ? referenceStatValue(state, triggerContext, sourceCard, effect.values.reference, effect.values.referenceStat)
       : 0;
-    const damageAmount = effect.action === 'DAMAGE'
+    let damageAmount = effect.action === 'DAMAGE'
       ? amount + getDamageModifierBonus(state, playerId, sourceCard)
       : amount;
     const definition = resolveCardDefinition(state, effect.values?.definition, effect.values?.definitionRef,
@@ -2817,6 +2817,7 @@ function applyEffectInternal(
       return healNewCardAware(state, targetOwner, amount);
     }
     if (zones.length === 1 && zones[0] === 'PLAYER') {
+      if(effect.action==='DAMAGE' && target.owner==='SELF' && damageAmount>0)damageAmount+=madokawaIncomingBonus(state,targetOwner);
       if (effect.action === 'BUFF' && target.owner === 'SELF' && (effect.values?.health ?? 0) > 0) {
         const healthGain = effect.values!.health!;
         return { ...state,
@@ -2841,7 +2842,7 @@ function applyEffectInternal(
       if (target.owner === 'SELF' && effect.action === 'DAMAGE') {
         const directChampion = candidatePlayer.board.find((card) => card?.isDirectDeployedChampion);
         const health = directChampion
-          ? directChampion.currentHealth - amount
+          ? directChampion.currentHealth - damageAmount
           : candidatePlayer.health - damageAmount;
         const defeated = health <= 0;
         const winner = state.players.find((player) => player.id !== targetOwner);
@@ -3179,6 +3180,13 @@ function applyEffectInternal(
       if(!effect.values?.replacementLowerCostSummon)return returned;
       const selected=moved[0]!;
       if(selected.zone!=='BOARD'||selected.card.boardSlot===null)return returned;
+      if(effect.values?.replacementFromDeck){
+        const owner=returned.players.find(p=>p.id===playerId)!;
+        const candidate=shuffle(owner.deck.filter(c=>c.instanceId!==selected.card.instanceId && c.cardType==='WRESTLER' && c.currentCost<selected.card.currentCost),randomForEffect(state,sourceCard,effect))[0];
+        if(!candidate)return returned;
+        const prepared={...returned,players:returned.players.map(p=>p.id===playerId?{...p,deck:p.deck.filter(c=>c.instanceId!==candidate.instanceId)}:p)};
+        return enterField(prepared,playerId,candidate,selected.card.boardSlot,{type:'CARD',cardInstanceId:sourceCard.instanceId},undefined,'SUMMON');
+      }
       const definitions=getRandomCardGenerationCandidates(state.cardPool??definitionsFromState(state),{randomScope:'STANDARD',cardType:'WRESTLER'}).filter(definition=>definition.cost<selected.card.currentCost);
       const definition=shuffle(definitions,randomForEffect(state,sourceCard,effect))[0];
       return definition ? applyEffect(returned,playerId,sourceCard,{type:'STRUCTURED',action:'SUMMON',values:{definitionRef:{id:definition.id},count:1,summonBoardSlot:selected.card.boardSlot}},undefined,triggerContext) : returned;
@@ -3692,7 +3700,7 @@ function applyEffectInternal(
             if (effect.action === 'DISABLE_ABILITY') return { ...card, isAbilityDisabled: true };
             if (effect.action === 'WEAKEN_TO_STUN_SILENCE') {
               const attack = Math.max(0, card.currentAttack - amount);
-              return finish(attack === 0 ? { ...card, currentAttack: attack, isStunned: true, isSilenced: isCardSilenceImmune(state,card)?card.isSilenced:true } : { ...card, currentAttack: attack });
+              return finish(attack === 0 ? { ...card, currentAttack: attack, isStunned: effect.values?.silenceOnly ? card.isStunned : true, isSilenced: isCardSilenceImmune(state,card)?card.isSilenced:true } : { ...card, currentAttack: attack });
             }
              if (effect.action === 'BUFF') {
                if (effect.values?.healthUntilOwnerTurnStart && card.temporaryStatModifiers?.some(modifier=>modifier.untilOwnerTurnStart)) return card;
@@ -3834,9 +3842,10 @@ function applyEffectInternal(
 
     const directChampion =
       opponent.board.find((card) => card?.isDirectDeployedChampion) ?? null;
+    const incomingAmount=effect.amount+(effect.amount>0 ? madokawaIncomingBonus(state,opponent.id):0);
     const remainingHealth = directChampion
-      ? directChampion.currentHealth - effect.amount
-      : opponent.health - effect.amount;
+      ? directChampion.currentHealth - incomingAmount
+      : opponent.health - incomingAmount;
     const defeated = remainingHealth <= 0;
 
     const damagedState: GameState = {
@@ -3891,7 +3900,7 @@ function applyEffectInternal(
             ? { type: 'CARD', cardInstanceId: directChampion.instanceId }
             : { type: 'PLAYER', playerId: opponent.id },
           reason: 'CARD_EFFECT',
-          amount: effect.amount,
+          amount: incomingAmount,
           sourceContext: sourceContextFor(playerId, sourceCard, triggerContext),
         },
         ...(defeated && directChampion
@@ -4118,6 +4127,7 @@ export function resolveTriggeredAbilities(
       if (condition.type === 'SOURCE_ON_LEFT_SIDE' && (card.boardSlot === null || card.boardSlot > 1)) return false;
       if (condition.type === 'SOURCE_ON_RIGHT_SIDE' && (card.boardSlot === null || card.boardSlot < 2)) return false;
       if (condition.type === 'COMBAT_HIT' && !options.attackerInstanceId)return false;
+      if (condition.type === 'ATTACK_TARGET_TAG' && !state.players.some(p=>p.board.some(c=>c && options.chosenTargetInstanceIds?.includes(c.instanceId) && matchesStateCardTagFilter(state,c,{tagsAny:[condition.tag]}))))return false;
       if (condition.type === 'REMOVED_TARGET_TAG' && !options.removedTarget?.tags?.includes(condition.tag))return false;
       if (condition.type === 'REMOVED_TARGET_KEYWORD' && (!options.removedTarget || !getActiveCardKeywords(options.removedTarget).includes(condition.keyword)))return false;
       if (condition.type === 'BASE_COST_GTE' && (options.baseCost ?? 0) < condition.amount) return false;

@@ -20,8 +20,8 @@ function fixture(upgraded = false) {
   return state;
 }
 for (const upgraded of [false, true]) {
-  const amount = upgraded ? 2 : 1;
-  test(`Purple Rain portrait ${amount}: damage, draw and discount only the drawn card`, () => {
+  const amount = 1;
+  test(`Purple Rain ${upgraded ? "quest-completed" : "base"} portrait ${amount}: damage, draw and discount only the drawn card`, () => {
     const state = fixture(upgraded); const oldHand = state.players[0].hand;
     const drawn = state.players[0].deck[0]; const health = state.players[0].health;
     const start = useChampionAbility(state, 'player-1'); assert.ok(start.success); if (!start.success) return;
@@ -33,7 +33,7 @@ for (const upgraded of [false, true]) {
     for (const c of oldHand) assert.equal(result.players[0].hand.find(x => x.instanceId === c.instanceId)?.currentCost, c.currentCost);
     assert.equal(result.players[0].champion?.questProgress, upgraded ? 0 : 1);
   });
-  test(`Purple Rain wrestler ${amount}: damage and attack buff`, () => {
+  test(`Purple Rain ${upgraded ? "quest-completed" : "base"} wrestler ${amount}: damage and attack buff`, () => {
     const state = fixture(upgraded); const start = useChampionAbility(state, 'player-1'); assert.ok(start.success); if (!start.success) return;
     const result = processChampionQuestEvents(state, selectEffectTarget(start.state, 'ally'));
     assert.equal(result.players[0].board[0]?.currentHealth, 10 - amount);

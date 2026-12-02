@@ -168,12 +168,7 @@ export function championRecordToDefinition(record: PublishedChampionRecord): Cha
       ? ability(record.id + '-game-start', record.gameStartAbilityName?.trim() || '게임 시작 능력', 0,
           record.gameStartAbilityText ?? '', isAutomaticChampionStartConfig(record.gameStartAbilityEffects) ? record.gameStartAbilityEffects ?? null : null, record.championTokenDefinitionId) : null,
     quest,
-    upgradedAbility: record.upgradedAbilityName
-      ? ability(`${record.id}-ability-upgraded`, record.upgradedAbilityName,
-          record.upgradedAbilityCost ?? record.abilityCost,
-          record.upgradedAbilityText ?? "", record.upgradedAbilityEffects,
-          record.championTokenDefinitionId)
-      : null,
+    upgradedAbility: null,
     championTokenDefinitionId: record.championTokenDefinitionId,
     questCompleteAudioAssetId: record.questCompleteAudioAssetId,
     questCompleteAudioUrl: record.questCompleteAudioUrl,
@@ -192,7 +187,7 @@ export function championRecordToDefinition(record: PublishedChampionRecord): Cha
         values: { amount, purpleRainFollowup: true } }],
     });
     definition.ability = makeAbility(1, false);
-    definition.upgradedAbility = makeAbility(2, true);
+
     definition.quest = { id: `${record.id}-quest`, name: record.questName || '자해 8회',
       description: '이번 게임에서 내 카드 또는 챔피언 효과로 내 챔피언 또는 아군 선수가 피해를 총 8회 받으세요. 상대 효과와 전투 피해는 제외합니다.',
       rewardText: '고유 능력이 강화됩니다.', trackedEvent: 'DAMAGE_DEALT', selfEffectDamage: true,
@@ -210,7 +205,7 @@ export function championRecordToDefinition(record: PublishedChampionRecord): Cha
       } }],
     });
     definition.ability = summon(1, false);
-    definition.upgradedAbility = summon(2, true);
+
     definition.quest = { id: `${record.id}-quest`, name: record.questName || '아군 리타이어 10회',
       description: '이번 게임에서 아군 선수가 총 10회 리타이어하세요. DESTROY는 포함하지 않습니다.',
       rewardText: '고유 능력이 강화됩니다.', trackedEvent: 'CARD_RETIRED', cardType: 'WRESTLER',

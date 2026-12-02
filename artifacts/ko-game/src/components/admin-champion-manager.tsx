@@ -234,7 +234,7 @@ export function AdminChampionManager({ onUnauthorized, editOnly = false, onDone 
       setError(reason instanceof Error ? reason.message : "업로드가 완료되지 않아 저장하지 못했습니다.");
       return;
     }
-    const currentForm = formRef.current;
+    const currentForm = {...formRef.current, upgradedAbilityName:null, upgradedAbilityCost:null, upgradedAbilityText:null, upgradedAbilityEffects:null};
     const imageAssetId = currentForm.imageAssetId?.trim() || null;
     const imageUrl = currentForm.imageUrl?.trim() || null;
     const completedPortraitAssetId = currentForm.questCompletedPortraitAssetId?.trim() || null;
@@ -356,8 +356,8 @@ export function AdminChampionManager({ onUnauthorized, editOnly = false, onDone 
         presentationLines: champion.presentationLines ?? {},
       questCondition: champion.questCondition, questProgressRequired: champion.questProgressRequired,
       questRewardText: champion.questRewardText, questRewardEffects: champion.questRewardEffects,
-      upgradedAbilityName: champion.upgradedAbilityName, upgradedAbilityCost: champion.upgradedAbilityCost,
-      upgradedAbilityText: champion.upgradedAbilityText, upgradedAbilityEffects: champion.upgradedAbilityEffects,
+      upgradedAbilityName: null, upgradedAbilityCost: null,
+      upgradedAbilityText: null, upgradedAbilityEffects: null,
        championTokenDefinitionId: champion.championTokenDefinitionId,
         isCraftable: champion.isCraftable !== false,
         isStarterGrant: champion.isStarterGrant ?? false,
@@ -609,9 +609,7 @@ export function AdminChampionManager({ onUnauthorized, editOnly = false, onDone 
 <EffectField title="게임 시작 능력 효과" value={form.gameStartAbilityText ?? ""} onChange={v=>update("gameStartAbilityText",v)} /></>,
 <><ChampionPreparationEditor value={form} onChange={patch=>replaceForm({...formRef.current,...patch})} cards={tokenCards}
  reward={<EffectField title="준비 완료 효과" value={form.questRewardText??""} onChange={v=>update("questRewardText",v)} />}
- ability={<><label className="md:col-span-2 flex items-center gap-2"><input type="checkbox" checked={Boolean(form.upgradedAbilityName)} onChange={e=>update("upgradedAbilityName",e.target.checked ? "강화 고유 능력" : null)}/>완료 후 강화 고유 능력 사용</label>
-<label>강화 능력 비용<input type="number" className={input} value={form.upgradedAbilityCost??""} onChange={e=>update("upgradedAbilityCost",e.target.value===""?null:Number(e.target.value))}/></label>
-<EffectField title="강화 고유 능력" value={form.upgradedAbilityText??""} onChange={v=>update("upgradedAbilityText",v)} /></>}
+ ability={null}
  presentation={<AdminAudioField
            title="챔피언 피니셔 준비 완료 음악"
            value={{

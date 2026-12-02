@@ -614,13 +614,13 @@ export function applyBalanceEffect(
     }
     case "RETIRE_HEAL_UPGRADE": {
       if (!found) return state;
-      let n = chosen(state, "RETIRE", {});
+      let n = chosen(state, c.destroy ? "DESTROY" : "RETIRE", {});
       if (
         n.events
           .slice(state.events.length)
           .some(
             (e) =>
-              e.type === "CARD_RETIRED" &&
+              e.type === (c.destroy ? "CARD_DESTROYED" : "CARD_RETIRED") &&
               e.cardInstanceId === found.card.instanceId,
           )
       )
@@ -860,7 +860,8 @@ export function applyBalanceEffect(
     case "SUMMON_RANDOM_ADJACENT": {
       if (source.boardSlot === null) return state;
       let n = state;
-      for (const slot of [source.boardSlot - 1, source.boardSlot + 1]) {
+      const slots=c.side==='LEFT' ? [source.boardSlot-1] : c.side==='RIGHT' ? [source.boardSlot+1] : [source.boardSlot-1,source.boardSlot+1];
+      for (const slot of slots) {
         if (
           slot < 0 ||
           slot > 3 ||

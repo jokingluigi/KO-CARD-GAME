@@ -326,7 +326,7 @@ function attackInternal(
     );
     const awakeningPrevented = hasAwakeningInvulnerability(state, target.playerId);
     const attackerDamage = awakeningPrevented ? 0 : Math.max(0, attacker.currentAttack +
-      getDamageModifierBonus(state, attackingPlayerId, attacker));
+      getDamageModifierBonus(state, attackingPlayerId, attacker) + (attacker.currentAttack>0 ? madokawaIncomingBonus(state,target.playerId):0));
     const preDamageTriggered = directChampion
       ? resolveTriggeredAbilities(state, target.playerId, directChampion, 'BEFORE_DAMAGE')
       : state;

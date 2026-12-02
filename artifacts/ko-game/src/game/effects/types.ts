@@ -54,6 +54,8 @@ export type CardEffect =
          buffFromReservedGold?: boolean;
          healToFull?: boolean;
          replacementLowerCostSummon?: boolean;
+         replacementFromDeck?: boolean;
+         silenceOnly?: boolean;
          summonBoardSlot?: number;
          additionalWrestlerAttack?: number;
          drawSourceFromDeck?: boolean;
@@ -78,6 +80,7 @@ export type CardEffect =
 export type CardAbility =
   | {
       trigger: 'ENTER_FIELD';
+      incomingDamageAura?:{amount:number;includeChampion:boolean};
       effects: CardEffect[];
       oncePerTurn?: boolean;
       condition?: AbilityCondition;
@@ -116,6 +119,9 @@ export type CardAbility =
           incomingDamageLimitPerTurn?: number;
           maximumDamagePerHit?:number;
           waiveUpgradeCost?:boolean;
+          silencedSourceDamageReduction?:number;
+          silenceZeroAttackEnemies?:boolean;
+          incomingDamageAura?:{amount:number;includeChampion:boolean};
           invulnerableWhileOtherAllyTag?:string;
           absorbDestroyedTargetStats?:boolean;
           cardGainGrowth?:{attack:number;health:number};
@@ -133,6 +139,7 @@ export type CardAbility =
   | {
       /** A reusable condition around any normal triggered ability. */
       trigger: 'ENTER_FIELD';
+      incomingDamageAura?:{amount:number;includeChampion:boolean};
       effects: CardEffect[];
       oncePerTurn?: boolean;
       condition?: AbilityCondition;
@@ -141,6 +148,7 @@ export type CardAbility =
 export type AbilityCondition =
   | {type:'COMBAT_HIT'}
   | {type:'REMOVED_TARGET_TAG';tag:string}
+  | {type:'ATTACK_TARGET_TAG';tag:string}
   | {type:'REMOVED_TARGET_KEYWORD';keyword:CardKeyword}
   | { type: 'BASE_COST_GTE'; amount: number }
   | { type: 'SOURCE_ON_LEFT_SIDE' }
