@@ -437,7 +437,7 @@ test("durable progression survives runtime reload, uses captured configuration a
     1,
   );
 });
-test("actual WebSocket clients negotiate compact catalogs, atomically target and report client timing", async () => {
+test("actual protocol 1 and 2 WebSocket clients share actions while protocol 2 compacts champions", async () => {
   const { WebSocket } =
     await import("../../artifacts/api-server/node_modules/ws/wrapper.mjs");
   const { attachOnlineMatchWebSocket } =
@@ -490,7 +490,7 @@ test("actual WebSocket clients negotiate compact catalogs, atomically target and
         JSON.stringify({
           type: "SUBSCRIBE",
           matchId: r.matchId,
-          catalogProtocol: 1,
+          catalogProtocol: socket === own ? 2 : 1,
         }),
       );
     for (const socket of sockets)
@@ -519,6 +519,10 @@ test("actual WebSocket clients negotiate compact catalogs, atomically target and
       own.raw.find((m) => m.type === "ACTION_ACCEPTED").state.cardPool,
       undefined,
     );
+    assert.ok(a.state.championPool.length > 0);
+    assert.deepEqual(a.state.championPool, b.state.championPool);
+    assert.equal(own.raw.find(m => m.type === "ACTION_ACCEPTED").state.championPool, undefined);
+    assert.ok(other.raw.find(m => m.type === "ACTION_ACCEPTED").state.championPool.length > 0);
     assert.equal(b.state.players[0].hand.hidden, true);
     own.send(
       JSON.stringify({

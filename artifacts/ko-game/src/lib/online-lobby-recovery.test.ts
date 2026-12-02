@@ -14,7 +14,8 @@ test("socket error reconnects even when close event is delayed; stale events do 
     constructor() { sockets.push(this); }
     addEventListener(type: string, fn: Function) { this.listeners.set(type, fn); }
     close() { this.closed = true; this.readyState = 3; }
-    send() {}
+    sent: any[] = [];
+    send(data: string) { this.sent.push(JSON.parse(data)); }
     emit(type: string) { if(type === "open") this.readyState = 1; this.listeners.get(type)?.({}); }
   }
   const module = { exports: {} as any };
@@ -22,6 +23,8 @@ test("socket error reconnects even when close event is delayed; stale events do 
   const client = module.exports.getOnlineLobbyClient();
   const errors: any[] = []; client.onMessage((message: any) => errors.push(message));
   client.connect(); sockets[0].emit('open'); assert.equal(client.state, 'open');
+  client.send({ type: 'SUBSCRIBE', matchId: 'match' });
+  assert.equal(sockets[0].sent.at(-1).catalogProtocol, 2);
   sockets[0].emit('error'); assert.equal(client.state, 'error'); assert.equal(sockets[0].closed, true); assert.ok(retry);
   for (let i = 0; i < 3; i++) {
     assert.equal(client.send({type: 'RESYNC', matchId: 'match'}), false);
