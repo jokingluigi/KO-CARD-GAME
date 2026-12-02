@@ -125,6 +125,9 @@ export function sanitizeGameStateForViewer(state: GameState, viewerId: string): 
     : undefined;
   return {
     ...publicState,
+    // Draft definitions may be offered by a FULL roll. Reveal only offered/active identities.
+    championPool: state.championPool?.filter(c => c.status === 'PUBLISHED' || c.status === undefined ||
+      state.players.some(p => p.champion?.id === c.id) || targetingState?.championChoice?.definitionIds.includes(c.id)),
     waitingForFinisherCastPlayerId: hasPendingFinisherCast(state) || state.targetingState?.catalogChoice || state.targetingState && (state.targetingState.minTargets>0 && state.targetingState.maxTargets>state.targetingState.minTargets) ? state.targetingState?.playerId : undefined,
     waitingForChampionChoicePlayerId: state.targetingState?.championChoice ? state.targetingState.playerId : undefined,
     waitingForFinisherPlayerId: state.targetingState?.finisherChoice ? state.targetingState.playerId : undefined,

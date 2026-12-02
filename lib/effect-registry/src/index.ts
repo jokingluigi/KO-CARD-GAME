@@ -256,6 +256,7 @@ export type StructuredEffectValues = {
   /** Fixed replacement, or a mandatory choice from distinct published champions. */
   championDefinitionId?: string;
   championChoiceCount?: number;
+  championRandomScope?: "STANDARD" | "FULL";
   programCost?: number;
   programEffects?: StructuredQueuedEffect[];
   abilityReplacement?: AbilityReplacement;
@@ -330,7 +331,7 @@ const SCRIPT_FILTER_KEYS = new Set(["isGenerated", "minBaseCost", "minCost", "ma
 const SCRIPT_VALUE_KEYS = new Set(["kind", "value", "resultId", "offset", "left", "right"]);
 const SCRIPT_HISTORY_KEYS = new Set(["scope", "eventType", "owner", "cardType", "tag", "operation", "stat"]);
 const SCRIPT_EFFECT_KEYS = new Set(["action", "target", "values"]);
-const SCRIPT_EFFECT_VALUE_KEYS = new Set(["championDefinitionId", "championChoiceCount", "programCost", "programEffects", "abilityReplacement",
+const SCRIPT_EFFECT_VALUE_KEYS = new Set(["championRandomScope", "championDefinitionId", "championChoiceCount", "programCost", "programEffects", "abilityReplacement",
   "amount", "amountExpression", "attack", "attackExpression", "health", "healthExpression", "countExpression",
   "attackMultiplier", "healthMultiplier", "stat", "duration", "currentHealthOnly", "maxHealth", "maxHealthExpression",
   "keyword", "damageSource", "reference", "referenceStat", "amountReference", "minimum", "temporaryCost",
@@ -564,8 +565,9 @@ export const ACTION_SCHEMAS: Record<Action, EffectActionSchema> = {
   GRANT_RANDOM_CARD_TEXT: { target: true },
 };
 
-export function validChampionChange(value: unknown): value is Record<string, unknown> & {championDefinitionId?: string; championChoiceCount?: number} {
+export function validChampionChange(value: unknown): value is Record<string, unknown> & {championDefinitionId?: string; championChoiceCount?: number; championRandomScope?: "STANDARD" | "FULL"} {
   if (!isRecord(value)) return false;
+  if (value.championRandomScope !== undefined && !["STANDARD", "FULL"].includes(value.championRandomScope as string)) return false;
   const fixed = typeof value.championDefinitionId === "string" && value.championDefinitionId.trim().length > 0;
   const choice = Number.isInteger(value.championChoiceCount) && Number(value.championChoiceCount) >= 1 && Number(value.championChoiceCount) <= 20;
   return fixed ? value.championChoiceCount === undefined : value.championDefinitionId === undefined && choice;
@@ -610,6 +612,7 @@ function validScriptEffectValues(action: Action, rawValues: unknown, depth = 0):
   const allowed: Record<string, boolean> = {
     championDefinitionId: action === "CHANGE_CHAMPION",
     championChoiceCount: action === "CHANGE_CHAMPION",
+    championRandomScope: action === "CHANGE_CHAMPION",
     amount: Boolean(schema.amount || action === "MOVE_TO_HAND"),
     amountExpression: Boolean(schema.amount || action === "MOVE_TO_HAND"),
     attack: Boolean(schema.stats || schema.statMultiplier || schema.referenceStat || schema.dynamicValue),

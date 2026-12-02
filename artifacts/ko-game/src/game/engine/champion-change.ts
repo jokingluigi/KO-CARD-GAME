@@ -5,10 +5,10 @@ import { MINION_A_ID, completeMinionACatalog } from '../champions/minion-a';
 import { createChampionState } from '../champions/test-champions';
 import { createDeterministicRandom, shuffle } from '../random/random';
 
-/** Only the match authority's public catalog may supply a replacement. Never accept a client definition. */
+/** Only the match authority's catalog may supply a replacement. Never accept a client definition. */
 export function changeChampion(state: GameState, playerId: string, definitionId: string, sourceInstanceId: string): GameState {
   const owner = state.players.find(p => p.id === playerId);
-  const definition = state.championPool?.find(c => c.id === definitionId && (c.status === 'PUBLISHED' || c.status === undefined));
+  const definition = state.championPool?.find(c => c.id === definitionId && c.status !== 'DISABLED');
   if (state.status !== 'IN_PROGRESS' || !owner?.champion || owner.health <= 0 || !definition || owner.champion.id === definitionId) return state;
   const champion = createChampionState(definitionId, [structuredClone(definition)]);
   // Identity changes, not the player's resources. Old progress/awakening/ability overrides are not copied.
@@ -39,7 +39,9 @@ export function beginChampionChange(state: GameState, playerId: string, source: 
   if (!owner?.champion || owner.health <= 0) return state;
   if (values.championDefinitionId) return changeChampion(state, playerId, values.championDefinitionId, source.instanceId);
   const pool = [...new Map((state.championPool ?? []).filter(c =>
-    c.id !== owner.champion!.id && (c.status === 'PUBLISHED' || c.status === undefined)).map(c => [c.id,c])).values()];
+    c.id !== owner.champion!.id && c.status !== 'DISABLED' &&
+      (values.championRandomScope === 'FULL' || c.status === 'PUBLISHED' || c.status === undefined)).map(c => [c.id,c])).values()];
+  pool.sort((a,b) => a.id.localeCompare(b.id));
   const choices = shuffle(pool, createDeterministicRandom(`${state.gameId}:${state.randomSeed ?? 0}:${source.instanceId}:${state.events.length}:champion`))
     .slice(0, values.championChoiceCount);
   if (!choices.length) return state;

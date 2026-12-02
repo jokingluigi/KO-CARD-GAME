@@ -1009,7 +1009,7 @@ export async function startOnlineMatch(
   expandNamedCardReferences(cards, requiredIds);
   const cardDefinitions = cards.filter(card => card.status === "PUBLISHED" || card.status === "DRAFT" && requiredIds.has(card.id)).map(toCardDefinition);
   const minionACardPool = completeMinionACatalog(cards);
-  const championDefinitions = champions.filter(champion => champion.status === "PUBLISHED" || [firstDeck.championDefinitionId, secondDeck.championDefinitionId].includes(champion.id)).map(toChampionDefinition);
+  const championDefinitions = champions.filter(champion => champion.status !== "DISABLED").map(toChampionDefinition);
   const users = await db.select({ id: usersTable.id, nickname: usersTable.nickname })
     .from(usersTable)
     .where(or(eq(usersTable.id, player1UserId), eq(usersTable.id, player2UserId)));

@@ -47,3 +47,8 @@
  .ko-champion-choice-stage *{transition:none!important}
  .ko-champion-choice-stage[data-leaving=true] .ko-champion-choice-card{animation:none;transform:none}
 }
+
+/* Real card fronts keep their own frame/stats; the shared stage only supplies selection. */
+.ko-champion-choice-stage .ko-choice-face--catalog{display:block;border:0;box-shadow:none;background:none}
+.ko-champion-choice-stage .ko-choice-face--catalog>.ko-card-renderer{height:100%;width:100%}
+.ko-champion-choice-stage .ko-choice-card--catalog[data-picked=true] .ko-mull-face--front{box-shadow:0 0 0 2px #f6dc8e;border-radius:7%/5%}

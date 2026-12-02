@@ -448,7 +448,8 @@ export default function Home({ initialAuthUser }: { initialAuthUser?: AuthUser }
         }),
         fetchGameMedia(),
         fetchMinionACardDefinitions(),
-      ]).then(([{ card, relatedCards }, media, fullCatalog]) => {
+        fetchAiTestChampions(),
+      ]).then(([{ card, relatedCards }, media, fullCatalog, replacementChampions]) => {
           if (cancelled) return;
           const definition = cardRecordToDefinition(card);
           const relatedDefinitions = (relatedCards ?? []).map(cardRecordToDefinition);
@@ -461,6 +462,7 @@ export default function Home({ initialAuthUser }: { initialAuthUser?: AuthUser }
                 Array.from({ length: 25 }, () => filler.id),
               ])
             : createInitialGameState(undefined, [definition], testChampions);
+          testState.championPool = replacementChampions;
           testState.cardPool = [...new Map([...fullCatalog, ...relatedDefinitions, ...(testState.cardPool ?? [])].map(entry => [entry.id, entry])).values()];
           setMediaCatalog(media);
           setRuntimeCardDefinitions(testState.cardPool);
@@ -537,7 +539,7 @@ export default function Home({ initialAuthUser }: { initialAuthUser?: AuthUser }
           if (!response.ok) throw new Error('테스트용 카드 데이터를 불러오지 못했습니다.');
           return (await response.json()) as { cards: Array<Parameters<typeof cardRecordToDefinition>[0]> };
         }),
-        fetchPublishedChampions(),
+        fetchAiTestChampions(),
         fetchGameMedia(),
       ]).then(([{ champion }, { cards }, publishedChampions, media]) => {
         if (cancelled) return;
@@ -556,7 +558,7 @@ export default function Home({ initialAuthUser }: { initialAuthUser?: AuthUser }
           createInitialGameState(
             [testChampion.id, opponent.id],
             runtimeDefinitions,
-            [testChampion, opponent],
+            [testChampion, ...publishedChampions.filter(c => c.id !== testChampion.id)],
             undefined, { minionACardPool },
           ),
           undefined,

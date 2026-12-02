@@ -308,7 +308,7 @@ export async function buildAIMatchStart(input:{userId:string;isTestAccount:boole
     .filter((record) => record.status === "PUBLISHED" || requiredCardIds.has(record.id))
     .map((record) => cardRecordToDefinition(record as unknown as Parameters<typeof cardRecordToDefinition>[0]));
   const championDefinitions = championRecords
-    .filter((record) => record.status === "PUBLISHED" || selectedChampionIds.has(record.id))
+    .filter((record) => record.status !== "DISABLED")
     .map((record) => championRecordToDefinition(record as unknown as Parameters<typeof championRecordToDefinition>[0]));
   const userChampion = championDefinitions.find((champion) => champion.id === userDeck.championDefinitionId);
   const aiChampion = championDefinitions.find((champion) => champion.id === aiDeck.championDefinitionId);

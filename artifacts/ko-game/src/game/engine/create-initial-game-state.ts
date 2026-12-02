@@ -63,7 +63,7 @@ export function createInitialGameState(
       ? [...new Map([...(options?.minionACardPool ?? []), ...(cardDefinitions ?? [])].map(card => [card.id, card])).values()]
       : undefined,
     ...((championIds.includes(MINION_A_ID) || replacementAvailable) ? { minionACardPool: [...(options?.minionACardPool ?? completeMinionACatalog((cardDefinitions ?? []).map(d => ({ ...d, text: d.rulesText, effectConfig: d.effectConfig ?? {} }))))] } : {}),
-    championPool: structuredClone((championDefinitions ?? TEST_CHAMPIONS).filter(c => c.status === 'PUBLISHED' || c.status === undefined)),
+    championPool: structuredClone((championDefinitions ?? TEST_CHAMPIONS).filter(c => c.status !== 'DISABLED' && c.id !== 'champion-tower-vanilla')),
     backgroundId: null,
     bgmId: null,
     latestQuestCompletedChampionId: null,

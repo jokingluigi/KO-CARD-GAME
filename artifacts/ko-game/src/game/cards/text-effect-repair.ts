@@ -11,10 +11,14 @@ export function textCardAbilities(card: PublishedCardRecord): CardAbility[] | nu
   if (card.effectId || !card.text.trim()) return null;
   const text=card.text.replace(/\s+/g,' ');
   const result: CardAbility[]=[];
-  const change = text.match(/^등장\s*:\s*무작위 챔피언 중 (\d+)명을 선정하여 그 중 선택한 챔피언으로 현재 아군 챔피언을 변경합니다\.\s*(?:그후 아군 챔피언의 체력을 (\d+) 회복합니다\.)?$/u);
-  if (change && Number(change[1]) >= 1 && Number(change[1]) <= 20) {
-    return [ability('ENTER_FIELD', [fx('CHANGE_CHAMPION', undefined, {championChoiceCount: Number(change[1])}),
-      ...(change[2] ? [fx('HEAL', {zone:'PLAYER',owner:'SELF',selection:'ALL',count:1}, {amount:Number(change[2])})] : [])])];
+  const change = text.match(/^등장\s*:\s*(완전히\s*)?무작위 챔피언 중 (\d+)명을 (?:선정하여|선발합니다\.)\s*그\s*중 선택한 챔피언으로 현재 아군 챔피언을 변경합니다\.\s*(?:그\s*후 아군 챔피언의 체력을 (\d+) 회복합니다\.)?$/u);
+  if (change && Number(change[2]) >= 1 && Number(change[2]) <= 20) {
+    return [ability('ENTER_FIELD', [fx('CHANGE_CHAMPION', undefined, {championChoiceCount: Number(change[2]), ...(change[1] ? {championRandomScope:'FULL' as const} : {})}),
+      ...(change[3] ? [fx('HEAL', {zone:'PLAYER',owner:'SELF',selection:'ALL',count:1}, {amount:Number(change[3])})] : [])])];
+  }
+  const discover = text.match(/^등장\s*:\s*무작위 선수 카드 (\d+)장을 선발합니다\.\s*그\s*중 선택한 선수 카드를 손패에 추가합니다\.$/u);
+  if (discover && Number(discover[1]) >= 1 && Number(discover[1]) <= 20) {
+    return [ability('ENTER_FIELD', [fx('BUFF', undefined, {balance:{operation:'DISCOVER_CATALOG',count:Number(discover[1]),cardType:'WRESTLER',standardOnly:true}})])];
   }
   const fusion=/이 카드가 합체\s*(?:하면|되면|시|할 때)/u.test(text);
   if(fusion){
