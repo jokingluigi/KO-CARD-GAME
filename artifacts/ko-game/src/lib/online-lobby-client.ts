@@ -66,7 +66,7 @@ export type OnlineLobbyClientMessage =
   | { type: "LEAVE_PRIVATE_ROOM"; roomId: string }
   | { type: "CLOSE_PRIVATE_ROOM"; roomId: string }
   | { type: "SET_ROOM_READY"; roomId: string; ready: boolean }
-  | { type: "SUBSCRIBE" | "UNSUBSCRIBE" | "RESYNC"; matchId: string; catalogProtocol?:1 }
+  | { type: "SUBSCRIBE" | "UNSUBSCRIBE" | "RESYNC"; matchId: string; catalogProtocol?:1|2 }
   | { type: "MATCH_ACTION"; matchId: string; requestId: string; expectedVersion: number; action: OnlineActionPayload };
 
 export type OnlineLobbyConnectionState = "idle" | "connecting" | "open" | "closed" | "error";
@@ -318,7 +318,7 @@ class OnlineLobbyClient {
       return false;
     }
     if(message.type==='MATCH_ACTION'){this.actionTimes.set(message.requestId,performance.now());if(this.actionTimes.size>64)this.actionTimes.delete(this.actionTimes.keys().next().value!);}
-    this.socket.send(JSON.stringify(message.type==='SUBSCRIBE'?{...message,catalogProtocol:1}:message)); return true;
+    this.socket.send(JSON.stringify(message.type==='SUBSCRIBE'?{...message,catalogProtocol:2}:message)); return true;
   }
   private setConnectionState(state: OnlineLobbyConnectionState) {
     if (state !== 'open') this.updatePresence(null);

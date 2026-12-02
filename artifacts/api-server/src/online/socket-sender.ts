@@ -45,6 +45,7 @@ export class BattleSocketSender {
   constructor(
     private socket: Socket,
     private compact: () => boolean,
+    private championCatalog: () => boolean = () => false,
   ) {}
   dispose() {
     this.disposed = true;
@@ -95,7 +96,7 @@ export class BattleSocketSender {
       const next = this.pending.shift()!,
         start = performance.now();
       const data = JSON.stringify(
-        this.compact() ? this.encoder.encode(next) : next,
+        this.compact() ? this.encoder.encode(next, this.championCatalog()) : next,
       );
       recordPerformance("serializationMs", performance.now() - start);
       recordPerformance("messageBytes", Buffer.byteLength(data));

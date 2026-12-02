@@ -1,52 +1,73 @@
-/**
- * 레이아웃 읽기/쓰기 묶음 처리.
- *
- * 카드마다 "글자 크기 초기화(쓰기) → 크기 재기(읽기) → 결과 적용(쓰기)"를 따로 하면
- * 카드 수만큼 레이아웃이 강제로 다시 계산된다(레이아웃 스래싱). 전투에서 카드 여러 장이
- * 한꺼번에 나타날 때 렉의 큰 원인이었다.
- *
- * 여기서는 한 프레임 동안 들어온 작업을 모아, 단계(phase)별로 모든 작업을 한 번에 실행한다.
- * 0단계를 모든 카드에, 그다음 1단계를 모든 카드에… 따라서 읽기 단계가 몇 번이든
- * 카드 수와 관계없이 레이아웃 계산은 단계 수만큼만 일어난다.
- * 관례: 각 작업의 단계는 읽기/쓰기를 섞지 않는다.
- */
+/** Batch all reads/writes by phase, yielding between phases when a frame is busy. */
 type Phase = () => void;
-
-const queue = new Map<object, Phase[]>();
-let frame = 0;
-
-function flush() {
+type Job = { key: object; phases: Phase[]; cancelled: boolean };
+const queue = new Map<object, Job>();
+const latest = new Map<object, Job>();
+let frame = 0,
+  running = false;
+let batch: Job[] = [],
+  phaseIndex = 0;
+const FRAME_BUDGET_MS = 8;
+function flush(budget = FRAME_BUDGET_MS) {
   frame = 0;
-  const jobs = [...queue.values()];
-  queue.clear();
-  let phases = 0;
-  for (const job of jobs) phases = Math.max(phases, job.length);
-  for (let index = 0; index < phases; index++) {
-    for (const job of jobs) {
-      const phase = job[index];
-      if (!phase) continue;
-      try {
-        phase();
-      } catch (error) {
-        // 한 카드의 실패가 다른 카드의 맞춤을 막지 않게 한다.
-        console.error(error);
+  const started = performance.now();
+  running = true;
+  try {
+    while (batch.length || queue.size) {
+      if (!batch.length) {
+        batch = [...queue.values()];
+        queue.clear();
+        phaseIndex = 0;
+      }
+      let remaining = false;
+      for (const job of batch) {
+        if (job.cancelled) continue;
+        const phase = job.phases[phaseIndex];
+        if (phase) {
+          try {
+            phase();
+          } catch (error) {
+            console.error(error);
+          }
+        }
+        if (phaseIndex + 1 < job.phases.length) remaining = true;
+      }
+      phaseIndex++;
+      if (!remaining) {
+        for (const job of batch)
+          if (latest.get(job.key) === job) latest.delete(job.key);
+        batch = [];
+      }
+      // Finish a whole phase before yielding: no card's read sees another card's
+      // unfinished write. Input/paint can run before the next fitting round.
+      if (
+        performance.now() - started >= budget &&
+        (batch.length || queue.size)
+      ) {
+        frame = requestAnimationFrame(() => flush());
+        return;
       }
     }
+  } finally {
+    running = false;
   }
 }
-
-/** 같은 key의 작업은 마지막 것만 남는다. */
 export function scheduleLayoutJob(key: object, phases: Phase[]) {
-  queue.set(key, phases);
-  if (!frame) frame = requestAnimationFrame(flush);
+  const old = latest.get(key);
+  if (old) old.cancelled = true;
+  const job = { key, phases, cancelled: false };
+  latest.set(key, job);
+  queue.set(key, job);
+  if (!frame && !running) frame = requestAnimationFrame(() => flush());
 }
-
 export function cancelLayoutJob(key: object) {
+  const job = latest.get(key);
+  if (job) job.cancelled = true;
+  latest.delete(key);
   queue.delete(key);
 }
-
-/** 테스트용: 대기 중인 작업을 지금 실행한다. */
+/** Tests can synchronously drain the queue without waiting for animation frames. */
 export function flushLayoutJobs() {
   if (frame) cancelAnimationFrame(frame);
-  flush();
+  flush(Infinity);
 }

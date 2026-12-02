@@ -135,13 +135,13 @@ async function authenticateUpgrade(request: IncomingMessage): Promise<PublicUser
 }
 
 function handleConnection(socket: WebSocket, user: PublicUser): void {
-  const sender=new BattleSocketSender(socket,()=>connection.catalogProtocol===1);
+  const sender=new BattleSocketSender(socket,()=>!!connection.catalogProtocol,()=>connection.catalogProtocol===2);
   const removePresence = sitePresence.add(user.id, {send: online => send(socket, {type:'SITE_PRESENCE',otherUsersOnline:online})});
   let subscribedRuntime: OnlineMatchRuntime | null = null;
   const connection = {
     userId: user.id,
     nickname: user.nickname,
-    catalogProtocol: undefined as 1|undefined,
+    catalogProtocol: undefined as 1|2|undefined,
     send: (message) => sender.send(message),
   } satisfies OnlineMatchConnection & { nickname: string };
 
@@ -238,7 +238,7 @@ async function handleMessage(
   }
 
   if (message.type === "SUBSCRIBE") {
-    connection.catalogProtocol=message.catalogProtocol===1?1:undefined;
+    connection.catalogProtocol=message.catalogProtocol===2?2:message.catalogProtocol===1?1:undefined;
     const runtime = await getRuntime(message.matchId);
     if (!runtime || !matchSeat(runtime, connection.userId)) {
       send(socket, { type: "ERROR", code: "FORBIDDEN", message: "참가 중인 매치만 구독할 수 있습니다." });

@@ -27,8 +27,11 @@ export function useGridReflow(root:RefObject<HTMLElement|null>,signature:unknown
   });
   motions.current.forEach(a=>a.cancel());motions.current.clear();
   const next=new Map<string,DOMRect>(),size=`${viewportWidth()}x${viewportHeight()}`;
-  root.current?.querySelectorAll<HTMLElement>('[data-motion-key]').forEach(n=>{
-   const id=n.dataset.motionKey!,r=n.getBoundingClientRect(),old=visual.get(id);next.set(id,new DOMRect(r.x+scrollX,r.y+scrollY,r.width,r.height));
+  // Read every retained card before starting any animation. Interleaving
+  // getBoundingClientRect with animate forced a new layout for each result.
+  const measured=Array.from(root.current?.querySelectorAll<HTMLElement>('[data-motion-key]')??[],n=>({node:n,rect:n.getBoundingClientRect()}));
+  measured.forEach(({node:n,rect:r})=>{
+   const id=n.dataset.motionKey!,old=visual.get(id);next.set(id,new DOMRect(r.x+scrollX,r.y+scrollY,r.width,r.height));
    if(prefersReducedMotion()||!r.width||!r.height||r.bottom<0||r.top>viewportHeight()||(viewport.current&&viewport.current!==size))return;
    const dx=old?old.x-r.x-scrollX:0,dy=old?old.y-r.y-scrollY:0;
    const moved=old&&Math.hypot(dx,dy)>1;

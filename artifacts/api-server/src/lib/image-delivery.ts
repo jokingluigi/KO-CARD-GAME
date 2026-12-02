@@ -138,8 +138,9 @@ export async function optimizeImage(raw: DownloadedImage, folder: string, webp: 
       .webp({ quality: 84, alphaQuality: 92, effort: 2 })
       .toBuffer();
     // 줄였는데 오히려 커지면 원본을 보낸다
-    return out.length < raw.buffer.length ? { buffer: out, contentType: "image/webp" } : { buffer: raw.buffer, contentType: type };
-  } catch {
+    return width || out.length < raw.buffer.length ? { buffer: out, contentType: "image/webp" } : { buffer: raw.buffer, contentType: type };
+  } catch (error) {
+    if (width) throw error; // A thumbnail URL must never cache a full-resolution fallback.
     return { buffer: raw.buffer, contentType: type };
   }
 }
@@ -210,12 +211,53 @@ function convertInBackground(key: string, raw: DownloadedImage, folder: string, 
   return job;
 }
 
-/**
- * 이미지를 보낸다. 없으면 false.
- * - 이미 줄여 둔 WebP가 있으면(메모리·디스크) 바로 보낸다 (1년 보관)
- * - 없으면 기다리게 하지 않고 원본을 바로 보내고(10분 보관), 변환은 뒤에서 한다
- *   (무료 서버 CPU가 약해 변환을 기다리면 그림이 몇 초씩 늦게 떴음)
- */
+/** Pending thumbnails hold callbacks, not downloaded originals. This bounds
+ * decoded/raw memory across a cold catalog and shares concurrent identical requests. */
+const thumbnails = new Map<string, Promise<Variant | null>>();
+let thumbnailTail: Promise<unknown> = Promise.resolve();
+function thumbnailOnce(key: string, objectPath: string, folder: string, width: number,
+  download: () => Promise<DownloadedImage | null>) {
+  const pending = thumbnails.get(key);
+  if (pending) return pending;
+  if (thumbnails.size >= 256) return Promise.reject(Error("Image queue full"));
+  const job = thumbnailTail.then(async () => {
+    const hit = recall(key) ?? await diskRecall(key);
+    if (hit) return hit;
+    // Do not turn overload into multi-megabyte responses on every user's phone.
+    if (memoryTight()) { clearImageMemory(); throw Error("Image memory pressure"); }
+    const raw = await downloadOnce(`${objectPath}|webp|raw`, download);
+    if (!raw) return null;
+    return withConvertSlot(async () => {
+      if (memoryTight()) { clearImageMemory(); throw Error("Image memory pressure"); }
+      const variant = await optimizeImage(raw, folder, true, width);
+      remember(key, variant);
+      await diskRemember(key, variant);
+      return variant;
+    });
+  });
+  // A failed image must not prevent the next image from starting.
+  thumbnailTail = job.catch(() => {});
+  thumbnails.set(key, job);
+  void job.finally(() => thumbnails.delete(key)).catch(() => {});
+  return job;
+}
+async function deliverThumbnail(key: string, objectPath: string, folder: string, width: number,
+  download: () => Promise<DownloadedImage | null>, response: Response) {
+  const hit = recall(key);
+  if (hit) { send(response, hit, IMMUTABLE_CACHE); return true; }
+  try {
+    const variant = await thumbnailOnce(key, objectPath, folder, width, download);
+    if (!variant) return false;
+    send(response, variant, IMMUTABLE_CACHE);
+  } catch {
+    // Transient overload is retryable, never a cacheable original-as-thumbnail.
+    response.setHeader("Cache-Control", "no-store");
+    response.setHeader("Retry-After", "3");
+    response.status(503).end();
+  }
+  return true;
+}
+
 export async function deliverImage(
   objectPath: string,
   folder: string,
@@ -224,7 +266,8 @@ export async function deliverImage(
   response: Response,
   width?: number,
 ): Promise<boolean> {
-  const key = `${objectPath}|${webp ? "webp" : "orig"}${width ? `|w${width}` : ""}`;
+  const key = `${objectPath}|${webp ? "webp" : "orig"}${width ? `|w${width}|thumb2` : ""}`;
+  if (webp && width) return deliverThumbnail(key, objectPath, folder, width, download, response);
   // 원본 내려받기는 폭과 상관없이 한 번만
   const rawKey = `${objectPath}|${webp ? "webp" : "orig"}|raw`;
   const variant: Variant | null | undefined = recall(key);
@@ -248,14 +291,6 @@ export async function deliverImage(
     return true;
   }
   const conversion=convertInBackground(key, raw, folder, webp, width);
-  // A small requested thumbnail often encodes faster than transferring its PNG.
-  // Give it a short bounded chance; keep the original fallback and concurrency/RSS guards.
-  if(width&&width<=640&&conversion){
-    let timer:ReturnType<typeof setTimeout>|undefined;
-    const quick=await Promise.race([conversion,new Promise<null>(resolve=>{timer=setTimeout(()=>resolve(null),150);})]);
-    if(timer)clearTimeout(timer);
-    if(quick){send(response,quick,IMMUTABLE_CACHE);return true;}
-  }
   send(response, { buffer: raw.buffer, contentType: type }, SHORT_CACHE);
   return true;
 }

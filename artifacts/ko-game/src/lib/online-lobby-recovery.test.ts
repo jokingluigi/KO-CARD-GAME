@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import ts from "typescript";
+import { CatalogDecoder } from "@workspace/game-engine/online-catalog";
 test("socket error reconnects even when close event is delayed; stale events do not replace recovered connection", async () => {
   let source = await readFile(new URL("./online-lobby-client.ts", import.meta.url), "utf8");
   source = source.replace(/import[\s\S]*?from "\.\/online-transport";/, 'const ONLINE_WS_TICKET_PATH="/ticket"; const onlineApiUrl=(p)=>p; const onlineWebSocketUrl=()=>"ws://test";');
@@ -17,7 +18,7 @@ test("socket error reconnects even when close event is delayed; stale events do 
     emit(type: string) { if(type === "open") this.readyState = 1; this.listeners.get(type)?.({}); }
   }
   const module = { exports: {} as any };
-  new Function('module', 'exports', 'WebSocket', 'window', 'setTimeout', 'clearTimeout', 'console', code)(module, module.exports, Socket, { location: { protocol: 'http:', host: 'test' } }, (fn: () => void) => { retry = fn; return 1; }, () => {}, { info() {} });
+  new Function('module', 'exports', 'WebSocket', 'window', 'setTimeout', 'clearTimeout', 'console', 'CatalogDecoder', code)(module, module.exports, Socket, { location: { protocol: 'http:', host: 'test' } }, (fn: () => void) => { retry = fn; return 1; }, () => {}, { info() {} }, CatalogDecoder);
   const client = module.exports.getOnlineLobbyClient();
   const errors: any[] = []; client.onMessage((message: any) => errors.push(message));
   client.connect(); sockets[0].emit('open'); assert.equal(client.state, 'open');

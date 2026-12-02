@@ -15,13 +15,13 @@ export function isResizableImage(url: string | null | undefined): url is string 
 export function sizedImage<T extends string | null | undefined>(url: T, width: number): T {
   if (!isResizableImage(url)) return url;
   const w = IMAGE_WIDTHS.find((step) => step >= width);
-  return (w ? `${url}?w=${w}` : url) as T;
+  return (w ? `${url}?w=${w}&v=2` : url) as T;
 }
 
 /** <img srcset>: 브라우저가 화면 크기·선명도(DPR)를 보고 알맞은 걸 고른다 */
 export function sizedSrcSet(url: string | null | undefined): string | undefined {
   if (!isResizableImage(url)) return undefined;
-  return [...IMAGE_WIDTHS.map((w) => `${url}?w=${w} ${w}w`), `${url} 1400w`].join(", ");
+  return [...IMAGE_WIDTHS.map((w) => `${url}?w=${w}&v=2 ${w}w`), `${url} 1400w`].join(", ");
 }
 
 /** 챔피언 스프라이트: 휴대폰은 640px, PC는 1024px이면 충분 */

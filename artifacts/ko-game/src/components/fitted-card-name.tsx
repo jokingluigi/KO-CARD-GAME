@@ -14,7 +14,8 @@ function FittedCardNameView({
       box = element?.parentElement;
     if (!element || !box) return;
     let disposed = false;
-    let lastBox = "";
+    let lastBox = "",
+      boxKey = "";
     const job = {};
     // 단계별 처리(카드 여러 장의 이름을 한 번의 레이아웃으로 맞춘다): 읽기 → 초기화 쓰기 → 읽기 → 적용 쓰기
     let changed = false,
@@ -29,7 +30,7 @@ function FittedCardNameView({
         if (disposed || !box.clientWidth || !box.clientHeight) return;
         const key = box.clientWidth + ":" + box.clientHeight;
         if (lastBox === key) return;
-        lastBox = key;
+        boxKey = key;
         changed = true;
       },
       () => {
@@ -56,6 +57,7 @@ function FittedCardNameView({
           height / line,
         );
         element.style.fontSize = `${Math.max(4, base * ratio * 0.97)}px`;
+        lastBox = boxKey;
       },
     ];
     const schedule = () => {

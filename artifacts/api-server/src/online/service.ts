@@ -82,7 +82,7 @@ export type OnlineMatchSnapshot = {
 };
 
 export interface OnlineMatchConnection {
-  catalogProtocol?:1;
+  catalogProtocol?:1|2;
   readonly userId: string;
   send(message: OnlineServerMessage): void;
 }

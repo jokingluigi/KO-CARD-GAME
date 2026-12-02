@@ -31,3 +31,24 @@ test("layout-batch: 한 작업이 실패해도 다른 작업은 계속된다", a
   console.error = original;
   assert.deepEqual(log, ["ok"]);
 });
+
+test("layout-batch yields between phases and cancels stale active jobs", async () => {
+  const frames: FrameRequestCallback[] = [], log: string[] = [];
+  globalThis.requestAnimationFrame = cb => { frames.push(cb); return frames.length; };
+  globalThis.cancelAnimationFrame = () => {};
+  const { scheduleLayoutJob, cancelLayoutJob, flushLayoutJobs } = await import("./layout-batch");
+  const clock = performance.now; let time = 0;
+  Object.defineProperty(performance, 'now', { configurable: true, value: () => time });
+  try {
+    const a={}, b={};
+    scheduleLayoutJob(a,[()=>{log.push('a0');time+=10;},()=>log.push('stale')]);
+    scheduleLayoutJob(b,[()=>log.push('b0'),()=>log.push('b1')]);
+    frames.shift()!(0);
+    assert.deepEqual(log,['a0','b0'],'whole write phase completes before yielding');
+    assert.equal(frames.length,1);
+    cancelLayoutJob(a); frames.shift()!(0);
+    assert.deepEqual(log,['a0','b0','b1']);
+    scheduleLayoutJob(a,[()=>log.push('new')]); flushLayoutJobs();
+    assert.equal(log.at(-1),'new');
+  } finally { Object.defineProperty(performance, 'now', { configurable: true, value: clock }); }
+});

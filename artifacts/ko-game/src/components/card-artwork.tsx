@@ -42,6 +42,9 @@ function CardArtworkRequest({
 }) {
   const [loadedSrc,setLoadedSrc]=useState<string|null>(null);
   const [failed, setFailed] = useState(false);
+  const [retry, setRetry] = useState(0);
+  const retryTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => { if (retryTimer.current) clearTimeout(retryTimer.current); }, []);
   const [fallbackFailed,setFallbackFailed]=useState(false);
   const displaySrc=failed ? (fallbackSrc!==src?fallbackSrc:undefined) : src;
   const loaded=loadedSrc===displaySrc;
@@ -163,7 +166,7 @@ function CardArtworkRequest({
       {/* 불러오는 중: 빛이 지나가는 자리 표시. 실패하면 위의 '이미지 없음'으로 구분된다 (V12). */}
       {!loaded&&<span aria-hidden="true" data-art-placeholder className="ko-art-loading pointer-events-none absolute inset-0 border border-neutral-800 bg-neutral-950/40"/>}
       {(!resizable || boxW > 0) && <img
-        key={displaySrc}
+        key={`${displaySrc}:${retry}`}
         data-art-loading={!loaded}
         onLoad={()=>setLoadedSrc(displaySrc??null)}
         src={displaySrc}
@@ -176,7 +179,13 @@ function CardArtworkRequest({
         className="absolute inset-0 h-full w-full select-none"
         style={imageStyle}
         onDragStart={(event) => event.preventDefault()}
-        onError={() => failed?setFallbackFailed(true):setFailed(true)}
+        onError={() => {
+          if (resizable && retry < 3) {
+            if (retryTimer.current) clearTimeout(retryTimer.current);
+            retryTimer.current = setTimeout(() => setRetry(value => value + 1), 3000 * 2 ** retry);
+          } else if (failed) setFallbackFailed(true);
+          else { setRetry(0); setFailed(true); }
+        }}
       />}
       {showHint && (
         <span className="pointer-events-none absolute inset-x-2 bottom-2 z-10 rounded bg-black/65 px-2 py-1 text-center text-[10px] font-bold text-white">

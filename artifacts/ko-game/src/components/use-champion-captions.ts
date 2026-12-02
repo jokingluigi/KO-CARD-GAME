@@ -11,20 +11,17 @@ import {
   captionFromEvent,
   type ChampionCaption,
 } from "./champion-caption-policy";
-import { presentationEventKey } from "./presentation-feedback-utils";
+import { ChampionCaptionCursor } from "./champion-caption-cursor";
 /** Independent snapshot cursor: captions never interfere with combat/VFX event consumption. */
 export function useChampionCaptions(state: GameState, allowQuest: boolean) {
   const [lines, setLines] = useState<Record<string, ChampionCaption>>({});
   const cursor = useRef<{
     game: string;
     count: number;
-    seen: Set<string>;
+    events: ChampionCaptionCursor;
   } | null>(null);
   const clear = useCallback(() => setLines({}), []);
   useLayoutEffect(() => {
-    const keys = state.events.map((e, i) =>
-      presentationEventKey(e, i, state.events),
-    );
     const previous = cursor.current;
     if (
       !previous ||
@@ -34,15 +31,12 @@ export function useChampionCaptions(state: GameState, allowQuest: boolean) {
       cursor.current = {
         game: state.gameId,
         count: state.events.length,
-        seen: new Set(keys),
+        events: new ChampionCaptionCursor(state.events),
       };
       clear();
       return;
     }
-    const fresh = state.events.flatMap((event, index) => {
-      const id = keys[index]!;
-      if (previous.seen.has(id)) return [];
-      previous.seen.add(id);
+    const fresh = previous.events.take(state.events).flatMap(({ event, id }) => {
       const line = captionFromEvent(state, event, id, Date.now(), allowQuest);
       return line ? [line] : [];
     });

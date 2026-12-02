@@ -17,7 +17,7 @@ async function png(width: number, height: number, alpha = false) {
 function fakeResponse() {
   const headers: Record<string, string> = {};
   let body: Buffer | null = null;
-  return { headers, get body() { return body; }, setHeader(k: string, v: string) { headers[k.toLowerCase()] = v; }, end(b: Buffer) { body = b; } };
+  return { headers, statusCode: 200, status(code: number) { this.statusCode = code; return this; }, get body() { return body; }, setHeader(k: string, v: string) { headers[k.toLowerCase()] = v; }, end(b: Buffer) { body = b; } };
 }
 
 test("WebP를 받는 브라우저에는 줄인 WebP, 아니면 원본", async () => {
@@ -191,4 +191,61 @@ test('small cold thumbnails can be delivered as WebP on the first request withou
  if(firstType==='image/webp'){assert.ok(response.body!.length<raw.length);assert.equal((await sharp(response.body!).metadata()).width,256);}
  else{assert.equal(firstType,'image/png');assert.equal(response.headers['cache-control'],SHORT_CACHE);assert.deepEqual(response.body,raw);}
  console.log(JSON.stringify({imageFirstSmall:{inputBytes:raw.length,outputBytes:response.body!.length,firstType,elapsedMs:Math.round(elapsed)}}));await settleImageConversions();clearImageCache();
+});
+
+
+test("cold thumbnail waits for a slow conversion instead of returning a multi-MB original", async () => {
+  clearImageCache();
+  const raw = await png(900, 1200, true);
+  const prototype = Object.getPrototypeOf(sharp(raw)), originalToBuffer = prototype.toBuffer;
+  prototype.toBuffer = async function (this: sharp.Sharp, ...args: unknown[]) {
+    await new Promise(resolve => setTimeout(resolve, 210));
+    return originalToBuffer.apply(this, args);
+  };
+  try {
+    let downloads = 0;
+    const download = async () => { downloads++; return { buffer: raw, contentType: "image/png" }; };
+    const responses = [fakeResponse(), fakeResponse(), fakeResponse()];
+    await Promise.all(responses.map(response => deliverImage("/cold-shared.png", "card-images", true, download, response as never, 256)));
+    assert.equal(downloads, 1);
+    for (const response of responses) {
+      assert.equal(response.headers["content-type"], "image/webp");
+      const meta = await sharp(response.body!).metadata();
+      assert.equal(meta.width, 256); assert.equal(meta.hasAlpha, true);
+      assert.ok(response.body!.length < raw.length / 10);
+    }
+  } finally { prototype.toBuffer = originalToBuffer; clearImageCache(); }
+});
+
+test("cold thumbnail burst does not download originals ahead of its conversion slot", async () => {
+  clearImageCache(); const raw = await png(600, 800);
+  let inFlight = 0, peak = 0;
+  const prototype = Object.getPrototypeOf(sharp(raw)), originalToBuffer = prototype.toBuffer;
+  prototype.toBuffer = async function (this: sharp.Sharp, ...args: unknown[]) {
+    await new Promise(resolve => setTimeout(resolve, 20));
+    try { return await originalToBuffer.apply(this, args); } finally { inFlight--; }
+  };
+  try {
+    const responses = Array.from({ length: 12 }, () => fakeResponse());
+    await Promise.all(responses.map((response, i) => deliverImage(`/cold-burst-${i}.png`, "card-images", true, async () => {
+      inFlight++; peak = Math.max(peak, inFlight); return { buffer: raw, contentType: "image/png" };
+    }, response as never, 256)));
+    assert.equal(peak, 1, "only one uncached thumbnail original is retained while converting");
+    assert.ok(responses.every(r => r.headers["content-type"] === "image/webp"));
+  } finally { prototype.toBuffer = originalToBuffer; clearImageCache(); }
+});
+
+test("memory pressure makes thumbnails retryable without caching originals, then recovers", async () => {
+  clearImageCache(); const raw = await png(100, 100); const originalUsage = process.memoryUsage;
+  let downloads = 0;
+  const download = async () => { downloads++; return { buffer: raw, contentType: "image/png" }; };
+  process.memoryUsage = Object.assign(() => ({ ...originalUsage(), rss: 500 * 1024 * 1024 }), { rss: () => 500 * 1024 * 1024 });
+  try {
+    const response = fakeResponse();
+    await deliverImage("/pressure-thumb.png", "card-images", true, download, response as never, 256);
+    assert.equal(response.statusCode, 503); assert.equal(response.headers["cache-control"], "no-store");
+    assert.equal(response.headers["retry-after"], "3"); assert.equal(downloads, 0);
+  } finally { process.memoryUsage = originalUsage; }
+  const response = fakeResponse(); await deliverImage("/pressure-thumb.png", "card-images", true, download, response as never, 256);
+  assert.equal(response.headers["content-type"], "image/webp"); clearImageCache();
 });

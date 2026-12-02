@@ -1,11 +1,16 @@
-import type { CardDefinition, GameState } from "./index";
-type Catalog = Pick<GameState, "cardPool" | "minionACardPool">;
-type Patch = { upsert: CardDefinition[]; remove: string[]; order?: string[] };
+import type { CardDefinition, ChampionDefinition, GameState } from "./index";
+type Catalog = Pick<GameState, "cardPool" | "minionACardPool" | "championPool">;
+type Patch<T = CardDefinition> = {
+  upsert: T[];
+  remove: string[];
+  order?: string[];
+};
 export type CatalogWire = {
   base: number;
   revision: number;
   cardPool?: Patch;
   minionACardPool?: Patch;
+  championPool?: Patch<ChampionDefinition>;
 };
 const frozen = new WeakSet<object>();
 function freeze(value: unknown): void {
@@ -15,19 +20,21 @@ function freeze(value: unknown): void {
   Object.freeze(value);
 }
 export function cloneBattleState(state: GameState): GameState {
-  const { cardPool, minionACardPool, ...dynamic } = state;
+  const { cardPool, minionACardPool, championPool, ...dynamic } = state;
   freeze(cardPool);
   freeze(minionACardPool);
+  freeze(championPool);
   return {
     ...structuredClone(dynamic),
     ...(cardPool ? { cardPool } : {}),
     ...(minionACardPool ? { minionACardPool } : {}),
+    ...(championPool ? { championPool } : {}),
   };
 }
-function patch(
-  before: CardDefinition[] | undefined,
-  after: CardDefinition[] | undefined,
-): Patch | undefined {
+function patch<T extends { id: string }>(
+  before: T[] | undefined,
+  after: T[] | undefined,
+): Patch<T> | undefined {
   if (before === after) return undefined;
   const previous = new Map((before ?? []).map((c) => [c.id, c]));
   const current = new Set((after ?? []).map((c) => c.id));
@@ -50,8 +57,10 @@ export class CatalogEncoder {
   private catalog: Catalog = {};
   private revision = 0;
   private matchId: string | null = null;
+  private championsEnabled = false;
   encode<T extends { type: string; matchId?: string; state?: unknown }>(
     message: T,
+    includeChampions = false,
   ): T & { catalogWire?: CatalogWire } {
     if (
       !message.state ||
@@ -68,30 +77,45 @@ export class CatalogEncoder {
       message.type === "MATCH_SNAPSHOT" ||
       message.type === "RESYNC_REQUIRED" ||
       this.matchId !== message.matchId ||
-      !this.revision;
+      !this.revision ||
+      this.championsEnabled !== includeChampions;
+    this.championsEnabled = includeChampions;
     const base = this.revision,
       cardPool = patch(this.catalog.cardPool, state.cardPool),
       minionACardPool = patch(
         this.catalog.minionACardPool,
         state.minionACardPool,
-      );
-    if (full || cardPool || minionACardPool) this.revision++;
+      ),
+      championPool = includeChampions
+        ? patch(this.catalog.championPool, state.championPool)
+        : undefined;
+    if (full || cardPool || minionACardPool || championPool) this.revision++;
     this.catalog = {
       cardPool: state.cardPool,
       minionACardPool: state.minionACardPool,
+      championPool: state.championPool,
     };
     this.matchId = message.matchId ?? null;
     if (full)
       return { ...message, catalogWire: { base: 0, revision: this.revision } };
-    const { cardPool: _cards, minionACardPool: _minion, ...dynamic } = state;
+    const {
+      cardPool: _cards,
+      minionACardPool: _minion,
+      championPool: _champions,
+      ...dynamic
+    } = state;
     return {
       ...message,
-      state: dynamic,
+      // Protocol 1 clients still need the complete champion list on every state.
+      state: includeChampions
+        ? dynamic
+        : { ...dynamic, championPool: state.championPool },
       catalogWire: {
         base,
         revision: this.revision,
         ...(cardPool ? { cardPool } : {}),
         ...(minionACardPool ? { minionACardPool } : {}),
+        ...(championPool ? { championPool } : {}),
       },
     };
   }
@@ -115,6 +139,7 @@ export class CatalogDecoder {
       this.catalog = {
         cardPool: state.cardPool,
         minionACardPool: state.minionACardPool,
+        championPool: state.championPool,
       };
       this.revision = wire.revision;
       this.matchId = message.matchId ?? null;
@@ -122,7 +147,10 @@ export class CatalogDecoder {
     }
     if (this.matchId !== message.matchId || this.revision !== wire.base)
       return null;
-    const apply = (old: CardDefinition[] | undefined, change?: Patch) => {
+    const apply = <D extends { id: string }>(
+      old: D[] | undefined,
+      change?: Patch<D>,
+    ) => {
       if (!change) return old;
       const removed = new Set(change.remove),
         replaced = new Map(change.upsert.map((c) => [c.id, c]));
@@ -134,10 +162,9 @@ export class CatalogDecoder {
           return next ?? c;
         });
       const merged = [...result, ...replaced.values()];
+      const byId = new Map(merged.map((c) => [c.id, c]));
       return change.order
-        ? change.order
-            .map((id) => merged.find((c) => c.id === id)!)
-            .filter(Boolean)
+        ? change.order.map((id) => byId.get(id)!).filter(Boolean)
         : merged;
     };
     this.catalog = {
@@ -146,6 +173,10 @@ export class CatalogDecoder {
         this.catalog.minionACardPool,
         wire.minionACardPool,
       ),
+      // A protocol 1 server can still send the full list in the state.
+      championPool:
+        state.championPool ??
+        apply(this.catalog.championPool, wire.championPool),
     };
     this.revision = wire.revision;
     return { ...message, state: { ...state, ...this.catalog } };
