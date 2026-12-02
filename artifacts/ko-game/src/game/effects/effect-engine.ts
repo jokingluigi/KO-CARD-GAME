@@ -4100,6 +4100,9 @@ export function resolveTriggeredAbilities(
     return run(state,{type:'STRUCTURED',action:'GENERATE',values:{definitionRef:{id:token.id},destination:'HAND',count:1}});
   }
   if (trigger==='SELF_DAMAGED' && hasNewCardRule(card,'블랙 아웃') && (options.healthBefore??0)<=(options.healthAfter??0)) return state;
+  // 이미 쓰러진(체력 0 이하) 카드는 정리되기 전 잠깐 필드에 남아 있어도 다시 맞았다고 반응하지 않는다.
+  // (예: 벨로나 두 장이 서로를 끝없이 때려 게임이 멈추던 문제)
+  if (trigger==='SELF_DAMAGED' && options.healthBefore !== undefined && options.healthBefore <= 0) return state;
 
   const compare = (actual: number, condition: 'GTE' | 'LTE' | 'EQ', expected: number) =>
     condition === 'GTE' ? actual >= expected : condition === 'LTE' ? actual <= expected : actual === expected;
