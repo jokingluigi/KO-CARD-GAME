@@ -306,7 +306,11 @@ export function ChampionBattleActor({
       : Object.values(currentSet?.frames ?? {}).find(
           (frame) => frame.url === displayUrl,
         );
-  const placement = displayFrame?.[self ? "self" : "opponent"];
+  // 2026-12-03: 관리자 설정에 '자르기(꽉 채우기)'가 내 쪽만 켜져 있는 챔피언이 많아, 같은 챔피언이
+  // 내 쪽에선 크게 잘려 보이고 상대 쪽에선 작게 온전히 보였다. 대전 화면은 양쪽 모두 같은 방식
+  // (그림 전체가 보이게)으로 그려 크기를 맞추고 잘리지 않게 한다. 위치·확대 값은 그대로 따른다.
+  const sidePlacement = displayFrame?.[self ? "self" : "opponent"];
+  const placement = sidePlacement ? { ...sidePlacement, crop: false } : sidePlacement;
   useEffect(() => {
     let cancelled = false;
     if (selected && decoded.current.has(selected.url)) {
