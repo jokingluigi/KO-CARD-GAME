@@ -39,17 +39,32 @@ export function HandScrollControls({
     const fit = () => {
       try { fitInner(); } finally { node.dispatchEvent(new Event("scroll")); }
     };
+    // 2026-12-04 손패 떨림 수정: 예전엔 잴 때마다 겹침을 잠깐 풀었다가 다시 걸었는데, 손패 줄에
+    // 간격 애니메이션(transition)이 있어 그 '잠깐'이 실제로 움직이기 시작하고, 끝나면(transitionend)
+    // 또 재는 일이 끝없이 반복돼 손패가 덜덜 떨렸다. 이제 겹침을 풀지 않고 카드 폭·장수로만 계산하고,
+    // 결과가 바뀔 때만 화면에 적용한다(같으면 아무것도 건드리지 않음).
+    const NATURAL_GAP = 10; // 겹치지 않을 때 휴대폰 손패 카드 사이 간격(mobile-battle.css)
     const fitInner = () => {
       const items = Array.from(row.children) as HTMLElement[];
-      row.style.removeProperty("--hand-overlap");
-      row.removeAttribute("data-hand-fan");
-      if (!window.matchMedia("(max-width: 767px)").matches || items.length < 2 || node.closest("[data-zoomed]")) return;
-      const width = items[0].offsetWidth;
-      // 원래 줄(여백 포함)이 화면보다 넓을 때만 겹친다
-      if (!width || row.scrollWidth <= node.clientWidth) return;
-      const overlap = Math.min(width * 0.58, Math.max(1, (items.length * width + 20 - node.clientWidth) / (items.length - 1)));
-      row.style.setProperty("--hand-overlap", `${Math.ceil(overlap)}px`);
-      row.setAttribute("data-hand-fan", "");
+      let want: string | null = null;
+      if (window.matchMedia("(max-width: 767px)").matches && items.length >= 2 && !node.closest("[data-zoomed]")) {
+        const width = items[0].offsetWidth;
+        const natural = items.length * width + (items.length - 1) * NATURAL_GAP + 16;
+        // 원래 줄(여백 포함)이 화면보다 넓을 때만 겹친다
+        if (width && natural > node.clientWidth) {
+          const overlap = Math.min(width * 0.58, Math.max(1, (items.length * width + 20 - node.clientWidth) / (items.length - 1)));
+          want = `${Math.ceil(overlap)}px`;
+        }
+      }
+      const current = row.hasAttribute("data-hand-fan") ? row.style.getPropertyValue("--hand-overlap") : null;
+      if (want === current) return;
+      if (want === null) {
+        row.style.removeProperty("--hand-overlap");
+        row.removeAttribute("data-hand-fan");
+      } else {
+        row.style.setProperty("--hand-overlap", want);
+        row.setAttribute("data-hand-fan", "");
+      }
     };
     let frame = 0;
     const schedule = () => { if (!frame) frame = requestAnimationFrame(() => { frame = 0; fit(); }); };

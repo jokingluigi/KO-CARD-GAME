@@ -4,6 +4,7 @@
 @media (max-width: 767px) {
   .ko-game-shell .ko-hand-cards[data-hand-fan] {
     gap: 0 !important;
+    transition: none; /* 겹침 전환 때 간격이 미끄러지며 다시 재는 일이 없게 */
     padding-inline: 6px !important;
   }
   .ko-game-shell .ko-hand-cards[data-hand-fan] > * + * {
