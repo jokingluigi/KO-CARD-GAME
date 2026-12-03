@@ -2,6 +2,35 @@ import type {CardAbility} from "../effects/types";
 import type {PublishedCardRecord} from "./published-cards";
 /** Exact reviewed admin revisions. Never override a later, unreviewed description. */
 const entries = {
+  "latest-wrestler-5": {
+    "text": "이 카드가 필드에 있을 때 '솔져' 혹은 '용병' 태그를 가진 아군 선수 카드가 필드에 소환될 때마다 해당 카드에게+1/+1을 부여합니다.",
+    "abilities": [{
+      "trigger": "CARD_ENTERED",
+      "effects": [{
+        "type": "STRUCTURED",
+        "action": "BUFF",
+        "target": {
+          "zone": "BOARD", "owner": "SELF", "cardType": "WRESTLER",
+          "selection": "SAME_TARGET", "count": 1,
+          "filter": { "tagsAny": ["솔져", "용병"] }
+        },
+        "values": { "attack": 1, "health": 1 }
+      }]
+    }],
+    "effectId": "STRUCTURED_EFFECTS_V1",
+    "effectConfig": {
+      "effects": [{
+        "action": "BUFF",
+        "target": {
+          "zone": "BOARD", "count": 1, "owner": "SELF",
+          "filter": { "tagsAny": ["솔져"] }, "cardType": "WRESTLER",
+          "selection": "SAME_TARGET"
+        },
+        "values": { "attack": 1, "health": 1 }, "trigger": "CARD_ENTERED"
+      }],
+      "effectText": "회피. 이 카드가 필드에 있는 동안 '솔져' 태그가 있는 카드들이 등장 혹은 소환 될 때 +1/+1을 받습니다."
+    }
+  },
   "862936b1-9a54-494e-88d1-b0ffbde83528": {
     "text": "이 카드가 필드에 있다면 아군의 업그레이드 효과가 발동할 때 비용이 들지 않습니다.\n이 카드가 '빌런' 태그를 가진 카드를 공격하면 필드에 있는 모든 '히어로' 태그를 가진 카드에게 +1/+1을 부여합니다.",
     "abilities": [

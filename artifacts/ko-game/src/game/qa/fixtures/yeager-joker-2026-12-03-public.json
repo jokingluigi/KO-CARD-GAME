@@ -1,0 +1,107 @@
+[
+  {
+    "id": "8a09fec1-16d8-452b-85c3-a38c7a3a03f6",
+    "name": "아르카나 조커",
+    "cardType": "WRESTLER",
+    "cost": 2,
+    "attack": 1,
+    "health": 3,
+    "text": "등장:상대 전원에게 총 4만큼의 데미지를 무작위로 나눠줍니다.\n이 카드가 필드에서 손패 혹은 덱으로 돌아가면 비용이 1 감소합니다.",
+    "lore": "",
+    "rarity": "EPIC",
+    "isStarterGrant": false,
+    "keywords": [
+      "DODGE"
+    ],
+    "tags": [
+      "빌런",
+      "KO"
+    ],
+    "isToken": false,
+    "isChampionToken": false,
+    "effectId": null,
+    "effectConfig": {},
+    "imageAssetId": "/objects/uploads/card-images/abb4a787-b888-4d2e-a997-9c0ef6a1b73b.png",
+    "imageUrl": "/api/storage/objects/uploads/card-images/abb4a787-b888-4d2e-a997-9c0ef6a1b73b.png",
+    "imageDisplayMode": "CUSTOM",
+    "imageScale": 0.84,
+    "imagePositionX": 28.7612,
+    "imagePositionY": 29.7852,
+    "entranceAudioAssetId": null,
+    "entranceAudioUrl": null,
+    "entranceAudioVolume": 100,
+    "entranceAudioEnabled": false,
+    "summonLine": null,
+    "retireLine": null,
+    "destroyLine": null,
+    "status": "PUBLISHED",
+    "version": 18,
+    "createdAt": "2026-09-10T08:41:21.544Z",
+    "updatedAt": "2026-12-03T00:46:53.203Z"
+  },
+  {
+    "id": "latest-wrestler-5",
+    "name": "예거",
+    "cardType": "WRESTLER",
+    "cost": 4,
+    "attack": 3,
+    "health": 4,
+    "text": "이 카드가 필드에 있을 때 '솔져' 혹은 '용병' 태그를 가진 아군 선수 카드가 필드에 소환될 때마다 해당 카드에게+1/+1을 부여합니다.",
+    "lore": "",
+    "rarity": "EPIC",
+    "isStarterGrant": false,
+    "keywords": [
+      "DODGE"
+    ],
+    "tags": [
+      "솔져",
+      "KO",
+      "용병"
+    ],
+    "isToken": false,
+    "isChampionToken": false,
+    "effectId": "STRUCTURED_EFFECTS_V1",
+    "effectConfig": {
+      "effects": [
+        {
+          "action": "BUFF",
+          "target": {
+            "zone": "BOARD",
+            "count": 1,
+            "owner": "SELF",
+            "filter": {
+              "tagsAny": [
+                "솔져"
+              ]
+            },
+            "cardType": "WRESTLER",
+            "selection": "SAME_TARGET"
+          },
+          "values": {
+            "attack": 1,
+            "health": 1
+          },
+          "trigger": "CARD_ENTERED"
+        }
+      ],
+      "effectText": "회피. 이 카드가 필드에 있는 동안 '솔져' 태그가 있는 카드들이 등장 혹은 소환 될 때 +1/+1을 받습니다."
+    },
+    "imageAssetId": "/objects/uploads/card-images/01e821d7-70ba-4c92-a44a-d1fbea280df8.png",
+    "imageUrl": "/api/storage/objects/uploads/card-images/01e821d7-70ba-4c92-a44a-d1fbea280df8.png",
+    "imageDisplayMode": "COVER",
+    "imageScale": 0.79,
+    "imagePositionX": 50,
+    "imagePositionY": 60,
+    "entranceAudioAssetId": null,
+    "entranceAudioUrl": null,
+    "entranceAudioVolume": 100,
+    "entranceAudioEnabled": false,
+    "summonLine": null,
+    "retireLine": null,
+    "destroyLine": null,
+    "status": "PUBLISHED",
+    "version": 22,
+    "createdAt": "2026-09-16T20:30:59.255Z",
+    "updatedAt": "2026-12-03T00:42:24.539Z"
+  }
+]

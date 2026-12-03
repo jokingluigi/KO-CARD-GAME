@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import records from "../qa/fixtures/cards-2026-12-02-public.json";
+import latestRecords from "../qa/fixtures/yeager-joker-2026-12-03-public.json";
 import {
   cardRecordToDefinition,
   type PublishedCardRecord,
@@ -9,12 +9,7 @@ import { createInitialGameState } from "./create-initial-game-state";
 import { generateCardInstance } from "../cards/generation";
 import { applyEffect } from "../effects/effect-engine";
 import { executeAction } from "../actions/engine-actions";
-const original = records.find((c) => c.name === "아르카나 조커")!;
-const current = {
-  ...original,
-  version: 18,
-  text: "등장:상대 전원에게 총 4만큼의 데미지를 무작위로 나눠줍니다.\n이 카드가 필드에서 손패 혹은 덱으로 돌아가면 비용이 1 감소합니다.",
-} as PublishedCardRecord;
+const current = latestRecords.find(c => c.name === "아르카나 조커")! as PublishedCardRecord;
 const joker = cardRecordToDefinition(current);
 function setup() {
   const s = createInitialGameState(undefined, [joker]);
@@ -45,6 +40,8 @@ test("latest Joker keeps four entry hits and its printed stats, plus separate ha
   assert.equal(joker.cost, current.cost);
   assert.equal(joker.attack, current.attack);
   assert.equal(joker.health, current.health);
+  assert.deepEqual(joker.keywords, current.keywords);
+  assert.deepEqual(joker.tags, current.tags);
   const s = setup();
   s.players[0].hand = [s.players[0].board[0]!];
   s.players[0].board[0] = null;
