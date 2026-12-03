@@ -1,4 +1,5 @@
 import { startUsageStatisticsWorker } from './lib/usage-statistics-store';
+import { startImagePrewarm } from "./lib/image-prewarm";
 import {startQuestProgressWorker} from './lib/quest-progress-outbox';
 import {startDraftWorker} from './lib/draft-service';
 import { createServer } from "node:http";
@@ -57,6 +58,8 @@ async function start(): Promise<void> {
     }
 
     logger.info({ port }, "Server listening");
+    // 배포 직후 첫 플레이어가 그림을 오래 기다리지 않도록, 자주 쓰는 그림을 뒤에서 미리 줄여 둔다
+    startImagePrewarm(Number(port));
   });
 }
 

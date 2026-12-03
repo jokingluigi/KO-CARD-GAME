@@ -260,21 +260,74 @@ function thumbnailOnce(key: string, objectPath: string, folder: string, width: n
   void job.finally(() => thumbnails.delete(key)).catch(() => {});
   return job;
 }
+/** 처음 보는 그림을 줄이는 데 이만큼 넘게 걸리면 기다리게 하지 않고 원본을 먼저 보낸다 */
+const THUMBNAIL_WAIT_MS = Math.max(0, Number(process.env["IMAGE_THUMBNAIL_WAIT_MS"] ?? 1200));
+let userThumbnailWaits = 0;
 async function deliverThumbnail(key: string, objectPath: string, folder: string, width: number,
   download: () => Promise<DownloadedImage | null>, response: Response) {
   const hit = recall(key);
   if (hit) { send(response, hit, IMMUTABLE_CACHE); return true; }
+  userThumbnailWaits++;
   try {
-    const variant = await thumbnailOnce(key, objectPath, folder, width, download);
-    if (!variant) return false;
-    send(response, variant, IMMUTABLE_CACHE);
+    // 2026-12-03: 배포 직후(보관함이 비었을 때) 줄이기를 끝까지 기다리게 했더니 그림 한 장에 6초,
+    // 챔피언 그림 40장에 34초가 걸렸다. 잠깐만 기다리고, 안 되면 원본을 '보관 금지'로 먼저 보낸다.
+    // 줄이기는 뒤에서 계속되어, 다음 요청부터는 작은 그림이 나간다.
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const job = thumbnailOnce(key, objectPath, folder, width, download);
+    job.catch(() => {});
+    const quick = await Promise.race([
+      job.then((variant) => ({ variant }), (error: unknown) => ({ error })),
+      new Promise<{ slow: true }>((resolve) => { timer = setTimeout(() => resolve({ slow: true }), THUMBNAIL_WAIT_MS); }),
+    ]);
+    if (timer) clearTimeout(timer);
+    if ("variant" in quick) {
+      if (!quick.variant) return false;
+      send(response, quick.variant, IMMUTABLE_CACHE);
+      return true;
+    }
+    if (memoryTight()) throw Error("Image memory pressure");
+    const raw = await downloadOnce(`${objectPath}|webp|raw`, download);
+    if (!raw) return false;
+    // 원본은 이 응답에만 쓰고 어디에도 보관하지 않는다 (줄인 그림 주소에 큰 원본이 남지 않도록)
+    send(response, { buffer: raw.buffer, contentType: raw.contentType ?? "application/octet-stream" }, "no-store");
   } catch {
     // Transient overload is retryable, never a cacheable original-as-thumbnail.
     response.setHeader("Cache-Control", "no-store");
     response.setHeader("Retry-After", "3");
     response.status(503).end();
+  } finally {
+    userThumbnailWaits--;
   }
   return true;
+}
+
+/**
+ * 배포 직후 미리 줄여 두기: 서버가 켜지면 챔피언·카드 그림을 자주 쓰는 폭으로 한 장씩 천천히 줄여 둔다.
+ * 플레이어 요청이 들어와 있으면 그쪽을 먼저 처리하도록 잠깐 쉬고, 메모리가 빠듯하면 기다린다.
+ */
+export type PrewarmItem = { objectPath: string; folder: string; width: number; download: () => Promise<DownloadedImage | null> };
+let prewarmRunning = false;
+export async function prewarmThumbnails(items: PrewarmItem[], pauseMs = 120) {
+  if (prewarmRunning) return { done: 0, skipped: items.length };
+  prewarmRunning = true;
+  let done = 0;
+  try {
+    for (const item of items) {
+      const width = pickImageWidth(item.width);
+      if (!width) continue;
+      const key = `${item.objectPath}|webp|w${width}|thumb2`;
+      if (recall(key) || await diskRecall(key)) { done++; continue; }
+      for (let tries = 0; userThumbnailWaits > 0 || memoryTight(); tries++) {
+        if (tries > 600) return { done, skipped: items.length - done };
+        await new Promise((resolve) => setTimeout(resolve, memoryTight() ? 3000 : 250));
+      }
+      try { if (await thumbnailOnce(key, item.objectPath, item.folder, width, item.download)) done++; } catch { /* 다음 그림으로 */ }
+      await new Promise((resolve) => setTimeout(resolve, pauseMs));
+    }
+    return { done, skipped: items.length - done };
+  } finally {
+    prewarmRunning = false;
+  }
 }
 
 export async function deliverImage(
