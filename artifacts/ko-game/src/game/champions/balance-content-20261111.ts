@@ -38,16 +38,18 @@ export function reviewedNovember11Champion(
         r={...r,questProgressRequired:8,questCondition:{...r.questCondition,required:8}};
       }
       break;
-    case "f7b087d8-3148-43d5-a634-a81d15c81721":
-      if (is("이 게임에서 카드가 총 10회 파괴됩니다."))
+    case "f7b087d8-3148-43d5-a634-a81d15c81721": {
+      const destructionRequirement = clean(record.questText).match(/^이게임에서카드가총(\d+)회파괴됩니다\.?$/u);
+      const destructionCount = Number(destructionRequirement?.[1]);
+      if (destructionRequirement && destructionCount >= 1 && destructionCount <= 999)
         condition({
           type: "EVENT",
           event: "CARD_DESTROYED",
           owner: "ALL",
-          required: 10,
+          required: destructionCount,
         });
       if (
-        is("이 게임에서 카드가 총 10회 파괴됩니다.") &&
+        destructionRequirement &&
         clean(record.abilityText) ===
           clean(
             "선수 카드에게 1 데미지를 줍니다. 이 데미지로 선수 카드가 리타이어 할 시 리타이어가 아니라 파괴시킵니다.",
@@ -67,6 +69,7 @@ export function reviewedNovember11Champion(
           },
         ]);
       break;
+    }
     case "bcffab96-f61f-497e-b60b-de5a869837d3":
       if (is("상대 선수 카드를 핀폴로 5회 리타이어시키기") || is("상대 선수 카드를 핀폴로 8회 리타이어시키기")) {
         r={...r,questText:"상대 선수 카드를 핀폴로 8회 리타이어시키기"};

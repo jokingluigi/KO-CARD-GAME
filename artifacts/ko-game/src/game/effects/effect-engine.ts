@@ -605,7 +605,8 @@ function applyScript(
   const parentContinuation = state.targetingState?.active
     ? {
       ...state.targetingState,
-      effectIndex: state.targetingState.effectIndex + 1,
+      // The caller already advanced past the script before invoking applyEffect.
+      effectIndex: state.targetingState.effectIndex,
       selectedTargetIds: [],
       validTargetIds: [],
       minTargets: 0,
@@ -1650,6 +1651,40 @@ export function appendEffectContinuation(
   return state.targetingState ? { ...state, targetingState: append(state.targetingState) } : beginResolution(state, frame);
 }
 
+/** Preserve an already-earned combat pinfall before a reaction removes its dying source. */
+function resolveDyingCombatPinfalls(state: GameState): GameState {
+  // Most damage has no dying pinfall source: avoid history scans on that hot path.
+  if (!state.players.some(player => player.board.some(card => card && card.currentHealth <= 0 &&
+      getActiveCardAbilities(card).some(ability => ability.trigger === 'EXACT_ZERO_DAMAGE')))) return state;
+  let preparedState = state;
+  // A damage reaction can run death checks before combat returns to its normal
+  // pinfall dispatch. Save a dying physical killer's eligible reward first;
+  // otherwise both cards leave the board and the killer can no longer react.
+  const exactVictims = state.players.flatMap(player => player.board.filter(
+    (card): card is CardInstance => Boolean(card && card.currentHealth === 0 && !card.isTrainingDummy),
+  ));
+  for (const snapshot of exactVictims) {
+    const victim = preparedState.players.flatMap(player => player.board).find(card => card?.instanceId === snapshot.instanceId);
+    if (!victim || !exactZeroDamage(preparedState, victim)) continue;
+    const hit = [...preparedState.events].reverse().find(event => event.type === 'DAMAGE_DEALT' &&
+      (event.amount ?? 0) > 0 && event.target?.type === 'CARD' && event.target.cardInstanceId === victim.instanceId);
+    if (hit?.reason !== 'COMBAT' || hit.source?.type !== 'CARD') continue;
+    const sourceId = hit.source.cardInstanceId;
+    const owner = preparedState.players.find(player => player.board.some(card => card?.instanceId === sourceId));
+    const source = owner?.board.find(card => card?.instanceId === sourceId);
+    if (!owner || !source || source.currentHealth > 0 ||
+        !getActiveCardAbilities(source).some(ability => ability.trigger === 'EXACT_ZERO_DAMAGE')) continue;
+    const key = `early-pinfall:${victim.instanceId}:${hit.sourceContext?.rootSourceEventId}`;
+    if (preparedState.consumedNewCardEventKeys?.includes(key)) continue;
+    preparedState = resolveTriggeredAbilities({ ...preparedState,
+      consumedNewCardEventKeys: [...(preparedState.consumedNewCardEventKeys ?? []), key],
+    }, owner.id, source, 'EXACT_ZERO_DAMAGE', {
+      sourceContext: hit.sourceContext, damagedTargetInstanceId: victim.instanceId, removedTarget: victim,
+    });
+  }
+  return preparedState;
+}
+
 /** Applies the generic state-based death rule after effect/stat resolution. */
 export function resolveStateBasedDeaths(
   state: GameState,
@@ -1660,7 +1695,7 @@ export function resolveStateBasedDeaths(
   // Resolve all BEFORE_RETIRE replacements against the live board before
   // taking the lethal snapshot. This keeps state-based lethal damage
   // consistent with combat damage and structured DAMAGE.
-  let preparedState = state;
+  let preparedState = resolveDyingCombatPinfalls(state);
   // 동시에 쓰러질 때: 턴 주인 쪽 먼저, 같은 편은 왼쪽 칸부터 (2026-11-26 대표 결정 B2)
   const deathOrder = (players: GameState['players']) => {
     const active = state.activePlayerId;
@@ -1797,7 +1832,7 @@ export function resolveStateBasedDeaths(
 
 export function resolvePendingEffects(state: GameState): GameState {
   const pending = state.targetingState;
-  if (!pending) return state;
+  if (!pending || pending.effectInProgress) return state;
   if (pending.handAddition) { const resumed=resumeHandAddition(state); return resumed.targetingState?.handAddition ? resumed : resolvePendingEffects(resumed); }
   if (pending.fusion) return resumeFusion(state);
   if (pending.scriptContinuation?.autoResume) {
@@ -1935,6 +1970,7 @@ export function resolvePendingEffects(state: GameState): GameState {
     // the same unresolved effect and re-enters resolvePendingEffects forever.
     const frameAfterCurrentEffect: NonNullable<GameState['targetingState']> = {
       ...pending,
+      effectInProgress: true,
       effectIndex: index + 1,
       selectedTargetIds: [],
       validTargetIds: [],
@@ -1952,15 +1988,32 @@ export function resolvePendingEffects(state: GameState): GameState {
       ids,
       pending.triggerContext,
     );
+    // A child reaction can resolve itself, but must stop at the parent's busy
+    // cursor. Release that cursor everywhere in a suspended continuation chain
+    // before handing a choice back to the player (no busy flag crosses a save).
+    const release = (frame: NonNullable<GameState['targetingState']>): NonNullable<GameState['targetingState']> => {
+      const current = frame.effectInProgress && frame.sourceInstanceId === pending.sourceInstanceId &&
+        frame.effects === pending.effects && frame.presentationResolutionId === pending.presentationResolutionId &&
+        frame.effectIndex === index + 1;
+      const continuation = frame.continuation ? release(frame.continuation) : undefined;
+      return current || continuation !== frame.continuation
+        ? { ...frame, ...(current ? { effectInProgress: undefined } : {}), continuation }
+        : frame;
+    };
+    if (next.targetingState) next = { ...next, targetingState: release(next.targetingState) };
+    // A nested damage/retirement reaction may have already resumed this frame.
+    // Its returned cursor is authoritative; never replay the captured loop tail.
+    const resumedFrame = next.targetingState;
+    if (!resumedFrame) return next;
+    const sameResolution = resumedFrame.sourceInstanceId === pending.sourceInstanceId &&
+      resumedFrame.effects === pending.effects &&
+      resumedFrame.presentationResolutionId === pending.presentationResolutionId;
+    if (!sameResolution) return next;
+    if (resumedFrame.effectIndex > index + 1) index = resumedFrame.effectIndex - 1;
     // Forced fusion owns its serialized continuation until every material finishes.
     if (next.targetingState?.handAddition) return next;
-    if (effect.type === 'STRUCTURED' && effect.action === 'FUSION' && effect.values?.fusionIntoSource) return next;
+    if (effect.type === 'STRUCTURED' && effect.action === 'FUSION' && effect.values?.fusionIntoSource && next.targetingState?.fusion) return next;
     lastAggregatedStats = next.lastAggregatedStats ?? next.targetingState?.lastAggregatedStats ?? lastAggregatedStats;
-    if (next.targetingState?.continuation &&
-      (next.targetingState.effects!==pending.effects || next.targetingState.sourceInstanceId!==pending.sourceInstanceId) &&
-      next.targetingState.continuation.sourceInstanceId === pending.sourceInstanceId &&
-      (next.targetingState.continuation.effectIndex > pending.effectIndex ||
-        next.targetingState.continuation.scriptContinuation?.autoResume)) return next;
     if (ids?.length) last = ids;
      if (next.targetingState?.sourceInstanceId === pending.sourceInstanceId) {
        last = next.targetingState.lastTargetIds;
@@ -3505,9 +3558,10 @@ function applyEffectInternal(
             reason: 'CARD_EFFECT', amount: effectiveDamage, before:preparedCurrent.currentHealth,after:health, pinfallEligible, ...(effect.values?.spillExcessToEnemyChampion ? {excessDamage: Math.max(0,effectiveDamage-Math.max(0,preparedCurrent.currentHealth))} : {}), sourceContext: attribution }],
         };
         return { state: lethalDamagedState, finish: (now: GameState) => {
+        now = resolveDyingCombatPinfalls(now);
         // 앞선 대상의 반응으로 회복되어 살아났으면 쓰러뜨리지 않는다
         const stillHere = now.players.find((player) => player.id === targetOwner)?.board.find((card) => card?.instanceId === current.instanceId);
-        if (stillHere && stillHere.currentHealth > 0) {
+        if (!stillHere || stillHere.currentHealth > 0) {
           return resolveRegisteredRuleListeners(clearDamageMarker(now), 'DAMAGE_TAKEN', targetOwner, current.instanceId, current.cardType, preparedState.events.length);
         }
         const selfDamaged = resolveTriggeredAbilities(
@@ -3593,7 +3647,7 @@ function applyEffectInternal(
           resumed, 'DAMAGE_TAKEN', targetOwner,
           current.instanceId, current.cardType, preparedState.events.length,
         );
-        const continuation = observed.targetingState ?? state.targetingState;
+        const continuation = observed.targetingState;
         return continuation ? resolvePendingEffects({ ...observed, targetingState: continuation }) : observed;
         } };
       };

@@ -150,6 +150,8 @@ export interface GameState {
     handAddition?: { playerId: string; cards: import('../engine/hand-addition').HandArrival[]; completion?: import('../engine/hand-addition').HandCompletion };
     /** Display-only identity of this serialized effect processing unit. */
     presentationResolutionId?: string;
+    /** Internal synchronous owner: nested reactions may not resume this unfinished effect. */
+    effectInProgress?: boolean;
     active: true;
     fusion?: { stage: "CHOOSE" | "SOURCE" | "TARGET" | "VANISH" | "BATCH"; source?: CardInstance; target?: CardInstance; sourcePlayerId?: string; targetPlayerId?: string; remainingSourceIds?: string[]; targetInstanceId?: string };
     championRewardReplacement?: { championId: string; token: CardInstance };
