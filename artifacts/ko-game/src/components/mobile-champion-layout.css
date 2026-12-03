@@ -2,7 +2,7 @@
    uses the two side rails. Desktop/landscape keep their diagonal layout. */
 @media (max-width: 999px) and (orientation: portrait) {
   .ko-game-shell.ko-board-preview,
-  .ko-game-shell.ko-board-preview:has(.ko-battle-command button) {
+  html.ko-battle-cmd-on.ko-battle-cmd-on .ko-game-shell.ko-board-preview {
     /* Scale both portrait axes together, preserving the approved 179.4:208
        frame shape while returning vertical space to the playable cards. */
     --fit-hud-h: clamp(136px, 22dvh, 190px);

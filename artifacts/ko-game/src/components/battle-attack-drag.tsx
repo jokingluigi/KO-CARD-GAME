@@ -46,6 +46,7 @@ export function BattleAttackDrag(props: Props) {
       ghostLift?: number;
       hover?: HTMLElement | null;
       frame?: number;
+      aim?: { list: { node: HTMLElement; r: DOMRect }[]; fields: DOMRect[] };
       lastX?: number;
       lastY?: number;
     } | null = null;
@@ -81,7 +82,7 @@ export function BattleAttackDrag(props: Props) {
         latest.current.select(old.id);
     };
     cancelRef.current = cancel;
-    validateRef.current=()=>{if(gesture&&!actions(gesture.id).length)cancel();};
+    validateRef.current=()=>{if(gesture)gesture.aim=undefined;if(gesture&&!actions(gesture.id).length)cancel();};
     const targetAt = (x: number, y: number) => {
       const p = latest.current,
         hit = document.elementFromPoint(x, y);
@@ -105,6 +106,27 @@ export function BattleAttackDrag(props: Props) {
           ? [{ action, node }]
           : [];
       })[0];
+    };
+    // 끄는 동안(조준 표시용)은 대상 위치를 처음 한 번만 재서 숫자로 비교한다.
+    // 매 프레임 elementFromPoint를 부르면 브라우저가 그 자리에서 화면 전체를 다시 계산해 렉이 걸렸다.
+    // 손을 뗄 때(실제 공격 결정)는 아래 up에서 원래의 정확한 targetAt을 그대로 쓴다.
+    const aimAt = (g: NonNullable<typeof gesture>, x: number, y: number) => {
+      if (!g.aim) {
+        const p = latest.current;
+        const list = actions(g.id).flatMap((action) => {
+          if (action.type !== "ATTACK") return [];
+          const node = action.target.type === "WRESTLER" ? p.cards.current.get(action.target.cardInstanceId) : p.champion.current;
+          return node ? [{ node: node as HTMLElement, r: node.getBoundingClientRect() }] : [];
+        });
+        const fields = [...document.querySelectorAll(".ko-opponent-board-row,.ko-opponent-champion")].map((el) => el.getBoundingClientRect());
+        g.aim = { list, fields };
+      }
+      const inField = g.aim.fields.some((r) => x >= r.left && x <= r.right && y >= r.top && y <= r.bottom);
+      for (const { node, r } of g.aim.list) {
+        const gap = Math.hypot(Math.max(r.left - x, 0, x - r.right), Math.max(r.top - y, 0, y - r.bottom));
+        if (gap === 0 || (inField && gap <= 8)) return node;
+      }
+      return null;
     };
     const down = (event: PointerEvent) => {
       suppressUntil = 0;
@@ -197,7 +219,7 @@ export function BattleAttackDrag(props: Props) {
         if (gesture !== g) return;
         const x = g.lastX!, y = g.lastY!;
         if (g.ghost) g.ghost.style.transform = `translate3d(${x - (g.ghostHalfW ?? 0)}px,${y - (g.ghostLift ?? 0)}px,0)`;
-        const target = targetAt(x, y)?.node ?? null;
+        const target = aimAt(g, x, y);
         if (target === g.hover) return;
         if (g.hover) delete g.hover.dataset.attackDragHover;
         if (target) target.dataset.attackDragHover = "true";

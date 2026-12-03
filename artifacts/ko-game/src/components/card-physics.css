@@ -1,3 +1,6 @@
+/* 흔들림 값은 카드 자기 자신만 쓴다. 기본(상속)이면 값이 바뀔 때마다 카드 안 글자·그림 전부가
+   다시 계산돼 공격 뒤 판 전체가 흔들리는 동안 렉이 걸렸다 → 상속하지 않는 값으로 등록. */
+@property --ko-phys { syntax: '*'; inherits: false; }
 /* Spring tilt written by card-physics.ts. Uses `transform` only, so it stacks with the
    `translate` / `rotate` properties other board animations use. */
 .ko-game-stage .ko-card-depth {

@@ -134,7 +134,7 @@
   }
 }
 @media (min-width: 1000px) {
-  .ko-game-shell.ko-board-preview.ko-caption-layout:has(.ko-caption-stage) {
+  .ko-caption-stage-on .ko-game-shell.ko-board-preview.ko-caption-layout {
     --fit-field-h: calc(
       (
           100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) -
@@ -200,7 +200,7 @@
 /* A short viewport scrolls the real layout instead of placing text over targets
    or reducing cards/text to unreadable sizes. Side HUD controls scroll with it. */
 @media (min-width: 1000px) and (max-height: 600px) and (orientation: landscape) {
-  .ko-game-shell.ko-board-preview.ko-caption-layout:has(.ko-caption-stage) {
+  .ko-caption-stage-on .ko-game-shell.ko-board-preview.ko-caption-layout {
     overflow-y: auto;
     --fit-field-h: 88px;
   }
@@ -242,7 +242,7 @@ html[data-reduced-motion="true"] .ko-champion-caption-dock .ko-champion-speech {
 @media (min-width: 1000px) {
   /* Instructions retain their own control row in the same coordinate space.
    The former fixed HUD strip became relative to a transformed stage mid-shake. */
-  .ko-game-shell.ko-board-preview.ko-caption-layout:has(.ko-caption-stage) {
+  .ko-caption-stage-on .ko-game-shell.ko-board-preview.ko-caption-layout {
     --fit-controls-h: 100px;
   }
   .ko-game-shell.ko-board-preview

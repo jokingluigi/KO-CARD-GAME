@@ -17,11 +17,40 @@ const KEYWORD_ALIASES:Record<string,string>={'연격':'MULTI_STRIKE','공격 불
 /** Game terms that are not card keywords but appear in effect text. */
 const GLOSSARY:Record<string,string>={'무적':'피해를 전혀 받지 않으며, 파괴되거나 리타이어되지 않습니다.'};
 
+// 2026-12-03 렉 줄이기: 카드 설명을 그릴 때마다(카드 한 장마다, 다시 그릴 때마다) 모든 카드 이름으로
+// 거대한 검색 규칙(정규식)을 새로 만들고 있었다. 카드 목록이 같으면 한 번 만든 것을 함께 쓴다.
+// 결과(어떤 단어에 밑줄이 생기는지)는 예전과 똑같다.
+type CardNameIndex={cards:CardDefinition[];names:string[];byName:Map<string,CardDefinition>};
+let sharedIndex:CardNameIndex|null=null;
+const patternCache=new Map<string,RegExp|null>();
+function cardNameIndex(cards:CardDefinition[],labels:[string,string][]):CardNameIndex{
+ const old=sharedIndex;
+ if(old&&old.cards.length===cards.length&&cards.every((card,i)=>old.cards[i]===card))return old;
+ const byName=new Map<string,CardDefinition>([...cards].reverse().map(card=>[card.name,card]));
+ // Spellings the card texts actually use for the same card: spaces dropped ("밀크메이드"), "각성 리온" for "리온(각성)".
+ for(const card of [...cards].reverse()){
+  const tight=card.name.replace(/\s+/g,'');
+  if(tight!==card.name&&tight.length>1&&!byName.has(tight))byName.set(tight,card);
+  const awake=card.name.match(/^(.+)\(각성\)$/);
+  if(awake&&!byName.has(`각성 ${awake[1]}`))byName.set(`각성 ${awake[1]}`,card);
+ }
+ const names=[...new Set([...[...byName.keys()].filter(n=>n.length>1),...labels.map(([,label])=>label),...Object.keys(KEYWORD_ALIASES),...Object.keys(GLOSSARY)])].sort((a,b)=>b.length-a.length);
+ patternCache.clear();
+ return sharedIndex={cards,names,byName};
+}
+function termPattern(matcher:CardNameIndex,localTerms:string[],tagNames:string[]):RegExp|null{
+ const key=localTerms.join('\u0001')+'\u0002'+tagNames.join('\u0001');
+ if(patternCache.has(key))return patternCache.get(key)!;
+ const sources=[...new Set([...localTerms,...matcher.names,...tagNames])].sort((a,b)=>b.length-a.length).map(escapeRe);
+ const pattern=sources.length?new RegExp(`(${sources.join('|')})`,'g'):null;
+ if(patternCache.size>=200)patternCache.delete(patternCache.keys().next().value!);
+ patternCache.set(key,pattern);
+ return pattern;
+}
 /** Uses real catalog entries, never invented cards, for references in effect text. */
 function CardRulesTextView({text,interactive=true}:{text:string;interactive?:boolean}) {
  const tagLabels=useTagLabels();
  text=displayTagReferences(upgradeDisplayText(correctRulesSpelling(text)),tagLabels);
- const indexRef=useRef<{cards:CardDefinition[];pattern:RegExp|null;names:string[];byName:Map<string,CardDefinition>}|null>(null);
  const [detail,setDetail]=useState<{title:string;text:string;card?:CardDefinition;tag?:string;tagCards?:CardDefinition[]}|null>(null);
  const [publicCards,setPublicCards]=useState<CardDefinition[]>([]);
  useEffect(()=>{
@@ -43,25 +72,12 @@ function CardRulesTextView({text,interactive=true}:{text:string;interactive?:boo
  if(!interactive)return <>{text}</>;
  const cards=[...new Map([...publicCards,...getCardDefinitions()].map(card=>[card.id,card])).values()];
  const labels=Object.entries(KEYWORD_LABELS).filter(([key])=>KEYWORD_DESCRIPTIONS[key]);
- if(!indexRef.current || indexRef.current.cards.length!==cards.length || cards.some((card,i)=>indexRef.current!.cards[i]!==card)){
-  const byName=new Map<string,CardDefinition>([...cards].reverse().map(card=>[card.name,card]));
-  // Spellings the card texts actually use for the same card: spaces dropped ("밀크메이드"), "각성 리온" for "리온(각성)".
-  for(const card of [...cards].reverse()){
-   const tight=card.name.replace(/\s+/g,'');
-   if(tight!==card.name&&tight.length>1&&!byName.has(tight))byName.set(tight,card);
-   const awake=card.name.match(/^(.+)\(각성\)$/);
-   if(awake&&!byName.has(`각성 ${awake[1]}`))byName.set(`각성 ${awake[1]}`,card);
-  }
-  const names=[...new Set([...[...byName.keys()].filter(n=>n.length>1),...labels.map(([,label])=>label),...Object.keys(KEYWORD_ALIASES),...Object.keys(GLOSSARY)])].sort((a,b)=>b.length-a.length);
-  indexRef.current={cards,pattern:null,names,byName};
- }
- const matcher=indexRef.current!;
+ const matcher=cardNameIndex(cards,labels);
  // Terms this text defines itself ("어둠의 사자:...") and tag references ('마피아' 태그).
  const localDefs=new Map<string,string>();
  for(const line of text.split('\n')){const m=line.match(/^\s*([^:：\n]{2,14})\s*[:：]\s*(.+)$/);if(m&&!/^(등장|퇴장|턴 종료|턴 시작|콤보|업그레이드|조건|공격 시|반격|유언|각성)$/.test(m[1]!.trim())&&new RegExp(`['‘“"]${escapeRe(m[1]!.trim())}['’”"]`).test(text))localDefs.set(m[1]!.trim(),m[2]!.trim());}
  const tagNames=[...new Set([...Object.values(tagLabels),...Object.keys(tagLabels)])].filter(t=>t.length>1);
- const sources=[...new Set([...localDefs.keys(),...matcher.names,...tagNames])].sort((a,b)=>b.length-a.length).map(escapeRe);
- const pattern=sources.length?new RegExp(`(${sources.join('|')})`,'g'):null;
+ const pattern=termPattern(matcher,[...localDefs.keys()],tagNames);
  const pieces:Array<{text:string;at:number}>=[];
  if(pattern){let last=0;for(const m of text.matchAll(pattern)){const at=m.index!;if(at>last)pieces.push({text:text.slice(last,at),at:-1});pieces.push({text:m[0],at});last=at+m[0].length;}if(last<text.length)pieces.push({text:text.slice(last),at:-1});}else pieces.push({text,at:-1});
  const tagCards=(tag:string)=>{const keys=new Set([tag,...Object.entries(tagLabels).filter(([,l])=>l===tag).map(([k])=>k)]);return cards.filter(c=>!c.isToken&&(c.tags??[]).some(t=>keys.has(t)));};

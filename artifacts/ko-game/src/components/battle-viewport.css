@@ -182,9 +182,9 @@ html.ko-board-preview-on body { overflow: hidden; overscroll-behavior: none; }
   }
 }
 /* Keep both control rows at a full touch height when a contextual action appears. */
-.ko-game-shell.ko-board-preview:has(.ko-battle-command button) { --fit-controls-h:100px; }
+html.ko-battle-cmd-on.ko-battle-cmd-on .ko-game-shell.ko-board-preview { --fit-controls-h:100px; }
 @media (orientation:landscape) and (max-height:600px) {
-  .ko-game-shell.ko-board-preview:has(.ko-battle-command button) { --fit-controls-h:52px; }
+  html.ko-battle-cmd-on.ko-battle-cmd-on .ko-game-shell.ko-board-preview { --fit-controls-h:52px; }
   .ko-game-shell.ko-board-preview .ko-game-stage.ko-champion-arena { grid-template-rows:24px minmax(0,1fr) var(--fit-controls-h) minmax(0,1fr) var(--fit-hand-h); }
   .ko-game-shell.ko-board-preview .ko-game-stage.ko-champion-arena .ko-opponent-hand { height:24px; }
   .ko-game-shell.ko-board-preview .ko-game-stage.ko-champion-arena .ko-opponent-hand > div { height:22px; width:16px; }
@@ -195,7 +195,7 @@ html.ko-board-preview-on body { overflow: hidden; overscroll-behavior: none; }
 }
 @media (orientation:portrait) and (max-height:700px) {
   .ko-game-shell.ko-board-preview,
-  .ko-game-shell.ko-board-preview:has(.ko-battle-command button) {
+  html.ko-battle-cmd-on.ko-battle-cmd-on .ko-game-shell.ko-board-preview {
     --fit-hand-h:138px;
     --fit-controls-h:52px;
   }
@@ -283,7 +283,7 @@ html.ko-board-preview-on body { overflow: hidden; overscroll-behavior: none; }
    for guidance rather than paying for another vertical strip in portrait. */
 @media (max-width:999px) and (orientation:portrait) {
   .ko-game-shell.ko-board-preview,
-  .ko-game-shell.ko-board-preview:has(.ko-battle-command button) { --fit-controls-h:52px; }
+  html.ko-battle-cmd-on.ko-battle-cmd-on .ko-game-shell.ko-board-preview { --fit-controls-h:52px; }
   .ko-game-shell.ko-board-preview .ko-game-stage.ko-champion-arena .ko-opponent-quest { grid-row:3; }
   .ko-game-shell.ko-board-preview .ko-game-stage.ko-champion-arena .ko-battle-command {
     left:8px;

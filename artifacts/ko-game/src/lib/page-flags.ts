@@ -12,6 +12,8 @@ const FLAGS: [className: string, selector: string][] = [
   ["ko-board-preview-on", ".ko-board-preview"],
   ["ko-modal-open", "[aria-modal='true']"],
   ["ko-peek-open", ".ko-touch-inspector[data-peek] .kpk"],
+  ["ko-battle-cmd-on", ".ko-battle-command button"],
+  ["ko-caption-stage-on", ".ko-caption-stage"],
 ];
 
 export function startPageFlags() {
