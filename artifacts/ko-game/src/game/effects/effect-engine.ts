@@ -3227,7 +3227,7 @@ function applyEffectInternal(
         'DECK',
       ));
       const destinationOwner=effect.values?.destinationOwner === 'SELF' ? playerId : effect.values?.destinationOwner === 'ENEMY' ? state.players.find(p=>p.id!==playerId)!.id : targetOwner;
-      const returned:GameState={...state,players:state.players.map(player=>{
+      let returned:GameState={...state,players:state.players.map(player=>{
         const origin=player.id===targetOwner,destination=player.id===destinationOwner;
         return {...player,
           board:origin&&zones.includes('BOARD')?player.board.map(card=>card&&ids.has(card.instanceId)?null:card) as typeof player.board:player.board,
@@ -3236,6 +3236,11 @@ function applyEffectInternal(
           deck:[...(destination&&effect.values?.deckPosition==='TOP'?normalized:[]),...(origin&&zones.includes('DECK')?player.deck.filter(card=>!ids.has(card.instanceId)):player.deck),...(destination&&effect.values?.deckPosition!=='TOP'?normalized:[])],
         };
       })};
+      for (const entry of moved) {
+        if (entry.zone !== 'BOARD') continue;
+        const inDeck = returned.players.find(player => player.id === destinationOwner)?.deck.find(card => card.instanceId === entry.card.instanceId);
+        if (inDeck) returned = resolveTriggeredAbilities(returned, destinationOwner, inDeck, 'SELF_RETURNED_TO_DECK');
+      }
       if(!effect.values?.replacementLowerCostSummon)return returned;
       const selected=moved[0]!;
       if(selected.zone!=='BOARD'||selected.card.boardSlot===null)return returned;
@@ -4090,7 +4095,7 @@ export function resolveTriggeredAbilities(
   state: GameState,
   playerId: string,
   card: CardInstance,
-  trigger: 'GAME_START' | 'AFTER_MULLIGAN' | 'ENTER_FIELD' | 'LEAVE_FIELD' | 'SELF_RETIRE' | 'POSITION' | 'ACTIVE' | 'CARD_DRAWN' | 'HAND_WRESTLER_ADDED' | 'CARD_RETIRED' | 'CARD_SUMMONED' | 'CARD_ENTERED' | 'FIRST_ATTACKED' | 'SELF_ATTACK' | 'OTHER_ALLY_ATTACK' | 'ATTACK_SURVIVED' | 'SELF_DAMAGED' | 'STAT_CHANGED' | 'TECHNIQUE_CAST' | 'EXACT_ZERO_DAMAGE' | 'CARD_DESTROYED' | 'SOURCE_RETIRED_TARGET' | 'ANY_BEFORE_RETIRE' | 'BEFORE_ATTACK' | 'SELF_ENTERED' | 'SELF_RETURNED_TO_HAND' | 'ON_FUSION' | 'COUNTDOWN' | 'TURN_START' | 'TURN_END' | 'BEFORE_DAMAGE' | 'BEFORE_RETIRE',
+  trigger: 'GAME_START' | 'AFTER_MULLIGAN' | 'ENTER_FIELD' | 'LEAVE_FIELD' | 'SELF_RETIRE' | 'POSITION' | 'ACTIVE' | 'CARD_DRAWN' | 'HAND_WRESTLER_ADDED' | 'CARD_RETIRED' | 'CARD_SUMMONED' | 'CARD_ENTERED' | 'FIRST_ATTACKED' | 'SELF_ATTACK' | 'OTHER_ALLY_ATTACK' | 'ATTACK_SURVIVED' | 'SELF_DAMAGED' | 'STAT_CHANGED' | 'TECHNIQUE_CAST' | 'EXACT_ZERO_DAMAGE' | 'CARD_DESTROYED' | 'SOURCE_RETIRED_TARGET' | 'ANY_BEFORE_RETIRE' | 'BEFORE_ATTACK' | 'SELF_ENTERED' | 'SELF_RETURNED_TO_HAND' | 'SELF_RETURNED_TO_DECK' | 'ON_FUSION' | 'COUNTDOWN' | 'TURN_START' | 'TURN_END' | 'BEFORE_DAMAGE' | 'BEFORE_RETIRE',
   options: {
     removedTarget?:CardInstance;
     boardSlot?: 0 | 1 | 2 | 3;

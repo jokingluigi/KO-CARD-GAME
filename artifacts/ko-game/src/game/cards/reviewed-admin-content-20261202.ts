@@ -675,9 +675,11 @@ const stable=(value:unknown):string=>JSON.stringify(value,(_key,item)=>item && t
 const scarletRevision12 = "등장:필드에 있는 아군 선수 카드들에게 총 4 만큼 공격력을 무작위로 나눠서 증가시킵니다.\n업그레이드:필드에 있는 상대 선수 카드들에게 총 4 만큼 데미지를 무작위로 나눠서 줍니다.\n이 카드가 '빌런' 태그를 가진 카드를 리타이어시키면 자신의 덱 맨 위에 있는 카드의 공격력을 2 증가시킵니다.(턴당 1회 발동)";
 export function reviewedDecember2Abilities(card:PublishedCardRecord):CardAbility[]|null {
  const row=(entries as Record<string,{text:string;abilities:unknown;effectId:string|null;effectConfig:unknown}>)[card.id];
+ const latestJoker=card.id==='8a09fec1-16d8-452b-85c3-a38c7a3a03f6' && card.text.replace(/\s/gu,'')==="등장:상대 전원에게 총 4만큼의 데미지를 무작위로 나눠줍니다.\n이 카드가 필드에서 손패 혹은 덱으로 돌아가면 비용이 1 감소합니다.".replace(/\s/gu,'');
  const latestScarlet=card.id==='a40e2092-f479-46f2-8619-2d8a030583d6' && card.text.replace(/\s/gu,'')===scarletRevision12.replace(/\s/gu,'');
- if(!row || (!latestScarlet && row.text.replace(/\s/gu,'')!==card.text.replace(/\s/gu,'')) || row.effectId!==card.effectId || (stable(row.effectConfig)!==stable(card.effectConfig) && !(latestScarlet && stable(card.effectConfig)==='{}')))return null;
+ if(!row || (!latestScarlet && !latestJoker && row.text.replace(/\s/gu,'')!==card.text.replace(/\s/gu,'')) || row.effectId!==card.effectId || (stable(row.effectConfig)!==stable(card.effectConfig) && !(latestScarlet && stable(card.effectConfig)==='{}')))return null;
  const abilities=structuredClone(row.abilities) as CardAbility[];
+ if(latestJoker) abilities.push({trigger:'SELF_RETURNED_TO_DECK',sourceZones:['DECK'],effects:[{type:'STRUCTURED',action:'REDUCE_COST',target:{zone:'DECK',owner:'SELF',selection:'SELF',count:1},values:{amount:1}}]});
  if(latestScarlet)for(const ability of abilities)if(ability.trigger==='ENTER_FIELD')for(const effect of ability.effects){
   if(effect.type==='STRUCTURED' && effect.values?.balance?.operation==='DISTRIBUTE_RANDOM' && effect.values.balance.owner==='SELF' && effect.values.balance.stat==='ATTACK')effect.values.balance.amount=4;
  }
