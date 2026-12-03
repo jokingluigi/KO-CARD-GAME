@@ -42,6 +42,12 @@ export function BattleAttackDrag(props: Props) {
       y: number;
       started: boolean;
       ghost?: HTMLElement;
+      ghostHalfW?: number;
+      ghostLift?: number;
+      hover?: HTMLElement | null;
+      frame?: number;
+      lastX?: number;
+      lastY?: number;
     } | null = null;
     let suppressUntil = 0;
     const actions = (id: string) =>
@@ -55,6 +61,7 @@ export function BattleAttackDrag(props: Props) {
     const clean = () => {
       const old = gesture;
       gesture = null;
+      if (old?.frame) cancelAnimationFrame(old.frame);
       old?.ghost?.remove();
       if (old) delete old.node.dataset.attackDragSource;
       if (old?.started) suppressUntil = performance.now() + 450;
@@ -176,14 +183,26 @@ export function BattleAttackDrag(props: Props) {
         } catch {}
       }
       event.preventDefault();
-      if (g.ghost)
-        g.ghost.style.transform = `translate3d(${event.clientX - g.ghost.offsetWidth / 2}px,${event.clientY - g.ghost.offsetHeight * 0.7}px,0)`;
-      for (const node of latest.current.cards.current.values())
-        delete node.dataset.attackDragHover;
-      if (latest.current.champion.current)
-        delete latest.current.champion.current.dataset.attackDragHover;
-      const target = targetAt(event.clientX, event.clientY);
-      if (target) target.node.dataset.attackDragHover = "true";
+      // 2026-12-03 렉 줄이기: 손가락이 움직일 때마다 하지 않고 화면 한 번 그릴 때 한 번만,
+      // 끌고 있는 그림 크기는 처음 한 번만 재고, 조준 표시는 대상이 바뀔 때만 바꾼다.
+      g.lastX = event.clientX;
+      g.lastY = event.clientY;
+      if (g.ghost && g.ghostHalfW === undefined) {
+        g.ghostHalfW = g.ghost.offsetWidth / 2;
+        g.ghostLift = g.ghost.offsetHeight * 0.7;
+      }
+      if (g.frame) return;
+      g.frame = requestAnimationFrame(() => {
+        g.frame = 0;
+        if (gesture !== g) return;
+        const x = g.lastX!, y = g.lastY!;
+        if (g.ghost) g.ghost.style.transform = `translate3d(${x - (g.ghostHalfW ?? 0)}px,${y - (g.ghostLift ?? 0)}px,0)`;
+        const target = targetAt(x, y)?.node ?? null;
+        if (target === g.hover) return;
+        if (g.hover) delete g.hover.dataset.attackDragHover;
+        if (target) target.dataset.attackDragHover = "true";
+        g.hover = target;
+      });
     };
     const up = (event: PointerEvent) => {
       const g = gesture;

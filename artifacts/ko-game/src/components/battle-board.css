@@ -550,8 +550,8 @@
   }
 }
 /* Connection metadata must not cover the newly centred opponent portrait. */
-body:has(.ko-board-preview)
-  div:has(> [data-testid="status-online-match-connection"]) {
+html.ko-board-preview-on body
+  .ko-match-status {
   left: 8px;
   right: auto;
   top: 4px;
@@ -568,8 +568,8 @@ body:has(.ko-board-preview)
   font-size: 8px;
   line-height: 10px;
 }
-body:has(.ko-board-preview)
-  div:has(> [data-testid="status-online-match-connection"])
+html.ko-board-preview-on body
+  .ko-match-status
   > span:not([data-testid="status-online-match-connection"]):not(
     [data-testid="text-online-turn-timer"]
   ) {

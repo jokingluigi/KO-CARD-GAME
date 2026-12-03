@@ -26,43 +26,43 @@ html body .ko-game-navigation a:hover { color: #ece6da !important; background: r
   html body .ko-game-navigation a span { font-size: 13px !important; }
 }
 /* 아래 메뉴에 내용이 가리지 않게 */
-html body:has(.ko-game-navigation) #root > :not(.ko-game-navigation):not(:empty) { padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
-@media (min-width: 1100px) { html body:has(.ko-game-navigation) #root > :not(.ko-game-navigation):not(:empty) { padding-bottom: 104px; } }
+html.ko-has-nav body #root > :not(.ko-game-navigation):not(:empty) { padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
+@media (min-width: 1100px) { html.ko-has-nav body #root > :not(.ko-game-navigation):not(:empty) { padding-bottom: 104px; } }
 
 /* 2) 화면 제목: 웹 문서 제목 → 게임 화면 이름판 */
-html body:is(:has(.ko-game-navigation), :has(main.ko-player-page)) .lux-pagehead { justify-content: center; text-align: center; margin: 4px 0 18px; }
-html body:is(:has(.ko-game-navigation), :has(main.ko-player-page)) .lux-pagehead .lux-pagehead__titles { display: flex; flex-direction: column; align-items: center; }
-html body:is(:has(.ko-game-navigation), :has(main.ko-player-page)) :is(h1.lux-title, h1.kdb-title) {
+html:is(.ko-has-nav, .ko-player-page-on) body .lux-pagehead { justify-content: center; text-align: center; margin: 4px 0 18px; }
+html:is(.ko-has-nav, .ko-player-page-on) body .lux-pagehead .lux-pagehead__titles { display: flex; flex-direction: column; align-items: center; }
+html:is(.ko-has-nav, .ko-player-page-on) body :is(h1.lux-title, h1.kdb-title) {
   display: inline-flex; align-items: center; gap: 14px; font-size: clamp(22px, 2.6vw, 30px) !important; letter-spacing: .06em;
 }
-html body:is(:has(.ko-game-navigation), :has(main.ko-player-page)) :is(h1.lux-title, h1.kdb-title)::after { content: ""; display: block; width: clamp(24px, 6vw, 64px); height: 1px; margin: 0 !important; background: linear-gradient(90deg, #8f7643, transparent) !important; }
-html body:is(:has(.ko-game-navigation), :has(main.ko-player-page)) .lux-pagehead .lux-title::before,
-html body:is(:has(.ko-game-navigation), :has(main.ko-player-page)) .lux-pagehead .lux-title::after {
+html:is(.ko-has-nav, .ko-player-page-on) body :is(h1.lux-title, h1.kdb-title)::after { content: ""; display: block; width: clamp(24px, 6vw, 64px); height: 1px; margin: 0 !important; background: linear-gradient(90deg, #8f7643, transparent) !important; }
+html:is(.ko-has-nav, .ko-player-page-on) body .lux-pagehead .lux-title::before,
+html:is(.ko-has-nav, .ko-player-page-on) body .lux-pagehead .lux-title::after {
   content: ""; display: block; width: clamp(24px, 6vw, 64px); height: 1px; margin: 0 !important;
   background: linear-gradient(90deg, transparent, #8f7643) !important;
 }
-html body:is(:has(.ko-game-navigation), :has(main.ko-player-page)) .lux-pagehead .lux-title::after { background: linear-gradient(90deg, #8f7643, transparent) !important; }
-html body:is(:has(.ko-game-navigation), :has(main.ko-player-page)) .lux-pagehead .lux-sub { max-width: 40rem; margin-top: 6px; color: #8d8577; font-size: 13px; }
-html body:is(:has(.ko-game-navigation), :has(main.ko-player-page)) .lux-pagehead .lux-pagehead__aside { position: absolute; right: 0; top: 0; }
-html body:is(:has(.ko-game-navigation), :has(main.ko-player-page)) .lux-pagehead { position: relative; }
+html:is(.ko-has-nav, .ko-player-page-on) body .lux-pagehead .lux-title::after { background: linear-gradient(90deg, #8f7643, transparent) !important; }
+html:is(.ko-has-nav, .ko-player-page-on) body .lux-pagehead .lux-sub { max-width: 40rem; margin-top: 6px; color: #8d8577; font-size: 13px; }
+html:is(.ko-has-nav, .ko-player-page-on) body .lux-pagehead .lux-pagehead__aside { position: absolute; right: 0; top: 0; }
+html:is(.ko-has-nav, .ko-player-page-on) body .lux-pagehead { position: relative; }
 @media (max-width: 760px) {
-  html body:is(:has(.ko-game-navigation), :has(main.ko-player-page)) .lux-pagehead .lux-sub { display: none; }
-  html body:is(:has(.ko-game-navigation), :has(main.ko-player-page)) .lux-pagehead .lux-pagehead__aside { position: static; }
+  html:is(.ko-has-nav, .ko-player-page-on) body .lux-pagehead .lux-sub { display: none; }
+  html:is(.ko-has-nav, .ko-player-page-on) body .lux-pagehead .lux-pagehead__aside { position: static; }
 }
 
 /* 3) 배경: 평평한 검정 → 어두운 테이블 위 조명(가장자리 어둡게) */
-html body:is(:has(.ko-game-navigation), :has(main.ko-player-page)) {
+html:is(.ko-has-nav, .ko-player-page-on) body {
   background: radial-gradient(ellipse 120% 80% at 50% 0%, #1a1712 0%, #0c0b09 55%, #050504 100%) fixed #070605 !important;
 }
 
 /* 4) 화면이 바뀔 때 페이지가 '뚝' 바뀌지 않고 부드럽게 등장 */
-html body:has(.ko-game-navigation) #root > :not(.ko-game-navigation):not(:empty) { animation: ko-frame-enter 220ms ease-out; }
+html.ko-has-nav body #root > :not(.ko-game-navigation):not(:empty) { animation: ko-frame-enter 220ms ease-out; }
 /* 위치 이동(transform) 없이 투명도만: transform이 남으면 화면 안의 '고정' 창(팩 개봉 등)이 화면 기준이 아니게 됨 */
 @keyframes ko-frame-enter { from { opacity: 0; } to { opacity: 1; } }
-@media (prefers-reduced-motion: reduce) { html body:has(.ko-game-navigation) #root > :not(.ko-game-navigation):not(:empty) { animation: none; } }
+@media (prefers-reduced-motion: reduce) { html.ko-has-nav body #root > :not(.ko-game-navigation):not(:empty) { animation: none; } }
 
 /* 5) 버튼을 누르면 눌리는 느낌(대전 화면 제외) */
-html.ko-native body:not(:has(.ko-game-shell)) :is(button, a[href], [role='button']):not(:disabled):active { transform: scale(.97); transition: transform 60ms ease-out; }
+html.ko-native:not(.ko-in-battle) body :is(button, a[href], [role='button']):not(:disabled):active { transform: scale(.97); transition: transform 60ms ease-out; }
 
 /* 6) 스크롤바: 브라우저 회색 막대 → 얇은 게임식 */
 html.ko-native { scrollbar-width: thin; scrollbar-color: #4a3f2a transparent; }
@@ -72,7 +72,7 @@ html.ko-native ::-webkit-scrollbar-thumb { background: #3b3324; border-radius: 8
 html.ko-native ::-webkit-scrollbar-thumb:hover { background: #5a4b30; background-clip: padding-box; }
 
 /* 팩 개봉·모달 창이 떠 있으면 아래 메뉴 숨김 */
-html body:has([aria-modal='true']) .ko-game-navigation { display: none; }
+html.ko-modal-open body .ko-game-navigation { display: none; }
 
 /* 설정·게임 규칙(아래 메뉴 없음): 가운데 '게임 옵션 창' 모양. 메인으로 돌아가는 버튼은 제목 왼쪽에 둔다 */
 html body main.ko-player-page:is(.ko-account-page, .ko-guide-page) .ko-page-content { max-width: 880px; margin-inline: auto; }
@@ -88,16 +88,16 @@ html body main.ko-account-page .ko-page-content {
 }
 
 /* 브라우저 기본 선택 상자(▾) → 게임식 선택 버튼 */
-html.ko-native body:not(:has(.ko-game-shell)) main:not(.ko-admin) select {
+html.ko-native:not(.ko-in-battle) body main:not(.ko-admin) select {
   -webkit-appearance: none; appearance: none; min-height: 36px; padding: 6px 34px 6px 12px; border-radius: 8px; cursor: pointer;
   color: #e8dfcb; background-color: #121009; border: 1px solid #4b4130;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23c8a865' stroke-width='1.8'/%3E%3C/svg%3E");
   background-repeat: no-repeat; background-position: right 12px center;
 }
-html.ko-native body:not(:has(.ko-game-shell)) main:not(.ko-admin) select:hover { border-color: #c8a865; }
-html.ko-native body:not(:has(.ko-game-shell)) main:not(.ko-admin) select option { background: #121009; color: #e8dfcb; }
+html.ko-native:not(.ko-in-battle) body main:not(.ko-admin) select:hover { border-color: #c8a865; }
+html.ko-native:not(.ko-in-battle) body main:not(.ko-admin) select option { background: #121009; color: #e8dfcb; }
 /* 체크박스도 금색 */
-html.ko-native body:not(:has(.ko-game-shell)) main input[type='checkbox'] { accent-color: #c8a865; }
+html.ko-native:not(.ko-in-battle) body main input[type='checkbox'] { accent-color: #c8a865; }
 /* 제목이 두 줄로 쪼개지지 않게(휴대폰 컬렉션 등) */
 html body :is(h1.lux-title, h1.kdb-title) { white-space: nowrap; }
 @media (max-width: 480px) { html body :not(.lux-pagehead) > :is(h1.lux-title, h1.kdb-title)::after { display: none; } }
@@ -122,14 +122,14 @@ html body .ko-toast .text-sm.font-semibold { font-size: 15px; font-weight: 800; 
 
 /* PC 넓은 화면: 빈 곳이 휑하지 않게 아주 어둡게 깐 일러스트 배경(글자 가독성 우선) */
 @media (min-width: 1100px) {
-  html body:is(:has(.ko-game-navigation), :has(main.ko-player-page)) {
+  html:is(.ko-has-nav, .ko-player-page-on) body {
     background:
       radial-gradient(ellipse 75% 70% at 50% 45%, rgba(7,6,5,.88) 0%, rgba(7,6,5,.9) 55%, rgba(5,5,4,.96) 100%), linear-gradient(rgba(10,9,7,.35), rgba(10,9,7,.35)),
       url("/welcome/mafia-vs-hero-1672.webp") center 30% / cover no-repeat fixed,
       #070605 !important;
   }
   /* 화면 자체 바탕을 비워 위 배경이 보이게(카드·패널은 각자 바탕이 있어 글자는 그대로 잘 보임) */
-  html body:has(.ko-game-navigation) #root > main:is(.kdb, .lux, .ko-player-page) { background: transparent !important; }
+  html.ko-has-nav body #root > main:is(.kdb, .lux, .ko-player-page) { background: transparent !important; }
 }
 
 /* 보스전 머리말을 다른 화면과 같은 이름판으로 */

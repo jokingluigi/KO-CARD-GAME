@@ -127,7 +127,7 @@ body :is(.kdb-bar-top,.kcol-bar){z-index:40!important;background:#0a0908!importa
 body .ko-home-lobby :is(.ko-home-mode-shortcuts,.ko-home-learning,.ko-home-utility-links,.ko-home-sound-settings){display:none!important}
 body .ko-home-lobby .ko-lobby-more{font-size:14px}
 /* Pages reached from the top menu bar don't need their own "← 메인" button */
-body:has(.ko-game-navigation) :is(.lux-pagehead,.lux-head,.kdb-home__head)>:is(.lux-back,a.lux-back,.kdb-back){display:none!important}
+html.ko-has-nav body :is(.lux-pagehead,.lux-head,.kdb-home__head)>:is(.lux-back,a.lux-back,.kdb-back){display:none!important}
 /* Short pages: the one-line description is noise on phones */
 @media (max-width:640px){
   body .lux-sub{display:none}
