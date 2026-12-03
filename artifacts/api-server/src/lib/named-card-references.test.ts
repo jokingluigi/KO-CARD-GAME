@@ -45,3 +45,14 @@ test('Maid Pandora stale form id loads its unique canonical wolf form', () => {
  expandNamedCardReferences([{ ...source, effectConfig: { effects: [{ action: 'TRANSFORM_SOURCE', values: { definitionRef: { id: 'obsolete-id' } } }] } }, { id: 'wolf', name: '늑대인간 판도라', status: 'DRAFT', effectConfig: {} }], required);
  assert.deepEqual([...required], ['maid', 'wolf']);
 });
+
+test('quoted full names add exact draft dependencies recursively, without suffix/prefix guesses',()=>{
+ const cards=[
+ {id:'spell',name:'전설의 드래곤',status:'PUBLISHED',effectConfig:{},text:"'헌터 에델바이스(본모습)'을 소환합니다."},
+ {id:'hunter',name:'헌터 에델바이스(본모습)',status:'DRAFT',effectConfig:{},text:"'드래곤 브레스'를 사용합니다."},
+ {id:'suffix',name:'에델바이스(본모습)',status:'DRAFT',effectConfig:{}},
+ {id:'breath',name:'드래곤 브레스',status:'DRAFT',effectConfig:{}},
+ {id:'disabled',name:'없는 헌터',status:'DISABLED',effectConfig:{}},
+ ];const ids=new Set(['spell']);expandNamedCardReferences(cards,ids);assert.deepEqual([...ids].sort(),['breath','hunter','spell']);
+ cards[0].text="'검증 헌터 에델바이스(본모습)'을 소환합니다. '없는 헌터'를 소환합니다.";const unknown=new Set(['spell']);expandNamedCardReferences(cards,unknown);assert.deepEqual([...unknown],['spell']);
+});

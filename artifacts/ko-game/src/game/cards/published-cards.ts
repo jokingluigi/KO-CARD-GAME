@@ -176,7 +176,7 @@ export function fetchPublicCardTagCatalog(): Promise<CardDefinition[]> {
         throw new Error("공개 카드 목록 응답 형식이 올바르지 않습니다.");
       }
       return (body.cards as PublishedCardRecord[])
-        .filter((card) => card?.status === "PUBLISHED")
+        .filter((card) => card?.status === "PUBLISHED" || card?.status === "DRAFT")
         .map(cardRecordToDefinition);
     })
     .then((cards) => {

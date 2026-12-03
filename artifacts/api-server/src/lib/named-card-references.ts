@@ -31,6 +31,14 @@ export function expandNamedCardReferences<T extends {
       const names = new Set<string>();
       const ids = new Set<string>();
       visit(source.effectConfig, names, ids);
+      // Text-authored effects also need their exact named dependencies in the
+      // match snapshot. A quoted full name must not resolve to a suffix card.
+      const text = source.text ?? '';
+      if (!source.effectId) for (const match of text.matchAll(/['‘“"]([^'’“”"\n]+)['’”"]/gu)) {
+        if (/^\s*태그/u.test(text.slice(match.index! + match[0].length))) continue;
+        const exact = eligible.filter(card => card.name === match[1]);
+        if (exact.length === 1) requiredIds.add(exact[0]!.id);
+      }
       // Newly implemented Helfer has no authored DSL yet. Its named token is
       // still a dependency in owned-draft, AI and online catalogs.
       if (source.name === '헬퍼' && !source.effectId && /냥냥 펀치/u.test(source.text ?? '')) names.add('냥냥 펀치');

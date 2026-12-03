@@ -150,6 +150,7 @@ export type AbilityCondition =
   | {type:'REMOVED_TARGET_TAG';tag:string}
   | {type:'ATTACK_TARGET_TAG';tag:string}
   | {type:'REMOVED_TARGET_KEYWORD';keyword:CardKeyword}
+  | {type:'REMOVAL_SOURCE_DEFINITION';definitionId:string}
   | { type: 'BASE_COST_GTE'; amount: number }
   | { type: 'SOURCE_ON_LEFT_SIDE' }
   | { type: 'SOURCE_ON_RIGHT_SIDE' }

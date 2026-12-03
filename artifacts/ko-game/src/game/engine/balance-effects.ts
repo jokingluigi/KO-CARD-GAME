@@ -29,6 +29,7 @@ export type BalanceOperation =
   | "SUMMON_FROM_DECK"
   | "BUFF_LAST_SUMMON"
   | "REFILL_RANDOM_HAND"
+  | "REFILL_NAMED_HAND"
   | "DISTINCT_TAG_GROWTH"
   | "REVIVE_WITH_PENALTY"
   | "BUFF_FOR_REMOVED_TAG"
@@ -429,6 +430,11 @@ export function applyBalanceEffect(
             id,
           )
         : state;
+    }
+    case "REFILL_NAMED_HAND": {
+      const count=state.players.find(p=>p.id===playerId)?.hand.length??0;
+      const next=apply(state,fx('MOVE_TO_DECK',{zone:'HAND',owner:'SELF',selection:'ALL',count:MAX_HAND_SIZE}));
+      return count>0?apply(next,fx('GENERATE',undefined,{definitionRef:{name:String(c.name)},count})):next;
     }
     case "REFILL_RANDOM_HAND": {
       let n = apply(

@@ -4197,6 +4197,14 @@ export function resolveTriggeredAbilities(
       if (condition.type === 'COMBAT_HIT' && !options.attackerInstanceId)return false;
       if (condition.type === 'ATTACK_TARGET_TAG' && !state.players.some(p=>p.board.some(c=>c && options.chosenTargetInstanceIds?.includes(c.instanceId) && matchesStateCardTagFilter(state,c,{tagsAny:[condition.tag]}))))return false;
       if (condition.type === 'REMOVED_TARGET_TAG' && !options.removedTarget?.tags?.includes(condition.tag))return false;
+      if (condition.type === 'REMOVAL_SOURCE_DEFINITION') {
+        const index=options.removedTarget?removalEventIndex(state,'CARD_RETIRED',options.removedTarget.instanceId):-1;
+        const event=index>=0?state.events[index]:undefined;
+        const sourceId=event?.source?.type==='CARD'?event.source.cardInstanceId:undefined;
+        const owner=state.players.find(p=>p.id===playerId);
+        const cause=owner&&[...owner.board,...owner.hand,...owner.deck,...owner.graveyard,...owner.removedFromGame].find(c=>c?.instanceId===sourceId);
+        if(!cause||cause.definitionId!==condition.definitionId)return false;
+      }
       if (condition.type === 'REMOVED_TARGET_KEYWORD' && (!options.removedTarget || !getActiveCardKeywords(options.removedTarget).includes(condition.keyword)))return false;
       if (condition.type === 'BASE_COST_GTE' && (options.baseCost ?? 0) < condition.amount) return false;
       if (condition.type === 'ATTACK_GAIN' && (options.attackDelta ?? 0) <= 0) return false;

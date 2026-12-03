@@ -1,0 +1,8 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {rulesReferencePieces,FULL_RANDOM_DESCRIPTION} from './rules-reference-pieces';
+const names=['헌터 에델바이스(본모습)','에델바이스(본모습)','헌터','완전히 무작위','수배','히어로'];
+for(const [open,close] of [["'","'"],['‘','’'],['“','”'],['"','"']])test(`quoted full names stay atomic with ${open}${close}`,()=>{
+ const text=`${open}헌터 에델바이스(본모습)${close}을 소환하고 ${open}수배${close}를 겁니다.`;const p=rulesReferencePieces(text,names);assert.equal(p.map(x=>x.text).join(''),text);assert.deepEqual(p.filter(x=>x.at>=0).map(x=>x.text),['헌터 에델바이스(본모습)','수배']);
+});
+test('unavailable quoted name never links a known suffix or prefix',()=>{const p=rulesReferencePieces("'헌터 에델바이스(본모습)'",['에델바이스(본모습)','헌터']);assert.deepEqual(p.filter(x=>x.at>=0).map(x=>x.text),['헌터 에델바이스(본모습)']);});
+test('offsets still identify quoted tags and longest unquoted terms',()=>{const text="'히어로' 태그, 완전히 무작위와 에델바이스(본모습)";for(const p of rulesReferencePieces(text,names).filter(x=>x.at>=0))assert.equal(text.slice(p.at,p.at+p.text.length),p.text);assert.deepEqual(rulesReferencePieces(text,names).filter(x=>x.at>=0).map(x=>x.text),['히어로','완전히 무작위','에델바이스(본모습)']);assert.match(FULL_RANDOM_DESCRIPTION,/NPC/);assert.match(FULL_RANDOM_DESCRIPTION,/조건/);});
+test('shared cached regex keeps the same matches across cards and quoted regions',()=>{const pattern=/헌터 에델바이스\(본모습\)|에델바이스\(본모습\)|완전히 무작위/g;for(let i=0;i<3;i++){const pieces=rulesReferencePieces("완전히 무작위 '헌터 에델바이스(본모습)' 에델바이스(본모습)",pattern);assert.deepEqual(pieces.filter(p=>p.at>=0).map(p=>p.text),['완전히 무작위','헌터 에델바이스(본모습)','에델바이스(본모습)']);assert.equal(pattern.lastIndex,0);}});

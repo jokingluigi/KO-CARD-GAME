@@ -1,3 +1,4 @@
+import {rulesReferencePieces,FULL_RANDOM_DESCRIPTION} from '../lib/rules-reference-pieces';
 import { correctRulesSpelling } from '@/lib/korean-copy-display';
 import {upgradeDisplayText} from "@workspace/effect-registry";
 import {useTagLabels,displayTagReferences} from '@/lib/tag-labels';
@@ -15,7 +16,7 @@ const escapeRe=(s:string)=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
 /** Other spellings card texts use for a keyword. */
 const KEYWORD_ALIASES:Record<string,string>={'연격':'MULTI_STRIKE','공격 불가':'CANNOT_ATTACK'};
 /** Game terms that are not card keywords but appear in effect text. */
-const GLOSSARY:Record<string,string>={'무적':'피해를 전혀 받지 않으며, 파괴되거나 리타이어되지 않습니다.'};
+const GLOSSARY:Record<string,string>={'완전히 무작위':FULL_RANDOM_DESCRIPTION,'무적':'피해를 전혀 받지 않으며, 파괴되거나 리타이어되지 않습니다.'};
 
 // 2026-12-03 렉 줄이기: 카드 설명을 그릴 때마다(카드 한 장마다, 다시 그릴 때마다) 모든 카드 이름으로
 // 거대한 검색 규칙(정규식)을 새로 만들고 있었다. 카드 목록이 같으면 한 번 만든 것을 함께 쓴다.
@@ -78,8 +79,7 @@ function CardRulesTextView({text,interactive=true}:{text:string;interactive?:boo
  for(const line of text.split('\n')){const m=line.match(/^\s*([^:：\n]{2,14})\s*[:：]\s*(.+)$/);if(m&&!/^(등장|퇴장|턴 종료|턴 시작|콤보|업그레이드|조건|공격 시|반격|유언|각성)$/.test(m[1]!.trim())&&new RegExp(`['‘“"]${escapeRe(m[1]!.trim())}['’”"]`).test(text))localDefs.set(m[1]!.trim(),m[2]!.trim());}
  const tagNames=[...new Set([...Object.values(tagLabels),...Object.keys(tagLabels)])].filter(t=>t.length>1);
  const pattern=termPattern(matcher,[...localDefs.keys()],tagNames);
- const pieces:Array<{text:string;at:number}>=[];
- if(pattern){let last=0;for(const m of text.matchAll(pattern)){const at=m.index!;if(at>last)pieces.push({text:text.slice(last,at),at:-1});pieces.push({text:m[0],at});last=at+m[0].length;}if(last<text.length)pieces.push({text:text.slice(last),at:-1});}else pieces.push({text,at:-1});
+ const pieces=rulesReferencePieces(text,pattern);
  const tagCards=(tag:string)=>{const keys=new Set([tag,...Object.entries(tagLabels).filter(([,l])=>l===tag).map(([k])=>k)]);return cards.filter(c=>!c.isToken&&(c.tags??[]).some(t=>keys.has(t)));};
  return <>{pieces.map((piece,index)=>{
   const part=piece.text;
@@ -89,7 +89,8 @@ function CardRulesTextView({text,interactive=true}:{text:string;interactive?:boo
   const isDefLine=localDefs.has(part)&&!/['‘“"]/.test(before);
   if(isDefLine)return <span key={index}>{part}</span>;
   const card=isTagRef?undefined:matcher.byName.get(part);
-  const keyword=labels.find(([,label])=>label===part)??(KEYWORD_ALIASES[part]?labels.find(([key])=>key===KEYWORD_ALIASES[part]):undefined);
+  const keywordTerm=part.match(/^(.+?)\s*\(\d+\)$/u)?.[1]??part;
+  const keyword=labels.find(([,label])=>label===keywordTerm)??(KEYWORD_ALIASES[keywordTerm]?labels.find(([key])=>key===KEYWORD_ALIASES[keywordTerm]):undefined);
   const def=localDefs.get(part)??GLOSSARY[part];
   if(!isTagRef&&!card&&!keyword&&!def)return <span key={index}>{part}</span>;
   const open=()=>setDetail(isTagRef?{title:`'${part}' 태그`,text:'',tag:part,tagCards:tagCards(part)}:def&&!card?{title:part,text:def}:card?{title:card.name,text:card.rulesText,card}:{title:keyword![1],text:keyword![0] === 'ARMOR' && /아머\s*\(\d+\)/.test(text) ? `공격과 반격으로 받는 피해를 ${text.match(/아머\s*\((\d+)\)/)?.[1]} 줄입니다. 카드 효과 피해는 줄이지 않습니다. 최소 피해는 0입니다.` : keyword![0] === 'COUNTDOWN' && /카운트다운\s*\(\d+\)/.test(text) ? `남은 카운트다운: ${text.match(/카운트다운\s*\((\d+)\)/)?.[1]}. 다음 자기 턴 시작마다 1씩 감소하며 0이 되면 한 번 발동합니다. 침묵하면 해제되고, 재등장하면 처음부터 시작합니다.` : KEYWORD_DESCRIPTIONS[keyword![0]]!});
