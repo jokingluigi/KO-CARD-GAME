@@ -188,7 +188,15 @@ const downloads = new Map<string, Promise<DownloadedImage | null>>();
 function downloadOnce(rawKey: string, download: () => Promise<DownloadedImage | null>) {
   let pending = downloads.get(rawKey);
   if (!pending) {
-    pending = withDownloadSlot(download).finally(() => downloads.delete(rawKey));
+    pending = (async () => {
+      // Different DPR/width variants of one immutable upload reuse its original
+      // from disk; never retain multi-MB originals in the JS memory cache.
+      const stored = await diskRecall(rawKey);
+      if (stored) return stored;
+      const raw = await withDownloadSlot(download);
+      if (raw) await diskRemember(rawKey, { buffer: raw.buffer, contentType: raw.contentType ?? "application/octet-stream" });
+      return raw;
+    })().finally(() => downloads.delete(rawKey));
     downloads.set(rawKey, pending);
   }
   return pending;
@@ -214,13 +222,26 @@ function convertInBackground(key: string, raw: DownloadedImage, folder: string, 
 /** Pending thumbnails hold callbacks, not downloaded originals. This bounds
  * decoded/raw memory across a cold catalog and shares concurrent identical requests. */
 const thumbnails = new Map<string, Promise<Variant | null>>();
-let thumbnailTail: Promise<unknown> = Promise.resolve();
+let thumbnailActive = 0;
+const thumbnailWaiters: Array<() => void> = [];
+// Overlap storage latency, but keep at most the existing download limit's raw
+// images resident. Native encodes still use the single shared conversion slot.
+async function withThumbnailSlot<T>(work: () => Promise<T>): Promise<T> {
+  if (thumbnailActive < DOWNLOAD_LIMIT) thumbnailActive++;
+  else await new Promise<void>(resolve => thumbnailWaiters.push(resolve));
+  try { return await work(); }
+  finally {
+    const next = thumbnailWaiters.shift();
+    if (next) next(); // Hand the reserved slot directly to the next waiter.
+    else thumbnailActive--;
+  }
+}
 function thumbnailOnce(key: string, objectPath: string, folder: string, width: number,
   download: () => Promise<DownloadedImage | null>) {
   const pending = thumbnails.get(key);
   if (pending) return pending;
   if (thumbnails.size >= 256) return Promise.reject(Error("Image queue full"));
-  const job = thumbnailTail.then(async () => {
+  const job = withThumbnailSlot(async () => {
     const hit = recall(key) ?? await diskRecall(key);
     if (hit) return hit;
     // Do not turn overload into multi-megabyte responses on every user's phone.
@@ -235,8 +256,6 @@ function thumbnailOnce(key: string, objectPath: string, folder: string, width: n
       return variant;
     });
   });
-  // A failed image must not prevent the next image from starting.
-  thumbnailTail = job.catch(() => {});
   thumbnails.set(key, job);
   void job.finally(() => thumbnails.delete(key)).catch(() => {});
   return job;

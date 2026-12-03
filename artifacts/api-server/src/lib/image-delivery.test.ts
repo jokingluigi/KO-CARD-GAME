@@ -134,7 +134,7 @@ test("requested width makes a smaller variant, and the original is downloaded on
   const meta = await sharp(small.body!).metadata();
   assert.equal(meta.width, 512);
   assert.equal((await sharp(big.body!).metadata()).width, 1200);
-  assert.ok(downloads <= 2, `downloads ${downloads}`);
+  assert.equal(downloads, 1, "all widths reuse the original stored on disk");
   clearImageCache();
 });
 
@@ -157,11 +157,12 @@ test("a queued conversion checks memory again when its slot becomes available", 
   const originalUsage = process.memoryUsage;
   const prototype = Object.getPrototypeOf(sharp(raw));
   const originalToBuffer = prototype.toBuffer;
-  let tight = false, first = true;
+  let tight = false, first = true, encodes = 0;
   let release!: () => void;
   const gate = new Promise<void>((resolve) => { release = resolve; });
   process.memoryUsage = Object.assign(() => ({ ...originalUsage(), rss: tight ? 500 * 1024 * 1024 : 0 }), { rss: () => tight ? 500 * 1024 * 1024 : 0 });
   prototype.toBuffer = function (this: sharp.Sharp, ...args: unknown[]) {
+    encodes++;
     if (first) { first = false; return gate.then(() => originalToBuffer.apply(this, args)); }
     return originalToBuffer.apply(this, args);
   };
@@ -172,9 +173,11 @@ test("a queued conversion checks memory again when its slot becomes available", 
     await deliverImage("/memory-queued.png", "card-images", true, download, queued as never);
     assert.deepEqual(queued.body, raw, "original still reaches the player immediately");
     tight = true; release(); await settleImageConversions();
-    tight = false;
-    const found = await deliverImage("/memory-queued.png", "card-images", true, async () => null, fakeResponse() as never);
-    assert.equal(found, false, "queued work must not create a variant while RSS is high");
+    const recovered = fakeResponse();
+    const found = await deliverImage("/memory-queued.png", "card-images", true, async () => null, recovered as never);
+    assert.equal(found, true, "original remains available from disk without another storage download");
+    assert.equal(recovered.headers["content-type"], "image/png");
+    assert.equal(encodes, 1, "queued work must not encode a variant while RSS is high");
   } finally {
     release(); await settleImageConversions();
     process.memoryUsage = originalUsage; prototype.toBuffer = originalToBuffer;
@@ -217,20 +220,22 @@ test("cold thumbnail waits for a slow conversion instead of returning a multi-MB
   } finally { prototype.toBuffer = originalToBuffer; clearImageCache(); }
 });
 
-test("cold thumbnail burst does not download originals ahead of its conversion slot", async () => {
+test("cold thumbnail burst overlaps a bounded number of downloads but encodes one at a time", async () => {
   clearImageCache(); const raw = await png(600, 800);
-  let inFlight = 0, peak = 0;
+  let inFlight = 0, peak = 0, encodes = 0, peakEncodes = 0;
   const prototype = Object.getPrototypeOf(sharp(raw)), originalToBuffer = prototype.toBuffer;
   prototype.toBuffer = async function (this: sharp.Sharp, ...args: unknown[]) {
+    encodes++; peakEncodes = Math.max(peakEncodes, encodes);
     await new Promise(resolve => setTimeout(resolve, 20));
-    try { return await originalToBuffer.apply(this, args); } finally { inFlight--; }
+    try { return await originalToBuffer.apply(this, args); } finally { inFlight--; encodes--; }
   };
   try {
     const responses = Array.from({ length: 12 }, () => fakeResponse());
     await Promise.all(responses.map((response, i) => deliverImage(`/cold-burst-${i}.png`, "card-images", true, async () => {
       inFlight++; peak = Math.max(peak, inFlight); return { buffer: raw, contentType: "image/png" };
     }, response as never, 256)));
-    assert.equal(peak, 1, "only one uncached thumbnail original is retained while converting");
+    assert.ok(peak > 1 && peak <= 4, "storage waits overlap without downloading an unbounded backlog");
+    assert.equal(peakEncodes, 1, "native conversions retain the existing concurrency limit");
     assert.ok(responses.every(r => r.headers["content-type"] === "image/webp"));
   } finally { prototype.toBuffer = originalToBuffer; clearImageCache(); }
 });
@@ -248,4 +253,17 @@ test("memory pressure makes thumbnails retryable without caching originals, then
   } finally { process.memoryUsage = originalUsage; }
   const response = fakeResponse(); await deliverImage("/pressure-thumb.png", "card-images", true, download, response as never, 256);
   assert.equal(response.headers["content-type"], "image/webp"); clearImageCache();
+});
+
+
+test("cold second width reuses the raw disk cache after memory cache is cleared", async () => {
+  clearImageCache(); const raw = await png(900, 1200);
+  let downloads = 0;
+  const download = async () => { downloads++; return { buffer: raw, contentType: "image/png" }; };
+  await deliverImage("/two-widths.png", "card-images", true, download, fakeResponse() as never, 256);
+  clearImageMemory();
+  const second = fakeResponse();
+  await deliverImage("/two-widths.png", "card-images", true, download, second as never, 512);
+  assert.equal(downloads, 1); assert.equal((await sharp(second.body!).metadata()).width, 512);
+  clearImageCache();
 });
