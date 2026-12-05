@@ -5,18 +5,18 @@ import {prefersReducedMotion} from './presentation-config';
 import {useScreenImpact} from './screen-impact';
 import './champion-swap-slam.css';
 
-export type ChampionSwap = {id:string;playerId:string;oldSrc:string|null};
+export type ChampionSwap = {id:string;playerId:string;oldSrc:string|null;oldName:string;newName:string};
 
 /** Remembers each player's champion and reports a swap only when it changes mid-match (never on load or reconnect). */
-export function useChampionSwaps(gameId:string,players:{id:string;champion?:{id:string}|null}[],portraitFor:(playerId:string)=>string|null|undefined){
-  const last=useRef(new Map<string,{gameId:string;championId:string;src:string|null}>());
+export function useChampionSwaps(gameId:string,players:{id:string;champion?:{id:string;name?:string}|null}[],portraitFor:(playerId:string)=>string|null|undefined){
+  const last=useRef(new Map<string,{gameId:string;championId:string;src:string|null;name:string}>());
   const [swaps,setSwaps]=useState<Record<string,ChampionSwap>>({});
   const found:ChampionSwap[]=[];
   for(const p of players){
     const championId=p.champion?.id;if(!championId)continue;
     const prev=last.current.get(p.id),src=portraitFor(p.id)??null;
-    if(prev&&prev.gameId===gameId&&prev.championId!==championId)found.push({id:`${gameId}:${p.id}:${prev.championId}>${championId}:${Date.now()}`,playerId:p.id,oldSrc:prev.src});
-    last.current.set(p.id,{gameId,championId,src});
+    if(prev&&prev.gameId===gameId&&prev.championId!==championId)found.push({id:`${gameId}:${p.id}:${prev.championId}>${championId}:${Date.now()}`,playerId:p.id,oldSrc:prev.src,oldName:prev.name,newName:p.champion?.name??''});
+    last.current.set(p.id,{gameId,championId,src,name:p.champion?.name??''});
   }
   // A swap is recorded during render so the old portrait is captured before the new actor replaces it.
   const pending=useRef<ChampionSwap[]>([]);pending.current.push(...found);
@@ -29,16 +29,18 @@ export function useChampionSwaps(gameId:string,players:{id:string;champion?:{id:
   return {swaps,done};
 }
 
-/** Timeline (ms). Rise to centre, hover, wind up, dive, land. */
-const T={hover:540,windup:1080,dive:1230,impact:1380,end:2600};
-const R={hover:0,windup:0,dive:0,impact:140,end:520};
-const sfx=(name:string,volume:number)=>{if(!document.hidden)audioManager.playImpactOverlay(import.meta.env.BASE_URL+'sfx/'+name,volume,9);};
+/** Timeline (ms). Announcement cut-in, then fly in, hover, wind up, dive, land. */
+const INTRO=1750;
+const T={rise:INTRO,hover:INTRO+540,windup:INTRO+1080,dive:INTRO+1230,impact:INTRO+1380,end:INTRO+2600};
+const R={rise:0,hover:0,windup:0,dive:0,impact:140,end:520};
+const sfx=(name:string,volume:number)=>{if(!document.hidden)audioManager.playImpactOverlay(import.meta.env.BASE_URL+(name.includes('/')?name:'sfx/'+name),volume,9);};
+const HS='vendor/hs-mixes/';
 
 /**
  * Hearthstone-style hero replacement: the screen darkens, the new champion rises to the middle of the
  * table and hangs there, winds up and slams onto the old portrait, which shatters while the table cracks.
  */
-export function ChampionSwapSlam({swap,anchor,onComplete}:{swap:ChampionSwap;anchor:RefObject<HTMLDivElement|null>;onComplete:()=>void}){
+export function ChampionSwapSlam({swap,anchor,self,onComplete}:{swap:ChampionSwap;anchor:RefObject<HTMLDivElement|null>;self:boolean;onComplete:()=>void}){
   const root=useRef<HTMLDivElement>(null),complete=useRef(onComplete);complete.current=onComplete;
   const screen=useScreenImpact(),screenRef=useRef(screen);screenRef.current=screen;
   useLayoutEffect(()=>{
@@ -69,6 +71,8 @@ export function ChampionSwapSlam({swap,anchor,onComplete}:{swap:ChampionSwap;anc
     const body=surface.querySelector<HTMLElement>('.ko-battle-actor__body');
     const bodyTransform=body?getComputedStyle(body).transform:'none';
     const mirrored=bodyTransform!=='none'&&new DOMMatrix(bodyTransform).a<0;
+    const introNew=container.querySelector<HTMLImageElement>('.ko-swap-intro__new img');
+    if(introNew&&image)introNew.src=image.currentSrc||image.src;
     for(const card of Array.from(container.querySelectorAll<HTMLElement>('.ko-swap__card'))){
       const img=card.querySelector('img');
       if(img&&image){
@@ -93,9 +97,15 @@ export function ChampionSwapSlam({swap,anchor,onComplete}:{swap:ChampionSwap;anc
     const timers:number[]=[],motions:Animation[]=[];
     const at=(ms:number,fn:()=>void)=>timers.push(window.setTimeout(fn,ms));
     const phase=(name:string)=>{container.dataset.phase=name;};
-    phase(reduced?'dive':'rise');
+    phase(reduced?'dive':'intro');
     if(!reduced){
-      sfx('summon-bass-heavy.wav',45);
+      // Announcement: the old champion is cut down, the new one bursts in with its name.
+      sfx(HS+'spell-cast.wav',70);
+      at(420,()=>sfx(HS+'card-destroy.wav',80));
+      at(560,()=>{sfx(HS+'legendary-slam.wav',85);sfx(HS+'summon-bass-heavy.wav',60);
+        const r=container.getBoundingClientRect();
+        screenRef.current.request({id:'champion-swap-intro:'+swap.id,profile:{tier:'HEAVY',amplitude:8,duration:240,rotation:.3,aftershock:false,wave:3,bass:'heavy',rarity:'LEGENDARY'},x:r.width*.7,y:r.height*.45,direction:{x:-1,y:0}});});
+      at(t.rise,()=>{phase('rise');sfx(HS+'champion-riser.wav',60);});
       at(t.hover,()=>phase('hover'));
       at(t.windup,()=>phase('windup'));
       at(t.dive,()=>{phase('dive');sfx('summon-bass-champion.wav',80);});
@@ -104,7 +114,7 @@ export function ChampionSwapSlam({swap,anchor,onComplete}:{swap:ChampionSwap;anc
       phase('impact');
       surface.style.visibility=previousVisibility;
       if(plate)plate.style.opacity=plateOpacity;
-      sfx('impact-finisher.wav',100);sfx('champion-glass-shatter.wav',70);sfx('summon-bass-massive.wav',75);
+      sfx(HS+'champion-slam.wav',100);sfx('impact-finisher.wav',85);sfx('champion-glass-shatter.wav',70);sfx('summon-bass-massive.wav',75);
       if(reduced)return;
       // Hit-stop: the landed portrait holds white-hot for a beat, then squashes and recoils.
       try{motions.push(surface.animate([
@@ -153,6 +163,20 @@ export function ChampionSwapSlam({swap,anchor,onComplete}:{swap:ChampionSwap;anc
   const dust=Array.from({length:14},(_,i)=><i key={i} className="ko-swap__dust" style={{'--i':i,'--dx':`${(i<7?-1:1)*(70+(i%7)*48)}px`,'--dy':`${-10-(i*13)%40}px`} as CSSProperties}/>);
   return createPortal(<div ref={root} className="ko-swap" data-testid="champion-swap-slam" aria-hidden="true">
     <div className="ko-swap__dim"/>
+    <div className="ko-swap-intro">
+      <div className="ko-swap-intro__band"><i className="ko-swap-intro__line ko-swap-intro__line--top"/><i className="ko-swap-intro__line ko-swap-intro__line--bottom"/></div>
+      <div className="ko-swap-intro__label">{self?'챔피언 교체':'상대 챔피언 교체'}</div>
+      <div className="ko-swap-intro__old">
+        <div className="ko-swap-intro__half ko-swap-intro__half--a">{swap.oldSrc&&<img src={swap.oldSrc} alt=""/>}</div>
+        <div className="ko-swap-intro__half ko-swap-intro__half--b">{swap.oldSrc&&<img src={swap.oldSrc} alt=""/>}</div>
+        <i className="ko-swap-intro__slash"/>
+      </div>
+      <div className="ko-swap-intro__names">
+        {swap.oldName&&<div className="ko-swap-intro__oldname">{swap.oldName}</div>}
+        <div className="ko-swap-intro__newname">{Array.from(swap.newName).map((ch,i)=>ch===' '?<span key={i} className="ko-swap-intro__gap"/>:<span key={i} style={{animationDelay:`${700+i*45}ms`}}>{ch}</span>)}</div>
+      </div>
+      <div className="ko-swap-intro__new"><img alt=""/><i className="ko-swap-intro__rim"/></div>
+    </div>
     <div className="ko-swap__whiteout"/>
     <svg className="ko-swap__cracks" viewBox="-100 -50 200 100" preserveAspectRatio="none"><path d="M0 0L-96 -8L-100 -20M-60 -5L-70 -30M0 0L-80 30L-98 44M-45 17L-40 48M0 0L-30 -48M0 0L-8 50M0 0L34 48M0 0L30 -46M0 0L78 -26L99 -38M52 -17L60 -48M0 0L95 10L100 26M58 6L70 34M0 0L-20 22L-28 50M0 0L20 -20"/></svg>
     <i className="ko-swap__ring"/><i className="ko-swap__ring ko-swap__ring--2"/><i className="ko-swap__ring ko-swap__ring--3"/>
