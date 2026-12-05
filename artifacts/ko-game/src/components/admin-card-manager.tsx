@@ -588,6 +588,20 @@ export function AdminCardManager({
                 </fieldset></>,
 <><div className="space-y-2 rounded border border-neutral-800 bg-neutral-900/50 p-3 md:col-span-2">
                  <div className="text-xs font-bold text-neutral-400">카드 이미지</div>
+                 <input
+                   ref={imageInputRef}
+                   type="file"
+                   accept="image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp"
+                   className="hidden"
+                   aria-label="카드 이미지 파일"
+                   data-testid="input-card-image-file"
+                   disabled={isUploadingImage}
+                   onChange={(event) => {
+                     const file = event.currentTarget.files?.[0];
+                     event.currentTarget.value = "";
+                     if (file) void uploadImage(file);
+                   }}
+                 />
                  <div className="flex flex-wrap gap-2">
                    <button
                      type="button"
@@ -615,6 +629,11 @@ export function AdminCardManager({
                      </button>
                    )}
                  </div>
+                 {imageUploadToken && !isUploadingImage && !imageUploadError && (
+                   <p role="status" className="text-xs text-emerald-300">
+                     이미지를 업로드했습니다. 카드 저장을 눌러 적용하세요.
+                   </p>
+                 )}
                  <p className="text-[10px] text-neutral-600">PNG, JPG, JPEG, WEBP · 서버 설정 크기 제한 적용</p>
                   <div className="mt-3 space-y-3 border-t border-neutral-800 pt-3">
                     <div className="text-xs font-bold text-neutral-400">이미지 표시 설정</div>
