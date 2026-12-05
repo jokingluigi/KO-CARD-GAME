@@ -57,8 +57,8 @@
 .ko-swap__card{background:#111}
 .ko-swap__rim{position:absolute;inset:-2px;border:2px solid #b49a5f;border-bottom:0;border-radius:49% 49% 0 0 / 40% 40% 0 0;box-shadow:inset 0 0 0 1px #161513,0 0 0 1px #080808;transition:border-color 200ms}
 
-.ko-swap[data-phase="rise"] .ko-swap__new{animation:ko-swap-rise 560ms cubic-bezier(.16,.84,.3,1) both}
-.ko-swap[data-phase="hover"] .ko-swap__new{animation:ko-swap-hover 620ms ease-in-out both}
+.ko-swap[data-phase="rise"] .ko-swap__new{animation:ko-swap-rise 520ms cubic-bezier(.22,.9,.32,1) both}
+.ko-swap[data-phase="hover"] .ko-swap__new{animation:ko-swap-hover 540ms ease-in-out both}
 .ko-swap[data-phase="windup"] .ko-swap__new{animation:ko-swap-windup 150ms cubic-bezier(.2,.8,.4,1) both}
 .ko-swap[data-phase="windup"] .ko-swap__rim{border-color:#f3e2b0}
 .ko-swap[data-phase="dive"] .ko-swap__new{animation:ko-swap-dive 150ms cubic-bezier(.7,0,1,.55) both}
@@ -70,8 +70,8 @@
 .ko-swap:is([data-phase="impact"],[data-phase="done"]) :is(.ko-swap__new,.ko-swap__ghost){display:none}
 
 @keyframes ko-swap-rise{
-  0%{opacity:0;transform:translate(var(--lift-x),calc(var(--lift-y) + 50px)) scale(calc(var(--lift-s) * .55)) rotate(3deg)}
-  35%{opacity:1}
+  0%{opacity:1;transform:translate(var(--from-x),var(--from-y)) scale(calc(var(--lift-s) * .85)) rotate(var(--from-r))}
+  70%{transform:translate(var(--lift-x),calc(var(--lift-y) + 6px)) scale(calc(var(--lift-s) * 1.03)) rotate(-3deg)}
   100%{opacity:1;transform:translate(var(--lift-x),var(--lift-y)) scale(var(--lift-s)) rotate(-2deg)}
 }
 @keyframes ko-swap-hover{

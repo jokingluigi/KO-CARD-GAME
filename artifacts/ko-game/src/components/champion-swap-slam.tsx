@@ -30,7 +30,7 @@ export function useChampionSwaps(gameId:string,players:{id:string;champion?:{id:
 }
 
 /** Timeline (ms). Rise to centre, hover, wind up, dive, land. */
-const T={hover:560,windup:1180,dive:1330,impact:1480,end:2700};
+const T={hover:540,windup:1080,dive:1230,impact:1380,end:2600};
 const R={hover:0,windup:0,dive:0,impact:140,end:520};
 const sfx=(name:string,volume:number)=>{if(!document.hidden)audioManager.playImpactOverlay(import.meta.env.BASE_URL+'sfx/'+name,volume,9);};
 
@@ -55,6 +55,11 @@ export function ChampionSwapSlam({swap,anchor,onComplete}:{swap:ChampionSwap;anc
     const scale=Math.max(1.4,Math.min(2.7,(vh*.5)/rect.height,(vw*.62)/rect.width));
     frame.style.setProperty('--lift-x',Math.round(vw/2-cx)+'px');frame.style.setProperty('--lift-y',Math.round(vh*.44-cy)+'px');
     frame.style.setProperty('--lift-s',scale.toFixed(2));
+    // It flies in from off screen: from below for the bottom champion, from above for the top one, at a slant.
+    const fromBelow=cy>vh/2,side=fromBelow?-1:1,offscreen=rect.height*scale*.75+40;
+    frame.style.setProperty('--from-x',Math.round(vw/2+side*vw*.32-cx)+'px');
+    frame.style.setProperty('--from-y',Math.round((fromBelow?vh+offscreen:-offscreen)-cy)+'px');
+    frame.style.setProperty('--from-r',(side*-14)+'deg');
     container.style.setProperty('--hit-x',cx+'px');container.style.setProperty('--hit-y',(rect.top+rect.height*.82)+'px');
     container.style.setProperty('--hit-w',rect.width+'px');
     const mask=getComputedStyle(surface).maskImage;
