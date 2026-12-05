@@ -34,6 +34,30 @@ export function questMusic(state: GameState | null | undefined,cosmetics?:MatchC
     ?? state.players.map(p => eligible(p.champion)).find(Boolean) ?? null;
 }
 
+/**
+ * Special battle music: the most recent of a champion's entrance theme (swapped in mid-match)
+ * and finisher-ready music. Falls back to finisher-ready music alone.
+ */
+export function specialBattleMusic(state: GameState | null | undefined,cosmetics?:MatchCosmetics) {
+  const quest = questMusic(state,cosmetics);
+  if (!canPresentBattleQuest(state) || !state) return quest;
+  let entranceAt = -1, entrance: {assetUrl:string;volume:number}|null = null;
+  for (let i = state.events.length - 1; i >= 0; i--) {
+    const event = state.events[i];
+    if (event.type !== 'CHAMPION_CHANGED') continue;
+    const champion = state.players.find(p => p.id === event.playerId)?.champion;
+    // Only the champion still standing there; an older swap that was replaced again no longer counts.
+    const music = champion && champion.id === event.championId ? champion.presentationLines?.ENTRANCE_MUSIC : undefined;
+    if (music?.assetUrl) { entranceAt = i; entrance = {assetUrl:music.assetUrl,volume:music.volume}; }
+    break;
+  }
+  if (!entrance) return quest;
+  if (!quest) return entrance;
+  let questAt = -1;
+  for (let i = state.events.length - 1; i >= 0; i--) if (state.events[i].type === 'CHAMPION_QUEST_COMPLETED') { questAt = i; break; }
+  return questAt > entranceAt ? quest : entrance;
+}
+
 export function questPortrait(champion: ChampionState | undefined | null) {
   const choice=champion?.questCompleted&&champion.selectedFinisherId?parseBattleSprite(champion.presentationLines?.BATTLE_SPRITE)?.finishers?.[champion.selectedFinisherId]:undefined;
   if(choice?.portrait)return choice.portrait.url;

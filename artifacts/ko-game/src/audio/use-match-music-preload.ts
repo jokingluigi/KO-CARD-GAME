@@ -23,6 +23,7 @@ export function matchMusicUrls(
     const champion = player.champion;
     if (champion?.questCompleteAudioEnabled)
       urls.push(champion.questCompleteAudioUrl);
+    urls.push(champion?.presentationLines?.ENTRANCE_MUSIC?.assetUrl);
     const skin =
       champion &&
       cosmetics?.[player.id]?.skins?.[skinKey("CHAMPION_SKIN", champion.id)];

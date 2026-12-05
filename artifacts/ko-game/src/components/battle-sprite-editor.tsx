@@ -533,6 +533,7 @@ export function BattleSpriteEditor({
                     defeat: "DEFEAT",
                     relief: "HEAL",
                     awaken: "AWAKEN",
+                    entrance: "ENTRANCE",
                   } as const
                 )[
                   key as Exclude<
@@ -552,6 +553,7 @@ export function BattleSpriteEditor({
                       DEFEAT: "DEFEAT",
                       HEAL: "HEAL",
                       AWAKEN: "AWAKEN",
+                      ENTRANCE: "SUMMON",
                     } as const
                   )[event],
                   event,

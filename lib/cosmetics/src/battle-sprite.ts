@@ -12,6 +12,7 @@ export const SPRITE_EVENTS = [
   "VICTORY",
   "DEFEAT",
   "EMOTE",
+  "ENTRANCE",
 ] as const;
 /** Ten combat expressions plus the optional quest-completion appearance. */
 export const SPRITE_EXPRESSIONS = {
@@ -26,6 +27,7 @@ export const SPRITE_EXPRESSIONS = {
   defeat: "패배",
   relief: "안도",
   awaken: "각성",
+  entrance: "등장",
 } as const;
 export const FINAL_SPRITE_EVENTS = [
   "IDLE",
@@ -39,6 +41,7 @@ export const FINAL_SPRITE_EVENTS = [
   "VICTORY",
   "DEFEAT",
   "EMOTE",
+  "ENTRANCE",
 ] as const;
 export const spriteEventLabels: Record<string, string> = {
   IDLE: "기본",
@@ -52,6 +55,7 @@ export const spriteEventLabels: Record<string, string> = {
   VICTORY: "승리",
   DEFEAT: "패배",
   EMOTE: "감정표현",
+  ENTRANCE: "등장",
 };
 export const spriteDefaultTiming: Record<string, number> = {
   ATTACK: 800,
@@ -62,6 +66,7 @@ export const spriteDefaultTiming: Record<string, number> = {
   HEAL: 700,
   AWAKEN: 1500,
   EMOTE: 1000,
+  ENTRANCE: 1600,
 };
 const eventExpression: Partial<Record<SpriteEvent, string>> = {
   IDLE: "default",
@@ -74,6 +79,7 @@ const eventExpression: Partial<Record<SpriteEvent, string>> = {
   AWAKEN: "awaken",
   VICTORY: "victory",
   DEFEAT: "defeat",
+  ENTRANCE: "entrance",
 };
 export type SpriteEvent = (typeof SPRITE_EVENTS)[number];
 export type SpritePlacement = {
@@ -176,7 +182,7 @@ export function parseBattleSprite(
       !v.frames ||
       typeof v.frames !== "object" ||
       Array.isArray(v.frames) ||
-      Object.keys(v.frames).length > 12 ||
+      Object.keys(v.frames).length > 16 ||
       !v.reactions ||
       typeof v.reactions !== "object" ||
       Array.isArray(v.reactions)
@@ -439,6 +445,7 @@ export const spritePriority: Record<SpriteEvent, number> = {
   BIG_HIT: 2,
   ABILITY: 5,
   AWAKEN: 8,
+  ENTRANCE: 9,
   VICTORY: 10,
   DEFEAT: 10,
 };
@@ -593,6 +600,7 @@ export function finalSpriteSet(input: BattleSprite): BattleSprite {
     defeat: [input.states?.DEFEAT!, input.reactions.DEFEAT!, "defeat"],
     relief: [input.reactions.HEAL!, "relief"],
     awaken: [input.reactions.AWAKEN!, "awaken"],
+    entrance: [input.reactions.ENTRANCE!, "entrance"],
   };
   const frames: Record<string, SpriteFrame> = {};
   for (const [key, choices] of Object.entries(aliases)) {

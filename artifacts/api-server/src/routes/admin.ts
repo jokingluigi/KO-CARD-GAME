@@ -220,6 +220,11 @@ function parseChampionInput(value: unknown, existing: Record<string, unknown> = 
   if(sprite!==undefined&&!parseBattleSprite(sprite))return null;
   const completionLine = (result.presentationLines as Record<string, unknown> | null)?.QUEST_COMPLETE;
   if (completionLine !== undefined && (typeof completionLine !== 'string' || completionLine.length > 120 || /<[^>]*>/.test(completionLine))) return null;
+  const entranceMusic = (result.presentationLines as Record<string, unknown> | null)?.ENTRANCE_MUSIC as Record<string, unknown> | undefined;
+  if (entranceMusic !== undefined && (!entranceMusic || typeof entranceMusic !== 'object' || Array.isArray(entranceMusic)
+    || typeof entranceMusic.name !== 'string' || entranceMusic.name.length > 120
+    || typeof entranceMusic.assetUrl !== 'string' || entranceMusic.assetUrl.length > 2048 || !/^(https:\/\/|\/api\/storage\/)/.test(entranceMusic.assetUrl)
+    || typeof entranceMusic.volume !== 'number' || !Number.isFinite(entranceMusic.volume) || entranceMusic.volume < 0 || entranceMusic.volume > 100)) return null;
   if (result.questProgressRequired == null && result.questCondition && typeof result.questCondition === 'object') {
     const required = (result.questCondition as Record<string, unknown>).required;
     if (typeof required === 'number' && Number.isInteger(required) && required >= -2147483648 && required <= 2147483647) result.questProgressRequired = required;

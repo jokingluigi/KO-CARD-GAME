@@ -12,7 +12,7 @@ import {executeAction as previewBattleAction} from '@workspace/game-engine';
 import {watchActionAcknowledgement} from "@/lib/action-recovery";
 import {confirmedCounterDamage} from "@/components/attack-animation-utils";
 import { prepareIntroPortraits } from '@/game/match-assets';
-import { questMusic as selectQuestMusic } from '@/components/quest-media';
+import { specialBattleMusic as selectQuestMusic } from '@/components/quest-media';
 import {cosmeticImage,cosmeticImageSettings,type MatchCosmetics,type ImageEmoteEvent} from '@workspace/cosmetics';
 import { canPresentBattleQuest } from '@/components/quest-presentation-policy';
 import { advanceOnlineEventSequence } from '@/lib/online-event-sequence';

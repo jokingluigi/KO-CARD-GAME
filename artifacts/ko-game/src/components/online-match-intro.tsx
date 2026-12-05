@@ -1,4 +1,5 @@
 
+import { announceChampionEntrance } from './champion-entrance';
 import {prefersReducedMotion} from "./presentation-config";
 import type {CosmeticDisplaySettings} from "@workspace/cosmetics";
 import { cachedPortrait, loadPortrait } from '../game/portrait-loading';
@@ -132,6 +133,8 @@ export function MatchIntroOverlay({
   const introRoot=useRef<HTMLDivElement>(null);
 
   useLayoutEffect(()=>()=>{
+    // Both champions strike their entrance pose as the intro hands over to the table.
+    window.setTimeout(()=>{announceChampionEntrance({self:true});announceChampionEntrance({self:false});},160);
     if(prefersReducedMotion() || Date.now()-startedAt<800)return;
     for(const side of ['self','opponent'] as Speaker[]){
       const source=introRoot.current?.querySelector<HTMLElement>(`[data-testid="portrait-${side}"]`);

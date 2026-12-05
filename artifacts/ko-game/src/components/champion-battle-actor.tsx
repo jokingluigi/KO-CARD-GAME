@@ -25,6 +25,7 @@ import {
 } from "./champion-sprite-motion";
 import { prefersReducedMotion } from "./presentation-config";
 import { CardArtwork } from "./card-artwork";
+import { CHAMPION_ENTRANCE_EVENT, type ChampionEntranceDetail } from "./champion-entrance";
 import "./champion-battle-actor.css";
 import "./champion-life.css";
 /** Lives inside the existing champion target/ref: all targeting geometry stays real. */
@@ -193,6 +194,20 @@ export function ChampionBattleActor({
       return next;
     });
   }, [state, playerId, setIdentity, attackActive, hitContact]);
+  // Entrance pose: at the start of a match (after the intro) and when swapped in mid-match.
+  useEffect(() => {
+    const enter = (event: Event) => {
+      const detail = (event as CustomEvent<ChampionEntranceDetail>).detail;
+      if (!detail || (detail.playerId ? detail.playerId !== playerId : detail.self !== self)) return;
+      if (state.status === "FINISHED") return;
+      setReaction((current) => {
+        const next = reactSprite(current, "ENTRANCE", Date.now(), config ?? undefined);
+        return next === current ? current : { ...next, cue: { id: `${state.gameId}:entrance:${playerId}:${Date.now()}`, kind: "SUMMON", event: "ENTRANCE" } };
+      });
+    };
+    window.addEventListener(CHAMPION_ENTRANCE_EVENT, enter);
+    return () => window.removeEventListener(CHAMPION_ENTRANCE_EVENT, enter);
+  }, [playerId, self, state.gameId, state.status, config]);
   useEffect(() => {
     if (attackActive && pendingHit.current) sawAttack.current = true;
     const release = () => {

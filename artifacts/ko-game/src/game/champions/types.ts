@@ -157,6 +157,8 @@ export type ChampionPresentationLines = {
   BATTLE_SPRITE?: import("@workspace/cosmetics").BattleSprite;
   /** Spoken once at the quest completion event, distinct from post-quest emotes. */
   QUEST_COMPLETE?: string;
+  /** Optional theme played when this champion is swapped in mid-match. */
+  ENTRANCE_MUSIC?: { name: string; assetUrl: string; volume: number };
   BEFORE_QUEST?: ChampionVoiceLines;
   AFTER_QUEST?: ChampionVoiceLines;
   MATCHUPS?: Record<string, {

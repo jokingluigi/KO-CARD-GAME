@@ -11,6 +11,7 @@ import { useCallback, useEffect, useRef, useState, type Dispatch, type SetStateA
 import { useLocation } from "wouter";
 import { Ban, CheckCircle2, Copy, FilePenLine, ImagePlus, Maximize2, Plus, RotateCcw, Search, Trash2, X } from "lucide-react";
 import { AdminAudioField } from "./admin-audio-field";
+import { MusicTrackEditor } from "./music-track-editor";
 import { CardArtwork } from "./card-artwork";
 import { useToast } from "../hooks/use-toast";
 import {
@@ -134,6 +135,7 @@ export function AdminChampionManager({ onUnauthorized, editOnly = false, onDone 
   const [portraitLocalUrl, setPortraitLocalUrl] = useState<string | null>(null);
   const [basicPortraitUploading, setBasicPortraitUploading] = useState(false);
   const [portraitUploading, setPortraitUploading] = useState(false);
+  const [entranceMusicUploading, setEntranceMusicUploading] = useState(false);
   type IntroReference = { name: string | null; status: Status | null; state: "MISSING" | Status };
   type IntroInteraction = {
     id: string;
@@ -571,7 +573,7 @@ export function AdminChampionManager({ onUnauthorized, editOnly = false, onDone 
     </article>)}</div>
 <div className="admin-pagination"><button disabled={!listPage} onClick={()=>setListPage(p=>p-1)}>이전</button><span>{listPage+1} / {Math.max(1,Math.ceil(champions.length/20))} · {champions.length}명</span><button disabled={(listPage+1)*20>=champions.length} onClick={()=>setListPage(p=>p+1)}>다음</button></div>
     </>}
-    {open && <AdminEditorWorkspace title={editing ? `${form.name || '챔피언'} 편집` : '새 챔피언 만들기'} description={editing ? `현재 버전 v${editing.version} · 능력, 이미지, 대사를 한곳에서 편집합니다.` : '기본 정보와 능력을 설정하세요. 새 챔피언은 미공개로 저장됩니다.'} dirty={adminDraftDirty} isNew={!editing} busy={busy} uploading={basicPortraitUploading||portraitUploading} error={error} onClose={closeEditor} onSave={()=>void save()}>
+    {open && <AdminEditorWorkspace title={editing ? `${form.name || '챔피언'} 편집` : '새 챔피언 만들기'} description={editing ? `현재 버전 v${editing.version} · 능력, 이미지, 대사를 한곳에서 편집합니다.` : '기본 정보와 능력을 설정하세요. 새 챔피언은 미공개로 저장됩니다.'} dirty={adminDraftDirty} isNew={!editing} busy={busy} uploading={basicPortraitUploading||portraitUploading||entranceMusicUploading} error={error} onClose={closeEditor} onSave={()=>void save()}>
       <div className="admin-workbench-columns"><div className="admin-workbench-fields">
         <details className="admin-champion-advanced"><summary>특수 인트로 관계</summary>
         {editing && <section className="mb-4 rounded border border-neutral-800 bg-neutral-900/50 p-3">
@@ -648,6 +650,12 @@ export function AdminChampionManager({ onUnauthorized, editOnly = false, onDone 
 <FinisherLinkEditor publishedChampion={editing?.status==='PUBLISHED'} condition={form.questCondition} cards={tokenCards} hasQuest={form.hasQuest} legacyId={form.championTokenDefinitionId} onChange={value=>update('questCondition',value)}/>,
 <><label>기본 Intro 대사 1 (최대 80자)<input maxLength={80} className={input} value={form.introLineOne ?? ""} onChange={e=>update("introLineOne",e.target.value || null)}/></label>
 <label>기본 Intro 대사 2 (최대 80자)<input maxLength={80} className={input} value={form.introLineTwo ?? ""} onChange={e=>update("introLineTwo",e.target.value || null)}/></label>
+<div className="md:col-span-2 grid gap-2">
+  <MusicTrackEditor label="등장 음악 (선택)" value={form.presentationLines?.ENTRANCE_MUSIC}
+    onChange={track=>{const next={...form.presentationLines};if(track)next.ENTRANCE_MUSIC=track;else delete next.ENTRANCE_MUSIC;update("presentationLines",next);}}
+    onUploadingChange={setEntranceMusicUploading}/>
+  <p className="text-xs text-neutral-400">경기 중 이 챔피언으로 교체되어 들어올 때 "챔피언 교체" 연출과 함께 재생되고, 이후 경기 배경음악으로 이어집니다. 비워 두면 기존 배경음악을 그대로 둡니다. 피니셔 준비 완료 음악이 나중에 울리면 그 음악이 우선합니다.</p>
+</div>
 <div className="md:col-span-2 border border-neutral-700 p-4"><strong>대전 스프라이트</strong><p className="my-2 text-sm text-neutral-400">등록·배치·표정 반응은 큰 전용 작업 화면에서 관리합니다.</p>{editing?<a className="inline-flex min-h-11 items-center border border-amber-700 px-3 text-amber-200" href={`/admin/battle-sprites?champion=${encodeURIComponent(editing.id)}`}>스프라이트 전용 관리 열기</a>:<p>챔피언을 먼저 저장해 주세요.</p>}</div>
 <label className="md:col-span-2">피니셔 준비 완료 대사
   <input aria-label="피니셔 준비 완료 대사" data-testid="champion-quest-complete-line" className={input} maxLength={120} value={form.presentationLines?.QUEST_COMPLETE ?? ""} onChange={event => update("presentationLines", { ...form.presentationLines, QUEST_COMPLETE: event.target.value })} placeholder="선택 사항 · 최대 120자" />
@@ -840,11 +848,11 @@ export function AdminChampionManager({ onUnauthorized, editOnly = false, onDone 
            </button>
          )}
          <button
-           disabled={busy || basicPortraitUploading || portraitUploading}
+           disabled={busy || basicPortraitUploading || portraitUploading || entranceMusicUploading}
            onClick={()=>void save()}
            className="rounded bg-primary px-5 py-2.5 font-black text-black disabled:cursor-not-allowed disabled:opacity-50"
          >
-           {basicPortraitUploading || portraitUploading ? "이미지 업로드 중..." : editing ? "수정 저장" : "미공개로 생성"}
+           {entranceMusicUploading ? "음악 업로드 중..." : basicPortraitUploading || portraitUploading ? "이미지 업로드 중..." : editing ? "수정 저장" : "미공개로 생성"}
          </button>
        </div>
     </AdminEditorWorkspace>}

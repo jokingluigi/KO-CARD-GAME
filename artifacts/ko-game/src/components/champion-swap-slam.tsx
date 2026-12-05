@@ -3,6 +3,7 @@ import {createPortal} from 'react-dom';
 import {audioManager} from '../audio/audio-manager';
 import {prefersReducedMotion} from './presentation-config';
 import {useScreenImpact} from './screen-impact';
+import {announceChampionEntrance} from './champion-entrance';
 import './champion-swap-slam.css';
 
 export type ChampionSwap = {id:string;playerId:string;oldSrc:string|null;oldName:string;newName:string};
@@ -114,6 +115,7 @@ export function ChampionSwapSlam({swap,anchor,self,onComplete}:{swap:ChampionSwa
       phase('impact');
       surface.style.visibility=previousVisibility;
       if(plate)plate.style.opacity=plateOpacity;
+      announceChampionEntrance({playerId:swap.playerId});
       sfx(HS+'champion-slam.wav',100);sfx('impact-finisher.wav',85);sfx('champion-glass-shatter.wav',70);sfx('summon-bass-massive.wav',75);
       if(reduced)return;
       // Hit-stop: the landed portrait holds white-hot for a beat, then squashes and recoils.

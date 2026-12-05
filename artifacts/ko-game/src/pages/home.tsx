@@ -12,7 +12,7 @@ import { TutorialMenu, TutorialCoach, readTutorialProgress, saveTutorialProgress
 import { recordJourney } from '@/lib/visitor-journey';
 import {resolveLaunchDeck,launchDeckEditor} from "@/lib/launch-deck";
 import {confirmedCounterDamage} from "@/components/attack-animation-utils";
-import { questMusic } from '@/components/quest-media';
+import { specialBattleMusic } from '@/components/quest-media';
 import {prepareIntroPortraits} from '@/game/match-assets';
 import {optionalCosmetics} from '@/lib/cosmetics-client';
 import {fetchQuickAI,releaseQuickAI} from '@/lib/quick-ai-client';
@@ -903,7 +903,7 @@ export default function Home({ initialAuthUser }: { initialAuthUser?: AuthUser }
       audioManager.stopBattleAudio();
       return;
     }
-    const completedMusic = questMusic(gameState,aiCosmetics);
+    const completedMusic = specialBattleMusic(gameState,aiCosmetics);
     if (completedMusic) {
       audioManager.playQuestComplete(completedMusic.assetUrl, completedMusic.volume);
     } else {
