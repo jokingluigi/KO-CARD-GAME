@@ -81,7 +81,7 @@ export function CardLeaveAnimation({
     const moment=(animation.kind==='DESTROY'||animation.kind==='RETIRE')&&!animation.concealed?window.setTimeout(()=>{
       if(animation.kind==='DESTROY')spawnCardShatter({source:nodeRef.current?.firstElementChild,...g});
       else spawnRetirePuff(g);
-    },animation.delay+(animation.kind==='DESTROY'?110:150)):null;
+    },animation.delay+(animation.kind==='DESTROY'?110:Math.round(duration*.46))):null;
     const timeoutId = window.setTimeout(() => {
       if (completedRef.current) return;
       completedRef.current = true;

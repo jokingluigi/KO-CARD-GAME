@@ -31,7 +31,8 @@ export const DEFAULT_COMBAT_PREFERENCES: CombatPreferences = {
   highContrastTargets: true,
   visualEventCaptions: true,
   colorblind: false,
-  audience: true,
+  // Crowd (wrestling-broadcast) effects are opt-in now that the table is a Hearthstone-style board game.
+  audience: false,
 };
 export function parseCombatPreferences(
   value: string | null,
@@ -56,7 +57,8 @@ export function parseCombatPreferences(
       highContrastTargets: p.highContrastTargets !== false,
       visualEventCaptions: p.visualEventCaptions !== false,
       colorblind: p.colorblind === true,
-      audience: p.audience !== false,
+      // Older saves stored audience:true by default; only an explicit opt-in turns the crowd back on.
+      audience: p.crowdOptIn === true,
     };
   } catch {
     return { ...DEFAULT_COMBAT_PREFERENCES };
@@ -84,7 +86,7 @@ export function readCombatPreferences(): CombatPreferences {
 export function saveCombatPreferences(value: CombatPreferences) {
   session = value;
   try {
-    window.localStorage.setItem(COMBAT_PREFERENCES_KEY, JSON.stringify(value));
+    window.localStorage.setItem(COMBAT_PREFERENCES_KEY, JSON.stringify({ ...value, crowdOptIn: value.audience }));
   } catch {
     /* Session settings still work. */
   }

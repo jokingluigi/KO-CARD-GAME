@@ -6,9 +6,9 @@
   -webkit-mask:radial-gradient(circle at var(--x) var(--y),transparent 0,transparent var(--hole),#000 calc(var(--hole) + 14%));
   mask:radial-gradient(circle at var(--x) var(--y),transparent 0,transparent var(--hole),#000 calc(var(--hole) + 14%))}
 
-/* 5. 내 챔피언 피격: 화면 가장자리 붉은 번쩍 */
+/* 5. 내 챔피언 피격: 화면 가장자리가 순간 어둡게 조여든다 (피 같은 빨강 대신 먹색 + 살짝 그을린 주황) */
 .kh-hurt{position:fixed;inset:0;z-index:211;pointer-events:none;
-  background:radial-gradient(ellipse 75% 70% at 50% 50%,transparent 55%,rgba(200,10,10,.55) 85%,rgba(140,0,0,.85) 100%)}
+  background:radial-gradient(ellipse 75% 70% at 50% 50%,transparent 52%,rgba(60,28,10,.5) 80%,rgba(8,5,3,.92) 100%)}
 .kh-hurt--cb{background:radial-gradient(ellipse 75% 70% at 50% 50%,transparent 55%,rgba(240,120,0,.55) 85%,rgba(170,80,0,.85) 100%)}
 
 /* 6. K.O. 도장 */
@@ -49,5 +49,5 @@
   mask-composite:intersect}
 
 /* 3차 6. 떨어져 나가는 체력바 조각 */
-.kh-hp-chunk{position:fixed;z-index:230;pointer-events:none;border-radius:2px;background:linear-gradient(#ff7a5a,#c41e10);box-shadow:0 0 6px rgba(255,90,40,.7),inset 0 1px 0 rgba(255,255,255,.4);
+.kh-hp-chunk{position:fixed;z-index:230;pointer-events:none;border-radius:2px;background:linear-gradient(#ff7a5a,#c41e10);box-shadow:0 1px 0 #000,inset 0 1px 0 rgba(255,255,255,.4);
   clip-path:polygon(0 0,100% 8%,92% 100%,6% 88%)}

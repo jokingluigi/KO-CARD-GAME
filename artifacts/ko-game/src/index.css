@@ -1145,29 +1145,49 @@
 .presentation-feedback__morph-after { animation: ko-effect-morph-after var(--presentation-duration) ease both; }
 .presentation-feedback--transform { color: #d8b4fe; }
 
-.presentation-feedback--damage { color: #fecaca; }
-.presentation-feedback--dodge { color: #bae6fd; font-size: clamp(.75rem, 1.5vw, 1.15rem); }
+/* Effect captions share one look: cream text on a dark plate edged in brass, with a quiet accent per kind. */
+.presentation-feedback--damage { color: #ffd9a8; }
+.presentation-feedback--dodge { color: #e9dcc2; font-size: clamp(.75rem, 1.5vw, 1.15rem); }
 .presentation-feedback--heal,
-.presentation-feedback--buff { color: #86efac; }
-.presentation-feedback--debuff { color: #fda4af; }
+.presentation-feedback--buff { color: #b9e6a4; }
+.presentation-feedback--debuff { color: #e0a072; }
 .presentation-feedback--retire,
 .presentation-feedback--destroy,
-.presentation-feedback--remove { color: #fb7185; font-size: clamp(.7rem, 1.4vw, 1.1rem); }
+.presentation-feedback--remove { color: #e9dcc2; font-size: clamp(.7rem, 1.4vw, 1.1rem); letter-spacing: .14em; }
 .presentation-feedback--draw,
-.presentation-feedback--generate { color: #93c5fd; font-size: clamp(.65rem, 1.2vw, .95rem); }
-.presentation-feedback--gold { color: #facc15; }
+.presentation-feedback--generate { color: #e9dcc2; font-size: clamp(.65rem, 1.2vw, .95rem); }
+.presentation-feedback--gold { color: #e2c27a; }
 .presentation-feedback--turn {
-  color: #fbbf24;
+  color: #e2c27a;
   font-size: clamp(1rem, 2.4vw, 1.7rem);
   letter-spacing: .16em;
-  text-shadow: 0 0 18px rgba(251, 191, 36, .55);
+  text-shadow: 0 3px 0 #120d07;
 }
-.presentation-feedback--quest { color: #d8b4fe; }
+.presentation-feedback--quest { color: #e2c27a; }
 .presentation-feedback--quest-complete {
   z-index: 260;
   font-size: clamp(1.3rem, 4vw, 3rem);
-  color: #fef08a;
-  text-shadow: 0 3px 6px rgba(0, 0, 0, .95), 0 0 28px rgba(250, 204, 21, .8);
+  color: #f1e5cb;
+  text-shadow: 0 3px 0 #120d07, 0 5px 10px rgba(0, 0, 0, .9);
+}
+:is(.presentation-feedback--buff, .presentation-feedback--debuff, .presentation-feedback--heal, .presentation-feedback--retire, .presentation-feedback--destroy, .presentation-feedback--remove) .presentation-feedback__label {
+  padding: .3em .75em .35em;
+  border: 1px solid #8a7548;
+  border-radius: 4px;
+  background: #100d0a;
+  box-shadow: 0 0 0 1px #000, 0 6px 14px rgba(0, 0, 0, .7);
+  text-shadow: 0 2px 0 #000;
+}
+.presentation-feedback--buff .presentation-feedback__label,
+.presentation-feedback--debuff .presentation-feedback__label {
+  font-size: clamp(1rem, 2.2vw, 1.45rem);
+  animation: ko-stat-caption var(--presentation-duration) cubic-bezier(.2, 1.3, .4, 1) both;
+}
+@keyframes ko-stat-caption {
+  0% { opacity: 0; transform: translateY(10px) scale(.6); }
+  18% { opacity: 1; transform: translateY(-4px) scale(1.12); }
+  32%, 78% { opacity: 1; transform: translateY(-8px) scale(1); }
+  100% { opacity: 0; transform: translateY(-22px) scale(.96); }
 }
 
 .presentation-card-pulse {

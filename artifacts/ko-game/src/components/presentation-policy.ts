@@ -42,6 +42,8 @@ export function presentationBatchThrough<T extends QueueEntry & {cardInstanceId?
 }
 /** 묶음과 묶음 사이 숨 고르기 (대표 결정 E-1: 0.25초). 밀려 있으면 같이 빨라진다. */
 export function presentationGap(pending:number){return pending>=3?Math.round(250/1.5):250;}
+/** Stat changes and knock-downs need a beat longer to read; everything else keeps the 0.4s cap. */
+const READABLE=new Set(['BUFF','DEBUFF','RETIRE']);
 export function enqueuePresentation<T extends QueueEntry>(pending:T[],incoming:T[]):T[] {
  const ids=new Set(pending.map(c=>c.id));
  const ids0=new Set(ids);
@@ -52,6 +54,6 @@ export function enqueuePresentation<T extends QueueEntry>(pending:T[],incoming:T
  const rush=all.length>=3;
  return all.map((c,index)=>['QUEST_COMPLETE','TRANSFORM'].includes(c.kind)?c:{...c,
   quiet:all.length>8&&index<all.length-5,
-  duration:presentationDuration(Math.min(rush&&!ids0.has(c.id)?Math.round(c.duration/1.5):c.duration,all.length>8&&index<all.length-5?180:400),'NORMAL',index)});
+  duration:presentationDuration(Math.min(rush&&!ids0.has(c.id)?Math.round(c.duration/1.5):c.duration,all.length>8&&index<all.length-5?180:READABLE.has(c.kind)?700:400),'NORMAL',index)});
 }
 export function acceptsSound(activePriority:number,expires:number,priority:number,now:number) {return now>=expires||priority>=activePriority;}

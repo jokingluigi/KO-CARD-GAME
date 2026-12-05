@@ -100,16 +100,23 @@ export function spawnCardShatter({ source, left, top, width, height }: { source?
 // ------------------------------------------------------------------ retire: crumbles to grey dust
 
 export function spawnRetirePuff({ left, top, width, height }: { left: number; top: number; width: number; height: number }) {
+  // The card has just slammed flat onto the table: a low ring of dust rolls out along the floor.
   const p = prefs();
   if (!p || p.reduced) return;
+  const cx = left + width / 2, floor = top + height * .78;
+  run(add('ko-retire-ring', { left: `${cx}px`, top: `${floor}px`, width: `${width * 1.1}px`, height: `${width * .34}px` }), [
+    { opacity: .9, transform: 'translate(-50%,-50%) scale(.4)' },
+    { opacity: 0, transform: 'translate(-50%,-50%) scale(1.9)' },
+  ], { duration: 520, easing: 'cubic-bezier(.1,.7,.3,1)' });
   const n = p.low ? 6 : 12;
   for (let i = 0; i < n; i++) {
-    const s = width * (.28 + Math.random() * .3), x = left + width * (.1 + .8 * Math.random()), y = top + height * (.55 + .4 * Math.random());
-    run(add('ko-retire-puff', { left: `${x - s / 2}px`, top: `${y - s / 2}px`, width: `${s}px`, height: `${s}px` }), [
-      { opacity: 0, transform: 'translate(0,0) scale(.4)' },
-      { offset: .2, opacity: .55, transform: `translate(${(Math.random() - .5) * 14}px,-6px) scale(.9)` },
-      { opacity: 0, transform: `translate(${(Math.random() - .5) * 40}px,${-20 - Math.random() * 30}px) scale(1.6)` },
-    ], { duration: 700 + Math.random() * 400, delay: Math.random() * 120, easing: 'ease-out' });
+    const side = i % 2 ? 1 : -1, s = width * (.22 + Math.random() * .18);
+    const x = cx + side * width * (.15 + Math.random() * .3), y = floor + (Math.random() - .5) * height * .08;
+    run(add('ko-retire-puff', { left: `${x - s / 2}px`, top: `${y - s / 2}px`, width: `${s}px`, height: `${s * .6}px` }), [
+      { opacity: 0, transform: 'translate(0,0) scale(.5)' },
+      { offset: .18, opacity: .5, transform: `translate(${side * 12}px,-2px) scale(.9)` },
+      { opacity: 0, transform: `translate(${side * (40 + Math.random() * 50)}px,${-6 - Math.random() * 10}px) scale(1.7)` },
+    ], { duration: 650 + Math.random() * 300, delay: Math.random() * 60, easing: 'cubic-bezier(.15,.7,.35,1)' });
   }
 }
 

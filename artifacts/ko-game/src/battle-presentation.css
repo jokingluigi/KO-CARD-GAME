@@ -195,14 +195,12 @@
   color: #ffca99;
   font-size: clamp(2.4rem, 5vw, 3.8rem);
 }
-.presentation-feedback--heal {
-  color: #a9f9d3;
-}
+.presentation-feedback--heal,
 .presentation-feedback--buff {
-  color: #d9f8bb;
+  color: #b9e6a4;
 }
 .presentation-feedback--gold {
-  color: #ffe3a1;
+  color: #e2c27a;
 }
 .presentation-feedback__label {
   position: relative;
@@ -211,11 +209,7 @@
 .presentation-feedback--damage .presentation-feedback__label {
   animation: ko-cinematic-number var(--presentation-duration) ease-out both;
 }
-.presentation-feedback--heal .presentation-feedback__label,
-.presentation-feedback--buff .presentation-feedback__label {
-  padding: 5px 10px;
-  border-radius: 20px;
-  background: linear-gradient(90deg, transparent, #123226cc, transparent);
+.presentation-feedback--heal .presentation-feedback__label {
   font-size: 0.8em;
 }
 .presentation-feedback--dodge {
@@ -248,20 +242,15 @@
   animation-name: ko-cinematic-remove;
 }
 @keyframes ko-cinematic-retire {
-  0% {
-    opacity: 1;
-    transform: scale(1);
-  }
-  20% {
-    opacity: 1;
-    transform: scale(0.97) rotate(-3deg);
-    filter: grayscale(0.5);
-  }
-  100% {
-    opacity: 0;
-    transform: translate(var(--leave-dx,0px),var(--leave-dy,22px)) scale(0.25) rotate(-12deg);
-    filter: grayscale(1);
-  }
+  /* Knocked down: a shudder, the colour drains, the card falls flat onto the table, then is carried off. */
+  0% { opacity: 1; transform: perspective(700px) translate(0, 0) rotateX(0) scale(1); filter: none; }
+  8% { transform: perspective(700px) translate(-4px, 0) rotate(-2deg); filter: brightness(1.5); }
+  16% { transform: perspective(700px) translate(4px, 0) rotate(2deg); filter: grayscale(.5) brightness(1.1); }
+  26% { transform: perspective(700px) translate(0, -6px) rotateX(-8deg) scale(1.03); filter: grayscale(1) brightness(.85); }
+  48% { transform: perspective(700px) translate(0, 10%) rotateX(64deg) scale(.98); filter: grayscale(1) brightness(.5); }
+  54% { transform: perspective(700px) translate(0, 9%) rotateX(58deg) scale(.98); }
+  72% { opacity: 1; transform: perspective(700px) translate(0, 10%) rotateX(62deg) scale(.98); filter: grayscale(1) brightness(.45); }
+  100% { opacity: 0; transform: perspective(700px) translate(var(--leave-dx,0px), var(--leave-dy,22px)) rotateX(62deg) scale(var(--leave-target-scale,.25)); filter: grayscale(1) brightness(.4); }
 }
 @keyframes ko-cinematic-destroy {
   /* Shudder and flare, then the card is gone: the shatter pieces take over. */

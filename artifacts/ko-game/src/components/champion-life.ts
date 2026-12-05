@@ -73,7 +73,7 @@ export function hitSilhouette(host: HTMLElement | null, heavy: boolean) {
   const reduced = calm();
   run(shade, reduced
     ? [{ opacity: 0 }, { opacity: .5, background: '#fff', offset: .2 }, { opacity: 0 }]
-    : [{ opacity: 1, background: '#fff' }, { opacity: 1, background: '#fff', offset: heavy ? .22 : .16 }, { opacity: .75, background: '#ff3a24', offset: heavy ? .34 : .28 }, { opacity: 0, background: '#ff3a24' }],
+    : [{ opacity: 1, background: '#fff' }, { opacity: .9, background: '#fff', offset: heavy ? .1 : .08 }, { opacity: .55, background: '#1a120b', offset: heavy ? .3 : .26 }, { opacity: 0, background: '#1a120b' }],
   { duration: heavy ? 360 : 260, easing: 'ease-out' });
 }
 

@@ -79,30 +79,12 @@ export function registerComboHit(mine: boolean) {
 }
 
 // ─────────────────────────────── 4. 큰 타격의 색 갈라짐
-export function spawnChromaSplit(power: number) {
-  const { reduced, low, flash } = prefs();
-  if (reduced || low || flash <= 0 || !live()) return;
-  const el = layer('kj-chroma', { '--kj-chroma': `${Math.min(1, power) * flash}` });
-  play(el, [{ opacity: 0 }, { opacity: 1, offset: .12 }, { opacity: 0 }], { duration: 380, easing: 'ease-out' });
-  const stage = document.querySelector<HTMLElement>('.ko-game-stage');
-  if (stage) try {
-    stage.animate([{ filter: 'none' }, { filter: `drop-shadow(${3 * power}px 0 0 rgba(255,40,60,.55)) drop-shadow(${-3 * power}px 0 0 rgba(40,200,255,.5))`, offset: .1 }, { filter: 'none' }],
-      { duration: 260, easing: 'ease-out' });
-  } catch { /* visual only */ }
-}
+/** The red/cyan colour split read as a cyberpunk glitch, not a table-top hit; the shake and contact star carry big hits. */
+export function spawnChromaSplit(_power: number) {}
 
 // ─────────────────────────────── 6. 맞은 자리 조명 / 32. 그을린 자국
-export function spawnTableLight(x: number, y: number, damage: number) {
-  if (!live()) return;
-  const { reduced, flash } = prefs();
-  const size = Math.min(620, 220 + damage * 34);
-  const table = document.querySelector('.ko-table-scene');
-  if (table) play(layer('kj-table-light', { left: px(x), top: px(y), '--kj-size': px(size) }, table),
-    [{ opacity: 0, transform: 'translate(-50%,-50%) scale(.55)' }, { opacity: 1, transform: 'translate(-50%,-50%) scale(1)', offset: .14 }, { opacity: 0, transform: 'translate(-50%,-50%) scale(1.15)' }],
-    { duration: reduced ? 260 : 620, easing: 'ease-out' });
-  if (flash > 0) play(layer('kj-card-light', { left: px(x), top: px(y), '--kj-size': px(size * 1.25), '--kj-flash': `${Math.min(1, flash)}` }),
-    [{ opacity: 0 }, { opacity: 1, offset: .12 }, { opacity: 0 }], { duration: reduced ? 220 : 520, easing: 'ease-out' });
-}
+/** The soft table/card glow read as a light bloom, so a hit no longer lights the table; the crisp contact star carries it. */
+export function spawnTableLight(_x: number, _y: number, _damage: number) {}
 export function spawnScorch(x: number, y: number, damage: number) {
   const table = document.querySelector('.ko-table-scene');
   if (!table || !live() || prefs().low) return;
@@ -122,7 +104,7 @@ export function fadeScorches() {
 // ─────────────────────────────── 9. 관중 반응
 let lastCrowd = 0;
 export function crowdReact(level: 1 | 2) {
-  if (!live() || Date.now() - lastCrowd < 900) return;
+  if (!live() || !readCombatPreferences().audience || Date.now() - lastCrowd < 900) return;
   lastCrowd = Date.now();
   juiceSound(level === 2 ? 'crowd-cheer.mp3' : 'crowd-roar.mp3', level === 2 ? 46 : 30, 2);
   // 관중석도 같이 반응: 들썩 / 일어서서 환호 + 카메라 셔터 + 관중 수 증가 + 외침
@@ -206,7 +188,7 @@ export function spawnStatPop(cardId: string | undefined, stat: string | undefine
   const { reduced, low } = prefs();
   if (node && !reduced) try {
     node.animate(up
-      ? [{ scale: '1' }, { scale: '1.9', filter: 'drop-shadow(0 0 8px #ffd36a) brightness(1.6)', offset: .22 }, { scale: '1.15', offset: .55 }, { scale: '1', filter: 'none' }]
+      ? [{ scale: '1' }, { scale: '2.1', filter: 'brightness(1.45) drop-shadow(0 3px 0 #000)', offset: .2 }, { scale: '1.15', offset: .55 }, { scale: '1', filter: 'none' }]
       : [{ scale: '1' }, { scale: '.55', filter: 'grayscale(1) brightness(.7)', offset: .3 }, { scale: '1.08', offset: .65 }, { scale: '1', filter: 'none' }],
     { duration: 720, easing: 'ease-out' });
   } catch { /* visual only */ }

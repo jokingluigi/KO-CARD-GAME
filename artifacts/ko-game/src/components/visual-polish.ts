@@ -45,10 +45,12 @@ export function spawnGaugeAbsorb(meter: Element | null | undefined, from?: { x: 
   }, 560);
 }
 
+const CURSOR_LIGHT_OFF = true;
 /** 12. 테이블 조명이 마우스 쪽으로 살짝 따라온다 (터치·저사양·움직임 줄이기에서는 꺼짐).
  *  화면 전체를 다시 그리지 않도록, 빛 한 장을 만들어 위치만 옮긴다 (GPU 이동만). */
 export function installCursorLight(stage: HTMLElement | null) {
-  if (!stage || typeof window === 'undefined' || !matchMedia('(pointer:fine)').matches) return () => {};
+  // Turned off: a gold glow trailing the mouse read as a light bloom rather than table lighting.
+  if (CURSOR_LIGHT_OFF || !stage || typeof window === 'undefined' || !matchMedia('(pointer:fine)').matches) return () => {};
   const light = document.createElement('div');
   light.className = 'kv-cursor-light';
   light.setAttribute('aria-hidden', 'true');

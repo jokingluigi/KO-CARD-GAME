@@ -1078,9 +1078,11 @@ export function GameStatePreview({
           id: `stats:${state.events.length}:${cardInstanceId}`,
           kind,
           label: parts.join(" · "),
-          value: Math.abs(attackDelta) + Math.abs(healthDelta),
+          value: attackDelta || healthDelta || maxDelta,
+          // The card's own number pops (Hearthstone-style), so say which one changed.
+          stat: (attackDelta ? "attack" : maxDelta ? "maxHealth" : "health") as "attack" | "maxHealth" | "health",
           cardInstanceId,
-          duration: 320,
+          duration: 700,
         };
         cues.push({ ...draft, ...cuePosition(draft),targetWidth:undefined });
       }
@@ -1628,7 +1630,7 @@ export function GameStatePreview({
                    <CosmeticEmoteOverlay anchor={championRef} playerId={opp.id} event={imageEmotes[opp.id]} hide={hideImageEmotes}/><div className="ko-portrait-window"><ChampionBattleActor key={state.gameId+opp.id+opp.champion?.id} attackActive={Boolean(attackAnimation)} hitContact={attackImpactTriggered} state={state} playerId={opp.id} self={false} framed={blackGold} loadout={cosmetics[opp.id]} portrait={opponentChampionPortrait} original={originalOpponentPortrait} name={opp.champion?.name??"챔피언"}/>{opponentChampionProtected && <ChampionProtection/>}</div>{championSwaps.swaps[opp.id]&&<ChampionSwapSlam key={championSwaps.swaps[opp.id]!.id} swap={championSwaps.swaps[opp.id]!} anchor={championRef} self={false} onComplete={()=>championSwaps.done(opp.id,championSwaps.swaps[opp.id]!.id)}/>}
 
                   {selectedAttackerId && (
-                    <div className="pointer-events-none absolute inset-0 z-10 bg-red-500/15" />
+                    <div className="pointer-events-none absolute inset-0 z-10 bg-black/15" />
                   )}
                   {selectedAttackerId && legalAttackTargets.has(opp.id) && attackBaseDamage >= opponentSurvivalHealth && opponentSurvivalHealth > 0 && !opponentChampionProtected && (
                     <span className="kj-lethal-reticle" aria-hidden="true"><i /><b>K.O.</b></span>

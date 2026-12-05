@@ -16,7 +16,7 @@ export const PRESENTATION_CONFIG = {
     VERY_HEAVY: 120,
   },
   damageNumberMs: 320,
-  retireMs: 360,
+  retireMs: 820,
   destroyMs: 360,
   removeMs: 280,
   summonMs: 420,

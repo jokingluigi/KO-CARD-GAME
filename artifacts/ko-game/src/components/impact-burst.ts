@@ -67,7 +67,7 @@ export function spawnImpactBurst({ x, y, dx, dy, damage, finisher = false, reduc
   const dust: Dust[] = Array.from({ length: profile.dust }, () => {
     const angle = Math.random() < .6 ? travel + rand(-1.4, 1.4) : rand(0, Math.PI * 2);
     const speed = profile.speed * rand(.18, .42);
-    return { x: x + Math.cos(angle) * 10, y: y + Math.sin(angle) * 10, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed - .03, r: rand(14, 24) * (profile.flashSize / 220), grow: rand(.035, .07), life: profile.life * rand(.6, 1), age: 0, shade: rand(0, 1) };
+    return { x: x + Math.cos(angle) * 10, y: y + Math.sin(angle) * 10, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed - .03, r: rand(10, 18) * (profile.flashSize / 220), grow: rand(.035, .07), life: profile.life * rand(.6, 1), age: 0, shade: rand(0, 1) };
   });
   const chips: Chip[] = Array.from({ length: profile.debris }, () => {
     const angle = travel + rand(-1.5, 1.5);
@@ -182,7 +182,7 @@ export function spawnImpactBurst({ x, y, dx, dy, damage, finisher = false, reduc
         d.x += d.vx * step; d.y += d.vy * step;
         d.r += d.grow * step;
         const t = d.age / d.life;
-        const alpha = (t < .12 ? t / .12 : 1 - (t - .12) / .88) * .8;
+        const alpha = (t < .12 ? t / .12 : 1 - (t - .12) / .88) * .5;
         // Warm grey board dust; some puffs darker so they read on light parchment too.
         const tone = Math.round(150 + d.shade * 75);
         const gradient = context.createRadialGradient(d.x, d.y, 0, d.x, d.y, d.r);

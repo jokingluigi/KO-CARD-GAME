@@ -4,7 +4,8 @@
 .ko-shatter__piece--plain{background:linear-gradient(135deg,#3a3f4c,#1a1c22)}
 .ko-shatter__face{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;animation:none!important;transform:none!important;opacity:1!important;filter:none!important}
 .ko-shatter__flash{position:fixed;z-index:237;pointer-events:none;border-radius:50%;mix-blend-mode:screen;background:radial-gradient(circle,#fff 0,rgba(220,235,255,.7) 18%,rgba(160,190,255,.2) 40%,transparent 62%)}
-.ko-retire-puff{position:fixed;z-index:236;pointer-events:none;border-radius:50%;background:radial-gradient(circle,rgba(170,165,160,.75) 0,rgba(120,115,110,.4) 45%,transparent 70%);filter:blur(1px)}
+.ko-retire-puff{position:fixed;z-index:236;pointer-events:none;border-radius:50%;background:radial-gradient(ellipse,rgba(176,166,148,.7) 0,rgba(120,112,100,.35) 45%,transparent 70%)}
+.ko-retire-ring{position:fixed;z-index:235;pointer-events:none;border-radius:50%;border:2px solid rgba(214,200,170,.7);box-shadow:inset 0 -2px 0 rgba(0,0,0,.35)}
 .ko-heal-glow{position:fixed;z-index:239;pointer-events:none;mix-blend-mode:screen;transform-origin:50% 100%;
   background:radial-gradient(ellipse 50% 60% at 50% 70%,rgba(255,250,200,.75) 0,rgba(170,255,170,.45) 30%,rgba(90,220,120,.15) 55%,transparent 72%)}
 .ko-heal-mote{position:fixed;z-index:239;pointer-events:none;border-radius:50%;background:#f4ffd8;box-shadow:0 0 6px 2px rgba(150,255,150,.8)}

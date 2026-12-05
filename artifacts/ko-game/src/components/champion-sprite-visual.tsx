@@ -304,7 +304,7 @@ export function ChampionSpriteVisual({
       }
       if (cue.kind === "HIT" || cue.kind === "HEAVY_HIT") hitSilhouette(anchor, cue.kind === "HEAVY_HIT");
       if (cue.kind === "HIT" || cue.kind === "HEAVY_HIT")
-        animate(anchor, [{ filter: "brightness(1)" }, { filter: "brightness(2.4) saturate(.4)", offset: .08 }, { filter: "brightness(1.3) sepia(.4) hue-rotate(-30deg) saturate(2)", offset: .2 }, { filter: "brightness(1)" }], Math.min(duration, cue.kind === "HEAVY_HIT" ? 420 : 280));
+        animate(anchor, [{ filter: "brightness(1)" }, { filter: "brightness(2.4) saturate(.4)", offset: .08 }, { filter: "brightness(.78) contrast(1.1)", offset: .24 }, { filter: "brightness(1)" }], Math.min(duration, cue.kind === "HEAVY_HIT" ? 420 : 280));
     }
     if (!preview && !reduced) {
       if (
