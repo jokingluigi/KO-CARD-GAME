@@ -80,6 +80,10 @@ export function ChampionSwapSlam({swap,anchor,onComplete}:{swap:ChampionSwap;anc
 
     const previousVisibility=surface.style.visibility;
     surface.style.visibility='hidden';
+    // The new name appears on the plate only when the champion lands.
+    const plate=target.querySelector<HTMLElement>('.ko-portrait-name');
+    const plateOpacity=plate?.style.opacity??'';
+    if(plate)plate.style.opacity='0';
     const reduced=prefersReducedMotion(),t=reduced?R:T;
     const timers:number[]=[],motions:Animation[]=[];
     const at=(ms:number,fn:()=>void)=>timers.push(window.setTimeout(fn,ms));
@@ -94,6 +98,7 @@ export function ChampionSwapSlam({swap,anchor,onComplete}:{swap:ChampionSwap;anc
     at(t.impact,()=>{
       phase('impact');
       surface.style.visibility=previousVisibility;
+      if(plate)plate.style.opacity=plateOpacity;
       sfx('impact-finisher.wav',100);sfx('champion-glass-shatter.wav',70);sfx('summon-bass-massive.wav',75);
       if(reduced)return;
       // Hit-stop: the landed portrait holds white-hot for a beat, then squashes and recoils.
@@ -130,7 +135,7 @@ export function ChampionSwapSlam({swap,anchor,onComplete}:{swap:ChampionSwap;anc
       });
     });
     at(t.end,()=>{phase('done');complete.current();});
-    return()=>{timers.forEach(clearTimeout);motions.forEach(m=>m.cancel());surface.style.visibility=previousVisibility;};
+    return()=>{timers.forEach(clearTimeout);motions.forEach(m=>m.cancel());surface.style.visibility=previousVisibility;if(plate)plate.style.opacity=plateOpacity;};
   },[swap.id,swap.oldSrc,anchor]);
 
   const shards=Array.from({length:24},(_,i)=>{

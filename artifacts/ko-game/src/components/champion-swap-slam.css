@@ -70,8 +70,8 @@
 .ko-swap:is([data-phase="impact"],[data-phase="done"]) :is(.ko-swap__new,.ko-swap__ghost){display:none}
 
 @keyframes ko-swap-rise{
-  0%{opacity:0;transform:translate(0,-10%) scale(1) rotate(0)}
-  25%{opacity:1}
+  0%{opacity:0;transform:translate(var(--lift-x),calc(var(--lift-y) + 50px)) scale(calc(var(--lift-s) * .55)) rotate(3deg)}
+  35%{opacity:1}
   100%{opacity:1;transform:translate(var(--lift-x),var(--lift-y)) scale(var(--lift-s)) rotate(-2deg)}
 }
 @keyframes ko-swap-hover{
