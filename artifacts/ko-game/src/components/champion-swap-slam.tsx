@@ -29,11 +29,14 @@ export function useChampionSwaps(gameId:string,players:{id:string;champion?:{id:
   return {swaps,done};
 }
 
-const DIVE_AT=430,IMPACT_AT=600,END_AT=1250;
+/** Timeline (ms). Rise to centre, hover, wind up, dive, land. */
+const T={hover:560,windup:1180,dive:1330,impact:1480,end:2700};
+const R={hover:0,windup:0,dive:0,impact:140,end:520};
+const sfx=(name:string,volume:number)=>{if(!document.hidden)audioManager.playImpactOverlay(import.meta.env.BASE_URL+'sfx/'+name,volume,9);};
 
 /**
- * Hearthstone-style hero replacement: the new champion's portrait rises above its frame,
- * dives and slams down onto the old one, with a flash, a shock ring, dust and a heavy shake.
+ * Hearthstone-style hero replacement: the screen darkens, the new champion rises to the middle of the
+ * table and hangs there, winds up and slams onto the old portrait, which shatters while the table cracks.
  */
 export function ChampionSwapSlam({swap,anchor,onComplete}:{swap:ChampionSwap;anchor:RefObject<HTMLDivElement|null>;onComplete:()=>void}){
   const root=useRef<HTMLDivElement>(null),complete=useRef(onComplete);complete.current=onComplete;
@@ -45,64 +48,115 @@ export function ChampionSwapSlam({swap,anchor,onComplete}:{swap:ChampionSwap;anc
     const surface=windowNode&&getComputedStyle(windowNode).display!=='contents'?windowNode:target;
     const rect=surface.getBoundingClientRect();
     if(!rect.width||!rect.height){complete.current();return;}
-    Object.assign(container.style,{left:rect.left+'px',top:rect.top+'px',width:rect.width+'px',height:rect.height+'px'});
-    // Lift toward the middle of the screen (never off the edge), as a hero card does before it lands.
+    const frame=container.querySelector<HTMLElement>('.ko-swap__frame')!;
+    Object.assign(frame.style,{left:rect.left+'px',top:rect.top+'px',width:rect.width+'px',height:rect.height+'px'});
+    // Rise to the middle of the screen, as big as the screen allows, never off an edge.
     const vw=window.innerWidth,vh=window.innerHeight,cx=rect.left+rect.width/2,cy=rect.top+rect.height/2;
-    const scale=Math.max(1.25,Math.min(1.8,(vh*.48)/rect.height));
-    const liftX=(vw/2-cx)*.42,liftY=Math.min((vh*.45-cy)*.42,0)-rect.height*.22;
-    // Keep the enlarged portrait's top edge on screen.
-    const minY=rect.height*(scale-1)*.7+12-rect.top;
-    container.style.setProperty('--lift-x',Math.round(liftX)+'px');container.style.setProperty('--lift-y',Math.round(Math.max(liftY,minY))+'px');
-    container.style.setProperty('--lift-s',scale.toFixed(2));
+    const scale=Math.max(1.4,Math.min(2.7,(vh*.5)/rect.height,(vw*.62)/rect.width));
+    frame.style.setProperty('--lift-x',Math.round(vw/2-cx)+'px');frame.style.setProperty('--lift-y',Math.round(vh*.44-cy)+'px');
+    frame.style.setProperty('--lift-s',scale.toFixed(2));
+    container.style.setProperty('--hit-x',cx+'px');container.style.setProperty('--hit-y',(rect.top+rect.height*.82)+'px');
+    container.style.setProperty('--hit-w',rect.width+'px');
     const mask=getComputedStyle(surface).maskImage;
-    const shaped=Array.from(container.querySelectorAll<HTMLElement>('.ko-swap__shape'));
-    if(mask&&mask!=='none')for(const node of shaped){node.style.maskImage=mask;node.style.webkitMaskImage=mask;node.style.maskSize='100% 100%';node.style.maskRepeat='no-repeat';}
-    // The incoming portrait copies the live, already-updated image exactly (skin, fit and position).
+    if(mask&&mask!=='none')for(const node of Array.from(container.querySelectorAll<HTMLElement>('.ko-swap__shape'))){node.style.maskImage=mask;node.style.webkitMaskImage=mask;node.style.maskSize='100% 100%';node.style.maskRepeat='no-repeat';}
+    // The incoming portrait copies the live, already-updated image exactly (skin, fit, position, facing).
     const image=surface.querySelector<HTMLImageElement>('.ko-champion-portrait-art img')??surface.querySelector<HTMLImageElement>('img');
-    const incoming=container.querySelector<HTMLImageElement>('.ko-swap__new img');
-    if(incoming&&image){
-      incoming.src=image.currentSrc||image.src;
-      const style=getComputedStyle(image);
-      incoming.style.objectFit=style.objectFit;incoming.style.objectPosition=style.objectPosition;
-      if(style.transform!=='none')incoming.style.transform=style.transform;
-    }
-    // The opponent's actor is drawn mirrored; the falling copy must face the same way or it flips on landing.
     const body=surface.querySelector<HTMLElement>('.ko-battle-actor__body');
     const bodyTransform=body?getComputedStyle(body).transform:'none';
-    if(bodyTransform!=='none'&&new DOMMatrix(bodyTransform).a<0)container.querySelector<HTMLElement>('.ko-swap__card')?.style.setProperty('transform','scaleX(-1)');
+    const mirrored=bodyTransform!=='none'&&new DOMMatrix(bodyTransform).a<0;
+    for(const card of Array.from(container.querySelectorAll<HTMLElement>('.ko-swap__card'))){
+      const img=card.querySelector('img');
+      if(img&&image){
+        img.src=image.currentSrc||image.src;
+        const style=getComputedStyle(image);
+        img.style.objectFit=style.objectFit;img.style.objectPosition=style.objectPosition;
+        if(style.transform!=='none')img.style.transform=style.transform;
+      }
+      if(mirrored)card.style.transform='scaleX(-1)';
+    }
+    // The old portrait breaks into pieces of its own picture.
+    if(mirrored)for(const node of Array.from(container.querySelectorAll<HTMLElement>('.ko-swap__old img,.ko-swap__shards')))node.style.transform='scaleX(-1)';
+    if(swap.oldSrc)for(const shard of Array.from(container.querySelectorAll<HTMLElement>('.ko-swap__shard')))shard.style.backgroundImage=`url(${JSON.stringify(swap.oldSrc)})`;
+
     const previousVisibility=surface.style.visibility;
     surface.style.visibility='hidden';
-    const reduced=prefersReducedMotion();
-    const impactAt=reduced?120:IMPACT_AT,endAt=reduced?420:END_AT;
-    container.dataset.phase=reduced?'dive':'rise';
-    const timers:number[]=[];
-    if(!reduced)timers.push(window.setTimeout(()=>{container.dataset.phase='dive';
-      if(!document.hidden)audioManager.playImpactOverlay(import.meta.env.BASE_URL+'sfx/summon-bass-champion.wav',70,9);},DIVE_AT));
-    timers.push(window.setTimeout(()=>{
-      container.dataset.phase='impact';
+    const reduced=prefersReducedMotion(),t=reduced?R:T;
+    const timers:number[]=[],motions:Animation[]=[];
+    const at=(ms:number,fn:()=>void)=>timers.push(window.setTimeout(fn,ms));
+    const phase=(name:string)=>{container.dataset.phase=name;};
+    phase(reduced?'dive':'rise');
+    if(!reduced){
+      sfx('summon-bass-heavy.wav',45);
+      at(t.hover,()=>phase('hover'));
+      at(t.windup,()=>phase('windup'));
+      at(t.dive,()=>{phase('dive');sfx('summon-bass-champion.wav',80);});
+    }
+    at(t.impact,()=>{
+      phase('impact');
       surface.style.visibility=previousVisibility;
-      // The live portrait (which shakes with the board) takes the squash, so nothing drifts during the shake.
-      if(!reduced)try{surface.animate([
-        {transform:'translateY(4%) scale(1.06,.9)',filter:'brightness(2.2)'},
-        {transform:'translateY(-1.5%) scale(.98,1.04)',filter:'brightness(1.3)',offset:.35},
+      sfx('impact-finisher.wav',100);sfx('champion-glass-shatter.wav',70);sfx('summon-bass-massive.wav',75);
+      if(reduced)return;
+      // Hit-stop: the landed portrait holds white-hot for a beat, then squashes and recoils.
+      try{motions.push(surface.animate([
+        {transform:'translateY(6%) scale(1.1,.82)',filter:'brightness(3) contrast(1.2)'},
+        {transform:'translateY(6%) scale(1.1,.82)',filter:'brightness(2.4)',offset:.22},
+        {transform:'translateY(-3%) scale(.95,1.07)',filter:'brightness(1.4)',offset:.5},
+        {transform:'translateY(1%) scale(1.02,.98)',filter:'brightness(1.1)',offset:.75},
         {transform:'none',filter:'none'},
-      ],{duration:300,easing:'cubic-bezier(.2,.7,.3,1)',composite:'add'});}catch{/* optional */}
-      if(!document.hidden){
-        audioManager.playImpactOverlay(import.meta.env.BASE_URL+'sfx/impact-very-heavy.wav',90,9);
-        const r=container.getBoundingClientRect();
-        screenRef.current.request({id:'champion-swap:'+swap.id,profile:{tier:'MASSIVE',amplitude:14,duration:360,rotation:.5,aftershock:true,wave:6,bass:'champion',rarity:'CHAMPION'},x:r.left+r.width/2,y:r.top+r.height*.6,direction:{x:0,y:1},radial:true,nearby:true});
+      ],{duration:520,easing:'cubic-bezier(.2,.7,.3,1)',composite:'add'}));}catch{/* optional */}
+      // Shards of the old champion burst upward and outward; chips of the table skid sideways. Both fall.
+      for(const [i,node] of Array.from(container.querySelectorAll<HTMLElement>('.ko-swap__shard')).entries()){
+        const seed=(i*73)%100/100,angle=-Math.PI/2+(seed-.5)*2.8,dist=140+seed*240;
+        const dx=Math.cos(angle)*dist,dy=Math.sin(angle)*dist;
+        try{motions.push(node.animate([
+          {transform:'translate3d(0,0,0) rotate(0deg)',opacity:1},
+          {transform:`translate3d(${dx*.5}px,${dy*.55}px,0) rotate(${(i%2?1:-1)*120}deg)`,opacity:1,offset:.3},
+          {transform:`translate3d(${dx}px,${dy*.2+320}px,0) rotate(${(i%2?1:-1)*(260+seed*300)}deg)`,opacity:0},
+        ],{duration:1050+seed*350,easing:'cubic-bezier(.15,.55,.45,1)',fill:'both'}));}catch{node.style.opacity='0';}
       }
-    },impactAt));
-    timers.push(window.setTimeout(()=>{container.dataset.phase='done';complete.current();},endAt));
-    return()=>{timers.forEach(clearTimeout);surface.style.visibility=previousVisibility;};
-  },[swap.id,anchor]);
-  const dust=Array.from({length:10},(_,i)=><i key={i} className="ko-swap__dust" style={{'--i':i,'--dx':`${(i<5?-1:1)*(30+(i%5)*22)}%`,'--dy':`${-8-(i*13)%26}%`} as CSSProperties}/>);
+      for(const [i,node] of Array.from(container.querySelectorAll<HTMLElement>('.ko-swap__chip')).entries()){
+        const seed=(i*41)%100/100,side=i%2?1:-1,dx=side*(90+seed*260),up=70+seed*150;
+        try{motions.push(node.animate([
+          {transform:'translate3d(0,0,0) rotate(0deg)',opacity:1},
+          {transform:`translate3d(${dx*.5}px,${-up}px,0) rotate(${side*200}deg)`,opacity:1,offset:.4},
+          {transform:`translate3d(${dx}px,${60+seed*60}px,0) rotate(${side*420}deg)`,opacity:0},
+        ],{duration:850+seed*300,easing:'cubic-bezier(.2,.6,.5,1)',fill:'both'}));}catch{node.style.opacity='0';}
+      }
+      // The shake lands a beat after contact, which sells the weight.
+      at(70,()=>{
+        if(document.hidden)return;
+        const r=frame.getBoundingClientRect();
+        screenRef.current.request({id:'champion-swap:'+swap.id,profile:{tier:'FINISHER',amplitude:22,duration:620,rotation:.9,aftershock:true,wave:8,bass:'champion',rarity:'CHAMPION'},x:r.left+r.width/2,y:r.top+r.height*.8,direction:{x:0,y:1},radial:true,nearby:true});
+      });
+    });
+    at(t.end,()=>{phase('done');complete.current();});
+    return()=>{timers.forEach(clearTimeout);motions.forEach(m=>m.cancel());surface.style.visibility=previousVisibility;};
+  },[swap.id,swap.oldSrc,anchor]);
+
+  const shards=Array.from({length:24},(_,i)=>{
+    const c=Math.floor(i/2)%4,r=Math.floor(i/8),x=c*25,y=r*33.4;
+    const points=i%2?`${x}% ${y}%,${x+25}% ${y+33.4}%,${x}% ${y+33.4}%`:`${x}% ${y}%,${x+25}% ${y}%,${x+25}% ${y+33.4}%`;
+    return <i className="ko-swap__shard" key={i} style={{clipPath:`polygon(${points})`}}/>;
+  });
+  const chips=Array.from({length:16},(_,i)=><i key={i} className="ko-swap__chip" data-gold={i%4===0||undefined} style={{'--size':`${5+(i*7)%9}px`,'--x':`${((i*37)%100-50)*.6}px`} as CSSProperties}/>);
+  const embers=Array.from({length:14},(_,i)=><i key={i} className="ko-swap__ember" style={{'--x':`${(i*29)%100}%`,'--d':`${(i*97)%900}ms`,'--s':`${.6+(i%4)*.25}`} as CSSProperties}/>);
+  const dust=Array.from({length:14},(_,i)=><i key={i} className="ko-swap__dust" style={{'--i':i,'--dx':`${(i<7?-1:1)*(70+(i%7)*48)}px`,'--dy':`${-10-(i*13)%40}px`} as CSSProperties}/>);
   return createPortal(<div ref={root} className="ko-swap" data-testid="champion-swap-slam" aria-hidden="true">
-    {swap.oldSrc&&<div className="ko-swap__old ko-swap__shape"><img src={swap.oldSrc} alt=""/></div>}
-    <div className="ko-swap__shadow ko-swap__shape"/>
-    <div className="ko-swap__new"><div className="ko-swap__card ko-swap__shape"><img alt=""/></div><div className="ko-swap__rim"/></div>
-    <div className="ko-swap__flash ko-swap__shape"/>
-    <i className="ko-swap__ring"/><i className="ko-swap__ring ko-swap__ring--late"/>
-    {dust}
+    <div className="ko-swap__dim"/>
+    <div className="ko-swap__whiteout"/>
+    <svg className="ko-swap__cracks" viewBox="-100 -50 200 100" preserveAspectRatio="none"><path d="M0 0L-96 -8L-100 -20M-60 -5L-70 -30M0 0L-80 30L-98 44M-45 17L-40 48M0 0L-30 -48M0 0L-8 50M0 0L34 48M0 0L30 -46M0 0L78 -26L99 -38M52 -17L60 -48M0 0L95 10L100 26M58 6L70 34M0 0L-20 22L-28 50M0 0L20 -20"/></svg>
+    <i className="ko-swap__ring"/><i className="ko-swap__ring ko-swap__ring--2"/><i className="ko-swap__ring ko-swap__ring--3"/>
+    <div className="ko-swap__ground">{dust}{chips}</div>
+    <div className="ko-swap__frame">
+      {swap.oldSrc&&<div className="ko-swap__old ko-swap__shape"><img src={swap.oldSrc} alt=""/></div>}
+      {swap.oldSrc&&<div className="ko-swap__shards">{shards}</div>}
+      <div className="ko-swap__shadow ko-swap__shape"/>
+      <div className="ko-swap__flight">
+        <div className="ko-swap__ghost ko-swap__ghost--1"><div className="ko-swap__card ko-swap__shape"><img alt=""/></div></div>
+        <div className="ko-swap__ghost ko-swap__ghost--2"><div className="ko-swap__card ko-swap__shape"><img alt=""/></div></div>
+        <div className="ko-swap__new"><div className="ko-swap__card ko-swap__shape"><img alt=""/></div><div className="ko-swap__rim"/>{embers}</div>
+      </div>
+      <div className="ko-swap__flash ko-swap__shape"/>
+    </div>
   </div>,document.body);
 }
