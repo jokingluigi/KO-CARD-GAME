@@ -1,4 +1,5 @@
 import { packRateTotal, validPackRates } from "@workspace/cosmetics";
+import { adminConfirm } from "./admin-confirm";
 import { useEffect, useMemo, useState } from "react";
 import { PackOpening } from "@/components/pack-opening";
 import type { PackReward } from "@/lib/collection-client";
@@ -105,7 +106,7 @@ export function AdminPackManager({ onUnauthorized }: { onUnauthorized: () => voi
     catch (e) { autosave.setState({ kind: "error", message: errorText(e, "복제하지 못했어요.") }); }
   }
   async function remove() {
-    if (!draft || !window.confirm(`"${draft.name}" 카드팩을 지울까요?\n상점 상품이나 보상에 연결돼 있으면 지울 수 없어요.`)) return;
+    if (!draft || !(await adminConfirm(`"${draft.name}" 카드팩을 지울까요?\n상점 상품이나 보상에 연결돼 있으면 지울 수 없어요.`))) return;
     try { await adminFetch(`/packs/${encodeURIComponent(draft.id)}`, { method: "DELETE" }, onUnauthorized); setDraft(null); setSelectedId(null); mobile.back(); await load(); }
     catch (e) { autosave.setState({ kind: "error", message: errorText(e, "지우지 못했어요.") }); }
   }

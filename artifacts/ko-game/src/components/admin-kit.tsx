@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useContext, useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { AdminDirtyContext } from "./admin-editor-sections";
 import "./admin-kit.css";
 
 /**
@@ -36,15 +37,20 @@ export function errorText(error: unknown, fallback = "처리하지 못했어요.
   return error instanceof Error && error.message ? error.message : fallback;
 }
 
-export type SaveState = { kind: "idle" | "dirty" | "saving" | "saved" | "error"; message?: string };
+export type SaveState = { kind: "idle" | "dirty" | "saving" | "saved" | "error"; message?: string; /** Offered on errors: try the same save again. */ retry?: () => void };
 
 export function SaveLine({ state, idle = "고치면 바로 저장돼요" }: { state: SaveState; idle?: string }) {
   const text = state.kind === "saving" ? state.message ?? "저장 중…"
     : state.kind === "saved" ? `✓ ${state.message ?? "저장됨"}`
     : state.kind === "error" ? `⚠ ${state.message ?? "저장하지 못했어요"}`
-    : state.kind === "dirty" ? state.message ?? "입력 중…"
+    : state.kind === "dirty" ? state.message ?? "입력 중… (Ctrl+S로 바로 저장)"
     : state.message ?? idle;
-  return <div className="ak-save" data-kind={state.kind} role="status" aria-live="polite">{text}</div>;
+  return (
+    <div className="ak-save" data-kind={state.kind} role="status" aria-live="polite">
+      {text}
+      {state.kind === "error" && state.retry && <button type="button" className="ak-save-retry" onClick={state.retry}>다시 저장</button>}
+    </div>
+  );
 }
 
 /**
@@ -59,11 +65,13 @@ export function useAutosave<T>(key: string | null, value: T | null, save: (value
   const saveRef = useRef(save);
   saveRef.current = save;
   const pending = useRef<T | null>(null);
+  /** The value whose save failed, kept so "다시 저장" / Ctrl+S can try it again. */
+  const failed = useRef<T | null>(null);
   const serialized = value === null ? null : JSON.stringify(value);
 
   const run = useCallback(async () => {
     if (timer.current) { window.clearTimeout(timer.current); timer.current = null; }
-    const next = pending.current;
+    const next = pending.current ?? failed.current;
     if (next === null) return;
     pending.current = null;
     const snapshot = JSON.stringify(next);
@@ -71,29 +79,88 @@ export function useAutosave<T>(key: string | null, value: T | null, save: (value
     try {
       const label = await saveRef.current(next);
       last.current = snapshot;
+      failed.current = null;
       setState({ kind: "saved", message: label || "저장됨" });
     } catch (error) {
-      setState({ kind: "error", message: errorText(error, "저장하지 못했어요. 값을 확인해 주세요.") });
+      failed.current = next;
+      setState({ kind: "error", message: errorText(error, "저장하지 못했어요. 값을 확인해 주세요."), retry: () => void run() });
     }
   }, []);
 
   useEffect(() => {
     if (key !== lastKey.current) {
       if (timer.current) void run();
-      lastKey.current = key; last.current = serialized; pending.current = null;
+      lastKey.current = key; last.current = serialized; pending.current = null; failed.current = null;
       setState({ kind: "idle" });
       return;
     }
     if (serialized === null || serialized === last.current) return;
     if (last.current === null) { last.current = serialized; return; } // first load is the baseline
     pending.current = value;
+    failed.current = null;
     setState({ kind: "dirty" });
     if (timer.current) window.clearTimeout(timer.current);
     timer.current = window.setTimeout(() => void run(), delay);
   }, [key, serialized]);
-
   useEffect(() => () => { if (timer.current) { window.clearTimeout(timer.current); void run(); } }, [run]);
+
+  // Moving to another admin screen saves what is waiting (above); only a failed save is worth a warning.
+  const { register } = useContext(AdminDirtyContext);
+  const guardId = useId();
+  const failedNow = state.kind === "error" && failed.current !== null;
+  useEffect(() => { register(guardId, failedNow); return () => register(guardId, false); }, [failedNow, guardId, register]);
+  // Closing the tab cannot wait for a save, so warn while anything is unsaved.
+  const unsaved = state.kind === "dirty" || state.kind === "saving" || failedNow;
+  useEffect(() => {
+    if (!unsaved) return;
+    const before = (e: BeforeUnloadEvent) => { e.preventDefault(); e.returnValue = ""; };
+    window.addEventListener("beforeunload", before);
+    return () => window.removeEventListener("beforeunload", before);
+  }, [unsaved]);
+  // Ctrl+S / ⌘S saves right away instead of opening the browser's "save page".
+  useEffect(() => {
+    if (key === null) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (!(e.ctrlKey || e.metaKey) || e.key.toLowerCase() !== "s" || e.defaultPrevented) return;
+      if (document.querySelector("[data-admin-workbench]")) return; // the full editor handles its own Ctrl+S
+      e.preventDefault();
+      if (pending.current !== null || failed.current !== null) void run();
+      else setState((s) => (s.kind === "idle" || s.kind === "saved" ? { kind: "saved", message: "이미 저장돼 있어요" } : s));
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [key, run]);
   return { state, setState, flush: run, markSaved: (v: T) => { last.current = JSON.stringify(v); } };
+}
+
+/**
+ * Save guards for editors that run their own save logic: Ctrl+S saves now, a failed save or an
+ * unanswered "효과가 달라져요" question warns before leaving the screen, and closing the tab warns
+ * while anything is unsaved.
+ */
+export function useAdminSaveGuards(kind: string, saveNow: () => void, active = true) {
+  const { register } = useContext(AdminDirtyContext);
+  const id = useId();
+  const saveRef = useRef(saveNow); saveRef.current = saveNow;
+  const blocking = active && (kind === "error" || kind === "check");
+  useEffect(() => { register(id, blocking); return () => register(id, false); }, [blocking, id, register]);
+  const unsaved = active && kind !== "idle" && kind !== "saved";
+  useEffect(() => {
+    if (!unsaved) return;
+    const before = (e: BeforeUnloadEvent) => { e.preventDefault(); e.returnValue = ""; };
+    window.addEventListener("beforeunload", before);
+    return () => window.removeEventListener("beforeunload", before);
+  }, [unsaved]);
+  useEffect(() => {
+    if (!active) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (!(e.ctrlKey || e.metaKey) || e.key.toLowerCase() !== "s" || e.defaultPrevented) return;
+      if (document.querySelector("[data-admin-workbench]")) return;
+      e.preventDefault(); saveRef.current();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [active]);
 }
 
 export function Split({ list, editor, editing, className }: { list: ReactNode; editor: ReactNode; editing: boolean; className?: string }) {

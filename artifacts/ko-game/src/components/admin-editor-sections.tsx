@@ -1,3 +1,4 @@
+import { adminConfirm } from "./admin-confirm";
 import {
   createContext,
   useContext,
@@ -34,12 +35,13 @@ export function useAdminDraftGuard(
   }, [id, dirty, register]);
   return dirty;
 }
-export function confirmDiscardAdminDraft(dirty: boolean) {
+/** Asks before throwing away unsaved edits (shared admin dialog). Resolves true right away when nothing is unsaved. */
+export async function confirmDiscardAdminDraft(dirty: boolean): Promise<boolean> {
   return (
     !dirty ||
-    window.confirm(
-      "저장하지 않은 변경사항이 있습니다. 변경사항을 버리고 이동할까요?",
-    )
+    (await adminConfirm(
+      "저장하지 않은 변경사항이 있어요.\n지금 나가면 고친 내용이 사라져요. 버리고 이동할까요?",
+    ))
   );
 }
 export function AdminEditorSections({

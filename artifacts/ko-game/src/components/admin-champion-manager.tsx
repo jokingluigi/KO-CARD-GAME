@@ -1,4 +1,5 @@
 import {ChampionUsageSelect} from './champion-usage-select';
+import { adminConfirm } from "./admin-confirm";
 import {championUsageType,CHAMPION_USAGE_LABELS,type ChampionUsageType} from '@workspace/game-engine';
 import {requestChampionSave} from '@/lib/champion-save-client';
 import {FinisherPublicationDialog,type FinisherPublicationCard} from './finisher-publication-dialog';
@@ -179,7 +180,7 @@ export function AdminChampionManager({ onUnauthorized, editOnly = false, onDone 
     finally { setIntroBusy(false); }
   }
   async function deleteIntroInteraction(id: string) {
-    if (!window.confirm("특수 대사를 삭제하시겠습니까?")) return;
+    if (!(await adminConfirm("특수 대사를 삭제하시겠습니까?"))) return;
     setIntroBusy(true); setIntroError("");
     try {
       const response = await fetch(`${adminApiBase}/champion-intro-interactions/${id}`, { method: "DELETE", credentials: "include" });
@@ -319,7 +320,7 @@ export function AdminChampionManager({ onUnauthorized, editOnly = false, onDone 
     await loadIntroInteractions();
   }
   async function deleteChampion(champion: Champion) {
-    if (!window.confirm(`"${champion.name}" 챔피언을 삭제하시겠습니까?\n삭제한 챔피언은 복구할 수 없습니다.`)) return;
+    if (!(await adminConfirm(`"${champion.name}" 챔피언을 삭제하시겠습니까?\n삭제한 챔피언은 복구할 수 없습니다.`))) return;
     setBusy(true);
     setError("");
     try {
@@ -503,8 +504,8 @@ export function AdminChampionManager({ onUnauthorized, editOnly = false, onDone 
       }
     }
 
-    function closeEditor() {
-      if(!confirmDiscardAdminDraft(adminDraftDirty))return;
+    async function closeEditor() {
+      if(!(await confirmDiscardAdminDraft(adminDraftDirty)))return;
       void discardPendingBasicPortrait();
       void discardPendingCompletedPortrait();
       clearBasicPortraitLocalUrl();

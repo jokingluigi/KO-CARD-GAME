@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { adminConfirm } from "./admin-confirm";
 import { adminFetch, Button, Chip, errorText, Field, Grid, Notice, Panel, SaveLine, STATUS_KO, useAutosave } from "./admin-kit";
 
 type Status = "DRAFT" | "PUBLISHED" | "DISABLED";
@@ -79,7 +80,7 @@ export function ChampionIntroInteractions({ champion, champions, onUnauthorized 
     } catch (e) { setError(errorText(e, "특수 대사를 만들지 못했어요.")); }
   }
   async function remove(id: string) {
-    if (!window.confirm("이 특수 대사를 지울까요?")) return;
+    if (!(await adminConfirm("이 특수 대사를 지울까요?"))) return;
     try { await adminFetch(`/champion-intro-interactions/${encodeURIComponent(id)}`, { method: "DELETE" }, onUnauthorized); setItems((l) => l?.filter((i) => i.id !== id) ?? l); }
     catch (e) { setError(errorText(e, "지우지 못했어요.")); }
   }

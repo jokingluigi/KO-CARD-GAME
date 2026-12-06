@@ -419,8 +419,8 @@ export function AdminCardManager({
     if (imageInputRef.current) imageInputRef.current.value = "";
   }
 
-  function closeForm() {
-    if(!confirmDiscardAdminDraft(adminDraftDirty))return;
+  async function closeForm() {
+    if(!(await confirmDiscardAdminDraft(adminDraftDirty)))return;
     void discardPendingImage();
     clearLocalPreview();
     setIsFormOpen(false);

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { adminConfirm } from "./admin-confirm";
 import { championRecordToDefinition, type PublishedChampionRecord } from "../game/champions/published-champions";
 import { CardArtwork } from "./card-artwork";
 import "./admin-card-studio.css";
@@ -8,7 +9,7 @@ import { checkCardText } from "@/lib/card-text-spelling";
 import { autoFixedText, SpellingHelper, useSpellingAuto } from "./spelling-helper";
 import {
   adminFetch, Button, Chip, EditorPane, errorText, Field, Grid, ImagePick, ListPane, ListRow, Notice, NumberInput, Panel,
-  SaveLine, Split, STATUS_KO, statusTone, Tabs, uploadAdminImage, useMobileEditing, type SaveState,
+  SaveLine, Split, STATUS_KO, statusTone, Tabs, uploadAdminImage, useAdminSaveGuards, useMobileEditing, type SaveState,
 } from "./admin-kit";
 
 type Champion = PublishedChampionRecord & { [key: string]: unknown; status: "DRAFT" | "PUBLISHED" | "DISABLED"; version: number; updatedAt?: string };
@@ -111,6 +112,9 @@ export function AdminChampionStudio({ onUnauthorized, onOpenAdvanced, onTestGame
   }
   const pending = useRef<Champion | null>(null);
   function flushNow() { if (timer.current && pending.current) { flush(); check(pending.current); } }
+  const flushNowRef = useRef(flushNow); flushNowRef.current = flushNow;
+  useEffect(() => () => flushNowRef.current(), []);
+  useAdminSaveGuards(decision ? "check" : save.kind, () => { if (timer.current) flushNow(); else if (save.kind === "error" && draft) check(draft); }, !!draft);
   function change(patch: Partial<Champion>, delay = 900) {
     setDraft((d) => {
       if (!d) return d;
@@ -150,7 +154,7 @@ export function AdminChampionStudio({ onUnauthorized, onOpenAdvanced, onTestGame
     } catch (e) { setSave({ kind: "error", message: errorText(e, "복제하지 못했어요.") }); }
   }
   async function remove() {
-    if (!draft || !window.confirm(`"${draft.name}" 챔피언을 지울까요?\n되살릴 수 없어요. 잠깐 숨기려면 "미공개"나 "비활성"을 쓰세요.`)) return;
+    if (!draft || !(await adminConfirm(`"${draft.name}" 챔피언을 지울까요?\n되살릴 수 없어요. 잠깐 숨기려면 "미공개"나 "비활성"을 쓰세요.`))) return;
     flush();
     try { await adminFetch(`/champions/${encodeURIComponent(draft.id)}`, { method: "DELETE" }, onUnauthorized); setList((l) => l?.filter((c) => c.id !== draft.id) ?? l); setDraft(null); setSelectedId(null); saved.current = null; mobile.back(); setSave({ kind: "saved", message: "지웠어요" }); }
     catch (e) { setSave({ kind: "error", message: errorText(e, "지우지 못했어요.") }); }

@@ -1,0 +1,16 @@
+/* Shared admin confirm dialog — matches the admin kit (dark panels, amber primary). */
+.admin-confirm{position:fixed;inset:0;z-index:1000;background:rgba(5,7,10,.72);animation:admin-confirm-fade 120ms ease-out}
+.admin-confirm__box{position:fixed;z-index:1001;left:50%;top:50%;transform:translate(-50%,-50%);width:min(440px,calc(100% - 40px));border:1px solid #333944;border-radius:12px;background:#11151c;box-shadow:0 24px 60px rgba(0,0,0,.6);padding:22px 22px 18px;color:#dfe3ea;animation:admin-confirm-pop 160ms cubic-bezier(.2,.9,.3,1)}
+.admin-confirm__box[data-danger]{border-color:#6a2c22;border-top:3px solid #c4583f}
+.admin-confirm__box h2{margin:0;font-size:17px;font-weight:900;line-height:1.45;word-break:keep-all}
+.admin-confirm__detail{margin-top:10px;display:grid;gap:4px;font-size:14px;line-height:1.55;color:#a7aeb8;word-break:keep-all}
+.admin-confirm__detail p{margin:0}
+.admin-confirm__actions{display:flex;justify-content:flex-end;gap:8px;margin-top:20px}
+.admin-confirm__actions button{min-height:42px;min-width:88px;padding:0 16px;border-radius:8px;font-size:14px;font-weight:800;border:1px solid #333944;background:#141820;color:#dfe3ea}
+.admin-confirm__ok{background:#e3b341 !important;border-color:#e3b341 !important;color:#15110a !important}
+.admin-confirm__box[data-danger] .admin-confirm__ok{background:#a8432f !important;border-color:#c4583f !important;color:#fff4ee !important}
+.admin-confirm__actions button:focus-visible{outline:2px solid #e3b341;outline-offset:2px}
+@media (max-width:520px){.admin-confirm__box{top:auto;bottom:12px;transform:translateX(-50%);width:calc(100% - 24px);border-radius:14px}.admin-confirm__actions button{flex:1}}
+@keyframes admin-confirm-fade{from{opacity:0}}
+@keyframes admin-confirm-pop{from{opacity:0;margin-top:8px}}
+@media (prefers-reduced-motion:reduce){.admin-confirm,.admin-confirm__box{animation:none}}

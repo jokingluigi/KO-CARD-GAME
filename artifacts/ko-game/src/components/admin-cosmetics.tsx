@@ -1,4 +1,5 @@
 import { CardArtwork } from "./card-artwork";
+import { adminConfirm } from "./admin-confirm";
 import { ImageDisplaySlider } from "./image-display-slider";
 import { useEffect, useState } from "react";
 import {
@@ -95,9 +96,9 @@ export function AdminCosmetics() {
     const name = data?.items.find((item) => item.id === id)?.name ?? form.name;
     if (
       !id ||
-      !window.confirm(
+      !(await adminConfirm(
         `“${name}” 아이템을 삭제할까요?\n모든 유저의 보유·장착에서 제거되며 되돌릴 수 없습니다. 진행 중인 경기와 획득 기록의 이미지 파일은 유지됩니다.`,
-      )
+      ))
     )
       return;
     await run(async () => {

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { adminConfirm } from "./admin-confirm";
 import { fetchRewardCatalogs, type RewardCatalogCard, type RewardCatalogChampion, type RewardCatalogPack } from "@/lib/rewards-client";
 import {
   adminFetch, Button, Chip, EditorPane, errorText, Field, fromLocalInput, Grid, ListPane, ListRow, Notice, NumberInput, Panel,
@@ -80,7 +81,7 @@ export function AdminQuestManager({ onUnauthorized }: { onUnauthorized?: () => v
   }
 
   async function remove() {
-    if (!draft?.id || !window.confirm(`"${draft.title}" 퀘스트를 지울까요?\n새로 배정되지 않아요. 이미 받은 퀘스트와 보상 기록은 남아요.`)) return;
+    if (!draft?.id || !(await adminConfirm(`"${draft.title}" 퀘스트를 지울까요?\n새로 배정되지 않아요. 이미 받은 퀘스트와 보상 기록은 남아요.`))) return;
     try {
       await adminFetch(`/quests/definitions/${encodeURIComponent(draft.id)}`, { method: "DELETE" }, onUnauthorized);
       setData((d) => d && ({ ...d, definitions: d.definitions.filter((x) => x.id !== draft.id) }));
@@ -228,7 +229,7 @@ function QuestSettings({ data, catalog, onUnauthorized, reload }: { data: Data; 
     } catch (e) { setSeasonMsg({ tone: "error", text: errorText(e, "시즌을 저장하지 못했어요.") }); }
   }
   async function deleteSeason() {
-    if (!season?.id || !window.confirm(`"${season.name}" 시즌을 지울까요?\n연결된 퀘스트나 기록이 있으면 지울 수 없어요.`)) return;
+    if (!season?.id || !(await adminConfirm(`"${season.name}" 시즌을 지울까요?\n연결된 퀘스트나 기록이 있으면 지울 수 없어요.`))) return;
     try { await adminFetch(`/quests/seasons/${encodeURIComponent(season.id)}`, { method: "DELETE" }, onUnauthorized); setSeason(null); setSeasonMsg({ tone: "ok", text: "시즌을 지웠어요." }); await reload(); }
     catch (e) { setSeasonMsg({ tone: "error", text: errorText(e, "시즌을 지우지 못했어요.") }); }
   }

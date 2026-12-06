@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { adminConfirm } from "./admin-confirm";
 import { adminFetch, Button, EditorPane, errorText, Field, Grid, ListPane, ListRow, Notice, NumberInput, Panel, SaveLine, Split, Toggle, useAutosave, useMobileEditing } from "./admin-kit";
 
 type NoticeRecord = { id: string; title: string; body: string; displayOrder: number; enabled: boolean; createdAt: string; updatedAt: string };
@@ -38,7 +39,7 @@ export function AdminNoticesManager({ onUnauthorized }: { onUnauthorized: () => 
   }
 
   async function remove() {
-    if (!draft || !window.confirm(`"${draft.title}" 공지를 지울까요?\n게이머 화면에서도 사라지고 되돌릴 수 없어요.`)) return;
+    if (!draft || !(await adminConfirm(`"${draft.title}" 공지를 지울까요?\n게이머 화면에서도 사라지고 되돌릴 수 없어요.`))) return;
     try {
       await adminFetch(`/notices/${encodeURIComponent(draft.id)}`, { method: "DELETE" }, onUnauthorized);
       setNotices((list) => list?.filter((n) => n.id !== draft.id) ?? list);

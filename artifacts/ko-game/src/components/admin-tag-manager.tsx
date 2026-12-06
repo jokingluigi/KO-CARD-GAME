@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { adminConfirm } from "./admin-confirm";
 import { tagLabel, updateTagLabels } from "@/lib/tag-labels";
 import { adminFetch, Button, Chip, EditorPane, errorText, Field, ListPane, ListRow, Notice, Panel, RARITY_KO, SaveLine, Split, STATUS_KO, useAutosave, useMobileEditing } from "./admin-kit";
 
@@ -52,7 +53,7 @@ export function AdminTagManager({ onUnauthorized }: { onUnauthorized: () => void
   }
   async function removeTag() {
     const count = data?.cards.filter((c) => c.tags.includes(selected)).length ?? 0;
-    if (!window.confirm(`'${label(selected)}' 태그를 지울까요?${count ? `\n붙어 있는 선수 ${count}장에서도 떨어져요.` : ""}\n이 태그를 쓰는 카드 효과가 있다면 작동하지 않게 돼요.`)) return;
+    if (!(await adminConfirm(`'${label(selected)}' 태그를 지울까요?${count ? `\n붙어 있는 선수 ${count}장에서도 떨어져요.` : ""}\n이 태그를 쓰는 카드 효과가 있다면 작동하지 않게 돼요.`))) return;
     if (await run(() => adminFetch(`/tags/${encodeURIComponent(selected)}`, { method: "DELETE" }, onUnauthorized), "태그를 지웠어요.")) { setSelected(data?.tags.find((t) => t !== selected) ?? ""); mobile.back(); }
   }
   async function bulk(attached: boolean) {

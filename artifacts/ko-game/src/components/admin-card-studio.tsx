@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { adminConfirm } from "./admin-confirm";
+import { useAdminSaveGuards } from "./admin-kit";
 import { CardRenderer } from "./card-renderer";
 import { cardRecordToDefinition, type PublishedCardRecord } from "../game/cards/published-cards";
 import { sameCardEffects, summarizeCardEffects } from "../lib/card-effect-summary";
@@ -80,7 +82,7 @@ export function AdminCardStudio({ onUnauthorized, onOpenAdvanced, onTestGame }: 
   }, [load]);
 
   const select = (card: CardRow) => {
-    flush();
+    flushNow(); // save what was just typed before switching (it used to be dropped)
     setSelectedId(card.id); setDraft(card); saved.current = card; setDecision(null);
     setSave({ kind: "idle" }); setMobileEditing(true);
     autoFixOnOpen.current = card.id;
@@ -130,12 +132,19 @@ export function AdminCardStudio({ onUnauthorized, onOpenAdvanced, onTestGame }: 
   }, [persist]);
 
   function flush() { if (timer.current) { window.clearTimeout(timer.current); timer.current = null; } }
+  /** The draft waiting for the autosave timer. */
+  const pending = useRef<CardRow | null>(null);
+  /** Save the waiting draft right away (switching cards, leaving the screen, Ctrl+S). */
+  function flushNow() { if (timer.current && pending.current) { flush(); check(pending.current); } }
+  const flushNowRef = useRef(flushNow); flushNowRef.current = flushNow;
+  useEffect(() => () => flushNowRef.current(), []);
+  useAdminSaveGuards(save.kind === "idle" && save.message ? "dirty" : save.kind, () => { if (timer.current) flushNow(); else if (save.kind === "error" && draft) check(draft); }, !!draft);
   function change(patch: Partial<CardRow>, delay = 800) {
     setDraft((d) => {
       if (!d) return d;
       const next = { ...d, ...patch } as CardRow;
-      flush(); setDecision(null); setSave({ kind: "idle", message: "입력 중…" });
-      timer.current = window.setTimeout(() => { timer.current = null; check(next); }, delay);
+      flush(); setDecision(null); setSave({ kind: "idle", message: "입력 중… (Ctrl+S로 바로 저장)" }); pending.current = next;
+      timer.current = window.setTimeout(() => { timer.current = null; pending.current = null; check(next); }, delay);
       return next;
     });
   }
@@ -235,7 +244,7 @@ export function AdminCardStudio({ onUnauthorized, onOpenAdvanced, onTestGame }: 
 
   async function deleteCard() {
     if (!draft || busy) return;
-    if (!window.confirm(`"${draft.name}" 카드를 지울까요?\n지운 카드는 되살릴 수 없어요. 잠깐 숨기려면 "미공개"나 "비활성"을 쓰세요.`)) return;
+    if (!(await adminConfirm(`"${draft.name}" 카드를 지울까요?\n지운 카드는 되살릴 수 없어요. 잠깐 숨기려면 "미공개"나 "비활성"을 쓰세요.`))) return;
     flush(); setBusy(true);
     try {
       const response = await fetch(`${base}/cards/${encodeURIComponent(draft.id)}`, { method: "DELETE", credentials: "include" });
@@ -352,7 +361,7 @@ export function AdminCardStudio({ onUnauthorized, onOpenAdvanced, onTestGame }: 
         {!draft ? <div className="kst-empty">왼쪽에서 카드를 고르거나 "+ 새 선수"로 만들어 보세요. 고친 내용은 손을 멈추면 바로 저장돼요.</div> : <>
           <header className="kst-head">
             <button type="button" className="kst-back" onClick={() => { flush(); if (draft) check(draft); setMobileEditing(false); }}>← 목록</button>
-            <div className="kst-save" data-kind={save.kind}>{save.kind === "saving" ? (save.message ?? "저장 중…") : save.kind === "saved" ? `✓ ${save.message ?? "저장됨"}` : save.kind === "error" ? `⚠ ${save.message}` : save.kind === "check" ? `● ${save.message}` : (save.message ?? "고치면 바로 저장돼요")}</div>
+            <div className="kst-save ak-save" data-kind={save.kind} role="status" aria-live="polite">{save.kind === "saving" ? (save.message ?? "저장 중…") : save.kind === "saved" ? `✓ ${save.message ?? "저장됨"}` : save.kind === "error" ? `⚠ ${save.message}` : save.kind === "check" ? `● ${save.message}` : (save.message ?? "고치면 바로 저장돼요")}{save.kind === "error" && draft && <button type="button" className="ak-save-retry" onClick={() => check(draft)}>다시 저장</button>}</div>
             <div className="kst-status-switch">
               {(["DRAFT", "PUBLISHED", "DISABLED"] as const).map((s) => <button key={s} type="button" aria-pressed={draft.status === s} title={s === "DRAFT" ? "게이머에게 안 보여요" : s === "PUBLISHED" ? "게임에 나와요" : "게임에서 아예 못 써요"} onClick={() => void setStatus(s)}>{STATUS_LABEL[s]}</button>)}
             </div>

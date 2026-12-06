@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from "react";
+import { adminConfirm } from "./admin-confirm";
 import { adminFetch, Button, errorText, Field, Grid, Notice, Panel, SaveLine, Toggle, useAutosave } from "./admin-kit";
 
 type Maintenance = { enabled: boolean; message: string };
@@ -21,9 +22,9 @@ export function AdminSystem({ onUnauthorized }: { onUnauthorized: () => void }) 
     return saved.enabled ? "점검 중으로 저장됨" : "저장됨";
   }, 700);
 
-  function toggle(enabled: boolean) {
+  async function toggle(enabled: boolean) {
     if (!state) return;
-    if (enabled && !window.confirm("서버 점검을 켤까요?\n게이머는 접속과 게임을 할 수 없게 돼요. (관리자는 계속 쓸 수 있어요)")) return;
+    if (enabled && !(await adminConfirm("서버 점검을 켤까요?\n게이머는 접속과 게임을 할 수 없게 돼요. (관리자는 계속 쓸 수 있어요)"))) return;
     setState({ ...state, enabled });
   }
 

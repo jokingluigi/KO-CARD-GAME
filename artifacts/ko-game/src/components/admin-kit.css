@@ -29,6 +29,8 @@
 .ak-save[data-kind=saved]{color:#7fd6a8}
 .ak-save[data-kind=saving],.ak-save[data-kind=dirty]{color:#cfd3d8}
 .ak-save[data-kind=error]{color:#ff8f80}
+.ak-save{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ak-save-retry{min-height:30px;padding:0 10px;border-radius:6px;border:1px solid #7a2a2a;background:#1e0f10;color:#f5c8bf;font-size:12px;font-weight:800}
 .ak-body{display:flex;flex-direction:column;gap:14px;min-width:0}
 
 .ak-panel{border:1px solid #23272e;border-radius:10px;background:#0b0e12;padding:14px;min-width:0}

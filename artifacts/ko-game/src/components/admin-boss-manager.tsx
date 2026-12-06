@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { adminConfirm } from "./admin-confirm";
 import { useLocation } from "wouter";
 import { SPRITE_EXPRESSIONS } from "@workspace/cosmetics";
 import type { BossDialogueLine, BossPhase } from "@/game";
@@ -83,7 +84,7 @@ export function AdminBossManager({ onUnauthorized }: { onUnauthorized: () => voi
     } catch (e) { setError(errorText(e, "보스를 만들지 못했어요.")); }
   }
   async function remove() {
-    if (!draft || !window.confirm(`'${draft.name}' 보스를 지울까요? 유저 클리어 기록은 남아요.`)) return;
+    if (!draft || !(await adminConfirm(`'${draft.name}' 보스를 지울까요? 유저 클리어 기록은 남아요.`))) return;
     try { await deleteAdminBoss(draft.id); setBosses((l) => l?.filter((b) => b.id !== draft.id) ?? l); setDraft(null); setSelectedId(null); mobile.back(); }
     catch (e) { autosave.setState({ kind: "error", message: errorText(e, "지우지 못했어요.") }); }
   }
@@ -213,7 +214,7 @@ export function AdminBossManager({ onUnauthorized }: { onUnauthorized: () => voi
                   right={<span className="kbm-row-btns">
                     <button type="button" disabled={index === 0} onClick={() => movePhase(index, -1)} aria-label="위로">▲</button>
                     <button type="button" disabled={index === phases.length - 1} onClick={() => movePhase(index, 1)} aria-label="아래로">▼</button>
-                    <button type="button" disabled={phases.length === 1} onClick={() => { if (window.confirm(`'${phase.name}'을 지울까요?`)) set({ phases: phases.filter((_, i) => i !== index) }); }} aria-label="지우기">✕</button>
+                    <button type="button" disabled={phases.length === 1} onClick={async () => { if ((await adminConfirm(`'${phase.name}'을 지울까요?`))) set({ phases: phases.filter((_, i) => i !== index) }); }} aria-label="지우기">✕</button>
                   </span>}>
                   <Grid cols={3}>
                     <Field label="페이즈 이름" hint="전환 때 크게 나와요"><input value={phase.name} maxLength={40} onChange={(e) => setPhase(index, { name: e.target.value })} /></Field>

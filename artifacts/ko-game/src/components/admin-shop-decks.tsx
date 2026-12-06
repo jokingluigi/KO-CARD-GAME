@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { adminConfirm } from "./admin-confirm";
 import { shopDeckRequest, deckCounts, type ShopDeckCatalog, type ShopDeckProduct } from "@/lib/shop-decks-client";
 import { maxCardCopies } from "../../../../lib/game-engine/src/rules";
 import { ShopDeckDetail } from "./shop-deck-detail";
@@ -51,7 +52,7 @@ export function AdminShopDecks() {
   async function remove() {
     if (!form) return;
     if (!form.id) { setForm(null); mobile.back(); return; }
-    if (!window.confirm(`"${form.name}" 덱 상품을 지울까요?\n이미 산 사람이 있으면 지울 수 없어요. (그때는 판매만 끄세요)`)) return;
+    if (!(await adminConfirm(`"${form.name}" 덱 상품을 지울까요?\n이미 산 사람이 있으면 지울 수 없어요. (그때는 판매만 끄세요)`))) return;
     try { await shopDeckRequest(`/admin/shop-decks/${encodeURIComponent(form.id)}`, { method: "DELETE" }); setForm(null); mobile.back(); await load(); }
     catch (e) { autosave.setState({ kind: "error", message: errorText(e, "지우지 못했어요.") }); }
   }
@@ -117,7 +118,7 @@ export function AdminShopDecks() {
               {form.imageUrl && <img className="ak-preview-img" src={form.imageUrl} alt="" />}
               <div className="ak-row-actions"><ImagePick label="그림 올리기" busy={uploading} onFile={(f) => void upload(f)} />{form.imageUrl && <Button kind="ghost" onClick={() => set({ imageUrl: null })}>그림 빼기</Button>}</div>
             </Panel>
-            <Panel title={`덱 ${form.cardDefinitionIds.length}/${DECK_SIZE}장`} hint="덱에서 누르면 한 장 빠지고, 아래에서 누르면 한 장 들어가요. 레전더리는 3장까지." right={form.cardDefinitionIds.length > 0 && <Button kind="ghost" onClick={() => { if (window.confirm("덱을 모두 비울까요?")) set({ cardDefinitionIds: [] }); }}>모두 비우기</Button>}>
+            <Panel title={`덱 ${form.cardDefinitionIds.length}/${DECK_SIZE}장`} hint="덱에서 누르면 한 장 빠지고, 아래에서 누르면 한 장 들어가요. 레전더리는 3장까지." right={form.cardDefinitionIds.length > 0 && <Button kind="ghost" onClick={async () => { if ((await adminConfirm("덱을 모두 비울까요?"))) set({ cardDefinitionIds: [] }); }}>모두 비우기</Button>}>
               {problems.length > 0 && <Notice tone="warn">{problems.join(" · ")}</Notice>}
               <div className="ak-deck">
                 {[...counts.entries()].map(([id, n]) => ({ c: byId.get(id), id, n })).sort((a, b) => (a.c?.cost ?? 99) - (b.c?.cost ?? 99)).map(({ c, id, n }) => <button key={id} type="button" onClick={() => sub(id)}><em>{c?.cost ?? "?"}</em><b>{c?.name ?? "없는 카드"}</b><i>×{n}</i></button>)}

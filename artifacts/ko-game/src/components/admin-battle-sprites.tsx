@@ -72,8 +72,8 @@ export function AdminBattleSprites() {
   useEffect(() => {
     void load();
   }, []);
-  function choose(next: string) {
-    if (next === key || uploading || saving || !draft.confirm()) return;
+  async function choose(next: string) {
+    if (next === key || uploading || saving || !(await draft.confirm())) return;
     const target = targets.find((t) => t.key === next);
     if (!target) return;
     activeKey.current = target.key;
@@ -230,8 +230,8 @@ export function AdminBattleSprites() {
         <button
           type="button"
           disabled={saving || uploading || loading}
-          onClick={() => {
-            if (draft.confirm()) void load();
+          onClick={async () => {
+            if (await draft.confirm()) void load();
           }}
         >
           다시 불러오기
@@ -239,8 +239,8 @@ export function AdminBattleSprites() {
         <button
           type="button"
           disabled={!selected || loading || saving || uploading}
-          onClick={() => {
-            if (selected && draft.confirm())
+          onClick={async () => {
+            if (selected && (await draft.confirm()))
               navigate(
                 `/?source=admin&testChampionId=${encodeURIComponent(selected.championId)}`,
               );

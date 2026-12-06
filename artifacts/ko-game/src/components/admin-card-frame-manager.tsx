@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { adminConfirm } from "./admin-confirm";
 import { CardRenderer } from "./card-renderer";
 import { refreshCardFrames, type CardFrameCardType, type CardFrameDefinition } from "../lib/card-frames-client";
 import { allowedCardRarities, type CardRarity } from "../game/cards/types";
@@ -47,7 +48,7 @@ export function AdminCardFrameManager({ onUnauthorized }: { onUnauthorized: () =
     finally { setUploading(false); }
   }
   async function reset() {
-    if (!form || !window.confirm("이 테두리를 기본 그림으로 되돌릴까요?")) return;
+    if (!form || !(await adminConfirm("이 테두리를 기본 그림으로 되돌릴까요?"))) return;
     const [t, r] = form.key.split(":");
     try {
       await adminFetch(`/card-frames/${t}/${r}`, { method: "DELETE" }, onUnauthorized);

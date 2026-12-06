@@ -1,4 +1,5 @@
 import { lazy, useEffect, useRef, useState, type ReactNode } from "react";
+import { adminConfirm } from "./admin-confirm";
 
 const api = `${import.meta.env.BASE_URL.replace(/\/$/, "")}/api/admin`;
 
@@ -107,7 +108,7 @@ export function AdminUserAssets({ onUnauthorized }: { onUnauthorized: () => void
       : kind === "prism" ? `일반 프리즘 ${n.toLocaleString()}개`
       : kind === "champion-prism" ? `챔피언 프리즘 ${n.toLocaleString()}개`
       : `${revokeKind === "CHAMPION" ? "챔피언 " : "일반 "}프리즘 ${n.toLocaleString()}개`;
-    if (!window.confirm(kind === "revoke" ? `${selected.nickname} 님에게서 ${what} 회수할까요?` : `${selected.nickname} 님에게 ${what} 지급할까요?`)) return;
+    if (!(await adminConfirm(kind === "revoke" ? `${selected.nickname} 님에게서 ${what} 회수할까요?` : `${selected.nickname} 님에게 ${what} 지급할까요?`))) return;
     setBusy(true); setMessage(null);
     try {
       if (kind === "credit") await call("/shop/currency/grant", { method: "POST", body: JSON.stringify({ userId: selected.id, amount: n }) });

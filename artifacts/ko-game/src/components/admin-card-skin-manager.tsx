@@ -1,4 +1,5 @@
 import {AdminEditorSections} from './admin-editor-sections';
+import { adminConfirm } from "./admin-confirm";
 import {useAdminList,AdminListControls} from './admin-list-controls';
 import {useAdminMutableDraft} from './admin-editor-sections';
 import { useEffect, useRef, useState } from "react";
@@ -39,8 +40,8 @@ export function AdminCardSkinManager({ onUnauthorized }: { onUnauthorized: () =>
   }
   useEffect(() => { void load(); }, []);
 
-  function edit(skin: Skin) {
-    if(!adminDraft.confirm())return;
+  async function edit(skin: Skin) {
+    if(!(await adminDraft.confirm()))return;
     setSelected(skin);
     setForm({
       cardDefinitionId: skin.cardDefinitionId,
@@ -124,7 +125,7 @@ export function AdminCardSkinManager({ onUnauthorized }: { onUnauthorized: () =>
   }
 
   async function action(path: string, init?: RequestInit) {
-    if(init?.method==="DELETE"&&!window.confirm(`“${selected?.name ?? "선택한 스킨"}” 스킨을 삭제할까요? 모든 유저의 보유에서 제거됩니다. 연결된 팩이 있으면 먼저 제거해야 합니다.`))return;
+    if(init?.method==="DELETE"&&!(await adminConfirm(`“${selected?.name ?? "선택한 스킨"}” 스킨을 삭제할까요? 모든 유저의 보유에서 제거됩니다. 연결된 팩이 있으면 먼저 제거해야 합니다.`)))return;
     try {
       await api(path, init);
       setMessage("처리했습니다.");
@@ -141,7 +142,7 @@ const listing=useAdminList(skins,(skin)=>skin.name+" "+skin.status);
 return (
     <section className="grid gap-5 lg:grid-cols-[260px_1fr]">
       <div className="rounded-xl border border-neutral-800 bg-black/30 p-4">
-        <div className="mb-3 flex items-center justify-between"><h2 className="font-black">Card Skins</h2><button type="button" onClick={() => { if(!adminDraft.confirm())return;setSelected(null); setForm(blank); }} className="rounded bg-primary p-2 text-black"><Plus className="h-4 w-4" /></button></div>
+        <div className="mb-3 flex items-center justify-between"><h2 className="font-black">Card Skins</h2><button type="button" onClick={async () => { if(!(await adminDraft.confirm()))return;setSelected(null); setForm(blank); }} className="rounded bg-primary p-2 text-black"><Plus className="h-4 w-4" /></button></div>
         <AdminListControls view={listing} label="스킨"/><div className="space-y-2">{listing.records.map((skin) => <button type="button" key={skin.id} onClick={() => edit(skin)} className={`w-full rounded border px-3 py-3 text-left ${selected?.id === skin.id ? "border-primary bg-primary/10" : "border-neutral-800"}`}><div className="font-bold">{skin.name}</div><div className="mt-1 text-xs text-neutral-500">{skin.cardName} · {skin.status}</div></button>)}</div>
       </div>
       <div className="rounded-xl border border-neutral-800 bg-black/30 p-5">

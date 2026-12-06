@@ -39,6 +39,7 @@ import {
   AdminDirtyContext,
   confirmDiscardAdminDraft,
 } from "./admin-editor-sections";
+import { AdminConfirmHost } from "./admin-confirm";
 const icons = {
   BarChart3,
   LayoutDashboard,
@@ -96,9 +97,9 @@ export function AdminLayout({
     if (!dirtyRef.current) setDisplayLocation(location);
   }, [location, dirty]);
   const goPath = useCallback(
-    (path:string) => {
+    async (path:string) => {
       if (path === location) return;
-      if (!confirmDiscardAdminDraft(dirtyRef.current)) return;
+      if (!(await confirmDiscardAdminDraft(dirtyRef.current))) return;
       setDirty({});
       setDrawer(false);
       setQuery("");
@@ -140,15 +141,24 @@ export function AdminLayout({
       const next = e.state?.koAdminIndex;
       // Guard before the router unmounts the editor; restoring history keeps its draft.
       if (dirtyRef.current && next === historyIndex.current) return;
-      if (dirtyRef.current && !confirmDiscardAdminDraft(true)) {
+      if (dirtyRef.current) {
+        // The browser has already moved; put it back first, then ask with the shared dialog.
         e.stopImmediatePropagation();
-        if (typeof next === "number") history.go(historyIndex.current - next);
+        const target = typeof next === "number" ? next : null;
+        if (target !== null) history.go(historyIndex.current - target);
         else
           history.replaceState(
             { ...history.state, koAdminIndex: historyIndex.current },
             "",
             lastPath.current,
           );
+        void confirmDiscardAdminDraft(true).then((ok) => {
+          if (!ok) return;
+          setDirty({});
+          dirtyRef.current = false;
+          if (target !== null) history.go(target - historyIndex.current);
+          else history.back();
+        });
         return;
       }
       setDirty({});
@@ -241,6 +251,7 @@ export function AdminLayout({
     matches = query ? searchAdminPages(query) : null;
   return (
     <AdminDirtyContext.Provider value={{ register }}>
+      <AdminConfirmHost />
       <div
         className={"ko-admin " + (collapsed ? "admin-sidebar-collapsed" : "")}
       >
@@ -437,7 +448,7 @@ export function AdminLayout({
             </button>
             <button
               className="admin-test-game"
-              onClick={() => { if (confirmDiscardAdminDraft(dirtyRef.current)) navigate("/?source=admin"); }}
+              onClick={async () => { if (await confirmDiscardAdminDraft(dirtyRef.current)) navigate("/?source=admin"); }}
               title="관리자 테스트 게임을 열어요"
             >
               <FlaskConical size={16} />
@@ -464,8 +475,8 @@ export function AdminLayout({
             )}
             <button
               className="admin-logout"
-              onClick={() => {
-                if (confirmDiscardAdminDraft(dirtyRef.current)) onLogout();
+              onClick={async () => {
+                if (await confirmDiscardAdminDraft(dirtyRef.current)) onLogout();
               }}
             >
               <LogOut size={16} />

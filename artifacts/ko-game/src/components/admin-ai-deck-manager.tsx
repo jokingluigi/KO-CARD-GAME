@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { adminConfirm } from "./admin-confirm";
 import { useLocation } from "wouter";
 import { compatibleAISkins } from "@/lib/ai-deck-import";
 import {
@@ -69,7 +70,7 @@ export function AdminAIDeckManager({ onUnauthorized }: { onUnauthorized: () => v
     catch (e) { autosave.setState({ kind: "error", message: errorText(e, "복제하지 못했어요.") }); }
   }
   async function remove() {
-    if (!draft || !window.confirm(`'${draft.name}' AI 덱을 지울까요?`)) return;
+    if (!draft || !(await adminConfirm(`'${draft.name}' AI 덱을 지울까요?`))) return;
     try { await deleteAdminAIDeck(draft.id); setDecks((l) => l?.filter((d) => d.id !== draft.id) ?? l); setDraft(null); setSelectedId(null); mobile.back(); }
     catch (e) { autosave.setState({ kind: "error", message: errorText(e, "지우지 못했어요.") }); }
   }
@@ -127,7 +128,7 @@ export function AdminAIDeckManager({ onUnauthorized }: { onUnauthorized: () => v
               </div>
             </Panel>}
             {tab === "deck" && <>
-              <Panel title={`지금 덱 (${draft.cardDefinitionIds.length}장 · ${min === max ? `${max}장 필요` : `${min}~${max}장`})`} right={draft.cardDefinitionIds.length > 0 && <Button kind="ghost" onClick={() => { if (window.confirm("덱을 모두 비울까요?")) set({ cardDefinitionIds: [] }); }}>모두 비우기</Button>}>
+              <Panel title={`지금 덱 (${draft.cardDefinitionIds.length}장 · ${min === max ? `${max}장 필요` : `${min}~${max}장`})`} right={draft.cardDefinitionIds.length > 0 && <Button kind="ghost" onClick={async () => { if ((await adminConfirm("덱을 모두 비울까요?"))) set({ cardDefinitionIds: [] }); }}>모두 비우기</Button>}>
                 <div className="ak-deck">
                   {[...counts.entries()].map(([id, n]) => ({ card: cardsById.get(id), id, n })).sort((a, b) => (a.card?.cost ?? 99) - (b.card?.cost ?? 99)).map(({ card, id, n }) => (
                     <button key={id} type="button" onClick={() => sub(id)} title="눌러서 한 장 빼기"><em>{card?.cost ?? "?"}</em><b>{card?.name ?? "없는 카드"}</b><i>×{n}</i></button>

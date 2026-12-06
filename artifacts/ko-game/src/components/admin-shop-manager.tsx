@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { adminConfirm } from "./admin-confirm";
 import {
   adminFetch, Button, EditorPane, errorText, Field, fromLocalInput, Grid, ImagePick, ListPane, ListRow, Notice, NumberInput, Panel,
   SaveLine, Split, toLocalInput, Toggle, uploadAdminImage, useAutosave, useMobileEditing,
@@ -58,7 +59,7 @@ export function AdminShopManager({ onUnauthorized }: { onUnauthorized: () => voi
     catch (e) { autosave.setState({ kind: "error", message: errorText(e, "복제하지 못했어요.") }); }
   }
   async function remove() {
-    if (!draft || !window.confirm(`"${draft.name}" 상품을 지울까요?\n이미 산 기록은 남아요.`)) return;
+    if (!draft || !(await adminConfirm(`"${draft.name}" 상품을 지울까요?\n이미 산 기록은 남아요.`))) return;
     try { await adminFetch(`/shop/${encodeURIComponent(draft.id)}`, { method: "DELETE" }, onUnauthorized); setDraft(null); setSelectedId(null); mobile.back(); await load(); }
     catch (e) { autosave.setState({ kind: "error", message: errorText(e, "지우지 못했어요.") }); }
   }
