@@ -44,6 +44,9 @@ export async function confirmDiscardAdminDraft(dirty: boolean): Promise<boolean>
     ))
   );
 }
+let requestedSection: string | null = null;
+/** The next detailed editor opens on the section with this label (used by the section tabs in 카드·챔피언 편집). */
+export function requestAdminEditorSection(label: string | null) { requestedSection = label; }
 export function AdminEditorSections({
   panels,
   children,
@@ -53,7 +56,11 @@ export function AdminEditorSections({
 }) {
   const prefix = useId();
   const sectionRoot=useRef<HTMLDivElement>(null);
-  const [active, setActive] = useState(panels[0]?.id);
+  const [active, setActive] = useState(() => {
+    const hit = requestedSection ? panels.find((p) => p.label === requestedSection) : undefined;
+    requestedSection = null;
+    return hit?.id ?? panels[0]?.id;
+  });
   useEffect(()=>{
     const node=sectionRoot.current;
     if(!node)return;

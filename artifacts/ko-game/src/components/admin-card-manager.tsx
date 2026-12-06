@@ -156,11 +156,13 @@ async function responseMessage(response: Response) {
 export function AdminCardManager({
   onUnauthorized,
   editOnly = false,
+  editId: editIdProp,
   onDone,
 }: {
   onUnauthorized: () => void;
-  /** Opened from 카드 편집 → "자세히 편집": show only the full editor for ?edit=<id>. */
+  /** Opened from 카드 편집 (section tabs): show only the full editor for `editId` (or ?edit=<id>). */
   editOnly?: boolean;
+  editId?: string;
   onDone?: (cardId?: string) => void;
 }) {
   const [, navigate] = useLocation();
@@ -247,7 +249,7 @@ export function AdminCardManager({
       const body = (await response.json()) as { cards: CardRecord[] };
       setCards(body.cards);
       // Opened from 카드 빠른 편집 → "자세히 편집": go straight to that card.
-      const editId = new URLSearchParams(window.location.search).get("edit");
+      const editId = editIdProp ?? new URLSearchParams(window.location.search).get("edit");
       const editCard = editId ? body.cards.find((card) => card.id === editId) : undefined;
       if (editCard) { if (!editOnly) window.history.replaceState(null, "", window.location.pathname); window.setTimeout(() => openEdit(editCard), 0); }
       else if (editOnly && !isFormOpenRef.current) { onDone?.(); return; }

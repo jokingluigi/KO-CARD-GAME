@@ -149,3 +149,13 @@
 .ak-plain-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px;font-size:13px}
 .ak-plain-list li{padding:5px 0;border-bottom:1px solid #1a1e24}
 .ak-plain-list small{color:#8b929c}
+
+/* Section tabs at the top of 카드·챔피언 편집 */
+.ak-section-tabs{display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px;margin-bottom:12px;border-bottom:1px solid #262c36;scrollbar-width:thin}
+.ak-section-tab{flex:0 0 auto;display:grid;gap:1px;min-height:46px;padding:6px 12px;border-radius:8px;border:1px solid #2a303a;background:#121620;color:#dfe3ea;text-align:left;font:inherit;cursor:pointer}
+.ak-section-tab b{font-size:13px;font-weight:800;white-space:nowrap}
+.ak-section-tab small{font-size:11px;color:#8d95a1;white-space:nowrap}
+.ak-section-tab[aria-current=page]{border-color:#e3b341;background:#211b0d;cursor:default}
+.ak-section-tab[aria-current=page] small{color:#d8bb72}
+button.ak-section-tab:hover{border-color:#4a5262;background:#171c27}
+button.ak-section-tab:focus-visible{outline:2px solid #e3b341;outline-offset:2px}

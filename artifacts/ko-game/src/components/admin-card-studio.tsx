@@ -1,6 +1,7 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { adminConfirm } from "./admin-confirm";
-import { useAdminSaveGuards } from "./admin-kit";
+import { EditorSectionTabs, useAdminSaveGuards } from "./admin-kit";
+import { requestAdminEditorSection } from "./admin-editor-sections";
 import { CardRenderer } from "./card-renderer";
 import { cardRecordToDefinition, type PublishedCardRecord } from "../game/cards/published-cards";
 import { sameCardEffects, summarizeCardEffects } from "../lib/card-effect-summary";
@@ -37,7 +38,11 @@ function definitionOf(card: CardRow) {
   try { return cardRecordToDefinition(card); } catch { return null; }
 }
 
-export function AdminCardStudio({ onUnauthorized, onOpenAdvanced, onTestGame }: { onUnauthorized: () => void; onOpenAdvanced?: (id: string) => void; onTestGame?: (id: string) => void }) {
+/** Sections of the full card editor, shown as tabs next to "기본". */
+const CARD_SECTIONS = ["효과 및 조건", "태그 · 키워드", "이미지", "대사 · 음악"] as const;
+
+export function AdminCardStudio({ onUnauthorized, advancedEditor, onTestGame }: { onUnauthorized: () => void; /** The full editor, opened on this same screen. */ advancedEditor?: (props: { id: string; onDone: (id?: string) => void }) => ReactNode; onTestGame?: (id: string) => void }) {
+  const [advanced, setAdvanced] = useState<string | null>(null);
   const [cards, setCards] = useState<CardRow[] | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [draft, setDraft] = useState<CardRow | null>(null);
@@ -366,6 +371,8 @@ export function AdminCardStudio({ onUnauthorized, onOpenAdvanced, onTestGame }: 
               {(["DRAFT", "PUBLISHED", "DISABLED"] as const).map((s) => <button key={s} type="button" aria-pressed={draft.status === s} title={s === "DRAFT" ? "게이머에게 안 보여요" : s === "PUBLISHED" ? "게임에 나와요" : "게임에서 아예 못 써요"} onClick={() => void setStatus(s)}>{STATUS_LABEL[s]}</button>)}
             </div>
           </header>
+          {advancedEditor && <EditorSectionTabs sections={CARD_SECTIONS} onOpen={(label) => { flushNow(); requestAdminEditorSection(label); setAdvanced(label); }} />}
+          {advancedEditor && advanced && <div hidden>{advancedEditor({ id: draft.id, onDone: (id) => { setAdvanced(null); void load().then((list) => { const c = list?.find((x) => x.id === (id ?? draft.id)); if (c) select(c); }); } })}</div>}
 
           {audit?.[draft.id] && audit[draft.id]!.status !== "none" && <p className="kst-audit-line" data-audit={audit[draft.id]!.status}>효과 점검: {audit[draft.id]!.status === "missing" ? "⚠ 설정이 빠진 듯해요" : audit[draft.id]!.status === "review" ? "? 직접 확인이 필요해요" : "✓ 글과 설정이 맞아요 (실제 경기 확인 권장)"} · {audit[draft.id]!.reason}</p>}
           <div className="kst-body">
@@ -373,9 +380,8 @@ export function AdminCardStudio({ onUnauthorized, onOpenAdvanced, onTestGame }: 
               <CardRenderer name={draft.name || "카드 이름"} cardType={draft.cardType} cost={draft.cost} attack={draft.attack} health={draft.health}
                 rulesText={draft.text || "효과 없음"} imageUrl={draft.imageUrl} rarity={draft.rarity as never} size="detail" className="w-full" imageDisplaySettings={draft as never} />
               <label className="kst-image">그림 바꾸기<input type="file" accept="image/png,image/jpeg,image/webp" onChange={(e) => { const f = e.target.files?.[0]; if (f) void uploadImage(f); e.target.value = ""; }} /></label>
-              {onOpenAdvanced && <button type="button" className="kst-advanced" onClick={() => { flush(); onOpenAdvanced(draft.id); }}>자세히 편집 (대사·음악·특수 효과)</button>}
               <div className="kst-tools">
-                {onTestGame && <button type="button" onClick={() => { flush(); onTestGame(draft.id); }}>테스트 게임</button>}
+                {onTestGame && <button type="button" onClick={() => { flushNow(); onTestGame(draft.id); }}>테스트 게임</button>}
                 <button type="button" disabled={busy} onClick={() => void duplicateCard()}>복제</button>
                 {draftHidden !== null && <button type="button" disabled={busy} aria-pressed={draftHidden.includes(draft.id)} onClick={() => void toggleDraftHidden()}>{draftHidden.includes(draft.id) ? "드래프트에 다시 보이기" : "드래프트에서 숨기기"}</button>}
                 <button type="button" className="is-danger" disabled={busy} onClick={() => void deleteCard()}>지우기</button>
@@ -436,7 +442,7 @@ export function AdminCardStudio({ onUnauthorized, onOpenAdvanced, onTestGame }: 
                   change({ keywords: keywords as never, effectConfig: config }, 300);
                 }}>{l}</button>; })}</div>
                 {draft.keywords.includes("ARMOR" as never) && <label className="kst-inline">아머 수치 <input inputMode="numeric" value={String((draft.effectConfig as Record<string, unknown>)?.armor ?? 1)} onChange={(e) => change({ effectConfig: { ...(draft.effectConfig ?? {}), armor: Math.max(0, Math.min(999, Number(e.target.value.replace(/\D/g, "")) || 0)) } })} /></label>}
-                {draft.keywords.some((k) => ADVANCED_KEYWORDS.has(k)) && <small className="kst-note">업그레이드·조건·카운트다운·합체는 "자세히 편집"에서 바꿀 수 있어요.</small>}
+                {draft.keywords.some((k) => ADVANCED_KEYWORDS.has(k)) && <small className="kst-note">업그레이드·조건·카운트다운·합체는 위 "효과 및 조건" 탭에서 바꿀 수 있어요.</small>}
               </div>
 
               <div className="kst-field"><span>태그</span>

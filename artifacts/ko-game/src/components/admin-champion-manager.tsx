@@ -107,7 +107,7 @@ async function classifiedMessage(response: Response) {
   }
 }
 
-export function AdminChampionManager({ onUnauthorized, editOnly = false, onDone }: { onUnauthorized: () => void; /** Opened from 챔피언 편집 → "자세히 편집": only the full editor for ?edit=<id>. */ editOnly?: boolean; onDone?: (championId?: string) => void }) {
+export function AdminChampionManager({ onUnauthorized, editOnly = false, editId, onDone }: { onUnauthorized: () => void; /** Opened from 챔피언 편집 (section tabs): only the full editor for `editId` (or ?edit=<id>). */ editOnly?: boolean; editId?: string; onDone?: (championId?: string) => void }) {
   const [, navigate] = useLocation();
   const { toast } = useToast();
   const [champions, setChampions] = useState<Champion[]>([]);
@@ -200,7 +200,7 @@ export function AdminChampionManager({ onUnauthorized, editOnly = false, onDone 
     setChampions(loaded);
     if (editOnly && !editOnlyOpened.current) {
       editOnlyOpened.current = true;
-      const target = loaded.find((c) => c.id === new URLSearchParams(window.location.search).get("edit"));
+      const target = loaded.find((c) => c.id === (editId ?? new URLSearchParams(window.location.search).get("edit")));
       if (target) window.setTimeout(() => editorRef.current?.(target), 0); else onDone?.();
     }
     const selection = await fetch(adminApiBase + "/draft/champion-selection", { credentials: "include", cache: "no-store" });

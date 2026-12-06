@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { adminConfirm } from "./admin-confirm";
 import { championRecordToDefinition, type PublishedChampionRecord } from "../game/champions/published-champions";
 import { CardArtwork } from "./card-artwork";
@@ -7,9 +7,10 @@ import { ChampionIntroInteractions } from "./admin-champion-intros";
 import { CHAMPION_EMOTES, CHAMPION_EMOTE_LABELS, type ChampionPresentationLines } from "../game/champions/types";
 import { checkCardText } from "@/lib/card-text-spelling";
 import { autoFixedText, SpellingHelper, useSpellingAuto } from "./spelling-helper";
+import { requestAdminEditorSection } from "./admin-editor-sections";
 import {
   adminFetch, Button, Chip, EditorPane, errorText, Field, Grid, ImagePick, ListPane, ListRow, Notice, NumberInput, Panel,
-  SaveLine, Split, STATUS_KO, statusTone, Tabs, uploadAdminImage, useAdminSaveGuards, useMobileEditing, type SaveState,
+  EditorSectionTabs, SaveLine, Split, STATUS_KO, statusTone, Tabs, uploadAdminImage, useAdminSaveGuards, useMobileEditing, type SaveState,
 } from "./admin-kit";
 
 type Champion = PublishedChampionRecord & { [key: string]: unknown; status: "DRAFT" | "PUBLISHED" | "DISABLED"; version: number; updatedAt?: string };
@@ -22,7 +23,11 @@ function behaviour(c: Champion) {
 const TEXT_FIELDS = ["name", "abilityText", "questText", "upgradedAbilityText", "gameStartAbilityText"] as const;
 
 /** 챔피언 편집 — 카드 편집처럼 고치면 바로 저장돼요. 글을 바꿔 능력이 달라지면 먼저 물어봐요. */
-export function AdminChampionStudio({ onUnauthorized, onOpenAdvanced, onTestGame }: { onUnauthorized: () => void; onOpenAdvanced: (id: string) => void; onTestGame: (id: string) => void }) {
+/** Sections of the full champion editor, shown as tabs next to "기본". */
+const CHAMPION_SECTIONS = ["고유 · 시작 능력", "피니셔 준비", "피니셔 연결", "대사", "이미지"] as const;
+
+export function AdminChampionStudio({ onUnauthorized, advancedEditor, onTestGame }: { onUnauthorized: () => void; /** The full editor, opened on this same screen. */ advancedEditor: (props: { id: string; onDone: (id?: string) => void }) => ReactNode; onTestGame: (id: string) => void }) {
+  const [advanced, setAdvanced] = useState<string | null>(null);
   const [list, setList] = useState<Champion[] | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [draft, setDraft] = useState<Champion | null>(null);
@@ -139,7 +144,7 @@ export function AdminChampionStudio({ onUnauthorized, onOpenAdvanced, onTestGame
     try {
       const res = await adminFetch<{ champion: Champion }>("/champions", { method: "POST", headers: { "Idempotency-Key": crypto.randomUUID() }, json: { name: "새 챔피언", description: "", maxHealth: 20, abilityName: "고유 능력", abilityCost: 1, abilityText: "", abilityEffects: {}, hasQuest: false, imageDisplayMode: "cover", imageScale: 1, imagePositionX: 50, imagePositionY: 50, isCraftable: true, isStarterGrant: false } }, onUnauthorized);
       await load(); select(res.champion);
-      setSave({ kind: "saved", message: "새 챔피언을 미공개로 만들었어요. 능력 효과는 '자세히 편집'에서 정해요." });
+      setSave({ kind: "saved", message: "새 챔피언을 미공개로 만들었어요. 능력 효과는 위 '고유 · 시작 능력' 탭에서 정해요." });
     } catch (e) { setSave({ kind: "error", message: errorText(e, "챔피언을 만들지 못했어요.") }); }
   }
   async function duplicate() {
@@ -186,6 +191,8 @@ export function AdminChampionStudio({ onUnauthorized, onOpenAdvanced, onTestGame
         editor={<EditorPane onBack={() => { flushNow(); mobile.back(); }} status={<SaveLine state={save} />}
           right={d && <div style={{ display: "flex", gap: 4 }}>{(["DRAFT", "PUBLISHED", "DISABLED"] as const).map((s) => <Chip key={s} on={d.status === s} onClick={() => void setStatus(s)}>{STATUS_KO[s]}</Chip>)}</div>}
           empty='왼쪽에서 챔피언을 고르거나 "+ 새 챔피언"으로 만들어 보세요. 고친 내용은 바로 저장돼요.'>
+          {d && <EditorSectionTabs sections={CHAMPION_SECTIONS} onOpen={(label) => { flushNow(); requestAdminEditorSection(label); setAdvanced(label); }} />}
+          {d && advanced && <div hidden>{advancedEditor({ id: d.id, onDone: (id) => { setAdvanced(null); void load().then((all) => { const c = all.find((x) => x.id === (id ?? d.id)); if (c) select(c); }); } })}</div>}
           {d && <div className="ak-frame-layout">
             <div className="ak-panel-body">
               {decision && saved.current && (
@@ -196,7 +203,7 @@ export function AdminChampionStudio({ onUnauthorized, onOpenAdvanced, onTestGame
                     <button type="button" onClick={() => { const back = { ...d }; TEXT_FIELDS.forEach((k) => { (back as Record<string, unknown>)[k] = saved.current![k]; }); setDraft(back); setDecision(false); setSave({ kind: "idle", message: "원래 글로 되돌렸어요" }); }}>원래 글로 되돌리기</button>
                     <button type="button" onClick={() => { setDecision(false); void persist(d, "능력도 새 글대로 바꿨어요"); }}>그래도 바꾸기</button>
                   </div>
-                  <p className="kst-note">능력 효과를 직접 고치려면 '자세히 편집'에서 해요.</p>
+                  <p className="kst-note">능력 효과를 직접 고치려면 위 '고유 · 시작 능력' 탭에서 해요.</p>
                 </div>
               )}
               <Panel>
@@ -217,7 +224,7 @@ export function AdminChampionStudio({ onUnauthorized, onOpenAdvanced, onTestGame
                 <Field label="이름"><input value={d.gameStartAbilityName ?? ""} onChange={(e) => change({ gameStartAbilityName: e.target.value })} /></Field>
                 {TextBox({ field: "gameStartAbilityText", label: "글", rows: 2 })}
               </Panel>}
-              {d.hasQuest && <Panel title="퀘스트 (피니셔 준비)" hint="조건·보상 효과는 '자세히 편집'에서 정해요.">
+              {d.hasQuest && <Panel title="퀘스트 (피니셔 준비)" hint="조건·보상 효과는 위 '피니셔 준비' 탭에서 정해요.">
                 <Field label="퀘스트 이름"><input value={d.questName ?? ""} onChange={(e) => change({ questName: e.target.value })} /></Field>
                 {TextBox({ field: "questText", label: "퀘스트 글", rows: 2 })}
                 {TextBox({ field: "questRewardText", label: "보상 글", rows: 2 })}
@@ -277,7 +284,6 @@ export function AdminChampionStudio({ onUnauthorized, onOpenAdvanced, onTestGame
             <div className="ak-frame-preview" style={{ display: "flex", flexDirection: "column", gap: 8 }}>
               {d.imageUrl ? <CardArtwork src={d.imageUrl} alt="" className="aspect-[3/4] w-full rounded-lg" imageDisplayMode={d.imageDisplayMode} imageScale={d.imageScale} imagePositionX={d.imagePositionX} imagePositionY={d.imagePositionY} /> : <div className="ak-empty" style={{ padding: 30, border: "1px dashed #333944", borderRadius: 8 }}>초상화 없음</div>}
               <ImagePick label="초상화 바꾸기" busy={uploading} onFile={(f) => void upload(f)} />
-              <Button onClick={() => { flushNow(); onOpenAdvanced(d.id); }}>자세히 편집 (효과·퀘스트·피니셔·음성)</Button>
               <div className="kst-tools">
                 <button type="button" onClick={() => { flushNow(); onTestGame(d.id); }}>테스트 게임</button>
                 <button type="button" onClick={() => void duplicate()}>복제</button>
