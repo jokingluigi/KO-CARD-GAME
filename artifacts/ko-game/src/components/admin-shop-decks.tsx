@@ -3,13 +3,14 @@ import { adminConfirm } from "./admin-confirm";
 import { shopDeckRequest, deckCounts, type ShopDeckCatalog, type ShopDeckProduct } from "@/lib/shop-decks-client";
 import { maxCardCopies } from "../../../../lib/game-engine/src/rules";
 import { ShopDeckDetail } from "./shop-deck-detail";
-import { Button, EditorPane, errorText, Field, Grid, ImagePick, ListPane, ListRow, Notice, NumberInput, Panel, RARITY_KO, SaveLine, Split, Toggle, useAutosave, useMobileEditing } from "./admin-kit";
+import { Button, EditorPane, errorText, Field, Grid, ImagePick, ListPane, ListRow, Notice, NumberInput, Panel, RARITY_KO, SaveLine, Split, Toggle, useAutosave, useMobileEditing, matchesSearch } from "./admin-kit";
 
 const DECK_SIZE = 25;
 const blank = (): ShopDeckProduct => ({ id: "", name: "새 완성 덱", description: "", imageUrl: null, cardDefinitionIds: [], price: 500, recommendedChampionId: null, includeChampion: false, allowUnpublished: false, enabled: false, displayOrder: 0 });
 
 /** 상점 · 완성 덱 — 25장 덱을 상품으로 팔아요. 덱을 다 채우면 바로 저장돼요. */
 export function AdminShopDecks() {
+  const [listQuery, setListQuery] = useState("");
   const [data, setData] = useState<ShopDeckCatalog | null>(null);
   const [form, setForm] = useState<ShopDeckProduct | null>(null);
   const [error, setError] = useState("");
@@ -92,8 +93,8 @@ export function AdminShopDecks() {
   return (
     <div className="ak-page">
       <Split editing={mobile.editing}
-        list={<ListPane actions={<button type="button" onClick={() => { void autosave.flush(); setForm(blank()); mobile.open(); }}>+ 새 완성 덱</button>} count={`${data.items.length}개 · 판매 중 ${data.items.filter((i) => i.enabled).length}개`}>
-          {data.items.map((i) => <ListRow key={i.id} thumb={i.imageUrl} selected={i.id === form?.id} onClick={() => open(i)} title={i.name} sub={`${i.price.toLocaleString()} 크레딧 · ${i.cardDefinitionIds.length}장`} badge={i.enabled ? "판매 중" : "꺼짐"} tone={i.enabled ? "on" : "off"} />)}
+        list={<ListPane actions={<button type="button" onClick={() => { void autosave.flush(); setForm(blank()); mobile.open(); }}>+ 새 완성 덱</button>} search={listQuery} onSearch={setListQuery} placeholder="덱 상품 이름으로 찾기" count={`${data.items.length}개 · 판매 중 ${data.items.filter((i) => i.enabled).length}개`}>
+          {data.items.filter((i) => matchesSearch(listQuery, i.name)).map((i) => <ListRow key={i.id} thumb={i.imageUrl} selected={i.id === form?.id} onClick={() => open(i)} title={i.name} sub={`${i.price.toLocaleString()} 크레딧 · ${i.cardDefinitionIds.length}장`} badge={i.enabled ? "판매 중" : "꺼짐"} tone={i.enabled ? "on" : "off"} />)}
           {!data.items.length && <p className="ak-hint" style={{ margin: 8 }}>완성 덱 상품이 없어요.</p>}
         </ListPane>}
         editor={<EditorPane onBack={() => { void autosave.flush(); mobile.back(); }} status={<SaveLine state={problems.length ? { kind: "idle", message: `덱을 다 채우면 저장돼요 · ${problems[0]}` } : autosave.state} />}

@@ -2,8 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { adminConfirm } from "./admin-confirm";
 import {
   adminFetch, Button, EditorPane, errorText, Field, fromLocalInput, Grid, ImagePick, ListPane, ListRow, Notice, NumberInput, Panel,
-  SaveLine, Split, toLocalInput, Toggle, uploadAdminImage, useAutosave, useMobileEditing,
-} from "./admin-kit";
+  SaveLine, Split, toLocalInput, Toggle, uploadAdminImage, useAutosave, useMobileEditing, matchesSearch } from "./admin-kit";
 
 type Pack = { id: string; name: string; description: string; imageUrl: string | null; status: string; deletedAt: string | null };
 type Listing = {
@@ -19,6 +18,7 @@ const payload = (l: Listing) => ({
 
 /** 상점 · 판매 상품 — 카드팩을 얼마에 팔지 정해요. 고치면 바로 저장돼요. */
 export function AdminShopManager({ onUnauthorized }: { onUnauthorized: () => void }) {
+  const [listQuery, setListQuery] = useState("");
   const [data, setData] = useState<ShopData | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [draft, setDraft] = useState<Listing | null>(null);
@@ -80,8 +80,8 @@ export function AdminShopManager({ onUnauthorized }: { onUnauthorized: () => voi
     <div className="ak-page">
       {error && <Notice tone="warn">{error}</Notice>}
       <Split editing={mobile.editing}
-        list={<ListPane actions={<button type="button" onClick={() => void create()}>+ 새 상품</button>} count={`${listings.length}개 · 판매 중 ${listings.filter((l) => l.enabled && l.isSaleable !== false).length}개`}>
-          {listings.map((l) => <ListRow key={l.id} thumb={l.imageUrl ?? l.pack?.imageUrl ?? null} selected={l.id === selectedId} onClick={() => select(l)} title={l.name} sub={`${packName(l.packDefinitionId)} ${l.quantity}개 · ${l.price.toLocaleString()} ${currency}`}
+        list={<ListPane actions={<button type="button" onClick={() => void create()}>+ 새 상품</button>} search={listQuery} onSearch={setListQuery} placeholder="상품이나 카드팩 이름으로 찾기" count={`${listings.length}개 · 판매 중 ${listings.filter((l) => l.enabled && l.isSaleable !== false).length}개`}>
+          {listings.filter((l) => matchesSearch(listQuery, l.name, packName(l.packDefinitionId))).map((l) => <ListRow key={l.id} thumb={l.imageUrl ?? l.pack?.imageUrl ?? null} selected={l.id === selectedId} onClick={() => select(l)} title={l.name} sub={`${packName(l.packDefinitionId)} ${l.quantity}개 · ${l.price.toLocaleString()} ${currency}`}
             badge={!l.enabled ? "판매 꺼짐" : l.packUnavailable ? "팩 문제" : l.isSaleable === false ? "기간 밖" : "판매 중"} tone={!l.enabled ? "off" : l.packUnavailable ? "danger" : l.isSaleable === false ? "warn" : "on"} />)}
           {!listings.length && <p className="ak-hint" style={{ margin: 8 }}>상품이 없어요. "+ 새 상품"을 눌러 보세요.</p>}
         </ListPane>}

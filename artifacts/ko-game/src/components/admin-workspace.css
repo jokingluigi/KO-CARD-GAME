@@ -1127,3 +1127,10 @@
 .admin-workbench[data-inline-preview] .admin-editor-preview {isolation:isolate;}
 .admin-workbench[data-inline-preview] .admin-editor-footer {z-index:60;}
 .admin-workbench[data-inline-preview] .admin-workbench-shortcut {z-index:61;}
+
+/* 관리 홈: 작성 중(미공개)인 카드·챔피언 */
+.admin-draft-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.admin-draft-chips button{display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:0 12px;border-radius:8px;border:1px solid #3a3322;background:#17140d;color:#eadcb6;font-size:13px;font-weight:700;cursor:pointer}
+.admin-draft-chips button small{font-size:11px;color:#a89a74;font-weight:600}
+.admin-draft-chips button:hover{border-color:#e3b341}
+.admin-draft-chips span{align-self:center;color:#8d95a1;font-size:12px}

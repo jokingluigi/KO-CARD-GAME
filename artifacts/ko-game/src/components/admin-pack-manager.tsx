@@ -5,8 +5,7 @@ import { PackOpening } from "@/components/pack-opening";
 import type { PackReward } from "@/lib/collection-client";
 import {
   adminFetch, Button, Chip, EditorPane, errorText, Field, Grid, ImagePick, ListPane, ListRow, Notice, NumberInput, Panel,
-  SaveLine, Split, STATUS_KO, statusTone, Tabs, uploadAdminImage, useAutosave, useMobileEditing,
-} from "./admin-kit";
+  SaveLine, Split, STATUS_KO, statusTone, Tabs, uploadAdminImage, useAutosave, useMobileEditing, matchesSearch } from "./admin-kit";
 
 type Pack = {
   id: string; name: string; description: string; imageUrl: string | null; imageAssetId?: string | null; cardsPerPack: number; starterRewardQuantity: number;
@@ -53,6 +52,7 @@ function PoolPicker({ options, selected, onChange }: { options: Option[]; select
 
 /** 카드팩 — 팩에서 무엇이 얼마나 나오는지 정해요. 고치면 바로 저장돼요. */
 export function AdminPackManager({ onUnauthorized }: { onUnauthorized: () => void }) {
+  const [listQuery, setListQuery] = useState("");
   const [packs, setPacks] = useState<Pack[] | null>(null);
   const [options, setOptions] = useState<{ cards: Option[]; champions: Option[]; skins: SkinOption[]; emotes: Option[] }>({ cards: [], champions: [], skins: [], emotes: [] });
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -141,8 +141,8 @@ export function AdminPackManager({ onUnauthorized }: { onUnauthorized: () => voi
     <div className="ak-page">
       {error && <Notice tone="error">{error}</Notice>}
       <Split editing={mobile.editing}
-        list={<ListPane actions={<button type="button" onClick={() => void create()}>+ 새 카드팩</button>} count={`${list.length}개`}>
-          {list.map((p) => <ListRow key={p.id} thumb={p.imageUrl} selected={p.id === selectedId} onClick={() => select(p)} title={p.name} sub={`한 팩에 ${p.cardsPerPack}장${p.starterRewardQuantity ? ` · 새 계정에 ${p.starterRewardQuantity}개` : ""}`} badge={STATUS_KO[p.status] ?? p.status} tone={statusTone(p.status)} />)}
+        list={<ListPane actions={<button type="button" onClick={() => void create()}>+ 새 카드팩</button>} search={listQuery} onSearch={setListQuery} placeholder="카드팩 이름으로 찾기" count={`${list.length}개`}>
+          {list.filter((p) => matchesSearch(listQuery, p.name)).map((p) => <ListRow key={p.id} thumb={p.imageUrl} selected={p.id === selectedId} onClick={() => select(p)} title={p.name} sub={`한 팩에 ${p.cardsPerPack}장${p.starterRewardQuantity ? ` · 새 계정에 ${p.starterRewardQuantity}개` : ""}`} badge={STATUS_KO[p.status] ?? p.status} tone={statusTone(p.status)} />)}
           {!list.length && <p className="ak-hint" style={{ margin: 8 }}>카드팩이 없어요.</p>}
         </ListPane>}
         editor={<EditorPane onBack={() => { void autosave.flush(); mobile.back(); }} status={<SaveLine state={autosave.state} />}

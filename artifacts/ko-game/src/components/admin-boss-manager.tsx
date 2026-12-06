@@ -9,8 +9,7 @@ import { fetchDecks, type Deck } from "@/lib/decks-client";
 import { BossDialogue } from "./boss-dialogue";
 import {
   Button, EditorPane, errorText, Field, Grid, ImagePick, ListPane, ListRow, Notice, NumberInput, Panel, SaveLine, Split, Tabs, Toggle,
-  uploadAdminImage, useAutosave, useMobileEditing,
-} from "./admin-kit";
+  uploadAdminImage, useAutosave, useMobileEditing, matchesSearch } from "./admin-kit";
 import "./admin-boss-manager.css";
 
 const SPEAKER_KO = { BOSS: "보스", NARRATOR: "나레이션" } as const;
@@ -35,6 +34,7 @@ const newLine = (speaker: BossDialogueLine["speaker"] = "BOSS"): BossDialogueLin
 /** 게임 모드 › 보스전 — 보스·페이즈·대화 장면을 만들고 고치면 바로 저장돼요. */
 export function AdminBossManager({ onUnauthorized }: { onUnauthorized: () => void }) {
   const [, navigate] = useLocation();
+  const [listQuery, setListQuery] = useState("");
   const [bosses, setBosses] = useState<AdminBoss[] | null>(null);
   const [aiDecks, setAiDecks] = useState<AIDeck[]>([]);
   const [options, setOptions] = useState<AIDeckOptions | null>(null);
@@ -145,8 +145,8 @@ export function AdminBossManager({ onUnauthorized }: { onUnauthorized: () => voi
     <div className="ak-page">
       {error && <Notice tone="error">{error}</Notice>}
       <Split editing={mobile.editing}
-        list={<ListPane actions={<button type="button" onClick={() => void create()}>+ 새 보스</button>} count={`${bosses.length}명 · 공개 ${bosses.filter((b) => b.status === "PUBLISHED").length}명`}>
-          {[...bosses].sort((a, b) => a.stageOrder - b.stageOrder || a.id.localeCompare(b.id)).map((b, i) => <ListRow key={b.id} thumb={b.imageUrl} selected={b.id === selectedId} onClick={() => select(b)} title={`${i + 1}. ${b.name}`} sub={`${b.phases.length}페이즈 · 첫 클리어 ${b.firstClearReward}`} badge={b.status === "PUBLISHED" ? "공개" : "미공개"} tone={b.status === "PUBLISHED" ? "on" : "off"} />)}
+        list={<ListPane actions={<button type="button" onClick={() => void create()}>+ 새 보스</button>} search={listQuery} onSearch={setListQuery} placeholder="보스 이름으로 찾기" count={`${bosses.length}명 · 공개 ${bosses.filter((b) => b.status === "PUBLISHED").length}명`}>
+          {[...bosses].sort((a, b) => a.stageOrder - b.stageOrder || a.id.localeCompare(b.id)).filter((b) => matchesSearch(listQuery, b.name)).map((b, i) => <ListRow key={b.id} thumb={b.imageUrl} selected={b.id === selectedId} onClick={() => select(b)} title={`${i + 1}. ${b.name}`} sub={`${b.phases.length}페이즈 · 첫 클리어 ${b.firstClearReward}`} badge={b.status === "PUBLISHED" ? "공개" : "미공개"} tone={b.status === "PUBLISHED" ? "on" : "off"} />)}
           {!bosses.length && <p className="ak-hint" style={{ margin: 8 }}>아직 보스가 없어요. ‘+ 새 보스’를 눌러 만들어 보세요.</p>}
         </ListPane>}
         editor={<EditorPane onBack={() => { void autosave.flush(); mobile.back(); }} status={<SaveLine state={autosave.state} />}

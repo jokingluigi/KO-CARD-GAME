@@ -40,6 +40,7 @@ import {
   confirmDiscardAdminDraft,
 } from "./admin-editor-sections";
 import { AdminConfirmHost } from "./admin-confirm";
+import { installAdminFileDrop } from "./admin-file-drop";
 const icons = {
   BarChart3,
   LayoutDashboard,
@@ -126,6 +127,8 @@ export function AdminLayout({
     });
     lastPath.current = displayLocation;
   }, [displayLocation, current?.id]);
+  // Drag a file onto any upload field in the admin screens (and over open editors) to upload it.
+  useEffect(() => installAdminFileDrop(document.body), []);
   useEffect(() => {
     history.replaceState(
       { ...history.state, koAdminIndex: history.state?.koAdminIndex ?? 0 },

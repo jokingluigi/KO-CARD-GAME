@@ -28,7 +28,12 @@ export function AdminDashboard({ go, goPath }: { go: (id: AdminPageId) => void; 
     ...champions.map((c) => ({ ...c, kind: "챔피언" as const })),
   ].filter((c) => c.updatedAt).sort((a, b) => Date.parse(b.updatedAt) - Date.parse(a.updatedAt)).slice(0, 8);
   const statusText: Record<string, string> = { PUBLISHED: "공개", DRAFT: "미공개", DISABLED: "비활성" };
-  const open = (c: { kind: string; id: string }) => (c.kind === "카드" && goPath ? goPath(`/admin/cards?card=${encodeURIComponent(c.id)}`) : go(c.kind === "카드" ? "cards" : "champions"));
+  const open = (c: { kind: string; id: string }) => (goPath ? goPath(c.kind === "카드" ? `/admin/cards?card=${encodeURIComponent(c.id)}` : `/admin/champions?champion=${encodeURIComponent(c.id)}`) : go(c.kind === "카드" ? "cards" : "champions"));
+  /** Unpublished work: cards and champions still marked 미공개, most recently touched first. */
+  const drafts = [
+    ...cards.map((c) => ({ ...c, kind: "카드" as const })),
+    ...champions.map((c) => ({ ...c, kind: "챔피언" as const })),
+  ].filter((c) => c.status === "DRAFT").sort((a, b) => Date.parse(b.updatedAt ?? 0) - Date.parse(a.updatedAt ?? 0));
   const count = (list: any[], status: string) => list.filter((c) => c.status === status).length;
   const maintenance = data["server-maintenance"];
   return (
@@ -48,6 +53,13 @@ export function AdminDashboard({ go, goPath }: { go: (id: AdminPageId) => void; 
         <button onClick={() => go("cards")}><span>카드</span><strong>{loading ? "—" : cards.length}</strong><small>{errors.cards ?? (loading ? "불러오는 중" : `공개 ${count(cards, "PUBLISHED")} · 미공개 ${count(cards, "DRAFT")}`)}</small></button>
         <button onClick={() => go("champions")}><span>챔피언</span><strong>{loading ? "—" : champions.length}</strong><small>{errors.champions ?? (loading ? "불러오는 중" : `공개 ${count(champions, "PUBLISHED")} · 미공개 ${count(champions, "DRAFT")}`)}</small></button>
         <button onClick={() => go("system")}><span>서버</span><strong>{maintenance ? (maintenance.enabled ? "점검 중" : "정상") : "—"}</strong><small>{errors["server-maintenance"] ?? "누르면 점검 설정"}</small></button>
+      </section>
+      <section aria-label="작성 중인 것">
+        <div className="admin-section-heading"><h2>작성 중인 것 (미공개)</h2><span>{loading ? "불러오는 중" : drafts.length ? `${drafts.length}개 · 게이머에게는 아직 안 보여요` : "없어요"}</span></div>
+        {drafts.length > 0 && <div className="admin-draft-chips">
+          {drafts.slice(0, 24).map((c) => <button key={c.kind + c.id} type="button" onClick={() => open(c)}><small>{c.kind}</small>{c.name || "(이름 없음)"}</button>)}
+          {drafts.length > 24 && <span>외 {drafts.length - 24}개</span>}
+        </div>}
       </section>
       <section>
         <div className="admin-section-heading"><h2>최근에 고친 것</h2><span>누르면 바로 열려요</span></div>

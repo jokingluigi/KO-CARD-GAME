@@ -9,7 +9,7 @@ import {
 import { ROUTES } from "@/lib/routes";
 import { AIDeckCodeImport } from "./ai-deck-code-import";
 import { AIDeckSkinEditor } from "./ai-deck-skin-editor";
-import { Button, Chip, EditorPane, errorText, Field, Grid, ListPane, ListRow, Notice, NumberInput, Panel, RARITY_KO, SaveLine, Split, Tabs, Toggle, useAutosave, useMobileEditing } from "./admin-kit";
+import { Button, Chip, EditorPane, errorText, Field, Grid, ListPane, ListRow, Notice, NumberInput, Panel, RARITY_KO, SaveLine, Split, Tabs, Toggle, useAutosave, useMobileEditing, matchesSearch } from "./admin-kit";
 
 type Draft = { id: string; name: string; description: string; championDefinitionId: string | null; cardDefinitionIds: string[]; cosmeticIds: string[]; difficulty: AIDeck["difficulty"]; enabled: boolean; displayOrder: number };
 const toDraft = (d: AIDeck): Draft => ({ id: d.id, name: d.name, description: d.description, championDefinitionId: d.championDefinitionId, cardDefinitionIds: d.cardDefinitionIds, cosmeticIds: d.cosmeticIds ?? [], difficulty: "BOSS", enabled: d.enabled, displayOrder: d.displayOrder });
@@ -17,6 +17,7 @@ const toDraft = (d: AIDeck): Draft => ({ id: d.id, name: d.name, description: d.
 /** AI 대전 — AI가 쓸 챔피언과 덱. 고치면 바로 저장돼요. */
 export function AdminAIDeckManager({ onUnauthorized }: { onUnauthorized: () => void }) {
   const [, navigate] = useLocation();
+  const [listQuery, setListQuery] = useState("");
   const [decks, setDecks] = useState<AIDeck[] | null>(null);
   const [options, setOptions] = useState<AIDeckOptions | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -100,8 +101,8 @@ export function AdminAIDeckManager({ onUnauthorized }: { onUnauthorized: () => v
     <div className="ak-page">
       {error && <Notice tone="error">{error}</Notice>}
       <Split editing={mobile.editing}
-        list={<ListPane actions={<button type="button" onClick={() => void create()}>+ 새 AI 덱</button>} count={`${decks.length}개 · 대전에 나옴 ${decks.filter((d) => d.enabled).length}개`}>
-          {decks.map((d) => <ListRow key={d.id} thumb={d.champion?.imageUrl ?? null} selected={d.id === selectedId} onClick={() => select(d)} title={d.name} sub={`${d.champion?.name ?? "챔피언 없음"} · ${d.cardDefinitionIds.length}장`} badge={!d.isValid ? "덱 미완성" : d.enabled ? "나옴" : "꺼짐"} tone={!d.isValid ? "warn" : d.enabled ? "on" : "off"} />)}
+        list={<ListPane actions={<button type="button" onClick={() => void create()}>+ 새 AI 덱</button>} search={listQuery} onSearch={setListQuery} placeholder="AI 덱 이름이나 챔피언으로 찾기" count={`${decks.length}개 · 대전에 나옴 ${decks.filter((d) => d.enabled).length}개`}>
+          {decks.filter((d) => matchesSearch(listQuery, d.name, d.champion?.name)).map((d) => <ListRow key={d.id} thumb={d.champion?.imageUrl ?? null} selected={d.id === selectedId} onClick={() => select(d)} title={d.name} sub={`${d.champion?.name ?? "챔피언 없음"} · ${d.cardDefinitionIds.length}장`} badge={!d.isValid ? "덱 미완성" : d.enabled ? "나옴" : "꺼짐"} tone={!d.isValid ? "warn" : d.enabled ? "on" : "off"} />)}
           {!decks.length && <p className="ak-hint" style={{ margin: 8 }}>AI 덱이 없어요.</p>}
         </ListPane>}
         editor={<EditorPane onBack={() => { void autosave.flush(); mobile.back(); }} status={<SaveLine state={autosave.state} />} right={draft && <><Button onClick={() => void test()}>테스트 대전</Button><Button onClick={() => void duplicate()}>복제</Button><Button kind="danger" onClick={() => void remove()}>지우기</Button></>}>

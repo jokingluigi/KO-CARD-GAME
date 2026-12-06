@@ -180,6 +180,13 @@ export function EditorSectionTabs({ sections, onOpen }: { sections: readonly str
   );
 }
 
+/** List search used by every admin list: ignores spaces and letter case, matches any of the given texts. */
+export function matchesSearch(query: string, ...texts: Array<string | null | undefined>) {
+  const q = query.replace(/\s+/g, "").toLowerCase();
+  if (!q) return true;
+  return texts.some((t) => (t ?? "").replace(/\s+/g, "").toLowerCase().includes(q));
+}
+
 export function Split({ list, editor, editing, className }: { list: ReactNode; editor: ReactNode; editing: boolean; className?: string }) {
   return <div className={`ak-split ${className ?? ""}`} data-editing={editing || undefined}>{list}{editor}</div>;
 }

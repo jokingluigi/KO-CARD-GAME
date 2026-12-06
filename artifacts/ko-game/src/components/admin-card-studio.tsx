@@ -366,7 +366,7 @@ export function AdminCardStudio({ onUnauthorized, advancedEditor, onTestGame }: 
         {!draft ? <div className="kst-empty">왼쪽에서 카드를 고르거나 "+ 새 선수"로 만들어 보세요. 고친 내용은 손을 멈추면 바로 저장돼요.</div> : <>
           <header className="kst-head">
             <button type="button" className="kst-back" onClick={() => { flush(); if (draft) check(draft); setMobileEditing(false); }}>← 목록</button>
-            <div className="kst-save ak-save" data-kind={save.kind} role="status" aria-live="polite">{save.kind === "saving" ? (save.message ?? "저장 중…") : save.kind === "saved" ? `✓ ${save.message ?? "저장됨"}` : save.kind === "error" ? `⚠ ${save.message}` : save.kind === "check" ? `● ${save.message}` : (save.message ?? "고치면 바로 저장돼요")}{save.kind === "error" && draft && <button type="button" className="ak-save-retry" onClick={() => check(draft)}>다시 저장</button>}</div>
+            <div className="kst-save ak-save" data-kind={save.kind} role="status" aria-live="polite">{save.kind === "saving" ? (save.message ?? "저장 중…") : save.kind === "saved" ? `✓ ${save.message ?? "저장됨"}` : save.kind === "error" ? `⚠ ${save.message}` : save.kind === "check" ? `● ${save.message}` : (save.message ?? "고치면 바로 저장돼요")}{save.kind === "error" && draft && !/그림|이미지/.test(save.message ?? "") && <button type="button" className="ak-save-retry" onClick={() => check(draft)}>다시 저장</button>}</div>
             <div className="kst-status-switch">
               {(["DRAFT", "PUBLISHED", "DISABLED"] as const).map((s) => <button key={s} type="button" aria-pressed={draft.status === s} title={s === "DRAFT" ? "게이머에게 안 보여요" : s === "PUBLISHED" ? "게임에 나와요" : "게임에서 아예 못 써요"} onClick={() => void setStatus(s)}>{STATUS_LABEL[s]}</button>)}
             </div>
