@@ -8,6 +8,7 @@ import { CHAMPION_EMOTES, CHAMPION_EMOTE_LABELS, type ChampionPresentationLines 
 import { checkCardText } from "@/lib/card-text-spelling";
 import { autoFixedText, SpellingHelper, useSpellingAuto } from "./spelling-helper";
 import { requestAdminEditorSection } from "./admin-editor-sections";
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from "./ui/dialog";
 import {
   adminFetch, Button, Chip, EditorPane, errorText, Field, Grid, ImagePick, ListPane, ListRow, Notice, NumberInput, Panel,
   EditorSectionTabs, SaveLine, Split, STATUS_KO, statusTone, Tabs, uploadAdminImage, useAdminSaveGuards, useMobileEditing, type SaveState,
@@ -24,10 +25,13 @@ const TEXT_FIELDS = ["name", "abilityText", "questText", "upgradedAbilityText", 
 
 /** 챔피언 편집 — 카드 편집처럼 고치면 바로 저장돼요. 글을 바꿔 능력이 달라지면 먼저 물어봐요. */
 /** Sections of the full champion editor, shown as tabs next to "기본". */
-const CHAMPION_SECTIONS = ["고유 · 시작 능력", "피니셔 준비", "피니셔 연결", "대사", "이미지"] as const;
+const CHAMPION_SECTIONS = ["고유 · 시작 능력", "피니셔 준비", "피니셔 연결", "대사 · 등장 음악", "이미지"] as const;
+/** Opens the battle sprite / finisher presentation editor for this champion. */
+const PRESENTATION_TAB = "연출 · 스프라이트";
 
-export function AdminChampionStudio({ onUnauthorized, advancedEditor, onTestGame }: { onUnauthorized: () => void; /** The full editor, opened on this same screen. */ advancedEditor: (props: { id: string; onDone: (id?: string) => void }) => ReactNode; onTestGame: (id: string) => void }) {
+export function AdminChampionStudio({ onUnauthorized, advancedEditor, presentationEditor, onTestGame }: { onUnauthorized: () => void; /** The full editor, opened on this same screen. */ advancedEditor: (props: { id: string; onDone: (id?: string) => void }) => ReactNode; /** Sprites, entrance pose and finisher presentation for one champion. */ presentationEditor?: (props: { championId: string; onClose: () => void }) => ReactNode; onTestGame: (id: string) => void }) {
   const [advanced, setAdvanced] = useState<string | null>(null);
+  const [presenting, setPresenting] = useState(false);
   const [list, setList] = useState<Champion[] | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [draft, setDraft] = useState<Champion | null>(null);
@@ -191,7 +195,8 @@ export function AdminChampionStudio({ onUnauthorized, advancedEditor, onTestGame
         editor={<EditorPane onBack={() => { flushNow(); mobile.back(); }} status={<SaveLine state={save} />}
           right={d && <div style={{ display: "flex", gap: 4 }}>{(["DRAFT", "PUBLISHED", "DISABLED"] as const).map((s) => <Chip key={s} on={d.status === s} onClick={() => void setStatus(s)}>{STATUS_KO[s]}</Chip>)}</div>}
           empty='왼쪽에서 챔피언을 고르거나 "+ 새 챔피언"으로 만들어 보세요. 고친 내용은 바로 저장돼요.'>
-          {d && <EditorSectionTabs sections={CHAMPION_SECTIONS} onOpen={(label) => { flushNow(); requestAdminEditorSection(label); setAdvanced(label); }} />}
+          {d && <EditorSectionTabs sections={presentationEditor ? [...CHAMPION_SECTIONS, PRESENTATION_TAB] : CHAMPION_SECTIONS} onOpen={(label) => { flushNow(); if (label === PRESENTATION_TAB) { setPresenting(true); return; } requestAdminEditorSection(label); setAdvanced(label); }} />}
+          {d && presenting && presentationEditor && <Dialog open onOpenChange={() => {}}><DialogContent className="admin-sprite-dialog" onEscapeKeyDown={(e) => e.preventDefault()} onPointerDownOutside={(e) => e.preventDefault()}><DialogTitle className="sr-only">{d.name} 연출 · 스프라이트</DialogTitle><DialogDescription className="sr-only">대전 스프라이트, 등장 포즈, 피니셔 연출을 고쳐요.</DialogDescription>{presentationEditor({ championId: d.id, onClose: () => setPresenting(false) })}</DialogContent></Dialog>}
           {d && advanced && <div hidden>{advancedEditor({ id: d.id, onDone: (id) => { setAdvanced(null); void load().then((all) => { const c = all.find((x) => x.id === (id ?? d.id)); if (c) select(c); }); } })}</div>}
           {d && <div className="ak-frame-layout">
             <div className="ak-panel-body">

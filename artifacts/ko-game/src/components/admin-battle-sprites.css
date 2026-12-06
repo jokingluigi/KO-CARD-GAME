@@ -275,3 +275,5 @@
  .ko-sprite-workspace-toolbar>button{width:100%;min-width:0;word-break:keep-all}
  .ko-sprite-workspace-toolbar>.ko-sprite-save{grid-column:1/-1}
 }
+
+.ko-sprite-back{min-height:40px;padding:0 14px;border-radius:8px;border:1px solid #e3b341;background:#211b0d;color:#f1d48a;font-weight:800}

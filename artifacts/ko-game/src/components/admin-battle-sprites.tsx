@@ -21,7 +21,11 @@ type Target = {
   revision: string;
   finisherChoices?:{id:string;name:string}[];
 };
-export function AdminBattleSprites() {
+/**
+ * 대전 스프라이트. With `championId` it opens inside 챔피언 편집 (the "연출" tab): locked to that
+ * champion and its skins, with a button back to the champion.
+ */
+export function AdminBattleSprites({ championId, onClose }: { championId?: string; onClose?: () => void } = {}) {
   const [, navigate] = useLocation();
   const [targets, setTargets] = useState<Target[]>([]),
     [key, setKey] = useState(""),
@@ -52,7 +56,7 @@ export function AdminBattleSprites() {
         ) ||
         result.targets.find(
           (t) =>
-            t.championId === params.get("champion") &&
+            t.championId === (championId ?? params.get("champion")) &&
             (params.get("skin")
               ? t.id === params.get("skin")
               : t.kind === "default"),
@@ -71,6 +75,15 @@ export function AdminBattleSprites() {
   }
   useEffect(() => {
     void load();
+  }, []);
+  const saveRef = useRef<() => void>(() => {});
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (!(e.ctrlKey || e.metaKey) || e.key.toLowerCase() !== "s" || e.defaultPrevented) return;
+      e.preventDefault(); saveRef.current();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
   }, []);
   async function choose(next: string) {
     if (next === key || uploading || saving || !(await draft.confirm())) return;
@@ -128,6 +141,7 @@ export function AdminBattleSprites() {
       setSavePhase("");
     }
   }
+  saveRef.current = () => { if (selected && !loading && !saving && !uploading && draft.dirty) void save(); };
   async function save() {
     if (!selected || uploading || saving) return;
     setSaving(true);
@@ -195,7 +209,13 @@ export function AdminBattleSprites() {
         </div>
       </header>
       <div className="ko-sprite-workspace-toolbar">
-        <label>
+        {onClose && (
+          <button type="button" className="ko-sprite-back" disabled={saving || uploading}
+            onClick={async () => { if (await draft.confirm()) onClose(); }}>
+            ← 챔피언 편집으로
+          </button>
+        )}
+        {!championId && <label>
           챔피언
           <select
             aria-label="스프라이트 챔피언 선택"
@@ -209,7 +229,7 @@ export function AdminBattleSprites() {
               </option>
             ))}
           </select>
-        </label>
+        </label>}
         <label>
           외형 스킨
           <select

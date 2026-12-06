@@ -206,11 +206,11 @@ export default function Admin() {
           }
         >
           {page?.id === "dashboard" ? <AdminDashboard go={go} goPath={goPath} />
-          : page?.id === "cards" ? <AdminCardStudio onUnauthorized={onUnauthorized} advancedEditor={({ id, onDone }) => <AdminCardManager onUnauthorized={onUnauthorized} editOnly editId={id} onDone={onDone} />} onTestGame={(id) => navigate(`${ROUTES.MAIN_MENU}?source=admin&testCardId=${encodeURIComponent(id)}`)} />
+          : page?.id === "cards" ? <AdminCardStudio onUnauthorized={onUnauthorized} advancedEditor={({ id, onDone }) => <Suspense fallback={<div className="p-10 text-center text-sm text-neutral-400">여는 중…</div>}><AdminCardManager onUnauthorized={onUnauthorized} editOnly editId={id} onDone={onDone} /></Suspense>} onTestGame={(id) => navigate(`${ROUTES.MAIN_MENU}?source=admin&testCardId=${encodeURIComponent(id)}`)} />
           : page?.id === "card-edit" ? <AdminCardManager onUnauthorized={onUnauthorized} editOnly onDone={(id?: string) => goPath(id ? `/admin/cards?card=${encodeURIComponent(id)}` : "/admin/cards")} />
           : page?.id === "tags" ? <AdminTagManager onUnauthorized={onUnauthorized} />
           : page?.id === "frames" ? <AdminCardFrameManager onUnauthorized={onUnauthorized} />
-          : page?.id === "champions" ? <AdminChampionStudio onUnauthorized={onUnauthorized} advancedEditor={({ id, onDone }) => <AdminChampionManager onUnauthorized={onUnauthorized} editOnly editId={id} onDone={onDone} />} onTestGame={(id) => navigate(`${ROUTES.MAIN_MENU}?source=admin&testChampionId=${encodeURIComponent(id)}`)} />
+          : page?.id === "champions" ? <AdminChampionStudio onUnauthorized={onUnauthorized} advancedEditor={({ id, onDone }) => <Suspense fallback={<div className="p-10 text-center text-sm text-neutral-400">여는 중…</div>}><AdminChampionManager onUnauthorized={onUnauthorized} editOnly editId={id} onDone={onDone} /></Suspense>} presentationEditor={({ championId, onClose }) => <Suspense fallback={<div className="p-10 text-center text-sm text-neutral-400">여는 중…</div>}><AdminBattleSprites championId={championId} onClose={onClose} /></Suspense>} onTestGame={(id) => navigate(`${ROUTES.MAIN_MENU}?source=admin&testChampionId=${encodeURIComponent(id)}`)} />
           : page?.id === "champion-edit" ? <AdminChampionManager onUnauthorized={onUnauthorized} editOnly onDone={(id?: string) => goPath(id ? `/admin/champions?champion=${encodeURIComponent(id)}` : "/admin/champions")} />
           : page?.id === "battle-sprites" ? <AdminBattleSprites />
           : page?.id === "ai-decks" ? <AdminAIDeckManager onUnauthorized={onUnauthorized} />
