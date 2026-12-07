@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { adminConfirm } from "./admin-confirm";
+import { parseBattleSprite, splitAwakenedSprite } from "@workspace/cosmetics";
 import { championRecordToDefinition, type PublishedChampionRecord } from "../game/champions/published-champions";
 import { CardArtwork } from "./card-artwork";
 import "./admin-card-studio.css";
@@ -162,6 +163,24 @@ export function AdminChampionStudio({ onUnauthorized, advancedEditor, presentati
       window.setTimeout(() => setSave({ kind: "saved", message: "복제했어요 (미공개)" }), 30);
     } catch (e) { setSave({ kind: "error", message: errorText(e, "복제하지 못했어요.") }); }
   }
+  async function splitAwakened() {
+    if (!draft) return;
+    const sprite = splitAwakenedSprite(parseBattleSprite((draft.presentationLines as ChampionPresentationLines | undefined)?.BATTLE_SPRITE) ?? { version: 1, frames: {}, reactions: {} });
+    if (!sprite) { setSave({ kind: "error", message: "각성 세트에 쓸 수 있는 그림이 없어요." }); return; }
+    const name = `${draft.name} (각성)`;
+    if (!(await adminConfirm(`"${draft.name}"의 각성 세트 스프라이트로 새 챔피언 "${name}"을 만들까요?\n원래 "${draft.name}"은 그대로 남아요. 새 챔피언은 미공개로 만들어져요.`, { confirmLabel: "새 챔피언 만들기" }))) return;
+    flushNow();
+    setSave({ kind: "saving" });
+    try {
+      const made = await adminFetch<{ champion: Champion }>(`/champions/${encodeURIComponent(draft.id)}/duplicate`, { method: "POST" }, onUnauthorized);
+      const copy = made.champion;
+      const { status: _s, createdAt: _c, updatedAt: _u, ...body } = copy as Champion & { createdAt?: string };
+      const lines = { ...((copy.presentationLines ?? {}) as ChampionPresentationLines), BATTLE_SPRITE: sprite };
+      const res = await adminFetch<{ champion: Champion }>(`/champions/${encodeURIComponent(copy.id)}`, { method: "PATCH", json: { ...body, name, presentationLines: lines, version: copy.version } }, onUnauthorized);
+      await load(); select(res.champion);
+      window.setTimeout(() => setSave({ kind: "saved", message: `"${name}"을 미공개로 만들었어요. 이름·능력을 고친 뒤 공개하세요.` }), 30);
+    } catch (e) { setSave({ kind: "error", message: errorText(e, "각성 챔피언을 만들지 못했어요.") }); }
+  }
   async function remove() {
     if (!draft || !(await adminConfirm(`"${draft.name}" 챔피언을 지울까요?\n되살릴 수 없어요. 잠깐 숨기려면 "미공개"나 "비활성"을 쓰세요.`))) return;
     flush();
@@ -292,6 +311,7 @@ export function AdminChampionStudio({ onUnauthorized, advancedEditor, presentati
               <div className="kst-tools">
                 <button type="button" onClick={() => { flushNow(); onTestGame(d.id); }}>테스트 게임</button>
                 <button type="button" onClick={() => void duplicate()}>복제</button>
+                {Object.keys(parseBattleSprite((d.presentationLines as ChampionPresentationLines | undefined)?.BATTLE_SPRITE)?.awakened?.frames ?? {}).length > 0 && <button type="button" title="각성 세트 스프라이트로 새 챔피언(미공개)을 만들어요. 원래 챔피언은 그대로예요." onClick={() => void splitAwakened()}>각성 세트를 새 챔피언으로</button>}
                 {draftHidden !== null && <button type="button" aria-pressed={draftHidden.includes(d.id)} onClick={() => void toggleDraft()}>{draftHidden.includes(d.id) ? "드래프트에 다시 보이기" : "드래프트에서 숨기기"}</button>}
                 <button type="button" className="is-danger" onClick={() => void remove()}>지우기</button>
               </div>
