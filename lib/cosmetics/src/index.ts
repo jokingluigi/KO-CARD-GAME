@@ -211,6 +211,7 @@ export function cosmeticImageSettings(
 export * from "./battle-sprite";
 export * from "./champion-sprite-skin";
 export * from "./champion-tokens";
+export * from "./split-awakened-skin";
 
 export * from "./pack-probabilities";
 export * from "./home-menu";

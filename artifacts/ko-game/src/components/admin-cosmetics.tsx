@@ -9,6 +9,8 @@ import {
   cosmeticAssetDisplay,
   parseCosmeticDisplay,
   skinTokenIds,
+  skinHasAwakenedLook,
+  splitAwakenedSkinAssets,
   type CosmeticDisplaySettings,
   type CosmeticItem,
   type CosmeticAssets,
@@ -89,6 +91,24 @@ export function AdminCosmetics() {
       setMessage(
         "저장했어요. 대상·유형을 변경하면 해당 아이템의 기존 장착은 해제돼요.",
       );
+    });
+  }
+  /** 이 챔피언 스킨의 각성(폭주) 모습만 꺼내 꺼진 상태의 새 스킨으로 만든다. 원래 스킨은 그대로. */
+  async function splitAwakenedSkin() {
+    const assets = splitAwakenedSkinAssets(form.imageAssets);
+    if (!form.id || form.type !== "CHAMPION_SKIN" || !assets) return;
+    const name = `${form.name} (각성)`.slice(0, 120);
+    if (!(await adminConfirm(`“${form.name}”의 각성(폭주) 모습으로 새 스킨 “${name}”을 만들까요?\n원래 스킨은 그대로 남아요. 새 스킨은 꺼진 상태로 만들어져서 켜기 전까지 게이머에게 보이지 않아요.`, { confirmLabel: "새 스킨 만들기" }))) return;
+    await run(async () => {
+      await autosave.flush();
+      const result = await cosmeticsRequest<{ item: CosmeticItem }>(`${base}/items`, {
+        method: "POST",
+        body: JSON.stringify({ type: "CHAMPION_SKIN", name, description: form.description, targetId: form.targetId, imageAssets: assets, isActive: false, sortOrder: form.sortOrder + 1 }),
+      });
+      await load();
+      setForm(result.item);
+      draft.markSaved();
+      setMessage(`“${name}”을 꺼진 상태로 만들었어요. 그림·이름을 확인하고 켜 주세요.`);
     });
   }
   async function removeItem() {
@@ -220,7 +240,7 @@ export function AdminCosmetics() {
           {!items.length && <p className="ak-hint" style={{ margin: 8 }}>아이템이 없어요.</p>}
         </ListPane>}
         editor={<EditorPane onBack={() => { void autosave.flush(); setEditing(false); }} status={form.id ? <SaveLine state={autosave.state} /> : <span className="ak-save">새 아이템 · 이름과 종류를 정하고 ‘만들기’를 눌러 주세요</span>}
-          right={form.id ? <Button kind="danger" disabled={busy} onClick={() => void removeItem()}>지우기</Button> : <Button kind="primary" disabled={busy || !form.name.trim()} onClick={() => void save()}>만들기</Button>}>
+          right={form.id ? <>{form.type === "CHAMPION_SKIN" && skinHasAwakenedLook(form.imageAssets) && <Button disabled={busy} onClick={() => void splitAwakenedSkin()}>각성 모습을 새 스킨으로</Button>}<Button kind="danger" disabled={busy} onClick={() => void removeItem()}>지우기</Button></> : <Button kind="primary" disabled={busy || !form.name.trim()} onClick={() => void save()}>만들기</Button>}>
           <Panel title="기본">
             <Grid>
               <Field label="이름"><input aria-label="아이템 이름" maxLength={120} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></Field>
