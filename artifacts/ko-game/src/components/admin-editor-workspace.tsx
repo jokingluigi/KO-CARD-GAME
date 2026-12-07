@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import { AdminEmbedContext } from "./admin-editor-sections";
 import {
   ArrowLeft,
   Eye,
@@ -59,6 +60,12 @@ export function AdminEditorWorkspace({
   useEffect(() => {
     if (error) setView("edit");
   }, [error]);
+  const embed = useContext(AdminEmbedContext);
+  useEffect(() => {
+    if (!embed) return;
+    embed.close.current = onClose;
+    return () => { if (embed.close.current === onClose) embed.close.current = null; };
+  });
   function findError() {
     setView("edit");
     requestAnimationFrame(() => {
@@ -74,6 +81,50 @@ export function AdminEditorWorkspace({
           ?.querySelector<HTMLElement>(".admin-workbench-error")
           ?.focus({ preventScroll: true });
     });
+  }
+  const statusKind = error ? "error" : locked ? "busy" : dirty || isNew ? "dirty" : "saved";
+  const statusIcon = locked ? <LoaderCircle className="animate-spin" size={16} /> : error ? <AlertCircle size={16} /> : dirty || isNew ? <FilePenLine size={16} /> : <CheckCircle2 size={16} />;
+  const errorBox = error && (
+    <div className="admin-workbench-error" role="alert" tabIndex={-1}>
+      <AlertCircle size={18} />
+      <span>{error}</span>
+      <button type="button" onClick={findError}>오류 위치 확인</button>
+    </div>
+  );
+  if (embed) {
+    // 같은 화면 안에 펼친다: 창이 새로 뜨거나 화면이 넘어가지 않는다.
+    return (
+      <div
+        ref={root}
+        data-admin-workbench
+        data-embedded
+        data-inline-preview={inlinePreview || undefined}
+        data-view={view}
+        className="admin-workbench admin-workbench--embedded"
+        onKeyDown={(e) => {
+          if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") {
+            e.preventDefault();
+            if (!locked) onSave();
+          }
+        }}
+      >
+        <div className="admin-embed-bar">
+          <div className="admin-workbench-status" data-status={statusKind} role="status">
+            {statusIcon}
+            <span>{status}</span>
+          </div>
+          <div className="admin-embed-view" aria-label="보기">
+            <button type="button" aria-pressed={view === "edit"} onClick={() => setView("edit")}>설정</button>
+            <button type="button" aria-pressed={view === "preview"} onClick={() => setView("preview")}>미리보기</button>
+          </div>
+          <button type="button" className="admin-embed-save" disabled={locked || (!dirty && !isNew)} onClick={onSave}>
+            저장 <kbd>Ctrl+S</kbd>
+          </button>
+        </div>
+        {errorBox}
+        <div className="admin-workbench-body">{children}</div>
+      </div>
+    );
   }
   return (
     <Dialog

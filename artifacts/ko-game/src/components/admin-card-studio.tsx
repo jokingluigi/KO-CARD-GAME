@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { adminConfirm } from "./admin-confirm";
 import { EditorSectionTabs, useAdminSaveGuards } from "./admin-kit";
-import { requestAdminEditorSection } from "./admin-editor-sections";
+import { AdminEmbedContext, useEmbeddedEditor } from "./admin-editor-sections";
 import { CardRenderer } from "./card-renderer";
 import { cardRecordToDefinition, type PublishedCardRecord } from "../game/cards/published-cards";
 import { sameCardEffects, summarizeCardEffects } from "../lib/card-effect-summary";
@@ -42,7 +42,8 @@ function definitionOf(card: CardRow) {
 const CARD_SECTIONS = ["효과 및 조건", "태그 · 키워드", "이미지", "대사 · 음악"] as const;
 
 export function AdminCardStudio({ onUnauthorized, advancedEditor, onTestGame }: { onUnauthorized: () => void; /** The full editor, opened on this same screen. */ advancedEditor?: (props: { id: string; onDone: (id?: string) => void }) => ReactNode; onTestGame?: (id: string) => void }) {
-  const [advanced, setAdvanced] = useState<string | null>(null);
+  const embedded = useEmbeddedEditor();
+  const advanced = embedded.section;
   const [cards, setCards] = useState<CardRow[] | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [draft, setDraft] = useState<CardRow | null>(null);
@@ -351,7 +352,7 @@ export function AdminCardStudio({ onUnauthorized, advancedEditor, onTestGame }: 
         <ul>
           {filtered.map((c) => (
             <li key={c.id}>
-              <button type="button" aria-current={c.id === selectedId || undefined} onClick={() => select(c)}>
+              <button type="button" aria-current={c.id === selectedId || undefined} onClick={() => { if (c.id === selectedId) return; if (advanced) void embedded.go(null, () => select(c)); else select(c); }}>
                 <span className="kst-thumb" style={c.imageUrl ? { backgroundImage: `url(${c.imageUrl})` } : undefined} />
                 <span className="kst-row-main"><b>{c.name}</b><small>{c.cardType === "WRESTLER" ? `${c.cost} · ${c.attack}/${c.health}` : `기술 · ${c.cost}`}{c.isToken ? " · 토큰" : ""}</small></span>
                 {audit?.[c.id] && (audit[c.id]!.status === "missing" || audit[c.id]!.status === "review") && <span className="kst-audit" data-audit={audit[c.id]!.status} title={audit[c.id]!.reason}>{audit[c.id]!.status === "missing" ? "⚠" : "?"}</span>}
@@ -371,11 +372,10 @@ export function AdminCardStudio({ onUnauthorized, advancedEditor, onTestGame }: 
               {(["DRAFT", "PUBLISHED", "DISABLED"] as const).map((s) => <button key={s} type="button" aria-pressed={draft.status === s} title={s === "DRAFT" ? "게이머에게 안 보여요" : s === "PUBLISHED" ? "게임에 나와요" : "게임에서 아예 못 써요"} onClick={() => void setStatus(s)}>{STATUS_LABEL[s]}</button>)}
             </div>
           </header>
-          {advancedEditor && <EditorSectionTabs sections={CARD_SECTIONS} onOpen={(label) => { flushNow(); requestAdminEditorSection(label); setAdvanced(label); }} />}
-          {advancedEditor && advanced && <div hidden>{advancedEditor({ id: draft.id, onDone: (id) => { setAdvanced(null); void load().then((list) => { const c = list?.find((x) => x.id === (id ?? draft.id)); if (c) select(c); }); } })}</div>}
-
-          {audit?.[draft.id] && audit[draft.id]!.status !== "none" && <p className="kst-audit-line" data-audit={audit[draft.id]!.status}>효과 점검: {audit[draft.id]!.status === "missing" ? "⚠ 설정이 빠진 듯해요" : audit[draft.id]!.status === "review" ? "? 직접 확인이 필요해요" : "✓ 글과 설정이 맞아요 (실제 경기 확인 권장)"} · {audit[draft.id]!.reason}</p>}
-          <div className="kst-body">
+          {advancedEditor && <EditorSectionTabs sections={CARD_SECTIONS} active={advanced} onOpen={(label) => { flushNow(); void embedded.go(label); }} />}
+          {advancedEditor && advanced && <AdminEmbedContext.Provider value={embedded.embed}><div key={`${draft.id}:${embedded.key}`} className="ak-embedded-editor">{advancedEditor({ id: draft.id, onDone: (id) => embedded.done(id, (target) => { void load().then((list) => { const c = list?.find((x) => x.id === (target ?? draft.id)); if (c) select(c); }); }) })}</div></AdminEmbedContext.Provider>}
+          {!advanced && audit?.[draft.id] && audit[draft.id]!.status !== "none" && <p className="kst-audit-line" data-audit={audit[draft.id]!.status}>효과 점검: {audit[draft.id]!.status === "missing" ? "⚠ 설정이 빠진 듯해요" : audit[draft.id]!.status === "review" ? "? 직접 확인이 필요해요" : "✓ 글과 설정이 맞아요 (실제 경기 확인 권장)"} · {audit[draft.id]!.reason}</p>}
+          {!advanced && <div className="kst-body">
             <div className="kst-preview">
               <CardRenderer name={draft.name || "카드 이름"} cardType={draft.cardType} cost={draft.cost} attack={draft.attack} health={draft.health}
                 rulesText={draft.text || "효과 없음"} imageUrl={draft.imageUrl} rarity={draft.rarity as never} size="detail" className="w-full" imageDisplaySettings={draft as never} />
@@ -451,7 +451,7 @@ export function AdminCardStudio({ onUnauthorized, advancedEditor, onTestGame }: 
 
               <label className="kst-field"><span>카드 소개 (선택)</span><textarea rows={3} value={String(draft.lore ?? "")} onChange={(e) => change({ lore: e.target.value } as Partial<CardRow>, 1100)} /></label>
             </div>
-          </div>
+          </div>}
         </>}
       </section>
     </div>

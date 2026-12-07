@@ -1134,3 +1134,79 @@
 .admin-draft-chips button small{font-size:11px;color:#a89a74;font-weight:600}
 .admin-draft-chips button:hover{border-color:#e3b341}
 .admin-draft-chips span{align-self:center;color:#8d95a1;font-size:12px}
+
+/* 카드·챔피언 편집 화면 안에 펼친 자세한 편집 (따로 뜨는 창 없음). */
+.admin-workbench.admin-workbench.admin-workbench--embedded {
+  position: relative !important;
+  inset: auto !important;
+  left: auto !important;
+  top: auto !important;
+  width: 100% !important;
+  max-width: none !important;
+  height: auto !important;
+  margin: 0 !important;
+  border-radius: 12px !important;
+  box-shadow: none;
+  overflow: visible !important;
+  background: #111722 !important;
+}
+.admin-workbench--embedded .admin-workbench-body {
+  overflow: visible;
+  padding: 18px 18px 22px;
+  scrollbar-gutter: auto;
+}
+.admin-workbench--embedded .admin-editor-footer,
+.admin-workbench--embedded .admin-workbench-shortcut {
+  display: none !important;
+}
+.admin-workbench--embedded .admin-editor-sections[data-embedded] {
+  display: block;
+}
+.admin-workbench--embedded .admin-editor-panel {
+  border: 0;
+  background: none;
+  padding: 0;
+}
+.admin-embed-bar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border-bottom: 1px solid #ffffff14;
+  background: #17202cf2;
+  border-radius: 12px 12px 0 0;
+}
+.admin-embed-bar .admin-workbench-status { flex: 1; min-width: 0; }
+.admin-embed-view { display: none; gap: 4px; }
+.admin-embed-view button {
+  border: 1px solid #ffffff20;
+  border-radius: 8px;
+  padding: 5px 10px;
+  font-size: 13px;
+  color: #b5bfcd;
+}
+.admin-embed-view button[aria-pressed="true"] { border-color: #d8be8166; color: #f1d58b; }
+.admin-embed-save {
+  min-height: 38px;
+  padding: 6px 16px;
+  border-radius: 9px;
+  background: #e4c782;
+  color: #15110a;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.admin-embed-save:disabled { opacity: 0.4; cursor: default; }
+.admin-embed-save kbd { margin-left: 6px; font: 11px Arial, sans-serif; opacity: 0.65; }
+@media (max-width: 900px) {
+  .admin-workbench--embedded:not([data-inline-preview]) .admin-embed-view { display: flex; }
+}
+.admin-embed-bar .admin-workbench-status span { overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 640px) {
+  .admin-embed-bar { flex-wrap: wrap; gap: 8px; padding: 10px; }
+  .admin-embed-bar .admin-workbench-status { flex-basis: 100%; }
+  .admin-embed-view { flex: 1; }
+  .admin-embed-save kbd { display: none; }
+}

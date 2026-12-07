@@ -8,8 +8,7 @@ import { ChampionIntroInteractions } from "./admin-champion-intros";
 import { CHAMPION_EMOTES, CHAMPION_EMOTE_LABELS, type ChampionPresentationLines } from "../game/champions/types";
 import { checkCardText } from "@/lib/card-text-spelling";
 import { autoFixedText, SpellingHelper, useSpellingAuto } from "./spelling-helper";
-import { requestAdminEditorSection } from "./admin-editor-sections";
-import { Dialog, DialogContent, DialogDescription, DialogTitle } from "./ui/dialog";
+import { AdminEmbedContext, useEmbeddedEditor } from "./admin-editor-sections";
 import {
   adminFetch, Button, Chip, EditorPane, errorText, Field, Grid, ImagePick, ListPane, ListRow, Notice, NumberInput, Panel,
   EditorSectionTabs, SaveLine, Split, STATUS_KO, statusTone, Tabs, uploadAdminImage, useAdminSaveGuards, useMobileEditing, type SaveState,
@@ -31,8 +30,8 @@ const CHAMPION_SECTIONS = ["고유 · 시작 능력", "피니셔 준비", "피�
 const PRESENTATION_TAB = "연출 · 스프라이트";
 
 export function AdminChampionStudio({ onUnauthorized, advancedEditor, presentationEditor, onTestGame }: { onUnauthorized: () => void; /** The full editor, opened on this same screen. */ advancedEditor: (props: { id: string; onDone: (id?: string) => void }) => ReactNode; /** Sprites, entrance pose and finisher presentation for one champion. */ presentationEditor?: (props: { championId: string; onClose: () => void }) => ReactNode; onTestGame: (id: string) => void }) {
-  const [advanced, setAdvanced] = useState<string | null>(null);
-  const [presenting, setPresenting] = useState(false);
+  const embedded = useEmbeddedEditor([PRESENTATION_TAB]);
+  const advanced = embedded.section;
   const [list, setList] = useState<Champion[] | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [draft, setDraft] = useState<Champion | null>(null);
@@ -181,6 +180,9 @@ export function AdminChampionStudio({ onUnauthorized, advancedEditor, presentati
       window.setTimeout(() => setSave({ kind: "saved", message: `"${name}"을 미공개로 만들었어요. 이름·능력을 고친 뒤 공개하세요.` }), 30);
     } catch (e) { setSave({ kind: "error", message: errorText(e, "각성 챔피언을 만들지 못했어요.") }); }
   }
+  function reloadSelect(id?: string) {
+    void load().then((all) => { const c = all.find((x) => x.id === (id ?? draft?.id)); if (c) select(c); });
+  }
   async function remove() {
     if (!draft || !(await adminConfirm(`"${draft.name}" 챔피언을 지울까요?\n되살릴 수 없어요. 잠깐 숨기려면 "미공개"나 "비활성"을 쓰세요.`))) return;
     flush();
@@ -209,15 +211,18 @@ export function AdminChampionStudio({ onUnauthorized, advancedEditor, presentati
     <div className="ak-page">
       <Split editing={mobile.editing}
         list={<ListPane actions={<button type="button" onClick={() => void create()}>+ 새 챔피언</button>} search={q} onSearch={setQ} count={`${list.length}명 · 공개 ${list.filter((c) => c.status === "PUBLISHED").length}명`}>
-          {shown.map((c) => <ListRow key={c.id} thumb={c.imageUrl} selected={c.id === selectedId} onClick={() => select(c)} title={c.name} sub={`체력 ${c.maxHealth} · ${c.abilityName}`} badge={STATUS_KO[c.status]} tone={statusTone(c.status)} />)}
+          {shown.map((c) => <ListRow key={c.id} thumb={c.imageUrl} selected={c.id === selectedId} onClick={() => { if (c.id === selectedId) return; if (advanced) void embedded.go(null, () => select(c)); else select(c); }} title={c.name} sub={`체력 ${c.maxHealth} · ${c.abilityName}`} badge={STATUS_KO[c.status]} tone={statusTone(c.status)} />)}
         </ListPane>}
         editor={<EditorPane onBack={() => { flushNow(); mobile.back(); }} status={<SaveLine state={save} />}
           right={d && <div style={{ display: "flex", gap: 4 }}>{(["DRAFT", "PUBLISHED", "DISABLED"] as const).map((s) => <Chip key={s} on={d.status === s} onClick={() => void setStatus(s)}>{STATUS_KO[s]}</Chip>)}</div>}
           empty='왼쪽에서 챔피언을 고르거나 "+ 새 챔피언"으로 만들어 보세요. 고친 내용은 바로 저장돼요.'>
-          {d && <EditorSectionTabs sections={presentationEditor ? [...CHAMPION_SECTIONS, PRESENTATION_TAB] : CHAMPION_SECTIONS} onOpen={(label) => { flushNow(); if (label === PRESENTATION_TAB) { setPresenting(true); return; } requestAdminEditorSection(label); setAdvanced(label); }} />}
-          {d && presenting && presentationEditor && <Dialog open onOpenChange={() => {}}><DialogContent className="admin-sprite-dialog" onEscapeKeyDown={(e) => e.preventDefault()} onPointerDownOutside={(e) => e.preventDefault()}><DialogTitle className="sr-only">{d.name} 연출 · 스프라이트</DialogTitle><DialogDescription className="sr-only">대전 스프라이트, 등장 포즈, 피니셔 연출을 고쳐요.</DialogDescription>{presentationEditor({ championId: d.id, onClose: () => setPresenting(false) })}</DialogContent></Dialog>}
-          {d && advanced && <div hidden>{advancedEditor({ id: d.id, onDone: (id) => { setAdvanced(null); void load().then((all) => { const c = all.find((x) => x.id === (id ?? d.id)); if (c) select(c); }); } })}</div>}
-          {d && <div className="ak-frame-layout">
+          {d && <EditorSectionTabs sections={presentationEditor ? [...CHAMPION_SECTIONS, PRESENTATION_TAB] : CHAMPION_SECTIONS} active={advanced} onOpen={(label) => { flushNow(); void embedded.go(label); }} />}
+          {d && advanced && <AdminEmbedContext.Provider value={embedded.embed}><div key={`${d.id}:${embedded.key}:${advanced === PRESENTATION_TAB ? "sprite" : "main"}`} className="ak-embedded-editor">
+            {advanced === PRESENTATION_TAB
+              ? presentationEditor?.({ championId: d.id, onClose: () => embedded.done(d.id, reloadSelect, true) })
+              : advancedEditor({ id: d.id, onDone: (id) => embedded.done(id, reloadSelect) })}
+          </div></AdminEmbedContext.Provider>}
+          {d && !advanced && <div className="ak-frame-layout">
             <div className="ak-panel-body">
               {decision && saved.current && (
                 <div className="kst-decision">

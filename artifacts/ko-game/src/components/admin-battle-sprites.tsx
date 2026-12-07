@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useContext, useEffect, useRef, useState } from "react";
 import { useLocation } from "wouter";
 import type { BattleSprite } from "@workspace/cosmetics";
 import { sameSavedSprite } from "@/lib/sprite-save-policy";
@@ -7,7 +7,7 @@ import {
   cosmeticsRequest,
 } from "@/lib/cosmetics-client";
 import { FinisherPresentationEditor } from "./finisher-presentation-editor";
-import { useAdminMutableDraft } from "./admin-editor-sections";
+import { AdminEmbedContext, useAdminMutableDraft } from "./admin-editor-sections";
 import "./admin-battle-sprites.css";
 type Target = {
   key: string;
@@ -40,6 +40,13 @@ export function AdminBattleSprites({ championId, onClose }: { championId?: strin
   const activeKey = useRef("");
   const selected = targets.find((t) => t.key === key);
   const draft = useAdminMutableDraft({ value, uploading }, key);
+  const embed = useContext(AdminEmbedContext);
+  useEffect(() => {
+    if (!embed) return;
+    const close = async () => { if (await draft.confirm()) onClose?.(); };
+    embed.close.current = close;
+    return () => { if (embed.close.current === close) embed.close.current = null; };
+  });
   async function load() {
     setLoading(true);
     setError("");
@@ -209,7 +216,7 @@ export function AdminBattleSprites({ championId, onClose }: { championId?: strin
         </div>
       </header>
       <div className="ko-sprite-workspace-toolbar">
-        {onClose && (
+        {onClose && !embed && (
           <button type="button" className="ko-sprite-back" disabled={saving || uploading}
             onClick={async () => { if (await draft.confirm()) onClose(); }}>
             ← 챔피언 편집으로

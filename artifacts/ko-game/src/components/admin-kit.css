@@ -167,3 +167,6 @@ button.ak-section-tab:focus-visible{outline:2px solid #e3b341;outline-offset:2px
 
 /* A file field under a dragged file */
 .admin-file-drop-target{outline:2px dashed #e3b341 !important;outline-offset:3px;background-color:rgba(227,179,65,.08) !important;border-radius:8px}
+button.ak-section-tab[aria-current=page]:hover{border-color:#e3b341;background:#211b0d}
+.ak-embedded-editor{min-width:0}
+.ak-embedded-editor .ko-sprite-workspace,.ak-embedded-editor [aria-label="대전 스프라이트 관리"]{max-width:100%}
