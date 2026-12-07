@@ -30,7 +30,7 @@ function state(): GameState {
           presentationLines: {
             BEFORE_QUEST: { VICTORY: "B 승리", DEFEAT: "B 패배" },
             AFTER_QUEST: { VICTORY: "B 각성 승리" },
-            MATCHUPS: { "hero-a": { AFTER_QUEST: { VICTORY: "B 전용 승리" } } },
+            MATCHUPS: { "hero-a": { BEFORE_QUEST: { VICTORY: "B 전용 승리" } } },
           },
         },
       },
@@ -46,7 +46,7 @@ test("KO lines follow actual winner/loser IDs, quest state and existing matchup 
   s.players.reverse();
   assert.equal(koChampionLines(s)[0]!.playerId, "B");
   s.players[0]!.champion!.presentationLines!.MATCHUPS = undefined;
-  assert.equal(koChampionLines(s)[0]!.text, "B 각성 승리");
+  assert.equal(koChampionLines(s)[0]!.text, "B 승리", "완료 후 대사는 따로 쓰지 않는다");
 });
 test("no invented KO dialogue for missing lines, nonlethal surrender, unresolved or invalid results", () => {
   const s = state();

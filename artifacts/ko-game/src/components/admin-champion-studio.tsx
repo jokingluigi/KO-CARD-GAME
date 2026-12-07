@@ -44,7 +44,6 @@ export function AdminChampionStudio({ onUnauthorized, advancedEditor, presentati
   const mobile = useMobileEditing();
   const [spellAuto, setSpellAuto] = useSpellingAuto();
   const [spellUndo, setSpellUndo] = useState<{ field: string; label: string; onUndo: () => void } | null>(null);
-  const [linePhase, setLinePhase] = useState<"BEFORE_QUEST" | "AFTER_QUEST">("BEFORE_QUEST");
   const [rival, setRival] = useState("");
   const spellNames = useMemo(() => (list ?? []).map((c) => c.name), [list]);
   useEffect(() => {
@@ -255,12 +254,10 @@ export function AdminChampionStudio({ onUnauthorized, advancedEditor, presentati
               {(() => {
                 const lines = (d.presentationLines ?? {}) as ChampionPresentationLines;
                 const setLines = (next: ChampionPresentationLines) => change({ presentationLines: next } as Partial<Champion>);
-                const phase = d.hasQuest ? linePhase : "BEFORE_QUEST";
+                const phase = "BEFORE_QUEST" as const;
                 const rivals = list.filter((c) => c.id !== d.id);
                 return <>
                   <Panel title="감정표현 · 승패 대사" hint="게임 중 감정표현을 누르거나 이기고 질 때 나오는 말이에요. 빈칸이면 말하지 않아요.">
-                    {d.hasQuest && <Tabs<"BEFORE_QUEST" | "AFTER_QUEST"> value={linePhase} onChange={setLinePhase} tabs={[["BEFORE_QUEST", "피니셔 준비 전"], ["AFTER_QUEST", "피니셔 준비 후"]] as const} />}
-                    {d.hasQuest && phase === "AFTER_QUEST" && <p className="ak-hint" style={{ margin: 0 }}>‘준비 후’ 칸이 비어 있으면 ‘준비 전’ 대사를 써요.</p>}
                     <Grid>
                       {[...CHAMPION_EMOTES, "VICTORY", "DEFEAT"].map((key) => (
                         <Field key={phase + key} label={key === "VICTORY" ? "이겼을 때" : key === "DEFEAT" ? "졌을 때" : CHAMPION_EMOTE_LABELS[key as (typeof CHAMPION_EMOTES)[number]]}>
@@ -274,13 +271,13 @@ export function AdminChampionStudio({ onUnauthorized, advancedEditor, presentati
                     <div className="ak-row-actions">
                       <select className="ak-search" style={{ flex: 1, minWidth: 160 }} value={rival} onChange={(e) => setRival(e.target.value)}>
                         <option value="">상대 챔피언 고르기</option>
-                        {rivals.map((c) => { const set = lines.MATCHUPS?.[c.id]; const used = set && Object.values(set).some((v) => v && Object.values(v).some(Boolean)); return <option key={c.id} value={c.id}>{c.name}{used ? " ✓" : ""}</option>; })}
+                        {rivals.map((c) => { const set = lines.MATCHUPS?.[c.id]; const used = Boolean(set?.BEFORE_QUEST && Object.values(set.BEFORE_QUEST).some(Boolean)); return <option key={c.id} value={c.id}>{c.name}{used ? " ✓" : ""}</option>; })}
                       </select>
                     </div>
-                    {rival && (d.hasQuest ? (["BEFORE_QUEST", "AFTER_QUEST"] as const) : (["BEFORE_QUEST"] as const)).map((ph) => (
+                    {rival && (["BEFORE_QUEST"] as const).map((ph) => (
                       <Grid key={ph}>
                         {(["VICTORY", "DEFEAT"] as const).map((kind) => (
-                          <Field key={kind} label={`${d.hasQuest ? (ph === "BEFORE_QUEST" ? "준비 전 · " : "준비 후 · ") : ""}${kind === "VICTORY" ? "이겼을 때" : "졌을 때"}`}>
+                          <Field key={kind} label={kind === "VICTORY" ? "이겼을 때" : "졌을 때"}>
                             <input maxLength={120} value={lines.MATCHUPS?.[rival]?.[ph]?.[kind] ?? ""} onChange={(e) => setLines({ ...lines, MATCHUPS: { ...lines.MATCHUPS, [rival]: { ...lines.MATCHUPS?.[rival], [ph]: { ...lines.MATCHUPS?.[rival]?.[ph], [kind]: e.target.value } } } })} />
                           </Field>
                         ))}

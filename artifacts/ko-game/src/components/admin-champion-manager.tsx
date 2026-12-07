@@ -6,9 +6,9 @@ import {FinisherPublicationDialog,type FinisherPublicationCard} from './finisher
 import {FinisherLinkEditor} from "./finisher-link-editor";
 import {ChampionPreparationEditor} from './champion-preparation-editor';
 import {AdminEditorWorkspace} from './admin-editor-workspace';
-import {AdminEditorSections,useAdminDraftGuard,confirmDiscardAdminDraft} from './admin-editor-sections';
+import {AdminEditorSections,AdminEmbedContext,useAdminDraftGuard,confirmDiscardAdminDraft} from './admin-editor-sections';
 import { AWAKENING_CARD_IDS } from '@/game/champions/awakening-definitions';
-import { useCallback, useEffect, useRef, useState, type Dispatch, type SetStateAction } from "react";
+import { useCallback, useContext, useEffect, useRef, useState, type Dispatch, type SetStateAction } from "react";
 import { useLocation } from "wouter";
 import { Ban, CheckCircle2, Copy, FilePenLine, ImagePlus, Maximize2, Plus, RotateCcw, Search, Trash2, X } from "lucide-react";
 import { AdminAudioField } from "./admin-audio-field";
@@ -109,6 +109,8 @@ async function classifiedMessage(response: Response) {
 
 export function AdminChampionManager({ onUnauthorized, editOnly = false, editId, onDone }: { onUnauthorized: () => void; /** Opened from 챔피언 편집 (section tabs): only the full editor for `editId` (or ?edit=<id>). */ editOnly?: boolean; editId?: string; onDone?: (championId?: string) => void }) {
   const [, navigate] = useLocation();
+  /** 챔피언 편집 화면 안에 펼쳐져 있으면 스프라이트는 위 '연출 · 스프라이트' 탭에서 고친다. */
+  const inScreen = useContext(AdminEmbedContext) !== null;
   const { toast } = useToast();
   const [champions, setChampions] = useState<Champion[]>([]);
   const [excludedDraftChampionIds, setExcludedDraftChampionIds] = useState<string[] | null>(null);
@@ -657,16 +659,16 @@ export function AdminChampionManager({ onUnauthorized, editOnly = false, editId,
     onUploadingChange={setEntranceMusicUploading}/>
   <p className="text-xs text-neutral-400">경기 중 이 챔피언으로 교체되어 들어올 때 "챔피언 교체" 연출과 함께 재생되고, 이후 경기 배경음악으로 이어집니다. 비워 두면 기존 배경음악을 그대로 둡니다. 피니셔 준비 완료 음악이 나중에 울리면 그 음악이 우선합니다.</p>
 </div>
-<div className="md:col-span-2 border border-neutral-700 p-4"><strong>대전 스프라이트</strong><p className="my-2 text-sm text-neutral-400">등록·배치·표정 반응은 큰 전용 작업 화면에서 관리합니다.</p>{editing?<a className="inline-flex min-h-11 items-center border border-amber-700 px-3 text-amber-200" href={`/admin/battle-sprites?champion=${encodeURIComponent(editing.id)}`}>스프라이트 전용 관리 열기</a>:<p>챔피언을 먼저 저장해 주세요.</p>}</div>
+{!inScreen && <div className="md:col-span-2 border border-neutral-700 p-4"><strong>대전 스프라이트</strong><p className="my-2 text-sm text-neutral-400">등록·배치·표정 반응은 큰 전용 작업 화면에서 관리합니다.</p>{editing?<a className="inline-flex min-h-11 items-center border border-amber-700 px-3 text-amber-200" href={`/admin/battle-sprites?champion=${encodeURIComponent(editing.id)}`}>스프라이트 전용 관리 열기</a>:<p>챔피언을 먼저 저장해 주세요.</p>}</div>}
 <label className="md:col-span-2">피니셔 준비 완료 대사
   <input aria-label="피니셔 준비 완료 대사" data-testid="champion-quest-complete-line" className={input} maxLength={120} value={form.presentationLines?.QUEST_COMPLETE ?? ""} onChange={event => update("presentationLines", { ...form.presentationLines, QUEST_COMPLETE: event.target.value })} placeholder="선택 사항 · 최대 120자" />
-  <span className="mt-1 block text-xs text-neutral-400">피니셔 준비를 완료하는 순간 표시됩니다. 빈칸이면 표시하지 않으며, 완료 후 감정표현 대사와 별도로 설정합니다.</span>
+  <span className="mt-1 block text-xs text-neutral-400">피니셔 준비를 완료하는 순간 한 번 표시됩니다. 빈칸이면 표시하지 않습니다.</span>
 </label>
 <div className="md:col-span-2 grid gap-3 lg:grid-cols-2">
-          {(["BEFORE_QUEST", "AFTER_QUEST"] as const).map((phase) => (
-            <section key={phase} className="rounded-lg border border-amber-800/60 bg-neutral-900/70 p-3">
-              <h4 className="mb-2 font-black text-amber-200">{phase === "BEFORE_QUEST" ? "피니셔 준비 완료 전 대사" : "피니셔 준비 완료 후 대사"}</h4>
-              <p className="mb-3 text-xs text-neutral-400">빈칸은 대사를 재생하지 않습니다. 완료 후 대사가 비어 있으면 완료 전 대사를 사용합니다.</p>
+          {(["BEFORE_QUEST"] as const).map((phase) => (
+            <section key={phase} className="md:col-span-2 rounded-lg border border-amber-800/60 bg-neutral-900/70 p-3">
+              <h4 className="mb-2 font-black text-amber-200">감정표현 · 승패 대사</h4>
+              <p className="mb-3 text-xs text-neutral-400">빈칸은 대사를 재생하지 않습니다. 피니셔 준비를 마친 뒤에도 같은 대사를 씁니다.</p>
               {[...CHAMPION_EMOTES, "VICTORY", "DEFEAT"].map((key) => (
                 <label key={key} className="mb-2 block text-xs text-neutral-300">
                   {key === "VICTORY" ? "승리" : key === "DEFEAT" ? "패배" : CHAMPION_EMOTE_LABELS[key as typeof CHAMPION_EMOTES[number]]}
@@ -687,8 +689,7 @@ export function AdminChampionManager({ onUnauthorized, editOnly = false, editId,
               {champions.filter((champion) => champion.id !== editing?.id).map((champion) => <option key={champion.id} value={champion.id}>{champion.name}</option>)}
             </select>
             {rivalChampionId && <div className="mt-3 grid gap-3 md:grid-cols-2">
-              {(['BEFORE_QUEST', 'AFTER_QUEST'] as const).map((phase) => <div key={phase}>
-                <p className="text-xs font-bold text-amber-300">{phase === 'BEFORE_QUEST' ? '피니셔 준비 완료 전' : '피니셔 준비 완료 후'}</p>
+              {(['BEFORE_QUEST'] as const).map((phase) => <div key={phase}>
                 {(['VICTORY', 'DEFEAT'] as const).map((kind) => <label key={kind} className="mt-2 block text-xs text-neutral-300">
                   {kind === 'VICTORY' ? '승리' : '패배'}
                   <input className={input} maxLength={120} value={form.presentationLines?.MATCHUPS?.[rivalChampionId]?.[phase]?.[kind] ?? ''}

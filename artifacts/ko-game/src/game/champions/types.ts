@@ -166,19 +166,18 @@ export type ChampionPresentationLines = {
     AFTER_QUEST?: Pick<ChampionVoiceLines, 'VICTORY' | 'DEFEAT'>;
   }>;
 };
+/** 퀘스트(피니셔 준비) 완료 전후로 대사를 나누지 않는다: 늘 같은 대사를 쓴다. 예전 AFTER_QUEST 값은 무시한다. */
 export function championVoiceLine(
   lines: ChampionPresentationLines | undefined,
-  questCompleted: boolean,
+  _questCompleted: boolean,
   kind: ChampionEmote | 'VICTORY' | 'DEFEAT',
   opponentChampionId?: string,
 ): string | null {
   if (opponentChampionId && (kind === 'VICTORY' || kind === 'DEFEAT')) {
-    const matchup = lines?.MATCHUPS?.[opponentChampionId];
-    const special = questCompleted ? matchup?.AFTER_QUEST?.[kind] || matchup?.BEFORE_QUEST?.[kind] : matchup?.BEFORE_QUEST?.[kind];
+    const special = lines?.MATCHUPS?.[opponentChampionId]?.BEFORE_QUEST?.[kind];
     if (special?.trim()) return special.trim();
   }
-  const phase = questCompleted ? lines?.AFTER_QUEST : lines?.BEFORE_QUEST;
-  return phase?.[kind]?.trim() || (questCompleted ? lines?.BEFORE_QUEST?.[kind]?.trim() : '') || null;
+  return lines?.BEFORE_QUEST?.[kind]?.trim() || null;
 }
 
 /** Quest completion grants finishers; explicit card-driven replacements remain valid. */
