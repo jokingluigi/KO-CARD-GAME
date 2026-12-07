@@ -674,36 +674,3 @@ export function withSpriteFrame(
     states,
   };
 }
-
-/**
- * 각성 세트를 독립 챔피언용 기본 세트로 꺼낸다. 원본은 건드리지 않는다.
- * 각성 세트에 기본 포즈가 없으면 원본의 각성 전환 포즈를 기본으로 쓴다.
- */
-export function splitAwakenedSprite(config: BattleSprite): BattleSprite | null {
-  const awake = config.awakened;
-  if (!awake || !Object.keys(awake.frames).length) return null;
-  const frames: Record<string, SpriteFrame> = {};
-  for (const [key, frame] of Object.entries(awake.frames)) frames[key] = cloneFrame(frame);
-  if (!frames.default) {
-    const fallback = config.frames[config.reactions.AWAKEN ?? "awaken"] ?? Object.values(frames)[0];
-    if (!fallback) return null;
-    frames.default = cloneFrame(fallback);
-  }
-  const {
-    awakened: _a,
-    awakening: _w,
-    finishers: _f,
-    ...rest
-  } = awake;
-  const reactions = { ...awake.reactions };
-  if (reactions.AWAKEN) delete reactions.AWAKEN;
-  return {
-    ...rest,
-    version: 1,
-    motion: awake.motion ?? config.motion,
-    effects: awake.effects ?? config.effects,
-    emotes: awake.emotes ?? config.emotes,
-    frames,
-    reactions,
-  };
-}
