@@ -1,3 +1,4 @@
+import {NEW_CHAMPION_PORTRAIT_DISPLAY} from '../lib/champion-portrait-display';
 import {ChampionUsageSelect} from './champion-usage-select';
 import { adminConfirm } from "./admin-confirm";
 import {championUsageType,CHAMPION_USAGE_LABELS,type ChampionUsageType} from '@workspace/game-engine';
@@ -136,6 +137,7 @@ export function AdminChampionManager({ onUnauthorized, editOnly = false, editId,
   const [portraitLocalUrl, setPortraitLocalUrl] = useState<string | null>(null);
   const [basicPortraitUploading, setBasicPortraitUploading] = useState(false);
   const [portraitUploading, setPortraitUploading] = useState(false);
+  const basicPortraitDisplay = basicPortraitUploading ? NEW_CHAMPION_PORTRAIT_DISPLAY : form;
   const [entranceMusicUploading, setEntranceMusicUploading] = useState(false);
   type IntroReference = { name: string | null; status: Status | null; state: "MISSING" | Status };
   type IntroInteraction = {
@@ -476,10 +478,9 @@ export function AdminChampionManager({ onUnauthorized, editOnly = false, editId,
           imageAssetId: string; imageUrl: string; imageUploadToken: string;
         };
         if (kind === "basic") {
-          update("imageAssetId", asset.imageAssetId);
-          update("imageUrl", asset.imageUrl);
-          update("imageUploadToken", asset.imageUploadToken);
-          update("imageFileName", file.name);
+          replaceForm({ ...formRef.current, ...NEW_CHAMPION_PORTRAIT_DISPLAY,
+            imageAssetId: asset.imageAssetId, imageUrl: asset.imageUrl,
+            imageUploadToken: asset.imageUploadToken, imageFileName: file.name });
           setMessageText("기본 초상화를 업로드했습니다. 저장하면 적용됩니다.");
         } else {
           update("questCompletedPortraitAssetId", asset.imageAssetId);
@@ -713,11 +714,11 @@ export function AdminChampionManager({ onUnauthorized, editOnly = false, editId,
                   src={basicPortraitLocalUrl ?? form.imageUrl}
                   alt={form.name || "챔피언 초상화"}
                   className="h-44 w-32 rounded border border-neutral-700"
-                  imageDisplayMode={form.imageDisplayMode}
-                  imageScale={form.imageScale}
-                  imagePositionX={form.imagePositionX}
-                  imagePositionY={form.imagePositionY}
-                  interactive
+                  imageDisplayMode={basicPortraitDisplay.imageDisplayMode}
+                  imageScale={basicPortraitDisplay.imageScale}
+                  imagePositionX={basicPortraitDisplay.imagePositionX}
+                  imagePositionY={basicPortraitDisplay.imagePositionY}
+                  interactive={!basicPortraitUploading}
                   showHint={Boolean(basicPortraitLocalUrl || form.imageUrl)}
                    onPositionChange={(position) => replaceForm({ ...formRef.current, ...position })}
                 />
@@ -743,12 +744,13 @@ export function AdminChampionManager({ onUnauthorized, editOnly = false, editId,
                     )}
                   </div>
                   <ChampionImageDisplayControls
-                    settings={form}
+                    settings={basicPortraitDisplay}
+                    disabled={basicPortraitUploading}
                      onChange={(patch) => replaceForm({ ...formRef.current, ...patch })}
                   />
                 </div>
               </div>
-              <p className="mt-2 text-[10px] text-neutral-600">PNG, JPG, JPEG, WEBP · 저장 전 미리보기</p>
+              <p className="mt-2 text-[10px] text-neutral-600">새 초상화는 전체 보기·100%·가운데로 시작합니다. 등록 후 직접 조절할 수 있습니다. PNG, JPG, JPEG, WEBP · 저장 전 미리보기</p>
               <input
                 ref={basicPortraitInputRef}
                 type="file"
@@ -830,7 +832,7 @@ export function AdminChampionManager({ onUnauthorized, editOnly = false, editId,
        <p className="mt-4 text-xs text-neutral-400">효과 설명은 표시용이며 실제 동작은 저장된 효과 설정을 사용합니다.</p>
       </div>
       <aside className="admin-editor-preview admin-workbench-summary" aria-label="챔피언 미리보기">
-       <h4>챔피언 정보 미리보기</h4><div className="admin-workbench-summary-art">{basicPortraitLocalUrl||form.imageUrl?<CardArtwork src={basicPortraitLocalUrl??form.imageUrl!} alt={form.name||'챔피언'} className="h-full w-full" imageDisplayMode={form.imageDisplayMode} imageScale={form.imageScale} imagePositionX={form.imagePositionX} imagePositionY={form.imagePositionY}/>:<span>이미지를 등록하면 여기에 표시됩니다.</span>}</div>
+       <h4>챔피언 정보 미리보기</h4><div className="admin-workbench-summary-art">{basicPortraitLocalUrl||form.imageUrl?<CardArtwork src={basicPortraitLocalUrl??form.imageUrl!} alt={form.name||'챔피언'} className="h-full w-full" imageDisplayMode={basicPortraitDisplay.imageDisplayMode} imageScale={basicPortraitDisplay.imageScale} imagePositionX={basicPortraitDisplay.imagePositionX} imagePositionY={basicPortraitDisplay.imagePositionY}/>:<span>이미지를 등록하면 여기에 표시됩니다.</span>}</div>
        <h5>{form.name||'새 챔피언'}</h5><dl><div><dt>최대 체력</dt><dd>{form.maxHealth}</dd></div><div><dt>능력 비용</dt><dd>{form.abilityCost} 골드</dd></div></dl>
        <strong>고유 능력</strong><p>{form.abilityText||'능력 설명을 입력하세요.'}</p>{form.hasQuest&&<><h5>피니셔 준비</h5><p>{form.questText||'준비 조건을 입력하세요.'}</p></>}
        <p>표시 설정과 입력 내용을 확인하는 미리보기입니다. 전투 판정은 실행하지 않습니다.</p>
@@ -868,12 +870,14 @@ function EffectField({title,value,onChange}:{title:string;value:string;onChange:
 function ChampionImageDisplayControls({
   settings,
   onChange,
+  disabled = false,
 }: {
   settings: Pick<ImageDisplaySettings, "imageDisplayMode" | "imageScale" | "imagePositionX" | "imagePositionY">;
   onChange: (patch: Partial<ImageDisplaySettings>) => void;
+  disabled?: boolean;
 }) {
   return (
-    <div className="space-y-3 rounded border border-neutral-800 bg-neutral-950/50 p-3">
+    <fieldset disabled={disabled} className="space-y-3 rounded border border-neutral-800 bg-neutral-950/50 p-3">
       <div className="text-xs font-bold text-neutral-400">이미지 표시 설정</div>
       <div className="grid grid-cols-3 gap-2">
         {([
@@ -949,7 +953,7 @@ function ChampionImageDisplayControls({
           <Maximize2 className="h-3.5 w-3.5" /> 이미지 전체 보기
         </button>
       </div>
-    </div>
+    </fieldset>
   );
 }
 

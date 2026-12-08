@@ -1,3 +1,4 @@
+import {NEW_CHAMPION_PORTRAIT_DISPLAY} from '../lib/champion-portrait-display';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { adminConfirm } from "./admin-confirm";
 import { parseBattleSprite, splitAwakenedSprite } from "@workspace/cosmetics";
@@ -198,7 +199,7 @@ export function AdminChampionStudio({ onUnauthorized, advancedEditor, presentati
   async function upload(file: File) {
     if (!draft) return;
     setUploading(true);
-    try { const a = await uploadAdminImage(file, onUnauthorized); flush(); const next = { ...draft, imageAssetId: a.imageAssetId, imageUrl: a.imageUrl, imageUploadToken: a.imageUploadToken } as Champion; setDraft(next); await persist(next, "초상화를 바꿨어요"); }
+    try { const a = await uploadAdminImage(file, onUnauthorized); flush(); const next = { ...draft, ...NEW_CHAMPION_PORTRAIT_DISPLAY, imageAssetId: a.imageAssetId, imageUrl: a.imageUrl, imageUploadToken: a.imageUploadToken } as Champion; setDraft(next); await persist(next, "초상화를 바꿨어요"); }
     catch (e) { setSave({ kind: "error", message: errorText(e, "그림을 올리지 못했어요.") }); }
     finally { setUploading(false); }
   }
@@ -313,6 +314,7 @@ export function AdminChampionStudio({ onUnauthorized, advancedEditor, presentati
             <div className="ak-frame-preview" style={{ display: "flex", flexDirection: "column", gap: 8 }}>
               {d.imageUrl ? <CardArtwork src={d.imageUrl} alt="" className="aspect-[3/4] w-full rounded-lg" imageDisplayMode={d.imageDisplayMode} imageScale={d.imageScale} imagePositionX={d.imagePositionX} imagePositionY={d.imagePositionY} /> : <div className="ak-empty" style={{ padding: 30, border: "1px dashed #333944", borderRadius: 8 }}>초상화 없음</div>}
               <ImagePick label="초상화 바꾸기" busy={uploading} onFile={(f) => void upload(f)} />
+              <p className="text-xs text-neutral-400">새 초상화는 전체 보기·100%·가운데로 시작해요. 이미지 탭에서 직접 조절할 수 있어요.</p>
               <div className="kst-tools">
                 <button type="button" onClick={() => { flushNow(); onTestGame(d.id); }}>테스트 게임</button>
                 <button type="button" onClick={() => void duplicate()}>복제</button>
