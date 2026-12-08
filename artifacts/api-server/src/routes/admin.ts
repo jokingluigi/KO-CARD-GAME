@@ -1804,7 +1804,7 @@ router.post("/champions", async (request, response): Promise<void> => {
   const champion = await db.transaction(async transaction => {
     if (validAwakeningQuestConfig(input.questCondition?.awakening)) await ensureAwakeningCards(transaction);
     const [created] = await transaction.insert(championsTable).values({
-      id: key??randomUUID(), ...championValues, status: "DRAFT", version: 1,
+      id: key??randomUUID(), ...championValues, status: "DISABLED", version: 1,
     }).onConflictDoNothing({target:championsTable.id}).returning();
     if(created)return created;
     if(!key)return null;
@@ -1976,7 +1976,7 @@ router.post("/champions/:id/duplicate", async (request, response): Promise<void>
   if (!source) { response.status(404).json({ message: "챔피언을 찾을 수 없습니다." }); return; }
   const { id: _id, createdAt: _createdAt, updatedAt: _updatedAt, ...copy } = source;
   const [champion] = await db.insert(championsTable).values({
-    ...copy, id: randomUUID(), name: `${source.name} Copy`, status: "DRAFT", version: 1,
+    ...copy, id: randomUUID(), name: `${source.name} Copy`, status: "DISABLED", version: 1,
   }).returning();
   response.status(201).json({ champion });
 });
@@ -3002,7 +3002,7 @@ router.post("/cards", async (request, response): Promise<void> => {
     .values({
       id: randomUUID(),
       ...cardValues,
-      status: "DRAFT",
+      status: "DISABLED",
       version: 1,
     })
     .returning();
@@ -3222,7 +3222,7 @@ router.post("/cards/:id/duplicate", async (request, response): Promise<void> => 
       ...source,
       id: randomUUID(),
       name: `${source.name} Copy`,
-      status: "DRAFT",
+      status: "DISABLED",
       version: 1,
       createdAt: new Date(),
       updatedAt: new Date(),

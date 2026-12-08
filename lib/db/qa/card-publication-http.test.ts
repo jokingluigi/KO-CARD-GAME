@@ -6,6 +6,7 @@ import { eq } from 'drizzle-orm';
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
+import { randomUUID } from 'node:crypto';
 import * as schema from '../src/schema';
 process.env.DATABASE_URL='postgresql://unused:unused@127.0.0.1:1/unused';
 const pg=new PGlite(),database=drizzle(pg,{schema});
@@ -56,4 +57,84 @@ test('public dependent safety remains enforced when attempting to unpublish',asy
 });
 test('champion uses the same existing unpublished state without changing its ability',async()=>{
  for(const value of ['DRAFT','PUBLISHED']){const r=await request('/admin/champions/status-champion/status','ADMIN','POST',{status:value});assert.equal(r.status,200);assert.equal(r.body.champion.status,value);assert.equal(r.body.champion.abilityName,'검증 능력');}
+});
+
+test('new and duplicated wrestler/spell cards start disabled and token flags round-trip independently of legendary grade', async () => {
+ for (const cardType of ['WRESTLER', 'TECHNIQUE']) {
+  const input = {
+   ...base, name: `새 카드 ${cardType}`, cardType,
+   attack: cardType === 'WRESTLER' ? 2 : 0, health: cardType === 'WRESTLER' ? 4 : 0,
+   rarity: cardType === 'WRESTLER' ? 'LEGENDARY' : 'EPIC',
+   isToken: false, isChampionToken: false,
+   effectId: 'STRUCTURED_EFFECTS_V1', effectConfig: { effects: [] },
+   status: 'PUBLISHED',
+  };
+  const made = await request('/admin/cards', 'ADMIN', 'POST', input);
+  assert.equal(made.status, 201, JSON.stringify(made.body));
+  const card = made.body.card;
+  assert.equal(card.status, 'DISABLED');
+  assert.ok(!(await request('/cards')).body.cards.some((c: any) => c.id === card.id));
+
+  const token = await request(`/admin/cards/${card.id}`, 'ADMIN', 'PATCH', {
+   ...card, rarity: 'LEGENDARY', isToken: true, isChampionToken: true,
+  });
+  assert.equal(token.status, 200, JSON.stringify(token.body));
+  assert.equal(token.body.card.status, 'DISABLED');
+  assert.equal(token.body.card.rarity, 'LEGENDARY');
+  assert.equal(token.body.card.isToken, true);
+  assert.equal(token.body.card.isChampionToken, true);
+  for (const key of ['cardType', 'cost', 'attack', 'health', 'text', 'effectId', 'effectConfig']) {
+   assert.deepEqual(token.body.card[key], card[key]);
+  }
+
+  assert.equal((await status(card.id, 'PUBLISHED')).status, 200);
+  const source = (await database.select().from(schema.cardsTable).where(eq(schema.cardsTable.id, card.id)))[0]!;
+  const copy = await request(`/admin/cards/${card.id}/duplicate`, 'ADMIN', 'POST');
+  assert.equal(copy.status, 201);
+  assert.notEqual(copy.body.card.id, card.id);
+  assert.equal(copy.body.card.status, 'DISABLED');
+  for (const key of ['rarity', 'isToken', 'isChampionToken', 'cardType', 'effectConfig']) {
+   assert.deepEqual(copy.body.card[key], source[key as keyof typeof source]);
+  }
+  assert.deepEqual((await database.select().from(schema.cardsTable).where(eq(schema.cardsTable.id, card.id)))[0], source);
+
+  const detached = await request(`/admin/cards/${copy.body.card.id}`, 'ADMIN', 'PATCH', {
+   ...copy.body.card, rarity: cardType === 'WRESTLER' ? 'NORMAL' : 'EPIC', isToken: false, isChampionToken: false,
+  });
+  assert.equal(detached.status, 200);
+  assert.equal(detached.body.card.isToken, false);
+  assert.equal(detached.body.card.isChampionToken, false);
+  assert.equal(detached.body.card.status, 'DISABLED');
+ }
+});
+
+test('new champions start disabled, idempotent retries preserve state, and published champions duplicate into disabled copies', async () => {
+ const input = { name: '생성 상태 검증 챔피언', maxHealth: 20, abilityName: '검증 능력', abilityCost: 1, abilityText: '', abilityEffects: {}, hasQuest: false, status: 'PUBLISHED' };
+ const key = randomUUID();
+ const create = async () => {
+  const response = await fetch(origin + '/api/admin/champions', {
+   method: 'POST', headers: { 'Content-Type': 'application/json', Cookie: cookies.ADMIN!, 'Idempotency-Key': key }, body: JSON.stringify(input),
+  });
+  return { status: response.status, body: await response.json() };
+ };
+ const made = await create();
+ assert.equal(made.status, 201, JSON.stringify(made.body));
+ assert.equal(made.body.champion.status, 'DISABLED');
+ assert.ok(!(await request('/champions')).body.champions.some((c: any) => c.id === key));
+ const replay = await create();
+ assert.equal(replay.status, 200);
+ assert.equal(replay.body.replayed, true);
+ assert.equal(replay.body.champion.status, 'DISABLED');
+ assert.equal(replay.body.champion.id, key);
+ const published = await request(`/admin/champions/${key}/status`, 'ADMIN', 'POST', { status: 'PUBLISHED' });
+ assert.equal(published.status, 200, JSON.stringify(published.body));
+ const afterPublishReplay = await create();
+ assert.equal(afterPublishReplay.body.champion.status, 'PUBLISHED');
+ const source = (await database.select().from(schema.championsTable).where(eq(schema.championsTable.id, key)))[0]!;
+ const duplicate = await request(`/admin/champions/${key}/duplicate`, 'ADMIN', 'POST');
+ assert.equal(duplicate.status, 201);
+ assert.equal(duplicate.body.champion.status, 'DISABLED');
+ assert.notEqual(duplicate.body.champion.id, key);
+ assert.deepEqual(duplicate.body.champion.abilityEffects, source.abilityEffects);
+ assert.deepEqual((await database.select().from(schema.championsTable).where(eq(schema.championsTable.id, key)))[0], source);
 });

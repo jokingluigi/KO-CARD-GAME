@@ -366,7 +366,7 @@ export function AdminCardManager({
         return;
       }
       if (!response.ok) throw new Error(await responseMessage(response));
-      setMessage(editingCard ? "카드를 수정했습니다." : "새 카드를 미공개로 생성했습니다.");
+      setMessage(editingCard ? "카드를 수정했습니다." : "새 카드를 비활성으로 생성했습니다.");
       clearLocalPreview();
       setIsFormOpen(false);
       setAuditResults(null);
@@ -524,7 +524,7 @@ export function AdminCardManager({
     <div>
       {editOnly && !isFormOpen && <div className="p-10 text-center text-sm text-neutral-500">카드를 여는 중…</div>}
       {isFormOpen && (
-        <AdminEditorWorkspace inlinePreview title={editingCard ? `${preview.name || '카드'} 편집` : '새 카드 만들기'} description={editingCard ? `현재 버전 v${editingCard.version} · 저장하면 변경 내용이 반영됩니다.` : '기본 정보와 효과를 설정하세요. 새 카드는 미공개로 저장됩니다.'} dirty={adminDraftDirty} isNew={!editingCard} busy={busyId!==null} uploading={isUploadingImage} error={error} onClose={closeForm} onSave={()=>void form.handleSubmit(submitCard,errors=>{const key=Object.keys(errors)[0];setError('입력값을 확인하세요. 이름과 수치 항목은 필수입니다.');requestAnimationFrame(()=>document.querySelector<HTMLElement>(`[data-admin-workbench] [name="${key}"]`)?.dispatchEvent(new CustomEvent('ko-admin-reveal-field',{bubbles:true})));})()}>
+        <AdminEditorWorkspace inlinePreview title={editingCard ? `${preview.name || '카드'} 편집` : '새 카드 만들기'} description={editingCard ? `현재 버전 v${editingCard.version} · 저장하면 변경 내용이 반영됩니다.` : '기본 정보와 효과를 설정하세요. 새 카드는 비활성으로 저장됩니다.'} dirty={adminDraftDirty} isNew={!editingCard} busy={busyId!==null} uploading={isUploadingImage} error={error} onClose={closeForm} onSave={()=>void form.handleSubmit(submitCard,errors=>{const key=Object.keys(errors)[0];setError('입력값을 확인하세요. 이름과 수치 항목은 필수입니다.');requestAnimationFrame(()=>document.querySelector<HTMLElement>(`[data-admin-workbench] [name="${key}"]`)?.dispatchEvent(new CustomEvent('ko-admin-reveal-field',{bubbles:true})));})()}>
              <div className="admin-workbench-columns">
              <form onSubmit={form.handleSubmit(submitCard,errors=>{const key=Object.keys(errors)[0];setError('입력값을 확인하세요. 이름과 수치 항목은 필수입니다.');requestAnimationFrame(()=>document.querySelector<HTMLElement>(`[data-admin-workbench] [name="${key}"]`)?.dispatchEvent(new CustomEvent('ko-admin-reveal-field',{bubbles:true})));})}>
              <div className="admin-workbench-fields grid gap-4 md:grid-cols-2">

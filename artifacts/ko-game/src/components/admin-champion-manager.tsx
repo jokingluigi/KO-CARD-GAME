@@ -284,7 +284,7 @@ export function AdminChampionManager({ onUnauthorized, editOnly = false, editId,
       setEditing(saved);
       setIntroInteractions(current=>current.map(row=>({...row,...(row.championOneId===saved.id?{championOneReference:{...row.championOneReference,name:saved.name,status:saved.status,state:saved.status}}:{}),...(row.championTwoId===saved.id?{championTwoReference:{...row.championTwoReference,name:saved.name,status:saved.status,state:saved.status}}:{})})));
       if(publishFinisherCards)setTokenCards(current=>current.map(c=>publishFinisherCards.some(p=>p.id===c.id)?{...c,status:'PUBLISHED'}:c));
-      setMessageText(editing ? "챔피언을 수정했습니다." : "새 챔피언을 미공개로 저장했습니다.");
+      setMessageText(editing ? "챔피언을 수정했습니다." : "새 챔피언을 비활성으로 저장했습니다.");
       setOpen(false);
       setPublicationCards(null);
       if (editOnly) window.setTimeout(() => onDone?.(saved.id), 60);
@@ -536,7 +536,7 @@ export function AdminChampionManager({ onUnauthorized, editOnly = false, editId,
     {editOnly && !open && <div className="p-10 text-center text-sm text-neutral-500">챔피언을 여는 중…</div>}
     {!editOnly && <>
     <div className="mb-5 flex items-end justify-between">
-      <div><p className="text-sm text-neutral-400">새 챔피언은 미공개로 만들어지고, 처음 체력은 20이에요.</p></div>
+      <div><p className="text-sm text-neutral-400">새 챔피언은 비활성으로 만들어지고, 처음 체력은 20이에요.</p></div>
       <button onClick={() => editor()} className="flex gap-2 rounded bg-primary px-4 py-2.5 text-sm font-black text-black"><Plus className="h-4 w-4"/> 새 챔피언</button>
     </div>
 
@@ -575,7 +575,7 @@ export function AdminChampionManager({ onUnauthorized, editOnly = false, editId,
     </article>)}</div>
 <div className="admin-pagination"><button disabled={!listPage} onClick={()=>setListPage(p=>p-1)}>이전</button><span>{listPage+1} / {Math.max(1,Math.ceil(champions.length/20))} · {champions.length}명</span><button disabled={(listPage+1)*20>=champions.length} onClick={()=>setListPage(p=>p+1)}>다음</button></div>
     </>}
-    {open && <AdminEditorWorkspace title={editing ? `${form.name || '챔피언'} 편집` : '새 챔피언 만들기'} description={editing ? `현재 버전 v${editing.version} · 능력, 이미지, 대사를 한곳에서 편집합니다.` : '기본 정보와 능력을 설정하세요. 새 챔피언은 미공개로 저장됩니다.'} dirty={adminDraftDirty} isNew={!editing} busy={busy} uploading={basicPortraitUploading||portraitUploading||entranceMusicUploading} error={error} onClose={closeEditor} onSave={()=>void save()}>
+    {open && <AdminEditorWorkspace title={editing ? `${form.name || '챔피언'} 편집` : '새 챔피언 만들기'} description={editing ? `현재 버전 v${editing.version} · 능력, 이미지, 대사를 한곳에서 편집합니다.` : '기본 정보와 능력을 설정하세요. 새 챔피언은 비활성으로 저장됩니다.'} dirty={adminDraftDirty} isNew={!editing} busy={busy} uploading={basicPortraitUploading||portraitUploading||entranceMusicUploading} error={error} onClose={closeEditor} onSave={()=>void save()}>
       <div className="admin-workbench-columns"><div className="admin-workbench-fields">
         <details className="admin-champion-advanced"><summary>특수 인트로 관계</summary>
         {editing && <section className="mb-4 rounded border border-neutral-800 bg-neutral-900/50 p-3">

@@ -83,17 +83,31 @@ test('tag administration requires admin and keeps empty tags',async()=>{
  assert.equal((await request('/admin/tags','POST',{name:' '})).status,400);
  const created=await request('/admin/cards','POST',cardInput);assert.equal(created.status,201,JSON.stringify(created.body));card=created.body.card;
  const spell=await request('/admin/cards','POST',{...cardInput,name:'Spell',cardType:'TECHNIQUE',attack:0,health:0});assert.equal(spell.status,201);technique=spell.body.card;
- const list=await request('/admin/tags');assert.ok(list.body.tags.includes('기존 태그'));assert.ok(list.body.cards.some((c:any)=>c.id===card.id));assert.ok(!list.body.cards.some((c:any)=>c.id===technique.id));
+ const list=await request('/admin/tags');assert.ok(list.body.tags.includes('기존 태그'));assert.ok(list.body.cards.some((c:any)=>c.id===card.id));assert.ok(list.body.cards.some((c:any)=>c.id===technique.id&&c.cardType==='TECHNIQUE'));assert.ok(list.body.cards.some((c:any)=>c.id===card.id&&c.cardType==='WRESTLER'));
 });
 test('tag attach/detach is idempotent and preserves card effects, stats and other tags',async()=>{
- const path='/admin/tags/'+encodeURIComponent('동료 / A')+'/cards/'+card.id;
+ for(const original of [card,technique]){
+ const path='/admin/tags/'+encodeURIComponent('동료 / A')+'/cards/'+original.id;
  const add=await request(path,'PATCH',{attached:true});assert.equal(add.status,200,JSON.stringify(add.body));assert.deepEqual(add.body.card.tags,['기존 태그','동료 / A']);const version=add.body.card.version;
  const duplicate=await request(path,'PATCH',{attached:true});assert.equal(duplicate.body.card.version,version);assert.deepEqual(duplicate.body.card.tags,add.body.card.tags);
- const remove=await request(path,'PATCH',{attached:false});assert.deepEqual(remove.body.card.tags,['기존 태그']);assert.ok((await request('/admin/tags')).body.tags.includes('동료 / A'));
- for(const field of ['cost','attack','health','text','effectConfig','status'])assert.deepEqual(remove.body.card[field],card[field]);
- assert.equal((await request('/admin/tags/'+encodeURIComponent('동료 / A')+'/cards/'+technique.id,'PATCH',{attached:true})).status,404);
+ const remove=await request(path,'PATCH',{attached:false});assert.equal(remove.status,200);assert.deepEqual(remove.body.card.tags,['기존 태그']);
+ const duplicateRemove=await request(path,'PATCH',{attached:false});assert.equal(duplicateRemove.body.card.version,remove.body.card.version);
+ for(const field of ['cardType','cost','attack','health','text','effectConfig','status'])assert.deepEqual(remove.body.card[field],original[field]);
+ }
+ assert.ok((await request('/admin/tags')).body.tags.includes('동료 / A'));
+ const path='/admin/tags/'+encodeURIComponent('동료 / A')+'/cards/'+card.id;
  assert.equal((await request(path,'PATCH',{attached:'yes'})).status,400);
  assert.equal((await request('/admin/tags/missing/cards/'+card.id,'PATCH',{attached:true})).status,404);
+});
+test('mixed wrestler/spell bulk edits are idempotent, preserve rules and reject missing cards atomically',async()=>{
+ await request('/admin/tags','POST',{name:'일괄 검사'});const path='/admin/tags/'+encodeURIComponent('일괄 검사')+'/cards';
+ const read=async()=>{const rows=(await request('/admin/cards')).body.cards;return [card,technique].map(c=>rows.find((r:any)=>r.id===c.id));};
+ const before=await read();const add=await request(path,'PATCH',{cardIds:[card.id,technique.id,technique.id],attached:true});assert.equal(add.status,200,JSON.stringify(add.body));assert.equal(add.body.affectedCards,2);assert.equal(add.body.selectedCards,2);
+ const added=await read();for(let i=0;i<2;i++){assert.ok(added[i].tags.includes('일괄 검사'));assert.equal(added[i].version,before[i].version+1);for(const field of ['cardType','cost','attack','health','text','effectConfig','status'])assert.deepEqual(added[i][field],before[i][field]);}
+ assert.equal((await request(path,'PATCH',{cardIds:[card.id,technique.id],attached:true})).body.affectedCards,0);assert.deepEqual(await read(),added);
+ const removed=await request(path,'PATCH',{cardIds:[card.id,technique.id],attached:false});assert.equal(removed.status,200);assert.equal(removed.body.affectedCards,2);const detached=await read();assert.ok(detached.every(c=>!c.tags.includes('일괄 검사')));
+ assert.equal((await request(path,'PATCH',{cardIds:[card.id,technique.id],attached:false})).body.affectedCards,0);assert.deepEqual(await read(),detached);
+ assert.equal((await request(path,'PATCH',{cardIds:[card.id,technique.id,'missing-card'],attached:true})).status,404);assert.deepEqual(await read(),detached);
 });
 test('different tags can be attached concurrently without losing either',async()=>{
  for(const name of ['하나','둘'])await request('/admin/tags','POST',{name});
@@ -117,7 +131,7 @@ test('ordinary user cannot change tag catalog or memberships',async()=>{
  await database.insert(schema.usersTable).values({id:'tag-user',email:'user@tags.invalid',nickname:'User',passwordHash:await hashPassword('TagUserPassword123'),role:'USER'});
  const adminCookie=cookie;cookie='';assert.equal((await request('/auth/login','POST',{email:'user@tags.invalid',password:'TagUserPassword123'})).status,200);
  assert.equal((await request('/admin/tags')).status,403);assert.equal((await request('/admin/tags','POST',{name:'blocked'})).status,403);
- assert.equal((await request('/admin/tags/'+encodeURIComponent('하나')+'/cards/'+card.id,'PATCH',{attached:false})).status,403);
+ assert.equal((await request('/admin/tags/'+encodeURIComponent('하나')+'/cards/'+technique.id,'PATCH',{attached:false})).status,403);assert.equal((await request('/admin/tags/'+encodeURIComponent('하나')+'/cards','PATCH',{cardIds:[card.id,technique.id],attached:true})).status,403);
  assert.equal((await request('/admin/tags/'+encodeURIComponent('하나'),'DELETE')).status,403);cookie=adminCookie;
 });
 test('additive tag migration backfills legacy tags and is safe to repeat',async()=>{

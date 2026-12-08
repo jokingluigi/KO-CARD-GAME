@@ -4,6 +4,7 @@ import { EditorSectionTabs, useAdminSaveGuards } from "./admin-kit";
 import { AdminEmbedContext, useEmbeddedEditor } from "./admin-editor-sections";
 import { CardRenderer } from "./card-renderer";
 import { cardRecordToDefinition, type PublishedCardRecord } from "../game/cards/published-cards";
+import { allowedCardRarities, CARD_RARITY_LABELS, isTokenCard } from "../game/cards/types";
 import { sameCardEffects, summarizeCardEffects } from "../lib/card-effect-summary";
 import { useTagLabels } from "../lib/tag-labels";
 import "./admin-card-studio.css";
@@ -194,7 +195,7 @@ export function AdminCardStudio({ onUnauthorized, advancedEditor, onTestGame }: 
     const card = ((await response.json()) as { card: CardRow }).card;
     setCards((list) => [card, ...(list ?? [])]);
     select(card);
-    setSave({ kind: "saved", message: "새 카드를 미공개로 만들었어요. 이름부터 바꿔 주세요." });
+    setSave({ kind: "saved", message: "새 카드를 비활성으로 만들었어요. 이름부터 바꿔 주세요." });
   }
 
   async function uploadImage(file: File) {
@@ -229,7 +230,7 @@ export function AdminCardStudio({ onUnauthorized, advancedEditor, onTestGame }: 
       const list = await load();
       const copy = body.card ? list?.find((c) => c.id === body.card!.id) : list?.filter((c) => c.name.startsWith(draft.name) && c.id !== draft.id).sort((a, b) => String(b.updatedAt).localeCompare(String(a.updatedAt)))[0];
       if (copy) select(copy);
-      setSave({ kind: "saved", message: "복제했어요. 복사본은 미공개예요." });
+      setSave({ kind: "saved", message: "복제했어요. 복사본은 비활성 상태예요." });
     } catch { setSave({ kind: "error", message: "복제하지 못했어요." }); }
     finally { setBusy(false); }
   }
@@ -392,8 +393,22 @@ export function AdminCardStudio({ onUnauthorized, advancedEditor, onTestGame }: 
               <label className="kst-field"><span>이름</span><input value={draft.name} onChange={(e) => change({ name: e.target.value })} /></label>
               <div className="kst-row">
                 <label className="kst-field"><span>종류</span><select value={draft.cardType} onChange={(e) => change({ cardType: e.target.value as CardRow["cardType"] }, 0)}><option value="WRESTLER">선수</option><option value="TECHNIQUE">기술</option></select></label>
-                <label className="kst-field"><span>등급</span><select value={String(draft.rarity ?? "NORMAL")} onChange={(e) => change({ rarity: e.target.value as never }, 0)}>{RARITIES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></label>
+                <label className="kst-field"><span>등급</span><select value={String(draft.rarity ?? "NORMAL")} onChange={(e) => change({ rarity: e.target.value as never }, 0)}>{allowedCardRarities(draft.cardType).map((rarity) => <option key={rarity} value={rarity}>{CARD_RARITY_LABELS[rarity]}</option>)}</select></label>
               </div>
+              <fieldset className="kst-field kst-token-settings">
+                <legend>토큰 설정</legend>
+                <div className="kst-row">
+                  <label className="kst-inline"><input type="checkbox" checked={isTokenCard(draft)} onChange={(e) => {
+                    const isToken = e.target.checked;
+                    change({ isToken, isChampionToken: isToken && draft.isChampionToken,
+                      ...(!isToken && draft.rarity === "TOKEN" ? { rarity: draft.cardType === "TECHNIQUE" ? "EPIC" : "NORMAL" } : {}),
+                    }, 0);
+                  }} />토큰 카드</label>
+                  <label className="kst-inline"><input type="checkbox" checked={Boolean(draft.isChampionToken)} onChange={(e) => change({ isChampionToken: e.target.checked, isToken: e.target.checked || draft.isToken }, 0)} />챔피언 토큰</label>
+                </div>
+                <small className="kst-note">선수·주문 모두 설정할 수 있어요. 챔피언 토큰을 켜면 토큰 카드도 함께 켜져요.</small>
+                {draft.rarity === "TOKEN" && <small className="kst-note">토큰 등급에서 토큰 설정을 끄면 {draft.cardType === "TECHNIQUE" ? "에픽" : "일반"} 등급으로 바뀌어요.</small>}
+              </fieldset>
               <div className="kst-row kst-stats">
                 {(draft.cardType === "WRESTLER" ? (["cost", "attack", "health"] as const) : (["cost"] as const)).map((key) => (
                   <div key={key} className="kst-stepper">

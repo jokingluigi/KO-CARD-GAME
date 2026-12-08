@@ -32,6 +32,7 @@ router.get("/", async (_request, response, next) => {
         .select({
           id: cardsTable.id,
           name: cardsTable.name,
+          cardType: cardsTable.cardType,
           tags: cardsTable.tags,
           status: cardsTable.status,
           rarity: cardsTable.rarity,
@@ -41,7 +42,7 @@ router.get("/", async (_request, response, next) => {
           imageUrl: cardsTable.imageUrl,
         })
         .from(cardsTable)
-        .where(eq(cardsTable.cardType, "WRESTLER"))
+        .where(inArray(cardsTable.cardType, ["WRESTLER", "TECHNIQUE"]))
         .orderBy(asc(cardsTable.name)),
       cardTagLabels(),
     ]);
@@ -189,7 +190,7 @@ router.patch("/:name/cards", async (request, response, next) => {
     ) {
       response
         .status(400)
-        .json({ message: "선수 카드 1~1000장과 연결 여부를 확인하세요." });
+        .json({ message: "선수·주문 카드 1~1000장과 연결 여부를 확인하세요." });
       return;
     }
     const ids = [...new Set<string>(raw)];
@@ -216,11 +217,11 @@ router.patch("/:name/cards", async (request, response, next) => {
         .select({ id: cardsTable.id })
         .from(cardsTable)
         .where(
-          and(inArray(cardsTable.id, ids), eq(cardsTable.cardType, "WRESTLER")),
+          and(inArray(cardsTable.id, ids), inArray(cardsTable.cardType, ["WRESTLER", "TECHNIQUE"])),
         );
       if (candidates.length !== ids.length)
         return {
-          error: "선수 카드 목록이 변경됐습니다. 새로고침 후 다시 선택하세요.",
+          error: "카드 목록이 변경됐습니다. 새로고침 후 다시 선택하세요.",
         } as const;
       await tx.insert(cardTagsTable).values({ name }).onConflictDoNothing();
       const changed = await tx
@@ -287,8 +288,8 @@ router.patch("/:name/cards/:cardId", async (request, response, next) => {
         .select()
         .from(cardsTable)
         .where(eq(cardsTable.id, cardId));
-      if (!existing || existing.cardType !== "WRESTLER")
-        return { error: "선수 카드를 찾을 수 없습니다." } as const;
+      if (!existing || !["WRESTLER", "TECHNIQUE"].includes(existing.cardType))
+        return { error: "선수·주문 카드를 찾을 수 없습니다." } as const;
       await tx.insert(cardTagsTable).values({ name }).onConflictDoNothing();
       const [updated] = await tx
         .update(cardsTable)
