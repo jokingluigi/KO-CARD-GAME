@@ -1,5 +1,18 @@
 import {reviewedDecember2Abilities} from './reviewed-admin-content-20261202';
 import { CARD_TEXT_REVISIONS_20261120 } from './card-text-revisions-20261120';
+import { CARD_TEXT_REVISIONS_20261209 } from './card-text-revisions-20261209';
+
+// 표시용 글 정리 묶음(최신 먼저). 글이 정리된 문장이면, 효과는 정리 전에 검토된 문장으로 푼다.
+const CARD_TEXT_REVISION_SETS: readonly Readonly<Record<string, { from: string; to: string }>>[] = [CARD_TEXT_REVISIONS_20261209, CARD_TEXT_REVISIONS_20261120];
+/** 정리된(표시용) 글이면 효과를 풀 원래 검토 글을, 아니면 undefined. 12-09 → 11-20 → 원문 순으로 거슬러 간다. */
+export function reviewedWordingFor(cardId: string, text: string): string | undefined {
+  let current = text, changed = false;
+  for (const set of CARD_TEXT_REVISION_SETS) {
+    const revision = set[cardId];
+    if (revision && current === revision.to) { current = revision.from; changed = true; }
+  }
+  return changed ? current : undefined;
+}
 import {reviewedNovember19Abilities} from './reviewed-admin-content-20261119';
 import {reviewedNovember25Abilities} from './reviewed-admin-content-20261125';
 import {reviewedNovember18Abilities} from './reviewed-admin-content-20261118';
@@ -241,10 +254,10 @@ export function cardRecordToDefinition(card: PublishedCardRecord): CardDefinitio
   // An explicitly reviewed rule change supersedes an old implementation-text
   // snapshot. Unreviewed cosmetic rewordings retain the existing fallback below.
   if (reviewedDecember2Abilities(card)) return cardRecordToDefinitionFromText(card);
-  const revision = CARD_TEXT_REVISIONS_20261120[card.id];
-  if (revision && card.text === revision.to) {
+  const reviewed = reviewedWordingFor(card.id, card.text);
+  if (reviewed !== undefined) {
     // Reworded for readability only: resolve effects from the reviewed wording, show the new one.
-    const definition = cardRecordToDefinitionFromText({ ...card, text: revision.from });
+    const definition = cardRecordToDefinitionFromText({ ...card, text: reviewed });
     return { ...definition, rulesText: card.text, ...('text' in definition ? { text: card.text } : {}) } as CardDefinition;
   }
   // An administrator reworded the card but kept its effects: they resolve from the wording saved in
@@ -252,7 +265,7 @@ export function cardRecordToDefinition(card: PublishedCardRecord): CardDefinitio
   const effectText = (card.effectConfig as Record<string, unknown> | null | undefined)?.effectText;
   if (typeof effectText === 'string' && effectText.trim() && effectText !== card.text) {
     // 효과 기준 글이 2026-11-20 표시용 개정 글이면, 그 개정이 원래 가리키던 검토된 글로 효과를 푼다.
-    const source = revision && effectText === revision.to ? revision.from : effectText;
+    const source = reviewedWordingFor(card.id, effectText) ?? effectText;
     const definition = cardRecordToDefinitionFromText({ ...card, text: source });
     return { ...definition, rulesText: card.text, ...('text' in definition ? { text: card.text } : {}) } as CardDefinition;
   }
