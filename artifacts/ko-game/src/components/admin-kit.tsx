@@ -68,6 +68,9 @@ export function useAutosave<T>(key: string | null, value: T | null, save: (value
   /** The value whose save failed, kept so "다시 저장" / Ctrl+S can try it again. */
   const failed = useRef<T | null>(null);
   const serialized = value === null ? null : JSON.stringify(value);
+  const latestValue = useRef(serialized);
+  latestValue.current = serialized;
+  const requestGeneration = useRef(0);
 
   const run = useCallback(async () => {
     if (timer.current) { window.clearTimeout(timer.current); timer.current = null; }
@@ -75,13 +78,19 @@ export function useAutosave<T>(key: string | null, value: T | null, save: (value
     if (next === null) return;
     pending.current = null;
     const snapshot = JSON.stringify(next);
+    const generation = ++requestGeneration.current;
+    const recordKey = lastKey.current;
     setState({ kind: "saving" });
     try {
       const label = await saveRef.current(next);
+      if (generation !== requestGeneration.current || recordKey !== lastKey.current) return;
       last.current = snapshot;
       failed.current = null;
-      setState({ kind: "saved", message: label || "저장됨" });
+      setState(latestValue.current === snapshot
+        ? { kind: "saved", message: label || "저장됨" }
+        : { kind: "dirty" });
     } catch (error) {
+      if (generation !== requestGeneration.current || recordKey !== lastKey.current) return;
       failed.current = next;
       setState({ kind: "error", message: errorText(error, "저장하지 못했어요. 값을 확인해 주세요."), retry: () => void run() });
     }
@@ -90,6 +99,7 @@ export function useAutosave<T>(key: string | null, value: T | null, save: (value
   useEffect(() => {
     if (key !== lastKey.current) {
       if (timer.current) void run();
+      requestGeneration.current++;
       lastKey.current = key; last.current = serialized; pending.current = null; failed.current = null;
       setState({ kind: "idle" });
       return;
@@ -130,7 +140,20 @@ export function useAutosave<T>(key: string | null, value: T | null, save: (value
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [key, run]);
-  return { state, setState, flush: run, markSaved: (v: T) => { last.current = JSON.stringify(v); } };
+  return { state, setState, flush: run, markSaved: (v: T) => {
+    const snapshot = JSON.stringify(v);
+    last.current = snapshot;
+    failed.current = null;
+    // A successful external save must not dismiss a newer edit waiting to save.
+    if (pending.current !== null && JSON.stringify(pending.current) !== snapshot) {
+      setState({ kind: "dirty" });
+      return;
+    }
+    requestGeneration.current++;
+    if (timer.current) { window.clearTimeout(timer.current); timer.current = null; }
+    pending.current = null;
+    setState({ kind: "saved" });
+  } };
 }
 
 /**
