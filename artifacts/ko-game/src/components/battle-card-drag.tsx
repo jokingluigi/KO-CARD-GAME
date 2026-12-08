@@ -3,6 +3,7 @@ import {cloneRenderedCard} from './rendered-card-clone';
 import {handGestureIntent} from './player-ux/gesture-intent';
 import { useEffect, useRef, type RefObject } from "react";
 import { getLegalActions, type GameState, type BoardSlot } from "@/game";
+import { hasPositionEffect } from "@/lib/position-keyword";
 import {
   rectSnapshot,
   type CardAnimationRect,
@@ -73,11 +74,44 @@ export function BattleCardDrag(props: Props) {
         delete node.dataset.dragHover;
         node.querySelector(":scope > .ko-position-hint")?.remove();
       }
+      removeSplit();
     };
     // 포지션(SWITCH_EFFECT_BRANCH) 효과가 있는 카드인지 — 끄는 동안 칸에 L/R 표시를 붙이기 위해
-    const hasPosition = (id: string) => {
-      const card = latest.current.state.players[0].hand.find((c) => c.instanceId === id);
-      return !!card?.abilities?.some((ability) => ability.effects.some((effect) => effect.type === "STRUCTURED" && effect.action === "SWITCH_EFFECT_BRANCH"));
+    const hasPosition = (id: string) =>
+      hasPositionEffect(latest.current.state.players[0].hand.find((c) => c.instanceId === id));
+    // 포지션 카드를 드는 동안: 내 필드 가운데 금색 세로선 + 손가락이 있는 쪽 절반(두 칸) 강조
+    let splitLine: HTMLElement | null = null, splitHalf: HTMLElement | null = null, splitOther: HTMLElement | null = null;
+    let splitRects: { line: { x: number; top: number; height: number }; L: DOMRect; R: DOMRect } | null = null;
+    const removeSplit = () => { splitLine?.remove(); splitHalf?.remove(); splitOther?.remove(); splitLine = splitHalf = splitOther = null; splitRects = null; };
+    const showSplit = (nearest: number | null) => {
+      if (!splitRects) {
+        const r = [0, 1, 2, 3].map((slot) => latest.current.slots.current.get(slot)?.getBoundingClientRect());
+        if (r.some((rect) => !rect || !rect.width)) return;
+        const [a, b, c, d] = r as DOMRect[];
+        const top = Math.min(a.top, d.top) - 14, bottom = Math.max(a.bottom, d.bottom) + 14;
+        const union = (x: DOMRect, y: DOMRect) => new DOMRect(x.left - 4, Math.min(x.top, y.top) - 4, y.right - x.left + 8, Math.max(x.bottom, y.bottom) - Math.min(x.top, y.top) + 8);
+        splitRects = { line: { x: (b.right + c.left) / 2, top, height: bottom - top }, L: union(a, b), R: union(c, d) };
+      }
+      if (!splitLine) {
+        splitLine = document.createElement("div");
+        splitLine.className = "ko-position-split-line";
+        splitLine.setAttribute("aria-hidden", "true");
+        Object.assign(splitLine.style, { left: `${splitRects.line.x}px`, top: `${splitRects.line.top}px`, height: `${splitRects.line.height}px` });
+        splitHalf = document.createElement("div");
+        splitHalf.className = "ko-position-split-half";
+        splitHalf.setAttribute("aria-hidden", "true");
+        splitOther = document.createElement("div");
+        splitOther.className = "ko-position-split-other";
+        splitOther.setAttribute("aria-hidden", "true");
+        document.body.append(splitOther, splitHalf, splitLine);
+      }
+      const half = nearest === null ? null : nearest <= 1 ? splitRects.L : splitRects.R;
+      if (!half) { delete splitHalf!.dataset.on; delete splitOther!.dataset.on; return; }
+      const other = half === splitRects.L ? splitRects.R : splitRects.L;
+      Object.assign(splitHalf!.style, { left: `${half.left}px`, top: `${half.top}px`, width: `${half.width}px`, height: `${half.height}px` });
+      Object.assign(splitOther!.style, { left: `${other.left}px`, top: `${other.top}px`, width: `${other.width}px`, height: `${other.height}px` });
+      splitHalf!.dataset.on = "";
+      splitOther!.dataset.on = "";
     };
     const positionHint = (node: HTMLDivElement, slot: number, show: boolean, hover: boolean) => {
       let hint = node.querySelector<HTMLElement>(":scope > .ko-position-hint");
@@ -292,6 +326,7 @@ export function BattleCardDrag(props: Props) {
       if (g.position)
         for (const [slot, node] of latest.current.slots.current)
           positionHint(node, slot, valid.includes(slot as BoardSlot), slot === nearest);
+      if (g.position) showSplit(nearest);
       if (g.position && g.ghost) {
         // 끄는 카드가 칸을 덮어 칸의 표시가 가려지므로, 들고 있는 카드 위에도 지금 칸의 효과를 띄운다
         let tag = g.ghost.querySelector<HTMLElement>(":scope > .ko-position-ghost-tag");

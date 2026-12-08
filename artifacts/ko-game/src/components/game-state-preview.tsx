@@ -1,4 +1,6 @@
 import {presentationIdentity} from '../lib/presentation-identity';
+import { positionSideOf } from "@/lib/position-keyword";
+import { PositionStamp } from "./position-stamp";
 import { haptic, hitHaptic } from "@/lib/haptics";
 import { useDeadlineReached, usePresentationSettled } from '../lib/use-deadline-reached';
 import { HandScrollControls } from './hand-scroll-controls';
@@ -2596,6 +2598,7 @@ function BoardSlot({
           {card.activeUsed || card.activeUsedThisTurn ? "사용 완료" : "액티브"}
         </button>
       )}
+      {positionSideOf(card) && !animating && <PositionStamp side={positionSideOf(card)!} instanceId={card.instanceId} mine={!isOpponent} fresh={card.enteredThisTurn} />}
        <CardRenderer cardId={card.definitionId} cosmeticOwnerId={cosmeticOwnerId}
          name={def?.name ?? '알 수 없는 카드'}
          cardType={card.cardType}

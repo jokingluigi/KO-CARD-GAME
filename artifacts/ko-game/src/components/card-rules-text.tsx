@@ -11,6 +11,7 @@ import { getCardDefinitions } from '../game/cards/test-cards';
 import { fetchPublicCardTagCatalog } from '../game/cards/published-cards';
 import { KEYWORD_DESCRIPTIONS, KEYWORD_LABELS } from './alt-inspector-utils';
 import type { CardDefinition } from '../game/cards/types';
+import { positionSegments } from '../lib/position-keyword';
 
 const escapeRe=(s:string)=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
 /** Other spellings card texts use for a keyword. */
@@ -70,7 +71,8 @@ function CardRulesTextView({text,interactive=true}:{text:string;interactive?:boo
  const clear=()=>{if(hold.current!==null)clearTimeout(hold.current);hold.current=null;};
  useEffect(()=>{window.addEventListener("ko-card-gesture-start",clear);window.addEventListener("blur",clear);return()=>{clear();window.removeEventListener("ko-card-gesture-start",clear);window.removeEventListener("blur",clear);};},[]);
  useEffect(()=>{if(!interactive){clear();setDetail(null);}},[interactive]);
- if(!interactive)return <>{text}</>;
+ // 포지션: (L)/(R) 쪽 글을 표시해 두면, 카드가 필드에 있을 때 바깥 틀의 data-position-side 로 안 쓰이는 쪽을 흐리게 한다(CSS).
+ if(!interactive)return <>{positionSegments(text).map((s,i)=>s.branch?<span key={i} data-position-branch={s.branch}>{s.text}</span>:s.text)}</>;
  const cards=[...new Map([...publicCards,...getCardDefinitions()].map(card=>[card.id,card])).values()];
  const labels=Object.entries(KEYWORD_LABELS).filter(([key])=>KEYWORD_DESCRIPTIONS[key]);
  const matcher=cardNameIndex(cards,labels);
@@ -79,9 +81,11 @@ function CardRulesTextView({text,interactive=true}:{text:string;interactive?:boo
  for(const line of text.split('\n')){const m=line.match(/^\s*([^:：\n]{2,14})\s*[:：]\s*(.+)$/);if(m&&!/^(등장|퇴장|턴 종료|턴 시작|콤보|업그레이드|조건|공격 시|반격|유언|각성)$/.test(m[1]!.trim())&&new RegExp(`['‘“"]${escapeRe(m[1]!.trim())}['’”"]`).test(text))localDefs.set(m[1]!.trim(),m[2]!.trim());}
  const tagNames=[...new Set([...Object.values(tagLabels),...Object.keys(tagLabels)])].filter(t=>t.length>1);
  const pattern=termPattern(matcher,[...localDefs.keys()],tagNames);
- const pieces=rulesReferencePieces(text,pattern);
+ let segmentStart=0;
+ const pieces=positionSegments(text).flatMap(segment=>{const base=segmentStart;segmentStart+=segment.text.length;return rulesReferencePieces(segment.text,pattern).map(piece=>({...piece,at:piece.at<0?piece.at:piece.at+base,branch:segment.branch}));});
+ const inBranch=(piece:{branch?:'L'|'R'},index:number,node:React.ReactNode)=>piece.branch?<span key={index} data-position-branch={piece.branch}>{node}</span>:node;
  const tagCards=(tag:string)=>{const keys=new Set([tag,...Object.entries(tagLabels).filter(([,l])=>l===tag).map(([k])=>k)]);return cards.filter(c=>!c.isToken&&(c.tags??[]).some(t=>keys.has(t)));};
- return <>{pieces.map((piece,index)=>{
+ return <>{pieces.map((piece,index)=>inBranch(piece,index,(()=>{
   const part=piece.text;
   if(piece.at<0)return <span key={index}>{part}</span>;
   const before=text.slice(Math.max(0,piece.at-1),piece.at),after=text.slice(piece.at+part.length,piece.at+part.length+6);
@@ -99,7 +103,7 @@ function CardRulesTextView({text,interactive=true}:{text:string;interactive?:boo
    onPointerUp={e=>{e.stopPropagation();clear();}} onPointerCancel={clear} onPointerMove={e=>{if(Math.hypot(e.clientX-holdOrigin.current.x,e.clientY-holdOrigin.current.y)>10)clear();}}
    onClick={e=>{e.stopPropagation();trigger.current=e.currentTarget;open();}} onContextMenu={e=>{e.preventDefault();e.stopPropagation();trigger.current=e.currentTarget;clear();open();}}
    onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();trigger.current=e.currentTarget;open();}}}>{part}</span>;
- })}<Dialog open={detail!==null} onOpenChange={next=>{if(!next){clear();setDetail(null);}}}>
+ })()))}<Dialog open={detail!==null} onOpenChange={next=>{if(!next){clear();setDetail(null);}}}>
   {detail&&<DialogContent data-card-rules-dialog="true" overlayClassName="!z-[350]" className="!z-[351] max-h-[85dvh] w-[calc(100vw-32px)] max-w-sm overflow-auto rounded-xl border-amber-400 bg-neutral-950 p-5 text-white"
    overlayProps={{onClick:e=>{e.stopPropagation();clear();setDetail(null);},onPointerUp:e=>e.stopPropagation()}}
    onCloseAutoFocus={e=>{e.preventDefault();trigger.current?.focus();}}

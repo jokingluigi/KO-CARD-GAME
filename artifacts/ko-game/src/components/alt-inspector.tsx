@@ -1,4 +1,5 @@
 import { effectReferenceLabels } from '../lib/effect-reference-labels';
+import { positionSideOf } from "@/lib/position-keyword";
 import { getCardDefinitions as referenceCatalog } from '../game/cards/test-cards';
 import {CardIntroduction} from "./card-introduction";
 import './inspector-peek.css';
@@ -482,7 +483,7 @@ export function CardInspectContent({ card, definition:override,cosmeticOwnerId }
     ];
     const changed = numericChanges.filter(c => c.stat !== 'maxHealth' || numericChanges.every(o => o.stat !== 'health'));
     return (
-      <div className="kpk" data-testid="card-peek" data-many={notes.length + (changed.length ? 1 : 0) > 3 || undefined}>
+      <div className="kpk" data-testid="card-peek" data-position-side={positionSideOf(card) ?? undefined} data-many={notes.length + (changed.length ? 1 : 0) > 3 || undefined}>
         <div className="kpk-card">
           <CardRenderer
             cardId={card.definitionId} cosmeticOwnerId={cosmeticOwnerId}

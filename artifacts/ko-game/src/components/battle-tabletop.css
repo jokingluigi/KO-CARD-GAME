@@ -32,3 +32,19 @@
 .ko-game-shell .ko-board-slot > .ko-position-hint[data-on]{background:#c9ab6d;color:#140f08;border-color:#c9ab6d}
 .ko-position-ghost-tag{position:absolute;left:50%;top:-14px;z-index:4;transform:translateX(-50%);padding:2px 9px;border:1px solid #c9ab6d;border-radius:999px;background:#c9ab6d;color:#140f08;font-weight:800;font-size:11px;line-height:1.3;white-space:nowrap;pointer-events:none;box-shadow:0 2px 6px #0008}
 .ko-position-ghost-tag[hidden]{display:none}
+/* 포지션 도장: 필드 위 포지션 카드 오른쪽 위 모서리의 L / R */
+.ko-position-stamp{position:absolute;right:-6px;top:-6px;z-index:125;display:grid;place-items:center;width:20px;height:20px;border-radius:50%;border:1.5px solid #c9ab6d;background:#0b0907;color:#e9d29a;font-weight:900;font-size:11px;line-height:1;box-shadow:0 1px 4px #000c;pointer-events:none}
+@media (min-width:768px){.ko-position-stamp{width:26px;height:26px;font-size:14px;right:-7px;top:-7px}}
+.ko-position-stamp[data-animate]{animation:ko-position-stamp .34s cubic-bezier(.2,.9,.3,1.2) .16s both}
+@keyframes ko-position-stamp{0%{opacity:0;transform:scale(2.6) rotate(-14deg)}60%{opacity:1;transform:scale(.86) rotate(2deg)}100%{opacity:1;transform:scale(1) rotate(0)}}
+@media (prefers-reduced-motion:reduce){.ko-position-stamp[data-animate]{animation:none}}
+/* 포지션 카드 설명: 필드에 있을 때 안 쓰이는 쪽 효과 글은 흐리게 */
+[data-position-side="L"] [data-position-branch="R"],[data-position-side="R"] [data-position-branch="L"]{opacity:.38}
+/* 포지션 카드를 드는 동안: 필드를 반으로 가르는 금선과 고른 쪽 절반 강조 */
+.ko-position-split-line{position:fixed;z-index:251;width:3px;margin-left:-1.5px;pointer-events:none;border-radius:2px;background:linear-gradient(to bottom,rgba(240,220,164,0),#f0dca4 12%,#f0dca4 88%,rgba(240,220,164,0));box-shadow:0 0 0 1px rgba(0,0,0,.55);transform-origin:50% 50%;animation:ko-position-split .24s ease-out both}
+@keyframes ko-position-split{from{opacity:0;transform:scaleY(0)}to{opacity:1;transform:scaleY(1)}}
+.ko-position-split-half{position:fixed;z-index:250;pointer-events:none;border:2px solid rgba(240,220,164,.85);border-radius:10px;background:rgba(201,171,109,.12);opacity:0;transition:opacity .12s ease,left .14s ease,width .14s ease}
+.ko-position-split-other{position:fixed;z-index:249;pointer-events:none;border-radius:10px;background:rgba(0,0,0,.38);opacity:0;transition:opacity .12s ease,left .14s ease}
+.ko-position-split-other[data-on]{opacity:1}
+.ko-position-split-half[data-on]{opacity:1}
+@media (prefers-reduced-motion:reduce){.ko-position-split-line{animation:none}.ko-position-split-half,.ko-position-split-other{transition:none}}
