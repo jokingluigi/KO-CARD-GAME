@@ -16,7 +16,7 @@ const escapeRe=(s:string)=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
 /** Other spellings card texts use for a keyword. */
 const KEYWORD_ALIASES:Record<string,string>={'연격':'MULTI_STRIKE','공격 불가':'CANNOT_ATTACK'};
 /** Game terms that are not card keywords but appear in effect text. */
-const GLOSSARY:Record<string,string>={'완전히 무작위':FULL_RANDOM_DESCRIPTION,'무적':'피해를 전혀 받지 않으며, 파괴되거나 리타이어되지 않습니다.'};
+const GLOSSARY:Record<string,string>={'완전히 무작위':FULL_RANDOM_DESCRIPTION,'무적':'피해를 전혀 받지 않으며, 파괴되거나 리타이어되지 않습니다.','포지션':'필드 왼쪽 두 칸(1·2번)에 내면 (L) 효과, 오른쪽 두 칸(3·4번)에 내면 (R) 효과가 발동합니다. 발동 시점을 따로 적지 않았다면 출현할 때 발동합니다.'};
 
 // 2026-12-03 렉 줄이기: 카드 설명을 그릴 때마다(카드 한 장마다, 다시 그릴 때마다) 모든 카드 이름으로
 // 거대한 검색 규칙(정규식)을 새로 만들고 있었다. 카드 목록이 같으면 한 번 만든 것을 함께 쓴다.

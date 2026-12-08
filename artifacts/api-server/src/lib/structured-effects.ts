@@ -205,6 +205,82 @@ function normalize(input: string) {
     .replace(/([+-]?\d+)\s*([+-]\d+)(?=\s*(?:씩|부여|강화|올))/g, "$1/$2")
     .replace(/(만듭니다|시킵니다|합니다|습니다|한다|해요|하세요|하기|얻기|줍니다|준다)$/g, "").trim();
 }
+// ── 포지션 키워드 (2026-12-08) ─────────────────────────────────────────────
+// 적는 법: "포지션: ~한 효과(L)/~한 효과(R)"
+//  · (L) = 필드 왼쪽 두 칸(1·2번)에 있을 때, (R) = 오른쪽 두 칸(3·4번)에 있을 때의 효과.
+//  · 분기 안에 발동 시점을 적지 않으면 '출현(=등장)' 때 발동. "턴 종료: ~(R)"처럼 시점을 적어도 된다.
+//  · 포지션 줄 앞뒤의 다른 줄("출현: ~" 등)은 평소처럼 따로 해석한다.
+//  · 예전 표기 "스위치: 왼쪽 - ~ / 오른쪽 - ~"도 그대로 받아 준다.
+// 저장 형태는 기존 엔진 동작 SWITCH_EFFECT_BRANCH(leftEffects/rightEffects)를 발동 시점마다 하나씩.
+const POSITION_MARKER = /(?:^|(?<=[\s\n]))(?:포지션|스위치|SWITCH)\s*[:：]\s*/i;
+const BRANCH_TRIGGER_START = /^(?:필드에\s*)?(?:등장|출현|퇴장|리타이어|액티브|준비|콤보|주문|핀폴|(?:게임|경기)\s*시작|턴\s*시작|턴\s*종료|MAGIC|TURBO|SELF_ATTACK|SUPPORT|SHOCK|BULLSEYE)\s*[:：]/i;
+function analyzePositionText(input: string, options: EffectAnalysisOptions): Analysis | null {
+  const marker = POSITION_MARKER.exec(input);
+  if (!marker) return null;
+  const lineEnd = input.indexOf("\n", marker.index + marker[0].length);
+  const body = input.slice(marker.index + marker[0].length, lineEnd < 0 ? undefined : lineEnd).trim();
+  const outside = [input.slice(0, marker.index), lineEnd < 0 ? "" : input.slice(lineEnd + 1)].map((part) => part.trim()).filter(Boolean);
+  const fail = (reason: string): Analysis => ({ status: "failure", outcome: "analysis_failure", effects: [], keywords: [], unsupportedSegments: [body || input], summaries: [], reason });
+  const clean = (part: string) => part.replace(/^[\s/|,·]+|[\s/|,·]+$/g, "").replace(/^(?:왼쪽|오른쪽)(?:이면|에\s*있으면)?\s*[-:：]?\s*/, "").trim();
+  const sides: { L?: string; R?: string } = {};
+  const tagged = [...body.matchAll(/([\s\S]*?)[(（]\s*([LR])\s*[)）]/gi)];
+  if (tagged.length) {
+    for (const piece of tagged) {
+      const side = piece[2]!.toUpperCase() as "L" | "R";
+      if (sides[side] !== undefined) return fail(`포지션에 (${side})가 두 번 적혀 있습니다.`);
+      sides[side] = clean(piece[1] ?? "");
+    }
+    const rest = body.slice(tagged.reduce((end, piece) => end + piece[0].length, 0)).replace(/^[\s/|,·.]+/, "").trim();
+    if (rest) return fail(`포지션 효과 뒤에 (L)/(R) 표시가 없는 글이 있습니다: "${rest}"`);
+  } else {
+    const legacy = body.match(/^(?:왼쪽(?:이면)?\s*[-:：]?\s*)?([\s\S]*?)\s*[/,]?\s*오른쪽(?:이면)?\s*[-:：]?\s*([\s\S]*)$/);
+    if (!legacy) return fail("포지션은 \"~한 효과(L)/~한 효과(R)\"처럼 왼쪽(L)·오른쪽(R) 효과를 함께 적어 주세요.");
+    sides.L = clean(legacy[1] ?? "");
+    sides.R = clean(legacy[2] ?? "");
+  }
+  const analyzeSide = (text: string | undefined): Analysis => {
+    if (!text) return { status: "success", outcome: "supported", effects: [], keywords: [], unsupportedSegments: [], summaries: ["없음"] };
+    const simple = text.match(/^자신(?:에게)?\s*([+-]\d+)\s*\/\s*([+-]\d+)$|^([+-]\d+)\s*\/\s*([+-]\d+)$/);
+    if (simple) {
+      const attack = Number(simple[1] ?? simple[3]), health = Number(simple[2] ?? simple[4]);
+      return { status: "success", outcome: "supported", effects: [{ trigger: "ENTER_FIELD", action: "BUFF", target: targetFor("자신", false, options.availableTags), values: { attack, health } }], keywords: [], unsupportedSegments: [], summaries: [`자신 ${attack >= 0 ? "+" : ""}${attack}/${health >= 0 ? "+" : ""}${health}`] };
+    }
+    // 출현 = 등장(같은 시점). 분기 안의 '출현:'은 등장으로 읽는다.
+    const own = text.replace(/^(?:필드에\s*)?출현\s*[:：]\s*/, "등장:");
+    return analyzeEffectText(BRANCH_TRIGGER_START.test(own) ? own : `등장:${own}`, options);
+  };
+  const left = analyzeSide(sides.L), right = analyzeSide(sides.R);
+  for (const [label, result] of [["왼쪽(L)", left], ["오른쪽(R)", right]] as const) {
+    if (result.status !== "success") return { ...result, status: result.effects.length ? "partial" : "failure", effects: [], reason: `포지션 ${label} 효과를 해석하지 못했습니다. ${result.reason ?? ""}`.trim() };
+    if (result.keywords.length) return fail(`포지션 ${label} 안의 키워드는 "'도발'을 얻습니다"처럼 효과 문장으로 적어 주세요.`);
+    if (result.countdownTurns !== undefined || result.scripts?.length) return fail(`포지션 ${label} 안에는 카운트다운·스크립트 효과를 넣을 수 없습니다.`);
+  }
+  const triggers = [...new Set([...left.effects, ...right.effects].map((effect) => effect.trigger))];
+  const branchEffects: StructuredEffect[] = triggers.map((trigger) => ({
+    trigger,
+    action: "SWITCH_EFFECT_BRANCH" as Action,
+    values: {
+      leftEffects: left.effects.filter((effect) => effect.trigger === trigger),
+      rightEffects: right.effects.filter((effect) => effect.trigger === trigger),
+    },
+  }));
+  if (!branchEffects.length) return fail("포지션 왼쪽(L)·오른쪽(R) 효과가 모두 비어 있습니다.");
+  const summary = `포지션 · 왼쪽(L): ${left.summaries.join(", ") || "없음"} / 오른쪽(R): ${right.summaries.join(", ") || "없음"}`;
+  const others = outside.map((part) => analyzeEffectText(part, options));
+  const all = [...others];
+  const success = all.every((result) => result.status === "success");
+  return {
+    status: success ? "success" : "partial",
+    outcome: success ? "supported" : others.find((result) => result.outcome !== "supported")?.outcome ?? "analysis_failure",
+    effects: [...others.flatMap((result) => result.effects), ...branchEffects],
+    keywords: [...new Set(others.flatMap((result) => result.keywords))],
+    unsupportedSegments: others.flatMap((result) => result.unsupportedSegments),
+    summaries: [...others.flatMap((result) => result.summaries), summary],
+    ...(others.some((result) => result.reason) ? { reason: others.map((result) => result.reason).filter(Boolean).join(" ") } : {}),
+    referencedCards: [...left.referencedCards ?? [], ...right.referencedCards ?? [], ...others.flatMap((result) => result.referencedCards ?? [])],
+    referenceErrors: [...left.referenceErrors ?? [], ...right.referenceErrors ?? [], ...others.flatMap((result) => result.referenceErrors ?? [])],
+  };
+}
 export type StatChannel = "ATTACK" | "HEALTH";
 
 export function statChannelsFromText(input: string): StatChannel[] {
@@ -1967,6 +2043,8 @@ function analyzeEffectTextCore(input: string, options: EffectAnalysisOptions = {
 
 /** Hand activation is opt-in for every trigger, never inferred from TURN_END alone. */
 export function analyzeEffectText(input: string, options: EffectAnalysisOptions = {}): Analysis {
+  const position = analyzePositionText(input, options);
+  if (position) return position;
   const programClauses = programTextClauses(input);
   if (programClauses?.some(clause => clause.cost !== undefined)) {
     const results = programClauses.map(clause => {

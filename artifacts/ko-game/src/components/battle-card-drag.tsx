@@ -47,6 +47,8 @@ export function BattleCardDrag(props: Props) {
       source: CardAnimationRect;
       ghost: HTMLElement | null;
       slot: number | null;
+      /** 포지션 카드면 끄는 동안 칸마다 L/R 효과 표시 */
+      position: boolean;
       started: boolean;
       lastX: number;
       lastY: number;
@@ -69,7 +71,25 @@ export function BattleCardDrag(props: Props) {
       for (const node of latest.current.slots.current.values()) {
         delete node.dataset.dragValid;
         delete node.dataset.dragHover;
+        node.querySelector(":scope > .ko-position-hint")?.remove();
       }
+    };
+    // 포지션(SWITCH_EFFECT_BRANCH) 효과가 있는 카드인지 — 끄는 동안 칸에 L/R 표시를 붙이기 위해
+    const hasPosition = (id: string) => {
+      const card = latest.current.state.players[0].hand.find((c) => c.instanceId === id);
+      return !!card?.abilities?.some((ability) => ability.effects.some((effect) => effect.type === "STRUCTURED" && effect.action === "SWITCH_EFFECT_BRANCH"));
+    };
+    const positionHint = (node: HTMLDivElement, slot: number, show: boolean, hover: boolean) => {
+      let hint = node.querySelector<HTMLElement>(":scope > .ko-position-hint");
+      if (!show) { hint?.remove(); return; }
+      if (!hint) {
+        hint = document.createElement("span");
+        hint.className = "ko-position-hint";
+        hint.setAttribute("aria-hidden", "true");
+        hint.textContent = slot <= 1 ? "L 효과" : "R 효과";
+        node.appendChild(hint);
+      }
+      if (hover) hint.dataset.on = ""; else delete hint.dataset.on;
     };
     const allowed = (id: string) =>
       getLegalActions(
@@ -176,6 +196,7 @@ export function BattleCardDrag(props: Props) {
         source: rectSnapshot(r),
         ghost: null,
         slot: null,
+        position: hasPosition(id),
         started: false,
       };
     };
@@ -268,6 +289,22 @@ export function BattleCardDrag(props: Props) {
       g.slot = nearest;
       if (nearest !== null)
         latest.current.slots.current.get(nearest)!.dataset.dragHover = "true";
+      if (g.position)
+        for (const [slot, node] of latest.current.slots.current)
+          positionHint(node, slot, valid.includes(slot as BoardSlot), slot === nearest);
+      if (g.position && g.ghost) {
+        // 끄는 카드가 칸을 덮어 칸의 표시가 가려지므로, 들고 있는 카드 위에도 지금 칸의 효과를 띄운다
+        let tag = g.ghost.querySelector<HTMLElement>(":scope > .ko-position-ghost-tag");
+        if (!tag) {
+          tag = document.createElement("span");
+          tag.className = "ko-position-ghost-tag";
+          tag.setAttribute("aria-hidden", "true");
+          g.ghost.appendChild(tag);
+        }
+        const label = nearest === null ? "" : nearest <= 1 ? "L 효과 발동" : "R 효과 발동";
+        if (tag.textContent !== label) tag.textContent = label;
+        tag.hidden = !label;
+      }
       const now = performance.now(), elapsed = Math.max(4, now - g.lastAt);
       g.vx = g.vx * .6 + ((e.clientX - g.lastX) / elapsed) * .4;
       g.vy = g.vy * .6 + ((e.clientY - g.lastY) / elapsed) * .4;

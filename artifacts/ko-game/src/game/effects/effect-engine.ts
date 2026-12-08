@@ -4091,6 +4091,26 @@ export function resolveQueuedEffectsForPlayedTechnique(
   return next;
 }
 
+/**
+ * 포지션(구 스위치): 카드가 지금 놓인 칸이 왼쪽 두 칸(0·1)이면 (L) 효과, 오른쪽 두 칸(2·3)이면 (R) 효과.
+ * 발동 순간 분기를 골라 그 효과들을 일반 효과처럼 순서대로 처리한다 — 그래서 '대상 하나를 골라'
+ * 같은 선택형 효과도 평소의 대상 선택 흐름을 그대로 탄다. 필드에 없으면 아무 분기도 고르지 않는다.
+ */
+function expandPositionBranches(card: CardInstance, effects: CardEffect[]): CardEffect[] {
+  if (!effects.some((effect) => effect.type === 'STRUCTURED' && effect.action === 'SWITCH_EFFECT_BRANCH')) return effects;
+  return effects.flatMap((effect) => {
+    if (effect.type !== 'STRUCTURED' || effect.action !== 'SWITCH_EFFECT_BRANCH') return [effect];
+    if (card.boardSlot === null || card.boardSlot === undefined) return [];
+    const branch = card.boardSlot <= 1 ? effect.values?.leftEffects : effect.values?.rightEffects;
+    if (!Array.isArray(branch)) return [];
+    return branch.flatMap((child: any): CardEffect[] => {
+      if (!child || typeof child !== 'object') return [];
+      if (child.type) return [child as CardEffect];
+      return [{ type: 'STRUCTURED', action: child.action, target: child.target, values: child.values } as CardEffect];
+    });
+  });
+}
+
 export function resolveTriggeredAbilities(
   state: GameState,
   playerId: string,
@@ -4238,7 +4258,7 @@ export function resolveTriggeredAbilities(
   const triggerIndex = trigger==='ENTER_FIELD'
     ? (state.events.length-1-[...state.events].reverse().findIndex(event=>event.type==='ENTER_FIELD'&&event.cardInstanceId===card.instanceId))
     : state.events.length;
-  const effects = abilities.flatMap((ability) => ability.effects.map((effect,effectIndex)=>effect.type==='STRUCTURED'&&effect.action==='PROGRAM'
+  const effects = abilities.flatMap((ability) => expandPositionBranches(card, ability.effects).map((effect,effectIndex)=>effect.type==='STRUCTURED'&&effect.action==='PROGRAM'
     ? {...effect,values:{...effect.values,programResolutionKey:`program:${playerId}:${card.instanceId}:${trigger}:${triggerIndex}:${activeAbilities.indexOf(ability)}:${effectIndex}`}} : effect)).filter(effect => {
     if(trigger !== 'LEAVE_FIELD' || !card.awakening || effect.type !== 'STRUCTURED' || effect.action !== 'SUMMON')return true;
     const sequence=state.players.find(p=>p.id===playerId)?.champion;
