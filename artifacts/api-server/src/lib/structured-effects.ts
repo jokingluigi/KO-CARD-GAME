@@ -215,11 +215,24 @@ function normalize(input: string) {
 const POSITION_MARKER = /(?:^|(?<=[\s\n]))(?:포지션|스위치|SWITCH)\s*[:：]\s*/i;
 const BRANCH_TRIGGER_START = /^(?:필드에\s*)?(?:등장|출현|퇴장|리타이어|액티브|준비|콤보|주문|핀폴|(?:게임|경기)\s*시작|턴\s*시작|턴\s*종료|MAGIC|TURBO|SELF_ATTACK|SUPPORT|SHOCK|BULLSEYE)\s*[:：]/i;
 function analyzePositionText(input: string, options: EffectAnalysisOptions): Analysis | null {
+  // '포지션:'을 적지 않아도 (L)/(R) 표시가 있는 줄이면 포지션으로 본다 (2026-12-08 요청).
   const marker = POSITION_MARKER.exec(input);
-  if (!marker) return null;
-  const lineEnd = input.indexOf("\n", marker.index + marker[0].length);
-  const body = input.slice(marker.index + marker[0].length, lineEnd < 0 ? undefined : lineEnd).trim();
-  const outside = [input.slice(0, marker.index), lineEnd < 0 ? "" : input.slice(lineEnd + 1)].map((part) => part.trim()).filter(Boolean);
+  let start: number, bodyStart: number;
+  if (marker) {
+    start = marker.index;
+    bodyStart = marker.index + marker[0].length;
+  } else {
+    const side = /[(（]\s*[LR]\s*[)）]/i.exec(input);
+    if (!side) return null;
+    start = input.lastIndexOf("\n", side.index) + 1;
+    bodyStart = start;
+  }
+  const lineEnd = input.indexOf("\n", bodyStart);
+  let body = input.slice(bodyStart, lineEnd < 0 ? undefined : lineEnd).trim();
+  const outside = [input.slice(0, start), lineEnd < 0 ? "" : input.slice(lineEnd + 1)].map((part) => part.trim()).filter(Boolean);
+  // 줄 맨 앞의 시점("턴 종료:~(L)/~(R)")은 시점을 따로 안 적은 쪽에도 똑같이 적용한다.
+  const sharedTrigger = body.match(BRANCH_TRIGGER_START)?.[0] ?? "";
+  body = body.slice(sharedTrigger.length).trim();
   const fail = (reason: string): Analysis => ({ status: "failure", outcome: "analysis_failure", effects: [], keywords: [], unsupportedSegments: [body || input], summaries: [], reason });
   const clean = (part: string) => part.replace(/^[\s/|,·]+|[\s/|,·]+$/g, "").replace(/^(?:왼쪽|오른쪽)(?:이면|에\s*있으면)?\s*[-:：]?\s*/, "").trim();
   const sides: { L?: string; R?: string } = {};
@@ -240,13 +253,13 @@ function analyzePositionText(input: string, options: EffectAnalysisOptions): Ana
   }
   const analyzeSide = (text: string | undefined): Analysis => {
     if (!text) return { status: "success", outcome: "supported", effects: [], keywords: [], unsupportedSegments: [], summaries: ["없음"] };
-    const simple = text.match(/^자신(?:에게)?\s*([+-]\d+)\s*\/\s*([+-]\d+)$|^([+-]\d+)\s*\/\s*([+-]\d+)$/);
+    const simple = (!sharedTrigger || /^(?:필드에\s*)?(?:등장|출현)/.test(sharedTrigger)) && text.match(/^자신(?:에게)?\s*([+-]\d+)\s*\/\s*([+-]\d+)$|^([+-]\d+)\s*\/\s*([+-]\d+)$/);
     if (simple) {
       const attack = Number(simple[1] ?? simple[3]), health = Number(simple[2] ?? simple[4]);
       return { status: "success", outcome: "supported", effects: [{ trigger: "ENTER_FIELD", action: "BUFF", target: targetFor("자신", false, options.availableTags), values: { attack, health } }], keywords: [], unsupportedSegments: [], summaries: [`자신 ${attack >= 0 ? "+" : ""}${attack}/${health >= 0 ? "+" : ""}${health}`] };
     }
     // 출현 = 등장(같은 시점). 분기 안의 '출현:'은 등장으로 읽는다.
-    const own = text.replace(/^(?:필드에\s*)?출현\s*[:：]\s*/, "등장:");
+    const own = (BRANCH_TRIGGER_START.test(text) ? text : `${sharedTrigger}${text}`).replace(/^(?:필드에\s*)?출현\s*[:：]\s*/, "등장:");
     return analyzeEffectText(BRANCH_TRIGGER_START.test(own) ? own : `등장:${own}`, options);
   };
   const left = analyzeSide(sides.L), right = analyzeSide(sides.R);

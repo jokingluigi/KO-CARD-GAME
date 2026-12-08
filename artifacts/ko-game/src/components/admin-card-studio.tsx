@@ -31,7 +31,7 @@ const QUICK_KEYWORDS: Array<[string, string]> = [
 ];
 const ADVANCED_KEYWORDS = new Set(["PROGRAM", "CONDITION", "COUNTDOWN", "FUSION"]);
 const RARITIES: Array<[string, string]> = [["NORMAL", "일반"], ["EPIC", "에픽"], ["LEGENDARY", "레전더리"]];
-const SNIPPETS = ["등장:", "포지션:(L)/(R)", "퇴장:", "턴 종료:", "턴 시작:", "업그레이드:", "콤보:", "데미지", "묘지", "+1/+1"];
+const SNIPPETS = ["등장:", "(L)/(R)", "퇴장:", "턴 종료:", "턴 시작:", "업그레이드:", "콤보:", "데미지", "묘지", "+1/+1"];
 const STATUS_LABEL: Record<Status, string> = { PUBLISHED: "공개", DRAFT: "미공개", DISABLED: "비활성" };
 
 function definitionOf(card: CardRow) {
