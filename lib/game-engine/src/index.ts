@@ -128,7 +128,7 @@ export { hasAwakeningInvulnerability } from '../../../artifacts/ko-game/src/game
 
 export {selectAIOpponentDeck} from './ai-deck-selection';
 
-export { LESSONS, tutorialCatalog, lessonUnavailable, createTutorialLesson, tutorialGoal, tutorialActionAllowed } from "./tutorial";
+export { LESSONS, tutorialCatalog, lessonUnavailable, createTutorialLesson, tutorialGoal, tutorialActionAllowed, TUTORIAL_CATALOG, TUTORIAL_CARDS, TUTORIAL_CHAMPION, TUTORIAL_SPARRING } from "./tutorial";
 export type { LessonId, TutorialCatalog, TutorialGoal } from "./tutorial";
 
 export {hasPendingHandAddition} from '../../../artifacts/ko-game/src/game/engine/hand-addition';

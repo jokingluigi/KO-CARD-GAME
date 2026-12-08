@@ -1,6 +1,5 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import {
   tutorialCatalog,
   createTutorialLesson,
@@ -8,247 +7,154 @@ import {
   tutorialActionAllowed,
   lessonUnavailable,
   LESSONS,
+  type LessonId,
 } from "./lesson-engine";
-import { cardRecordToDefinition } from "../../game/cards/published-cards";
-import { championRecordToDefinition } from "../../game/champions/published-champions";
+import { TUTORIAL_CATALOG, TUTORIAL_CARDS } from "@workspace/game-engine";
 import { executeAction } from "../../game/actions/engine-actions";
 import type { GameState } from "../../game";
 import type { GameAction } from "../../game/actions/types";
-const raw = JSON.parse(
-  readFileSync(
-    new URL("../../../qa/art-direction-data.json", import.meta.url),
-    "utf8",
-  ),
-);
-if (process.env.KO_TUTORIAL_LIVE_FIXTURES === "1") {
-  raw.cards = JSON.parse(readFileSync("/tmp/tutorial-live-cards.json", "utf8"));
-  raw.champions = JSON.parse(
-    readFileSync("/tmp/tutorial-live-champions.json", "utf8"),
-  );
+
+const self = "player-1", enemy = "player-2";
+const catalog = tutorialCatalog();
+
+/** 화면이 하는 것과 똑같이: 실습이 허용한 행동만, 실제 엔진으로 실행. 상대는 턴만 넘긴다. */
+function play(id: LessonId, script: (s: GameState) => GameAction | null) {
+  let s = createTutorialLesson(catalog, id, `tutorial:${id}`);
+  let cancelled = false;
+  const actions: GameAction[] = [];
+  for (let guard = 0; guard < 20; guard++) {
+    const goal = tutorialGoal(id, s, catalog, cancelled);
+    if (goal.complete) break;
+    const action = script(s);
+    if (!action) break;
+    assert.equal(tutorialActionAllowed(id, goal, action, cancelled), true, `${id}/${goal.key}: ${action.type} 허용돼야 함`);
+    const wasPrecommit = s.targetingState?.phase === "PRE_COMMIT";
+    const r = executeAction(s, action);
+    assert.equal(r.success, true, r.success ? "" : `${id}/${goal.key}: ${r.message}`);
+    s = r.state;
+    actions.push(action);
+    if (action.type === "CANCEL_EFFECT_TARGET" && wasPrecommit && !s.targetingState?.active) cancelled = true;
+    if (action.type === "END_TURN" && s.status === "IN_PROGRESS") s = executeAction(s, { type: "END_TURN", playerId: enemy }).state as GameState;
+  }
+  return { s, actions, goal: tutorialGoal(id, s, catalog, cancelled) };
 }
-if(process.env.KO_TUTORIAL_PINNED_FIXTURES==='1'){
- const pinned=JSON.parse(readFileSync(new URL('../../../public/tutorial-catalog.json',import.meta.url),'utf8'));
- raw.cards={cards:pinned.cards};raw.champions={champions:pinned.champions};
-}
-const cards = raw.cards.cards.map(cardRecordToDefinition),
-  champions = raw.champions.champions.map(championRecordToDefinition);
-const catalog = tutorialCatalog(cards, champions);
-function act(s: GameState, a: GameAction) {
-  const r = executeAction(s, a);
-  assert.equal(r.success, true, r.success ? "" : r.message);
-  return r.state;
-}
-const self = "player-1",
-  enemy = "player-2";
-test("all six lessons use real published definitions without mutating the catalog", () => {
-  const before = JSON.stringify(catalog);
+const hand = (s: GameState, i = 0) => s.players[0].hand[i]!.instanceId;
+const board = (s: GameState, side: 0 | 1, slot: number) => s.players[side].board[slot]!.instanceId;
+const hitChampion = (s: GameState, attacker: string): GameAction => ({ type: "ATTACK", playerId: self, attackerInstanceId: attacker, target: { type: "PLAYER", playerId: enemy } });
+const hitWrestler = (s: GameState, attacker: string, target: string): GameAction => ({ type: "ATTACK", playerId: self, attackerInstanceId: attacker, target: { type: "WRESTLER", playerId: enemy, cardInstanceId: target } });
+
+test("실습 8개 모두 실습 전용 고정 카드로 열린다 (실제 카드 목록이 바뀌어도 상관없음)", () => {
+  assert.equal(LESSONS.length, 8);
+  assert.equal(tutorialCatalog([], []), TUTORIAL_CATALOG, "실제 카드 목록을 넘겨도 고정 구성을 쓴다");
   for (const l of LESSONS) {
     assert.equal(lessonUnavailable(catalog, l.id), null, l.id);
-    const s = createTutorialLesson(catalog, l.id, "lesson:" + l.id);
-    assert.equal(s.cardPool?.length, cards.length);
-    assert.equal(s.players[0].champion?.id, catalog.champion!.id);
-    assert.equal(tutorialGoal(l.id, s, catalog, false).complete, false);
+    const s = createTutorialLesson(catalog, l.id, "tutorial:check:" + l.id);
+    const goal = tutorialGoal(l.id, s, catalog, false);
+    assert.equal(goal.complete, false, l.id);
+    assert.equal(goal.step, 1);
+    assert.ok(goal.say.length > 10 && goal.hint.length > 10, `${l.id} 안내 문구`);
   }
-  assert.equal(JSON.stringify(catalog), before);
-});
-test("basics requires real mulligan, summon, turn passing and lethal champion attack", () => {
-  let s = createTutorialLesson(catalog, "basics", "basics");
-  assert.equal(tutorialGoal("basics", s, catalog, false).key, "mulligan");
-  s = act(s, {
-    type: "MULLIGAN",
-    playerId: self,
-    cardInstanceIds: [s.players[0].hand[0].instanceId],
-  });
-  assert.equal(s.players[0].hand.length, 3);
-  assert.equal(tutorialGoal("basics", s, catalog, false).key, "summon");
-  const id = s.players[0].hand[0].instanceId;
-  s = act(s, {
-    type: "PLAY_WRESTLER",
-    playerId: self,
-    cardInstanceId: id,
-    boardSlot: 0,
-  });
-  assert.equal(s.players[0].currentGold, 0);
-  assert.equal(tutorialGoal("basics", s, catalog, false).key, "turn");
-  const premature = executeAction(s, {
-    type: "ATTACK",
-    playerId: self,
-    attackerInstanceId: id,
-    target: { type: "PLAYER", playerId: enemy },
-  });
-  assert.equal(premature.success, false);
-  s = act(s, { type: "END_TURN", playerId: self });
-  s = act(s, { type: "END_TURN", playerId: enemy });
-  assert.equal(tutorialGoal("basics", s, catalog, false).key, "finish");
-  s = act(s, {
-    type: "ATTACK",
-    playerId: self,
-    attackerInstanceId: id,
-    target: { type: "PLAYER", playerId: enemy },
-  });
-  assert.equal(s.status, "FINISHED");
-  assert.equal(s.winnerId, self);
-  assert.equal(tutorialGoal("basics", s, catalog, false).complete, true);
-});
-test("combat lesson uses actual combat damage and counterattack", () => {
-  let s = createTutorialLesson(catalog, "combat", "combat");
-  const before = s.players.map((p) => p.board[0]!.currentHealth);
-  const atk = s.players[0].board[0]!.currentAttack;
-  s = act(s, {
-    type: "ATTACK",
-    playerId: self,
-    attackerInstanceId: s.players[0].board[0]!.instanceId,
-    target: {
-      type: "WRESTLER",
-      playerId: enemy,
-      cardInstanceId: s.players[1].board[0]!.instanceId,
-    },
-  });
-  assert.equal(s.players[0].board[0]!.currentHealth, before[0] - atk);
-  assert.equal(s.players[1].board[0]!.currentHealth, before[1] - atk);
-  assert.equal(tutorialGoal("combat", s, catalog, false).key, "combatturn");
-  s = act(s, { type: "END_TURN", playerId: self });
-  s = act(s, { type: "END_TURN", playerId: enemy });
-  assert.equal(tutorialGoal("combat", s, catalog, false).key, "combatretire");
-  s = act(s, {
-    type: "ATTACK",
-    playerId: self,
-    attackerInstanceId: s.players[0].board[0]!.instanceId,
-    target: {
-      type: "WRESTLER",
-      playerId: enemy,
-      cardInstanceId: s.players[1].board[0]!.instanceId,
-    },
-  });
-  assert.equal(s.players[0].board[0], null);
-  assert.equal(s.players[1].board[0], null);
-  assert.equal(tutorialGoal("combat", s, catalog, false).complete, true);
-});
-test("spell selection cancellation preserves gold and hand; only actual committed spell completes", () => {
-  let s = createTutorialLesson(catalog, "spell", "spell");
-  const original = structuredClone(s),
-    id = s.players[0].hand[0].instanceId,
-    target = s.players[1].board[0]!.instanceId;
-  const begin: GameAction = {
-    type: "BEGIN_TARGETED_ACTION",
-    playerId: self,
-    action: { type: "PLAY_TECHNIQUE", cardInstanceId: id },
-  };
-  s = act(s, begin);
-  assert.equal(s.targetingState?.phase, "PRE_COMMIT");
-  assert.equal(tutorialGoal("spell", s, catalog, false).complete, false);
-  assert.equal(
-    tutorialActionAllowed(
-      "spell",
-      tutorialGoal("spell", s, catalog, false),
-      { type: "CONFIRM_PRECOMMIT_TARGET", playerId: self, targetId: target },
-      false,
-    ),
-    false,
-  );
-  s = act(s, { type: "CANCEL_EFFECT_TARGET", playerId: self });
-  assert.equal(s.players[0].currentGold, original.players[0].currentGold);
-  assert.deepEqual(s.players[0].hand, original.players[0].hand);
-  s = act(s, begin);
-  s = act(s, {
-    type: "CONFIRM_PRECOMMIT_TARGET",
-    playerId: self,
-    targetId: target,
-  });
-  assert.equal(s.players[1].board[0]!.isStunned, true);
-  assert.equal(s.players[0].hand.length, 0);
-  assert.equal(s.players[0].currentGold, 6 - catalog.spell!.cost);
-  assert.equal(tutorialGoal("spell", s, catalog, true).complete, true);
-});
-test("active completes on real use and stays unavailable after a new turn", () => {
-  let s = createTutorialLesson(catalog, "active", "active");
-  const id = s.players[0].board[0]!.instanceId;
-  s = act(s, { type: "USE_ACTIVE", playerId: self, cardInstanceId: id });
-  assert.equal(tutorialGoal("active", s, catalog, false).complete, true);
-  assert.equal(
-    executeAction(s, { type: "USE_ACTIVE", playerId: self, cardInstanceId: id })
-      .success,
-    false,
-  );
-  s = act(s, { type: "END_TURN", playerId: self });
-  s = act(s, { type: "END_TURN", playerId: enemy });
-  assert.equal(
-    executeAction(s, { type: "USE_ACTIVE", playerId: self, cardInstanceId: id })
-      .success,
-    false,
-  );
-});
-test("champion lesson completes quest by actual ability cost and upgrades through existing rules", () => {
-  let s = createTutorialLesson(catalog, "champion", "champion");
-  const champion = s.players[0].champion!;
-  assert.equal(
-    champion.questProgress,
-    champion.quest!.requiredProgress - catalog.champion!.abilityCost,
-  );
-  s = act(s, { type: "USE_CHAMPION_ABILITY", playerId: self });
-  assert.equal(s.players[0].currentGold, 6 - catalog.champion!.abilityCost);
-  assert.equal(s.players[0].champion!.questCompleted, true);
-  assert.equal(
-    s.players[0].champion!.upgradedAbility!.id,
-    catalog.champion!.upgradedAbility!.id,
-  );
-  assert.equal(tutorialGoal("champion", s, catalog, false).complete, true);
-  s = act(s, { type: "END_TURN", playerId: self });
-  s = act(s, { type: "END_TURN", playerId: enemy });
-  s = act(s, { type: "USE_CHAMPION_ABILITY", playerId: self });
-  assert.ok(
-    s.players[0].board.some(Boolean),
-    "upgraded ability summons the real bodyguard",
-  );
-});
-test("wrong actions, replayed completion, and unsupported catalogs do not silently advance", () => {
-  const s = createTutorialLesson(catalog, "basics", "guard"),
-    goal = tutorialGoal("basics", s, catalog, false);
-  assert.equal(
-    tutorialActionAllowed(
-      "basics",
-      goal,
-      { type: "END_TURN", playerId: self },
-      false,
-    ),
-    false,
-  );
-  assert.equal(
-    tutorialActionAllowed(
-      "basics",
-      { ...goal, complete: true },
-      { type: "MULLIGAN", playerId: self, cardInstanceIds: [] },
-      false,
-    ),
-    false,
-  );
-  const empty = tutorialCatalog([], []);
-  assert.ok(lessonUnavailable(empty, "basics"));
-  assert.throws(() => createTutorialLesson(empty, "basics", "missing"));
-  const missing = tutorialCatalog(
-    cards.filter((c) => c.id !== catalog.spell!.id),
-    champions,
-  );
-  assert.ok(lessonUnavailable(missing, "spell"));
-  assert.equal(lessonUnavailable(missing, "basics"), null);
 });
 
-test("rush lesson can summon and attack a champion in the same turn through real rules", () => {
-  let s = createTutorialLesson(catalog, "rush", "rush");
-  const card = s.players[0].hand[0];
-  s = act(s, {
-    type: "PLAY_WRESTLER",
-    playerId: self,
-    cardInstanceId: card.instanceId,
-    boardSlot: 0,
+test("① 첫 경기: 손패 확인 → 선수 내기 → 턴 넘기기 → 챔피언 공격으로 승리", () => {
+  const { s, goal } = play("basics", (s) => {
+    const key = tutorialGoal("basics", s, catalog, false).key;
+    if (key === "mulligan") return { type: "MULLIGAN", playerId: self, cardInstanceIds: [] };
+    if (key === "summon") return { type: "PLAY_WRESTLER", playerId: self, cardInstanceId: hand(s), boardSlot: 0 };
+    if (key === "turn") return { type: "END_TURN", playerId: self };
+    return hitChampion(s, board(s, 0, 0));
   });
-  assert.equal(s.players[0].board[0]!.enteredThisTurn, true);
-  assert.equal(tutorialGoal("rush", s, catalog, false).key, "rushattack");
-  s = act(s, {
-    type: "ATTACK",
-    playerId: self,
-    attackerInstanceId: card.instanceId,
-    target: { type: "PLAYER", playerId: enemy },
+  assert.equal(goal.complete, true);
+  assert.equal(s.winnerId, self);
+});
+
+test("① 선수는 낸 턴에 공격할 수 없다 (실제 규칙 그대로)", () => {
+  let s = createTutorialLesson(catalog, "basics", "tutorial:early");
+  s = executeAction(s, { type: "MULLIGAN", playerId: self, cardInstanceIds: [] }).state as GameState;
+  s = executeAction(s, { type: "PLAY_WRESTLER", playerId: self, cardInstanceId: hand(s), boardSlot: 0 }).state as GameState;
+  assert.equal(executeAction(s, hitChampion(s, board(s, 0, 0))).success, false);
+});
+
+test("② 선수끼리 전투: 서로 데미지 → 턴 넘기기 → 둘 다 리타이어", () => {
+  const { s, goal } = play("combat", (s) => {
+    const key = tutorialGoal("combat", s, catalog, false).key;
+    return key === "combatturn" ? { type: "END_TURN", playerId: self } : hitWrestler(s, board(s, 0, 0), board(s, 1, 0));
   });
-  assert.equal(tutorialGoal("rush", s, catalog, false).complete, true);
+  assert.equal(goal.complete, true);
+  assert.equal(s.players[1].board[0], null);
+});
+
+test("③ 도발: 도발이 있으면 챔피언 공격이 막히고, 도발을 쓰러뜨리면 열린다", () => {
+  const start = createTutorialLesson(catalog, "taunt", "tutorial:taunt-block");
+  assert.equal(executeAction(start, hitChampion(start, board(start, 0, 0))).success, false, "도발이 길을 막는다");
+  assert.equal(tutorialActionAllowed("taunt", tutorialGoal("taunt", start, catalog, false), hitChampion(start, board(start, 0, 0)), false), false);
+  const { s, goal } = play("taunt", (s) => {
+    const key = tutorialGoal("taunt", s, catalog, false).key;
+    return key === "tauntguard" ? hitWrestler(s, board(s, 0, 0), board(s, 1, 1)) : hitChampion(s, board(s, 0, 1));
+  });
+  assert.equal(goal.complete, true);
+  assert.equal(s.winnerId, self);
+});
+
+test("④ 러쉬: 낸 턴에 바로 공격해서 승리", () => {
+  const { s, goal } = play("rush", (s) =>
+    tutorialGoal("rush", s, catalog, false).key === "rushsummon"
+      ? { type: "PLAY_WRESTLER", playerId: self, cardInstanceId: hand(s), boardSlot: 0 }
+      : hitChampion(s, board(s, 0, 0)));
+  assert.equal(goal.complete, true);
+  assert.equal(s.winnerId, self);
+});
+
+test("⑤ 기술 카드: 취소하면 카드·골드 그대로, 확정하면 기절", () => {
+  const original = createTutorialLesson(catalog, "spell", "tutorial:spell");
+  const begin = (s: GameState): GameAction => ({ type: "BEGIN_TARGETED_ACTION", playerId: self, action: { type: "PLAY_TECHNIQUE", cardInstanceId: hand(s) } });
+  let afterCancel: GameState | null = null, didCancel = false;
+  const { s, goal } = play("spell", (s) => {
+    if (!didCancel) {
+      if (s.targetingState?.phase === "PRE_COMMIT") { didCancel = true; return { type: "CANCEL_EFFECT_TARGET", playerId: self }; }
+      return begin(s);
+    }
+    afterCancel ??= s;
+    return s.targetingState?.phase === "PRE_COMMIT" ? { type: "CONFIRM_PRECOMMIT_TARGET", playerId: self, targetId: board(s, 1, 0) } : begin(s);
+  });
+  assert.equal(afterCancel!.players[0].currentGold, original.players[0].currentGold);
+  assert.equal(afterCancel!.players[0].hand.length, 1);
+  assert.equal(goal.complete, true);
+  assert.equal(s.players[1].board[0]!.isStunned, true);
+});
+
+test("⑥ 액티브: 실제로 써야 완료, 3/4 → 4/3", () => {
+  const { s, goal } = play("active", (s) => ({ type: "USE_ACTIVE", playerId: self, cardInstanceId: board(s, 0, 0) }));
+  assert.equal(goal.complete, true);
+  assert.equal(s.players[0].board[0]!.currentAttack, 4);
+  assert.equal(s.players[0].board[0]!.currentHealth, 3);
+});
+
+test("⑦ 챔피언: 고유 능력으로 퀘스트 완성 → 피니셔가 손패로 → 피니셔로 승리", () => {
+  let gotFinisher = false;
+  const { s, goal } = play("champion", (s) => {
+    const key = tutorialGoal("champion", s, catalog, false).key;
+    if (key === "ability") return { type: "USE_CHAMPION_ABILITY", playerId: self };
+    const finisher = s.players[0].hand.find((c) => c.definitionId === TUTORIAL_CARDS.finisher.id);
+    gotFinisher ||= Boolean(finisher);
+    return finisher ? { type: "PLAY_TECHNIQUE", playerId: self, cardInstanceId: finisher.instanceId } : null;
+  });
+  assert.equal(gotFinisher, true, "퀘스트를 완성하면 피니셔가 손패에 들어온다");
+  assert.equal(goal.complete, true);
+  assert.equal(s.winnerId, self);
+});
+
+test("⑧ 포지션: 왼쪽 칸은 막고, 오른쪽 칸에 내면 (R) 공격력 +3 → 러쉬로 승리", () => {
+  const start = createTutorialLesson(catalog, "position", "tutorial:position-left");
+  const left: GameAction = { type: "PLAY_WRESTLER", playerId: self, cardInstanceId: hand(start), boardSlot: 0 };
+  assert.equal(tutorialActionAllowed("position", tutorialGoal("position", start, catalog, false), left, false), false);
+  let attack = 0;
+  const { s, goal } = play("position", (s) => {
+    if (tutorialGoal("position", s, catalog, false).key === "positionright") return { type: "PLAY_WRESTLER", playerId: self, cardInstanceId: hand(s), boardSlot: 3 };
+    attack = s.players[0].board[3]!.currentAttack;
+    return hitChampion(s, board(s, 0, 3));
+  });
+  assert.equal(attack, 5);
+  assert.equal(goal.complete, true);
+  assert.equal(s.winnerId, self);
 });

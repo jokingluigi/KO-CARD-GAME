@@ -67,7 +67,7 @@ export function TutorialRewardsPanel({accountId,proof}:{accountId?:string;proof?
  },[accountId,eligible,proof?.gameId,attempt]);
  return <section className="ko-tutorial-rewards" aria-label="튜토리얼 보상" aria-busy={busy}>
   <div className="ko-tutorial-rewards__head"><strong>실습 완료 보상</strong><span>항목마다 노멀팩 ×3</span></div>
-  <p>6개 전체 완료 시 확정 챔피언팩 ×1 추가</p>
+  <p>{LESSONS.length}개 전체 완료 시 확정 챔피언팩 ×1 추가</p>
   {!eligible?<p>보상은 로그인한 계정에 한 번씩 지급돼요. 비회원 연습은 보상을 지급하지 않아요.</p>:<>
    {busy&&<p role="status">완료 기록과 팩 지급을 확인하고 있어요…</p>}
    {status&&<>

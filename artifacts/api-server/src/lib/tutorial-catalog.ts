@@ -1,6 +1,3 @@
-import records from '../../../ko-game/public/tutorial-catalog.json' with {type:'json'};
-import {tutorialCatalog,cardRecordToDefinition,championRecordToDefinition} from '@workspace/game-engine';
-type Cards=Parameters<typeof cardRecordToDefinition>[0][];
-type Champions=Parameters<typeof championRecordToDefinition>[0][];
-const raw=records as unknown as {cards:Cards;champions:Champions};
-export const rewardTutorialCatalog={...tutorialCatalog(raw.cards.map(cardRecordToDefinition),raw.champions.map(championRecordToDefinition)),practiceSource:'PINNED' as const};
+import {TUTORIAL_CATALOG} from '@workspace/game-engine';
+/** 실습 보상 확인(다시 재생)은 브라우저와 같은 '실습 전용 고정 구성'으로 한다 (2026-12-09). 실제 카드 변경과 무관. */
+export const rewardTutorialCatalog=TUTORIAL_CATALOG;

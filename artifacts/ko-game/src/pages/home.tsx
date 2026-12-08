@@ -1053,7 +1053,7 @@ export default function Home({ initialAuthUser }: { initialAuthUser?: AuthUser }
   function allowPractice(action:GameAction) {
     if(!isTutorial||!tutorialLesson||!practiceGoal)return true;
     if(tutorialActionAllowed(tutorialLesson,practiceGoal,action,tutorialCancelled))return true;
-    setPlayError(`지금은 ‘${practiceGoal.title}’을 연습해요. 훈련 안내에서 할 일을 확인하세요.`);return false;
+    setPlayError(`잠깐! 지금은 다른 걸 할 차례예요. ${practiceGoal.hint}`);return false;
   }
   function handleMulligan(cardInstanceIds: string[]) {
     const current = latestGameStateRef.current;

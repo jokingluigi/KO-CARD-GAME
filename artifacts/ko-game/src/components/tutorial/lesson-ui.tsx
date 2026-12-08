@@ -1,52 +1,56 @@
-
-import {TutorialRewardsPanel,type TutorialProof} from "./tutorial-rewards";
-import { useEffect, useState } from "react";
+import { TutorialRewardsPanel, type TutorialProof } from "./tutorial-rewards";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { Link } from "wouter";
 import { GameGuideDialogTrigger } from "../game-guide/game-guide-dialog";
-import {
-  Dialog,
-  DialogContent,
-  DialogTitle,
-  DialogDescription,
-} from "../ui/dialog";
-import {
-  LESSONS,
-  lessonUnavailable,
-  type LessonId,
-  type TutorialCatalog,
-  type TutorialGoal,
-} from "./lesson-engine";
+import { Dialog, DialogContent, DialogTitle, DialogDescription } from "../ui/dialog";
+import { LESSONS, lessonUnavailable, type LessonId, type TutorialCatalog, type TutorialGoal } from "./lesson-engine";
+import { TUTORIAL_CARDS, TUTORIAL_CHAMPION } from "@workspace/game-engine";
+import { haptic } from "@/lib/haptics";
 import "./tutorial.css";
+
+/*
+ * 2026-12-09 새 튜토리얼 화면
+ * - 실습 고르기: 진행도, 카드 그림이 있는 실습 카드, 다음 추천 실습 강조
+ * - 실습 중: 안내 캐릭터(여울)의 말풍선 + 단계 점, 눌러야 할 곳을 금색 고리와 화살표로 비춤
+ * - 시작·완료: 초상화가 있는 큰 안내 카드, 완료 때 보상
+ */
+
 const storageKey = (account: string) => `ko-tutorial-v1:${account}`;
 export function readTutorialProgress(account: string): LessonId[] {
   try {
     const v = JSON.parse(localStorage.getItem(storageKey(account)) ?? "[]");
-    return Array.isArray(v)
-      ? v.filter((id) => LESSONS.some((l) => l.id === id))
-      : [];
+    return Array.isArray(v) ? v.filter((id) => LESSONS.some((l) => l.id === id)) : [];
   } catch {
     return [];
   }
 }
 export function saveTutorialProgress(account: string, id: LessonId) {
   try {
-    localStorage.setItem(
-      storageKey(account),
-      JSON.stringify([...new Set([...readTutorialProgress(account), id])]),
-    );
+    localStorage.setItem(storageKey(account), JSON.stringify([...new Set([...readTutorialProgress(account), id])]));
   } catch {}
 }
+
+const GUIDE_NAME = TUTORIAL_CHAMPION.name;
+const GUIDE_ART = TUTORIAL_CHAMPION.imageUrl ?? "";
+const LESSON_ART: Record<LessonId, string> = {
+  basics: TUTORIAL_CARDS.unit.imageUrl!, combat: TUTORIAL_CARDS.fighter.imageUrl!, taunt: TUTORIAL_CARDS.guard.imageUrl!,
+  rush: TUTORIAL_CARDS.rush.imageUrl!, spell: TUTORIAL_CARDS.spell.imageUrl!, active: TUTORIAL_CARDS.active.imageUrl!,
+  champion: TUTORIAL_CARDS.finisher.imageUrl!, position: TUTORIAL_CARDS.position.imageUrl!,
+};
+
+function GuidePortrait({ size = "md" }: { size?: "sm" | "md" | "lg" }) {
+  return (
+    <span className="kt-portrait" data-size={size} aria-hidden="true">
+      {GUIDE_ART ? <img src={GUIDE_ART} alt="" draggable={false} /> : null}
+    </span>
+  );
+}
+
 export function TutorialMenu({
-  accountId,
-  catalog,
-  error,
-  completed,
-  onStart,
-  onBack,
-  onRetry,
-  onDeckEdit,
+  accountId, catalog, error, completed, onStart, onBack, onRetry, onDeckEdit,
 }: {
-  accountId?:string;
+  accountId?: string;
   catalog: TutorialCatalog | null;
   error: string | null;
   completed: LessonId[];
@@ -55,193 +59,262 @@ export function TutorialMenu({
   onRetry: () => void;
   onDeckEdit: () => void;
 }) {
-  const guest = accountId?.startsWith('guest-') ?? false;
+  const guest = accountId?.startsWith("guest-") ?? false;
+  const done = LESSONS.filter((l) => completed.includes(l.id)).length;
+  const next = LESSONS.find((l) => !completed.includes(l.id));
+  const greeting = done === 0
+    ? "어서 와요! 저는 여울이에요. 카드 한 장 내는 것부터 필살기까지, 직접 해 보면서 금방 익힐 수 있어요."
+    : next
+      ? `벌써 ${done}개나 했네요! 다음은 '${next.title}' 차례예요.`
+      : "전부 끝냈어요! 이제 진짜 대전에서 실력을 보여 줄 차례예요.";
   return (
-    <>
-      <main className="ko-tutorial-menu">
-        <header>
-          <span>KO · 튜토리얼</span>
-          <h1>직접 배우는 카드 전투</h1>
-          <p>
-            실제로 카드를 움직이는 6개 실습이에요. 읽어서 확인할 규칙은 아래
-            게임 규칙 설명에서 찾으세요.
-          </p>
-        </header>
-        <aside>
-          기존 카드로 준비한 연습 상황이에요. 카드가 없어도 시작할 수 있고, 내
-          덱·전적은 바뀌지 않아요. {guest ? '게스트 실습 결과와 보상은 계정에 반영되지 않아요.' : '최초 실습 완료 보상은 계정에 지급돼요.'} 연습 상대는 공격하지 않아요.
-        </aside>
-        <TutorialRewardsPanel accountId={accountId}/>
-        {catalog?.practiceSource === "PINNED" && (
-          <p role="status">
-            검증된 연습용 카드 구성을 사용하고 있어요. 실전의 최신 카드 구성과
-            다를 수 있어요.
-          </p>
-        )}
-        {error ? (
-          <div role="alert">
-            <p>{error}</p>
-            <button onClick={onRetry}>다시 불러오기</button>
-          </div>
-        ) : !catalog ? (
-          <p role="status">현재 공개 카드와 규칙을 확인하고 있어요…</p>
-        ) : (
-          <ol>
-            {LESSONS.map((lesson, i) => {
-              const reason = lessonUnavailable(catalog, lesson.id);
-              return (
-                <li key={lesson.id}>
-                  <button
-                    data-testid={`lesson-${lesson.id}`}
-                    disabled={Boolean(reason)}
-                    onClick={() => onStart(lesson.id)}
-                  >
-                    <span>{String(i + 1).padStart(2, "0")}</span>
-                    <div>
-                      <strong>{lesson.title}</strong>
-                      <p>{reason ?? lesson.detail}</p>
-                    </div>
-                    <small>
-                      {completed.includes(lesson.id)
-                        ? "완료 · 다시 연습"
-                        : "시작 →"}
-                    </small>
-                  </button>
-                </li>
-              );
-            })}
-          </ol>
-        )}
-        <GameGuideDialogTrigger
-          label="게임 규칙 설명 · 챔피언 토큰"
-          inBattle={false}
-        />
-        <footer>
-          <p>{guest ? '실습 다음에는 회원가입 또는 로그인 → 덱 편집기에서 출전 덱 준비 → 메인 메뉴의 AI 대전 순서로 진행하세요. 기존 덱은 그대로 사용할 수 있어요.' : '연습 표시는 이 기기에, 보상 지급 기록은 계정에 저장돼요. 이전에 연습만 마쳤다면 다시 완료해 보상을 받으세요.'}</p>
-          <div>
-            <button onClick={onDeckEdit}>{guest ? '계정 만들고 덱 준비하기' : '내 덱 준비하기'}</button>
-            {guest && <Link href="/?auth=login&next=%2Fdecks">기존 계정으로 로그인</Link>}
-            <button onClick={onBack}>메인 메뉴</button>
-          </div>
-        </footer>
-      </main>
-    </>
+    <main className="kt-menu">
+      <header className="kt-menu__hero">
+        <GuidePortrait size="lg" />
+        <div className="kt-menu__hello">
+          <span className="kt-eyebrow">KO · 튜토리얼</span>
+          <h1>직접 해 보는 카드 전투</h1>
+          <p className="kt-bubble" data-testid="tutorial-greeting"><b>{GUIDE_NAME}</b>{greeting}</p>
+        </div>
+      </header>
+
+      <section className="kt-progress" aria-label="실습 진행도">
+        <div className="kt-progress__bar"><i style={{ width: `${(done / LESSONS.length) * 100}%` }} /></div>
+        <span>{done} / {LESSONS.length} 완료</span>
+      </section>
+
+      {error ? (
+        <div className="kt-alert" role="alert">
+          <p>{error}</p>
+          <button type="button" onClick={onRetry}>다시 불러오기</button>
+        </div>
+      ) : !catalog ? (
+        <p className="kt-loading" role="status">실습을 준비하고 있어요…</p>
+      ) : (
+        <ol className="kt-lessons">
+          {LESSONS.map((lesson, i) => {
+            const reason = lessonUnavailable(catalog, lesson.id);
+            const isDone = completed.includes(lesson.id);
+            const isNext = lesson.id === next?.id;
+            return (
+              <li key={lesson.id}>
+                <button
+                  type="button"
+                  className="kt-lesson"
+                  data-testid={`lesson-${lesson.id}`}
+                  data-done={isDone || undefined}
+                  data-next={isNext || undefined}
+                  disabled={Boolean(reason)}
+                  onClick={() => { haptic("tap"); onStart(lesson.id); }}
+                >
+                  <span className="kt-lesson__art" aria-hidden="true">
+                    <img src={LESSON_ART[lesson.id]} alt="" loading="lazy" draggable={false} />
+                    <em>{String(i + 1).padStart(2, "0")}</em>
+                  </span>
+                  <span className="kt-lesson__text">
+                    <strong>{lesson.title}</strong>
+                    <small>{reason ?? lesson.detail}</small>
+                  </span>
+                  <span className="kt-lesson__state">{isDone ? "✓ 완료" : isNext ? "추천" : "시작"}</span>
+                </button>
+              </li>
+            );
+          })}
+        </ol>
+      )}
+
+      <TutorialRewardsPanel accountId={accountId} />
+      <p className="kt-note">
+        연습용 카드로 진행해서 내 덱과 전적은 바뀌지 않아요. 연습 상대는 공격하지 않아요.
+        {guest ? " 게스트로 한 실습은 보상이 지급되지 않아요." : " 실습마다 처음 완료하면 보상을 받아요."}
+      </p>
+
+      <footer className="kt-menu__footer">
+        <GameGuideDialogTrigger label="게임 규칙 자세히 보기" inBattle={false} />
+        <div>
+          <button type="button" onClick={onDeckEdit}>{guest ? "계정 만들고 덱 준비하기" : "내 덱 준비하기"}</button>
+          {guest && <Link href="/?auth=login&next=%2Fdecks">기존 계정으로 로그인</Link>}
+          <button type="button" onClick={onBack}>메인 메뉴</button>
+        </div>
+      </footer>
+    </main>
   );
 }
+
+/** 실습 중 눌러야 할 곳을 금색 고리 + 화살표로 비춘다. 실제 화면 요소 위치를 재서 따라간다. */
+const FOCUS_TARGETS: Record<string, string> = {
+  HAND: ".ko-player-hand",
+  OWN_BOARD: ".ko-player-board-row",
+  ENEMY_BOARD: ".ko-opponent-board-row",
+  OPPONENT: ".ko-opponent-champion",
+  ABILITY: ".ko-champion-ability",
+  END_TURN: ".ko-turn-end",
+};
+function focusRect(focus: string): DOMRect | null {
+  if (focus === "SLOT_RIGHT") {
+    const slots = [...document.querySelectorAll<HTMLElement>(".ko-player-board-row .ko-board-slot")];
+    const right = slots.slice(2, 4).map((el) => el.getBoundingClientRect()).filter((r) => r.width > 0);
+    if (!right.length) return null;
+    const left = Math.min(...right.map((r) => r.left)), top = Math.min(...right.map((r) => r.top));
+    return new DOMRect(left, top, Math.max(...right.map((r) => r.right)) - left, Math.max(...right.map((r) => r.bottom)) - top);
+  }
+  const selector = FOCUS_TARGETS[focus];
+  const el = selector ? [...document.querySelectorAll<HTMLElement>(selector)].find((node) => node.getBoundingClientRect().width > 0) : null;
+  return el ? el.getBoundingClientRect() : null;
+}
+function TutorialSpotlight({ focus, hidden }: { focus: string; hidden: boolean }) {
+  const [rect, setRect] = useState<DOMRect | null>(null);
+  useLayoutEffect(() => {
+    if (hidden) { setRect(null); return; }
+    let alive = true;
+    const measure = () => {
+      if (!alive) return;
+      const next = focusRect(focus);
+      setRect((prev) => (prev && next && Math.abs(prev.x - next.x) < 1 && Math.abs(prev.y - next.y) < 1 && Math.abs(prev.width - next.width) < 1 && Math.abs(prev.height - next.height) < 1 ? prev : next));
+    };
+    measure();
+    const timer = window.setInterval(measure, 400);
+    window.addEventListener("resize", measure);
+    return () => { alive = false; window.clearInterval(timer); window.removeEventListener("resize", measure); };
+  }, [focus, hidden]);
+  if (!rect || hidden) return null;
+  const pad = 6;
+  // 화살표가 화면 위로 나가거나 여울 안내 줄을 가리면, 고리 안쪽 위에 표시
+  const coach = document.querySelector(".kt-coach")?.getBoundingClientRect();
+  const arrowTop = rect.top - pad - 4;
+  const hitsCoach = Boolean(coach && arrowTop - 34 < coach.bottom && arrowTop > coach.top);
+  const below = rect.top < 110 && !hitsCoach;
+  const inside = hitsCoach;
+  return createPortal(
+    <div className="kt-spot" aria-hidden="true" data-focus={focus}>
+      <span className="kt-spot__ring" style={{ left: rect.left - pad, top: rect.top - pad, width: rect.width + pad * 2, height: rect.height + pad * 2 }} />
+      <span className="kt-spot__arrow" data-below={below || inside || undefined}
+        style={{ left: rect.left + rect.width / 2, top: inside ? rect.top + pad + 10 : below ? rect.bottom + pad + 4 : arrowTop }}>
+        {focus === "SLOT_RIGHT" ? "R 칸" : "여기!"}
+      </span>
+    </div>,
+    document.body,
+  );
+}
+
 export function TutorialCoach({
-  accountId, rewardProof,
-  id,
-  goal,
-  setup,
-  busy,
-  error,
-  onRestart,
-  onCourses,
-  onNext,
+  accountId, rewardProof, id, goal, busy, error, onRestart, onCourses, onNext,
 }: {
-  accountId?:string;
-  rewardProof?:TutorialProof;
+  accountId?: string;
+  rewardProof?: TutorialProof;
   id: LessonId;
   goal: TutorialGoal;
-  setup: string;
+  setup?: string;
   busy: boolean;
   error: string | null;
   onRestart: () => void;
   onCourses: () => void;
   onNext: () => void;
 }) {
-
-  const [open, setOpen] = useState(true),
-    [settled, setSettled] = useState(false);
-  useEffect(() => {
-    if (!goal.complete || busy) {
-      setSettled(false);
-      return;
-    }
-    const t = setTimeout(() => {
-      setSettled(true);
-      setOpen(true);
-    }, 750);
-    return () => clearTimeout(t);
-  }, [goal.complete, busy, accountId]);
   const lesson = LESSONS.find((l) => l.id === id)!;
+  const index = LESSONS.findIndex((l) => l.id === id);
+  const last = index === LESSONS.length - 1;
+  const [intro, setIntro] = useState(true);
+  const [menu, setMenu] = useState(false);
+  const [settled, setSettled] = useState(false);
+  const [cheer, setCheer] = useState<string | null>(null);
+  const previousStep = useRef(goal.step);
+
+  // 단계가 넘어갈 때마다 짧게 칭찬 + 진동
+  useEffect(() => {
+    if (goal.step > previousStep.current && !goal.complete) {
+      const words = ["좋아요!", "잘했어요!", "바로 그거예요!", "완벽해요!"];
+      setCheer(words[(goal.step + index) % words.length]!);
+      haptic("tap");
+      const t = window.setTimeout(() => setCheer(null), 1400);
+      previousStep.current = goal.step;
+      return () => window.clearTimeout(t);
+    }
+    previousStep.current = goal.step;
+    return undefined;
+  }, [goal.step, goal.complete, index]);
+  // 완료: 마지막 연출이 끝난 뒤 축하 카드
+  useEffect(() => {
+    if (!goal.complete || busy) { setSettled(false); return; }
+    const t = window.setTimeout(() => { setSettled(true); haptic("reward"); }, 900);
+    return () => window.clearTimeout(t);
+  }, [goal.complete, busy]);
+
+  const speech = error ?? goal.say;
   return (
     <>
-      <div
-        className="ko-tutorial-command"
-        data-testid="tutorial-current-goal"
-        data-goal={goal.key}
-        data-busy={busy}
-        aria-busy={busy}
-      >
-        <div role="status" aria-live="polite">
-          <strong>{goal.complete ? "실습 성공!" : goal.title}</strong>
-          <span>
-            {error ||
-              (goal.complete
-                ? "훈련 안내에서 결과를 확인하고 다음 실습으로 가세요."
-                : goal.hint)}
-          </span>
+      <div className="ko-tutorial-command kt-coach" data-testid="tutorial-current-goal" data-goal={goal.key} data-busy={busy} aria-busy={busy}>
+        <GuidePortrait size="sm" />
+        <div className="kt-coach__talk" role="status" aria-live="polite">
+          <strong>
+            <span className="kt-dots" aria-label={`${goal.total}단계 중 ${goal.step}단계`}>
+              {Array.from({ length: goal.total }, (_, i) => <i key={i} data-on={i < goal.step - (goal.complete ? 0 : 1) || undefined} data-now={(!goal.complete && i === goal.step - 1) || undefined} />)}
+            </span>
+            {goal.complete ? "실습 성공!" : goal.title.replace(/^\d+\/\d+ · /, "")}
+          </strong>
+          <span key={speech} className="kt-coach__say" data-error={error ? true : undefined}>{goal.complete ? "잘했어요! 결과를 확인해 볼까요?" : speech}</span>
         </div>
-        <button
-          type="button"
-          onClick={() => setOpen(true)}
-          aria-label="훈련 안내 열기"
-        >
-          훈련 안내
-        </button>
+        <button type="button" onClick={() => setMenu(true)} aria-label="실습 안내와 메뉴 열기">안내</button>
+        {cheer && <span className="kt-cheer" role="status">{cheer}</span>}
       </div>
-      <Dialog open={open && (!goal.complete || settled)} onOpenChange={setOpen}>
-        <DialogContent
-          className="ko-tutorial-dialog"
-          overlayClassName="!z-[220]"
-        >
-          <DialogTitle>
-            {goal.complete ? "실습 성공" : lesson.title}
-          </DialogTitle>
-          <DialogDescription>
-            {goal.complete
-              ? "버튼만 누른 것이 아니라 실제 전투 판정으로 목표를 달성했어요."
-              : setup}
-          </DialogDescription>
-          {goal.complete&&<TutorialRewardsPanel accountId={accountId} proof={rewardProof}/>}
-          {goal.complete && accountId?.startsWith('guest-') && <div className="ko-guest-next-step"><p>이제 내 덱으로 도전해 볼까요? 일반 AI 대전은 계정과 출전 덱이 필요해요.</p><Link href="/?auth=register&next=%2Fdecks">계정 만들고 덱 준비하기 →</Link><Link href="/?auth=login&next=%2Fdecks">기존 계정으로 로그인</Link></div>}
-          {!goal.complete ? (
-            <>
-              <h2>{goal.title}</h2>
-              <p>{goal.hint}</p>
-              <button
-                className="ko-tutorial-primary"
-                onClick={() => setOpen(false)}
-              >
-                직접 해보기
-              </button>
-            </>
-          ) : (
-            <>
-              <p>
-                {id === "active"
-                  ? "사용 완료된 액티브는 다음 턴이 되어도 다시 활성화되지 않아요."
-                  : id === "spell"
-                    ? "취소할 때는 보존됐던 카드와 골드가, 대상을 확정하면 실제로 소모됐어요."
-                    : id === "champion"
-                      ? "실전에서는 표시된 준비 조건을 달성하면 연결된 피니셔를 획득하거나 즉시 발동해요. 피니셔별 조건과 발동 방식은 챔피언 상세에서 확인하세요."
-                      : id === "combat"
-                        ? "일반 전투에서는 서로 반격하고 체력 0이 된 선수가 리타이어해요. 파괴·소멸과는 다른 판정이에요."
-                        : id === "rush"
-                          ? "러쉬 선수는 소환한 턴에 바로 공격했어요. 일반 선수는 다음 자기 턴을 기다려야 해요."
-                          : "상대 챔피언의 체력을 0으로 만들어 승리했어요."}
-              </p>
-              <button className="ko-tutorial-primary" onClick={onNext}>
-                {id === LESSONS.at(-1)!.id
-                  ? "전체 실습으로 돌아가기"
-                  : "다음 실습"}
-              </button>
-            </>
+
+      <TutorialSpotlight focus={goal.focus} hidden={intro || menu || goal.complete || busy} />
+
+      {/* 시작 카드 */}
+      <Dialog open={intro && !goal.complete} onOpenChange={(open) => !open && setIntro(false)}>
+        <DialogContent className="kt-card !z-[221]" overlayClassName="!z-[220]">
+          <div className="kt-card__head">
+            <GuidePortrait size="lg" />
+            <div>
+              <span className="kt-eyebrow">실습 {String(index + 1).padStart(2, "0")} / {String(LESSONS.length).padStart(2, "0")}</span>
+              <DialogTitle>{lesson.title}</DialogTitle>
+            </div>
+          </div>
+          <DialogDescription className="kt-bubble"><b>{GUIDE_NAME}</b>{lesson.intro}</DialogDescription>
+          <p className="kt-card__goal"><span>첫 목표</span>{goal.hint}</p>
+          <button type="button" className="kt-primary" data-testid="tutorial-start" onClick={() => setIntro(false)}>시작하기</button>
+        </DialogContent>
+      </Dialog>
+
+      {/* 실습 중 메뉴 */}
+      <Dialog open={menu && !goal.complete} onOpenChange={setMenu}>
+        <DialogContent className="kt-card !z-[221]" overlayClassName="!z-[220]">
+          <DialogTitle>{lesson.title}</DialogTitle>
+          <DialogDescription className="kt-bubble"><b>{GUIDE_NAME}</b>{goal.say}</DialogDescription>
+          <p className="kt-card__goal"><span>지금 할 일 · {goal.step}/{goal.total}</span>{goal.hint}</p>
+          <button type="button" className="kt-primary" onClick={() => setMenu(false)}>계속하기</button>
+          <nav className="kt-card__nav">
+            <button type="button" onClick={() => { setMenu(false); onRestart(); }}>처음부터 다시</button>
+            <button type="button" onClick={onCourses}>실습 목록</button>
+          </nav>
+        </DialogContent>
+      </Dialog>
+
+      {/* 완료 카드 */}
+      <Dialog open={goal.complete && settled} onOpenChange={() => {}}>
+        <DialogContent className="kt-card kt-card--win !z-[221]" overlayClassName="!z-[220]">
+          <div className="kt-card__head">
+            <GuidePortrait size="lg" />
+            <div>
+              <span className="kt-eyebrow">실습 {String(index + 1).padStart(2, "0")} 완료</span>
+              <DialogTitle>{lesson.title} 성공!</DialogTitle>
+            </div>
+          </div>
+          <DialogDescription className="kt-bubble"><b>{GUIDE_NAME}</b>{lesson.outro}</DialogDescription>
+          <TutorialRewardsPanel accountId={accountId} proof={rewardProof} />
+          {accountId?.startsWith("guest-") && (
+            <div className="ko-guest-next-step">
+              <p>이제 내 덱으로 도전해 볼까요? AI 대전은 계정과 출전 덱이 필요해요.</p>
+              <Link href="/?auth=register&next=%2Fdecks">계정 만들고 덱 준비하기</Link>
+              <Link href="/?auth=login&next=%2Fdecks">기존 계정으로 로그인</Link>
+            </div>
           )}
-          <nav>
-            <button onClick={onRestart}>이번 실습 다시 시작</button>
-            <button onClick={onCourses}>실습 목록 · 나가기</button>
+          <button type="button" className="kt-primary" data-testid="tutorial-next" onClick={onNext}>
+            {last ? "실습 목록으로" : `다음 실습 · ${LESSONS[index + 1]!.title}`}
+          </button>
+          <nav className="kt-card__nav">
+            <button type="button" onClick={onRestart}>한 번 더 하기</button>
+            <button type="button" onClick={onCourses}>실습 목록</button>
           </nav>
         </DialogContent>
       </Dialog>
