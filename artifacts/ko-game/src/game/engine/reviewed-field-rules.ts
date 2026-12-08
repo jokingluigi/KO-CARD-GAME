@@ -1,4 +1,4 @@
-import {silenceCard,isCardSilenceImmune} from './card-status';
+import {silenceKeepingAttack,isCardSilenceImmune} from './card-status';
 import type { GameState } from '../types/game-state';
 import { getActiveCardAbilities, getActiveCardKeywords } from '../cards/granted-text';
 import { hasCardTag } from '../cards/tags';
@@ -11,7 +11,7 @@ export function refreshPersistentFieldGrants(state: GameState): GameState {
   const current=state.players.find(p=>p.id===owner.id)!;
   if(!current.board.some(c=>c && c.currentHealth>0 && !c.isAbilityDisabled && getActiveCardAbilities(c).some(a=>'silenceZeroAttackEnemies' in a && a.silenceZeroAttackEnemies)))continue;
   for(const enemy of state.players.filter(p=>p.id!==owner.id))for(const c of enemy.board){
-   if(c && c.currentHealth>0 && c.currentAttack<=0 && (!c.isSilenced || c.grantedText) && !isCardSilenceImmune(state,c))state=silenceCard(state,c.instanceId);
+   if(c && c.currentHealth>0 && c.currentAttack<=0 && (!c.isSilenced || c.grantedText) && !isCardSilenceImmune(state,c))state=silenceKeepingAttack(state,c.instanceId);
   }
  }
 

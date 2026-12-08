@@ -50,7 +50,7 @@ import type { EventAttribution, LeaveReason } from '../events/types';
 import { createDeterministicRandom, shuffle } from '../random/random';
 import { destroyCard } from '../engine/destroy-card';
 import { drawCard } from '../engine/draw-card';
-import { silenceCard, isCardSilenceImmune } from '../engine/card-status';
+import { silenceCard, silenceKeepingAttack, isCardSilenceImmune } from '../engine/card-status';
 import { enterField } from '../engine/enter-field';
 import { MAX_HAND_SIZE } from '../rules/constants';
 import { MINION_A_ID, isMinionAAbility } from '../champions/minion-a';
@@ -3765,7 +3765,8 @@ function applyEffectInternal(
             if (effect.action === 'DISABLE_ABILITY') return { ...card, isAbilityDisabled: true };
             if (effect.action === 'WEAKEN_TO_STUN_SILENCE') {
               const attack = Math.max(0, card.currentAttack - amount);
-              return finish(attack === 0 ? { ...card, currentAttack: attack, isStunned: effect.values?.silenceOnly ? card.isStunned : true, isSilenced: isCardSilenceImmune(state,card)?card.isSilenced:true } : { ...card, currentAttack: attack });
+              // 침묵 표시만 켜면 키워드·회피 등이 남아 '침묵됐는데 효과가 발동'하는 문제가 있었다 → 아래에서 진짜 침묵을 건다 (2026-12-09)
+              return finish(attack === 0 ? { ...card, currentAttack: attack, isStunned: effect.values?.silenceOnly ? card.isStunned : true } : { ...card, currentAttack: attack });
             }
              if (effect.action === 'BUFF') {
                if (effect.values?.healthUntilOwnerTurnStart && card.temporaryStatModifiers?.some(modifier=>modifier.untilOwnerTurnStart)) return card;
@@ -3842,7 +3843,12 @@ function applyEffectInternal(
          return { ...player, deck: updatedDeck, hand: updatedHand, board: updatedBoard, graveyard: updatedGraveyard };
       }),
     };
-    const finalUpdatedState = effect.action === 'SET_STATS' ? updatedState : updatedState;
+    const finalUpdatedState = effect.action === 'WEAKEN_TO_STUN_SILENCE'
+      ? [...ids].reduce((next, id) => {
+          const card = next.players.flatMap((p) => p.board).find((c) => c?.instanceId === id);
+          return card && card.currentAttack <= 0 && !card.isSilenced && !isCardSilenceImmune(next, card) ? silenceKeepingAttack(next, id) : next;
+        }, updatedState)
+      : updatedState;
     const sourceContext = sourceContextFor(playerId, sourceCard, triggerContext);
     const changes = statChangeEvents(state, finalUpdatedState, sourceCard, sourceContext, effect.values?.duration);
     return resolveStatChangeListeners(

@@ -63,6 +63,18 @@ export function silenceCard(
   });
 }
 
+/**
+ * '공격력이 0이 된 적 선수는 침묵' 같은 규칙용: 진짜 침묵(키워드·회피·카운트다운·부여 효과까지 제거)을 걸되,
+ * 침묵이 약화(공격력 감소)까지 지워 공격력이 되살아나지 않게 지금 공격력을 유지한다. (2026-12-09)
+ */
+export function silenceKeepingAttack(state: GameState, cardInstanceId: CardInstanceId): GameState {
+  const before = state.players.flatMap((p) => p.board).find((c) => c?.instanceId === cardInstanceId);
+  if (!before) return state;
+  const silenced = silenceCard(state, cardInstanceId);
+  return updateBoardCard(silenced, cardInstanceId, (card) =>
+    card.isSilenced ? { ...card, currentAttack: Math.min(card.currentAttack, Math.max(0, before.currentAttack)) } : card);
+}
+
 export function setCardStunned(
   state: GameState,
   cardInstanceId: CardInstanceId,
