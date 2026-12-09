@@ -3,7 +3,7 @@ import {BattlefieldCinematic} from './battlefield-cinematic';
 import {isBattlefieldSource} from './battlefield-cinematic-policy';
 import './battlefield-cinematic.css';
 import type {GameState} from '@/game/types/game-state';
-import {battlefieldDefinition,battlefieldRevealed,BATTLEFIELDS} from '@/game/engine/battlefield';
+import {battlefieldDefinition,battlefieldRevealed,battlefieldCandidates} from '@/game/engine/battlefield';
 import {Dialog,DialogContent,DialogTitle,DialogDescription} from './ui/dialog';
 
 export function BattlefieldIndicator({state}:{state:GameState}) {
@@ -17,6 +17,7 @@ export function BattlefieldIndicator({state}:{state:GameState}) {
     if(state.events.slice(prev.count).some(e=>e.source?.type==='CARD'&&isBattlefieldSource(e.source.cardInstanceId)))setPulse(n=>n+1);
   },[state.gameId,state.events]);
   const rule=battlefieldDefinition(state);
+  const candidates=battlefieldCandidates(state);
   if(!rule)return null;
   const revealed=battlefieldRevealed(state);
   const active=state.battlefield?.activatedAtTurn!==undefined;
@@ -27,6 +28,6 @@ export function BattlefieldIndicator({state}:{state:GameState}) {
     <button key={pulse} type="button" onClick={()=>setOpen(true)} aria-label={`전장 효과: ${revealed?rule.name:'미공개 전장'}, ${status}`} className={`ko-bf-indicator${active?' ko-bf-indicator--active':''}${pulse?' ko-bf-indicator--pulse':''}`} data-testid="battlefield-indicator">
       <small>전장</small><b>{name}</b><span role="status">{status}</span>
     </button>
-    <Dialog open={open} onOpenChange={setOpen}><DialogContent className="max-h-[85dvh] overflow-y-auto"><DialogTitle>전장 모드 · {revealed?rule.name:'미공개 전장'}</DialogTitle><DialogDescription>{revealed?rule.description:'아직 이번 경기의 전장이 공개되지 않았습니다. 3턴 시작에 규칙을 확인할 수 있습니다.'}</DialogDescription><p className="text-sm">전장 하나가 3턴 시작에 공개되고, 6턴 시작부터 양쪽에 적용됩니다. 한 턴은 두 플레이어의 차례를 한 묶음으로 셉니다.</p><p className="text-sm text-amber-200">AI 상대 시험 모드 · 일반전 보상과 퀘스트 진행은 지급하지 않습니다.</p><details><summary className="min-h-11 cursor-pointer">전장 후보 {BATTLEFIELDS.length}개 보기</summary><ul className="space-y-3">{BATTLEFIELDS.map(item=><li key={item.id}><b>{item.name}</b><p className="text-sm text-neutral-400">{item.description}</p></li>)}</ul></details></DialogContent></Dialog>
+    <Dialog open={open} onOpenChange={setOpen}><DialogContent className="max-h-[85dvh] overflow-y-auto"><DialogTitle>전장 모드 · {revealed?rule.name:'미공개 전장'}</DialogTitle><DialogDescription>{revealed?rule.description:'아직 이번 경기의 전장이 공개되지 않았습니다. 3턴 시작에 규칙을 확인할 수 있습니다.'}</DialogDescription><p className="text-sm">전장 하나가 3턴 시작에 공개되고, 6턴 시작부터 양쪽에 적용됩니다. 한 턴은 두 플레이어의 차례를 한 묶음으로 셉니다.</p><p className="text-sm text-amber-200">AI 상대 시험 모드 · 일반전 보상과 퀘스트 진행은 지급하지 않습니다.</p><details><summary className="min-h-11 cursor-pointer">전장 후보 {candidates.length}개 보기</summary><ul className="space-y-3">{candidates.map(item=><li key={item.id}><b>{item.name}</b><p className="text-sm text-neutral-400">{item.description}</p></li>)}</ul></details></DialogContent></Dialog>
   </>;
 }

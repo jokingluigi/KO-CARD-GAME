@@ -47,3 +47,4 @@ export * from './ai-deck-cosmetics';
 export * from './player-experience';
 export * from './quest-progress-outbox';
 export * from "./bosses";
+export * from './battlefields';

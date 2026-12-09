@@ -1,3 +1,4 @@
+import {adminBattlefieldsRouter,battlefieldPoolRouter} from './admin-battlefields';
 import { adminBossesRouter, bossesRouter } from "./bosses";
 import {cardTagLabels} from "../lib/card-tag-catalog";
 import claimAllRewardsRouter from "./claim-all-rewards";
@@ -52,6 +53,8 @@ router.use(devCatalogRouter);
 router.use('/client-diagnostics', clientDiagnosticsRouter);
 router.use('/visitor-events', visitorEventsRouter);
 router.use('/player-journal', playerJournalRouter);
+router.use('/admin/battlefields',adminBattlefieldsRouter);
+router.use('/battlefields',battlefieldPoolRouter);
 router.use('/admin/draft', adminDraftRouter);
 router.use('/draft', adminDraftRouter);
 router.use(storageRouter);

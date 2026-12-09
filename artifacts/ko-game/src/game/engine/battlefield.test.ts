@@ -14,7 +14,7 @@ import {executeAction,getLegalActions} from '../actions/engine-actions';
 import type {GameState} from '../types/game-state';
 
 function game(id:BattlefieldId,active=false):GameState {
- const initial=enableBattlefield(createInitialGameState(),42);
+ const initial=enableBattlefield(createInitialGameState(),42,BATTLEFIELDS.filter(rule=>rule.id===id));
  let state=startGame({...initial,battlefield:{...initial.battlefield!,id}},()=>0.5);
  if(active)state=activateBattlefield({...state,turn:11});
  return state;

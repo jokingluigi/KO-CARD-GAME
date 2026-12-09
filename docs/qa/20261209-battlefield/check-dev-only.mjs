@@ -1,3 +1,4 @@
+import {defaultBattlefieldRules} from '../../../lib/game-engine/src/battlefield-catalog.ts';
 /** Local browser verification. Every API request is intercepted; no real accounts/DB writes. */
 import {chromium} from '/opt/codex/runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright/index.mjs';
 import assert from 'node:assert/strict';
@@ -29,6 +30,7 @@ try{for(const scenario of scenarios.filter(item=>!process.env.KO_QA_SCENARIO||it
   else if(path==='/api/auth/me'||path==='/api/admin/session')json={authenticated:Boolean(currentUser),user:currentUser};
   else if(path==='/api/server-status'||path==='/api/admin/server-maintenance')json={enabled:false,allowed:true,message:''};
   else if(path==='/api/decks'||path==='/api/decks/selected')json={decks:[deck]};
+  else if(path==='/api/battlefields')json={revision:0,rules:defaultBattlefieldRules()};
   else if(path==='/api/ai-decks')json={decks:[aiDeck],extraCards:[],extraChampions:[]};
   else if(path==='/api/cards'||path==='/api/admin/cards')json={cards};
   else if(path==='/api/minion-a/cards')json={definitions:[]};

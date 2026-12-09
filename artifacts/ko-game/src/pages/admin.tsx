@@ -37,6 +37,7 @@ const AdminTagManager = lazy(() =>
     default: m.AdminTagManager,
   })),
 );
+const AdminBattlefields = lazy(() => import("@/components/admin-battlefields").then(m=>({default:m.AdminBattlefields})));
 const AdminDraftSettings = lazy(() => import("@/components/admin-draft-settings").then((m) => ({ default: m.AdminDraftSettings })));
 const AdminCardStudio = lazy(() =>
   import("@/components/admin-card-studio").then((m) => ({
@@ -215,6 +216,7 @@ export default function Admin() {
           : page?.id === "battle-sprites" ? <AdminBattleSprites />
           : page?.id === "ai-decks" ? <AdminAIDeckManager onUnauthorized={onUnauthorized} />
           : page?.id === "bosses" ? <AdminBossManager onUnauthorized={onUnauthorized} />
+          : page?.id === "battlefields" ? <AdminBattlefields />
           : page?.id === "draft" ? <AdminDraftSettings />
           : page?.id === "shop" ? <AdminShopHub legacyPath={displayPath} onUnauthorized={onUnauthorized} />
           : page?.id === "packs" ? <AdminPackManager onUnauthorized={onUnauthorized} />

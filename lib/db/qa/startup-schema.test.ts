@@ -87,3 +87,18 @@ test('application startup no longer requires or creates retired mode tables',asy
   assert.equal((await pg.query("SELECT to_regclass('ai_quest_matches') IS NOT NULL AS present")).rows[0].present,true);
  }finally{await pg.close();}
 });
+
+test('전장 저장소 설치와 재시작은 저장한 빈 목록·버전과 기존 카드 정보를 보존한다',async()=>{
+ const pg=new PGlite();try{
+  for(const ddl of await generateMigration(generateDrizzleJson({}),generateDrizzleJson(schema)))await pg.exec(ddl);
+  await pg.exec('DROP TABLE battlefield_settings');
+  await ensureApplicationStorage(drizzle(pg));
+  assert.equal((await pg.query("SELECT relrowsecurity FROM pg_class WHERE oid='battlefield_settings'::regclass")).rows[0].relrowsecurity,true);
+  assert.equal((await pg.query('SELECT * FROM battlefield_settings')).rows.length,0);
+  await pg.exec("INSERT INTO battlefield_settings(id,revision,rules) VALUES ('global',7,'[]')");
+  const beforeCards=(await pg.query('SELECT * FROM cards ORDER BY id')).rows;
+  await ensureApplicationStorage(drizzle(pg));
+  assert.deepEqual((await pg.query('SELECT revision,rules FROM battlefield_settings')).rows,[{revision:7,rules:[]}]);
+  assert.deepEqual((await pg.query('SELECT * FROM cards ORDER BY id')).rows,beforeCards);
+ }finally{await pg.close();}
+});

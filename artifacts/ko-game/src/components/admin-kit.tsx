@@ -277,13 +277,13 @@ export function Grid({ children, cols = 2 }: { children: ReactNode; cols?: 2 | 3
   return <div className="ak-grid" data-cols={cols}>{children}</div>;
 }
 
-export function NumberInput({ value, onChange, min = 0, max = 1_000_000, step = 1, suffix }: { value: number | null | undefined; onChange: (value: number) => void; min?: number; max?: number; step?: number; suffix?: string }) {
+export function NumberInput({ value, onChange, min = 0, max = 1_000_000, step = 1, suffix, ariaLabel }: { value: number | null | undefined; onChange: (value: number) => void; min?: number; max?: number; step?: number; suffix?: string; ariaLabel?: string }) {
   const n = Number(value ?? 0);
   const set = (next: number) => onChange(Math.max(min, Math.min(max, Math.round(next / step) * step)));
   return (
     <div className="ak-number">
       <button type="button" aria-label="줄이기" onClick={() => set(n - step)}>−</button>
-      <input inputMode="numeric" value={value === null || value === undefined ? "" : String(value)} onChange={(e) => { const raw = e.target.value.replace(/[^\d-]/g, ""); set(raw === "" || raw === "-" ? min : Number(raw)); }} />
+      <input aria-label={ariaLabel} inputMode="numeric" value={value === null || value === undefined ? "" : String(value)} onChange={(e) => { const raw = e.target.value.replace(/[^\d-]/g, ""); set(raw === "" || raw === "-" ? min : Number(raw)); }} />
       {suffix && <em>{suffix}</em>}
       <button type="button" aria-label="늘리기" onClick={() => set(n + step)}>+</button>
     </div>

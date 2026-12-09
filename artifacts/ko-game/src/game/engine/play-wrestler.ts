@@ -3,7 +3,7 @@ import { hasPendingProgram } from './program';
 import { canPlayFusion, queueHandFusion } from './fusion';
 import { getActiveCardKeywords } from '../cards/granted-text';
 import { canPlayConditionalCard } from './keyword-rules';
-import {battlefieldActive} from './battlefield';
+import {activeBattlefieldEffect} from './battlefield';
 import type { GameState } from '../types/game-state';
 import type { ActionResult } from '../actions/types';
 import { actionFailure, actionSuccess } from '../actions/types';
@@ -23,7 +23,8 @@ export function wrestlerPlayCost(state: GameState, playerId: string, card: impor
     (pending.expiresAtTurn === undefined || pending.expiresAtTurn >= state.turn) &&
     pending.effect.target?.zone === 'HAND' && pending.effect.action === 'SET_STAT' &&
     pending.effect.values?.stat === 'COST' && pending.effect.values.amount === 0);
-  return free ? 0 : battlefieldActive(state,'black-market') ? 3 : card.currentCost;
+  const battlefield=activeBattlefieldEffect(state);
+  return free ? 0 : battlefield?.type==='WRESTLER_COST' ? battlefield.amount : card.currentCost;
 }
 
 export function playWrestlerFromHand(

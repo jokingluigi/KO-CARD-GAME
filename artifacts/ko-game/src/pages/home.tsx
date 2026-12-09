@@ -1,3 +1,4 @@
+import {fetchBattlefieldPool} from '@/lib/battlefield-client';
 import { withPresentationWindow } from '@workspace/game-engine';
 import { GameNavigation } from "@/components/game-navigation";
 import { dispatchLocalGameAction } from "@/game/actions/local-game-action";
@@ -746,7 +747,7 @@ export default function Home({ initialAuthUser }: { initialAuthUser?: AuthUser }
     setAiStarting(true);
     let resolvedOpeningDialogue: import("@/lib/ai-match-opening").MatchIntroDialogue | undefined;
     try {
-      const prepared=isBattlefieldMatch ? {state:enableBattlefield(nextState,seedForAIMatch(matchId)),intro:undefined} : await prepareAIMatchQuest({deckId:deck.id,aiDeckId:aiDeck.id,matchId});
+      const prepared=isBattlefieldMatch ? {state:enableBattlefield(nextState,seedForAIMatch(matchId),(await fetchBattlefieldPool()).rules),intro:undefined} : await prepareAIMatchQuest({deckId:deck.id,aiDeckId:aiDeck.id,matchId});
       await prepareIntroPortraits([userChampion.imageUrl,cosmeticImage(aiDeck.cosmetics,'CHAMPION_SKIN',aiChampion.id,'intro',aiChampion.imageUrl)]);
       resolvedOpeningDialogue=prepared.intro;
       nextState={...prepared.state,backgroundId:nextState.backgroundId,bgmId:nextState.bgmId};

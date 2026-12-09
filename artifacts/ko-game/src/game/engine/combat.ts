@@ -1,4 +1,4 @@
-import {battlefieldActive} from './battlefield';
+import {activeBattlefieldEffect} from './battlefield';
 import { getActiveCardAbilities } from '../cards/granted-text';
 import { hasNewCardRule, silenceDamageReduction, madokawaIncomingBonus } from './new-card-rules';
 import { keywordDamage, healLifesteal, hasEntryDefense } from './keyword-rules';
@@ -553,7 +553,7 @@ function attackInternal(
     getDamageModifierBonus(preDamageState, target.playerId, defenderPreparedCard);
   attackerDamage = keywordDamage(defenderPreparedCard, Math.max(0, attackerDamage + (attackerDamage > 0 ? madokawaIncomingBonus(preDamageState, target.playerId, defenderPreparedCard) : 0) - silenceDamageReduction(defenderPreparedCard, attackerPrepared)), preDamageState.turn, 'COMBAT', preDamageState);
   defenderDamage = keywordDamage(attackerPrepared, Math.max(0, defenderDamage + (defenderDamage > 0 ? madokawaIncomingBonus(preDamageState, attackingPlayerId, attackerPrepared) : 0) - silenceDamageReduction(attackerPrepared, defenderPreparedCard)), preDamageState.turn, 'COMBAT', preDamageState);
-  if(battlefieldActive(preDamageState,'one-way'))defenderDamage=0;
+  if(activeBattlefieldEffect(preDamageState)?.type==='NO_RETALIATION')defenderDamage=0;
   const damageEventStartIndex = preDamageState.events.length;
   const combatEventId = `combat:${state.gameId}:${state.turn}:${damageEventStartIndex}`;
   const attackerAttribution: EventAttribution = {

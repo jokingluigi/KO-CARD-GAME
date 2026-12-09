@@ -138,3 +138,4 @@ export {normalizeHelperHealing} from '../../../artifacts/ko-game/src/game/cards/
 export { validFinisherChoices, validFinisherReward } from '../../../artifacts/ko-game/src/game/champions/finisher-config';
 export { applyBossStart, currentBossPhase } from "../../../artifacts/ko-game/src/game/boss/boss-mode";
 export type { BossDialogueLine, BossPhase, BossState } from "../../../artifacts/ko-game/src/game/boss/boss-mode";
+export * from './battlefield-catalog';
