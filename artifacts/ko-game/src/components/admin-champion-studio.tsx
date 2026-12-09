@@ -1,5 +1,6 @@
 import {NEW_CHAMPION_PORTRAIT_DISPLAY} from '../lib/champion-portrait-display';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { CHAMPION_USAGE_LABELS, CHAMPION_USAGE_TYPES, championUsageType, type ChampionUsageType } from "@workspace/game-engine";
 import { adminConfirm } from "./admin-confirm";
 import { parseBattleSprite, splitAwakenedSprite } from "@workspace/cosmetics";
 import { championRecordToDefinition, type PublishedChampionRecord } from "../game/champions/published-champions";
@@ -241,6 +242,16 @@ export function AdminChampionStudio({ onUnauthorized, advancedEditor, presentati
                   <Field label="이름"><input value={d.name} onChange={(e) => change({ name: e.target.value })} /></Field>
                   <Field label="최대 체력"><NumberInput value={d.maxHealth} min={1} max={99} onChange={(maxHealth) => change({ maxHealth }, 500)} /></Field>
                 </Grid>
+                {/* 2026-12-09: '등장 용도'가 전체 편집 화면에만 있어 찾을 수 없었다(대표님 지적) → 기본 화면에 바로 */}
+                <Field label="챔피언 등장 용도">
+                  <select aria-label="챔피언 등장 용도" value={championUsageType(d)} onChange={(e) => {
+                    const usageType = e.target.value as ChampionUsageType;
+                    change(usageType === "STANDARD" ? { usageType } as Partial<Champion> : { usageType, isCraftable: false, isStarterGrant: false } as Partial<Champion>, 0);
+                  }}>
+                    {CHAMPION_USAGE_TYPES.map((type) => <option key={type} value={type}>{CHAMPION_USAGE_LABELS[type]}</option>)}
+                  </select>
+                </Field>
+                <p className="kst-note">'퀘스트 변신 전용'은 덱을 짤 때 고르는 목록에서 빠지고, 피니셔로 변신할 때만 쓰여요. 'NPC 전용'은 AI 상대용이에요.</p>
                 <Field label="소개 글"><textarea rows={2} value={d.description} onChange={(e) => change({ description: e.target.value })} /></Field>
               </Panel>
               <Panel title="고유 능력">
