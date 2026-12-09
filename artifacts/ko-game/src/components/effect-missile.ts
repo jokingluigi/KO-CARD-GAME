@@ -1,6 +1,6 @@
 import { readCombatPreferences } from './combat-preferences';
 import './effect-missile.css';
-import { missilePath, missileSize, type MissileCue } from './effect-missile-model';
+import { missilePath, missileSize, missileVariant, type MissileCue } from './effect-missile-model';
 export { missileTravelMs } from './effect-missile-model';
 
 /**
@@ -14,12 +14,14 @@ export function spawnEffectMissile(cue: MissileCue, travel: number): void {
   const prefs = readCombatPreferences();
   if (prefs.reducedMotion) return;
   const sx = cue.sourceLeft!, sy = cue.sourceTop!, tx = cue.left, ty = cue.top;
-  const size = missileSize(cue.value ?? 1);
+  const variant = missileVariant(cue.kind) ?? 'DAMAGE';
+  const size = variant === 'DAMAGE' ? missileSize(cue.value ?? 1) : variant === 'DEBUFF' ? 14 : 16;
   const { mid } = missilePath(sx, sy, tx, ty);
   const el = document.createElement('div');
   el.className = 'ko-missile';
   el.setAttribute('aria-hidden', 'true');
   el.dataset.quality = prefs.quality;
+  el.dataset.variant = variant;
   el.style.setProperty('--missile-size', `${size}px`);
   const core = document.createElement('span');
   core.className = 'ko-missile__core';
@@ -47,6 +49,7 @@ export function spawnEffectMissile(cue: MissileCue, travel: number): void {
       const { x, y } = point(t); // 투사체가 지나는 곡선 위에 불티
       const ember = document.createElement('i');
       ember.className = 'ko-missile__ember';
+      ember.dataset.variant = variant;
       ember.setAttribute('aria-hidden', 'true');
       ember.style.left = `${x}px`;
       ember.style.top = `${y}px`;

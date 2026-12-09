@@ -50,3 +50,16 @@
 @media (prefers-reduced-motion: reduce) {
   .ko-missile, .ko-missile__ember { display: none; }
 }
+
+/* 회복: 연한 민트빛 (빛 번짐 없이 부드럽게) */
+.ko-missile[data-variant="HEAL"] .ko-missile__core { background: radial-gradient(circle, #f4fff8 0 26%, #9fe3c0 48%, rgba(80, 180, 140, 0) 72%); box-shadow: 0 0 8px 2px rgba(120, 210, 170, .45); }
+.ko-missile[data-variant="HEAL"] .ko-missile__core::after { background: linear-gradient(90deg, rgba(120, 210, 170, 0), rgba(159, 227, 192, .7)); }
+.ko-missile__ember[data-variant="HEAL"] { background: #b8efd2; }
+/* 강화: 호박색 작은 구슬 */
+.ko-missile[data-variant="BUFF"] .ko-missile__core { background: radial-gradient(circle, #fff6e0 0 24%, #e9c27a 46%, rgba(200, 150, 70, 0) 72%); box-shadow: 0 0 7px 2px rgba(220, 170, 90, .4); }
+.ko-missile[data-variant="BUFF"] .ko-missile__core::after { background: linear-gradient(90deg, rgba(200, 150, 70, 0), rgba(233, 194, 122, .7)); }
+.ko-missile__ember[data-variant="BUFF"] { background: #e9c27a; }
+/* 약화·침묵·기절·수배: 보랏빛 가는 줄기 */
+.ko-missile[data-variant="DEBUFF"] .ko-missile__core { background: radial-gradient(circle, #efe6ff 0 22%, #a58ad6 46%, rgba(110, 80, 170, 0) 72%); box-shadow: 0 0 7px 2px rgba(140, 110, 200, .4); }
+.ko-missile[data-variant="DEBUFF"] .ko-missile__core::after { width: 300%; height: 34%; top: 33%; background: linear-gradient(90deg, rgba(110, 80, 170, 0), rgba(165, 138, 214, .75)); }
+.ko-missile__ember[data-variant="DEBUFF"] { background: #b7a0e0; }

@@ -25,6 +25,9 @@ export function statusPresentation(events:GameEvent[],before:Map<string,CardInst
     if(blocked&&(dodgeGone||entryGone))result.push({id:batch+':protection:'+id,kind:'PROTECTION_BREAK',label:'보호 소모',cardInstanceId:id,duration:280});
   }
   if(old&&!old.isSilenced&&card.isSilenced)result.push({id:batch+':silence:'+id,kind:'SILENCE',label:'침묵',cardInstanceId:id,duration:240});
+  // 12-09: 기절·수배가 새로 걸리면 표시(출처가 있으면 출처에서 보랏빛 줄기가 날아온다)
+  if(old&&!old.isStunned&&card.isStunned)result.push({id:batch+':stun:'+id,kind:'DEBUFF',label:'기절',cardInstanceId:id,duration:260});
+  if(old&&!getActiveCardKeywords(old).includes('WANTED')&&getActiveCardKeywords(card).includes('WANTED'))result.push({id:batch+':wanted:'+id,kind:'DEBUFF',label:'수배',cardInstanceId:id,duration:260});
  }
  for(const [index,event] of events.entries()){
   if(event.type!=='DAMAGE_DEALT'||event.reason!=='COMBAT'||event.target?.type!=='CARD'||event.tags?.some(tag=>['BLOCKED','DODGE'].includes(tag)))continue;

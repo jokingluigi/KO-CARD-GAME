@@ -1,3 +1,4 @@
+import {waveDelays} from './effect-missile-model';
 import {presentationIdentity} from '../lib/presentation-identity';
 import { positionSideOf } from "@/lib/position-keyword";
 import { PositionStamp } from "./position-stamp";
@@ -683,6 +684,8 @@ export function GameStatePreview({
 
   },[state.gameId,state.status,hapticsEnabled,motion.react]);
 
+  // 광역 물결: 같은 출처가 여러 장을 맞히면 가까운 카드부터 차례로(12-09)
+  const presentationWave=React.useMemo(()=>waveDelays(activePresentationCues as never),[activePresentationCues]);
   const presentationDeadlineReached=useDeadlineReached(state.presentationDeadlineAt??null,serverOffset);
   // 입력 잠금용: 연출 창 시작 후 잠깐만 기다리고, 그 뒤엔 실제 애니메이션이 있을 때만 막는다.
   const presentationSettled=usePresentationSettled(state.presentationDeadlineAt??null,serverOffset);
@@ -1025,7 +1028,10 @@ export function GameStatePreview({
         drafts.push({id:`transform:${state.events.length}:${id}:${after.definitionId}`,kind:'TRANSFORM',label:'변신',cardInstanceId:id,duration:400});
     }
     const statusCues = statusPresentation(newEvents, previousCards, currentCardSnapshot, `${state.gameId}:${state.events.length}`);
-    const cues = mergeStatusPresentation(drafts, statusCues, newEventKeys).map((draft) => {
+    // 출처가 안 적힌 상태 변화(침묵·기절·수배·강화·회복)는, 이번 묶음에서 행동한 카드·챔피언이 딱 하나면 그쪽을 출처로 본다(투사체용).
+    const actors=[...new Set(newEvents.flatMap(event=>event.type==='CARD_PLAYED'&&event.cardInstanceId?[event.cardInstanceId]:event.type==='CHAMPION_ABILITY_USED'&&event.championId?[`champion-${event.championId}`]:[]))];
+    const batchSource=actors.length===1?actors[0]:undefined;
+    const cues = mergeStatusPresentation(drafts, statusCues, newEventKeys).map((draft) => draft.sourceCardInstanceId||!batchSource||!['SILENCE','DEBUFF','BUFF','HEAL','MAX_HEALTH'].includes(draft.kind)||draft.cardInstanceId===batchSource?draft:{...draft,sourceCardInstanceId:batchSource}).map((draft) => {
       // 챔피언 고유 능력이 준 효과는 그 챔피언 초상화에서 출발(효과 데미지 투사체용)
       const championSource = draft.sourceCardInstanceId?.startsWith('champion-')
         ? (state.players[0]?.champion && draft.sourceCardInstanceId.startsWith(`champion-${state.players[0].champion.id}`) ? playerChampionRef.current
@@ -2358,7 +2364,7 @@ export function GameStatePreview({
         (!attackAnimation || attackImpactTriggered) && (
         cue.kind === "QUEST_COMPLETE"
           ? <QuestPresentation key={cue.id} cue={cue} state={state} viewerPlayerId={presentationPlayerId ?? me.id} onComplete={() => handlePresentationQueueComplete(cue.id)} />
-          : <PresentationFeedback key={cue.id} lethal={state.status==='FINISHED' && cue.playerId===state.loserId} cue={cue} onStart={handlePresentationCueStart} onComplete={() => handlePresentationQueueComplete(cue.id)} />
+          : <PresentationFeedback key={cue.id} delay={presentationWave.get(cue.id)??0} lethal={state.status==='FINISHED' && cue.playerId===state.loserId} cue={cue} onStart={handlePresentationCueStart} onComplete={() => handlePresentationQueueComplete(cue.id)} />
       ))}
     </div>
     </AltInspectProvider></CinematicProvider></RenderCardCatalog.Provider></BattleCosmeticsContext.Provider>
