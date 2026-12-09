@@ -1,5 +1,7 @@
 # KO CARD GAME — Codex 이어받기
 
+> 2026-12: 이 저장소의 최신 작업 기준서는 저장소 맨 위의 `AGENTS.md`다. 먼저 그것을 읽는다.
+
 저장소: `jokingluigi/KO-CARD-GAME`. 시작 branch는 최신 `main`이다. 작업을 재구현하거나 기존 변경을 reset/revert하지 않는다. 먼저 branch/status/recent commits/diff를 확인한다.
 
 ## 현재 구현
