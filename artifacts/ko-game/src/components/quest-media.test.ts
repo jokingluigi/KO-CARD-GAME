@@ -21,7 +21,7 @@ test('mirror match selects completed opponent rather than first identical champi
   assert.equal(questOwner(state,'player-2','mirror'),state.players[1]);
   assert.deepEqual(questMusic(state),{assetUrl:'/awakened.mp3',volume:72});
   assert.equal(questPortrait(state.players[0].champion),'/normal.png');
-  assert.equal(questPortrait(state.players[1].champion),'/awakened.png');
+  assert.equal(questPortrait(state.players[1].champion),'/normal.png','12-09: 피니셔 준비 후에도 그림 유지');
 });
 test('new completion without music preserves earlier awakened track; reconnect and defeat',()=>{
   const state=mirror();
@@ -38,7 +38,7 @@ test('published awakening portrait and music survive definition and runtime stat
     const definition=championRecordToDefinition(record), champion=createChampionState(definition.id,[definition]);
     assert.equal(questPortrait(champion),record.imageUrl);
     champion.questCompleted=true;
-    assert.equal(questPortrait(champion),record.questCompletedPortraitUrl);
+    assert.equal(questPortrait(champion),record.imageUrl,'12-09: 피니셔 준비 후에도 그림 유지');
     const state=mirror();state.players[1].champion=champion;
     state.latestQuestCompletedChampionId=champion.id;state.events=[];
     if(record.questCompleteAudioEnabled) assert.equal(questMusic(state)?.assetUrl,record.questCompleteAudioUrl);
@@ -52,5 +52,5 @@ test('finisher branch music and profile survive reconnect and do not affect the 
  const f=(name:string)=>({url:'https://example.invalid/'+name+'.png',self:{scale:1,x:50,y:35,flip:false,crop:false},opponent:{scale:1,x:50,y:35,flip:true,crop:false}});
  c.presentationLines={BATTLE_SPRITE:{version:1,frames:{default:f('base')},reactions:{},finishers:{'option-1':{music:{name:'A',assetUrl:'https://example.invalid/a.mp3',volume:30},portrait:f('a')},'option-2':{music:{name:'B',assetUrl:'https://example.invalid/b.mp3',volume:60},portrait:f('b')}}}};
  s.players[1].champion!.questCompleted=false;s.events.push({type:'CHAMPION_QUEST_COMPLETED',playerId:s.players[0].id});
- const restored=JSON.parse(JSON.stringify(s));assert.deepEqual(questMusic(restored),{assetUrl:'https://example.invalid/b.mp3',volume:60});assert.equal(questPortrait(restored.players[0].champion),'https://example.invalid/b.png');assert.equal(questPortrait(restored.players[1].champion),'/normal.png');
+ const restored=JSON.parse(JSON.stringify(s));assert.deepEqual(questMusic(restored),{assetUrl:'https://example.invalid/b.mp3',volume:60});assert.equal(questPortrait(restored.players[0].champion),restored.players[0].champion.imageUrl,'12-09: 피니셔별 그림도 바뀌지 않음');assert.equal(questPortrait(restored.players[1].champion),'/normal.png');
 });

@@ -1304,14 +1304,7 @@ export function GameStatePreview({
   },[state.gameId,headSpeech?.id,headSpeech?.ready,speechDuration]);
   const legendarySpotlight=!!visibleWrestlerSpeech && getCardDefinition(visibleWrestlerSpeech.definitionId)?.rarity==="LEGENDARY";
   const wrestlerDialogue=visibleWrestlerSpeech ? <WrestlerDialogue key={visibleWrestlerSpeech.id} speech={visibleWrestlerSpeech} definition={getCardDefinition(visibleWrestlerSpeech.definitionId)} cosmetics={cosmetics} selfId={me.id} onComplete={()=>setWrestlerSpeech(lines=>lines.filter(line=>line.id!==visibleWrestlerSpeech.id))} /> : null;
-  // Warm only the two equipped awakening images; do not fetch the full catalog.
-  React.useEffect(() => {
-    for (const url of [me.champion?.questCompletedPortraitEnabled ? me.champion.questCompletedPortraitUrl : null,
-      opp.champion?.questCompletedPortraitEnabled ? opp.champion.questCompletedPortraitUrl : null]) {
-      if (url) { const image = new Image(); image.decoding = 'async'; image.src = url; }
-    }
-  }, [me.champion?.questCompletedPortraitEnabled, me.champion?.questCompletedPortraitUrl,
-    opp.champion?.questCompletedPortraitEnabled, opp.champion?.questCompletedPortraitUrl]);
+  // 피니셔 준비 후 그림이 바뀌지 않으므로(12-09) 각성 그림을 미리 받지 않는다.
 
   function closeSettings() {
     setSettingsOpen(false);

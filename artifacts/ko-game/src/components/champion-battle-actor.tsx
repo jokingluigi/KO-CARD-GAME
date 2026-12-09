@@ -53,9 +53,12 @@ export function ChampionBattleActor({
   framed?: boolean;
 }) {
   const player = state.players.find((p) => p.id === playerId)!;
-  const [displayAwakened, setDisplayAwakened] = useState(
+  const [awakenedState, setDisplayAwakened] = useState(
     Boolean(player.champion?.questCompleted),
   );
+  // 2026-12-09: 피니셔 준비 후에도 전투 캐릭터 그림을 바꾸지 않는다.
+  void awakenedState;
+  const displayAwakened = false;
   const lastAppearance = useRef({
     game: state.gameId,
     awake: Boolean(player.champion?.questCompleted),
@@ -66,9 +69,7 @@ export function ChampionBattleActor({
     finisherId:player.champion?.selectedFinisherId,
     base: player.champion?.presentationLines?.BATTLE_SPRITE,
     normal: player.champion?.imageUrl ?? original,
-    awakenedPortrait: player.champion?.questCompletedPortraitEnabled
-      ? player.champion.questCompletedPortraitUrl
-      : original,
+    awakenedPortrait: original,
     awakened: displayAwakened,
   });
   const config = appearance.config;

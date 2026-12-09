@@ -95,7 +95,7 @@ export function CinematicCue({cue,state,spriteManaged=false}:{cue:PresentationCu
  const source=state.players.flatMap(p=>[...p.board,...p.hand,...p.graveyard,...p.removedFromGame]).find(c=>c?.instanceId===cue.sourceCardInstanceId);
  const definition=source&&(state.cardPool?.find(d=>d.id===source.definitionId)??getCardDefinition(source.definitionId));
  const sourceOwner=source?state.players.find(p=>[...p.board,...p.hand,...p.graveyard,...p.removedFromGame].some(c=>c?.instanceId===source.instanceId)):undefined;
- const championArt=useCosmeticImage(owner?.id,champion?.id,'CHAMPION_SKIN',questPortrait(champion),champion?.questCompleted?'awakened':'portrait',champion?.selectedFinisherId);
+ const championArt=useCosmeticImage(owner?.id,champion?.id,'CHAMPION_SKIN',questPortrait(champion),'portrait');
  const cardArt=useCosmeticImage(sourceOwner?.id,definition?.id,'CARD_SKIN',definition?.imageUrl);
  const kind=cue.kind==='EFFECT'&&cue.championId&&!spriteManaged?'ABILITY':cue.kind==='DAMAGE'&&!cue.combat&&!cue.selfDamage&&!(spriteManaged&&cue.playerId&&!cue.cardInstanceId)&&(cue.value??0)>=10?'FINISHER':null;
  // Champion abilities get a portrait flare on the board instead of the banner panel.

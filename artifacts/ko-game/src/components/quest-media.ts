@@ -58,16 +58,14 @@ export function specialBattleMusic(state: GameState | null | undefined,cosmetics
   return questAt > entranceAt ? quest : entrance;
 }
 
+/** 2026-12-09: 피니셔 준비(퀘스트 완료) 후에도 챔피언 그림을 바꾸지 않는다. 항상 기본 초상화. */
 export function questPortrait(champion: ChampionState | undefined | null) {
-  const choice=champion?.questCompleted&&champion.selectedFinisherId?parseBattleSprite(champion.presentationLines?.BATTLE_SPRITE)?.finishers?.[champion.selectedFinisherId]:undefined;
-  if(choice?.portrait)return choice.portrait.url;
-  return champion?.questCompleted && champion.questCompletedPortraitEnabled && champion.questCompletedPortraitUrl
-    ? champion.questCompletedPortraitUrl : champion?.imageUrl;
+  return champion?.imageUrl;
 }
 
 export function questPortraitForSkin(champion:ChampionState|null|undefined,loadout?:CosmeticLoadout){
  if(!champion)return null;
  const item=loadout?.skins?.[skinKey('CHAMPION_SKIN',champion.id)];
- const profile=champion.questCompleted&&champion.selectedFinisherId?parseBattleSprite(item?.imageAssets.__battle)?.finishers?.[champion.selectedFinisherId]?.portrait:undefined;
- return profile?.url??cosmeticImage(loadout,'CHAMPION_SKIN',champion.id,champion.questCompleted?'awakened':'portrait',questPortrait(champion));
+ void item;
+ return cosmeticImage(loadout,'CHAMPION_SKIN',champion.id,'portrait',questPortrait(champion));
 }
