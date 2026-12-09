@@ -328,7 +328,9 @@ export function ChampionBattleActor({
   // 2026-12-09: crop을 모두 끄니 내 챔피언이 예전보다 훨씬 작게 보였다(대표님 지적). 관리자가 '내 쪽'에
   // 정한 자르기(크게 보이기) 설정을 양쪽에 똑같이 써서, 크기는 예전처럼 크게 · 양쪽은 같은 방식으로 맞춘다.
   const sidePlacement = displayFrame?.[self ? "self" : "opponent"];
-  const sharedCrop = displayFrame?.self?.crop ?? sidePlacement?.crop ?? false;
+  // 2026-12-09(2차): 관리자가 '내 쪽' 자르기를 꺼 둔 챔피언(예: 나토마토·블랙마카롱)은 양쪽 다 작게 보였다.
+  // 대전 화면에서는 양쪽 모두 항상 크게(액자를 꽉 채우게) 그린다. 위치·확대 값은 관리자 설정을 따른다.
+  const sharedCrop = Boolean(displayFrame);
   const placement = sidePlacement ? { ...sidePlacement, crop: sharedCrop } : sidePlacement;
   useEffect(() => {
     let cancelled = false;

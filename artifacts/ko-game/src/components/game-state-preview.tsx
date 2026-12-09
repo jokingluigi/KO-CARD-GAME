@@ -1511,6 +1511,7 @@ export function GameStatePreview({
                    graveyardCount={opp.graveyard.length}
                    isOpponent
                    onGraveyardClick={() => setOpenGraveyardPlayerId(opp.id)}
+                   extra={state.battlefield ? <BattlefieldIndicator state={state}/> : undefined}
                  />);
   const playerZones = (<ZoneStack
                     className="ko-player-zones" cosmeticLoadout={cosmetics[me.id]}
@@ -1771,7 +1772,6 @@ export function GameStatePreview({
                    {isMyTurn ? '내 턴' : '상대 턴'}
                  </div>
                </div>
-               <BattlefieldIndicator state={state}/>
                {showTurnTimer && <TurnClockSlot source={turnSecondsRemaining} deadline={turnDeadlineAt} offset={serverOffset} pauseUntil={state.presentationDeadlineAt} />}
             </div>
             <button
@@ -2681,7 +2681,10 @@ function ZoneStack({
   onGraveyardClick,
   className = "",
   deckRef,
+  extra,
 }: {
+  /** 덱·묘지 아래에 붙는 칸(전장 모드 표시) */
+  extra?: React.ReactNode;
   cosmeticLoadout?:import("@workspace/cosmetics").CosmeticLoadout;
   deckCount: number;
   graveyardCount: number;
@@ -2711,6 +2714,7 @@ function ZoneStack({
          <span className="text-[7px] font-bold text-neutral-500 md:text-[9px]">묘지</span>
         <span className="font-display text-sm font-black text-neutral-200 md:text-lg">{graveyardCount}</span>
       </button>
+      {extra}
     </div>
   );
 }

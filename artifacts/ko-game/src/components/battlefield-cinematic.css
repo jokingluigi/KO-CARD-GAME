@@ -10,11 +10,18 @@
   animation:ko-bf-flip var(--bf-dur) cubic-bezier(.3,.9,.3,1) both;backface-visibility:hidden}
 .ko-bf-cine__plaque b{font-family:var(--font-display);font-weight:900;font-size:clamp(26px,5.6vw,48px);line-height:1.1;color:#f0c96a;
   text-shadow:0 2px 0 #000;white-space:nowrap}
-.ko-bf-cine__back{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--font-display);font-weight:900;font-size:clamp(28px,6vw,52px);
-  color:#c9973f;background:#120d05;border-radius:4px;animation:ko-bf-back var(--bf-dur) linear both}
 .ko-bf-cine__band p{margin:10px auto 0;max-width:min(88vw,560px);font-size:clamp(13px,2vh,17px);font-weight:700;color:#f4ead2;line-height:1.4;
-  animation:ko-bf-text var(--bf-dur) ease both}
-.ko-bf-cine__band em{display:block;margin-top:6px;font-style:normal;font-size:clamp(11px,1.6vh,13px);color:#b9a37a;animation:ko-bf-text var(--bf-dur) ease both}
+  animation:ko-bf-text-in 320ms 120ms ease both}
+.ko-bf-cine__band em{display:block;margin-top:6px;font-style:normal;font-size:clamp(11px,1.6vh,13px);color:#b9a37a;animation:ko-bf-text-in 320ms 260ms ease both}
+/* 슬롯머신: 이름 칸 안에서 위→아래로 넘어간다. 멈추면 한 번 '덜컥' 하고 금색으로 고정 */
+.ko-bf-cine--reveal .ko-bf-cine__plaque{overflow:hidden;animation:ko-bf-band 700ms cubic-bezier(.2,.8,.3,1) both}
+.ko-bf-cine__reel{color:#b9a37a!important;animation:ko-bf-reel 90ms linear both}
+.ko-bf-cine__final{animation:ko-bf-lock 380ms cubic-bezier(.2,1.5,.4,1) both}
+.ko-bf-cine--reveal.is-landed .ko-bf-cine__plaque{animation:ko-bf-thud 380ms cubic-bezier(.2,1.4,.4,1) both;border-color:#e0ad4f}
+@keyframes ko-bf-reel{0%{transform:translateY(-70%);opacity:.3}100%{transform:none;opacity:1}}
+@keyframes ko-bf-lock{0%{transform:translateY(-40%) scale(1.15);opacity:.4}60%{transform:translateY(4%) scale(1);opacity:1}100%{transform:none}}
+@keyframes ko-bf-thud{0%{transform:scale(1.08)}55%{transform:scale(.97)}100%{transform:scale(1)}}
+@keyframes ko-bf-text-in{0%{opacity:0;transform:translateY(6px)}100%{opacity:1;transform:none}}
 /* 발동: 띠가 위에서 쾅 내려오고, 전장 버튼에서 금빛 고리 두 개가 화면으로 퍼진다 */
 .ko-bf-cine--activate .ko-bf-cine__band{animation-name:ko-bf-slam}
 .ko-bf-cine--activate .ko-bf-cine__plaque{animation-name:ko-bf-pop}
@@ -25,17 +32,25 @@
 @keyframes ko-bf-fade{0%{opacity:0}8%,86%{opacity:1}100%{opacity:0}}
 @keyframes ko-bf-band{0%{transform:scaleY(0)}10%{transform:scaleY(1.06)}14%,100%{transform:scaleY(1)}}
 @keyframes ko-bf-flip{0%,10%{transform:perspective(600px) rotateX(90deg)}24%{transform:perspective(600px) rotateX(-8deg)}30%,100%{transform:perspective(600px) rotateX(0)}}
-@keyframes ko-bf-back{0%,30%{opacity:1}40%,100%{opacity:0}}
-@keyframes ko-bf-text{0%,32%{opacity:0;transform:translateY(6px)}42%,100%{opacity:1;transform:none}}
 @keyframes ko-bf-slam{0%,14%{transform:translateY(-60vh)}22%{transform:translateY(8px)}26%{transform:translateY(-3px)}30%,100%{transform:none}}
 @keyframes ko-bf-pop{0%,22%{transform:scale(1.25)}30%,100%{transform:scale(1)}}
 @keyframes ko-bf-ring{0%{opacity:.95;transform:scale(.6)}100%{opacity:0;transform:scale(28)}}
+/* 전장 버튼: 상대 쪽 덱·묘지 칸 바로 아래에, 같은 모양의 한 줄 명판으로 놓는다(가운데 턴 표시줄에서 분리) */
+.ko-zone-stack:has(> .ko-bf-indicator){height:auto!important;grid-template-rows:auto}
+.ko-game-shell .ko-zone-stack > .ko-bf-indicator{grid-column:1 / -1;display:flex!important;flex-direction:row!important;align-items:center;justify-content:space-between;gap:6px;
+  width:100%;min-width:0;height:28px!important;min-height:28px!important;padding:2px 6px!important;border:1px solid #8a6424!important;border-radius:2px;
+  background:#0b0905!important;color:#e9c46f;line-height:1.1;text-align:left;overflow:hidden}
+.ko-game-shell .ko-zone-stack > .ko-bf-indicator::after{content:"";position:absolute;inset:-8px 0}
+.ko-game-shell .ko-zone-stack > .ko-bf-indicator b{flex:1 1 auto;min-width:0;font-size:11px!important;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#e9c46f}
+.ko-game-shell .ko-zone-stack > .ko-bf-indicator span{flex:0 0 auto;font-size:9px!important;line-height:12px!important;color:#b9a37a;white-space:nowrap}
+.ko-game-shell .ko-zone-stack > .ko-bf-indicator small{flex:0 0 auto;font-size:8px;font-weight:800;letter-spacing:.12em;color:#9c7a3c}
+@media (min-width:768px){.ko-game-shell .ko-zone-stack > .ko-bf-indicator{height:32px!important;min-height:32px!important}.ko-zone-stack > .ko-bf-indicator b{font-size:13px!important}.ko-zone-stack > .ko-bf-indicator span{font-size:10px!important}}
 /* 전장 버튼: 발동 중엔 골드 테두리, 전장 효과가 실제로 일어날 때 한 번 맥박 */
 .ko-bf-indicator--active{border-color:#e0ad4f!important;box-shadow:0 0 0 1px #6b4a17,inset 0 0 0 1px #3a2a10}
 .ko-bf-indicator--pulse{animation:ko-bf-pulse 700ms ease-out}
 @keyframes ko-bf-pulse{0%{transform:scale(1)}30%{transform:scale(1.12)}100%{transform:scale(1)}}
 @media (prefers-reduced-motion:reduce){
   .ko-bf-cine__band,.ko-bf-cine__plaque,.ko-bf-cine__ring{animation:none!important}
-  .ko-bf-cine__back{display:none}.ko-bf-cine__band p,.ko-bf-cine__band em{animation:none}
+  .ko-bf-cine__reel,.ko-bf-cine__final{animation:none!important}.ko-bf-cine__band p,.ko-bf-cine__band em{animation:none}
   .ko-bf-indicator--pulse{animation:none}
 }
