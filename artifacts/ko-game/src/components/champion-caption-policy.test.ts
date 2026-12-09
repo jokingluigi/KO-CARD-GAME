@@ -127,10 +127,8 @@ test("existing optional completion text is respected; finished matches and missi
     type: "CHAMPION_QUEST_COMPLETED" as const,
     playerId: player.id,
   };
-  assert.equal(
-    captionFromEvent(state, event, "complete", 1000, true)?.text,
-    "완료 문장",
-  );
+  // 12-09: 피니셔 준비 외침 대사는 더 이상 띄우지 않는다(저장돼 있어도).
+  assert.equal(captionFromEvent(state, event, "complete", 1000, true), null);
   assert.equal(captionFromEvent(state, event, "complete", 1000, false), null);
   assert.equal(
     captionFromEvent(

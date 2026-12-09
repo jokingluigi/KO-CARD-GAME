@@ -40,13 +40,13 @@ function state(): GameState {
 test("KO lines follow actual winner/loser IDs, quest state and existing matchup override", () => {
   const s = state();
   assert.deepEqual(koChampionLines(s), [
-    { playerId: "B", speaker: "상대", text: "B 전용 승리", outcome: "VICTORY" },
+    { playerId: "B", speaker: "상대", text: "B 승리", outcome: "VICTORY" }, // 12-09: 각성 후 대사 미사용
     { playerId: "A", speaker: "아군", text: "A 패배", outcome: "DEFEAT" },
   ]);
   s.players.reverse();
   assert.equal(koChampionLines(s)[0]!.playerId, "B");
   s.players[0]!.champion!.presentationLines!.MATCHUPS = undefined;
-  assert.equal(koChampionLines(s)[0]!.text, "B 각성 승리");
+  assert.notEqual(koChampionLines(s)[0]?.text, "B 각성 승리", "12-09: 피니셔 준비 후에도 각성 대사를 쓰지 않는다");
 });
 test("no invented KO dialogue for missing lines, nonlethal surrender, unresolved or invalid results", () => {
   const s = state();

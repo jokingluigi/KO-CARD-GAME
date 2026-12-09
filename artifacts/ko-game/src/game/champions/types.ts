@@ -172,13 +172,14 @@ export function championVoiceLine(
   kind: ChampionEmote | 'VICTORY' | 'DEFEAT',
   opponentChampionId?: string,
 ): string | null {
+  // 2026-12-09: 피니셔를 준비해도 대사는 바뀌지 않는다(컨셉이 바뀌면 챔피언 자체를 바꾼다).
+  // 저장된 '각성 후' 대사는 쓰지 않고, 기본 대사만 쓴다.
+  void questCompleted;
   if (opponentChampionId && (kind === 'VICTORY' || kind === 'DEFEAT')) {
-    const matchup = lines?.MATCHUPS?.[opponentChampionId];
-    const special = questCompleted ? matchup?.AFTER_QUEST?.[kind] || matchup?.BEFORE_QUEST?.[kind] : matchup?.BEFORE_QUEST?.[kind];
+    const special = lines?.MATCHUPS?.[opponentChampionId]?.BEFORE_QUEST?.[kind];
     if (special?.trim()) return special.trim();
   }
-  const phase = questCompleted ? lines?.AFTER_QUEST : lines?.BEFORE_QUEST;
-  return phase?.[kind]?.trim() || (questCompleted ? lines?.BEFORE_QUEST?.[kind]?.trim() : '') || null;
+  return lines?.BEFORE_QUEST?.[kind]?.trim() || null;
 }
 
 /** Quest completion grants finishers; explicit card-driven replacements remain valid. */
