@@ -9,7 +9,14 @@
 :is(.ko-game-shell,.ko-field-proxy) .ko-card-depth[data-kfx] .ko-card-rarity,
 :is(.ko-game-shell,.ko-field-proxy) .ko-card-depth[data-kfx] div:has(>[data-card-stat=cost]){display:none!important}
 /* art fills the card; clipped to the rounded frame */
-:is(.ko-game-shell,.ko-field-proxy) .ko-card-depth[data-kfx]>.absolute.inset-0{border-radius:9px;overflow:hidden!important;background:#0b0a09}
+/* 2026-12-09: 새까만 바탕이 '카드를 낸 자리가 검게 변한' 것처럼 보였다 → 판(초록 펠트) 색을 어둡게 누른 불투명 바탕 + 위쪽 은은한 조명 */
+:is(.ko-game-shell,.ko-field-proxy) .ko-card-depth[data-kfx]>.absolute.inset-0{border-radius:9px;overflow:hidden!important;background-color:#141b17;
+  background-image:radial-gradient(ellipse 90% 75% at 50% 30%,#34453b 0%,#1e2a23 50%,#111813 100%)}
+/* 카드 그림 자체에 새까만 바탕이 들어 있어 필드에 내면 '검은 구멍'처럼 보였다.
+   그림보다 밝은 쪽만 남기는 'lighten'으로 은은한 판색 조명을 깔아, 검은 바탕만 어두운 녹회색 무대로 바뀌고
+   캐릭터의 밝은 부분은 그대로 보이게 한다(움직이지 않는 작은 층이라 가볍다). */
+:is(.ko-game-shell,.ko-field-proxy) .ko-card-depth[data-kfx]>.absolute.inset-0::before{content:"";position:absolute;inset:0;z-index:5;pointer-events:none;border-radius:9px;
+  background:radial-gradient(ellipse 80% 62% at 50% 40%,#000 0%,#000 42%,#18211c 70%,#223029 100%);mix-blend-mode:lighten}
 /* the frame itself: dark metal edge + quiet inner line */
 :is(.ko-game-shell,.ko-field-proxy) .ko-card-depth[data-kfx]>.absolute.inset-0::after{content:"";position:absolute;inset:0;z-index:15;pointer-events:none;border-radius:9px;
   box-shadow:inset 0 0 0 1.5px #4a4336,inset 0 0 0 3px #0b0a09,inset 0 0 0 3.6px rgba(200,168,101,.28);
