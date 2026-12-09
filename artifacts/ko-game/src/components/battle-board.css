@@ -735,6 +735,12 @@ html.ko-board-preview-on body
 .ko-game-shell.ko-board-preview .ko-hand-cards > :has(.ko-hand-card) {
   background-color: #000;
 }
+/* 2026-12-09: 필드 카드는 둥근 그림 틀(field-frame.css) 안쪽이 불투명 바탕을 맡는다.
+   바깥 네모 칸까지 검게 칠하면 둥근 테두리 밖으로 검은 꼭짓점이 튀어나와 보였다(대표님 지적). */
+.ko-game-shell.ko-board-preview .ko-board-slot-wrapper,
+.ko-game-shell.ko-board-preview .ko-board-slot.ko-card-depth {
+  background-color: transparent;
+}
 /* Both seats share the same portrait box, frame and image-fit contract. */
 .ko-game-shell.ko-board-preview
   :is(.ko-player-champion, .ko-opponent-champion) {
