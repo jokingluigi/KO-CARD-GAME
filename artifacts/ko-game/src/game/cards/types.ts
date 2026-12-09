@@ -149,6 +149,7 @@ export interface CardDefinition {
 }
 
 export interface CardInstance {
+  battlefieldKeywords?: CardKeyword[];
   championDodgeGranted?:boolean;
   ignoreTauntToChampion?: boolean;
   questExclusive?: boolean;

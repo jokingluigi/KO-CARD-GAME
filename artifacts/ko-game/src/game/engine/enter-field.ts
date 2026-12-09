@@ -5,6 +5,7 @@ import { startCountdown } from '../cards/countdown';
 import type { CardInstance } from '../cards/types';
 import type { EnterFieldEvent, EntryCause, EventSubject } from '../events/types';
 import type { GameState } from '../types/game-state';
+import {battlefieldCard} from './battlefield';
 import type { BoardSlot } from './board-position';
 import { appendEffectContinuation, resolveCardEntryListeners, resolveSummonListeners, resolveTriggeredAbilities } from '../effects/effect-engine';
 import { getActiveCardAbilities } from '../cards/granted-text';
@@ -36,14 +37,14 @@ export function enterField(
   }
   if (!hasVacantBoardSlot(state, playerId)) return state;
 
-  const enteredCard: CardInstance = startCountdown({
+  const enteredCard: CardInstance = startCountdown(battlefieldCard(state,{
     ...card,
     boardSlot,
     enteredThisTurn: true,
     enteredOnTurn: state.turn,
     entryDefenseActive: true,
     attacksUsedThisTurn: 0,
-  }, state.turn);
+  }), state.turn);
   const event: EnterFieldEvent = {
     type: 'ENTER_FIELD',
     cardDefinitionId: card.definitionId,

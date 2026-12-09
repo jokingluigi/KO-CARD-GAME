@@ -1,3 +1,4 @@
+import {battlefieldActive} from '../engine/battlefield';
 import {hasVacantBoardSlot, firstVacantBoardSlot} from '../engine/board-capacity';
 import { effectCanPinfall } from '../engine/pinfall';
 import { UPGRADE_GOLD_COST } from "@workspace/effect-registry";
@@ -4143,6 +4144,8 @@ export function resolveTriggeredAbilities(
     sourceContext?: EventAttribution;
   } = {},
 ): GameState {
+  if (battlefieldActive(state,'silent-cathedral') && trigger==='ENTER_FIELD') return state;
+  if (battlefieldActive(state,'nameless-grave') && (trigger==='SELF_RETIRE'||trigger==='LEAVE_FIELD' && options.leaveReason==='RETIRE')) return state;
   if (trigger === 'BEFORE_RETIRE') {
     const replacement = replaceRetirement(state,playerId,card,options.sourceContext,options.causalSourceInstanceId);
     if(replacement !== state)return replacement;

@@ -70,6 +70,7 @@ import { wrestlerPlayCost } from '@/game/engine/play-wrestler';
 import { AwakeningStatus } from './awakening-status';
 import { ChampionEmoteMenu } from './champion-emote-menu';
 import React from 'react';
+import {BattlefieldIndicator} from './battlefield-indicator';
 import { matchTurnNumber } from '@workspace/game-engine/rules';
 import { EntranceVolumeControl, SfxVolumeControl } from './sfx-volume-control';
 import { CardRenderer } from './card-renderer';
@@ -1767,6 +1768,7 @@ export function GameStatePreview({
                    {isMyTurn ? '내 턴' : '상대 턴'}
                  </div>
                </div>
+               <BattlefieldIndicator state={state}/>
                {showTurnTimer && <TurnClockSlot source={turnSecondsRemaining} deadline={turnDeadlineAt} offset={serverOffset} pauseUntil={state.presentationDeadlineAt} />}
             </div>
             <button

@@ -93,6 +93,7 @@ export interface GameState {
   zombieGrowthEventKeys?: string[];
   /** Per-instance growth across both action turns of one displayed match turn. */
   zombieGrowthThisTurn?: {turn: number; matchTurn?: number; counts: Record<string, number>};
+  battlefield?: import('../engine/battlefield').BattlefieldState;
   gameId: string;
   /** Seed used by deterministic random effect resolution. */
   randomSeed?: number;
@@ -217,7 +218,7 @@ export interface GameState {
   pendingCountdownTurnStart?: {
     turn: number;
     playerId: string;
-    steps: Array<{instanceId: string; trigger: 'COUNTDOWN' | 'TURN_START'}>;
+    steps: Array<{instanceId: string; trigger: 'COUNTDOWN' | 'TURN_START' | 'BATTLEFIELD'}>;
   };
   lastAggregatedStats?: { attack: number; health: number };
 }

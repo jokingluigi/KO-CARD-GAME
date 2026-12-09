@@ -18,6 +18,7 @@ import { ErrorBoundary } from '@/components/error-boundary';
 import { Toaster } from '@/components/ui/toaster';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import Home from '@/components/home-entry';
+import AiMatchEntry from '@/components/ai-match-entry';
 import {
   Route,
   Switch,
@@ -72,7 +73,7 @@ function Router() {
         <Route path="/settings" component={Settings}/>
         <Route path="/account-recovery" component={AccountRecovery}/>
         <Route path="/practice" component={Home}/>
-        <Route path="/ai-match" component={Home} />
+        <Route path="/ai-match" component={AiMatchEntry} />
         <Route path="/tutorial" component={Home} />
         <Route path="/online/match/:matchId">{() => <OnlineMatch />}</Route>
         <Route path="/daily-quests" component={DailyQuests} />

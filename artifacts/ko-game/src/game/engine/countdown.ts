@@ -1,3 +1,4 @@
+import {battlefieldTurnStart} from './battlefield-effects';
 import type { GameState } from '../types/game-state';
 import { getActiveCardKeywords } from '../cards/granted-text';
 import { configuredCountdownTurns } from '@workspace/effect-registry';
@@ -29,7 +30,8 @@ export function resumeCountdownTurnStart(state: GameState): GameState {
     }
     const [step,...steps] = pending.steps;
     next = {...next,pendingCountdownTurnStart:{...pending,steps}};
-    if (step.trigger === 'COUNTDOWN') {
+    if(step.trigger==='BATTLEFIELD'){next=battlefieldTurnStart(next,pending.playerId);}
+    else if (step.trigger === 'COUNTDOWN') {
       next = advanceCountdown(next,pending.playerId,step.instanceId);
     } else {
       const owner = next.players.find(p=>p.id===pending.playerId);

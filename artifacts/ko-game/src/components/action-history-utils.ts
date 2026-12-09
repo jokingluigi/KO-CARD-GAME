@@ -1,3 +1,4 @@
+import {battlefieldDefinition} from '../game/engine/battlefield';
 import {
   getCardDefinition,
   type CardInstance,
@@ -100,6 +101,7 @@ function cardName(
   cardInstanceId?: string,
   viewerPlayerId = state.players[0].id,
 ): string {
+  if(cardInstanceId===`battlefield:${state.battlefield?.id}`)return battlefieldDefinition(state)?.name??'전장';
   const card = visibleHistoryCard(state, cardInstanceId, viewerPlayerId);
   return card
     ? (state.cardPool?.find((definition) => definition.id === card.definitionId)

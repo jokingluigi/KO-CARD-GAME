@@ -27,8 +27,8 @@ export function getActiveCardAbilities(card: CardInstance): CardAbility[] {
 }
 
 export function getActiveCardKeywords(card: CardInstance): CardKeyword[] {
-  if (card.isSilenced) return card.grantedText?.keywords ?? [];
-  return [...new Set([...card.keywords, ...(card.grantedText?.keywords ?? [])])];
+  if (card.isSilenced) return [...new Set([...(card.grantedText?.keywords ?? []), ...(card.battlefieldKeywords ?? [])])];
+  return [...new Set([...card.keywords, ...(card.grantedText?.keywords ?? []), ...(card.battlefieldKeywords ?? [])])];
 }
 
 export function isVanillaCard(card: CardInstance): boolean {

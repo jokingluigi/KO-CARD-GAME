@@ -13,6 +13,7 @@ export type CardZone = 'HAND' | 'DECK' | 'BOARD' | 'GRAVEYARD' | 'REMOVED';
  * Board cards intentionally remain unclamped so lethal damage can retire them.
  */
 export function normalizeCardForZone(card: CardInstance, zone: CardZone): CardInstance {
+  if(zone !== 'BOARD' && card.battlefieldKeywords) card={...card,battlefieldKeywords:undefined};
   if (card.currentAttack < 0) card = { ...card, currentAttack: 0 };
   if (card.cardType !== 'WRESTLER' || (zone !== 'HAND' && zone !== 'DECK')) return card;
   const currentHealth = Math.max(1, card.currentHealth);

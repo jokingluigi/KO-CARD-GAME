@@ -4,6 +4,7 @@ import { dispatchLocalGameAction } from "@/game/actions/local-game-action";
 import { useMatchMusicPreload } from '@/audio/use-match-music-preload';
 
 import {acceptsEffectSelection} from '@/lib/online-target-actions';
+import {enableBattlefield} from '@/game/engine/battlefield';
 import {createAIDecisionClient} from "@/lib/ai-decision-client";
 import {useTutorialAutoReward} from "@/components/tutorial/tutorial-rewards";
 import {fetchTutorialCatalog} from '@/components/tutorial/tutorial-client';
@@ -157,6 +158,7 @@ export default function Home({ initialAuthUser }: { initialAuthUser?: AuthUser }
   const testCardId = searchParams.get('testCardId');
   const testChampionId = searchParams.get('testChampionId');
   const isAdminSource = searchParams.get('source') === 'admin';
+  const isBattlefieldMatch = import.meta.env.DEV && isAiMatch && !quickMatchId && !isAdminSource && searchParams.get('mode')==='battlefield';
   const [testDeckOpen,setTestDeckOpen]=useState(false);
   const [isAdminTestMatch, setIsAdminTestMatch] = useState(isAdminSource);
   const [authStatus, setAuthStatus] = useState<'loading' | 'authenticated' | 'unauthenticated' | 'error'>(initialAuthUser ? 'authenticated' : 'loading');
@@ -744,7 +746,7 @@ export default function Home({ initialAuthUser }: { initialAuthUser?: AuthUser }
     setAiStarting(true);
     let resolvedOpeningDialogue: import("@/lib/ai-match-opening").MatchIntroDialogue | undefined;
     try {
-      const prepared=await prepareAIMatchQuest({deckId:deck.id,aiDeckId:aiDeck.id,matchId});
+      const prepared=isBattlefieldMatch ? {state:enableBattlefield(nextState,seedForAIMatch(matchId)),intro:undefined} : await prepareAIMatchQuest({deckId:deck.id,aiDeckId:aiDeck.id,matchId});
       await prepareIntroPortraits([userChampion.imageUrl,cosmeticImage(aiDeck.cosmetics,'CHAMPION_SKIN',aiChampion.id,'intro',aiChampion.imageUrl)]);
       resolvedOpeningDialogue=prepared.intro;
       nextState={...prepared.state,backgroundId:nextState.backgroundId,bgmId:nextState.bgmId};
@@ -762,7 +764,7 @@ export default function Home({ initialAuthUser }: { initialAuthUser?: AuthUser }
     aiMatchActionsRef.current = [];
     submittedAIMatchRef.current = null;
     setAiMatchReward(null);
-    setAiRewardStatus('pending');
+    setAiRewardStatus(isBattlefieldMatch?'success':'pending');
     setAiRewardError(null);
     setAiQuestError(null);
     const frozenLoadout=await optionalCosmetics();
@@ -848,6 +850,7 @@ export default function Home({ initialAuthUser }: { initialAuthUser?: AuthUser }
     if (
       !isAiMatch ||
       isAdminSource ||
+      isBattlefieldMatch ||
       !aiMatchStarted ||
       gameState.status !== 'FINISHED' ||
       !match ||
@@ -894,7 +897,7 @@ export default function Home({ initialAuthUser }: { initialAuthUser?: AuthUser }
       setAiRewardStatus('error');
       setAiRewardError(lastError instanceof Error ? lastError.message : '잠시 후 다시 시도해 주세요.');
     })();
-  }, [gameState.status, isAdminSource, isAiMatch, aiMatchStarted, aiRewardRetry]);
+  }, [gameState.status, isAdminSource, isAiMatch, isBattlefieldMatch, aiMatchStarted, aiRewardRetry]);
 
   useMatchMusicPreload(gameState, mediaCatalog, aiCosmetics);
 
@@ -940,10 +943,10 @@ export default function Home({ initialAuthUser }: { initialAuthUser?: AuthUser }
   }, [gameState.status, matchReady]);
 
   useEffect(() => {
-    if (!isAiMatch || isBossMatch || isAdminSource || isAdminTestMatch || !matchReady || !authUser || authUser.id.startsWith('guest-')) return;
+    if (!isAiMatch || isBattlefieldMatch || isBossMatch || isAdminSource || isAdminTestMatch || !matchReady || !authUser || authUser.id.startsWith('guest-')) return;
     recordJourney('first_ai_start',authUser);
     if (gameState.status === 'FINISHED') recordJourney('first_ai_complete',authUser);
-  }, [isAiMatch,isBossMatch,isAdminSource,isAdminTestMatch,matchReady,authUser?.id,gameState.status]);
+  }, [isAiMatch,isBattlefieldMatch,isBossMatch,isAdminSource,isAdminTestMatch,matchReady,authUser?.id,gameState.status]);
 
   useEffect(() => {
     if (lastAudioEventCountRef.current === null) {
@@ -1621,7 +1624,7 @@ export default function Home({ initialAuthUser }: { initialAuthUser?: AuthUser }
   if(isAiMatch&&!quickMatchId&&!isAdminSource&&!aiMatchStarted){
     const launch=aiDecks?resolveLaunchDeck(aiDecks):null;
     const message=aiSetupError??playError??launch?.reason;
-    return <main className="grid min-h-[100dvh] place-content-center bg-black p-6 text-white" data-testid="ai-match-setup" data-state={aiSetupError?'ERROR':message?'BLOCKED':'LOADING'}><section className="max-w-md space-y-4"><h1 className="text-xl text-amber-200">AI 대전</h1><p role="status">{message??(aiStarting?"출전 덱으로 경기를 준비하고 있어요.":aiSetupMessage)}</p>{launch?.deck&&<p>출전 덱 · {launch.deck.name}</p>}<div className="flex flex-wrap gap-3">{message&&<button type="button" disabled={aiStarting} className="min-h-11 border border-amber-500 bg-amber-300 px-4 text-black disabled:opacity-50" onClick={()=>{aiAutoLaunchRef.current=false;setAiDecks(null);setAiMatchData(null);setAiSetupError(null);setPlayError(null);setAiSetupRetry(x=>x+1);}}>다시 시도</button>}<button type="button" className="min-h-11 border border-amber-700 px-4" onClick={()=>navigate(launchDeckEditor(launch?.deck?.id))}>덱 편집기</button><button type="button" className="min-h-11 px-4" onClick={()=>navigate(ROUTES.MAIN_MENU)}>메인 메뉴</button></div></section></main>;
+    return <main className="grid min-h-[100dvh] place-content-center bg-black p-6 text-white" data-testid="ai-match-setup" data-state={aiSetupError?'ERROR':message?'BLOCKED':'LOADING'}><section className="max-w-md space-y-4"><h1 className="text-xl text-amber-200">{isBattlefieldMatch?"전장 모드 · AI 상대":"AI 대전"}</h1>{isBattlefieldMatch&&<p>무작위 전장 하나가 3턴 시작에 공개되고, 6턴 시작부터 양쪽에 적용됩니다. 시험 모드로 일반전 보상·퀘스트 진행은 지급하지 않습니다.</p>}<p role="status">{message??(aiStarting?"출전 덱으로 경기를 준비하고 있어요.":aiSetupMessage)}</p>{launch?.deck&&<p>출전 덱 · {launch.deck.name}</p>}<div className="flex flex-wrap gap-3">{message&&<button type="button" disabled={aiStarting} className="min-h-11 border border-amber-500 bg-amber-300 px-4 text-black disabled:opacity-50" onClick={()=>{aiAutoLaunchRef.current=false;setAiDecks(null);setAiMatchData(null);setAiSetupError(null);setPlayError(null);setAiSetupRetry(x=>x+1);}}>다시 시도</button>}<button type="button" className="min-h-11 border border-amber-700 px-4" onClick={()=>navigate(launchDeckEditor(launch?.deck?.id))}>덱 편집기</button><button type="button" className="min-h-11 px-4" onClick={()=>navigate(ROUTES.MAIN_MENU)}>메인 메뉴</button></div></section></main>;
   }
   if (isAiMatch && !quickMatchId && !aiMatchStarted) {
     return (

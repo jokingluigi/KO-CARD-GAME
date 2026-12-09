@@ -1,3 +1,5 @@
+import {activateBattlefield} from './battlefield';
+import {battlefieldTurnEnd} from './battlefield-effects';
 import { hasPendingHandAddition } from './hand-addition';
 import { bonusGoldInterceptors,interceptImmediateBonusGold } from './reviewed-field-rules';
 import { resolveChampionGameStartAbility } from './champion-system';
@@ -26,6 +28,7 @@ function expireOwnerStartHealth(card:CardInstance):CardInstance {
 }
 
 function beginPlayerTurn(state: GameState, playerId: string): GameState {
+  state=activateBattlefield(state);
   const player = state.players.find((candidate) => candidate.id === playerId);
 
   if (!player) {
@@ -105,10 +108,10 @@ function beginPlayerTurn(state: GameState, playerId: string): GameState {
   // All owner-turn effects share the resumable queue. A later card must not
   // replace an earlier card's mandatory target selection.
   return resumeCountdownTurnStart({...afterDelayed,pendingCountdownTurnStart:{turn:state.turn,playerId,
-    steps:turnStartCards.flatMap(card=>[
+    steps:[...(afterDelayed.battlefield ? [{instanceId:'battlefield',trigger:'BATTLEFIELD' as const}] : []), ...turnStartCards.flatMap(card=>[
       {instanceId:card.instanceId,trigger:'COUNTDOWN' as const},
       {instanceId:card.instanceId,trigger:'TURN_START' as const},
-    ])}});
+    ])]}});
 }
 
 function drawOpeningHand(
@@ -374,7 +377,7 @@ export function endTurn(
     afterRepeated = resolveTurnEndPass(afterRepeated);
   }
 
-  const scheduled = resolveDueDelayedEffects(afterRepeated, 'TURN_END', actingPlayerId);
+  const scheduled = battlefieldTurnEnd(resolveDueDelayedEffects(afterRepeated, 'TURN_END', actingPlayerId),actingPlayerId);
   if (scheduled.status === 'FINISHED') return actionSuccess(processChampionQuestEvents(state, scheduled));
   const afterScheduled = { ...scheduled, pendingCardEffects: scheduled.pendingCardEffects?.filter(effect => effect.expiresAtTurn === undefined || effect.expiresAtTurn > state.turn) };
   if(afterScheduled.targetingState?.active)return actionSuccess(processChampionQuestEvents(state,{...afterScheduled,pendingNextTurnStart:{playerId:nextPlayer.id}}));
@@ -388,5 +391,7 @@ export function endTurn(
 
 export function resumeDeferredTurnStart(state:GameState):GameState {
  const pending=state.pendingNextTurnStart;if(!pending||state.targetingState?.active||state.status!=='IN_PROGRESS')return state;
- return processChampionQuestEvents(state,beginPlayerTurn({...state,pendingNextTurnStart:undefined},pending.playerId));
+ const settled=battlefieldTurnEnd(state,state.players.find(p=>p.id!==pending.playerId)!.id);
+ if(settled.targetingState?.active||settled.status!=='IN_PROGRESS')return settled;
+ return processChampionQuestEvents(state,beginPlayerTurn({...settled,pendingNextTurnStart:undefined},pending.playerId));
 }
