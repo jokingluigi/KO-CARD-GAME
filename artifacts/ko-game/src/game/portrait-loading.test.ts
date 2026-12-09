@@ -31,5 +31,5 @@ test('uploaded portrait warming requests the same bounded-size source used by th
  const prior=globalThis.Image,requests:string[]=[];
  class ImageFixture{naturalWidth=800;complete=false;onload:(()=>void)|null=null;onerror:(()=>void)|null=null;decoding='';fetchPriority='';set src(url:string){requests.push(url);queueMicrotask(()=>{this.complete=true;this.onload?.();});}}
  Object.defineProperty(globalThis,'Image',{configurable:true,value:ImageFixture});
- try{const url='/api/storage/objects/uploads/card-images/prewarm-sized.png';const result=await loadPortrait(url,100);assert.match(result!,/\?w=1024$/);assert.equal(cachedPortrait(url),result);await loadPortrait(url,100);assert.equal(requests.length,1);}finally{Object.defineProperty(globalThis,'Image',{configurable:true,value:prior});}
+ try{const url='/api/storage/objects/uploads/card-images/prewarm-sized.png';const result=await loadPortrait(url,100);assert.match(result!,/\?w=1024(&v=\d+)?$/); // 이미지 캐시 버전(&v=) 허용assert.equal(cachedPortrait(url),result);await loadPortrait(url,100);assert.equal(requests.length,1);}finally{Object.defineProperty(globalThis,'Image',{configurable:true,value:prior});}
 });

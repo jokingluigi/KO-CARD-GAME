@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import records from '../qa/fixtures/yeager-joker-2026-12-03-public.json';
-import legacyRecords from '../qa/fixtures/cards-2026-12-02-public.json';
+import records from '../qa/fixtures/yeager-joker-2026-12-03-public.json' with { type: 'json' };
+import legacyRecords from '../qa/fixtures/cards-2026-12-02-public.json' with { type: 'json' };
 import { cardRecordToDefinition, type PublishedCardRecord } from '../cards/published-cards';
 import { reviewedDecember2Abilities } from '../cards/reviewed-admin-content-20261202';
 import { generateCardInstance } from '../cards/generation';

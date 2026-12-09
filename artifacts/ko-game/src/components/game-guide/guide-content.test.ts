@@ -42,8 +42,10 @@ test("category selection does not erase search intent and deck limits follow can
 
 test("champion rules form one dedicated chapter with identity, deployment, protection, space and silence coverage", () => {
   const entries = GAME_GUIDE.filter((e) => e.category === "champion");
-  assert.equal(entries.length, 7);
+  // 피니셔 선택 안내(finisher-choices)가 챔피언 장에 추가되어 8개
+  assert.equal(entries.length, 8);
   for (const id of [
+    "finisher-choices",
     "champion-token-identity",
     "champion-token-deploy",
     "champion-token-protection",

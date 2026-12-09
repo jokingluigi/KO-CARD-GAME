@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import record from '../qa/fixtures/scarlet-2026-12-02-revision12.json';
+import record from '../qa/fixtures/scarlet-2026-12-02-revision12.json' with { type: 'json' };
 import {cardRecordToDefinition,type PublishedCardRecord} from '../cards/published-cards';
 import {generateCardInstance} from '../cards/generation';
 import {createInitialGameState} from './create-initial-game-state';

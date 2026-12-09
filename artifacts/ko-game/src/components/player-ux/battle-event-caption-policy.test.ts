@@ -35,7 +35,8 @@ test("quest/result priority, no historical replay/new-match carryover and no mut
     { type: "ENTER_FIELD", playerId: b.players[0].id },
   ];
   const snapshot = JSON.stringify(b);
-  assert.match(battleEventCaption(a, b) ?? "", /퀘스트 완료/);
+  // 2026-12: 화면 용어가 "퀘스트 완료" → "피니셔 준비 완료"로 바뀜(대표님 결정)
+  assert.match(battleEventCaption(a, b) ?? "", /피니셔 준비 완료/);
   assert.equal(JSON.stringify(b), snapshot);
   assert.equal(battleEventCaption(b, b), null);
   b.status = "FINISHED";

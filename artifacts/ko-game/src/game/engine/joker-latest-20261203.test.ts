@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import latestRecords from "../qa/fixtures/yeager-joker-2026-12-03-public.json";
+import latestRecords from "../qa/fixtures/yeager-joker-2026-12-03-public.json" with { type: 'json' };
 import {
   cardRecordToDefinition,
   type PublishedCardRecord,

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import {isEffectScript, validChampionChange} from '@workspace/effect-registry';
 import assert from 'node:assert/strict';
-import records from '../qa/fixtures/card-text-discovery-2026-12-02.json';
+import records from '../qa/fixtures/card-text-discovery-2026-12-02.json' with { type: 'json' };
 import {cardRecordToDefinition, type PublishedCardRecord} from '../cards/published-cards';
 import {generateCardInstance} from '../cards/generation';
 import {createInitialGameState} from './create-initial-game-state';

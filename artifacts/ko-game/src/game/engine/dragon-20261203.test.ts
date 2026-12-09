@@ -1,5 +1,5 @@
 import test from 'node:test';import assert from 'node:assert/strict';
-import records from '../qa/fixtures/dragon-2026-12-03.json';
+import records from '../qa/fixtures/dragon-2026-12-03.json' with { type: 'json' };
 import {cardRecordToDefinition,type PublishedCardRecord} from '../cards/published-cards';
 import {generateCardInstance} from '../cards/generation';import {createInitialGameState} from './create-initial-game-state';import {executeAction} from '../actions/engine-actions';import type {CardDefinition} from '../cards/types';
 const defs=records.map(c=>cardRecordToDefinition(c as PublishedCardRecord));const d=(name:string)=>defs.find(c=>c.name===name)!;

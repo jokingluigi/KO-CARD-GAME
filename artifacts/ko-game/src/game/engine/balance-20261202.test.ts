@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import records from '../qa/fixtures/cards-2026-12-02-public.json';
-import champions from '../qa/fixtures/champions-2026-12-02-public.json';
+import records from '../qa/fixtures/cards-2026-12-02-public.json' with { type: 'json' };
+import champions from '../qa/fixtures/champions-2026-12-02-public.json' with { type: 'json' };
 import {championRecordToDefinition,type PublishedChampionRecord} from '../champions/published-champions';
 import {cardRecordToDefinition, type PublishedCardRecord} from '../cards/published-cards';
 import {generateCardInstance} from '../cards/generation';
