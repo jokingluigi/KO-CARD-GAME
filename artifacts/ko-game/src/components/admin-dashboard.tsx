@@ -41,6 +41,7 @@ export function AdminDashboard({ go, goPath }: { go: (id: AdminPageId) => void; 
       <section className="admin-launchpad" aria-label="자주 하는 일">
         <div><p className="admin-launchpad-eyebrow">KO CARD GAME 관리</p><h2>오늘은 무엇을 할까요?</h2><p>카드와 챔피언은 고치면 바로 저장되는 화면이 열려요.<br />아래에서 최근에 고친 것도 바로 열 수 있어요.</p></div>
         <div className="admin-launchpad-actions">
+          <button type="button" data-testid="button-admin-battlefield" onClick={() => goPath?.('/ai-match?mode=battlefield')}><strong>전장 모드 테스트</strong><small>AI 상대 · 3턴 공개 · 6턴 발동</small></button>
           {([
             ["cards", "카드 편집", "만들기 · 글 고치기 · 공개"],
             ["champions", "챔피언 편집", "능력 · 퀘스트 · 대사"],

@@ -158,7 +158,7 @@ export default function Home({ initialAuthUser }: { initialAuthUser?: AuthUser }
   const testCardId = searchParams.get('testCardId');
   const testChampionId = searchParams.get('testChampionId');
   const isAdminSource = searchParams.get('source') === 'admin';
-  const isBattlefieldMatch = import.meta.env.DEV && isAiMatch && !quickMatchId && !isAdminSource && searchParams.get('mode')==='battlefield';
+  const isBattlefieldMatch = (import.meta.env.DEV || initialAuthUser?.role === 'ADMIN') && isAiMatch && !quickMatchId && !isAdminSource && searchParams.get('mode')==='battlefield';
   const [testDeckOpen,setTestDeckOpen]=useState(false);
   const [isAdminTestMatch, setIsAdminTestMatch] = useState(isAdminSource);
   const [authStatus, setAuthStatus] = useState<'loading' | 'authenticated' | 'unauthenticated' | 'error'>(initialAuthUser ? 'authenticated' : 'loading');
