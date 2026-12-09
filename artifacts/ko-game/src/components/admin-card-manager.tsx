@@ -1,4 +1,5 @@
 import {CardIntroduction} from "./card-introduction";
+import {saveAdminCardImage} from '@/lib/admin-card-image-save';
 import {CardRulesText} from "./card-rules-text";
 import {AdminEditorWorkspace} from './admin-editor-workspace';
 import {useTagLabels} from '@/lib/tag-labels';
@@ -194,6 +195,7 @@ export function AdminCardManager({
   const [imageUploadToken, setImageUploadToken] = useState<string | null>(null);
   const [localPreviewUrl, setLocalPreviewUrl] = useState<string | null>(null);
   const [imageUploadError,setImageUploadError]=useState("");
+  const [imageSaveMessage,setImageSaveMessage]=useState('');
   const selectedImageFile=useRef<File|null>(null);
   const [tagDraft, setTagDraft] = useState("");
   const [imageDisplaySettings, setImageDisplaySettings] = useState<ImageDisplaySettings>({
@@ -273,6 +275,7 @@ export function AdminCardManager({
 
 
   function openEdit(card: CardRecord) {
+    setImageSaveMessage('');
     setImageUploadError("");selectedImageFile.current=null;
     setEditingCard(card);
     form.reset({
@@ -412,6 +415,7 @@ export function AdminCardManager({
   }
 
   function removeImage() {
+    setImageSaveMessage('');
     setImageUploadError("");selectedImageFile.current=null;
     void discardPendingImage();
     clearLocalPreview();
@@ -422,6 +426,7 @@ export function AdminCardManager({
   }
 
   async function closeForm() {
+    if(isUploadingImage)return;
     if(!(await confirmDiscardAdminDraft(adminDraftDirty)))return;
     void discardPendingImage();
     clearLocalPreview();
@@ -430,6 +435,7 @@ export function AdminCardManager({
   }
 
   async function uploadImage(file: File) {
+    if(saveRequest.current||isUploadingImage)return;
     const extension = file.name.toLowerCase().split(".").pop() ?? "";
     const allowed =
       (file.type === "image/png" && extension === "png") ||
@@ -444,7 +450,7 @@ export function AdminCardManager({
     clearLocalPreview();
     const objectUrl = URL.createObjectURL(file);
     setLocalPreviewUrl(objectUrl);
-    setError("");setImageUploadError("");
+    setError("");setImageUploadError("");setImageSaveMessage('');
     setIsUploadingImage(true);
     try {
       await discardPendingImage();
@@ -501,7 +507,15 @@ export function AdminCardManager({
       setImageAssetId(asset.imageAssetId);
       setImageUrl(asset.imageUrl);
       setImageUploadToken(asset.imageUploadToken);
-      setMessage("이미지를 업로드했습니다. 카드 저장을 눌러 적용하세요.");
+      if(editingCard){
+        const card=await saveAdminCardImage<CardRecord>(editingCard.id,editingCard.version,asset.imageAssetId,asset.imageUploadToken,onUnauthorized);
+        setEditingCard(card);
+        setCards(list=>list.map(current=>current.id===card.id?card:current));
+        setImageUploadToken(null);
+        clearLocalPreview();
+        selectedImageFile.current=null;
+        setImageSaveMessage('이미지를 자동 저장했습니다. 다른 편집 내용은 유지됩니다.');
+      }else setImageSaveMessage('이미지를 업로드했습니다. 새 카드를 저장하면 적용됩니다.');
     } catch (uploadError) {
       setImageUploadError(uploadError instanceof Error ? uploadError.message : "이미지 업로드에 실패했습니다.");
       setError(
@@ -519,7 +533,7 @@ export function AdminCardManager({
   const filteredAdminCards=cards.filter(card=>(!auditFilter||auditResults?.[card.id]?.status===auditFilter)&&(!tagFilter||card.tags?.includes(tagFilter))).sort((a,b)=>listSort==="name"?a.name.localeCompare(b.name,"ko"):listSort==="cost"?a.cost-b.cost:Date.parse(b.updatedAt)-Date.parse(a.updatedAt));
   useEffect(()=>setListPage(0),[search,cardType,rarity,status,tokenKind,auditFilter,tagFilter,listSort]);
   useEffect(()=>setListPage(p=>Math.min(p,Math.max(0,Math.ceil(filteredAdminCards.length/30)-1))),[filteredAdminCards.length]);
-  const adminDraftDirty=useAdminDraftGuard(isFormOpen,{preview,imageDisplaySettings,imageUrl,entranceAudio});
+  const adminDraftDirty=useAdminDraftGuard(isFormOpen,{preview,imageDisplaySettings,imageChange:imageUrl===editingCard?.imageUrl?null:{imageUrl},entranceAudio,imagePending:isUploadingImage||!!imageUploadToken||!!imageUploadError});
   return (
     <div>
       {editOnly && !isFormOpen && <div className="p-10 text-center text-sm text-neutral-500">카드를 여는 중…</div>}
@@ -597,7 +611,7 @@ export function AdminCardManager({
                    className="hidden"
                    aria-label="카드 이미지 파일"
                    data-testid="input-card-image-file"
-                   disabled={isUploadingImage}
+                   disabled={isUploadingImage||busyId!==null}
                    onChange={(event) => {
                      const file = event.currentTarget.files?.[0];
                      event.currentTarget.value = "";
@@ -607,7 +621,7 @@ export function AdminCardManager({
                  <div className="flex flex-wrap gap-2">
                    <button
                      type="button"
-                     disabled={isUploadingImage}
+                     disabled={isUploadingImage||busyId!==null}
                       onClick={(event) => {
                         event.preventDefault();
                         event.stopPropagation();
@@ -622,7 +636,7 @@ export function AdminCardManager({
                    {(imageUrl || localPreviewUrl) && (
                      <button
                        type="button"
-                       disabled={isUploadingImage}
+                       disabled={isUploadingImage||busyId!==null}
                        onClick={removeImage}
                        data-testid="button-remove-card-image"
                        className="flex items-center gap-2 rounded border border-red-900 px-3 py-2 text-xs font-bold text-red-400 hover:bg-red-950 disabled:opacity-40"
@@ -631,9 +645,11 @@ export function AdminCardManager({
                      </button>
                    )}
                  </div>
+                 {editingCard&&<p className="text-xs text-neutral-400">그림 파일을 바꾸면 자동 저장됩니다. 배율·위치 조절과 이미지 제거는 저장 버튼으로 반영합니다.</p>}
+                 {imageSaveMessage&&<p role="status" className="text-sm text-emerald-300" data-testid="card-image-save-status">{imageSaveMessage}</p>}
                  {imageUploadToken && !isUploadingImage && !imageUploadError && (
                    <p role="status" className="text-xs text-emerald-300">
-                     이미지를 업로드했습니다. 카드 저장을 눌러 적용하세요.
+                     이미지를 업로드했습니다. 새 카드를 저장하면 적용됩니다.
                    </p>
                  )}
                  <p className="text-[10px] text-neutral-600">PNG, JPG, JPEG, WEBP · 서버 설정 크기 제한 적용</p>

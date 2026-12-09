@@ -2,6 +2,7 @@ import {validChampionUsageType, type ChampionUsageType} from '@workspace/game-en
 import {audioStartSeconds,audioFileUrl,validAudioStartUrl,validAudioStartSeconds,withAudioStart} from '../../../../lib/game-engine/src/audio-start';
 import {championSaveValuesMatch} from '../../../../lib/game-engine/src/champion-save-values';
 import {logger} from '../lib/logger';
+import {createAdminCardImageSave} from '../lib/admin-card-image-save';
 import { validFinisherChoices, validFinisherReward } from '@workspace/game-engine';
 import {removeHomeMenuImage} from "../lib/home-menu-media";
 import {verifyCatalogAssets} from "./cosmetics";
@@ -3009,6 +3010,15 @@ router.post("/cards", async (request, response): Promise<void> => {
 
   response.status(201).json({ card });
 });
+
+router.patch('/cards/:id/image',createAdminCardImageSave({
+  authorize:requireAdmin,
+  read:async(id)=>(await db.select().from(cardsTable).where(eq(cardsTable.id,id)).limit(1))[0],
+  verify:validNewImageAsset,
+  imageUrl:imageUrlFor,
+  update:async(id,version,values)=>(await db.update(cardsTable).set({...values,version:sql`${cardsTable.version} + 1`,updatedAt:new Date()}).where(and(eq(cardsTable.id,id),eq(cardsTable.version,version))).returning())[0],
+  cleanup:async(assetId)=>{try{await removeImageIfUnreferenced(assetId);}catch(error){logger.warn({err:error},'카드 이미지 저장 후 이전 파일을 정리하지 못했습니다.');}},
+}));
 
 router.patch("/cards/:id", async (request, response): Promise<void> => {
   if (!requireAdmin(request, response)) return;

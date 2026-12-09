@@ -190,7 +190,7 @@ export function useAdminSaveGuards(kind: string, saveNow: () => void, active = t
  * The tab strip at the top of 카드·챔피언 편집: "기본" is this screen (saves by itself); the other
  * tabs open the full editor on that section (it saves with its button, so half-made effects never go live).
  */
-export function EditorSectionTabs({ sections, onOpen, active = null }: { sections: readonly string[]; onOpen: (label: string | null) => void; /** null = 기본 */ active?: string | null }) {
+export function EditorSectionTabs({ sections, onOpen, active = null,sectionHints={} }: { sections: readonly string[]; onOpen: (label: string | null) => void; /** null = 기본 */ active?: string | null;sectionHints?:Readonly<Record<string,string>> }) {
   return (
     <nav className="ak-section-tabs" aria-label="편집할 내용 고르기">
       <button type="button" className="ak-section-tab" aria-current={active === null ? "page" : undefined} onClick={() => active !== null && onOpen(null)}>
@@ -198,7 +198,7 @@ export function EditorSectionTabs({ sections, onOpen, active = null }: { section
       </button>
       {sections.map((label) => (
         <button key={label} type="button" className="ak-section-tab" aria-current={active === label ? "page" : undefined} onClick={() => active !== label && onOpen(label)}>
-          <b>{label}</b><small>저장 버튼으로 반영</small>
+          <b>{label}</b><small>{sectionHints[label]??'저장 버튼으로 반영'}</small>
         </button>
       ))}
     </nav>

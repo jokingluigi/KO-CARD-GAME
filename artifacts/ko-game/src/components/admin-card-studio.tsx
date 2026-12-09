@@ -375,7 +375,7 @@ export function AdminCardStudio({ onUnauthorized, advancedEditor, onTestGame }: 
               {(["DRAFT", "PUBLISHED", "DISABLED"] as const).map((s) => <button key={s} type="button" aria-pressed={draft.status === s} title={s === "DRAFT" ? "게이머에게 안 보여요" : s === "PUBLISHED" ? "게임에 나와요" : "게임에서 아예 못 써요"} onClick={() => void setStatus(s)}>{STATUS_LABEL[s]}</button>)}
             </div>
           </header>
-          {advancedEditor && <EditorSectionTabs sections={CARD_SECTIONS} active={advanced} onOpen={(label) => { flushNow(); void embedded.go(label); }} />}
+          {advancedEditor && <EditorSectionTabs sections={CARD_SECTIONS} sectionHints={{이미지:'그림 파일 자동 저장'}} active={advanced} onOpen={(label) => { flushNow(); void embedded.go(label); }} />}
           {advancedEditor && advanced && <AdminEmbedContext.Provider value={embedded.embed}><div key={`${draft.id}:${embedded.key}`} className="ak-embedded-editor">{advancedEditor({ id: draft.id, onDone: (id) => embedded.done(id, (target) => { void load().then((list) => { const c = list?.find((x) => x.id === (target ?? draft.id)); if (c) select(c); }); }) })}</div></AdminEmbedContext.Provider>}
           {!advanced && audit?.[draft.id] && audit[draft.id]!.status !== "none" && <p className="kst-audit-line" data-audit={audit[draft.id]!.status}>효과 점검: {audit[draft.id]!.status === "missing" ? "⚠ 설정이 빠진 듯해요" : audit[draft.id]!.status === "review" ? "? 직접 확인이 필요해요" : "✓ 글과 설정이 맞아요 (실제 경기 확인 권장)"} · {audit[draft.id]!.reason}</p>}
           {!advanced && <div className="kst-body">
