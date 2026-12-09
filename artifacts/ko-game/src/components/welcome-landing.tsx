@@ -8,6 +8,7 @@ import {
   DialogDescription,
 } from "./ui/dialog";
 import { recordJourney, safeEntryDestination } from "@/lib/visitor-journey";
+import { LESSONS } from "./tutorial/lesson-engine";
 import "./welcome-landing.css";
 type AuthMode = "login" | "register";
 const root = import.meta.env.BASE_URL;
@@ -119,7 +120,7 @@ export function WelcomeLanding({
             >
               무료로 게임 체험하기 <ArrowRight size={20} aria-hidden="true" />
             </Link>
-            <p>가입 없이 6개 전투 실습 · 준비된 카드로 바로 시작</p>
+            <p>가입 없이 {LESSONS.length}개 전투 실습 · 준비된 카드로 바로 시작</p>
             <Link className="kw-guide" href="/guide">
               플레이 방법 먼저 보기 <span aria-hidden="true">↗</span>
             </Link>
