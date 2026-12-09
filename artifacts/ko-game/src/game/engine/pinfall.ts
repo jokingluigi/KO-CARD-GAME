@@ -4,6 +4,8 @@ import type { EventAttribution, GameEvent } from "../events/types";
 import type { GameState } from "../types/game-state";
 
 const PANDORA_CHAMPION_ID = "bcffab96-f61f-497e-b60b-de5a869837d3";
+// 대폭주로 바뀌는 '판도라(폭주)' 챔피언도 같은 판도라 고유 능력(핀폴 시 회복)을 쓴다.
+const PANDORA_CHAMPION_IDS = new Set([PANDORA_CHAMPION_ID, "57d906c3-80ab-4ed9-8f0d-cbf049d51df6"]);
 
 /** Identify the actual ability source, not a child card sharing its parent context. */
 export function isPandoraAbilitySource(
@@ -12,7 +14,7 @@ export function isPandoraAbilitySource(
 ): boolean {
   return Boolean(
     context?.sourceActionType === "USE_CHAMPION_ABILITY" &&
-    context.sourceChampionDefinitionId === PANDORA_CHAMPION_ID &&
+    PANDORA_CHAMPION_IDS.has(context.sourceChampionDefinitionId ?? "") &&
     context.sourceChampionInstanceId === source.instanceId,
   );
 }

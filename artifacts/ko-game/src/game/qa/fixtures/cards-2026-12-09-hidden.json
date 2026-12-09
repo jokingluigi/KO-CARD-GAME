@@ -1,0 +1,1003 @@
+[
+ {
+  "id": "58ffdf86-9375-4f41-82e1-3d7c43209542",
+  "name": "가람 바르케인",
+  "cardType": "WRESTLER",
+  "cost": 5,
+  "attack": 4,
+  "health": 5,
+  "text": "등장:모든 적에게 1 데미지를 가하고 상대 필드와 손패에 있는 무작위 선수 카드 한 장씩에게 각각 '수배'를 겁니다.\n핀폴:처치한 카드의 양옆의 선수 카드를 '수배'로 만듭니다. 그리고 이 카드의 비용을 1 감소시키고 손패로 돌려보냅니다.",
+  "lore": "",
+  "rarity": "LEGENDARY",
+  "keywords": [
+   "SURPRISE",
+   "WANTED"
+  ],
+  "tags": [],
+  "isToken": false,
+  "isChampionToken": false,
+  "effectId": null,
+  "effectConfig": {
+   "effectText": "등장:모든 적에게 1 데미지를 가하고 상대 필드와 손패에 있는 무작위 선수 카드 한장씩에게 각각 '수배'를 겁니다.\n핀폴:비용을 1 감소시키고 손패로 돌아갑니다."
+  },
+  "imageUrl": null,
+  "status": "DISABLED"
+ },
+ {
+  "id": "1bdc6952-dc30-4120-ac19-978807fa4799",
+  "name": "강화 근섬유",
+  "cardType": "WRESTLER",
+  "cost": 0,
+  "attack": 1,
+  "health": 1,
+  "text": "",
+  "lore": "",
+  "rarity": "TOKEN",
+  "keywords": [
+   "FUSION"
+  ],
+  "tags": [
+   "파츠"
+  ],
+  "isToken": true,
+  "isChampionToken": false,
+  "effectId": null,
+  "effectConfig": {},
+  "imageUrl": null,
+  "status": "DRAFT"
+ },
+ {
+  "id": "8bcea2ce-9cec-4efa-977f-34e478fc3f06",
+  "name": "경량 캐논",
+  "cardType": "WRESTLER",
+  "cost": 1,
+  "attack": 0,
+  "health": 1,
+  "text": "이 카드가 합체되면 필드에 있는 상대 선수 카드 중 무작위로 1장에게 2 데미지를 줍니다.",
+  "lore": "",
+  "rarity": "TOKEN",
+  "keywords": [
+   "FUSION"
+  ],
+  "tags": [
+   "파츠"
+  ],
+  "isToken": false,
+  "isChampionToken": false,
+  "effectId": null,
+  "effectConfig": {},
+  "imageUrl": null,
+  "status": "DRAFT"
+ },
+ {
+  "id": "979b45f3-7c6b-4cf0-bdf1-1880548a5809",
+  "name": "경량 코어",
+  "cardType": "WRESTLER",
+  "cost": 1,
+  "attack": 0,
+  "health": 1,
+  "text": "이 카드가 합체시, 손에 있는 카드들중 무작위로 한장의 비용을 1 감소시킨다.",
+  "lore": "",
+  "rarity": "TOKEN",
+  "keywords": [
+   "FUSION"
+  ],
+  "tags": [
+   "파츠"
+  ],
+  "isToken": true,
+  "isChampionToken": false,
+  "effectId": null,
+  "effectConfig": {},
+  "imageUrl": null,
+  "status": "DRAFT"
+ },
+ {
+  "id": "dcb98f4e-3a3a-4c42-9e96-c5481ce4c49b",
+  "name": "공간의 엔질릭 크리스탈",
+  "cardType": "TECHNIQUE",
+  "cost": 1,
+  "attack": 0,
+  "health": 0,
+  "text": "",
+  "lore": "",
+  "rarity": "TOKEN",
+  "keywords": [],
+  "tags": [
+   "보물",
+   "엔젤릭 크리스탈"
+  ],
+  "isToken": true,
+  "isChampionToken": false,
+  "effectId": null,
+  "effectConfig": {},
+  "imageUrl": null,
+  "status": "DISABLED"
+ },
+ {
+  "id": "d7d88243-1289-488d-bbed-20b632077aeb",
+  "name": "관찰자 리베라",
+  "cardType": "WRESTLER",
+  "cost": 7,
+  "attack": 3,
+  "health": 3,
+  "text": "등장:완전히 무작위 챔피언 중 3명을 선발합니다. 그 중 선택한 챔피언으로 현재 아군 챔피언을 변경합니다. 그 후 아군 챔피언의 체력을 5 회복합니다.",
+  "lore": "",
+  "rarity": "LEGENDARY",
+  "keywords": [
+   "ARMOR"
+  ],
+  "tags": [
+   "기계"
+  ],
+  "isToken": false,
+  "isChampionToken": false,
+  "effectId": null,
+  "effectConfig": {
+   "armor": 2
+  },
+  "imageUrl": null,
+  "status": "DRAFT"
+ },
+ {
+  "id": "6336e5ae-0db9-4afc-a663-addbec5cb1d5",
+  "name": "능숙한 바운티 헌터",
+  "cardType": "WRESTLER",
+  "cost": 2,
+  "attack": 2,
+  "health": 2,
+  "text": "등장:선택한 상대 선수 카드에게 수배를 겁니다. 이때 만약 수배가 걸려있는 상대를 선택했다면 상대 손패에 있는 선수 카드 2장을 공개하고 해당 카드들에게 수배를 겁니다.",
+  "lore": "",
+  "rarity": "NORMAL",
+  "keywords": [],
+  "tags": [],
+  "isToken": false,
+  "isChampionToken": false,
+  "effectId": null,
+  "effectConfig": {},
+  "imageUrl": null,
+  "status": "DISABLED"
+ },
+ {
+  "id": "b101e673-1313-4e47-8782-5dce5d385080",
+  "name": "다이아몬드 군주 루나",
+  "cardType": "WRESTLER",
+  "cost": 6,
+  "attack": 4,
+  "health": 4,
+  "text": "이 카드는 합체 할 때 마다 +2/+2를 얻습니다.\n액티브:'다이아몬드 군주 루나(캐논)'으로 변신합니다.",
+  "lore": "",
+  "rarity": "LEGENDARY",
+  "keywords": [
+   "ARMOR",
+   "DEFENSE"
+  ],
+  "tags": [
+   "기계",
+   "군주",
+   "빌런",
+   "레이디"
+  ],
+  "isToken": false,
+  "isChampionToken": false,
+  "effectId": "STRUCTURED_EFFECTS_V1",
+  "effectConfig": {
+   "armor": 1,
+   "effects": [
+    {
+     "action": "BUFF",
+     "target": {
+      "zone": "BOARD",
+      "count": 1,
+      "owner": "SELF",
+      "selection": "SELF"
+     },
+     "values": {
+      "attack": 2,
+      "health": 2
+     },
+     "trigger": "ON_FUSION"
+    },
+    {
+     "action": "TRANSFORM_SOURCE",
+     "values": {
+      "definitionRef": {
+       "id": "f10b5c7d-4bc2-4c02-b3f9-2ae25f60af7e"
+      }
+     },
+     "trigger": "ACTIVE"
+    }
+   ]
+  },
+  "imageUrl": null,
+  "status": "DRAFT"
+ },
+ {
+  "id": "a0747e19-6b8f-4ddf-b2b0-b0feda771189",
+  "name": "다이아몬드 군주 루나(반파)",
+  "cardType": "WRESTLER",
+  "cost": 1,
+  "attack": 3,
+  "health": 1,
+  "text": "액티브:이 카드를 리타이어 시키고, 이 카드의 공격력만큼 모든 선수 카드에게 데미지를 줍니다. 이때 각 선수 카드들의 체력을 초과한 데미지만큼 상대 챔피언에게 데미지를 줍니다.",
+  "lore": "",
+  "rarity": "TOKEN",
+  "keywords": [
+   "DODGE"
+  ],
+  "tags": [
+   "기계",
+   "군주",
+   "빌런",
+   "레이디"
+  ],
+  "isToken": true,
+  "isChampionToken": false,
+  "effectId": "STRUCTURED_EFFECTS_V1",
+  "effectConfig": {
+   "effects": [
+    {
+     "action": "RETIRE",
+     "target": {
+      "zone": "BOARD",
+      "count": 1,
+      "owner": "SELF",
+      "selection": "SELF"
+     },
+     "values": {
+      "captureStats": true
+     },
+     "trigger": "ACTIVE"
+    },
+    {
+     "action": "DAMAGE",
+     "target": {
+      "zone": "BOARD",
+      "count": 20,
+      "owner": "ALL",
+      "cardType": "WRESTLER",
+      "selection": "ALL"
+     },
+     "values": {
+      "amountReference": "LAST_CAPTURED_ATTACK",
+      "spillExcessToEnemyChampion": true
+     },
+     "trigger": "ACTIVE"
+    }
+   ],
+   "dodgeCharges": 2
+  },
+  "imageUrl": null,
+  "status": "DRAFT"
+ },
+ {
+  "id": "f10b5c7d-4bc2-4c02-b3f9-2ae25f60af7e",
+  "name": "다이아몬드 군주 루나(캐논)",
+  "cardType": "WRESTLER",
+  "cost": 5,
+  "attack": 0,
+  "health": 8,
+  "text": "이 카드는 데미지를 입을때마다 카운트를 따로 기록합니다.\n카운트다운(3):상대의 모든 선수 카드에게 5 데미지를 가합니다.\n액티브:'다이아몬드 군주 루나(반파)'로 변신하고 그 카드에게 기록된 카운트만큼 공격력을 증가시킵니다.",
+  "lore": "",
+  "rarity": "TOKEN",
+  "keywords": [
+   "IMMUNE",
+   "REGEN",
+   "ARMOR",
+   "COUNTDOWN"
+  ],
+  "tags": [
+   "기계",
+   "군주",
+   "빌런",
+   "레이디"
+  ],
+  "isToken": true,
+  "isChampionToken": false,
+  "effectId": "STRUCTURED_EFFECTS_V1",
+  "effectConfig": {
+   "armor": 1,
+   "effects": [
+    {
+     "action": "DAMAGE",
+     "target": {
+      "zone": "BOARD",
+      "count": 20,
+      "owner": "ENEMY",
+      "cardType": "WRESTLER",
+      "selection": "ALL"
+     },
+     "values": {
+      "amount": 5
+     },
+     "trigger": "COUNTDOWN"
+    },
+    {
+     "action": "TRANSFORM_SOURCE",
+     "values": {
+      "definitionRef": {
+       "id": "a0747e19-6b8f-4ddf-b2b0-b0feda771189"
+      },
+      "attackReference": "SOURCE_DAMAGE_HIT_COUNT"
+     },
+     "trigger": "ACTIVE"
+    }
+   ],
+   "countdownTurns": 3
+  },
+  "imageUrl": null,
+  "status": "DRAFT"
+ },
+ {
+  "id": "30900369-2bc3-43c0-8db1-e1f14909f9a8",
+  "name": "대망의 라스트 스테이지",
+  "cardType": "TECHNIQUE",
+  "cost": 0,
+  "attack": 0,
+  "health": 0,
+  "text": "모두에게 10 데미지를 줍니다. 이 효과로 양 측의 챔피언이 동시에 체력이 다 떨어지면 상대 챔피언의 승리입니다. 이 카드는 손패에 들어온 즉시 효과가 발동됩니다.",
+  "lore": "",
+  "rarity": "TOKEN",
+  "keywords": [],
+  "tags": [],
+  "isToken": true,
+  "isChampionToken": false,
+  "effectId": null,
+  "effectConfig": {},
+  "imageUrl": null,
+  "status": "DRAFT"
+ },
+ {
+  "id": "028acb4e-71f6-4910-8c52-c51ac6c19552",
+  "name": "드래곤 브레스",
+  "cardType": "TECHNIQUE",
+  "cost": 1,
+  "attack": 0,
+  "health": 0,
+  "text": "선택한 상대 선수 카드에게 2 데미지를 줍니다.\n핀폴:덱에서 카드를 한 장 드로우 합니다.",
+  "lore": "",
+  "rarity": "TOKEN",
+  "keywords": [],
+  "tags": [],
+  "isToken": true,
+  "isChampionToken": false,
+  "effectId": null,
+  "effectConfig": {
+   "effectText": "선택한 상대 선수 카드에게 3데미지를 줍니다.\n핀폴:상대 챔피언에게 1 데미지를 줍니다."
+  },
+  "imageUrl": null,
+  "status": "DRAFT"
+ },
+ {
+  "id": "0b90ff19-2719-428d-9269-2f03e5d0be64",
+  "name": "로제타 마담",
+  "cardType": "WRESTLER",
+  "cost": 4,
+  "attack": 2,
+  "health": 3,
+  "text": "등장:덱에서 가장 희귀도가 높은 카드를 한장 드로우합니다.(챔피언 등급 제외)",
+  "lore": "",
+  "rarity": "EPIC",
+  "keywords": [],
+  "tags": [],
+  "isToken": false,
+  "isChampionToken": false,
+  "effectId": null,
+  "effectConfig": {},
+  "imageUrl": null,
+  "status": "DRAFT"
+ },
+ {
+  "id": "b2fab583-5a3e-4c62-92b1-13ddb3a2f5c0",
+  "name": "룬스달라이트 군주 루나",
+  "cardType": "WRESTLER",
+  "cost": 6,
+  "attack": 0,
+  "health": 10,
+  "text": "카운트다운(3):'공격불가' 키워드를 제거하고, 필드에 있는 모든 '기계' 카드들을 전부 이 카드에 합체시킵니다! 그런 다음 이 카드의 공격력을 이 카드의 현재 최대 체력의 수치만큼 증가시킵니다. 이 카드는 '도발'을 무시하고 상대 챔피언을 공격할 수 있습니다!",
+  "lore": "",
+  "rarity": "CHAMPION",
+  "keywords": [
+   "IMMUNE",
+   "REGEN",
+   "ARMOR",
+   "COUNTDOWN",
+   "CANNOT_ATTACK"
+  ],
+  "tags": [
+   "기계",
+   "군주",
+   "빌런",
+   "레이디"
+  ],
+  "isToken": true,
+  "isChampionToken": true,
+  "effectId": null,
+  "effectConfig": {
+   "armor": 2,
+   "countdownTurns": 3,
+   "effectText": "카운트다운(3):'공격불가' 키워드를 제거하고, 필드에 있는 모든 '기계' 카드들을 전부 이 카드에 합체시킵니다! 그런 다음 이 카드의 공격력을 이 카드의 현재 최대 체력의 수치만큼 증가시킵니다. 이 카드는 '도발'을 무시하고 상대 챔피언을 공격 할 수 있습니다!"
+  },
+  "imageUrl": null,
+  "status": "DRAFT"
+ },
+ {
+  "id": "34016ea5-8a1e-431a-8e47-9c6c7bf8e572",
+  "name": "리브, 지식의 천사",
+  "cardType": "WRESTLER",
+  "cost": 5,
+  "attack": 1,
+  "health": 1,
+  "text": "등장:필드에 있는 아군 선수 카드 한장에게 +1/+1을 부여하고 '지식의 사자'로 임명합니다! 해당 카드에게 다음 효과를 부여합니다.\n지식의 사자:이 카드가 공격을 할때마다 덱에서 카드 한장을 드로우를 합니다. 이 카드는 덱에서 카드를 드로우하거나 손패에 새로운 카드를 생성 할때마다 +1/+1을 얻습니다.",
+  "lore": "",
+  "rarity": "LEGENDARY",
+  "keywords": [],
+  "tags": [
+   "천사"
+  ],
+  "isToken": false,
+  "isChampionToken": false,
+  "effectId": null,
+  "effectConfig": {},
+  "imageUrl": null,
+  "status": "DRAFT"
+ },
+ {
+  "id": "8134ad34-7469-4f07-bd3c-6e3a60667d8e",
+  "name": "리제트",
+  "cardType": "WRESTLER",
+  "cost": 4,
+  "attack": 1,
+  "health": 5,
+  "text": "이 카드가 필드에 있는 동안에는 생성된 카드의 비용이 1 감소합니다.(최소 1)",
+  "lore": "",
+  "rarity": "EPIC",
+  "keywords": [],
+  "tags": [
+   "용병",
+   "헌터",
+   "레이디"
+  ],
+  "isToken": false,
+  "isChampionToken": false,
+  "effectId": null,
+  "effectConfig": {},
+  "imageUrl": null,
+  "status": "DISABLED"
+ },
+ {
+  "id": "b22d740a-2f4f-4647-9889-f9b94e571569",
+  "name": "빛의 엔젤릭 크리스탈",
+  "cardType": "TECHNIQUE",
+  "cost": 1,
+  "attack": 0,
+  "health": 0,
+  "text": "",
+  "lore": "",
+  "rarity": "TOKEN",
+  "keywords": [],
+  "tags": [
+   "보물",
+   "엔젤릭 크리스탈"
+  ],
+  "isToken": true,
+  "isChampionToken": false,
+  "effectId": null,
+  "effectConfig": {},
+  "imageUrl": null,
+  "status": "DISABLED"
+ },
+ {
+  "id": "f954e9f9-8fbe-452b-9ec3-1718e52dae0c",
+  "name": "생명의 엔젤릭 크리스탈",
+  "cardType": "TECHNIQUE",
+  "cost": 1,
+  "attack": 0,
+  "health": 0,
+  "text": "",
+  "lore": "",
+  "rarity": "TOKEN",
+  "keywords": [],
+  "tags": [
+   "보물",
+   "엔젤릭 크리스탈"
+  ],
+  "isToken": true,
+  "isChampionToken": false,
+  "effectId": null,
+  "effectConfig": {},
+  "imageUrl": null,
+  "status": "DISABLED"
+ },
+ {
+  "id": "5a980204-0e83-446f-9660-f893b28d23af",
+  "name": "스타라",
+  "cardType": "WRESTLER",
+  "cost": 4,
+  "attack": 1,
+  "health": 5,
+  "text": "카운트다운(3):'대망의 라스트 스테이지'를 발동합니다.",
+  "lore": "",
+  "rarity": "LEGENDARY",
+  "keywords": [
+   "REGEN",
+   "COUNTDOWN"
+  ],
+  "tags": [
+   "슈퍼스타"
+  ],
+  "isToken": false,
+  "isChampionToken": false,
+  "effectId": null,
+  "effectConfig": {
+   "countdownTurns": 3
+  },
+  "imageUrl": null,
+  "status": "DRAFT"
+ },
+ {
+  "id": "e5a60a4a-b683-45f6-a6fe-4e5739d93edd",
+  "name": "스타킬러",
+  "cardType": "WRESTLER",
+  "cost": 0,
+  "attack": 2,
+  "health": 2,
+  "text": "이 카드가 덱에서 드로우 되거나 손패에 생성되어 손패에 들어오는 순간, 모두에게 이 카드를 공개합니다. 그 후 양 플레이어의 손패와 필드에 있는 '수배'가 걸려있는 모든 선수 카드를 파괴하고 그 수만큼 한장당 이 카드의 체력과 공격력을 1 증가시킵니다. 그리고 상대 필드에 이 카드를 소환합니다.\n상대 필드가 가득 차 있다면 비용이 가장 낮은 상대 선수 카드 1장을 파괴한 뒤 이 카드를 소환합니다.",
+  "lore": "",
+  "rarity": "LEGENDARY",
+  "keywords": [],
+  "tags": [
+   "헌터",
+   "빌런",
+   "용병"
+  ],
+  "isToken": true,
+  "isChampionToken": false,
+  "effectId": null,
+  "effectConfig": {},
+  "imageUrl": null,
+  "status": "DRAFT"
+ },
+ {
+  "id": "1aa3c528-93d2-497d-b57d-6df5e5e2dc36",
+  "name": "시간의 크리스탈",
+  "cardType": "TECHNIQUE",
+  "cost": 1,
+  "attack": 1,
+  "health": 1,
+  "text": "선택한 상대 선수 카드를 기절시키고, '얼어있는 도적왕'을 소환합니다.",
+  "lore": "",
+  "rarity": "TOKEN",
+  "keywords": [],
+  "tags": [
+   "보물",
+   "엔젤릭 크리스탈"
+  ],
+  "isToken": true,
+  "isChampionToken": false,
+  "effectId": null,
+  "effectConfig": {},
+  "imageUrl": null,
+  "status": "DISABLED"
+ },
+ {
+  "id": "258fd81b-bd7a-443e-9436-ef398f416b81",
+  "name": "아르겐튬 발테리우스",
+  "cardType": "WRESTLER",
+  "cost": 6,
+  "attack": 4,
+  "health": 7,
+  "text": "등장 & 턴 시작:손패에 무작위 '엔젤 크리스탈' 카드를 비용을 1 감소시켜서 생성합니다.",
+  "lore": "",
+  "rarity": "LEGENDARY",
+  "keywords": [
+   "ARMOR"
+  ],
+  "tags": [
+   "빌런",
+   "군주"
+  ],
+  "isToken": false,
+  "isChampionToken": false,
+  "effectId": null,
+  "effectConfig": {
+   "armor": 1
+  },
+  "imageUrl": null,
+  "status": "DISABLED"
+ },
+ {
+  "id": "682ab32b-cea6-4fd4-9bab-6396ec270588",
+  "name": "알바생 브리간다",
+  "cardType": "WRESTLER",
+  "cost": 3,
+  "attack": 1,
+  "health": 4,
+  "text": "턴 종료:다음턴에 추가로 받는 골드가 있다면 에픽 등급 이상의 무작위 선수 카드 한장을 +1/+1을 부여하고 '수배'를 건 채로 손패에 추가합니다.(챔피언 등급 제외)",
+  "lore": "",
+  "rarity": "EPIC",
+  "keywords": [],
+  "tags": [
+   "슈퍼스타"
+  ],
+  "isToken": false,
+  "isChampionToken": false,
+  "effectId": null,
+  "effectConfig": {},
+  "imageUrl": null,
+  "status": "DRAFT"
+ },
+ {
+  "id": "112e3ae4-5795-4e7d-b693-d0eed0bdd42c",
+  "name": "어둠의 엔젤릭 크리스탈",
+  "cardType": "TECHNIQUE",
+  "cost": 1,
+  "attack": 0,
+  "health": 0,
+  "text": "",
+  "lore": "",
+  "rarity": "TOKEN",
+  "keywords": [],
+  "tags": [
+   "보물",
+   "엔젤릭 크리스탈"
+  ],
+  "isToken": true,
+  "isChampionToken": false,
+  "effectId": null,
+  "effectConfig": {},
+  "imageUrl": null,
+  "status": "DISABLED"
+ },
+ {
+  "id": "f23e7cd4-eb5e-449d-98e8-4d958e0d803e",
+  "name": "얼어있는 도적왕",
+  "cardType": "WRESTLER",
+  "cost": 1,
+  "attack": 1,
+  "health": 4,
+  "text": "턴 종료:무작위 상대 선수 카드 한 장을 기절시킵니다.",
+  "lore": "",
+  "rarity": "TOKEN",
+  "keywords": [],
+  "tags": [],
+  "isToken": true,
+  "isChampionToken": false,
+  "effectId": null,
+  "effectConfig": {},
+  "imageUrl": null,
+  "status": "DISABLED"
+ },
+ {
+  "id": "5db68144-fc58-448d-805f-b061af932783",
+  "name": "엄청난 현상수배서",
+  "cardType": "WRESTLER",
+  "cost": 7,
+  "attack": 0,
+  "health": 1,
+  "text": "퇴장:상대 필드의 모든 선수 카드에게 '수배'를 걸고, 상대 덱 맨 위에 '스타 킬러'를 올려 놓습니다.",
+  "lore": "",
+  "rarity": "LEGENDARY",
+  "keywords": [
+   "SURPRISE"
+  ],
+  "tags": [],
+  "isToken": false,
+  "isChampionToken": false,
+  "effectId": null,
+  "effectConfig": {},
+  "imageUrl": null,
+  "status": "DRAFT"
+ },
+ {
+  "id": "9a6b16df-4c16-4139-b2ff-60148fa516b8",
+  "name": "연쇄 반응기",
+  "cardType": "WRESTLER",
+  "cost": 1,
+  "attack": 0,
+  "health": 1,
+  "text": "이 카드가 합체하면 카드 한장을 드로우합니다.",
+  "lore": "",
+  "rarity": "TOKEN",
+  "keywords": [
+   "FUSION"
+  ],
+  "tags": [
+   "파츠"
+  ],
+  "isToken": false,
+  "isChampionToken": false,
+  "effectId": null,
+  "effectConfig": {},
+  "imageUrl": null,
+  "status": "DRAFT"
+ },
+ {
+  "id": "5d0aa091-0678-480f-896a-55519b77c5b8",
+  "name": "예비 동력원",
+  "cardType": "WRESTLER",
+  "cost": 1,
+  "attack": 0,
+  "health": 1,
+  "text": "이 카드가 합체하면 다음턴에 골드를 추가로 1 더 받습니다.",
+  "lore": "",
+  "rarity": "TOKEN",
+  "keywords": [
+   "FUSION"
+  ],
+  "tags": [
+   "파츠"
+  ],
+  "isToken": true,
+  "isChampionToken": false,
+  "effectId": null,
+  "effectConfig": {},
+  "imageUrl": null,
+  "status": "DRAFT"
+ },
+ {
+  "id": "59d6a35c-7bf3-48ea-9682-e00f92fd5741",
+  "name": "재생 조직",
+  "cardType": "WRESTLER",
+  "cost": 1,
+  "attack": 0,
+  "health": 1,
+  "text": "이 카드가 합체하면 합체된 카드에게 '치유'를 부여합니다.",
+  "lore": "",
+  "rarity": "TOKEN",
+  "keywords": [
+   "FUSION"
+  ],
+  "tags": [
+   "기계",
+   "파츠"
+  ],
+  "isToken": false,
+  "isChampionToken": false,
+  "effectId": null,
+  "effectConfig": {},
+  "imageUrl": null,
+  "status": "DRAFT"
+ },
+ {
+  "id": "2f11ae64-c827-4f96-8914-c08b9ffb1eb7",
+  "name": "전설의 드래곤",
+  "cardType": "TECHNIQUE",
+  "cost": 4,
+  "attack": 0,
+  "health": 0,
+  "text": "내 손에 있는 카드들을 모두 덱으로 보내고, 그 수만큼 '드래곤 브레스'를 추가합니다. 그 후 '헌터 에델바이스(본모습)'을 소환합니다.",
+  "lore": "",
+  "rarity": "CHAMPION",
+  "keywords": [],
+  "tags": [
+   "피니셔"
+  ],
+  "isToken": true,
+  "isChampionToken": true,
+  "effectId": null,
+  "effectConfig": {},
+  "imageUrl": null,
+  "status": "DRAFT"
+ },
+ {
+  "id": "d8b9218d-c30e-4784-aa31-3ad8d36976e0",
+  "name": "파괴의 엔젤릭 크리스탈",
+  "cardType": "TECHNIQUE",
+  "cost": 1,
+  "attack": 0,
+  "health": 0,
+  "text": "",
+  "lore": "",
+  "rarity": "TOKEN",
+  "keywords": [],
+  "tags": [
+   "보물",
+   "엔젤릭 크리스탈"
+  ],
+  "isToken": true,
+  "isChampionToken": false,
+  "effectId": null,
+  "effectConfig": {},
+  "imageUrl": null,
+  "status": "DISABLED"
+ },
+ {
+  "id": "6754edbb-3139-46cb-9d7c-51c5c5591679",
+  "name": "프로젝트 P",
+  "cardType": "TECHNIQUE",
+  "cost": 6,
+  "attack": 0,
+  "health": 0,
+  "text": "필드에 있는 모든 선수 카드를 '기절'과 '침묵'을 걸고, '프로젝트 P'를 소환합니다.",
+  "lore": "",
+  "rarity": "CHAMPION",
+  "keywords": [],
+  "tags": [
+   "피니셔"
+  ],
+  "isToken": true,
+  "isChampionToken": true,
+  "effectId": null,
+  "effectConfig": {},
+  "imageUrl": null,
+  "status": "DRAFT"
+ },
+ {
+  "id": "0406315b-73fc-482f-8e34-cf53863a3ebe",
+  "name": "프로젝트 P(폭주)",
+  "cardType": "WRESTLER",
+  "cost": 6,
+  "attack": 6,
+  "health": 5,
+  "text": "등장 & 턴 종료:자신을 제외한 모든 선수 카드를 침묵시킵니다.",
+  "lore": "",
+  "rarity": "CHAMPION",
+  "keywords": [
+   "SURPRISE",
+   "IMMUNE",
+   "REGEN"
+  ],
+  "tags": [
+   "레이디",
+   "실험체",
+   "빌런"
+  ],
+  "isToken": true,
+  "isChampionToken": true,
+  "effectId": null,
+  "effectConfig": {},
+  "imageUrl": null,
+  "status": "DRAFT"
+ },
+ {
+  "id": "5923f760-9c54-4df3-ada0-bcdb3347cf1b",
+  "name": "허름한 트레져 헌터",
+  "cardType": "WRESTLER",
+  "cost": 1,
+  "attack": 1,
+  "health": 2,
+  "text": "등장:선택한 상대 선수 카드에게 1 데미지를 줍니다.\n핀폴:카드 1장을 드로우합니다.",
+  "lore": "",
+  "rarity": "NORMAL",
+  "keywords": [],
+  "tags": [],
+  "isToken": false,
+  "isChampionToken": false,
+  "effectId": null,
+  "effectConfig": {},
+  "imageUrl": null,
+  "status": "DISABLED"
+ },
+ {
+  "id": "0c41841a-94a2-47e8-875f-7db653828728",
+  "name": "헌터 에델바이스",
+  "cardType": "WRESTLER",
+  "cost": 5,
+  "attack": 3,
+  "health": 5,
+  "text": "등장:선택한 상대 선수 카드에게 '수배'를 걸고, '드래곤 브레스'를 손패에 추가합니다. 이 카드가 필드에 있을 때, '수배'가 걸린 상대 선수 카드가 리타이어될 때마다 필드에 있는 상대 선수 카드 중 무작위로 한 장에게 '수배'를 걸고, '드래곤 브레스'를 손패에 추가합니다.",
+  "lore": "",
+  "rarity": "LEGENDARY",
+  "keywords": [
+   "ARMOR",
+   "WANTED"
+  ],
+  "tags": [
+   "헌터",
+   "레이디",
+   "용병"
+  ],
+  "isToken": false,
+  "isChampionToken": false,
+  "effectId": null,
+  "effectConfig": {
+   "armor": 1,
+   "effectText": "등장:선택한 상대 선수 카드에게 '수배'를 걸고, '드래곤 브레스'를 손패에 추가합니다. 이 카드가 필드에 있을때, '수배'가 걸린 상대 선수 카드가 리타이어 될 때마다 필드에 있는 상대 선수 카드 중 무작위로 한장에게 '수배'를 걸고, '드래곤 브레스'를 손패에 추가합니다."
+  },
+  "imageUrl": null,
+  "status": "DRAFT"
+ },
+ {
+  "id": "14b31c92-bfab-458a-8e7e-28c17179e89c",
+  "name": "헌터 에델바이스(본모습)",
+  "cardType": "WRESTLER",
+  "cost": 5,
+  "attack": 4,
+  "health": 6,
+  "text": "이 카드가 아군 필드에 있을 때 나의 '드래곤 브레스'로 상대 선수 카드가 리타이어하면, 상대 챔피언에게 2 데미지를 줍니다.",
+  "lore": "",
+  "rarity": "CHAMPION",
+  "keywords": [
+   "ARMOR",
+   "WANTED"
+  ],
+  "tags": [
+   "헌터",
+   "용병"
+  ],
+  "isToken": true,
+  "isChampionToken": true,
+  "effectId": null,
+  "effectConfig": {
+   "armor": 2,
+   "effectText": "이 카드가 필드에 있을때 '파이어 브레스'의 데미지가 2 증가합니다."
+  },
+  "imageUrl": null,
+  "status": "DRAFT"
+ },
+ {
+  "id": "3d8ca13c-6598-4f28-af99-652df1067263",
+  "name": "흡혈 기관",
+  "cardType": "WRESTLER",
+  "cost": 0,
+  "attack": 0,
+  "health": 1,
+  "text": "이 카드가 합체하면 합체된 카드에게 '흡혈'을 부여합니다.",
+  "lore": "",
+  "rarity": "TOKEN",
+  "keywords": [
+   "FUSION"
+  ],
+  "tags": [
+   "파츠"
+  ],
+  "isToken": true,
+  "isChampionToken": false,
+  "effectId": null,
+  "effectConfig": {},
+  "imageUrl": null,
+  "status": "DRAFT"
+ },
+ {
+  "id": "c7862e59-7691-4f5d-a518-81175f956fab",
+  "name": "대폭주",
+  "cardType": "TECHNIQUE",
+  "cost": 3,
+  "attack": 0,
+  "health": 0,
+  "text": "상대 선수 카드 1장을 파괴합니다. 그리고 '판도라(폭주)'를 소환해서 파괴한 카드의 공격력과 체력의 반만큼 해당 카드에게 부여합니다. 그리고 챔피언을 '판도라(폭주)'로 변경합니다.",
+  "lore": "",
+  "rarity": "CHAMPION",
+  "keywords": [],
+  "tags": [
+   "피니셔"
+  ],
+  "isToken": true,
+  "isChampionToken": true,
+  "effectId": null,
+  "effectConfig": {
+   "effectText": "상대 선수 카드 1장을 파괴합니다. 그리고 '판도라(폭주)'를 소환해서 파괴한 카드의 공격력과 체력의 반 만큼 부여합니다."
+  },
+  "imageUrl": null,
+  "status": "PUBLISHED"
+ },
+ {
+  "id": "eaefcf6c-575d-4482-aaad-98b54561b49a",
+  "name": "판도라(폭주)",
+  "cardType": "WRESTLER",
+  "cost": 6,
+  "attack": 4,
+  "health": 6,
+  "text": "이 카드는 자신이 리타이어 혹은 파괴시킨 선수의 공격력과 최대 체력의 절반을 흡수합니다.",
+  "lore": "\"피의 축제를 벌여주마!\"",
+  "rarity": "CHAMPION",
+  "keywords": [
+   "RUSH"
+  ],
+  "tags": [
+   "실험체",
+   "디 어쏘리티",
+   "빌런",
+   "레이디"
+  ],
+  "isToken": true,
+  "isChampionToken": true,
+  "effectId": null,
+  "effectConfig": {
+   "effectText": "이 카드는 자신이 리타이어 혹은 파괴 시킨 선수의 공격력과 최대 체력의 절반을 흡수합니다."
+  },
+  "imageUrl": null,
+  "status": "PUBLISHED"
+ }
+]

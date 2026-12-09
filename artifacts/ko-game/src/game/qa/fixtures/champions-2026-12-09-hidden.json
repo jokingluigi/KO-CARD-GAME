@@ -1,0 +1,309 @@
+[
+ {
+  "description": "",
+  "imageAssetId": null,
+  "imageUrl": null,
+  "abilityName": "",
+  "abilityText": "필드에 있는 모든 상대 선수 카드들에게 1 데미지 씩 줍니다. 이 효과로 처치한 상대 선수 카드 1장당 체력을 1 회복합니다.",
+  "abilityEffects": {},
+  "questName": null,
+  "questText": null,
+  "questCondition": null,
+  "questProgressRequired": null,
+  "questRewardText": null,
+  "questRewardEffects": null,
+  "upgradedAbilityName": null,
+  "upgradedAbilityCost": null,
+  "upgradedAbilityText": null,
+  "upgradedAbilityEffects": null,
+  "championTokenDefinitionId": null,
+  "version": 1,
+  "usageType": "STANDARD",
+  "id": "37d15c5e-04a1-4b0c-be42-cedb83d17c11",
+  "name": "극한 조킹루이지(로마니 마피아)",
+  "status": "DISABLED",
+  "maxHealth": 25,
+  "abilityCost": 1,
+  "hasQuest": false
+ },
+ {
+  "description": "",
+  "imageAssetId": null,
+  "imageUrl": null,
+  "abilityName": "",
+  "abilityText": "'파츠' 태그가 달려있는 토큰 카드들 중 무작위 한 장을 손패에 넣습니다.",
+  "abilityEffects": {
+   "effects": [
+    {
+     "action": "GENERATE",
+     "target": {
+      "zone": "HAND",
+      "count": 1,
+      "owner": "SELF",
+      "filter": {
+       "isToken": true,
+       "tagsAny": [
+        "파츠"
+       ]
+      },
+      "selection": "RANDOM",
+      "randomScope": "FULL"
+     },
+     "values": {
+      "count": 1,
+      "destination": "HAND"
+     }
+    }
+   ]
+  },
+  "questName": "합체",
+  "questText": "'합체'를 총 5번 이행한다.",
+  "questCondition": {
+   "event": "FUSION",
+   "progress": 1,
+   "required": 5,
+   "strictEventCount": true
+  },
+  "questProgressRequired": 5,
+  "questRewardText": "'룬스달라이트 군주 루나'를 필드에 소환한다.",
+  "questRewardEffects": {
+   "effects": [
+    {
+     "action": "SUMMON",
+     "values": {
+      "count": 1,
+      "definitionRef": {
+       "id": "b2fab583-5a3e-4c62-92b1-13ddb3a2f5c0"
+      }
+     }
+    }
+   ]
+  },
+  "upgradedAbilityName": null,
+  "upgradedAbilityCost": null,
+  "upgradedAbilityText": null,
+  "upgradedAbilityEffects": null,
+  "championTokenDefinitionId": "b2fab583-5a3e-4c62-92b1-13ddb3a2f5c0",
+  "version": 1,
+  "usageType": "STANDARD",
+  "id": "441260ed-63e5-442c-bdc2-8a22898f7090",
+  "name": "루나",
+  "status": "DRAFT",
+  "maxHealth": 25,
+  "abilityCost": 1,
+  "hasQuest": true
+ },
+ {
+  "description": "",
+  "imageAssetId": null,
+  "imageUrl": null,
+  "abilityName": "",
+  "abilityText": "내 손에 있는 카드 1장을 선택해서 덱으로 보낸 후, 덱에서 카드 1장을 드로우합니다.",
+  "abilityEffects": {},
+  "questName": null,
+  "questText": null,
+  "questCondition": null,
+  "questProgressRequired": null,
+  "questRewardText": null,
+  "questRewardEffects": null,
+  "upgradedAbilityName": null,
+  "upgradedAbilityCost": null,
+  "upgradedAbilityText": null,
+  "upgradedAbilityEffects": null,
+  "championTokenDefinitionId": null,
+  "version": 1,
+  "usageType": "STANDARD",
+  "id": "a25a264f-aa01-4a0b-83ca-47f487602aa6",
+  "name": "아르겐튬 발테리유스",
+  "status": "DISABLED",
+  "maxHealth": 20,
+  "abilityCost": 2,
+  "gameStartAbilityText": "모든 '엔젤 크리스탈' 카드를 한 장씩 덱에 섞어 넣습니다.",
+  "hasQuest": false
+ },
+ {
+  "description": "",
+  "imageAssetId": null,
+  "imageUrl": null,
+  "abilityName": "",
+  "abilityText": "",
+  "abilityEffects": {},
+  "questName": null,
+  "questText": null,
+  "questCondition": null,
+  "questProgressRequired": null,
+  "questRewardText": null,
+  "questRewardEffects": null,
+  "upgradedAbilityName": null,
+  "upgradedAbilityCost": null,
+  "upgradedAbilityText": null,
+  "upgradedAbilityEffects": null,
+  "championTokenDefinitionId": null,
+  "version": 1,
+  "usageType": "STANDARD",
+  "id": "b978632b-8845-45a1-8c36-860c15d7c9e3",
+  "name": "에델바이스",
+  "status": "DRAFT",
+  "maxHealth": 25,
+  "abilityCost": 1,
+  "hasQuest": false
+ },
+ {
+  "description": "",
+  "imageAssetId": null,
+  "imageUrl": null,
+  "abilityName": "",
+  "abilityText": "자신에게 1 데미지를 주고, '마피아 잡졸'을 소환합니다.",
+  "abilityEffects": {},
+  "questName": null,
+  "questText": null,
+  "questCondition": null,
+  "questProgressRequired": null,
+  "questRewardText": null,
+  "questRewardEffects": null,
+  "upgradedAbilityName": null,
+  "upgradedAbilityCost": null,
+  "upgradedAbilityText": null,
+  "upgradedAbilityEffects": null,
+  "championTokenDefinitionId": null,
+  "version": 1,
+  "usageType": "STANDARD",
+  "id": "4744a1c0-8b1b-4ec3-8f59-ffec2ee306c0",
+  "name": "조킹루이지(로마니 마피아)",
+  "status": "DISABLED",
+  "maxHealth": 20,
+  "abilityCost": 1,
+  "hasQuest": false
+ },
+ {
+  "description": "",
+  "imageAssetId": null,
+  "imageUrl": null,
+  "abilityName": "",
+  "abilityText": "자신이 선택한 선수 카드에게 1 데미지를 줍니다. 핀폴로 처치했다면 체력을 2 회복합니다.",
+  "abilityEffects": {
+   "effects": [
+    {
+     "action": "DAMAGE",
+     "target": {
+      "zone": "BOARD",
+      "count": 1,
+      "owner": "ALL",
+      "cardType": "WRESTLER",
+      "selection": "PLAYER_CHOICE"
+     },
+     "values": {
+      "amount": 1
+     },
+     "trigger": "ENTER_FIELD"
+    }
+   ]
+  },
+  "questName": "핀폴",
+  "questText": "상대 선수 카드를 핀폴로 8회 리타이어시키기",
+  "questCondition": {
+   "event": "WRESTLER_RETIRED",
+   "cardType": "WRESTLER",
+   "finisher": {
+    "delivery": "HAND",
+    "cardDefinitionId": "c7862e59-7691-4f5d-a518-81175f956fab"
+   },
+   "required": 8,
+   "sourceActionType": "USE_CHAMPION_ABILITY"
+  },
+  "questProgressRequired": 8,
+  "questRewardText": "고유 능력을 강화시키고, '챔피언 판도라(폭주)'를 필드에 소환합니다.",
+  "questRewardEffects": {
+   "effects": [
+    {
+     "action": "UPGRADE_CHAMPION_ABILITY",
+     "trigger": "ENTER_FIELD"
+    },
+    {
+     "action": "SUMMON",
+     "values": {
+      "count": 1,
+      "definitionRef": {
+       "id": "eaefcf6c-575d-4482-aaad-98b54561b49a"
+      }
+     },
+     "trigger": "ENTER_FIELD"
+    }
+   ]
+  },
+  "upgradedAbilityName": null,
+  "upgradedAbilityCost": 1,
+  "upgradedAbilityText": null,
+  "upgradedAbilityEffects": null,
+  "championTokenDefinitionId": "eaefcf6c-575d-4482-aaad-98b54561b49a",
+  "version": 1,
+  "usageType": "STANDARD",
+  "id": "bcffab96-f61f-497e-b60b-de5a869837d3",
+  "name": "판도라",
+  "status": "DISABLED",
+  "maxHealth": 20,
+  "abilityCost": 1,
+  "hasQuest": true
+ },
+ {
+  "description": "",
+  "imageAssetId": null,
+  "imageUrl": null,
+  "abilityName": "",
+  "abilityText": "자신이 선택한 선수 카드에게 2 데미지를 줍니다. 핀폴로 처치했다면 체력을 2 회복합니다.",
+  "abilityEffects": {
+   "effects": [
+    {
+     "action": "DAMAGE",
+     "target": {
+      "zone": "BOARD",
+      "count": 1,
+      "owner": "ALL",
+      "cardType": "WRESTLER",
+      "selection": "PLAYER_CHOICE"
+     },
+     "values": {
+      "amount": 1
+     },
+     "trigger": "ENTER_FIELD"
+    }
+   ]
+  },
+  "questName": null,
+  "questText": null,
+  "questCondition": null,
+  "questProgressRequired": 8,
+  "questRewardText": null,
+  "questRewardEffects": {
+   "effects": [
+    {
+     "action": "UPGRADE_CHAMPION_ABILITY",
+     "trigger": "ENTER_FIELD"
+    },
+    {
+     "action": "SUMMON",
+     "values": {
+      "count": 1,
+      "definitionRef": {
+       "id": "eaefcf6c-575d-4482-aaad-98b54561b49a"
+      }
+     },
+     "trigger": "ENTER_FIELD"
+    }
+   ]
+  },
+  "upgradedAbilityName": null,
+  "upgradedAbilityCost": 1,
+  "upgradedAbilityText": null,
+  "upgradedAbilityEffects": null,
+  "championTokenDefinitionId": "eaefcf6c-575d-4482-aaad-98b54561b49a",
+  "version": 1,
+  "usageType": "STANDARD",
+  "id": "57d906c3-80ab-4ed9-8f0d-cbf049d51df6",
+  "name": "판도라(폭주)",
+  "status": "DISABLED",
+  "maxHealth": 20,
+  "abilityCost": 1,
+  "hasQuest": false
+ }
+]

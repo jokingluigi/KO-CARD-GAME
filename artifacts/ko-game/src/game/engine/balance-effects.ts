@@ -44,7 +44,12 @@ export type BalanceOperation =
   | "DISCOVER_CATALOG"
   | "PANDORA_DAMAGE"
   | "GRANT_DODGE_ONCE"
-  | "FILL_BOARD";
+  | "FILL_BOARD"
+  // 2026-12-09 비공개·비활성화 카드/챔피언 효과
+  | "WANTED_REMOVED_NEIGHBORS"
+  | "BOUNTY_HUNT"
+  | "DAMAGE_ALL_HEAL_PER_RETIRE"
+  | "SHUFFLE_TAGGED_INTO_DECK";
 export type BalanceEffectConfig = {
   operation: BalanceOperation;
   [key: string]: unknown;
@@ -251,7 +256,7 @@ export function applyBalanceEffect(
       if(n.status==='FINISHED')return n;
       const destroyed=new Set(n.events.slice(state.events.length).filter(e=>e.type==='CARD_DESTROYED'&&wanted.includes(e.cardInstanceId??'')).map(e=>e.cardInstanceId));
       if(!n.players.find(p=>p.id===playerId)?.hand.some(card=>card.instanceId===source.instanceId))return n;
-      n=apply(n,fx('BUFF',{zone:'HAND',owner:'SELF',selection:'SELF',count:1},{attack:destroyed.size*(c.attackPerDestroyed===undefined?2:num('attackPerDestroyed'))}));
+      n=apply(n,fx('BUFF',{zone:'HAND',owner:'SELF',selection:'SELF',count:1},{attack:destroyed.size*(c.attackPerDestroyed===undefined?2:num('attackPerDestroyed')),health:destroyed.size*num('healthPerDestroyed')}));
       let enemy=n.players.find(p=>p.id!==playerId);
       if(!enemy)return n;
       if(enemy.board.every(Boolean)){
@@ -943,6 +948,67 @@ export function applyBalanceEffect(
         },
       };
     }
+    case "WANTED_REMOVED_NEIGHBORS": {
+      // 핀폴로 처치한 카드가 있던 칸의 양옆 상대 선수에게 '수배'.
+      const victim = context?.removedTarget;
+      const slot = victim?.boardSlot;
+      if (!victim || slot === null || slot === undefined) return state;
+      const victimOwner = state.players.find((p) => p.graveyard.some((card) => card.instanceId === victim.instanceId)) ?? state.players.find((p) => p.id !== playerId);
+      if (!victimOwner) return state;
+      let n = state;
+      for (const card of victimOwner.board)
+        if (card && card.instanceId !== victim.instanceId && card.boardSlot !== null && Math.abs(card.boardSlot - slot) === 1)
+          n = chosen(n, "ADD_KEYWORD", { keyword: "WANTED", resolvedAutomaticTarget: true }, card.instanceId);
+      return n;
+    }
+    case "BOUNTY_HUNT": {
+      // 고른 상대 선수에게 '수배'. 이미 수배였다면 상대 손패 선수 2장을 공개하고 그 카드들에게도 '수배'.
+      if (!found) return state;
+      const already = getActiveCardKeywords(found.card).includes("WANTED");
+      let n = chosen(state, "ADD_KEYWORD", { keyword: "WANTED" });
+      if (!already) return n;
+      const enemy = n.players.find((p) => p.id !== playerId);
+      if (!enemy) return n;
+      const wrestlers = enemy.hand.filter((card) => card.cardType === "WRESTLER");
+      const picked: CardInstance[] = [];
+      const pool = [...wrestlers];
+      for (let k = 0; k < num("reveal", 2) && pool.length; k++)
+        picked.push(pool.splice(randomIndex(n, source, pool.length, `bounty-${k}`), 1)[0]!);
+      if (!picked.length) return n;
+      const catalogById = new Map(catalog(n).map((d) => [d.id, d]));
+      n = { ...n, events: [...n.events, ...picked.map((card) => {
+        const d = catalogById.get(card.definitionId);
+        return { type: "CARD_REVEALED" as const, playerId: enemy.id, cardInstanceId: card.instanceId, cardDefinitionId: card.definitionId, reason: "BOUNTY_HUNT",
+          revealedCard: { definitionId: card.definitionId, name: d?.name ?? "", cost: card.currentCost, attack: card.currentAttack, health: card.currentHealth, rulesText: d?.rulesText ?? "", imageUrl: d?.imageUrl } };
+      })] } as GameState;
+      const ids = new Set(picked.map((card) => card.instanceId));
+      return { ...n, players: n.players.map((p) => p.id !== enemy.id ? p : { ...p, hand: p.hand.map((card) => ids.has(card.instanceId) ? { ...card, keywords: [...new Set([...card.keywords, "WANTED" as const])] } : card) }) };
+    }
+    case "DAMAGE_ALL_HEAL_PER_RETIRE": {
+      // 상대 선수 전원에게 피해, 이 효과로 리타이어한 수만큼 내 챔피언 회복.
+      const enemy = state.players.find((p) => p.id !== playerId);
+      const victims = new Set(enemy?.board.filter((card): card is CardInstance => Boolean(card)).map((card) => card.instanceId) ?? []);
+      const start = state.events.length;
+      let n = apply(state, fx("DAMAGE", field("ENEMY", "ALL"), { amount: num("amount", 1) }));
+      const retired = new Set(n.events.slice(start).filter((e) => (e.type === "CARD_RETIRED" || e.type === "CARD_DESTROYED") && victims.has(e.cardInstanceId ?? "")).map((e) => e.cardInstanceId));
+      if (retired.size && n.status !== "FINISHED")
+        n = apply(n, fx("HEAL", { zone: "PLAYER", owner: "SELF", selection: "SELF", count: 1 }, { amount: retired.size * num("healPer", 1) }));
+      return n;
+    }
+    case "SHUFFLE_TAGGED_INTO_DECK": {
+      // 태그가 붙은 카드 종류를 한 장씩 내 덱의 무작위 위치에 섞어 넣는다.
+      const tag = String(c.tag ?? "");
+      const kinds = [...new Map(catalog(state).filter((d) => d.tags?.includes(tag)).map((d) => [d.id, d])).values()]
+        .sort((a, b) => a.id.localeCompare(b.id));
+      let n = state;
+      kinds.forEach((definition, k) => {
+        const me = n.players.find((p) => p.id === playerId)!;
+        const generated = generateCard(definition, { instanceId: `${source.instanceId}:tag-deck:${k}:${n.events.length}`, playerId, source: { type: "CARD", cardInstanceId: source.instanceId }, reason: "SHUFFLE_INTO_DECK", sourceContext: context?.sourceContext });
+        const position = randomIndex(n, source, me.deck.length + 1, `tag-deck-${k}`);
+        n = { ...n, events: [...n.events, generated.event], players: n.players.map((p) => p.id !== playerId ? p : { ...p, deck: [...p.deck.slice(0, position), generated.card, ...p.deck.slice(position)] }) };
+      });
+      return n;
+    }
     case "PANDORA_DAMAGE": {
       let n = state;
       // Old saved multi-select frames must never damage multiple wrestlers.
@@ -1056,6 +1122,21 @@ export function applyGeneratedTagAuras(
     if (!owner) continue;
     for (const source of passive(next, owner.id))
       for (const ability of getActiveCardAbilities(source)) {
+        if ("generatedCostReduction" in ability && ability.generatedCostReduction) {
+          // 리제트: 이 카드가 필드에 있는 동안 내가 생성한 카드의 비용 감소(최소값 유지)
+          const entered = next.events.reduce((last, e, index) => e.type === "ENTER_FIELD" && e.cardInstanceId === source.instanceId ? index : last, -1);
+          const costKey = `generated-cost:${i}:${event.cardInstanceId}:${source.instanceId}`;
+          if (entered >= 0 && entered < i && !next.consumedNewCardEventKeys?.includes(costKey)) {
+            const { amount, minimum } = ability.generatedCostReduction;
+            const lower = (card: CardInstance) => card.instanceId !== event.cardInstanceId ? card
+              : { ...card, currentCost: Math.max(Math.min(card.currentCost, minimum), card.currentCost - amount) };
+            const holder = next.players.find((p) => p.id === owner.id)!;
+            if ([...holder.hand, ...holder.deck].some((d) => d.instanceId === event.cardInstanceId))
+              next = { ...next, consumedNewCardEventKeys: [...(next.consumedNewCardEventKeys ?? []), costKey],
+                players: next.players.map((p) => p.id !== owner.id ? p : { ...p, hand: p.hand.map(lower), deck: p.deck.map(lower) }) };
+          }
+          continue;
+        }
         if (
           !("generatedCardTagBuff" in ability) ||
           !ability.generatedCardTagBuff
