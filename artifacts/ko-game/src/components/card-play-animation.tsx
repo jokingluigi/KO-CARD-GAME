@@ -4,7 +4,7 @@ import { haptic } from "@/lib/haptics";
 import './battle-atmosphere.css';
 import {spawnLandingDust,spawnImpactBurst} from './impact-burst';
 import {spawnSpellDissolve,spellBurnFrames} from './spell-dissolve';
-import {spawnArrivalBuildup,spawnArrivalBlast,arrivalAuraFrames,arrivalTremorFrames} from './card-arrival';
+import {spawnArrivalBuildup,spawnArrivalBlast,arrivalAuraFrames,arrivalTremorFrames,ARRIVAL_SKIPPED} from './card-arrival';
 import {useCosmeticImage} from './cosmetic-battle';
 import { useEffect, useRef, useState, useId } from "react";
 import type { CSSProperties } from "react";
@@ -165,9 +165,9 @@ export function CardPlayAnimation({
       // Dust rolls out from under the card; heavier cards throw more of it.
       if(arrival&&!reduced){
         const w=source.width*targetScale,h=source.height*targetScale;
-        spawnArrivalBlast({x,y,width:w,height:h,kind:arrival});
-        // A champion hits hard enough to crack the floor around its slot.
-        if(arrival==='CHAMPION')spawnImpactBurst({x,y:y+h*.35,dx:0,dy:1,damage:12,finisher:true,crackAt:{x,y}});
+        const blasted=spawnArrivalBlast({x,y,width:w,height:h,kind:arrival})!==ARRIVAL_SKIPPED;
+        // A champion hits hard enough to crack the floor around its slot. (같은 순간 두 번째 카드부터는 생략: 렉 방지)
+        if(arrival==='CHAMPION'&&blasted)spawnImpactBurst({x,y:y+h*.35,dx:0,dy:1,damage:12,finisher:true,crackAt:{x,y}});
       }
       if(animation.kind==='WRESTLER'&&!reduced)spawnLandingDust({left:targetLeft,top:targetTop,width:source.width*targetScale,height:source.height*targetScale,weight:profile.rarity==='CHAMPION'||profile.rarity==='LEGENDARY'?5:impactRank(profile)+(impactCost>=3?.5:0)});
       const accepted=screenRef.current.request({id:'landing:'+occurrenceId+':'+animation.card.instanceId,profile,x,y,direction:{x:0,y:1},nearby:impactRank(profile)>=3});

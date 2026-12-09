@@ -1040,8 +1040,11 @@ export function GameStatePreview({
         ? (state.players[0]?.champion && draft.sourceCardInstanceId.startsWith(`champion-${state.players[0].champion.id}`) ? playerChampionRef.current
           : state.players[1]?.champion && draft.sourceCardInstanceId.startsWith(`champion-${state.players[1].champion.id}`) ? championRef.current : null)
         : null;
+      // 전장 효과(출처 'battlefield:…')는 전장 버튼에서 날아간다
+      const battlefieldSource = draft.sourceCardInstanceId?.startsWith('battlefield:')
+        ? document.querySelector<HTMLElement>('[data-testid="battlefield-indicator"]') : null;
       const source = draft.sourceCardInstanceId
-        ? boardCardRefs.current.get(draft.sourceCardInstanceId) ?? handCardRefs.current.get(draft.sourceCardInstanceId) ?? championSource
+        ? boardCardRefs.current.get(draft.sourceCardInstanceId) ?? handCardRefs.current.get(draft.sourceCardInstanceId) ?? championSource ?? battlefieldSource
         : null;
       const rect = source?.getBoundingClientRect() ?? (draft.sourceCardInstanceId ? lastHandPositionsRef.current.get(draft.sourceCardInstanceId) ?? lastCardPositionsRef.current.get(draft.sourceCardInstanceId) : undefined);
       const before = draft.kind === 'TRANSFORM' && draft.cardInstanceId
@@ -2556,7 +2559,9 @@ function BoardSlot({
     } else if (targetingActive) {
       containerClass += "opacity-40 grayscale cursor-not-allowed";
     } else if (attackSelectionActive && !attackReady) {
-      containerClass += "opacity-50 grayscale cursor-help";
+      // 2026-12-09: 막 낸 카드(이번 턴엔 공격 못 함)를 반투명·흑백으로 만들면 검은 칸 위에서 시커먼 덩어리처럼
+      // 보였다(대표님 지적). 하스스톤처럼 카드 색은 그대로 두고, 공격 가능한 카드만 초록 테두리로 구분한다.
+      containerClass += "ko-card-resting cursor-help";
     } else if (attackReady) {
       containerClass += "hover:-translate-y-1 hover:scale-[1.03] cursor-pointer z-10";
     } else {

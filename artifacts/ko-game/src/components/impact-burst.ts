@@ -298,10 +298,16 @@ export function spawnLandingDust({ left, top, width, height, weight }: {
   root.appendChild(canvas);
   document.body.appendChild(root);
   const context = canvas.getContext('2d');
-  const ratio = canvasRatio(viewportWidth(),viewportHeight(),2,canvas);
-  canvas.width = Math.round(viewportWidth() * ratio);
-  canvas.height = Math.round(viewportHeight() * ratio);
-  context?.scale(ratio, ratio);
+  // 2026-12-09 렉 줄이기: 예전엔 착지할 때마다 화면 전체 크기 캔버스(휴대폰 2배 해상도)를 새로 만들어
+  // 토큰 여러 장이 동시에 나오면 매우 무거웠다. 이제 카드 주변 상자만큼만 만든다(먼지가 닿는 범위).
+  const boxLeft = Math.max(0, cx - width * .6 - 260), boxRight = Math.min(viewportWidth(), cx + width * .6 + 260);
+  const boxTop = Math.max(0, bottom - height * .6 - 170), boxBottom = Math.min(viewportHeight(), bottom + 80);
+  const boxW = Math.max(1, boxRight - boxLeft), boxH = Math.max(1, boxBottom - boxTop);
+  Object.assign(canvas.style, { inset: 'auto', left: `${boxLeft}px`, top: `${boxTop}px`, width: `${boxW}px`, height: `${boxH}px` });
+  const ratio = canvasRatio(boxW, boxH, 1.5, canvas);
+  canvas.width = Math.round(boxW * ratio);
+  canvas.height = Math.round(boxH * ratio);
+  context?.setTransform(ratio, 0, 0, ratio, -boxLeft * ratio, -boxTop * ratio);
   const rand = (a: number, b: number) => a + Math.random() * (b - a);
   const life = 520 + w * 120;
   const puffs = Array.from({ length: Math.round((6 + w * 6) * detail) }, () => {
@@ -324,7 +330,7 @@ export function spawnLandingDust({ left, top, width, height, weight }: {
     const now = performance.now(), step = Math.max(0, Math.min(34, now - last));
     last = now;
     if (context) {
-      context.clearRect(0, 0, viewportWidth(), viewportHeight());
+      context.clearRect(boxLeft, boxTop, boxW, boxH);
       for (const d of puffs) {
         d.age += step;
         if (d.age >= d.life) continue;

@@ -1,0 +1,41 @@
+/* 전장 모드 연출: 블랙 띠 + 단색 골드 글자(번쩍이는 금 그라데이션 없음). transform/opacity만 움직인다. */
+.ko-bf-cine{position:fixed;inset:0;z-index:340;pointer-events:auto;display:flex;align-items:center;justify-content:center;
+  background:rgba(0,0,0,.42);animation:ko-bf-fade var(--bf-dur) ease both}
+.ko-bf-cine__band{position:relative;width:100%;padding:clamp(12px,2.4vh,22px) 16px;text-align:center;
+  background:rgba(8,6,3,.94);border-top:2px solid #c9973f;border-bottom:2px solid #c9973f;
+  box-shadow:0 0 0 1px #3a2a10,0 10px 30px rgba(0,0,0,.7);animation:ko-bf-band var(--bf-dur) cubic-bezier(.2,.8,.3,1) both}
+.ko-bf-cine__band small{display:block;font-size:clamp(11px,1.7vh,14px);font-weight:800;letter-spacing:.42em;color:#c9973f;margin-bottom:6px}
+.ko-bf-cine__plaque{position:relative;display:inline-grid;place-items:center;min-width:min(78vw,420px);padding:8px 24px;
+  border:2px solid #c9973f;border-radius:6px;background:#120d05;box-shadow:inset 0 0 0 3px #2a1d09;
+  animation:ko-bf-flip var(--bf-dur) cubic-bezier(.3,.9,.3,1) both;backface-visibility:hidden}
+.ko-bf-cine__plaque b{font-family:var(--font-display);font-weight:900;font-size:clamp(26px,5.6vw,48px);line-height:1.1;color:#f0c96a;
+  text-shadow:0 2px 0 #000;white-space:nowrap}
+.ko-bf-cine__back{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--font-display);font-weight:900;font-size:clamp(28px,6vw,52px);
+  color:#c9973f;background:#120d05;border-radius:4px;animation:ko-bf-back var(--bf-dur) linear both}
+.ko-bf-cine__band p{margin:10px auto 0;max-width:min(88vw,560px);font-size:clamp(13px,2vh,17px);font-weight:700;color:#f4ead2;line-height:1.4;
+  animation:ko-bf-text var(--bf-dur) ease both}
+.ko-bf-cine__band em{display:block;margin-top:6px;font-style:normal;font-size:clamp(11px,1.6vh,13px);color:#b9a37a;animation:ko-bf-text var(--bf-dur) ease both}
+/* 발동: 띠가 위에서 쾅 내려오고, 전장 버튼에서 금빛 고리 두 개가 화면으로 퍼진다 */
+.ko-bf-cine--activate .ko-bf-cine__band{animation-name:ko-bf-slam}
+.ko-bf-cine--activate .ko-bf-cine__plaque{animation-name:ko-bf-pop}
+.ko-bf-cine__ring{position:fixed;left:var(--bf-x);top:var(--bf-y);width:40px;height:40px;margin:-20px 0 0 -20px;border-radius:50%;
+  border:3px solid #e0ad4f;box-shadow:0 0 0 2px rgba(0,0,0,.6);opacity:0;will-change:transform,opacity;
+  animation:ko-bf-ring 900ms 420ms cubic-bezier(.15,.7,.3,1) both}
+.ko-bf-cine__ring--late{border-width:2px;animation-delay:560ms}
+@keyframes ko-bf-fade{0%{opacity:0}8%,86%{opacity:1}100%{opacity:0}}
+@keyframes ko-bf-band{0%{transform:scaleY(0)}10%{transform:scaleY(1.06)}14%,100%{transform:scaleY(1)}}
+@keyframes ko-bf-flip{0%,10%{transform:perspective(600px) rotateX(90deg)}24%{transform:perspective(600px) rotateX(-8deg)}30%,100%{transform:perspective(600px) rotateX(0)}}
+@keyframes ko-bf-back{0%,30%{opacity:1}40%,100%{opacity:0}}
+@keyframes ko-bf-text{0%,32%{opacity:0;transform:translateY(6px)}42%,100%{opacity:1;transform:none}}
+@keyframes ko-bf-slam{0%,14%{transform:translateY(-60vh)}22%{transform:translateY(8px)}26%{transform:translateY(-3px)}30%,100%{transform:none}}
+@keyframes ko-bf-pop{0%,22%{transform:scale(1.25)}30%,100%{transform:scale(1)}}
+@keyframes ko-bf-ring{0%{opacity:.95;transform:scale(.6)}100%{opacity:0;transform:scale(28)}}
+/* 전장 버튼: 발동 중엔 골드 테두리, 전장 효과가 실제로 일어날 때 한 번 맥박 */
+.ko-bf-indicator--active{border-color:#e0ad4f!important;box-shadow:0 0 0 1px #6b4a17,inset 0 0 0 1px #3a2a10}
+.ko-bf-indicator--pulse{animation:ko-bf-pulse 700ms ease-out}
+@keyframes ko-bf-pulse{0%{transform:scale(1)}30%{transform:scale(1.12)}100%{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){
+  .ko-bf-cine__band,.ko-bf-cine__plaque,.ko-bf-cine__ring{animation:none!important}
+  .ko-bf-cine__back{display:none}.ko-bf-cine__band p,.ko-bf-cine__band em{animation:none}
+  .ko-bf-indicator--pulse{animation:none}
+}

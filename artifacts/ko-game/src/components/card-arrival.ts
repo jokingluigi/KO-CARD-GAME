@@ -36,7 +36,21 @@ function layer(className: string, style: Record<string, string> = {}, tag = 'div
   return el;
 }
 
+// 휴대폰에서는 빛 층을 조금 옅게 (예전엔 CSS filter:opacity로 했는데, filter는 매 프레임 다시 그려 무겁다).
+const PHONE_DIM: [string, number][] = [
+  ['ko-arrival-screenflash', .55], ['ko-arrival-whiteout', .45],
+  ['ko-arrival-rays', .6], ['ko-arrival-halo', .6], ['ko-arrival-vortex', .6],
+  ['ko-arrival-flash', .7], ['ko-arrival-eruption', .7], ['ko-arrival-pillar', .7],
+];
+function phoneDim(el: HTMLElement) {
+  if (typeof window === 'undefined' || (window.innerWidth > 700 && window.innerHeight > 500)) return 1;
+  for (const [name, k] of PHONE_DIM) if (el.classList.contains(name)) return k;
+  return 1;
+}
+
 function play(el: HTMLElement, frames: Keyframe[], options: KeyframeAnimationOptions) {
+  const dim = phoneDim(el);
+  if (dim !== 1) frames = frames.map((f) => (typeof f.opacity === 'number' ? { ...f, opacity: f.opacity * dim } : f));
   let animation: Animation | undefined;
   try { animation = el.animate(frames, { fill: 'both', ...options }); } catch { /* visual only */ }
   const total = Number(options.duration ?? 0) + Number(options.delay ?? 0);
@@ -60,6 +74,16 @@ function offsets(frames: Keyframe[]) {
 
 // ---------------------------------------------------------------- build-up
 
+// 2026-12-09 렉 줄이기: 토큰 여러 장이 한꺼번에 나오면 '등장 연출'이 장마다 겹쳐 돌아 휴대폰이 버벅였다.
+// 같은 순간에는 큰 등장 연출을 한 번만 보여 주고, 나머지 카드는 착지 먼지·소리만 낸다.
+let buildupBusyUntil = 0;
+let blastBusyUntil = 0;
+const now = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
+/** 테스트용: 겹침 방지 시계를 처음 상태로. */
+export function resetArrivalBudget() { buildupBusyUntil = 0; blastBusyUntil = 0; }
+/** 겹쳐서 건너뛴 연출이 돌려주는 빈 함수. 부르는 쪽이 '건너뛰었는지' 알 수 있게 한다. */
+export const ARRIVAL_SKIPPED = () => {};
+
 export function spawnArrivalBuildup({ x, y, size, kind, start, landing, title, tag }: {
   /** Hover point (centre of the hovering card). */
   x: number; y: number; size: number; kind: ArrivalKind;
@@ -72,6 +96,8 @@ export function spawnArrivalBuildup({ x, y, size, kind, start, landing, title, t
 }): () => void {
   const ok = allowed();
   if (!ok) return () => {};
+  if (now() < buildupBusyUntil) return () => {};
+  buildupBusyUntil = now() + Math.max(0, landing) + (kind === 'CHAMPION' ? 520 : 260);
   return kind === 'CHAMPION'
     ? championBuildup(x, y, size, Math.max(0, start), landing, ok.low, title, tag)
     : legendaryBuildup(x, y, size, Math.max(0, start), landing, ok.low);
@@ -209,6 +235,8 @@ export function arrivalTremorFrames(start: number, landing: number, duration: nu
 export function spawnArrivalBlast({ x, y, width, height, kind }: { x: number; y: number; width: number; height: number; kind: ArrivalKind }): () => void {
   const ok = allowed();
   if (!ok) return () => {};
+  if (now() < blastBusyUntil) return ARRIVAL_SKIPPED;
+  blastBusyUntil = now() + 450;
   return kind === 'CHAMPION' ? championBlast(x, y, Math.max(width, height), ok) : legendaryBlast(x, y, width, Math.max(width, height), ok);
 }
 
@@ -280,7 +308,7 @@ function localCanvas(className: string, x: number, y: number, w: number, h: numb
   const canvas = document.createElement('canvas');
   canvas.className = className;
   canvas.setAttribute('aria-hidden', 'true');
-  const ratio = canvasRatio(w,h,1.5,canvas);
+  const ratio = canvasRatio(w,h,1,canvas); // 흐릿한 빛 입자라 1배로도 충분(휴대폰 그리기 부담 절반 이하)
   const ox = x - w / 2, oy = y - h * ay;
   Object.assign(canvas.style, { left: `${ox}px`, top: `${oy}px`, width: `${w}px`, height: `${h}px` });
   canvas.width = Math.round(w * ratio); canvas.height = Math.round(h * ratio);

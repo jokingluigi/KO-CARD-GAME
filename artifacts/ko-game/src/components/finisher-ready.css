@@ -8,12 +8,12 @@
   animation:ko-fr-frame var(--fr-duration) cubic-bezier(.2,.7,.3,1) both}
 .ko-finisher-ready__art{position:absolute!important;inset:0;width:100%;height:100%}
 .ko-finisher-ready__art--awakened{animation:ko-fr-awaken var(--fr-duration) linear both}
-.ko-finisher-ready__glow{position:absolute;inset:0;mix-blend-mode:screen;
+.ko-finisher-ready__glow{position:absolute;inset:0;
   background:radial-gradient(ellipse at 50% 60%,rgba(255,250,220,.95) 0,rgba(255,200,90,.6) 35%,transparent 75%);
   animation:ko-fr-glow var(--fr-duration) linear both}
-.ko-finisher-ready__rays{position:absolute;left:50%;top:41%;width:160vmax;height:160vmax;border-radius:50%;mix-blend-mode:screen;
+.ko-finisher-ready__rays{position:absolute;left:50%;top:41%;width:120vmax;height:120vmax;border-radius:50%;will-change:transform;
   background:repeating-conic-gradient(from 0deg,rgba(255,206,110,.45) 0deg 4deg,transparent 4deg 14deg);
-  -webkit-mask:radial-gradient(circle,#000 0,rgba(0,0,0,.55) 10%,transparent 36%);mask:radial-gradient(circle,#000 0,rgba(0,0,0,.55) 10%,transparent 36%);
+  -webkit-mask:radial-gradient(circle,#000 0,rgba(0,0,0,.55) 13.3%,transparent 48%);mask:radial-gradient(circle,#000 0,rgba(0,0,0,.55) 13.3%,transparent 48%);
   animation:ko-fr-rays var(--fr-duration) linear both}
 .ko-finisher-ready__ribbon{position:absolute;left:50%;top:calc(41% + min(26.6vw,153px) - 6px);transform:translate(-50%,-50%);
   display:flex;flex-direction:column;align-items:center;padding:clamp(6px,1.2vh,10px) clamp(48px,9vw,96px);

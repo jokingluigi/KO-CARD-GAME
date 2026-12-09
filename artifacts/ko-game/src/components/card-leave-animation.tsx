@@ -54,6 +54,11 @@ export function CardLeaveAnimation({
   held?: boolean;
 }) {
   const completedRef = useRef(false);
+  // 2026-12-09: 한 번 쓰러지기 시작한 카드는 다시 '대기(held)'로 돌아가지 않는다.
+  // 예전엔 쓰러지는 도중에 다른 연출(토큰 등장·다음 효과)이 끼면 held가 다시 켜져, 카드가 멀쩡한 모습으로
+  // 다시 나타났다가 또 리타이어하는 것처럼 보였다.
+  const startedRef = useRef(false);
+  const effectiveHeld = held && !startedRef.current;
   const nodeRef = useRef<HTMLDivElement>(null);
   const onCompleteRef = useRef(onComplete);
   onCompleteRef.current = onComplete;
@@ -74,7 +79,8 @@ export function CardLeaveAnimation({
   } as CSSProperties;
 
   useEffect(() => {
-    if (held) return;
+    if (effectiveHeld) return;
+    startedRef.current = true;
     completedRef.current = false;
     // Destroyed cards shatter into pieces of their own face; retired cards crumble into dust.
     const g=animation.geometry;
@@ -88,7 +94,7 @@ export function CardLeaveAnimation({
       onCompleteRef.current();
     }, animation.delay + duration + 80);
     return () => {window.clearTimeout(timeoutId);if(moment!==null)window.clearTimeout(moment);};
-  }, [animation.delay, animation.id, duration, held]);
+  }, [animation.delay, animation.id, duration, effectiveHeld]);
 
   return (
     <>
@@ -96,10 +102,10 @@ export function CardLeaveAnimation({
     <div
       ref={nodeRef}
       aria-hidden="true"
-      className={`card-leave-animation card-leave-animation--${animation.kind.toLowerCase()}${held ? " card-leave-animation--held" : ""}`}
+      className={`card-leave-animation card-leave-animation--${animation.kind.toLowerCase()}${effectiveHeld ? " card-leave-animation--held" : ""}`}
       style={style}
       onAnimationEnd={(event) => {
-        if (event.target !== event.currentTarget || held) return;
+        if (event.target !== event.currentTarget || effectiveHeld) return;
         if (completedRef.current) return;
         completedRef.current = true;
         onCompleteRef.current();
