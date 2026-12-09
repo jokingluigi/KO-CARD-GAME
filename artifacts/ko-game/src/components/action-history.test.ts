@@ -68,7 +68,7 @@ test('V22: 챔피언 능력 피해는 "알 수 없는 카드"가 아니라 챔�
     target: { type: 'CARD', cardInstanceId: target.instanceId }, amount: 1,
   }, owner.id);
   assert.doesNotMatch(title, /알 수 없는 카드/);
-  assert.ok(title.startsWith(`${champion.name} 능력(${champion.ability.name})`), title);
+  assert.ok(title.startsWith(`${champion.name} 고유 능력`), title);
 });
 
 test('V23: 같은 카드의 연속 피해는 공격·반격·효과로 구분하고 음수 체력은 초과 피해로 보여 준다', () => {
@@ -93,5 +93,5 @@ test('N: 사라진 토큰의 소환 기록도 실제 이름과 챔피언 능력 
     sourceContext: { sourcePlayerId: owner.id, sourceActionType: 'USE_CHAMPION_ABILITY', sourceChampionDefinitionId: champion.id, sourceAbilityId: champion.ability.id },
   }, owner.id);
   assert.doesNotMatch(title, /알 수 없는 카드/);
-  assert.match(title, new RegExp(`소환 \\(${champion.name} 능력`));
+  assert.match(title, new RegExp(`소환 \\(${champion.name} 고유 능력\\)`));
 });

@@ -123,7 +123,7 @@ function championSourceName(
   if (!champion) return "챔피언 능력";
   const abilities = [champion.abilityOverride, champion.upgradedAbility, champion.ability, champion.gameStartAbility];
   const ability = abilities.find((candidate) => candidate && candidate.id === context?.sourceAbilityId);
-  return ability?.name ? `${champion.name} 능력(${ability.name})` : `${champion.name} 능력`;
+  return `${champion.name} 고유 능력`; // 능력 이름은 표시하지 않는다(12-09)
 }
 
 export function eventTitle(

@@ -179,12 +179,17 @@ function TutorialSpotlight({ focus, hidden }: { focus: string; hidden: boolean }
   }, [focus, hidden]);
   if (!rect || hidden) return null;
   const pad = 6;
-  // 화살표가 화면 위로 나가거나 여울 안내 줄을 가리면, 고리 안쪽 위에 표시
-  const coach = document.querySelector(".kt-coach")?.getBoundingClientRect();
+  // 화살표가 여울 안내 줄이나 챔피언 체력·고유 능력 칸을 가리면, 고리 안쪽 위에 표시
   const arrowTop = rect.top - pad - 4;
-  const hitsCoach = Boolean(coach && arrowTop - 34 < coach.bottom && arrowTop > coach.top);
-  const below = rect.top < 110 && !hitsCoach;
-  const inside = hitsCoach;
+  const arrowBox = { left: rect.left + rect.width / 2 - 40, right: rect.left + rect.width / 2 + 40, top: arrowTop - 34, bottom: arrowTop };
+  const covers = [".kt-coach", ".ko-player-champion", ".ko-opponent-champion", ".ko-champion-ability"].some((selector) => {
+    const element = document.querySelector(selector);
+    if (!element || element.contains((FOCUS_TARGETS[focus] ? document.querySelector(FOCUS_TARGETS[focus]!) : null) ?? null)) return false;
+    const box = element.getBoundingClientRect();
+    return box.width > 0 && arrowBox.left < box.right && arrowBox.right > box.left && arrowBox.top < box.bottom && arrowBox.bottom > box.top;
+  });
+  const inside = covers;
+  const below = rect.top < 110 && !inside;
   return createPortal(
     <div className="kt-spot" aria-hidden="true" data-focus={focus}>
       <span className="kt-spot__ring" style={{ left: rect.left - pad, top: rect.top - pad, width: rect.width + pad * 2, height: rect.height + pad * 2 }} />

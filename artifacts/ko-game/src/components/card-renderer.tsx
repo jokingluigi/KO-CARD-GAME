@@ -16,6 +16,7 @@ import { FittedCardRules, FittedCardRulesContext } from './fitted-card-rules';
 import { useContext, useEffect, useState, type CSSProperties, type KeyboardEvent, type PointerEvent as ReactPointerEvent, type ReactNode, type Ref } from "react";
 import { CardArtwork } from "./card-artwork";
 import { KeywordFx, type MessengerKind } from "./keyword-fx";
+import { handTagLine } from "../lib/rules-tags";
 import { KEYWORD_DESCRIPTIONS } from './alt-inspector-utils';
 import {
   getVisibleCardKeywords,
@@ -524,6 +525,7 @@ export function CardRenderer({
               color: !frameSettings?.frameUrl && layoutRarity === "LEGENDARY" ? "#21180a" : undefined,
             }}
           >
+            {size === "hand" && <span className="ko-hand-rules-tags" aria-hidden="true">{(() => { const line = handTagLine(displayRulesText); return line ? <i>{line}</i> : <i data-plain>{displayRulesText.trim() ? (cardType === "TECHNIQUE" ? "기술" : "효과") : "효과 없음"}</i>; })()}</span>}
             {fitRules ? <FittedCardRules
               text={displayRulesText || "효과 없음"} fitFull={fullRules} fitThenClip={clipRules} interactive={size !== "board" && highlight !== "target"}
               className={`w-full drop-shadow-[0_1px_2px_rgba(0,0,0,0.95)] ${size === "detail" ? "text-[16px]" : size === "admin" ? "text-[10px]" : "text-[8px]"} leading-tight`}

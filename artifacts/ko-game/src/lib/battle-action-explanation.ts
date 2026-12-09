@@ -99,7 +99,7 @@ export function effectChoiceExplanation(state: GameState, viewerId: string) {
     ) ?? getCardDefinition(pending.sourceCard?.definitionId ?? "");
   const effect = pending.effects[pending.effectIndex];
   return {
-    name: ability?.name ?? definition?.name ?? "효과",
+    name: ability ? "고유 능력" : definition?.name ?? "효과",
     description:
       ability?.description ??
       pending.sourceCard?.grantedText?.rulesText ??

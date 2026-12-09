@@ -91,7 +91,7 @@ export function captionFromEvent(
     kind = "EMOTE";
   } else if (event.type === "CHAMPION_GAME_START_ABILITY") {
     const ability = owner.champion.gameStartAbility;
-    text = ability ? ability.name + ": " + ability.description : null;
+    text = ability ? ability.description : null; // 고유 능력 이름은 표시하지 않는다(12-09)
     kind = "START_ABILITY";
   } else if (event.type === "CHAMPION_QUEST_COMPLETED" && allowQuest) {
     text = owner.champion.presentationLines?.QUEST_COMPLETE ?? null;

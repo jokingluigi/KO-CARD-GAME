@@ -24,6 +24,8 @@ export const KEYWORD_DESCRIPTIONS: Record<string, string> = {
   STUN: '기절한 동안 공격할 수 없습니다. 기절한 선수의 자기 턴 종료 시 해제됩니다.',
   MULTI_STRIKE: '자기 행동 턴에 두 번 공격할 수 있습니다.',
   SILENCE: '카드의 키워드와 능력을 비활성화합니다.',
+  DISABLED: '봉인된 동안 액티브·카운트다운 같은 카드 능력이 작동하지 않습니다. 침묵과 달리 도발·회피 같은 키워드는 그대로 남습니다.',
+  INVULNERABLE: '피해를 전혀 받지 않으며, 파괴되거나 리타이어되지 않습니다.',
 };
 
 export const KEYWORD_LABELS: Record<string, string> = {
@@ -40,6 +42,7 @@ export const KEYWORD_LABELS: Record<string, string> = {
   MULTI_STRIKE: '연타',
   SILENCE: '침묵',
   DISABLED: '봉인',
+  INVULNERABLE: '무적',
 };
 
 export function calculateInspectorPosition(

@@ -52,6 +52,50 @@ export const GUIDE_CHAPTERS: Record<
 };
 /** Player-facing explanations of existing rules. Do not infer effects from illustrations or animation. */
 export const GAME_GUIDE: GuideEntry[] = [
+  // 12-09: 카드 글에 자주 나오는데 사전에 없던 말들
+  {
+    id: "keyword-position",
+    category: "keywords",
+    title: "포지션 · (L)/(R)",
+    answer:
+      "효과 글에 (L)/(R)이 붙은 카드는 어느 칸에 내느냐에 따라 효과가 달라집니다. 필드 왼쪽 두 칸(1·2번)에 내면 (L) 효과, 오른쪽 두 칸(3·4번)에 내면 (R) 효과가 발동합니다. 발동 시점을 따로 적지 않았다면 등장할 때 발동합니다.",
+    example: "카드를 끌어 필드 위로 올리면 가운데 금색 선과 함께 어느 쪽 효과가 발동할지 미리 보여 줍니다.",
+    terms: "포지션 POSITION L R 왼쪽 오른쪽 스위치",
+    source: "artifacts/api-server/src/lib/structured-effects.ts",
+  },
+  {
+    id: "keyword-enter",
+    category: "keywords",
+    title: "등장 (출현)",
+    answer: "이 카드가 필드에 나올 때 한 번 발동합니다. 카드 글에서 ‘출현:’도 같은 뜻입니다.",
+    terms: "등장 출현 ENTER",
+    source: "artifacts/api-server/src/lib/structured-effects.ts",
+  },
+  {
+    id: "keyword-turn-end",
+    category: "keywords",
+    title: "턴 시작 · 턴 종료",
+    answer: "이 카드가 내 필드에 있을 때, 내 턴이 시작하거나 끝날 때마다 발동합니다. 상대 턴에는 발동하지 않습니다. ‘손패에 있을 때’라고 적힌 카드는 손패에서도 발동합니다.",
+    terms: "턴시작 턴종료 TURN",
+    source: "game/engine/turn-system.ts",
+  },
+  {
+    id: "keyword-retire",
+    category: "keywords",
+    title: "퇴장",
+    answer: "이 카드가 리타이어되어 필드를 떠날 때 발동합니다. 소멸은 리타이어가 아니므로 발동하지 않습니다.",
+    terms: "퇴장 리타이어 RETIRE",
+    source: "artifacts/api-server/src/lib/structured-effects.ts",
+  },
+  {
+    id: "keyword-pinfall",
+    category: "keywords",
+    title: "핀폴",
+    answer: "내 턴에 이 카드가 준 피해로 상대 선수의 체력이 딱 0이 되면 발동합니다. 체력보다 큰 피해로 0 아래가 되면 발동하지 않습니다.",
+    example: "체력 3인 선수에게 공격력 3으로 공격하면 핀폴이 발동하고, 공격력 5로 공격하면 발동하지 않습니다.",
+    terms: "핀폴 PINFALL 딱 0",
+    source: "game/effects/effect-engine.ts",
+  },
   {
     id: "champion-token-identity",
     category: "champion",

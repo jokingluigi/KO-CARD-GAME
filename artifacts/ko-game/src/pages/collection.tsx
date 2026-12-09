@@ -433,10 +433,9 @@ export default function CollectionPage() {
               <button key={champion.id} type="button" className="kdb-champ" data-unowned={!champion.owned||undefined} onClick={() => setSelectedChampion(champion)}>
                 <span className="kdb-champ__art">{champion.imageUrl ? <CardArtwork src={champion.imageUrl} loading="lazy" alt="" className="h-full w-full" imageDisplayMode={champion.imageDisplayMode} imageScale={champion.imageScale} imagePositionX={champion.imagePositionX} imagePositionY={champion.imagePositionY} /> : <Shield className="h-10 w-10" aria-hidden="true" />}</span>
                 <span className="kdb-champ__plate"><strong>{champion.name}</strong><small>{champion.owned ? `고유 능력 · ${champion.abilityCost}골드` : '미보유 · 눌러서 제작'}</small></span>
-                {/* 목록에는 능력 이름과 짧은 요약만. 정확한 전체 규칙과 피니셔 설명은 상세 창에서 (V11). */}
+                {/* 목록에는 능력 요약만(능력 이름은 표시하지 않음, 12-09). 정확한 전체 규칙과 피니셔 설명은 상세 창에서 (V11). */}
                 {champion.owned ? (
                   <span className="kcol-champ__summary">
-                    {champion.abilityName ? <b>{champion.abilityName}</b> : null}
                     <span className="kcol-champ__gist">{correctRulesSpelling(champion.abilityText || champion.description || "")}</span>
                   </span>
                 ) : (
