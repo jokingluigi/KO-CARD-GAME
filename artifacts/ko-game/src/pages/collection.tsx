@@ -1,4 +1,5 @@
 import { correctRulesSpelling } from "@/lib/korean-copy-display";
+import { createCardSearch } from "@/lib/card-search";
 import { CatalogCardWindow } from "@/components/catalog-card-window";
 import {championPreparationCopy} from '@/lib/champion-preparation-copy';
 import {isTokenCard} from "@/game/cards/types";
@@ -209,13 +210,13 @@ export default function CollectionPage() {
 
   const [density,setDensity]=useCatalogDensity();
   const filteredCards = useMemo(() => {
-    const normalizedSearch = search.trim().toLocaleLowerCase();
+    const matchesSearch = createCardSearch(search);
     return [...catalogCards]
       .filter((card) => {
         if (cardType !== "ALL" && card.cardType !== cardType) return false;
         if (!matchesCatalogFilters(card, catalogFilters)) return false;
         if (favoritesOnly && !favorites.includes(card.id)) return false;
-        return !normalizedSearch || card.name.toLocaleLowerCase().includes(normalizedSearch);
+        return matchesSearch(card);
       })
       .sort((left, right) => {
         if (sort === "NAME") return left.name.localeCompare(right.name, "ko");
@@ -225,13 +226,13 @@ export default function CollectionPage() {
   }, [cardType, catalogCards, catalogFilters, search, sort, favorites, favoritesOnly]);
 
   const filteredCraftableCards = useMemo(() => {
-    const normalizedSearch = search.trim().toLocaleLowerCase();
+    const matchesSearch = createCardSearch(search);
     return [...(collection?.craftableCards ?? [])]
       .filter((card) => {
         if (cardType !== "ALL" && card.cardType !== cardType) return false;
         if (!matchesCatalogFilters(card, catalogFilters)) return false;
         if (favoritesOnly && !favorites.includes(card.id)) return false;
-        return !normalizedSearch || card.name.toLocaleLowerCase().includes(normalizedSearch);
+        return matchesSearch(card);
       })
       .sort((left, right) => {
         if (sort === "NAME") return left.name.localeCompare(right.name, "ko");
@@ -378,7 +379,7 @@ export default function CollectionPage() {
             <div className="kdb-bar-top kcol-bar">
               <label className="kdb-search">
                 <Search className="h-4 w-4 shrink-0" aria-hidden="true" />
-                <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="카드 검색" aria-label="카드 이름 검색" />
+                <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="이름 · 효과 검색" aria-label="카드 이름 또는 효과 검색" data-testid="input-card-search" />
                 {search && <button type="button" aria-label="검색어 지우기" onClick={() => setSearch("")}><X className="h-3.5 w-3.5" /></button>}
               </label>
               <div className="kdb-types" role="group" aria-label="카드 종류">

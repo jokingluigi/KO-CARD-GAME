@@ -16,6 +16,7 @@ import {useDeckRecovery} from "@/components/player-ux/use-deck-recovery";
 import {sameDraft} from "@/components/player-ux/policy";
 import {flyBetween,useGridReflow} from "@/components/physical-feedback";
 import { CardCatalogFilters, EMPTY_CATALOG_FILTERS, matchesCatalogFilters } from "@/components/card-catalog-filters";
+import { createCardSearch } from "@/lib/card-search";
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { sizedImage } from "@/lib/sized-image";
 import { CatalogCardWindow } from "@/components/catalog-card-window";
@@ -441,14 +442,14 @@ export default function Decks() {
   const activeFilterCount = Object.values(catalogFilters).filter(value => value && value !== "ALL").length;
   useEffect(()=>{window.dispatchEvent(new Event('ko-close-inspector'));},[workspace]);
   const filteredCards = useMemo(() => {
-    const normalizedSearch = search.trim().toLocaleLowerCase();
+    const matchesSearch = createCardSearch(search);
     return options.cards.filter((card) => {
       if ((card.status !== "PUBLISHED" && !(card.status === "DRAFT" && (authUser?.role === "ADMIN" || (card.quantity ?? 0) > 0))) || isTokenCard(card)) return false;
       if (!matchesCatalogFilters(card, catalogFilters)) return false;
       if (filter !== "ALL" && card.cardType !== filter) return false;
       if (favoritesOnly && !favorites.includes(card.id)) return false;
       if (costBucket !== null && (costBucket === 7 ? card.cost < 7 : card.cost !== costBucket)) return false;
-      return !normalizedSearch || card.name.toLocaleLowerCase().includes(normalizedSearch);
+      return matchesSearch(card);
     });
   }, [filter, options.cards, search, favorites, favoritesOnly, catalogFilters, authUser?.role, costBucket]);
   const curve = useMemo(() => {
@@ -767,7 +768,7 @@ export default function Decks() {
               <button type="button" className="kdb-back" onClick={()=>{if(!dirty||window.confirm('저장하지 않은 변경이 있어요. 덱 목록으로 나갈까요?')){if(editingDeck)openDeck(editingDeck);setWorkspace('decks');}}}><ArrowLeft className="h-4 w-4" aria-hidden="true" />내 덱</button>
               <label className="kdb-search">
                 <Search className="h-4 w-4 shrink-0" aria-hidden="true" />
-                <input type="search" value={search} onChange={(event) => setSearch(event.target.value)} aria-label="카드 이름으로 검색" placeholder="카드 검색" data-testid="input-card-search" />
+                <input type="search" value={search} onChange={(event) => setSearch(event.target.value)} aria-label="카드 이름 또는 효과 검색" placeholder="이름 · 효과 검색" data-testid="input-card-search" />
                 {search && <button type="button" aria-label="검색어 지우기" onClick={()=>setSearch("")}><X className="h-3.5 w-3.5" /></button>}
               </label>
               <div className="kdb-types" role="group" aria-label="카드 유형 필터">
