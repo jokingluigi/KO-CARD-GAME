@@ -36,6 +36,8 @@ export function BattlefieldCinematic({ state }: { state: GameState }) {
     const prefs = readCombatPreferences();
     const start = window.setTimeout(() => {
       const button = document.querySelector('[data-testid="battlefield-indicator"]')?.getBoundingClientRect();
+      // 공개는 첫 화면부터 '돌아가는 중'으로 시작(진짜 이름이 한 순간 먼저 보이지 않게)
+      setRoll({ index: 0, landed: phase !== 'REVEAL' || prefs.reducedMotion });
       setShown({ phase, key: Date.now(), origin: button ? { x: button.left + button.width / 2, y: button.top + button.height / 2 } : undefined });
       if (!document.hidden) {
         const base = import.meta.env.BASE_URL + 'vendor/hs-mixes/';

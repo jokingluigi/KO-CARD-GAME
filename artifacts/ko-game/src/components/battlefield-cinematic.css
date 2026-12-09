@@ -37,14 +37,15 @@
 @keyframes ko-bf-ring{0%{opacity:.95;transform:scale(.6)}100%{opacity:0;transform:scale(28)}}
 /* 전장 버튼: 상대 쪽 덱·묘지 칸 바로 아래에, 같은 모양의 한 줄 명판으로 놓는다(가운데 턴 표시줄에서 분리) */
 .ko-zone-stack:has(> .ko-bf-indicator){height:auto!important;grid-template-rows:auto}
-.ko-game-shell .ko-zone-stack > .ko-bf-indicator{grid-column:1 / -1;display:flex!important;flex-direction:row!important;align-items:center;justify-content:space-between;gap:6px;
-  width:100%;min-width:0;height:28px!important;min-height:28px!important;padding:2px 6px!important;border:1px solid #8a6424!important;border-radius:2px;
+.ko-game-shell .ko-zone-stack > .ko-bf-indicator{grid-column:1 / -1;display:grid!important;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:4px;align-items:center;
+  width:100%;min-width:0;height:32px!important;min-height:32px!important;padding:2px 6px!important;border:1px solid #8a6424!important;border-radius:2px;
   background:#0b0905!important;color:#e9c46f;line-height:1.1;text-align:left;overflow:hidden}
-.ko-game-shell .ko-zone-stack > .ko-bf-indicator::after{content:"";position:absolute;inset:-8px 0}
-.ko-game-shell .ko-zone-stack > .ko-bf-indicator b{flex:1 1 auto;min-width:0;font-size:11px!important;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#e9c46f}
-.ko-game-shell .ko-zone-stack > .ko-bf-indicator span{flex:0 0 auto;font-size:9px!important;line-height:12px!important;color:#b9a37a;white-space:nowrap}
-.ko-game-shell .ko-zone-stack > .ko-bf-indicator small{flex:0 0 auto;font-size:8px;font-weight:800;letter-spacing:.12em;color:#9c7a3c}
-@media (min-width:768px){.ko-game-shell .ko-zone-stack > .ko-bf-indicator{height:32px!important;min-height:32px!important}.ko-zone-stack > .ko-bf-indicator b{font-size:13px!important}.ko-zone-stack > .ko-bf-indicator span{font-size:10px!important}}
+.ko-game-shell .ko-zone-stack > .ko-bf-indicator::after{content:"";position:absolute;inset:-6px 0}
+/* 1줄: '전장 · 6턴 발동'  2줄: 전장 이름(길어도 잘리지 않게 한 줄 전체 사용) */
+.ko-game-shell .ko-zone-stack > .ko-bf-indicator small{grid-column:1;grid-row:1;font-size:8px;font-weight:800;letter-spacing:.12em;color:#9c7a3c}
+.ko-game-shell .ko-zone-stack > .ko-bf-indicator span{grid-column:2;grid-row:1;justify-self:end;font-size:8px!important;line-height:10px!important;color:#b9a37a;white-space:nowrap}
+.ko-game-shell .ko-zone-stack > .ko-bf-indicator b{grid-column:1 / -1;grid-row:2;min-width:0;font-size:10px!important;line-height:13px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#e9c46f;letter-spacing:-.06em}
+@media (min-width:768px){.ko-game-shell .ko-zone-stack > .ko-bf-indicator{height:38px!important;min-height:38px!important}.ko-game-shell .ko-zone-stack > .ko-bf-indicator b{font-size:13px!important;line-height:16px}.ko-game-shell .ko-zone-stack > .ko-bf-indicator span{font-size:10px!important}}
 /* 전장 버튼: 발동 중엔 골드 테두리, 전장 효과가 실제로 일어날 때 한 번 맥박 */
 .ko-bf-indicator--active{border-color:#e0ad4f!important;box-shadow:0 0 0 1px #6b4a17,inset 0 0 0 1px #3a2a10}
 .ko-bf-indicator--pulse{animation:ko-bf-pulse 700ms ease-out}
