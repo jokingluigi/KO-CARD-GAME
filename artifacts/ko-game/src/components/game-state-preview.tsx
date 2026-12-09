@@ -1,4 +1,5 @@
 import {waveDelays} from './effect-missile-model';
+import {preloadFx} from './fx-particles';
 import {presentationIdentity} from '../lib/presentation-identity';
 import { positionSideOf } from "@/lib/position-keyword";
 import { PositionStamp } from "./position-stamp";
@@ -684,6 +685,7 @@ export function GameStatePreview({
 
   },[state.gameId,state.status,hapticsEnabled,motion.react]);
 
+  React.useEffect(()=>{preloadFx();},[]); // 효과 그림 미리 받기(약 110KB, 한 번)
   // 광역 물결: 같은 출처가 여러 장을 맞히면 가까운 카드부터 차례로(12-09)
   const presentationWave=React.useMemo(()=>waveDelays(activePresentationCues as never),[activePresentationCues]);
   const presentationDeadlineReached=useDeadlineReached(state.presentationDeadlineAt??null,serverOffset);

@@ -17,6 +17,7 @@ import { combatTimeline, attackFrames, targetReactionFrames } from './battle-vfx
 import { audioManager } from '../audio/audio-manager';
 import { prefersReducedMotion } from "./presentation-config";
 import { spawnDamageBadge, spawnImpactBurst } from './impact-burst';
+import { impactFx } from './fx-particles';
 import { spawnPortraitCracks } from './battle-moments';
 import { hitForce, kickBoard } from './card-physics';
 import { attackJuice } from './battle-juice-cues';
@@ -124,6 +125,8 @@ export function AttackAnimation({
       // Slam layers outlive this portal (dust settles, badge holds) so they are spawned on <body>.
       if(!document.hidden&&animation.damage>0){
         spawnImpactBurst({x:contactX,y:contactY,dx,dy,damage:animation.damage,finisher:Boolean(animation.finishingBlow),reduced,crackAt:{x:target.left+target.width/2,y:target.top+target.height/2}});
+        // 12-09: 하스스톤식 불꽃·불티·연기 입자(Kenney CC0)를 함께 터뜨린다
+        if(!reduced)impactFx('DAMAGE',contactX,contactY,Math.min(2.4,0.8+animation.damage*0.12)*(animation.finishingBlow?1.3:1));
         // The struck card's own number sits under this portal's copy of it; show the badge on top.
         if(animation.targetKind==='CHAMPION'&&!championNode?.querySelector('.ko-sprite-visual'))spawnPortraitCracks(whiteNode??null,animation.damage);
         if(animation.targetKind==='CARD')spawnDamageBadge({x:target.left+target.width/2,y:target.top+target.height/2,damage:animation.damage,finisher:Boolean(animation.finishingBlow),reduced});
