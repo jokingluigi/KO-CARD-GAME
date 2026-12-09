@@ -1,0 +1,6 @@
+KO CARD GAME effect-missile SFX (original mixes).
+All sources are CC0 1.0 (public domain):
+- "JM_FX_Fireball_01" by Julien Matthey (CC0) — https://opengameart.org/content/fireball-1 (freesound 105016)
+- Kenney Sci-fi Sounds explosion_crunch_000 (CC0) — vendor/kenney/scifi
+- hs-mixes/spell-impact.wav (CC0 layers, see vendor/hs-mixes/README.txt)
+Trimmed, filtered, layered and normalised for this game.

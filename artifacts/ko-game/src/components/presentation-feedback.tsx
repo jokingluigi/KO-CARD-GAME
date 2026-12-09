@@ -96,6 +96,8 @@ export function PresentationFeedback({
       const sound:Partial<Record<PresentationCue['kind'],string>>={ARMOR:'../hs-mixes/armor.wav',BLOCK:'../hs-mixes/armor.wav',DESTROY:'../hs-mixes/card-destroy.wav',RETIRE:'../hs-mixes/card-retire.wav',HEAL:'../hs-mixes/heal.wav',BUFF:'../hs-mixes/heal.wav',DRAW:'../hs-mixes/card-draw.wav',TURN:'../hs-mixes/turn-start.wav',GOLD:'rpg/handle_coins.ogg'};
       const volume:Partial<Record<PresentationCue['kind'],number>>={TURN:46,DESTROY:56,RETIRE:55,DRAW:34,HEAL:40,BUFF:32};
       if(!cue.quiet&&sound[cue.kind])audioManager.playImpactOverlay(import.meta.env.BASE_URL+'vendor/kenney/'+sound[cue.kind],volume[cue.kind]??40,cue.kind==='TURN'||cue.kind==='DESTROY'?6:4,{pan:cue.kind==='TURN'?undefined:panAt(cue.left)});
+      // 효과 데미지가 닿는 순간 불꽃 폭발음(기존 타격음 위에 겹침, 데미지가 클수록 크게)
+      if(!cue.quiet&&cue.kind==='DAMAGE'&&!cue.combat&&!cue.selfDamage&&(cue.value??0)>0)audioManager.playImpactOverlay(import.meta.env.BASE_URL+'vendor/fx-sfx/fire-impact.mp3',Math.min(62,34+(cue.value??0)*3),4,{pan:panAt(cue.left)});
       if(!cue.quiet)try{juiceForCue(cue,lethal);}catch{/* visual only */}
       if(!cue.quiet&&cue.kind==='HEAL')spawnHealGlow({x:cue.left,y:cue.top,size:Math.max(80,Math.min(160,cue.targetWidth??110))});
       if(!cue.quiet&&cue.kind==='TURN')spawnTurnBanner(cue.label==='YOUR TURN',cue.label==='YOUR TURN'?'YOUR TURN':'상대 턴');

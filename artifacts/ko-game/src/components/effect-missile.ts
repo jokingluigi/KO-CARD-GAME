@@ -1,4 +1,6 @@
 import { launchFx } from './fx-particles';
+import { audioManager } from '../audio/audio-manager';
+import { panAt } from './battle-juice';
 import { missilePath, missileSize, missileVariant, type MissileCue } from './effect-missile-model';
 export { missileTravelMs } from './effect-missile-model';
 
@@ -13,4 +15,22 @@ export function spawnEffectMissile(cue: MissileCue, travel: number): void {
   const { mid } = missilePath(cue.sourceLeft, cue.sourceTop, cue.left, cue.top);
   const power = variant === 'DAMAGE' ? missileSize(cue.value ?? 1) / 22 : 1;
   launchFx(variant, cue.sourceLeft, cue.sourceTop, cue.left, cue.top, mid.x, mid.y, travel, power);
+  playLaunchSound(variant, cue.sourceLeft);
+}
+
+// 날아가는 소리: 데미지=불꽃 휘익, 회복·강화=가벼운 마법 바람, 약화=낮은 그림자 바람 (CC0 원본 가공, vendor/fx-sfx)
+const LAUNCH: Record<string, { file: string; volume: number }> = {
+  DAMAGE: { file: 'fire-launch.mp3', volume: 46 },
+  HEAL: { file: 'magic-launch.mp3', volume: 34 },
+  BUFF: { file: 'magic-launch.mp3', volume: 30 },
+  DEBUFF: { file: 'shadow-launch.mp3', volume: 36 },
+};
+let lastLaunchSound = 0;
+function playLaunchSound(variant: string, x: number) {
+  const now = Date.now();
+  if (now - lastLaunchSound < 90) return; // 광역에서 소리가 겹쳐 뭉개지지 않게
+  lastLaunchSound = now;
+  const sound = LAUNCH[variant];
+  if (!sound) return;
+  try { audioManager.playImpactOverlay(`${import.meta.env.BASE_URL}vendor/fx-sfx/${sound.file}`, sound.volume, 3, { pan: panAt(x) }); } catch { /* sound only */ }
 }
