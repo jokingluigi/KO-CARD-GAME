@@ -167,6 +167,11 @@ node --import ./docs/qa/checkpoints/20261006/qa-loader.mjs --test --test-reporte
 - 연출은 **하스스톤 스타일**. 데미지는 **주황 폭발**. 빨간 피 색·카툰 느낌 금지.
 - 소리: 금속성 "띵~" 울림 금지. 타격감 있는 소리. 새 소리/그림은 **CC0 등 상업 사용 가능한 오픈소스**만, 폴더에 LICENSE/출처를 남긴다.
 - 렉 대책은 품질 설정을 낮추는 게 아니라 **연출 자체를 가볍게** 만든다.
+  - 큰 연출 층에 `mix-blend-mode`·`filter`(blur/opacity/drop-shadow)를 쓰지 않는다(휴대폰에서 매 프레임 화면 전체를 다시 그림). transform·opacity만 움직인다.
+  - 캔버스는 화면 전체가 아니라 **효과가 닿는 상자만큼만** 만든다. 같은 순간에 큰 등장 연출은 **한 번만**(`card-arrival.ts`의 겹침 방지).
+- 챔피언 전투 그림은 관리자가 '내 쪽'에 정한 자르기 설정을 **양쪽에 똑같이** 쓴다(크기를 예전처럼 크게 유지).
+- 이번 턴에 낸 카드(공격 불가)를 반투명·흑백으로 만들지 않는다. 공격 가능한 카드만 테두리로 구분한다.
+- 전장 모드 연출: `components/battlefield-cinematic*.ts(x)` (3턴 공개·6턴 발동). 전장 효과 출처는 `battlefield:<id>`이고 전장 버튼에서 날아간다.
 - 효과 연출 엔진(2026-12):
   - `components/fx-particles.ts` — 화면 캔버스 1장, 효과가 있을 때만 동작. 그림은 `public/vendor/kenney-particles/`(Kenney Particle Pack, CC0).
   - `components/effect-missile*.ts` — 데미지(불꽃)·회복(민트)·강화(호박)·약화/상태(보라)가 **출처 → 대상**으로 날아가고 닿는 순간 숫자·타격음이 나온다.
