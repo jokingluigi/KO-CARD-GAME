@@ -5,6 +5,8 @@ import {useScreenImpact} from './screen-impact';
 import {damageImpact} from './screen-impact-policy';
 import {spawnHealGlow,spawnTurnBanner} from './battle-moments';
 import {spawnImpactBurst} from './impact-burst';
+import {missileTravelMs,spawnEffectMissile} from './effect-missile';
+import {prefersReducedMotion} from './presentation-config';
 import {juiceForCue} from './battle-juice-cues';
 import {panAt} from './battle-juice';
 import { useEffect, useRef, useState } from "react";
@@ -62,8 +64,17 @@ export function PresentationFeedback({
   /** 3. 광역 피해 물결: 같은 순간 여러 장이 맞으면 가까운 카드부터 조금씩 늦게 */
   delay?:number;
 }) {
-  const [ready,setReady]=useState(delay<=0);
-  useEffect(()=>{if(delay<=0){setReady(true);return;}setReady(false);const t=window.setTimeout(()=>setReady(true),delay);return()=>window.clearTimeout(t);},[cue.id,delay]);
+  // 효과 데미지: 먼저 투사체가 날아가고, 닿는 순간 숫자·타격이 터진다(12-09).
+  const travel=missileTravelMs(cue,prefersReducedMotion());
+  const [ready,setReady]=useState(delay<=0&&travel<=0);
+  useEffect(()=>{
+    if(delay<=0&&travel<=0){setReady(true);return;}
+    setReady(false);
+    const launch=window.setTimeout(()=>spawnEffectMissile(cue,travel),Math.max(0,delay));
+    const t=window.setTimeout(()=>setReady(true),Math.max(0,delay)+travel);
+    return()=>{window.clearTimeout(launch);window.clearTimeout(t);};
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  },[cue.id,delay,travel]);
   const spriteDamage=cue.kind==='DAMAGE'&&Boolean(cue.playerId)&&!cue.cardInstanceId;
   const screen=useScreenImpact(),screenRef=useRef(screen);screenRef.current=screen;
   const completedRef = useRef(false);

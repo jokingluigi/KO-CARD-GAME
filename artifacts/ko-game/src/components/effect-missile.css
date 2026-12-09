@@ -1,0 +1,52 @@
+/* 효과 데미지 투사체: 주황 불꽃 덩어리 + 꼬리 불티. 빨간 피 색·번쩍이는 금빛은 쓰지 않는다. */
+.ko-missile {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: var(--missile-size, 22px);
+  height: var(--missile-size, 22px);
+  z-index: 240;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+.ko-missile__core {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle at 60% 50%, #fff4d6 0 22%, #ffb347 38%, #f07818 62%, rgba(214, 90, 16, 0) 74%);
+  box-shadow: 0 0 10px 3px rgba(240, 120, 24, .55);
+}
+/* 꼬리: 진행 방향 뒤로 늘어지는 불길 */
+.ko-missile__core::after {
+  content: "";
+  position: absolute;
+  right: 55%;
+  top: 22%;
+  width: 230%;
+  height: 56%;
+  border-radius: 50%;
+  background: linear-gradient(90deg, rgba(214, 90, 16, 0), rgba(240, 120, 24, .5) 55%, rgba(255, 179, 71, .85));
+  filter: blur(1.5px);
+}
+.ko-missile[data-quality="LOW"] .ko-missile__core { box-shadow: none; }
+.ko-missile[data-quality="LOW"] .ko-missile__core::after { filter: none; opacity: .7; }
+
+.ko-missile__ember {
+  position: fixed;
+  z-index: 239;
+  width: 6px;
+  height: 6px;
+  margin: -3px 0 0 -3px;
+  border-radius: 50%;
+  background: #ffb347;
+  opacity: 0;
+  pointer-events: none;
+  animation: ko-missile-ember 520ms ease-out forwards;
+}
+@keyframes ko-missile-ember {
+  0% { opacity: .95; transform: scale(1); }
+  100% { opacity: 0; transform: translateY(10px) scale(.2); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ko-missile, .ko-missile__ember { display: none; }
+}

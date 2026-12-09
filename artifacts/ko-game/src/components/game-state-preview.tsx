@@ -1026,8 +1026,13 @@ export function GameStatePreview({
     }
     const statusCues = statusPresentation(newEvents, previousCards, currentCardSnapshot, `${state.gameId}:${state.events.length}`);
     const cues = mergeStatusPresentation(drafts, statusCues, newEventKeys).map((draft) => {
+      // 챔피언 고유 능력이 준 효과는 그 챔피언 초상화에서 출발(효과 데미지 투사체용)
+      const championSource = draft.sourceCardInstanceId?.startsWith('champion-')
+        ? (state.players[0]?.champion && draft.sourceCardInstanceId.startsWith(`champion-${state.players[0].champion.id}`) ? playerChampionRef.current
+          : state.players[1]?.champion && draft.sourceCardInstanceId.startsWith(`champion-${state.players[1].champion.id}`) ? championRef.current : null)
+        : null;
       const source = draft.sourceCardInstanceId
-        ? boardCardRefs.current.get(draft.sourceCardInstanceId) ?? handCardRefs.current.get(draft.sourceCardInstanceId)
+        ? boardCardRefs.current.get(draft.sourceCardInstanceId) ?? handCardRefs.current.get(draft.sourceCardInstanceId) ?? championSource
         : null;
       const rect = source?.getBoundingClientRect() ?? (draft.sourceCardInstanceId ? lastHandPositionsRef.current.get(draft.sourceCardInstanceId) ?? lastCardPositionsRef.current.get(draft.sourceCardInstanceId) : undefined);
       const before = draft.kind === 'TRANSFORM' && draft.cardInstanceId
