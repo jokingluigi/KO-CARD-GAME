@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import type { GameState } from '@/game/types/game-state';
-import { battlefieldDefinition, battlefieldRevealed, BATTLEFIELDS } from '@/game/engine/battlefield';
+import { battlefieldDefinition, battlefieldRevealed, battlefieldCandidates } from '@/game/engine/battlefield';
 import { audioManager } from '../audio/audio-manager';
 import { readCombatPreferences } from './combat-preferences';
 import { battlefieldCinematicPhase, type BattlefieldCinematicPhase, type BattlefieldSnapshot } from './battlefield-cinematic-policy';
@@ -82,9 +82,9 @@ export function BattlefieldCinematic({ state }: { state: GameState }) {
   if (!shown || !rule) return null;
   const activate = shown.phase === 'ACTIVATE';
   // 돌아가는 동안 보여 줄 이름: 진짜 전장은 마지막 칸에만 나온다
-  const others = BATTLEFIELDS.filter((item) => item.id !== rule.id);
+  const others = battlefieldCandidates(state).filter((item) => item.id !== rule.id);
   const rolling = !activate && !roll.landed;
-  const label = rolling ? (roll.index === 0 ? '?' : others[(roll.index * 5 + state.gameId.length) % others.length]!.name) : rule.name;
+  const label = rolling ? (roll.index === 0 || !others.length ? '?' : others[(roll.index * 5 + state.gameId.length) % others.length]!.name) : rule.name;
   // 대전 화면 안쪽 요소(transform이 걸린 곳)에 갇히지 않게 body에 그린다
   return createPortal(
     <div

@@ -90,6 +90,9 @@ try{for(const width of [390,1440]){
   try{await page.waitForFunction(expected=>{const el=document.querySelector('[data-testid="match-turn-number"]');return el?.textContent?.includes('제 '+expected+'턴');},step+2,{timeout:30000});}
   catch(error){await page.screenshot({path:`${out}/turn-failure-${width}.png`});console.log(await page.locator('body').innerText());throw error;}
  }
+ // 후보를 하나만 켠 경기에서도 새 공개 연출이 끝까지 실행되어야 한다.
+ const cinematic=page.locator('.ko-bf-cine');await cinematic.waitFor({state:'visible',timeout:10000});
+ await cinematic.waitFor({state:'hidden',timeout:10000});
  await page.getByTestId('battlefield-indicator').click();await page.getByRole('dialog').waitFor();
  assert.match(await page.getByRole('dialog').innerText(),/황금의 무대/);assert.match(await page.getByRole('dialog').innerText(),/카드 1장/);
  await page.screenshot({path:`${out}/saved-rule-in-game-${width}.png`});

@@ -2,6 +2,8 @@
 
 운영 배포·운영 DB 변경은 하지 않았다. 관리자에서 원하는 효과를 글로 저장하고 이후 구현을 요청하는 흐름이다. 글을 자동으로 실행 코드로 바꾸는 기능은 아니다.
 
+최신 `origin/production`의 `ff2daca3` 위로 재정렬했다. 다른 작업자의 전장 명판 위치·슬롯머신 공개 연출·챔피언 그림·카드 내려놓기 변경을 보존했다.
+
 ## 사용자 흐름
 
 1. 관리자 → 게임 모드 → 전장 모드(`/admin/battlefields`)에서 전장을 추가한다.
@@ -28,6 +30,7 @@
 | `artifacts/ko-game/src/game/engine/battlefield.ts` | 저장된 활성 전장 중 비중 추첨, 경기 시작 때 규칙·후보 복사. 진행 중 경기의 규칙은 이후 관리자 수정에 영향받지 않는다. |
 | `game/engine/battlefield-effects.ts`, `combat.ts`, `play-wrestler.ts`, `game/effects/effect-engine.ts` | 전장 ID 대신 선택한 실행 효과로 판정. 기존 9종 규칙 유지 |
 | `artifacts/ko-game/src/pages/home.tsx`, `components/battlefield-indicator.tsx` | 새 경기마다 최신 추첨 목록 읽기, 실제 후보 표시 |
+| `artifacts/ko-game/src/components/battlefield-cinematic.tsx` | 최신 슬롯머신 연출에 저장된 후보 이름을 사용. 후보 하나뿐이면 중간에는 물음표를 보여 주고 마지막에 실제 이름을 공개 |
 | `lib/game-engine/src/index.ts` | 공통 정의 내보내기 |
 
 관리자 AI 시험 모드, 3턴 공개·6턴 발동, 기존 공개·발동 연출, 일반전 보상·퀘스트 제외를 유지했다. 추첨 가능한 전장이 없으면 명확한 안내와 함께 시작을 막는다. 일반 카드 효과·챔피언·밸런스·운영 자료는 바꾸지 않았다.
@@ -44,6 +47,7 @@
   - 숫자 변경 → 추첨 제외, 초안 저장, 검토된 문구로 복원.
   - 복사·삭제, 저장 실패/버전 충돌에서 초안 보존, 새로 읽기 확인창, 재접속 복구.
   - 저장된 전장으로 실제 AI 경기 시작, 턴 진행과 3턴 공개, 실제 후보·글 표시.
+  - 추첨 후보를 하나만 켠 상태에서도 최신 공개 연출이 오류 없이 끝까지 실행됨.
   - 가로 넘침·페이지 JS 오류 없음. 카드·챔피언·덱·보상 쓰기 없음.
 - `git diff --check`: 통과.
 
