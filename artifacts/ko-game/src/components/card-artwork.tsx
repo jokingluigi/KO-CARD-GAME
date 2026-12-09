@@ -48,6 +48,10 @@ function CardArtworkRequest({
   const [fallbackFailed,setFallbackFailed]=useState(false);
   const displaySrc=failed ? (fallbackSrc!==src?fallbackSrc:undefined) : src;
   const loaded=loadedSrc===displaySrc;
+  // 2026-12-09: 그림이 바뀔 때(챔피언 표정·자세 등) 새 그림이 그려지기 전 한두 장면 동안 빈칸(검은 화면)이 보였다.
+  // 새 그림이 준비될 때까지 바로 전 그림을 아래에 그대로 둔다.
+  const lastLoaded=useRef<string|null>(null);
+  const previousSrc=!loaded&&lastLoaded.current&&lastLoaded.current!==displaySrc?lastLoaded.current:null;
   const dragRef = useRef<{
     pointerId: number;
     startClientX: number;
@@ -164,11 +168,12 @@ function CardArtworkRequest({
       style={interactive ? { touchAction: "none" } : undefined}
     >
       {/* 불러오는 중: 빛이 지나가는 자리 표시. 실패하면 위의 '이미지 없음'으로 구분된다 (V12). */}
-      {!loaded&&<span aria-hidden="true" data-art-placeholder className="ko-art-loading pointer-events-none absolute inset-0 border border-neutral-800 bg-neutral-950/40"/>}
+      {!loaded&&previousSrc&&<img aria-hidden="true" src={previousSrc} alt="" draggable={false} className="absolute inset-0 h-full w-full select-none" style={imageStyle}/>}
+      {!loaded&&!previousSrc&&<span aria-hidden="true" data-art-placeholder className="ko-art-loading pointer-events-none absolute inset-0 border border-neutral-800 bg-neutral-950/40"/>}
       {(!resizable || boxW > 0) && <img
         key={`${displaySrc}:${retry}`}
         data-art-loading={!loaded}
-        onLoad={()=>setLoadedSrc(displaySrc??null)}
+        onLoad={()=>{lastLoaded.current=displaySrc??null;setLoadedSrc(displaySrc??null);}}
         src={displaySrc}
         srcSet={resizable ? sizedSrcSet(displaySrc) : undefined}
         sizes={resizable ? `${Math.ceil(boxW * Math.max(1, settings.imageScale))}px` : undefined}

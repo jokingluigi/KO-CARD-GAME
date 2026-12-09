@@ -253,7 +253,8 @@ export function CardPlayAnimation({
       data-play-landed={landed ? "true" : "false"}
       aria-hidden={animation.kind === "WRESTLER"}
       className={`card-play-animation ${animation.kind==='WRESTLER'?'ko-summon-motion':''} ${animation.kind==='WRESTLER'&&(animation.card.currentCost>=6||definition?.rarity==='CHAMPION'||definition?.rarity==='LEGENDARY')?'ko-summon-heavy':''} ${animationClass} card-play-animation--rarity-${rarity.toLowerCase()}`}
-      style={style}
+      // 닿는 순간 진짜 필드 카드가 그 자리에 나타나므로, 날아온 손패 모양 카드는 짧게 사라진다(겹쳐서 자연스럽게 바뀜)
+      style={animation.kind==='WRESTLER'&&landed?{...style,opacity:0,transition:'opacity 160ms ease-out'}:style}
     >
       {target && <div ref={shadowRef} className="ko-summon-shadow" data-testid="summon-landing-shadow" aria-hidden="true" style={{left:target.left+target.width*.08,top:target.top+target.height-10,width:target.width*.84,height:Math.max(8,Math.min(22,target.height*.09))}}/>}
       {animation.kind === "TECHNIQUE" && (

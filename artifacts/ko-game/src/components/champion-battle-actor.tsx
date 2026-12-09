@@ -439,7 +439,7 @@ export function ChampionBattleActor({
             }
           >
             <CardArtwork
-              key={`${loadIdentity}:${displayUrl}`}
+              key={loadIdentity} /* 그림만 바뀔 땐 다시 만들지 않는다(바뀌는 순간 빈칸 방지) */
               src={shownUrl}
               displayOverride={fallbackDisplay}
               alt=""

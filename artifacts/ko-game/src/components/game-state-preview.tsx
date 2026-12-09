@@ -316,6 +316,13 @@ export function GameStatePreview({
     const index=lines.findIndex(line=>line.instanceId===instanceId&&!line.ready);
     return index<0?lines:lines.map((line,i)=>i===index?{...line,ready:true}:line);
   }),[]);
+  // 2026-12-09: 낸 카드가 칸에 '쿵' 닿는 순간 진짜 필드 카드를 바로 보여 준다.
+  // 예전엔 손패 모양 카드가 칸 위에 0.6초쯤 더 머물다 갑자기 필드 모양으로 바뀌어(위치도 살짝 어긋남) 어색했다.
+  const [landedPlayIds,setLandedPlayIds]=React.useState<ReadonlySet<string>>(()=>new Set());
+  const onPlayLanded=React.useCallback((instanceId:string)=>{
+    markSpeechLanding(instanceId);
+    setLandedPlayIds(current=>{if(current.has(instanceId))return current;const next=new Set(current);next.add(instanceId);return next;});
+  },[markSpeechLanding]);
   const publicCardIds=usePublicCardIds(state);
   const [controlsSeen,setControlsSeen]=React.useState(()=>{try{return localStorage.getItem('ko-controls-hint-v1')==='done';}catch{return false;}});
   const [handSort,setHandSort]=React.useState("DRAW");
@@ -447,6 +454,11 @@ export function GameStatePreview({
 
   const spellDropTargetRef=React.useRef<{cardId:string;targetId:string;gameId:string;turn:number;createdAt:number}|null>(null);
   const [generatedPlayAnimations, setGeneratedPlayAnimations] = React.useState<CardPlayAnimationState[]>([]);
+  // 연출이 끝난 카드는 목록에서 뺀다(같은 카드를 손으로 되돌려 다시 낼 때 날아가는 동안 미리 보이지 않게)
+  React.useEffect(()=>{
+    const flying=new Set([...(playAnimation?[playAnimation.card.instanceId]:[]),...generatedPlayAnimations.map(a=>a.card.instanceId)]);
+    setLandedPlayIds(current=>{if(![...current].some(id=>!flying.has(id)))return current;return new Set([...current].filter(id=>flying.has(id)));});
+  },[playAnimation,generatedPlayAnimations]);
   const [readableSpells,setReadableSpells]=React.useState<Set<CardPlayAnimationState>>(()=>new Set());
   const activeGeneratedPlays = React.useMemo(() => [...generatedPlayAnimations.filter(a=>readableSpells.has(a)),...generatedPlayBatch(generatedPlayAnimations.filter(a=>!readableSpells.has(a)))], [generatedPlayAnimations,readableSpells]);
   const playBlocksInput=!!playAnimation&&!readableSpells.has(playAnimation);
@@ -614,7 +626,7 @@ export function GameStatePreview({
   const finalCamera=lethalStrike?'strike':finalLens&&(defeatPhase==='WAITING'||defeatPhase==='FREEZE')?'freeze':finalLens&&defeatPhase==='PLAYING'?'burst':undefined;
 
   const processedEventCountRef = React.useRef<number | null>(null);
-  React.useEffect(()=>{championCaptions.clear();setWrestlerSpeech([]);setCutin(null);processedEventCountRef.current=null;},[state.gameId]);
+  React.useEffect(()=>{championCaptions.clear();setWrestlerSpeech([]);setCutin(null);setLandedPlayIds(new Set());processedEventCountRef.current=null;},[state.gameId]);
   React.useEffect(()=>{
     if(state.status==='FINISHED'){setWrestlerSpeech([]);return;}
     if(wrestlerSpeech[0]&&!wrestlerSpeech[0].ready&&!playAnimation&&!generatedPlayAnimations.length)markSpeechLanding(wrestlerSpeech[0].instanceId);
@@ -1719,8 +1731,8 @@ export function GameStatePreview({
                        attackAnimation.target?.instanceId === card?.instanceId,
                      )}
                       animating={
-                        playAnimation?.card.instanceId === card?.instanceId ||
-                        activeGeneratedPlays.some((animation) => animation.card.instanceId === card?.instanceId) ||
+                        (!!card && !!playAnimation && playAnimation.card.instanceId === card.instanceId && !landedPlayIds.has(playAnimation.card.instanceId)) ||
+                        activeGeneratedPlays.some((animation) => animation.card.instanceId === card?.instanceId && !landedPlayIds.has(animation.card.instanceId)) ||
                         attackAnimation?.attacker.instanceId === card?.instanceId ||
                         attackAnimation?.target?.instanceId === card?.instanceId
                       }
@@ -1866,8 +1878,8 @@ export function GameStatePreview({
                     hitImpactLevel={attackAnimation?.damageImpactLevel}
                     animating={
                       (playAnimation?.kind === "WRESTLER" &&
-                        playAnimation.card.instanceId === card?.instanceId) ||
-                      activeGeneratedPlays.some((animation) => animation.card.instanceId === card?.instanceId) ||
+                        playAnimation.card.instanceId === card?.instanceId && !landedPlayIds.has(playAnimation.card.instanceId)) ||
+                      activeGeneratedPlays.some((animation) => animation.card.instanceId === card?.instanceId && !landedPlayIds.has(animation.card.instanceId)) ||
                          attackAnimation?.attacker.instanceId === card?.instanceId ||
                          attackAnimation?.target?.instanceId === card?.instanceId
                     }
@@ -2269,7 +2281,7 @@ export function GameStatePreview({
         <CardPlayAnimation key={presentationIdentity(playAnimation)}
           animation={playAnimation.playerId?playAnimation:{...playAnimation,playerId:me.id}}
           hapticsEnabled={hapticsEnabled}
-          onLand={markSpeechLanding}
+          onLand={onPlayLanded}
           onReadable={()=>{if(playAnimation)setReadableSpells(current=>new Set([...current,playAnimation]));}}
           onComplete={onPlayAnimationComplete}
           viewerPlayerId={me.id}
@@ -2281,7 +2293,7 @@ export function GameStatePreview({
           animation={animation}
           hapticsEnabled={hapticsEnabled}
           viewerPlayerId={me.id}
-          onLand={markSpeechLanding}
+          onLand={onPlayLanded}
           onReadable={()=>setReadableSpells(current=>new Set([...current,animation]))}
           onComplete={() => {
             setGeneratedPlayAnimations((current) => current.filter(entry => entry !== animation));
