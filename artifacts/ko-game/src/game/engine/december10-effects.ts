@@ -450,8 +450,9 @@ export function applyDecember10Effect(
         ),
       );
     }
+    case "ABSORB_SELECTED_ALLY":
     case "P_ABSORB_ONE": {
-      const victim = currentCard(state, String(c.victimId)),
+      const victim = currentCard(state, String(c.victimId ?? ids?.[0])),
         recipient = owner.board.find(
           (card) => card?.instanceId === source.instanceId,
         );
@@ -459,7 +460,9 @@ export function applyDecember10Effect(
         !victim ||
         !recipient ||
         recipient.currentHealth <= 0 ||
-        victim.instanceId === recipient.instanceId
+        victim.instanceId === recipient.instanceId ||
+        (c.operation === "ABSORB_SELECTED_ALLY" &&
+          !owner.board.some(card => card?.instanceId === victim.instanceId))
       )
         return state;
       const zone = state.players.some((p) =>

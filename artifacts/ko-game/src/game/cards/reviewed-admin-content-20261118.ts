@@ -1,6 +1,5 @@
 import type {CardAbility, CardEffect, StructuredTarget} from '../effects/types';
 import type {PublishedCardRecord} from './published-cards';
-import {repairedLegacyCardAbilities} from './legacy-card-effect-repair';
 
 const clean=(s:string)=>s.replace(/\s/gu,'');
 const fx=(action:Extract<CardEffect,{type:'STRUCTURED'}>['action'],values:Extract<CardEffect,{type:'STRUCTURED'}>['values'],target?:StructuredTarget):CardEffect=>({type:'STRUCTURED',action,values,target});
@@ -17,7 +16,12 @@ export function reviewedNovember18Abilities(card:PublishedCardRecord):CardAbilit
   {trigger:'ENTER_FIELD',effects:[fx('BUFF',{balance:{operation:'REFILL_RANDOM_HAND',costReduction:1,attackReduction:1,healthReduction:1,minimumCost:1,randomScope:'FULL'}})]},
  ];
  if(card.id==='b6b6247d-4e98-4cfb-8fa6-5479afec48f3'&&clean(card.text)===clean("턴 종료:선택한 아군 선수 카드를 리타이어시키고 그 카드의 체력과 공격력을 흡수하고 '회피'를 1 얻습니다.")){
-  return repairedLegacyCardAbilities({...card,text:card.text.replace('턴 종료','턴 시작')})!.map(a=>({...a,trigger:'TURN_END'}));
+  // 리타이어에 성공한 대상의 수치와 회피만 지급한다. 대상 없음은 보상도 없다.
+  return [{trigger:'TURN_END',effects:[{
+   type:'STRUCTURED',action:'RETIRE',
+   target:{zone:'BOARD',owner:'SELF',cardType:'WRESTLER',selection:'PLAYER_CHOICE',count:1,filter:{excludeSource:true}},
+   values:{balance:{operation:'ABSORB_SELECTED_ALLY',dodge:true}},
+  }]}];
  }
  if(card.id==='4ad681e3-6ed6-4651-8107-4b24adddd753'&&clean(card.text)===clean("핀폴:'늑대인간 판도라'로 변신합니다."))return [
   {trigger:'EXACT_ZERO_DAMAGE',effects:[fx('TRANSFORM_SOURCE',{definitionRef:{name:'늑대인간 판도라'}})]},

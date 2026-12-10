@@ -1,9 +1,10 @@
-import { and, asc, eq, inArray } from "drizzle-orm";
+import { asc, inArray, ne } from "drizzle-orm";
 import { Router, type IRouter, type Request, type Response } from "express";
 import { cardsTable, championsTable, db } from "@workspace/db";
 import { getAuthenticatedUser } from "../lib/auth";
 import { listAIDecks } from "../lib/ai-deck-service";
 import { expandNamedCardReferences } from "../lib/named-card-references";
+import { aiMatchChampions } from "../lib/ai-match-champions";
 
 const router: IRouter = Router();
 
@@ -31,10 +32,10 @@ router.get("/", async (request: Request, response: Response): Promise<void> => {
       );
   const available = decks.filter((deck) => deck.isValid);
   const cardIds = [...new Set(available.flatMap((deck) => [...deck.cardDefinitionIds, ...deck.requiredCardDefinitionIds]))];
-  const championIds = [...new Set(available.map((deck) => deck.championDefinitionId).filter((id): id is string => Boolean(id)))];
   const [extraCards, extraChampions] = await Promise.all([
     cardIds.length ? db.select().from(cardsTable).where(inArray(cardsTable.id, cardIds)) : [],
-    championIds.length ? db.select().from(championsTable).where(inArray(championsTable.id, championIds)) : [],
+    // 온라인 경기와 동일한 실행 풀. 출전/일반 무작위 제한은 각각의 기존 판정을 따른다.
+    db.select().from(championsTable).where(ne(championsTable.status, "DISABLED")).orderBy(asc(championsTable.name)),
   ]);
   // Cards mentioned by older name-only transform effects are needed in the
   // client match pool, even when the form is DRAFT and absent from the AI deck.
@@ -50,7 +51,7 @@ router.get("/", async (request: Request, response: Response): Promise<void> => {
     }
   }
   response.setHeader("Cache-Control", "no-store");
-  response.json({ decks: available.map(({ invalidReasons: _invalidReasons, missingCardDefinitionIds: _missing, requiredCardDefinitionIds: _required, ...deck }) => deck), extraCards: extraCardsWithReferences, extraChampions });
+  response.json({ decks: available.map(({ invalidReasons: _invalidReasons, missingCardDefinitionIds: _missing, requiredCardDefinitionIds: _required, ...deck }) => deck), extraCards: extraCardsWithReferences, extraChampions: aiMatchChampions(extraChampions) });
 });
 
 export default router;

@@ -53,7 +53,7 @@ export type BalanceOperation =
   | "DAMAGE_ALL_HEAL_PER_RETIRE"
   | "SHUFFLE_TAGGED_INTO_DECK"
   | "P_PREPARE_EXPERIMENTS" | "COPY_FIELD_TEXT" | "TRANSFER_ENEMY_ATTACK" | "EXCHANGE_SELECTED_HAND" | "DRAW_NAMED_FROM_DECK"
-  | "P_ABSORB_BATCH" | "P_ABSORB_AFTER_SUMMON" | "P_ABSORB_ONE" | "P_ABSORB_GAIN";
+  | "P_ABSORB_BATCH" | "P_ABSORB_AFTER_SUMMON" | "P_ABSORB_ONE" | "P_ABSORB_GAIN" | "ABSORB_SELECTED_ALLY";
 export type BalanceEffectConfig = {
   operation: BalanceOperation;
   [key: string]: unknown;
