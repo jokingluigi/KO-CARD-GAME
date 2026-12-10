@@ -81,6 +81,7 @@ export function HandReader({
               {getActiveCardKeywords(card).length>0&&<p className="my-3 text-sm text-amber-200">키워드 · {getActiveCardKeywords(card).map(k=>KEYWORD_LABELS[k]??k).join(' · ')}</p>}
               <div className="ko-readable-content my-4">
                 <CardRulesText
+                  sourceDefinitionId={card.definitionId}
                   text={getCardRuntimeRulesText(
                     card,
                     def?.rulesText ?? "설명 없음",

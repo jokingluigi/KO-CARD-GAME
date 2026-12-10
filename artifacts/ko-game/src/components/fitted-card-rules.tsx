@@ -54,12 +54,14 @@ function FittedCardRulesView({
   fitFull = false,
   fitThenClip = false,
   interactive,
+  sourceDefinitionId,
   className,
 }: {
   text: string;
   fitFull?: boolean;
   fitThenClip?: boolean;
   interactive: boolean;
+  sourceDefinitionId?: string;
   className: string;
 }) {
   const ref = useRef<HTMLSpanElement>(null);
@@ -243,7 +245,7 @@ function FittedCardRulesView({
       data-truncated={String(nativeClip)}
       data-full-text={text}
     >
-      <CardRulesText text={text} interactive={interactive} />
+      <CardRulesText text={text} interactive={interactive} sourceDefinitionId={sourceDefinitionId} />
     </span>
   );
 }

@@ -162,7 +162,7 @@ export function CardDetailDialog({
                 <div>
                   <p className="text-[10px] font-black tracking-wider text-neutral-500">카드 효과</p>
                   <p className="mt-2 whitespace-pre-wrap leading-6 text-neutral-200">
-                    <CardRulesText text={getVisibleCardRulesText(card.text ?? "", card.keywords ?? []) || "효과 없음"} />
+                    <CardRulesText sourceDefinitionId={card.id} text={getVisibleCardRulesText(card.text ?? "", card.keywords ?? []) || "효과 없음"} />
                   </p>
                 </div>
                 <CardIntroduction lore={card.lore}/>

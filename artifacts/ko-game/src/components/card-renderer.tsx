@@ -527,10 +527,10 @@ export function CardRenderer({
           >
             {size === "hand" && <span className="ko-hand-rules-tags" aria-hidden="true">{(() => { const line = handTagLine(displayRulesText); return line ? <i>{line}</i> : <i data-plain>{displayRulesText.trim() ? (cardType === "TECHNIQUE" ? "기술" : "효과") : "효과 없음"}</i>; })()}</span>}
             {fitRules ? <FittedCardRules
-              text={displayRulesText || "효과 없음"} fitFull={fullRules} fitThenClip={clipRules} interactive={size !== "board" && highlight !== "target"}
+              text={displayRulesText || "효과 없음"} sourceDefinitionId={cardId} fitFull={fullRules} fitThenClip={clipRules} interactive={size !== "board" && highlight !== "target"}
               className={`w-full drop-shadow-[0_1px_2px_rgba(0,0,0,0.95)] ${size === "detail" ? "text-[16px]" : size === "admin" ? "text-[10px]" : "text-[8px]"} leading-tight`}
             /> : <span className={`line-clamp-6 w-full font-bold drop-shadow-[0_1px_2px_rgba(0,0,0,0.95)] ${rulesClass}`}>
-              <CardRulesText text={displayRulesText || "효과 없음"} interactive={size !== "board" && highlight !== "target"}/>
+              <CardRulesText text={displayRulesText || "효과 없음"} sourceDefinitionId={cardId} interactive={size !== "board" && highlight !== "target"}/>
             </span>}
           </div>
         )}

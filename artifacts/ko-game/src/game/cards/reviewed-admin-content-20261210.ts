@@ -79,9 +79,19 @@ const valterius: StructuredTarget = {
   count: 100,
   filter: { definitionRef: { id: VALTERIUS } },
 };
+/** 복제의 등장 발동은 기본 규칙이다. 중복 안내 문장의 유무로 효과가 달라지지 않는다. */
+function textCopyRule(text:string):string {
+  return text.replace(/\((?:등장|출현)\s*효과일\s*경우\s*즉시\s*발동시킵니다\.?\)/gu,'').replace(/\s/gu,'').replace(/^출현[:：]/u,'등장:');
+}
+const FIELD_COPY_RULES = [
+  {text:TEXTS['5947a530-edb1-40da-9de8-57b32f9b180d'],copies:[{owner:'SELF',direction:'DESC'},{owner:'ENEMY',direction:'DESC'}]},
+  {text:TEXTS['198d8746-11f7-48c0-8933-feb4f69e6c2e'],copies:[{owner:'SELF',direction:'ASC'}]},
+].map(rule=>({...rule,text:textCopyRule(rule.text)}));
 export function reviewedDecember10Abilities(
   card: PublishedCardRecord,
 ): CardAbility[] | null {
+  const copiedRule=card.cardType==='WRESTLER'?FIELD_COPY_RULES.find(rule=>rule.text===textCopyRule(card.text)):undefined;
+  if(copiedRule)return enter(...copiedRule.copies.map(config=>op('COPY_FIELD_TEXT',undefined,config)));
   if (
     !TEXTS[card.id] ||
     TEXTS[card.id].replace(/\s/gu, "") !== card.text.replace(/\s/gu, "")

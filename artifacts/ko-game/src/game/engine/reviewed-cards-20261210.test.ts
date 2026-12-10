@@ -824,3 +824,18 @@ test("리타이어되지 않은 대상의 수치나 회피를 공짜로 흡수�
   assert.equal(n.players[0].board[0]?.dodgeCharges, source.dodgeCharges);
   assert.ok(n.players[0].board[1]);
 });
+
+test('복제 설명에서 등장 즉시 발동 괄호를 빼도 같은 엔진 효과가 연결되고 새 등장만 한 번 실행한다',()=>{
+ const donor={...base,id:'implicit-entry-gold',cost:8,abilities:[{trigger:'ENTER_FIELD' as const,effects:[{type:'GAIN_GOLD' as const,amount:3}]}]};
+ for(const name of ['디 어쏘리티 조킹루이지','루나 MK. 카피캣']){
+  const record=records.find(r=>r.name===name)!;
+  const shorter={...record,text:record.text.replaceAll('(등장 효과일 경우 즉시 발동시킵니다.)','')};
+  const definition=cardRecordToDefinition(shorter);assert.deepEqual(definition.abilities,named(name).abilities);
+  const s=setup([donor,definition]);put(s,donor,0,1);const n=play(s,definition);assert.equal(n.players[0].currentGold,100-definition.cost+3);assert.ok(!n.targetingState);
+ }
+});
+test('동일한 필드 복제 규칙의 새 카드도 안내 문장 없이 등장 효과가 발동한다',()=>{
+ const record=records.find(r=>r.name==='루나 MK. 카피캣')!;
+ const d=cardRecordToDefinition({...record,id:'new-copy-template',name:'검증 새 복제 카드',text:record.text.replaceAll('(등장 효과일 경우 즉시 발동시킵니다.)','').replace(/^등장:/,'출현:')});
+ const donor={...base,id:'new-copy-entry',cost:9,abilities:[{trigger:'ENTER_FIELD' as const,effects:[{type:'GAIN_GOLD' as const,amount:2}]}]},s=setup([donor,d]);put(s,donor,0,1);const n=play(s,d);assert.equal(n.players[0].currentGold,100-d.cost+2);assert.equal(n.players[0].board[0]?.grantedText?.abilities.length,1);
+});
