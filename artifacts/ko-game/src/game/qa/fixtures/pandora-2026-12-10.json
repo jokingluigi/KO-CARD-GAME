@@ -1,0 +1,334 @@
+{
+  "generatedAt": "2026-12-10T02:21:59.666Z",
+  "cards": [
+    {
+      "id": "393dbf7c-7f61-418a-ba1a-4726500ab0aa",
+      "name": "판도라",
+      "cardType": "WRESTLER",
+      "cost": 3,
+      "attack": 2,
+      "health": 2,
+      "text": "등장:선택한 적 선수에게 1 데미지를 줍니다.\n핀폴:이 카드에게 +1/+1를 부여합니다. 만약에 아군 필드에 '디 어쏘리티' 태그가 있는 카드가 있었다면 해당 카드들에게도 +1/+1을 부여합니다.",
+      "rarity": "EPIC",
+      "isStarterGrant": false,
+      "keywords": [],
+      "tags": [
+        "실험체",
+        "디 어쏘리티",
+        "레이디",
+        "KO"
+      ],
+      "isToken": false,
+      "isChampionToken": false,
+      "effectId": null,
+      "effectConfig": {},
+      "imageDisplayMode": "COVER",
+      "imageScale": 0.77,
+      "imagePositionX": 37.4389,
+      "imagePositionY": 51.0376,
+      "entranceAudioVolume": 100,
+      "entranceAudioEnabled": false,
+      "status": "PUBLISHED",
+      "version": 18,
+      "createdAt": "2026-09-17T11:34:43.323Z",
+      "updatedAt": "2026-12-02T12:08:53.649Z"
+    },
+    {
+      "id": "c7862e59-7691-4f5d-a518-81175f956fab",
+      "name": "대폭주",
+      "cardType": "TECHNIQUE",
+      "cost": 3,
+      "attack": 0,
+      "health": 0,
+      "text": "상대 선수 카드 1장을 파괴합니다. 그리고 '판도라(폭주)'를 소환해서 파괴한 카드의 공격력과 체력의 반만큼 해당 카드에게 부여합니다. 그리고 챔피언을 '판도라(폭주)'로 변경합니다.",
+      "rarity": "CHAMPION",
+      "isStarterGrant": false,
+      "keywords": [],
+      "tags": [
+        "피니셔"
+      ],
+      "isToken": true,
+      "isChampionToken": true,
+      "effectId": null,
+      "effectConfig": {
+        "effectText": "상대 선수 카드 1장을 파괴합니다. 그리고 '판도라(폭주)'를 소환해서 파괴한 카드의 공격력과 체력의 반 만큼 부여합니다."
+      },
+      "imageDisplayMode": "COVER",
+      "imageScale": 1,
+      "imagePositionX": 47.9858,
+      "imagePositionY": 100,
+      "entranceAudioVolume": 100,
+      "entranceAudioEnabled": false,
+      "status": "PUBLISHED",
+      "version": 8,
+      "createdAt": "2026-11-11T00:53:32.224Z",
+      "updatedAt": "2026-12-09T02:45:06.060Z"
+    },
+    {
+      "id": "4ad681e3-6ed6-4651-8107-4b24adddd753",
+      "name": "하녀 판도라",
+      "cardType": "WRESTLER",
+      "cost": 4,
+      "attack": 1,
+      "health": 4,
+      "text": "핀폴:'늑대인간 판도라'로 변신합니다.",
+      "rarity": "LEGENDARY",
+      "isStarterGrant": false,
+      "keywords": [
+        "SURPRISE"
+      ],
+      "tags": [
+        "실험체",
+        "레이디",
+        "디 어쏘리티"
+      ],
+      "isToken": false,
+      "isChampionToken": false,
+      "effectId": null,
+      "effectConfig": {},
+      "imageDisplayMode": "COVER",
+      "imageScale": 0.84,
+      "imagePositionX": 50,
+      "imagePositionY": 64,
+      "entranceAudioVolume": 100,
+      "entranceAudioEnabled": true,
+      "status": "PUBLISHED",
+      "version": 19,
+      "createdAt": "2026-09-23T16:54:10.149Z",
+      "updatedAt": "2026-12-02T17:09:53.990Z"
+    },
+    {
+      "id": "b6b6247d-4e98-4cfb-8fa6-5479afec48f3",
+      "name": "늑대인간 판도라",
+      "cardType": "WRESTLER",
+      "cost": 4,
+      "attack": 3,
+      "health": 4,
+      "text": "턴 종료:선택한 아군 선수 카드를 리타이어시키고 그 카드의 체력과 공격력을 흡수하고 '회피'를 1 얻습니다.",
+      "rarity": "LEGENDARY",
+      "isStarterGrant": false,
+      "keywords": [
+        "DODGE"
+      ],
+      "tags": [
+        "실험체",
+        "레이디",
+        "디 어쏘리티",
+        "빌런"
+      ],
+      "isToken": true,
+      "isChampionToken": false,
+      "effectId": null,
+      "effectConfig": {},
+      "imageDisplayMode": "COVER",
+      "imageScale": 0.87,
+      "imagePositionX": 72.6582,
+      "imagePositionY": 69.4214,
+      "entranceAudioVolume": 100,
+      "entranceAudioEnabled": false,
+      "status": "PUBLISHED",
+      "version": 25,
+      "createdAt": "2026-09-23T16:56:11.098Z",
+      "updatedAt": "2026-12-02T17:13:15.631Z"
+    },
+    {
+      "id": "eaefcf6c-575d-4482-aaad-98b54561b49a",
+      "name": "판도라(폭주)",
+      "cardType": "WRESTLER",
+      "cost": 6,
+      "attack": 4,
+      "health": 6,
+      "text": "이 카드는 자신이 리타이어 혹은 파괴시킨 선수의 공격력과 최대 체력의 절반을 흡수합니다.",
+      "rarity": "CHAMPION",
+      "isStarterGrant": false,
+      "keywords": [
+        "RUSH"
+      ],
+      "tags": [
+        "실험체",
+        "디 어쏘리티",
+        "빌런",
+        "레이디"
+      ],
+      "isToken": true,
+      "isChampionToken": true,
+      "effectId": null,
+      "effectConfig": {
+        "effectText": "이 카드는 자신이 리타이어 혹은 파괴 시킨 선수의 공격력과 최대 체력의 절반을 흡수합니다."
+      },
+      "imageDisplayMode": "COVER",
+      "imageScale": 0.84,
+      "imagePositionX": 50,
+      "imagePositionY": 50,
+      "entranceAudioVolume": 100,
+      "entranceAudioEnabled": false,
+      "status": "PUBLISHED",
+      "version": 43,
+      "createdAt": "2026-09-11T10:53:53.394Z",
+      "updatedAt": "2026-12-09T02:45:33.181Z"
+    }
+  ],
+  "champions": [
+    {
+      "id": "57d906c3-80ab-4ed9-8f0d-cbf049d51df6",
+      "name": "판도라(폭주)",
+      "description": "",
+      "imageDisplayMode": "COVER",
+      "imageScale": 1,
+      "imagePositionX": 50,
+      "imagePositionY": 50,
+      "questCompletedPortraitEnabled": true,
+      "maxHealth": 20,
+      "abilityName": "",
+      "abilityCost": 1,
+      "abilityText": "자신이 선택한 선수 카드에게 2 데미지를 줍니다. 핀폴로 처치했다면 체력을 2 회복합니다.",
+      "gameStartAbilityName": null,
+      "gameStartAbilityText": null,
+      "gameStartAbilityEffects": null,
+      "abilityEffects": {
+        "effects": [
+          {
+            "action": "DAMAGE",
+            "target": {
+              "zone": "BOARD",
+              "count": 1,
+              "owner": "ALL",
+              "cardType": "WRESTLER",
+              "selection": "PLAYER_CHOICE"
+            },
+            "values": {
+              "amount": 1
+            },
+            "trigger": "ENTER_FIELD"
+          }
+        ]
+      },
+      "hasQuest": false,
+      "questName": null,
+      "questText": null,
+      "questCondition": null,
+      "questProgressRequired": 8,
+      "questRewardText": null,
+      "questRewardEffects": {
+        "effects": [
+          {
+            "action": "UPGRADE_CHAMPION_ABILITY",
+            "trigger": "ENTER_FIELD"
+          },
+          {
+            "action": "SUMMON",
+            "values": {
+              "count": 1,
+              "definitionRef": {
+                "id": "eaefcf6c-575d-4482-aaad-98b54561b49a"
+              }
+            },
+            "trigger": "ENTER_FIELD"
+          }
+        ]
+      },
+      "upgradedAbilityName": null,
+      "upgradedAbilityCost": 1,
+      "upgradedAbilityText": null,
+      "upgradedAbilityEffects": null,
+      "championTokenDefinitionId": "eaefcf6c-575d-4482-aaad-98b54561b49a",
+      "championTokenEffectText": null,
+      "championTokenEffectEffects": null,
+      "abilityAudioVolume": 100,
+      "questCompleteAudioVolume": 100,
+      "questCompleteAudioEnabled": true,
+      "usageType": "QUEST_ONLY",
+      "status": "DRAFT",
+      "isCraftable": false,
+      "isStarterGrant": false,
+      "version": 32,
+      "createdAt": "2026-12-07T01:39:15.644Z",
+      "updatedAt": "2026-12-09T18:04:01.829Z"
+    },
+    {
+      "id": "bcffab96-f61f-497e-b60b-de5a869837d3",
+      "name": "판도라",
+      "description": "",
+      "imageDisplayMode": "COVER",
+      "imageScale": 1,
+      "imagePositionX": 50,
+      "imagePositionY": 50,
+      "questCompletedPortraitEnabled": true,
+      "maxHealth": 20,
+      "abilityName": "불안한 일격",
+      "abilityCost": 1,
+      "abilityText": "자신이 선택한 선수 카드에게 1 데미지를 줍니다. 핀폴로 처치했다면 체력을 2 회복합니다.",
+      "gameStartAbilityName": null,
+      "gameStartAbilityText": null,
+      "gameStartAbilityEffects": null,
+      "abilityEffects": {
+        "effects": [
+          {
+            "action": "DAMAGE",
+            "target": {
+              "zone": "BOARD",
+              "count": 1,
+              "owner": "ALL",
+              "cardType": "WRESTLER",
+              "selection": "PLAYER_CHOICE"
+            },
+            "values": {
+              "amount": 1
+            },
+            "trigger": "ENTER_FIELD"
+          }
+        ]
+      },
+      "hasQuest": true,
+      "questName": "폭주의 조짐",
+      "questText": "상대 선수 카드를 핀폴로 8회 리타이어시키기",
+      "questCondition": {
+        "event": "WRESTLER_RETIRED",
+        "cardType": "WRESTLER",
+        "finisher": {
+          "delivery": "HAND",
+          "cardDefinitionId": "c7862e59-7691-4f5d-a518-81175f956fab"
+        },
+        "required": 8,
+        "sourceActionType": "USE_CHAMPION_ABILITY"
+      },
+      "questProgressRequired": 8,
+      "questRewardText": "고유 능력을 강화시키고, '챔피언 판도라(폭주)'를 필드에 소환합니다.",
+      "questRewardEffects": {
+        "effects": [
+          {
+            "action": "UPGRADE_CHAMPION_ABILITY",
+            "trigger": "ENTER_FIELD"
+          },
+          {
+            "action": "SUMMON",
+            "values": {
+              "count": 1,
+              "definitionRef": {
+                "id": "eaefcf6c-575d-4482-aaad-98b54561b49a"
+              }
+            },
+            "trigger": "ENTER_FIELD"
+          }
+        ]
+      },
+      "upgradedAbilityName": null,
+      "upgradedAbilityCost": 1,
+      "upgradedAbilityText": null,
+      "upgradedAbilityEffects": null,
+      "championTokenDefinitionId": "eaefcf6c-575d-4482-aaad-98b54561b49a",
+      "championTokenEffectText": null,
+      "championTokenEffectEffects": null,
+      "abilityAudioVolume": 100,
+      "questCompleteAudioVolume": 100,
+      "questCompleteAudioEnabled": true,
+      "usageType": "STANDARD",
+      "status": "PUBLISHED",
+      "isCraftable": true,
+      "isStarterGrant": false,
+      "version": 51,
+      "createdAt": "2026-09-10T14:28:37.673Z",
+      "updatedAt": "2026-12-09T18:04:35.344Z"
+    }
+  ]
+}
