@@ -78,16 +78,18 @@ test("프로젝트 P만 리타이어 후 남은 체력 흡수로 구체화하며
     RULES_GLOSSARY["흡수"],
   );
 });
-test("발테리우스 강화의 실제 장소만 안내한다", () => {
+test("어디에 있든은 공통·발테리우스 설명 모두 덱·손패·필드를 명시한다", () => {
+  assert.match(rulesGlossaryHelp("어디에 있든")!.text, /덱·손패·필드/);
+  assert.match(rulesGlossaryHelp("어디에 있든")!.text, /묘지나 전투에서 제거된 카드는 포함하지 않/);
   assert.match(
     rulesGlossaryHelp("어디에 있든", "f954e9f9-8fbe-452b-9ec3-1718e52dae0c")!
       .text,
-    /손패·덱·필드/,
+    /덱·손패·필드/,
   );
   assert.match(
     rulesGlossaryHelp("어디에 있든", "f954e9f9-8fbe-452b-9ec3-1718e52dae0c")!
       .text,
-    /묘지와 소멸한 카드는 포함하지 않/,
+    /묘지나 전투에서 제거된 카드는 포함하지 않/,
   );
 });
 test("긴 용어 우선 인식·인용 카드 이름 유지·원문 보존", () => {
