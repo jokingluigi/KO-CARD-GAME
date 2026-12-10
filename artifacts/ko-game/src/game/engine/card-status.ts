@@ -3,7 +3,7 @@ import {getCardDefinition} from '../cards/test-cards';
 import { draftBaseline } from '../cards/draft-mutation';
 import type { ActionResult } from '../actions/types';
 import { actionFailure, actionSuccess } from '../actions/types';
-import type { CardInstanceId } from '../cards/types';
+import type { CardInstance, CardInstanceId } from '../cards/types';
 import { getActiveAbility, hasMandatoryPlayerChoice, resolveActiveAbility } from '../effects/effect-engine';
 import type { GameState } from '../types/game-state';
 import { validateCurrentPlayer } from './turn-system';
@@ -35,8 +35,9 @@ export function isCardSilenceImmune(state:GameState,card:NonNullable<GameState['
 export function silenceCard(
   state: GameState,
   cardInstanceId: CardInstanceId,
+  zones:readonly string[]=['BOARD'],
 ): GameState {
-  return updateBoardCard(state, cardInstanceId, (card) => {
+  const update=(card:CardInstance):CardInstance=>{
     if (isCardSilenceImmune(state,card)) return card;
     const definition = state.cardPool?.find(item => item.id === card.definitionId);
     const draft = card.draftMutation ? draftBaseline(card, definition) : undefined;
@@ -60,7 +61,12 @@ export function silenceCard(
       countdownResolved: undefined,
       countdownLastTickTurn: undefined,
     };
-  });
+  };
+  return {...state,players:state.players.map(player=>({...player,
+    board:zones.includes('BOARD')?player.board.map(card=>card?.instanceId===cardInstanceId?update(card):card) as typeof player.board:player.board,
+    hand:zones.includes('HAND')?player.hand.map(card=>card.instanceId===cardInstanceId?update(card):card):player.hand,
+    deck:zones.includes('DECK')?player.deck.map(card=>card.instanceId===cardInstanceId?update(card):card):player.deck,
+  }))};
 }
 
 /**

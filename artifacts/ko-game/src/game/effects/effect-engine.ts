@@ -1,3 +1,4 @@
+import {isVariableTargetSelection} from './target-selection';
 import {activeBattlefieldEffect} from '../engine/battlefield';
 import {hasVacantBoardSlot, firstVacantBoardSlot} from '../engine/board-capacity';
 import { effectCanPinfall } from '../engine/pinfall';
@@ -1046,6 +1047,12 @@ function statChangeEvents(
   duration?: EffectDuration,
 ): GameState['events'] {
   const beforeCards = new Map(allCardsWithOwners(beforeState).map(({ card }) => [card.instanceId, card]));
+  const recordedGrowth = new Map<string, number>();
+  for (const event of afterState.events.slice(beforeState.events.length)) {
+    if (event.reason !== 'HEALING_ALLY_GROWTH' || event.target?.type !== 'CARD') continue;
+    const key = `${event.target.cardInstanceId}:${event.stat}`;
+    recordedGrowth.set(key, (recordedGrowth.get(key) ?? 0) + (event.delta ?? 0));
+  }
   return allCardsWithOwners(afterState).flatMap(({ ownerId, card }) => {
     const before = beforeCards.get(card.instanceId);
     if (!before) return [];
@@ -1057,7 +1064,10 @@ function statChangeEvents(
     ];
     return fields.flatMap(([field, stat]) => {
       const previous = before[field];
-      const next = card[field];
+      let next = card[field];
+      // 회복 후 별도 카드가 부여한 체력 증가는 이미 그 카드의 출처로 기록했다.
+      const separatelyRecorded = recordedGrowth.get(`${card.instanceId}:${stat}`) ?? 0;
+      if(typeof next==='number')next-=separatelyRecorded;
       if (typeof previous !== 'number' || typeof next !== 'number' || previous === next) return [];
       return [{
         type: 'STAT_CHANGED' as const,
@@ -1965,7 +1975,7 @@ export function resolvePendingEffects(state: GameState): GameState {
       }
       return { ...next, targetingState: { ...pending, effectIndex: index, selectedTargetIds: [], lastTargetIds: last, validTargetIds, minTargets, maxTargets, mandatory: !effect.target.optionalTarget, cancelable: Boolean(effect.target.optionalTarget) } };
     }
-    const ids = effect.type === 'STRUCTURED' && effect.target?.selection === 'SAME_TARGET' ? last : undefined;
+    const ids = effect.type==='STRUCTURED'&&effect.values?.fixedTargetInstanceId?[effect.values.fixedTargetInstanceId]:effect.type === 'STRUCTURED' && effect.target?.selection === 'SAME_TARGET' ? last : undefined;
     // Automatic effects do not pass through selectEffectTarget, so advance the
     // active frame before applying them. Otherwise a nested damage trigger sees
     // the same unresolved effect and re-enters resolvePendingEffects forever.
@@ -2117,7 +2127,7 @@ export function selectEffectTarget(state: GameState, targetId: string): GameStat
   }
   const effect = pending.effects[pending.effectIndex];
   const source = pending.sourceCard ?? sourceInState(state, pending.sourceInstanceId);
-  const variable=(pending.minTargets>0 && pending.maxTargets>pending.minTargets);
+  const variable=(isVariableTargetSelection(pending));
   const confirming=variable&&targetId==='effect:confirm';
   if(!source||!effect||(!confirming&&!pending.validTargetIds.includes(targetId)))return state;
   if(variable&&!confirming){const selected=pending.selectedTargetIds.includes(targetId)?pending.selectedTargetIds.filter(id=>id!==targetId):[...pending.selectedTargetIds,targetId];if(selected.length>pending.maxTargets)return state;return {...state,targetingState:{...pending,selectedTargetIds:selected}};}
@@ -2140,7 +2150,7 @@ export function selectEffectTarget(state: GameState, targetId: string): GameStat
 export function cancelEffectTargeting(state: GameState): GameState {
   const pending = state.targetingState;
   if (!pending) return state;
-  if (pending.championChoice || pending.catalogChoice || (pending.minTargets>0 && pending.maxTargets>pending.minTargets) || hasPendingProgram(state) || (hasPendingFinisherCast(state) && !pending.cancelable) || pending.handAddition || pending.championRewardReplacement || (pending.fusion && pending.fusion.stage !== 'CHOOSE')) return state;
+  if (pending.championChoice || pending.catalogChoice || (isVariableTargetSelection(pending)) || hasPendingProgram(state) || (hasPendingFinisherCast(state) && !pending.cancelable) || pending.handAddition || pending.championRewardReplacement || (pending.fusion && pending.fusion.stage !== 'CHOOSE')) return state;
   if (hasCommittedFusion(pending) && !pending.cancelable) return state;
   if (pending.playRollback) return pending.playRollback;
   if (pending.phase === 'PRE_COMMIT') return { ...state, targetingState: undefined };
@@ -2761,7 +2771,7 @@ function applyEffectInternal(
         const selectedIds = chosenTargetInstanceIds ?? [];
         return selectedIds.reduce((nextState, selectedId) => {
           const owner = nextState.players.find((player) =>
-            player.id === selectedId || player.board.some((card) => card?.instanceId === selectedId),
+            player.id === selectedId || cardsInZones(player,zones).some(card=>card.instanceId===selectedId),
           );
           if (!owner) return nextState;
           return applyEffect(
@@ -3282,7 +3292,7 @@ function applyEffectInternal(
     if (effect.action === 'RETIRE') {
       return targets.reduce((nextState, targetCard) => {
         const owner = nextState.players.find((player) => player.id === targetOwner);
-        const current = owner?.board.find((card) => card?.instanceId === targetCard.instanceId);
+        const current = owner?.board.find((card) => card?.instanceId === targetCard.instanceId) ?? (zones.includes('HAND')?owner?.hand.find(card=>card.instanceId===targetCard.instanceId):undefined);
         if (!owner || !current || current.isTrainingDummy) return nextState;
         const replaced=replaceRetirement(nextState,targetOwner,current,sourceContextFor(playerId,sourceCard,triggerContext,nextState.events.length),sourceCard.instanceId);
         if(replaced!==nextState)return effect.values?.captureStats ? withLastAggregatedStats(replaced,{attack:current.currentAttack,health:Math.max(0,current.currentHealth)}) : replaced;
@@ -3297,11 +3307,12 @@ function applyEffectInternal(
           players: nextState.players.map((player) => player.id !== targetOwner ? player : {
             ...player,
             board: player.board.map((card) => card?.instanceId === current.instanceId ? null : card) as typeof player.board,
+            hand:player.hand.filter(card=>card.instanceId!==current.instanceId),
              graveyard: [...player.graveyard, resetCardForGraveyard(current)],
           }),
           events: [...nextState.events, {
             type: 'CARD_RETIRED' as const, cardDefinitionId: current.definitionId, playerId: targetOwner, cardInstanceId: current.instanceId, cardType: current.cardType ?? 'WRESTLER',
-            boardSlot: current.boardSlot!, source: { type: 'CARD' as const, cardInstanceId: sourceCard.instanceId },
+            boardSlot: current.boardSlot??undefined, source: { type: 'CARD' as const, cardInstanceId: sourceCard.instanceId },
             target: { type: 'CARD' as const, cardInstanceId: current.instanceId }, reason: 'RETIRE' as const,
             targetSnapshot: {
               playerId: targetOwner,
@@ -3668,7 +3679,7 @@ function applyEffectInternal(
       return damaged;
     }
     if (effect.action === 'SILENCE') {
-      return [...ids].reduce((nextState, id) => silenceCard(nextState, id), state);
+      return [...ids].reduce((nextState, id) => silenceCard(nextState, id,zones), state);
     }
     if (effect.action === 'ADD_AGGREGATED_ATTACK') {
       const aggregate = state.lastAggregatedStats ?? state.targetingState?.lastAggregatedStats ?? lastRetiredSnapshot(state);

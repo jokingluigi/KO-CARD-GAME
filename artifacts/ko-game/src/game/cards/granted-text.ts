@@ -6,6 +6,7 @@ import type { CardInstance, CardDefinition } from './types';
 
 export interface GrantedCardText {
   contentRule?: import("./new-card-effects").NewCardRule;
+  contentRules?:import('./new-card-effects').NewCardRule[];
   armor?: number;
   dodgeCharges?: number;
   countdownTurns?: number;
@@ -80,4 +81,15 @@ export function removeGrantedCardText(card: CardInstance): CardInstance {
     dodgeAvailable: false,
     dodgeCharges: 0,
   };
+}
+
+/** 두 번 복제한 글을 한 겹에 누적한다. 원래 글과 수치는 덮어쓰지 않는다. */
+export function appendGrantedCardText(card:CardInstance,definition:Parameters<typeof grantCardText>[1],turn?:number):CardInstance{
+ const granted=grantCardText(card,definition,turn),before=card.grantedText,after=granted.grantedText;
+ if(!before||!after)return granted;
+ return {...granted,
+  ...(before.keywords.includes('COUNTDOWN')&&!after.keywords.includes('COUNTDOWN')?{countdownRemaining:card.countdownRemaining,countdownResolved:card.countdownResolved,countdownLastTickTurn:card.countdownLastTickTurn}:{}),
+  grantedText:{...before,...after,dodgeCharges:after.keywords.includes('DODGE')?after.dodgeCharges:before.dodgeCharges,
+   contentRules:[...new Set([...(before.contentRules??[]),...(before.contentRule?[before.contentRule]:[]),...(after.contentRule?[after.contentRule]:[])])],
+   abilities:[...before.abilities,...after.abilities],keywords:[...new Set([...before.keywords,...after.keywords])],rulesText:before.rulesText+'\n'+after.rulesText}};
 }

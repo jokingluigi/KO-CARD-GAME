@@ -1,3 +1,4 @@
+import {isVariableTargetSelection} from '../game/effects/target-selection';
 import type { OnlineActionPayload } from "./online-match-protocol";
 
 function hasPlayerChoiceTarget(value: unknown): boolean {
@@ -49,5 +50,5 @@ export function shouldResyncAfterActionRejection(
 }
 /** Confirmation is an action for an existing multi-picker, never a card identifier. */
 export function acceptsEffectSelection(targeting: {active:boolean;validTargetIds:string[];minTargets:number;maxTargets:number;selectedTargetIds:string[]}|undefined,targetId:string):boolean {
- return Boolean(targeting?.active && (targeting.validTargetIds.includes(targetId) || targetId==='effect:confirm' && (targeting.minTargets>0 && targeting.maxTargets>targeting.minTargets) && targeting.selectedTargetIds.length>=targeting.minTargets));
+ return Boolean(targeting?.active && (targeting.validTargetIds.includes(targetId) || targetId==='effect:confirm' && (isVariableTargetSelection(targeting)) && targeting.selectedTargetIds.length>=targeting.minTargets));
 }

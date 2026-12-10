@@ -229,6 +229,7 @@ export interface CardInstance {
   /** Executable text copied from a published match CardDefinition. */
   grantedText?: {
     contentRule?: import("./new-card-effects").NewCardRule;
+    contentRules?:import('./new-card-effects').NewCardRule[];
     armor?: number;
     countdownTurns?: number;
     dodgeCharges?: number;

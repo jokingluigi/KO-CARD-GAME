@@ -1,3 +1,4 @@
+import {isVariableTargetSelection} from '../game/effects/target-selection';
 import {waveDelays} from './effect-missile-model';
 import {preloadFx} from './fx-particles';
 import {presentationIdentity} from '../lib/presentation-identity';
@@ -404,7 +405,7 @@ export function GameStatePreview({
       if (tutorialStep !== null) setTutorialStep(null);
       else if (openGraveyardPlayerId) setOpenGraveyardPlayerId(null);
       else if (settingsOpen) { setSettingsOpen(false); setSurrenderConfirming(false); }
-      else if (state.targetingState?.active) {if((!(state.targetingState?.catalogChoice || state.targetingState?.championChoice) && !((state.targetingState!.minTargets>0 && state.targetingState!.maxTargets>state.targetingState!.minTargets)) && !hasPendingProgram(state) && (!hasPendingFinisherCast(state) || state.targetingState?.cancelable))&&!state.targetingState.finisherChoice&&!state.targetingState.handAddition&&!state.targetingState.championRewardReplacement&&(!hasCommittedFusion(state.targetingState)||state.targetingState.cancelable))onCancelEffectTargeting();}
+      else if (state.targetingState?.active) {if((!(state.targetingState?.catalogChoice || state.targetingState?.championChoice) && !((isVariableTargetSelection(state.targetingState))) && !hasPendingProgram(state) && (!hasPendingFinisherCast(state) || state.targetingState?.cancelable))&&!state.targetingState.finisherChoice&&!state.targetingState.handAddition&&!state.targetingState.championRewardReplacement&&(!hasCommittedFusion(state.targetingState)||state.targetingState.cancelable))onCancelEffectTargeting();}
       else if (selectedCardId) onSelectCard(selectedCardId);
       else if (selectedAttackerId) onSelectAttacker(selectedAttackerId);
     };
@@ -1186,8 +1187,7 @@ export function GameStatePreview({
     state.status === "IN_PROGRESS" && effectTargeting &&
     state.targetingState?.playerId === me.id &&
     ((state.targetingState.catalogChoice || state.targetingState.championChoice) ||
-      (state.targetingState.minTargets > 0 &&
-        state.targetingState.maxTargets > state.targetingState.minTargets)),
+      (isVariableTargetSelection(state.targetingState))),
   );
   const validEffectTargetIds = new Set(state.targetingState?.playerId === me.id ? state.targetingState.validTargetIds : []);
   const choiceProgress=targetChoiceProgress(state);
@@ -1586,7 +1586,7 @@ export function GameStatePreview({
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_rgba(26,26,36,0.08)_0%,_rgba(5,5,5,0.18)_100%)]" />
       </div>
 
-      <div data-effect-targeting={Boolean(effectTargeting&&state.targetingState?.playerId===me.id)} data-hand-selection={Boolean(selectedCardId)} data-active-side={isMyTurn ? "player" : "opponent"} data-targeting={Boolean(effectTargeting || selectedAttackerId)} onClick={event=>{const target=event.target as Element;if(target!==event.currentTarget&&!target.matches('.ko-opponent-board-row,.ko-player-board-row,.ko-board-cards'))return;if(effectTargeting){if((!(state.targetingState?.catalogChoice || state.targetingState?.championChoice) && !((state.targetingState!.minTargets>0 && state.targetingState!.maxTargets>state.targetingState!.minTargets)) && !hasPendingProgram(state) && (!hasPendingFinisherCast(state) || state.targetingState?.cancelable))&&!state.targetingState!.finisherChoice&&!state.targetingState!.handAddition&&!state.targetingState!.championRewardReplacement&&(!hasCommittedFusion(state.targetingState)||state.targetingState!.cancelable))onCancelEffectTargeting();}else if(selectedCardId)onSelectCard(selectedCardId);else if(selectedAttackerId)onSelectAttacker(selectedAttackerId);}} data-critical={me.health > 0 && me.health <= 5} className={`ko-game-stage ko-caption-stage ${blackGold ? "ko-champion-arena" : ""} relative mx-auto flex min-h-[100dvh] w-full max-w-5xl flex-1 flex-col justify-between pb-0 pt-2 md:h-[100dvh] md:min-h-0 md:pt-4 `} style={{
+      <div data-effect-targeting={Boolean(effectTargeting&&state.targetingState?.playerId===me.id)} data-hand-selection={Boolean(selectedCardId)} data-active-side={isMyTurn ? "player" : "opponent"} data-targeting={Boolean(effectTargeting || selectedAttackerId)} onClick={event=>{const target=event.target as Element;if(target!==event.currentTarget&&!target.matches('.ko-opponent-board-row,.ko-player-board-row,.ko-board-cards'))return;if(effectTargeting){if((!(state.targetingState?.catalogChoice || state.targetingState?.championChoice) && !((isVariableTargetSelection(state.targetingState))) && !hasPendingProgram(state) && (!hasPendingFinisherCast(state) || state.targetingState?.cancelable))&&!state.targetingState!.finisherChoice&&!state.targetingState!.handAddition&&!state.targetingState!.championRewardReplacement&&(!hasCommittedFusion(state.targetingState)||state.targetingState!.cancelable))onCancelEffectTargeting();}else if(selectedCardId)onSelectCard(selectedCardId);else if(selectedAttackerId)onSelectAttacker(selectedAttackerId);}} data-critical={me.health > 0 && me.health <= 5} className={`ko-game-stage ko-caption-stage ${blackGold ? "ko-champion-arena" : ""} relative mx-auto flex min-h-[100dvh] w-full max-w-5xl flex-1 flex-col justify-between pb-0 pt-2 md:h-[100dvh] md:min-h-0 md:pt-4 `} style={{
         '--shake-direction': attackAnimation?.geometry
           ? Math.sign(attackAnimation.geometry.target.left - attackAnimation.geometry.source.left) || 1
           : 1,
@@ -1771,10 +1771,10 @@ export function GameStatePreview({
                  {state.targetingState!.fusion?.stage === 'CHOOSE' ? '합체 대상 선택 · 취소하면 카드와 골드 복원' : state.targetingState!.championRewardReplacement ? '준비 완료 토큰 소환: 돌려보낼 아군 선수 1장을 선택하세요' : <>대상 선택 ({state.targetingState!.selectedTargetIds.length}/{state.targetingState!.minTargets})</>}
                  {state.targetingState!.championRewardReplacement && <span className="block">손패가 가득 차면 기존 손패 1장을 골라 버린 뒤 받습니다.</span>}
                  <span className="mt-1 block text-[9px] text-amber-200/80">금색으로 강조된 대상만 선택 가능</span>
-                 {(!(state.targetingState?.catalogChoice || state.targetingState?.championChoice) && !((state.targetingState!.minTargets>0 && state.targetingState!.maxTargets>state.targetingState!.minTargets)) && !hasPendingProgram(state) && (!hasPendingFinisherCast(state) || state.targetingState?.cancelable)) && !state.targetingState!.finisherChoice&&!state.targetingState!.handAddition && !state.targetingState!.championRewardReplacement && (!hasCommittedFusion(state.targetingState) || state.targetingState!.cancelable) && <button type="button" onClick={onCancelEffectTargeting} className="mt-1 block w-full rounded border border-amber-600 px-1 py-0.5 text-[9px]">{choiceProgress?.cancelLabel??'취소'}</button>}
+                 {(!(state.targetingState?.catalogChoice || state.targetingState?.championChoice) && !((isVariableTargetSelection(state.targetingState))) && !hasPendingProgram(state) && (!hasPendingFinisherCast(state) || state.targetingState?.cancelable)) && !state.targetingState!.finisherChoice&&!state.targetingState!.handAddition && !state.targetingState!.championRewardReplacement && (!hasCommittedFusion(state.targetingState) || state.targetingState!.cancelable) && <button type="button" onClick={onCancelEffectTargeting} className="mt-1 block w-full rounded border border-amber-600 px-1 py-0.5 text-[9px]">{choiceProgress?.cancelLabel??'취소'}</button>}
                </div>
              )}
-             {!blackGold && effectTargeting && (!(state.targetingState?.catalogChoice || state.targetingState?.championChoice) && !((state.targetingState!.minTargets>0 && state.targetingState!.maxTargets>state.targetingState!.minTargets)) && !hasPendingProgram(state) && (!hasPendingFinisherCast(state) || state.targetingState?.cancelable)) && !state.targetingState!.finisherChoice&&!state.targetingState!.handAddition && !state.targetingState!.championRewardReplacement && (!hasCommittedFusion(state.targetingState) || state.targetingState!.cancelable) && (
+             {!blackGold && effectTargeting && (!(state.targetingState?.catalogChoice || state.targetingState?.championChoice) && !((isVariableTargetSelection(state.targetingState))) && !hasPendingProgram(state) && (!hasPendingFinisherCast(state) || state.targetingState?.cancelable)) && !state.targetingState!.finisherChoice&&!state.targetingState!.handAddition && !state.targetingState!.championRewardReplacement && (!hasCommittedFusion(state.targetingState) || state.targetingState!.cancelable) && (
                <button type="button" onClick={onCancelEffectTargeting} className="ko-mobile-target-cancel hidden rounded border border-amber-600 text-amber-200">취소</button>
              )}
              <div className="flex items-center justify-between gap-2 border-b border-neutral-800 pb-2 md:flex-col md:items-stretch">
@@ -1850,7 +1850,7 @@ export function GameStatePreview({
               <div className="ko-battle-command-actions">
               {effectTargeting && effectExplanation && <button type="button" onClick={() => setEffectDetails(true)}>효과 설명</button>}
               {confirmEndTurn ? <button type="button" onClick={() => setConfirmEndTurn(false)}>계속 플레이</button>
-                : effectTargeting ? (!(state.targetingState?.catalogChoice || state.targetingState?.championChoice) && !((state.targetingState!.minTargets>0 && state.targetingState!.maxTargets>state.targetingState!.minTargets)) && !hasPendingProgram(state) && (!hasPendingFinisherCast(state) || state.targetingState?.cancelable)) && !state.targetingState!.finisherChoice&&!state.targetingState!.handAddition && !state.targetingState!.championRewardReplacement && (!hasCommittedFusion(state.targetingState) || state.targetingState!.cancelable) && <button type="button" onClick={onCancelEffectTargeting}>{choiceProgress?.cancelLabel??'선택 취소'}</button>
+                : effectTargeting ? (!(state.targetingState?.catalogChoice || state.targetingState?.championChoice) && !((isVariableTargetSelection(state.targetingState))) && !hasPendingProgram(state) && (!hasPendingFinisherCast(state) || state.targetingState?.cancelable)) && !state.targetingState!.finisherChoice&&!state.targetingState!.handAddition && !state.targetingState!.championRewardReplacement && (!hasCommittedFusion(state.targetingState) || state.targetingState!.cancelable) && <button type="button" onClick={onCancelEffectTargeting}>{choiceProgress?.cancelLabel??'선택 취소'}</button>
                 : selectedCardId ? <button type="button" onClick={() => {contextGuide.dismiss();onSelectCard(selectedCardId);}}>선택 취소</button>
                 : selectedAttackerId ? <button type="button" onClick={() => {contextGuide.dismiss();onSelectAttacker(selectedAttackerId);}}>선택 취소</button> : !tutorialGuide&&!controlsSeen&&isMyTurn&&!wrestlerDialogue ? <button type="button" onClick={()=>{setControlsSeen(true);try{localStorage.setItem('ko-controls-hint-v1','done');}catch{}}}>확인</button> : null}
               </div>

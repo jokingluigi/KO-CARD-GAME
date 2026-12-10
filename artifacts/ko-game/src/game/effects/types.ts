@@ -61,6 +61,8 @@ export type CardEffect =
          drawSourceFromDeck?: boolean;
          healthUntilOwnerTurnStart?: boolean;
          targetDefinitionIds?: string[];
+         /** 검토된 연속 처리에서 고정한 인스턴스. 저장·복구 뒤에도 같은 대상을 처리한다. */
+         fixedTargetInstanceId?:string;
          destroyOnLethal?: boolean;
          listener?: StructuredEffectValues["listener"] & {requiresActiveSource?: boolean; damageTarget?: 'PLAYER' | 'CARD'};
          targetAttackBelowSource?: boolean;
@@ -128,6 +130,8 @@ export type CardAbility =
           generatedCardTagBuff?:{tag:string;attack:number;health:number};
           /** 필드에 있는 동안 내가 생성한 카드의 비용 감소(최소값) */
           generatedCostReduction?:{amount:number;minimum:number};
+          /** 아군의 실제 회복 한 번마다 회복한 대상에게 부여하는 체력 증가. */
+          healedAllyHealthGrowth?:number;
           retirementReplacementScope?: 'SOURCE_CAUSED_ENEMY';
           forbiddenKeywords?: CardKeyword[];
           cannotAttackChampionWhileEnemyBoardOccupied?: boolean;

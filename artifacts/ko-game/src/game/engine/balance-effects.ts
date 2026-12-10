@@ -1,4 +1,6 @@
+import {hasCardTag,matchesCardTagFilter} from '../cards/tags';
 import {hasVacantBoardSlot} from './board-capacity';
+import {applyDecember10Effect} from './december10-effects';
 import { damageCanPinfall, isPandoraAbilitySource } from './pinfall';
 import { MAX_HAND_SIZE } from "../rules/constants";
 import type { GameState } from "../types/game-state";
@@ -49,7 +51,9 @@ export type BalanceOperation =
   | "WANTED_REMOVED_NEIGHBORS"
   | "BOUNTY_HUNT"
   | "DAMAGE_ALL_HEAL_PER_RETIRE"
-  | "SHUFFLE_TAGGED_INTO_DECK";
+  | "SHUFFLE_TAGGED_INTO_DECK"
+  | "P_PREPARE_EXPERIMENTS" | "COPY_FIELD_TEXT" | "TRANSFER_ENEMY_ATTACK" | "EXCHANGE_SELECTED_HAND" | "DRAW_NAMED_FROM_DECK"
+  | "P_ABSORB_BATCH" | "P_ABSORB_AFTER_SUMMON" | "P_ABSORB_ONE" | "P_ABSORB_GAIN";
 export type BalanceEffectConfig = {
   operation: BalanceOperation;
   [key: string]: unknown;
@@ -165,6 +169,7 @@ function pool(state: GameState, source: CardInstance, c: BalanceEffectConfig) {
     (d) =>
       (!d.questExclusive || source.isChampionToken) &&
       (!c.tag || d.tags?.includes(String(c.tag))) &&
+      (!Array.isArray(c.tagsAny) || matchesCardTagFilter(d,{tagsAny:c.tagsAny.map(String)})) &&
       (!c.cardType || d.cardType === c.cardType) &&
       (!c.rarity || d.rarity === c.rarity) &&
       (!c.excludeChampionRarity || d.rarity !== "CHAMPION") &&
@@ -188,6 +193,7 @@ export function applyBalanceEffect(
 ): GameState | null {
   const c = effect.values?.balance;
   if (!c) return null;
+  const latest=applyDecember10Effect(state,playerId,source,effect,ids,context,run);if(latest!==null)return latest;
   const owner = state.players.find((p) => p.id === playerId);
   if (!owner) return state;
   const num = (key: string, fallback = 0) =>
@@ -829,7 +835,7 @@ export function applyBalanceEffect(
           count: 1,
           generatedModifiers: {
             cost: c.cost === 0 ? -d.cost : -num("costReduction"),
-            attack:num('attack'),health:num('health'),
+            attack:num('attack')+(c.buffIfAllyTag&&owner.board.some(card=>card&&hasCardTag({tags:[...(card.tags??[]),...(card.grantedTags??[])]},String(c.buffIfAllyTag)))?num('conditionalAttack'):0),health:num('health')+(c.buffIfAllyTag&&owner.board.some(card=>card&&hasCardTag({tags:[...(card.tags??[]),...(card.grantedTags??[])]},String(c.buffIfAllyTag)))?num('conditionalHealth'):0),
           },
           ...(c.keyword?{generatedKeywords:[c.keyword as any]}:{}),
         }),
@@ -1072,6 +1078,7 @@ export function applyBalanceEffect(
       return n;
     }
   }
+  return null;
 }
 /**
  * 핀폴 판정 (하스스톤 '명예로운 처치' 방식, 2026-11-26):

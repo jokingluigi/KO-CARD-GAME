@@ -5,7 +5,7 @@ import type { NewCardRule } from '../cards/new-card-effects';
 import type { GameState } from '../types/game-state';
 
 export function hasNewCardRule(card:CardInstance|null|undefined,rule:NewCardRule):boolean {
-  return Boolean(card && !card.isAbilityDisabled && ((!card.isSilenced && card.contentRule===rule) || card.grantedText?.contentRule===rule));
+  return Boolean(card && !card.isAbilityDisabled && ((!card.isSilenced && card.contentRule===rule) || card.grantedText?.contentRule===rule || card.grantedText?.contentRules?.includes(rule)));
 }
 export function silenceDamageReduction(target:CardInstance,source?:CardInstance):number {
   if(!source?.isSilenced || target.isAbilityDisabled)return 0;
@@ -27,8 +27,11 @@ export function healNewCardAware(state:GameState,playerId:string,amount:number,t
   if(targetId&&!c)return state;
   const health=c?c.currentHealth:p.health, max=c?c.maxHealth:p.maxHealth;
   const overflow=Math.max(0,health+amount-max);
-  const grow=p.board.some(c=>hasNewCardRule(c,'카스토'))?overflow:0;
-  const nextMax=max+grow,nextHealth=Math.min(nextMax,health+amount);
+  const restored=Math.min(max,health+amount)>health;
+  const healSources=restored?p.board.filter((card):card is CardInstance=>!!card&&card.currentHealth>0&&!card.isAbilityDisabled).flatMap(card=>getActiveCardAbilities(card).flatMap(ability=>'healedAllyHealthGrowth' in ability&&ability.healedAllyHealthGrowth?[{card,amount:ability.healedAllyHealthGrowth}]:[])):[];
+  const extra=healSources.reduce((sum,source)=>sum+source.amount,0);
+  const grow=(p.board.some(c=>hasNewCardRule(c,'카스토'))?overflow:0)+extra;
+  const nextMax=max+grow,nextHealth=Math.min(nextMax-extra,health+amount)+extra;
   const presentationHealing = (!c || c.isDirectDeployedChampion) && nextHealth > health
     ? presentationHealingAfter(p,health,nextHealth)
     : p.presentationHealing;
@@ -36,7 +39,12 @@ export function healNewCardAware(state:GameState,playerId:string,amount:number,t
   const turnOwner=[...state.events].reverse().find(event=>event.type==='TURN_STARTED'||event.type==='TURN_ENDED')?.playerId ?? state.activePlayerId;
   const healed=nextHealth>health && turnOwner===playerId;
   const category=!c || c.isDirectDeployedChampion ? 'champion' : 'wrestler';
-  return {...state,...(healed?{ownTurnHealing:{...state.ownTurnHealing,[key]:{...state.ownTurnHealing?.[key],[category]:true}}}:{}),overhealByTurn:{...state.overhealByTurn,[key]:(state.overhealByTurn?.[key]??0)+overflow},players:state.players.map(owner=>owner.id!==playerId?owner:c?{...owner,presentationHealing,board:owner.board.map(card=>card?.instanceId===targetId?{...card,currentHealth:nextHealth,maxHealth:nextMax}:card) as typeof owner.board}:{...owner,presentationHealing,health:nextHealth,maxHealth:nextMax,champion:owner.champion?{...owner.champion,health:nextHealth,maxHealth:nextMax}:null})};
+  let prior=0;
+  const growthEvents=healSources.flatMap(source=>{
+    const events=(['maxHealth','currentHealth'] as const).map(stat=>{const before=(stat==='maxHealth'?max+grow-extra:nextHealth-extra)+prior;return {type:'STAT_CHANGED' as const,playerId,cardInstanceId:targetId,source:{type:'CARD' as const,cardInstanceId:source.card.instanceId},target:targetId?{type:'CARD' as const,cardInstanceId:targetId}:{type:'PLAYER' as const,playerId},stat,before,after:before+source.amount,delta:source.amount,reason:'HEALING_ALLY_GROWTH'};});
+    prior+=source.amount;return events;
+  });
+  return {...state,events:[...state.events,...growthEvents],...(healed?{ownTurnHealing:{...state.ownTurnHealing,[key]:{...state.ownTurnHealing?.[key],[category]:true}}}:{}),overhealByTurn:{...state.overhealByTurn,[key]:(state.overhealByTurn?.[key]??0)+overflow},players:state.players.map(owner=>owner.id!==playerId?owner:c?{...owner,presentationHealing,board:owner.board.map(card=>card?.instanceId===targetId?{...card,currentHealth:nextHealth,maxHealth:nextMax}:card) as typeof owner.board}:{...owner,presentationHealing,health:nextHealth,maxHealth:nextMax,champion:owner.champion?{...owner.champion,health:nextHealth,maxHealth:nextMax}:null})};
 }
 
 /** Incoming vulnerability is a field aura, independent of temporary damage modifiers. */

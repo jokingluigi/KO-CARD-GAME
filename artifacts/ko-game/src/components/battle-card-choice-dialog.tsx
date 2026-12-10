@@ -22,10 +22,12 @@ export function BattleCardChoiceDialog({
   if (!pending) return null;
   if (pending.championChoice) return <ChampionChoiceStage key={pending.sourceInstanceId+":"+pending.championChoice.definitionIds.join(":")} state={state} onSelect={onSelect}/>;
   if (pending.catalogChoice) return <CatalogChoiceStage key={pending.sourceInstanceId+":"+pending.catalogChoice.definitionIds.join(":")} state={state} playerId={playerId} onSelect={onSelect}/>;
+  const effect=pending.effects[pending.effectIndex];
+  const exchange=effect?.type==='STRUCTURED'&&effect.values?.balance?.operation==='EXCHANGE_SELECTED_HAND';
   const candidates = pending.validTargetIds.map((id) => {
           const instance =
             state.players
-              .flatMap((p) => p.board)
+              .flatMap((p) => [...p.board,...p.hand,...p.graveyard])
               .find((c) => c?.instanceId === id) ?? undefined;
           return {
             id,
@@ -45,10 +47,10 @@ export function BattleCardChoiceDialog({
         onPointerDownOutside={(e) => e.preventDefault()}
       >
         <DialogTitle>
-          피해를 줄 선수 선택
+          {exchange?'덱으로 돌려보낼 손패 선택':'피해를 줄 선수 선택'}
         </DialogTitle>
         <DialogDescription>
-          원하는 선수를 한 장 이상 선택한 뒤 효과를 발동하세요.
+          {exchange?`0~${candidates.length}장을 선택해 덱에 섞고 같은 수만큼 뽑습니다. 선택하지 않고 계속할 수도 있습니다.`:'원하는 선수를 한 장 이상 선택한 뒤 효과를 발동하세요.'}
         </DialogDescription>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
           {candidates.map(({ id, definition, instance }) => (
@@ -56,17 +58,18 @@ export function BattleCardChoiceDialog({
               key={id}
               type="button"
               aria-pressed={ids.includes(id)}
+              data-testid={'effect-choice-'+id}
               className={`min-w-0 rounded border p-2 text-left ${ids.includes(id) ? "border-amber-300 bg-amber-950/50" : "border-neutral-700"}`}
               onClick={() => onSelect(id)}
             >
               {instance && (
                 <span className="mb-1 block text-xs text-amber-100">
-                  {state.players.find((p) =>
+                  {exchange?'내 손패':<>{state.players.find((p) =>
                     p.board.some((c) => c?.instanceId === id),
                   )?.id === playerId
                     ? "내 선수"
                     : "상대 선수"}{" "}
-                  · {(instance.boardSlot ?? 0) + 1}구역
+                  · {(instance.boardSlot ?? 0) + 1}구역</>}
                 </span>
               )}
               {definition && (
@@ -98,7 +101,7 @@ export function BattleCardChoiceDialog({
           disabled={ids.length < pending.minTargets}
           onClick={() => onSelect("effect:confirm")}
         >
-          선택한 선수에게 효과 발동
+          {exchange?(ids.length?`선택한 ${ids.length}장 교환`:'교환하지 않고 계속'):'선택한 선수에게 효과 발동'}
         </button>
       </DialogContent>
     </Dialog>

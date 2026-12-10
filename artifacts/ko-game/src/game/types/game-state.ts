@@ -200,6 +200,8 @@ export interface GameState {
       sourceContext?: EventAttribution;
       entryCause?: EntryCause;
     };
+    /** 같은 복제 경로에서 같은 화자·대상을 다시 복제하는 순환만 차단한다. */
+    textCopyChain?:string[];
     /** Parent resolution frame. A child trigger always resolves before this. */
     continuation?: GameState['targetingState'];
     /** Serializable SCRIPT_V1 program counter and registers while PLAYER_CHOICE is pending. */

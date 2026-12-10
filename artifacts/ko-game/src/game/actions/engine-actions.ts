@@ -1,3 +1,4 @@
+import {isVariableTargetSelection} from '../effects/target-selection';
 import { applyBossHooks } from '../boss/boss-mode';
 import { deferFinisherChoiceResolution, selectPreparedFinisher } from '../champions/finisher-preparation';
 import {normalizePandoraTargeting} from '../champions/pandora-targeting';
@@ -41,7 +42,7 @@ function beginTargetedAction(state: GameState, action: Extract<GameAction, { typ
   const probe = immediateAction(probeState, action.playerId, action.action);
   if (!probe.success) return actionFailure(state, probe.errorCode, probe.message);
   const pending = probe.state.targetingState;
-  if (!pending?.active || pending.handAddition || (pending.catalogChoice || pending.championChoice) || (pending.minTargets>0 && pending.maxTargets>pending.minTargets) || hasPendingProgram(probe.state)) return probe;
+  if (!pending?.active || pending.handAddition || (pending.catalogChoice || pending.championChoice) || (isVariableTargetSelection(pending)) || hasPendingProgram(probe.state)) return probe;
   if (pending.validTargetIds.length === 0) {
     return actionFailure(state, 'NO_VALID_TARGET', '선택 가능한 대상이 없습니다.');
   }
@@ -72,8 +73,8 @@ export function getLegalActions(state: GameState, playerId: string): GameAction[
         ? { type: 'CONFIRM_PRECOMMIT_TARGET' as const, playerId, targetId }
         : { type: 'SELECT_EFFECT_TARGET' as const, playerId, targetId },
     );
-    if((state.targetingState.minTargets>0 && state.targetingState.maxTargets>state.targetingState.minTargets)&&state.targetingState.selectedTargetIds.length>=state.targetingState.minTargets)actions.push({type:'SELECT_EFFECT_TARGET',playerId,targetId:'effect:confirm'});
-    if (!(state.targetingState.catalogChoice || state.targetingState.championChoice) && !((state.targetingState.minTargets>0 && state.targetingState.maxTargets>state.targetingState.minTargets)) && !hasPendingProgram(state) && (!hasPendingFinisherCast(state) || state.targetingState.cancelable) && !state.targetingState.finisherChoice && !state.targetingState.handAddition && !state.targetingState.championRewardReplacement && (!hasCommittedFusion(state.targetingState) || state.targetingState.cancelable)) actions.push({ type: 'CANCEL_EFFECT_TARGET', playerId });
+    if((isVariableTargetSelection(state.targetingState))&&state.targetingState.selectedTargetIds.length>=state.targetingState.minTargets)actions.push({type:'SELECT_EFFECT_TARGET',playerId,targetId:'effect:confirm'});
+    if (!(state.targetingState.catalogChoice || state.targetingState.championChoice) && !((isVariableTargetSelection(state.targetingState))) && !hasPendingProgram(state) && (!hasPendingFinisherCast(state) || state.targetingState.cancelable) && !state.targetingState.finisherChoice && !state.targetingState.handAddition && !state.targetingState.championRewardReplacement && (!hasCommittedFusion(state.targetingState) || state.targetingState.cancelable)) actions.push({ type: 'CANCEL_EFFECT_TARGET', playerId });
     if (cachedByPlayer) cachedByPlayer.set(playerId, actions);
     else legalActionsCache.set(state, new Map([[playerId, actions]]));
     return actions;
