@@ -14,3 +14,4 @@
 .spell-more{align-self:flex-start;background:transparent;border-color:#3a3420}
 .spell-undo{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 8px;border-radius:7px;background:#0e1822;color:#a9cdf0}
 @media (max-width:520px){.spell li{grid-template-columns:1fr auto}.spell li small{grid-column:1/-1;grid-row:2}.spell-auto{margin-left:0}}
+.spell-note{display:block;color:#c9b27a;font-size:11px;line-height:1.4}

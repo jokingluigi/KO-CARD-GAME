@@ -41,29 +41,33 @@ const OBJECT_EXCEPTIONS = new Set(["가을", "마을", "노을", "고을", "들�
 
 const NOUN_VERBS = "파괴|회복|획득|부여|공격|소환|추가|증가|감소|발동|사용|선택|이동|복사|변경|제거|무효화|봉인|기절|침묵|생성|교체|변신|합체|강화|약화|회수|적용|해제|파괴|반사|흡수|저장|배치|등장|퇴장|리타이어|부활|재생|소멸|복제|처치|승리|패배|방어|공개|분해|제작";
 
-type Rule = { re: RegExp; to: (m: RegExpExecArray) => string | null; reason: string };
+/** 검사하는 글의 종류: 효과 글(게임 용어·표기 규칙까지) / 카드·챔피언 소개 글(일반 문장) / 이름(오타·빈칸만) */
+export type SpellingTextKind = "effect" | "prose" | "name";
+type Rule = { re: RegExp; to: (m: RegExpExecArray) => string | null; reason: string; kinds?: readonly SpellingTextKind[] };
+const EFFECT_ONLY = ["effect"] as const;
+const ALL_KINDS = ["effect", "prose", "name"] as const;
 
 const RULES: Rule[] = [
   // 게임 용어 통일
-  { re: /피해/g, to: () => "데미지", reason: "게임 용어: '피해' 대신 '데미지'" },
-  { re: /무덤/g, to: () => "묘지", reason: "게임 용어: '무덤' 대신 '묘지'" },
+  { re: /피해/g, to: () => "데미지", reason: "게임 용어: '피해' 대신 '데미지'", kinds: EFFECT_ONLY },
+  { re: /무덤/g, to: () => "묘지", reason: "게임 용어: '무덤' 대신 '묘지'", kinds: EFFECT_ONLY },
   { re: /(\d+)\s*(?:점의?\s*)?(데미지|골드)/g, to: (m) => `${m[1]} ${m[2]}`, reason: "숫자와 '데미지'·'골드' 사이는 한 칸 띄어요 (예: 2 데미지, 1 골드)" },
   { re: /(?<![가-힣])(다음|이번|매|상대|내)턴/g, to: (m) => `${m[1]} 턴`, reason: "'다음 턴'처럼 띄어 써요" },
-  { re: /(^|\n)(\s*)(등장|출현|포지션|퇴장|유언|턴 종료|턴 시작|콤보|업그레이드|액티브|합체|공격 시)\s*:[ \t]+/g, to: (m) => `${m[1]}${m[2]}${m[3]}:`, reason: "'등장:' 처럼 쌍점 뒤는 붙여 써요" },
-  { re: /(^|\n)(\s*)(등장|출현|포지션|퇴장|유언|턴 종료|턴 시작|콤보|업그레이드|액티브|합체)[ \t]+:/g, to: (m) => `${m[1]}${m[2]}${m[3]}:`, reason: "쌍점 앞은 붙여 써요" },
-  { re: /[‘’`]([^‘’`'\n]{1,20})[‘’`]/g, to: (m) => `'${m[1]}'`, reason: "따옴표는 ' ' 로 통일해요" },
-  { re: /["“”]([^"“”\n]{1,20})["“”]/g, to: (m) => `'${m[1]}'`, reason: "따옴표는 ' ' 로 통일해요" },
+  { re: /(^|\n)(\s*)(등장|출현|포지션|퇴장|유언|턴 종료|턴 시작|콤보|업그레이드|액티브|합체|공격 시)\s*:[ \t]+/g, to: (m) => `${m[1]}${m[2]}${m[3]}:`, reason: "'등장:' 처럼 쌍점 뒤는 붙여 써요", kinds: EFFECT_ONLY },
+  { re: /(^|\n)(\s*)(등장|출현|포지션|퇴장|유언|턴 종료|턴 시작|콤보|업그레이드|액티브|합체)[ \t]+:/g, to: (m) => `${m[1]}${m[2]}${m[3]}:`, reason: "쌍점 앞은 붙여 써요", kinds: EFFECT_ONLY },
+  { re: /[‘’`]([^‘’`'\n]{1,20})[‘’`]/g, to: (m) => `'${m[1]}'`, reason: "따옴표는 ' ' 로 통일해요", kinds: EFFECT_ONLY },
+  { re: /["“”]([^"“”\n]{1,20})["“”]/g, to: (m) => `'${m[1]}'`, reason: "따옴표는 ' ' 로 통일해요", kinds: EFFECT_ONLY },
   // 자주 틀리는 말
-  { re: /깍/g, to: () => "깎", reason: "'깍다'가 아니라 '깎다'" },
-  { re: /됬/g, to: () => "됐", reason: "'됬'이 아니라 '됐'" },
-  { re: /되요/g, to: () => "돼요", reason: "'되요'가 아니라 '돼요'" },
-  { re: /몇일/g, to: () => "며칠", reason: "'몇일'이 아니라 '며칠'" },
-  { re: /왠만/g, to: () => "웬만", reason: "'왠만'이 아니라 '웬만'" },
-  { re: /금새/g, to: () => "금세", reason: "'금새'가 아니라 '금세'" },
-  { re: /어떻해/g, to: () => "어떡해", reason: "'어떻해'가 아니라 '어떡해'" },
+  { re: /깍(?!두기)/g, to: () => "깎", reason: "'깍다'가 아니라 '깎다'", kinds: ALL_KINDS },
+  { re: /됬/g, to: () => "됐", reason: "'됬'이 아니라 '됐'", kinds: ALL_KINDS },
+  { re: /되요/g, to: () => "돼요", reason: "'되요'가 아니라 '돼요'", kinds: ALL_KINDS },
+  { re: /몇일/g, to: () => "며칠", reason: "'몇일'이 아니라 '며칠'", kinds: ALL_KINDS },
+  { re: /왠만/g, to: () => "웬만", reason: "'왠만'이 아니라 '웬만'", kinds: ALL_KINDS },
+  { re: /금새/g, to: () => "금세", reason: "'금새'가 아니라 '금세'", kinds: ALL_KINDS },
+  { re: /어떻해/g, to: () => "어떡해", reason: "'어떻해'가 아니라 '어떡해'", kinds: ALL_KINDS },
   { re: /(희생|대신|소비)\s*하여/g, to: (m) => `${m[1]}하여`, reason: "'~하여'는 붙여 써요" },
   { re: /최대\s*치/g, to: () => "최댓값", reason: "'최대치' 대신 '최댓값' (표준어)" },
-  { re: /갯수/g, to: () => "개수", reason: "'갯수'가 아니라 '개수'" },
+  { re: /갯수/g, to: () => "개수", reason: "'갯수'가 아니라 '개수'", kinds: ALL_KINDS },
   // 띄어쓰기
   { re: /([가-힣])(때|때마다|때까지)(?=[\s,.:]|$)/g, to: (m) => (batchim(m[1]!) === 8 ? `${m[1]} ${m[2]}` : null), reason: "'~할 때'는 띄어 써요" },
   { re: /([가-힣])\s?수(있|없)/g, to: (m) => (batchim(m[1]!) === 8 ? `${m[1]} 수 ${m[2]}` : null), reason: "'수 있다/없다'는 띄어 써요" },
@@ -75,14 +79,19 @@ const RULES: Rule[] = [
   { re: /([+-]\d+)\s*\/\s*([+-]?\d+)/g, to: (m) => `${m[1]}/${m[2]}`, reason: "'+1/+1'은 붙여 써요" },
   { re: /([가-힣])\s+([.,!?])/g, to: (m) => `${m[1]}${m[2]}`, reason: "문장 부호 앞은 붙여 써요" },
   { re: /(?<!\.)([.,])([가-힣'])/g, to: (m) => `${m[1]} ${m[2]}`, reason: "쉼표·마침표 뒤는 한 칸 띄어요" },
-  { re: /[ \t]{2,}/g, to: () => " ", reason: "띄어쓰기가 두 칸이에요" },
-  { re: /[ \t]+(?=\n|$)/g, to: () => "", reason: "줄 끝에 빈칸이 있어요" },
+  { re: /[ \t]{2,}/g, to: () => " ", reason: "띄어쓰기가 두 칸이에요", kinds: ALL_KINDS },
+  { re: /^[ \t]+/g, to: () => "", reason: "맨 앞에 빈칸이 있어요", kinds: ["name"] },
+  { re: /[ \t]+(?=\n|$)/g, to: () => "", reason: "줄 끝에 빈칸이 있어요", kinds: ALL_KINDS },
 ];
 
 function overlaps(a: SpellingFix, list: SpellingFix[]) { return list.some((b) => a.start < b.end && b.start < a.end); }
 
-/** Suggestions for one effect text. `names` = card/champion/tag names used to check particles after them. */
-export function checkCardText(text: string, names: readonly string[] = []): SpellingFix[] {
+/**
+ * Suggestions for one text. `names` = card/champion/tag names used to check particles after them.
+ * kind: 'effect'(기본, 효과 글) · 'prose'(카드 소개·챔피언 소개 같은 일반 문장: 게임 용어 바꾸기·쌍점·따옴표 규칙은 빼고) ·
+ * 'name'(카드·챔피언 이름: 오타·빈칸만. 이름은 다른 카드 글이 부르는 이름이라 조사·마침표는 보지 않는다)
+ */
+export function checkCardText(text: string, names: readonly string[] = [], kind: SpellingTextKind = "effect"): SpellingFix[] {
   const fixes: SpellingFix[] = [];
   const push = (start: number, end: number, to: string, reason: string) => {
     const from = text.slice(start, end);
@@ -92,6 +101,7 @@ export function checkCardText(text: string, names: readonly string[] = []): Spel
   };
 
   for (const rule of RULES) {
+    if (!(rule.kinds ?? (["effect", "prose"] as const)).includes(kind as never)) continue;
     rule.re.lastIndex = 0;
     let m: RegExpExecArray | null;
     while ((m = rule.re.exec(text))) {
@@ -102,7 +112,8 @@ export function checkCardText(text: string, names: readonly string[] = []): Spel
   }
 
   // 게임 화면 표시 교정과 같은 규칙(자주 틀리는 맞춤법·띄어쓰기)
-  for (const m of spellingMatches(text, "rules")) push(m.start, m.end, m.to, "자주 틀리는 맞춤법·띄어쓰기");
+  for (const m of spellingMatches(text, kind === "effect" ? "rules" : "copy")) push(m.start, m.end, m.to, "자주 틀리는 맞춤법·띄어쓰기");
+  if (kind === "name") return fixes.sort((a, b) => a.start - b.start);
 
   // 조사: after quoted words ('마피아'를), game nouns, known names, and numbers.
   const nouns = [...new Set([...names.filter((n) => n.trim().length >= 1), ...GAME_NOUNS])].sort((a, b) => b.length - a.length);
@@ -149,10 +160,10 @@ export function applySpellingFixes(text: string, fixes: readonly SpellingFix[]):
 }
 
 /** Fix everything, repeating until nothing changes (one fix can reveal another). */
-export function fixAllSpelling(text: string, names: readonly string[] = []): string {
+export function fixAllSpelling(text: string, names: readonly string[] = [], kind: SpellingTextKind = "effect"): string {
   let current = text;
   for (let i = 0; i < 5; i++) {
-    const fixes = checkCardText(current, names);
+    const fixes = checkCardText(current, names, kind);
     if (!fixes.length) break;
     current = applySpellingFixes(current, fixes);
   }

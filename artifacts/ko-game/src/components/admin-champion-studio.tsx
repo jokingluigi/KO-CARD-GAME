@@ -60,6 +60,9 @@ export function AdminChampionStudio({ onUnauthorized, advancedEditor, presentati
       const value = String(c[field] ?? ""); const fixed = value ? autoFixedText(value, spellNames) : null;
       if (fixed !== null) (patch as Record<string, string>)[field] = fixed;
     }
+    // 소개 글도 같이(일반 문장 규칙). 이름은 다른 글이 부르는 이름이라 자동으로 바꾸지 않는다.
+    const descFixed = c.description ? autoFixedText(String(c.description), spellNames, "prose") : null;
+    if (descFixed !== null) patch.description = descFixed;
     const fields = Object.keys(patch) as Array<keyof Champion>;
     if (!fields.length) return;
     const before = Object.fromEntries(fields.map((f) => [f, c[f]])) as Partial<Champion>;
@@ -242,6 +245,8 @@ export function AdminChampionStudio({ onUnauthorized, advancedEditor, presentati
                   <Field label="이름"><input value={d.name} onChange={(e) => change({ name: e.target.value })} /></Field>
                   <Field label="최대 체력"><NumberInput value={d.maxHealth} min={1} max={99} onChange={(maxHealth) => change({ maxHealth }, 500)} /></Field>
                 </Grid>
+                {checkCardText(d.name, spellNames, "name").length > 0 && <SpellingHelper kind="name" title="이름 맞춤법" text={d.name} names={spellNames} onApply={(name) => change({ name }, 300)}
+                  note="이름을 바꾸면, 이 이름을 적어 둔 카드·챔피언 글도 함께 고쳐 주세요." />}
                 {/* 2026-12-09: '등장 용도'가 전체 편집 화면에만 있어 찾을 수 없었다(대표님 지적) → 기본 화면에 바로 */}
                 <Field label="챔피언 등장 용도">
                   <select aria-label="챔피언 등장 용도" value={championUsageType(d)} onChange={(e) => {
@@ -252,7 +257,10 @@ export function AdminChampionStudio({ onUnauthorized, advancedEditor, presentati
                   </select>
                 </Field>
                 <p className="kst-note">'퀘스트 변신 전용'은 덱을 짤 때 고르는 목록에서 빠지고, 피니셔로 변신할 때만 쓰여요. 'NPC 전용'은 AI 상대용이에요.</p>
-                <Field label="소개 글"><textarea rows={2} value={d.description} onChange={(e) => change({ description: e.target.value })} /></Field>
+                {/* 2026-12-12: 이름·소개 글도 맞춤법 검사(대표님 요청). 이름은 제안만, 소개 글은 효과 글처럼 자동 고치기를 따른다. */}
+                <Field label="소개 글"><textarea rows={2} value={d.description} onChange={(e) => { setSpellUndo(null); change({ description: e.target.value }); }}
+                  onBlur={() => { if (!spellAuto) return; const before = d.description ?? ""; const fixed = autoFixedText(before, spellNames, "prose"); if (fixed === null) return; change({ description: fixed }, 300); setSpellUndo({ field: "description", label: "소개 글 맞춤법을 자동으로 고쳤어요.", onUndo: () => { setSpellUndo(null); change({ description: before }, 300); } }); }} /></Field>
+                {(checkCardText(d.description ?? "", spellNames, "prose").length > 0 || spellUndo?.field === "description") && <SpellingHelper kind="prose" title="소개 글 맞춤법" text={d.description ?? ""} names={spellNames} onApply={(description) => { setSpellUndo(null); change({ description }, 300); }} undo={spellUndo?.field === "description" ? spellUndo : null} />}
               </Panel>
               <Panel title="고유 능력">
                 <Grid>

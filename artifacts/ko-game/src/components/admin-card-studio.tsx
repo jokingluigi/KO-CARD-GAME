@@ -10,6 +10,7 @@ import { sameCardEffects, summarizeCardEffects } from "../lib/card-effect-summar
 import { useTagLabels } from "../lib/tag-labels";
 import "./admin-card-studio.css";
 import { autoFixedText, SpellingHelper, useSpellingAuto } from "./spelling-helper";
+import { checkCardText } from "@/lib/card-text-spelling";
 
 /**
  * 카드 빠른 편집 — one screen to make and tidy cards. Every change saves by itself a moment after
@@ -296,19 +297,23 @@ export function AdminCardStudio({ onUnauthorized, advancedEditor, onTestGame }: 
   const auditCount = (status: string) => Object.values(audit ?? {}).filter((r) => r.status === status).length;
 
   const spellNames = useMemo(() => [...names, ...Object.values(tagLabels)], [names, tagLabels]);
+  const [loreUndo, setLoreUndo] = useState<{ label: string; onUndo: () => void } | null>(null);
   useEffect(() => {
     const card = draft;
     if (!card || autoFixOnOpen.current !== card.id || !cards) return;
     autoFixOnOpen.current = null;
     if (!spellAuto || saved.current?.id !== card.id) return;
     const before = card.text ?? "", fixed = autoFixedText(before, spellNames);
-    if (fixed === null) return;
+    // 카드 소개 글도 같이 고친다(효과와 상관없는 글). 이름은 다른 카드가 부르는 이름이라 자동으로 바꾸지 않는다.
+    const loreBefore = String(card.lore ?? ""), loreFixed = autoFixedText(loreBefore, spellNames, "prose");
+    if (fixed === null && loreFixed === null) return;
     const config = { ...(card.effectConfig ?? {}) } as Record<string, unknown>;
-    if (!(typeof config.effectText === "string" && config.effectText)) config.effectText = before;
-    const next = { ...card, text: fixed, effectConfig: config } as CardRow;
+    if (fixed !== null && !(typeof config.effectText === "string" && config.effectText)) config.effectText = before;
+    const next = { ...card, text: fixed ?? before, lore: loreFixed ?? loreBefore, effectConfig: config } as CardRow;
+    const restored = { ...next, text: before, lore: loreBefore, effectConfig: card.effectConfig } as CardRow;
     setDraft(next);
     void persist(next, "맞춤법을 자동으로 고쳤어요 (효과 그대로)").then((ok) => {
-      if (ok) setSpellUndo({ label: "카드를 열 때 맞춤법을 자동으로 고쳤어요. 효과는 그대로예요.", onUndo: () => { setSpellUndo(null); void persist({ ...next, text: before, effectConfig: card.effectConfig } as CardRow, "되돌렸어요"); setDraft({ ...next, text: before, effectConfig: card.effectConfig } as CardRow); } });
+      if (ok) setSpellUndo({ label: `카드를 열 때 ${fixed !== null && loreFixed !== null ? "효과 글·카드 소개" : fixed !== null ? "효과 글" : "카드 소개"} 맞춤법을 자동으로 고쳤어요. 효과는 그대로예요.`, onUndo: () => { setSpellUndo(null); void persist(restored, "되돌렸어요"); setDraft(restored); } });
     });
   }, [draft, cards, spellAuto, spellNames, persist]);
   const unknownRefs = draft
@@ -393,6 +398,9 @@ export function AdminCardStudio({ onUnauthorized, advancedEditor, onTestGame }: 
 
             <div className="kst-fields">
               <label className="kst-field"><span>이름</span><input value={draft.name} onChange={(e) => change({ name: e.target.value })} /></label>
+              {/* 2026-12-12: 이름·카드 소개도 맞춤법 검사(대표님 요청). 이름은 다른 카드 글이 부르는 이름이라 자동으로 바꾸지 않고 제안만 한다. */}
+              {checkCardText(draft.name, spellNames, "name").length > 0 && <SpellingHelper kind="name" title="이름 맞춤법" text={draft.name} names={spellNames} onApply={(name) => change({ name }, 300)}
+                note="이름을 바꾸면, 이 이름을 적어 둔 다른 카드·챔피언 글도 함께 고쳐 주세요(그 글이 이 카드를 찾지 못할 수 있어요)." />}
               <div className="kst-row">
                 <label className="kst-field"><span>종류</span><select value={draft.cardType} onChange={(e) => change({ cardType: e.target.value as CardRow["cardType"] }, 0)}><option value="WRESTLER">선수</option><option value="TECHNIQUE">기술</option></select></label>
                 <label className="kst-field"><span>등급</span><select value={String(draft.rarity ?? "NORMAL")} onChange={(e) => change({ rarity: e.target.value as never }, 0)}>{allowedCardRarities(draft.cardType).map((rarity) => <option key={rarity} value={rarity}>{CARD_RARITY_LABELS[rarity]}</option>)}</select></label>
@@ -466,7 +474,14 @@ export function AdminCardStudio({ onUnauthorized, advancedEditor, onTestGame }: 
                 <div className="kst-chips">{Object.entries(tagLabels).map(([id, label]) => { const on = (draft.tags ?? []).some((t) => t === id || t === label); return <button key={id} type="button" aria-pressed={on} onClick={() => change({ tags: on ? (draft.tags ?? []).filter((t) => t !== id && t !== label) : [...(draft.tags ?? []), id] }, 300)}>{label}</button>; })}</div>
               </div>
 
-              <label className="kst-field"><span>카드 소개 (선택)</span><textarea rows={3} value={String(draft.lore ?? "")} onChange={(e) => change({ lore: e.target.value } as Partial<CardRow>, 1100)} /></label>
+              <label className="kst-field"><span>카드 소개 (선택)</span><textarea rows={3} value={String(draft.lore ?? "")} onChange={(e) => { setLoreUndo(null); change({ lore: e.target.value } as Partial<CardRow>, 1100); }} onBlur={() => {
+                if (!spellAuto) return;
+                const before = String(draft.lore ?? ""), fixed = autoFixedText(before, spellNames, "prose");
+                if (fixed === null) return;
+                change({ lore: fixed } as Partial<CardRow>, 300);
+                setLoreUndo({ label: "카드 소개 맞춤법을 자동으로 고쳤어요.", onUndo: () => { setLoreUndo(null); change({ lore: before } as Partial<CardRow>, 300); } });
+              }} /></label>
+              {(checkCardText(String(draft.lore ?? ""), spellNames, "prose").length > 0 || loreUndo) && <SpellingHelper kind="prose" title="카드 소개 맞춤법" text={String(draft.lore ?? "")} names={spellNames} onApply={(lore) => { setLoreUndo(null); change({ lore } as Partial<CardRow>, 300); }} undo={loreUndo} />}
             </div>
           </div>}
         </>}
