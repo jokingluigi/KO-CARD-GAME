@@ -13,7 +13,7 @@ export function DraftReadyPanel({ view, busy, onReady }: { view: DraftView; busy
   ];
   return <section className="space-y-6" aria-label="드래프트 대전 준비" data-testid="panel-draft-ready">
     <div className="ko-online-panel rounded-xl p-6">
-      <p className="text-xs font-black tracking-[0.2em] text-amber-400">MATCH READY</p>
+      <p className="text-xs font-black tracking-[0.2em] text-amber-400">대전 준비 완료</p>
       <h3 className="mt-2 text-2xl font-black">대전 준비</h3>
       <p className="mt-2 text-sm leading-6 text-neutral-400">완성된 덱을 확인하고 준비를 눌러 주세요.</p>
     </div>

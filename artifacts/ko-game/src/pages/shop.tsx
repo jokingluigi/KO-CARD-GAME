@@ -201,7 +201,7 @@ export default function ShopPage() {
     <main className="ko-experience-page ko-player-page">
       <div className="ko-page-content">
         <GamePageHeader
-          eyebrow="KO MARKET"
+          eyebrow="KO 상점"
           title="상점"
           description="새로운 선수를 영입하고, 다음 덱의 가능성을 열어보세요."
           links={SHOP_PAGE_LINKS}

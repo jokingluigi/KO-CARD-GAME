@@ -44,7 +44,7 @@ export default function PlayerNotebook() {
     <main className="ko-experience-page ko-player-page">
       <div className="ko-page-content">
         <GamePageHeader
-          eyebrow="PLAYER JOURNAL"
+          eyebrow="플레이 기록"
           title="내 기록"
           description="지나온 경기와 다음 수집 목표를 한곳에서."
           aside={

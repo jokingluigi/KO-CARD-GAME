@@ -133,7 +133,7 @@ export function MatchResultOverlay({
     ? "VICTORY"
     : isDefeat
       ? "DEFEAT"
-      : "MATCH COMPLETE";
+      : "경기 종료";
   const reason = matchEndReason(state, player?.id ?? "");
   const [ownSummary, opponentSummary] = matchSummary(state);
   // 14. 매치 리포트 숫자가 0부터 올라간다
@@ -249,7 +249,7 @@ export function MatchResultOverlay({
           <header className="ko-result-hero">
             <div className="ko-result-verdict">
               <p className="ko-result-eyebrow">
-                <span>KO / FINAL BELL</span>
+                <span>KO · 경기 종료</span>
                 <span>{matchTurnNumber(state.turn)}턴 종료</span>
               </p>
               <h1>
@@ -262,7 +262,7 @@ export function MatchResultOverlay({
                 <p className="ko-result-champion-name">
                   {champion.name}
                   <span>
-                    {champion.questCompleted ? "각성" : "MY CHAMPION"}
+                    {champion.questCompleted ? "각성" : "내 챔피언"}
                   </span>
                 </p>
               )}
@@ -312,7 +312,7 @@ export function MatchResultOverlay({
                   aria-label="경기 기록"
                 >
                   <h2>
-                    매치 리포트 <span>MATCH REPORT</span>
+                    매치 리포트 <span>경기 기록</span>
                   </h2>
                   <div className="ko-result-score-row ko-result-score-heading">
                     <span>기록</span>

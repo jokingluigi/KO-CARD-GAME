@@ -68,14 +68,14 @@ export function CollectionActionAnimation({
       <div ref={surface} className="collection-action__content">
         <p className="collection-action__label">
           {disenchant
-            ? "PRISM CONVERSION"
+            ? "프리즘 변환"
             : champion
-              ? "CHAMPION FORGED"
+              ? "챔피언 제작"
               : scene.kind === "PACK_PURCHASE"
-                ? "PACK ACQUIRED"
+                ? "팩 획득"
                 : scene.kind === "REWARD"
-                  ? "REWARD CLAIMED"
-                  : "CARD FORGED"}
+                  ? "보상 수령"
+                  : "카드 제작"}
         </p>
         <div className="collection-action__visual">
           {scene.imageUrl ? (

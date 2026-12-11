@@ -201,10 +201,10 @@ function FriendlyMatchPage() {
 
   return (
     <OnlineShell
-      eyebrow="FRIENDLY MATCH"
+      eyebrow="친선전"
       title={room ? "친선전 대기실" : "친구와 한 판"}
       description={room ? "양쪽이 준비되면 서버가 하나의 온라인 매치를 생성합니다." : "방 코드를 공유하고, 두 플레이어가 모두 준비되었을 때만 매치에 입장합니다."}
-      status={<span className={`mt-2 inline-flex items-center gap-1.5 text-[0.62rem] font-black ${connection === "open" ? "text-emerald-400" : "text-neutral-500"}`} data-testid="status-online-connection">{connection === "open" ? "SERVER CONNECTED" : "SERVER UNAVAILABLE"}</span>}
+      status={<span className={`mt-2 inline-flex items-center gap-1.5 text-[0.62rem] font-black ${connection === "open" ? "text-emerald-400" : "text-neutral-500"}`} data-testid="status-online-connection">{connection === "open" ? "서버 연결됨" : "서버 연결 안 됨"}</span>}
     >
       {decksError ? (
         <div className="rounded-lg border border-red-900/70 bg-red-950/20 p-5 text-sm text-red-200" data-testid="status-online-decks-error"><p>{decksError}</p><button type="button" className="mt-3 min-h-11 border border-amber-600 px-4 text-amber-200" onClick={retryDecks}>다시 시도</button></div>
@@ -228,9 +228,9 @@ function FriendlyMatchPage() {
             </div>
           </div>
           <div className="grid items-center gap-3 md:grid-cols-[1fr_auto_1fr]">
-            <RoomMember label="HOST" nickname={room.host.nickname} deckName={room.host.deckName} championName={room.host.championName} ready={room.host.ready} />
+            <RoomMember label="방장" nickname={room.host.nickname} deckName={room.host.deckName} championName={room.host.championName} ready={room.host.ready} />
             <div className="text-center font-display text-2xl font-black text-amber-400">VS</div>
-            {room.guest ? <RoomMember label="GUEST" nickname={room.guest.nickname} deckName={room.guest.deckName} championName={room.guest.championName} ready={room.guest.ready} /> : <RoomMember label="GUEST" empty />}
+            {room.guest ? <RoomMember label="참가자" nickname={room.guest.nickname} deckName={room.guest.deckName} championName={room.guest.championName} ready={room.guest.ready} /> : <RoomMember label="참가자" empty />}
           </div>
           <div className="flex flex-col items-center gap-3">
             <SelectedDeckStamp deck={selectedDeck} />

@@ -70,6 +70,16 @@ export default defineConfig({
   build: {
     outDir: path.resolve(import.meta.dirname, 'dist/public'),
     emptyOutDir: true,
+    rollupOptions: {
+      output: {
+        // 2026-12-12: 아이콘 하나·작은 서버 연결 파일 하나마다 따로 받아 첫 화면에 작은 파일 수십 개를
+        // 차례로 내려받았다(느린 휴대폰 망에서 몇 초). 아이콘은 한 묶음으로(약 10KB 압축).
+        manualChunks(id) {
+          if (id.includes('node_modules') && id.includes('lucide-react')) return 'icons';
+          return undefined;
+        },
+      },
+    },
   },
   server: {
     port,

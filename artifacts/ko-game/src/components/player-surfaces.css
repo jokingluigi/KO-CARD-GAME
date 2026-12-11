@@ -1359,3 +1359,14 @@ body .ko-player-page .ko-quest-toolbar > .ko-surface-tabs {
 }
 .ko-quest-statusline > .ko-quest-availability,
 .ko-quest-statusline > .ko-quest-reset { margin: 0; }
+
+/* 2026-12-12 폰: '이어지는 출석 여정' 제목과 설명이 옆으로 붙어 줄이 꺾이고, 날짜 카드가 좁아 글이 잘렸다 */
+@media (max-width: 560px) {
+  .ko-reward-section-title { flex-direction: column; align-items: flex-start; gap: 4px; margin: 22px 0 12px; }
+  .ko-reward-section-title span { line-height: 1.4; }
+  .ko-attendance-track { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .ko-attendance-day { min-height: 0; overflow: visible; }
+  .ko-attendance-day:last-child:nth-child(4n + 3) { grid-column: auto; }
+  .ko-attendance-day:last-child:nth-child(3n + 1) { grid-column: 1 / -1; }
+  .ko-attendance-day .ko-reward-display strong { white-space: normal; word-break: keep-all; line-height: 1.25; }
+}

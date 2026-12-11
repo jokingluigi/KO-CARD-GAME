@@ -32,7 +32,7 @@ export function AiMatchSetup({ decks, aiDecks, error, onStart, onBack, onRetry, 
     <main className="ko-experience-page ko-prep-screen min-h-screen bg-[#080808] px-5 py-10 text-white sm:px-8">
       <section className="mx-auto flex min-h-[calc(100vh-5rem)] w-full max-w-6xl flex-col justify-center">
         <div className="mb-8 text-center">
-          <p className="font-display text-xs font-black tracking-[0.45em] text-amber-400">KO · AI MATCH</p>
+          <p className="font-display text-xs font-black tracking-[0.45em] text-amber-400">KO · AI 대전</p>
           <h1 className="mt-4 text-3xl font-black sm:text-4xl">AI 상대와 매치 시작</h1>
           <p className="mx-auto mt-3 max-w-xl text-sm leading-6 text-neutral-400">준비한 덱으로 연습하세요. 상대는 시작할 때 무작위로 결정됩니다.</p>
         </div>

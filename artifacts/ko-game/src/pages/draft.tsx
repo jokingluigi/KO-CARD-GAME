@@ -9,7 +9,7 @@ export default function Draft() {
         <main className="ko-experience-page ko-player-page">
           <div className="ko-page-content">
             <GamePageHeader
-              eyebrow="DRAFT ARENA"
+              eyebrow="드래프트 아레나"
               title="드래프트 대전"
               description="챔피언과 카드를 골라, 이번 경기만의 덱을 완성하세요."
               links={[

@@ -45,7 +45,7 @@ function MatchTransitionPage() {
 
   return (
     <OnlineShell
-      eyebrow="MATCH HANDOFF"
+      eyebrow="대전 연결"
       title={error ? "매치에 입장하지 못했습니다" : "상대 발견"}
       description={error ?? "서버 권한으로 준비된 매치를 기존 온라인 전투 화면에 전달하고 있습니다."}
       backHref={ROUTES.ONLINE}

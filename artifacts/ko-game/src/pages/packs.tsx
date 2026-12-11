@@ -297,7 +297,7 @@ export default function PacksPage() {
       )}
       <div className="ko-page-content">
         <GamePageHeader
-          eyebrow="PACK INVENTORY"
+          eyebrow="보유 팩"
           title="내 팩"
           description="어떤 카드를 만나게 될까요? 보유한 팩을 골라 열어보세요."
           links={SHOP_PAGE_LINKS}

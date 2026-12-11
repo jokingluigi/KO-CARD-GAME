@@ -10,7 +10,9 @@ import { resolveAvailableDeckId } from "@/lib/selected-deck";
 export type OnlineAuthState =
   | { status: "loading"; user: null }
   | { status: "ready"; user: AuthUser }
-  | { status: "error"; user: null; message: string };
+  | { status: "error"; user: null; message: string }
+  /** 로그인 안 한 손님: 오류가 아니라 로그인 안내를 보여 준다 */
+  | { status: "guest"; user: null };
 
 export function useOnlineAuth() {
   const [auth, setAuth] = useState<OnlineAuthState>({ status: "loading", user: null });
@@ -23,7 +25,7 @@ export function useOnlineAuth() {
         if (generation !== requestGeneration.current) return;
         setAuth(response.authenticated && response.user
           ? { status: "ready", user: response.user }
-          : { status: "error", user: null, message: "온라인 대전은 로그인 후 이용할 수 있습니다." });
+          : { status: "guest", user: null });
       })
       .catch((error) => {
         if (generation !== requestGeneration.current) return;
@@ -86,7 +88,7 @@ export function OnlineShell({
         </section>
         <div className="ko-lobby-content">{children}</div>
         <footer className="border-t border-neutral-900 py-5 text-[0.65rem] font-bold tracking-[0.12em] text-neutral-600">
-          KO CARD GAME / {brand === "BATTLE" ? "BATTLE MODES" : "ONLINE BATTLE"}
+          KO CARD GAME / {brand === "BATTLE" ? "대전 모드" : "온라인 대전"}
         </footer>
       </div>
     </main>
@@ -103,6 +105,24 @@ export function OnlineAuthGate({ children }: { children: (user: AuthUser) => Rea
           <div className="h-2 w-24 animate-pulse rounded bg-amber-400/40" />
           <div className="mt-5 h-8 w-56 animate-pulse rounded bg-neutral-800" />
           <div className="mt-3 h-4 w-full animate-pulse rounded bg-neutral-900" />
+        </section>
+      </main>
+    );
+  }
+  if (auth.status === "guest") {
+    // 2026-12-12: 손님에게 '열 수 없습니다 + 다시 시도'(오류처럼 보임) 대신 로그인·연습 안내
+    return (
+      <main className="ko-online-shell flex min-h-[100dvh] items-center justify-center p-6">
+        <section className="ko-online-panel w-full max-w-md rounded-xl p-8 text-center" data-testid="status-online-auth-guest">
+          <LockKeyhole className="mx-auto h-8 w-8 text-amber-400" aria-hidden="true" />
+          <h1 className="mt-4 text-xl font-black text-white">로그인하고 대전을 시작하세요</h1>
+          <p className="mt-3 text-sm leading-6 text-neutral-400" data-testid="status-online-auth-error">온라인 대전·AI 대전은 내 덱으로 싸우기 때문에 로그인이 필요해요. 가입 없이 전투 실습부터 해 볼 수도 있어요.</p>
+          <div className="mt-7 flex flex-wrap justify-center gap-3">
+            <button type="button" data-testid="button-online-auth-main" onClick={() => navigate(ROUTES.MAIN_MENU)}
+              className="ko-online-action rounded bg-amber-400 px-5 py-3 text-sm font-black text-black hover:bg-amber-300">로그인하러 가기</button>
+            <button type="button" data-testid="button-online-auth-practice" onClick={() => navigate("/practice")}
+              className="ko-online-action rounded border border-neutral-700 px-5 py-3 text-sm font-black text-neutral-200 hover:border-neutral-500">가입 없이 실습하기</button>
+          </div>
         </section>
       </main>
     );
@@ -194,7 +214,8 @@ export function DeckPicker({
         </div>
       ) : (
         <div className="grid gap-3 md:grid-cols-2">
-          {decks.map((deck) => {
+          {/* 2026-12-12: 쓸 수 있는 덱을 위로, '수정 필요' 덱은 아래로 */}
+          {[...decks].sort((a, b) => Number(b.isValid) - Number(a.isValid)).map((deck) => {
             const selected = deck.id === selectedDeckId;
             const valid = deck.isValid;
             return (

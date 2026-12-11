@@ -88,7 +88,7 @@ function Portrait({ player, side }: PortraitProps) {
 function IdentityBlock({ player, side }: PortraitProps) {
   return (
     <div className={styles.identity} data-testid={`identity-${side}`}>
-      <span className={styles.role}>{side === "self" ? "PLAYER ONE" : "PLAYER TWO"}</span>
+      <span className={styles.role}>{side === "self" ? "플레이어 1" : "플레이어 2"}</span>
       <span className={styles.displayName} data-testid={`text-display-name-${side}`}>
         {player.displayName}
       </span>
@@ -127,7 +127,7 @@ export function MatchIntroOverlay({
   startedAt,
   gameplayStartsAt,
   onSkipRequest,
-  matchLabel = "ONLINE MATCH",
+  matchLabel = "온라인 대전",
 }: MatchIntroOverlayProps) {
   const [now, setNow] = useState(() => Date.now());
   const introRoot=useRef<HTMLDivElement>(null);
@@ -207,7 +207,7 @@ export function MatchIntroOverlay({
       className={styles.overlay}
       style={sceneStyle}
       role="dialog"
-      aria-label={matchLabel === "ONLINE MATCH" ? "Online match introduction" : `${matchLabel} introduction`}
+      aria-label={matchLabel === "온라인 대전" ? "Online match introduction" : `${matchLabel} introduction`}
       data-testid="match-intro-overlay"
       data-intro-phase={elapsed >= versusAt ? "versus" : activeSpeaker ?? "entrance"}
     >

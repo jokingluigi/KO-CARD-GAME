@@ -88,6 +88,4 @@
 .ko-game-shell .ko-champion-portrait-art { border-radius:0; }
 .ko-game-shell .ko-champion-portrait-art img { inset:4px; width:calc(100% - 8px); height:calc(100% - 8px); }
 /* Preserve a free card-tap area below the 44px active button on compact fields. */
-@media (max-width:768px) and (orientation:portrait) {
- .ko-game-shell .ko-card-active-button { top:28px; }
-}
+

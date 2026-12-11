@@ -180,7 +180,7 @@ export function MainMenu({ onComingSoon, onDeckEdit, onAiMatch, user, onLogout, 
     { key: "deck", label: "덱", icon: Layers3, onClick: () => onDeckEdit?.() },
     { key: "collection", label: "컬렉션", icon: Library, onClick: () => navigate(ROUTES.COLLECTION) },
     { key: "shop", label: "상점", icon: ShoppingBag, onClick: () => navigate(ROUTES.SHOP) },
-    { key: "packs", label: "내 팩", icon: Gift, onClick: () => navigate(ROUTES.PACKS) },
+    // 2026-12-12: 다른 화면 아래 메뉴(메인·대전·덱·컬렉션·상점·퀘스트)와 같은 순서·이름으로 맞춤. '내 팩'은 상점·더보기에서.
     { key: "quests", label: "퀘스트", icon: ClipboardList, badge: (rewards?.quests ?? 0) + (rewards?.attendance ?? 0), onClick: () => navigate(ROUTES.DAILY_QUESTS) },
   ];
   return (
@@ -195,7 +195,7 @@ export function MainMenu({ onComingSoon, onDeckEdit, onAiMatch, user, onLogout, 
       <div aria-hidden="true" className="kmm-shade" />
 
       <header className="kmm-top">
-        <div className="kmm-brand"><h1 className="kmm-logo font-display">KO</h1><span className="kmm-tag">CARD BATTLE</span>{winStreak >= 2 && <span className="kj-streak kj-streak--menu" aria-label={`${winStreak}연승 중`}><i aria-hidden="true" />{winStreak}연승</span>}</div>
+        <div className="kmm-brand"><h1 className="kmm-logo font-display">KO</h1><span className="kmm-tag">카드 배틀</span>{winStreak >= 2 && <span className="kj-streak kj-streak--menu" aria-label={`${winStreak}연승 중`}><i aria-hidden="true" />{winStreak}연승</span>}</div>
         {user && (
           <div className="kmm-wallet" aria-label="보유 재화">
             <span title="크레딧"><i className="kmm-coin" aria-hidden="true" />{user.isTestAccount ? "∞" : <MotionNumber value={user.currencyBalance} format={n=>n.toLocaleString()} />}</span>

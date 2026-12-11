@@ -145,7 +145,7 @@ export function PackOpening({ packName, rewards, packCount = 1, perPackRewards, 
       {sealVisible&&<button type="button" className="ko-pack-seal" data-open={opened} disabled={opened} onClick={()=>setOpened(true)} data-testid="button-unseal-pack"><span>{packName}</span><strong>KO</strong><span>눌러서 개봉</span></button>}
       <div className="mx-auto max-w-5xl" role="dialog" aria-modal="true" aria-labelledby="pack-opening-title">
         <div className="text-center">
-          <p className="font-display text-xs font-bold tracking-[0.25em] text-primary">{preview ? "PACK PREVIEW" : "PACK OPENING"}</p>
+          <p className="font-display text-xs font-bold tracking-[0.25em] text-primary">{preview ? "팩 미리보기" : "팩 개봉"}</p>
           <h2 id="pack-opening-title" data-testid="text-pack-opening-title" className="mt-2 text-3xl font-black">{packName}</h2>
           {isBulkResult ? (
             <p data-testid="text-bulk-open-summary" className="mt-2 text-sm text-neutral-300">{packCount}개 팩 개봉 완료 · 보상 {rewards.length}개</p>
@@ -220,7 +220,7 @@ export function PackOpening({ packName, rewards, packCount = 1, perPackRewards, 
                         : "border-neutral-700"
                 } bg-neutral-900 ${isRevealed ? "ko-pack-reward-surface" : ""}`}>
                   {!isRevealed ? (
-                    <div className="text-center"><Sparkles className="mx-auto h-8 w-8 text-amber-400" /><p className="mt-3 text-xs font-black text-neutral-400">REVEAL</p></div>
+                    <div className="text-center"><Sparkles className="mx-auto h-8 w-8 text-amber-400" /><p className="mt-3 text-xs font-black text-neutral-400">공개</p></div>
                   ) : reward.rewardType === "IMAGE_EMOTE" && reward.cosmetic ? (
                     <div className="flex h-full w-full min-h-0 flex-col gap-2 p-3"><CardArtwork src={reward.cosmetic.imageAssets.art} alt={reward.cosmetic.name} displayOverride={cosmeticAssetDisplay(reward.cosmetic.imageAssets,"art")} imageDisplayMode="CONTAIN" className="min-h-0 flex-1"/><p className="shrink-0 text-center text-xs text-amber-200">이모티콘 획득</p></div>
                   ) : reward.rewardType === "CHAMPION_SKIN" && reward.cosmetic ? (
@@ -282,7 +282,7 @@ export function PackOpening({ packName, rewards, packCount = 1, perPackRewards, 
         <div className={`pack-special pack-special--${specialReward.rewardType === "CHAMPION_UNLOCK" ? "champion" : "legendary"}`} role="status" aria-live="polite">
           <div className="pack-special__rays" aria-hidden="true" />
           <div className="pack-special__content">
-            <p className="pack-special__eyebrow">{specialReward.rewardType === "CHAMPION_UNLOCK" ? "CHAMPION UNLOCKED" : "LEGENDARY PULL"}</p>
+            <p className="pack-special__eyebrow">{specialReward.rewardType === "CHAMPION_UNLOCK" ? "챔피언 획득" : "레전더리 획득"}</p>
             <div className="pack-special__card">
               {specialReward.rewardType === "CHAMPION_UNLOCK" ?
                 specialReward.champion?.imageUrl ? <CardArtwork src={specialReward.champion.imageUrl} alt="" className="h-full w-full" imageDisplayMode={specialReward.champion.imageDisplayMode} imageScale={specialReward.champion.imageScale} imagePositionX={specialReward.champion.imagePositionX} imagePositionY={specialReward.champion.imagePositionY} />

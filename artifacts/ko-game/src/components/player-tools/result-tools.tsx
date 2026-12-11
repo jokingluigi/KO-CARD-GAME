@@ -36,10 +36,10 @@ export async function saveResultPoster(state: GameState) {
     context.fillText(
       (state.status === "FINISHED"
         ? state.winnerId === state.players[0].id
-          ? "VICTORY · "
+          ? "승리 · "
           : state.loserId === state.players[0].id
-            ? "DEFEAT · "
-            : "MATCH END · "
+            ? "패배 · "
+            : "경기 종료 · "
         : "") + "KO CARD GAME",
       image.width - 16,
       image.height + band * 0.68,

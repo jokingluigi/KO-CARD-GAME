@@ -100,7 +100,7 @@ export function PresentationFeedback({
       if(!cue.quiet&&cue.kind==='DAMAGE'&&!cue.combat&&!cue.selfDamage&&(cue.value??0)>0)audioManager.playImpactOverlay(import.meta.env.BASE_URL+'vendor/fx-sfx/fire-impact.mp3',Math.min(62,34+(cue.value??0)*3),4,{pan:panAt(cue.left)});
       if(!cue.quiet)try{juiceForCue(cue,lethal);}catch{/* visual only */}
       if(!cue.quiet&&cue.kind==='HEAL')spawnHealGlow({x:cue.left,y:cue.top,size:Math.max(80,Math.min(160,cue.targetWidth??110))});
-      if(!cue.quiet&&cue.kind==='TURN')spawnTurnBanner(cue.label==='YOUR TURN',cue.label==='YOUR TURN'?'YOUR TURN':'상대 턴');
+      if(!cue.quiet&&cue.kind==='TURN')spawnTurnBanner(cue.label==='YOUR TURN',cue.label==='YOUR TURN'?'내 턴':'상대 턴');
       if(!cue.quiet)onStartRef.current?.(cue);
     }
     const timeoutId = window.setTimeout(() => {

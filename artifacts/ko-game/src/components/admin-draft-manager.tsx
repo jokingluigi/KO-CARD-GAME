@@ -374,13 +374,24 @@ export function AdminDraftManager({
           </button>
         </div>
       )}
-      {!settings?.enabled && settings && (
-        <p className="ko-surface-message text-neutral-400">
-          {administration
-            ? "드래프트 모드는 현재 OFF 상태입니다."
-            : "지금은 드래프트 대전을 준비 중이에요. 대전 모드에서 다른 경기를 선택할 수 있어요."}
-        </p>
-      )}
+      {!settings?.enabled && settings && (administration ? (
+        <p className="ko-surface-message text-neutral-400">드래프트 모드는 현재 OFF 상태입니다.</p>
+      ) : (
+        // 2026-12-12: 쉬는 중일 때 안내 한 줄만 있어 화면이 텅 비어 보였다 → 어떤 모드인지 + 지금 할 수 있는 대전으로 안내
+        <section className="ko-draft-closed" data-testid="draft-closed">
+          <p className="ko-draft-closed__badge">지금은 쉬는 중</p>
+          <h2>드래프트 대전은 다음 시즌에 열려요</h2>
+          <ol>
+            <li><b>1</b><span>챔피언 후보 중 하나를 골라요</span></li>
+            <li><b>2</b><span>카드 3장 중 1장씩 골라 이번 경기만의 덱을 만들어요</span></li>
+            <li><b>3</b><span>완성한 덱으로 상대와 겨뤄요</span></li>
+          </ol>
+          <div className="ko-draft-closed__actions">
+            <button type="button" onClick={() => navigate("/ai-match")}><Bot size={18} />AI 대전 하기</button>
+            <button type="button" onClick={() => navigate("/online")}><Swords size={18} />다른 대전 고르기</button>
+          </div>
+        </section>
+      ))}
       {administration && settings && (
         <>
           <button className={button} onClick={() => setShowConfig((v) => !v)}>

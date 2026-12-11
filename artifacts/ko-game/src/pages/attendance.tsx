@@ -144,7 +144,7 @@ export default function AttendancePage() {
     <main className="ko-experience-page ko-player-page">
       <div className="ko-page-content">
         <GamePageHeader
-          eyebrow="ATTENDANCE"
+          eyebrow="출석"
           title="출석 보드"
           description="하루 한 번, 다음 경기를 위한 작은 선물."
           links={REWARD_PAGE_LINKS}

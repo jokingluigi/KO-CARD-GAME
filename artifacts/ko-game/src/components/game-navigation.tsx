@@ -7,7 +7,7 @@ import { ClipboardList, Home, Layers3, Library, ShoppingBag, Swords } from "luci
 const destinations = [
   { href: "/", label: "메인", icon: Home },
   { href: "/online", label: "대전", icon: Swords },
-  // 메인 화면 아래 메뉴(덱 · 컬렉션 · 상점 · 내 팩 · 퀘스트)와 같은 이름·그림·순서
+  // 메인 화면 아래 메뉴(덱 · 컬렉션 · 상점 · 퀘스트 · 더보기)와 같은 이름·그림·순서
   { href: "/decks", label: "덱", icon: Layers3 },
   { href: "/collection", label: "컬렉션", icon: Library },
   { href: "/shop", label: "상점", icon: ShoppingBag },

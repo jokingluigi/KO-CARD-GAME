@@ -326,6 +326,13 @@ export function GameStatePreview({
   },[markSpeechLanding]);
   const publicCardIds=usePublicCardIds(state);
   const [controlsSeen,setControlsSeen]=React.useState(()=>{try{return localStorage.getItem('ko-controls-hint-v1')==='done';}catch{return false;}});
+  // 2026-12-12: '손패를 빈 칸으로 끌어 소환해요' 안내가 확인을 누를 때까지 경기 내내 자리를 차지했다 →
+  // 내가 카드를 한 장이라도 내면(조작법을 안 것) 저절로 닫는다.
+  const controlsSeenRef=React.useRef(controlsSeen);controlsSeenRef.current=controlsSeen;
+  React.useEffect(()=>{
+    if(controlsSeenRef.current)return;
+    if(state.events.some(e=>e.type==='CARD_PLAYED'&&(e as {playerId?:string}).playerId===state.players[0]?.id)){setControlsSeen(true);try{localStorage.setItem('ko-controls-hint-v1','done');}catch{}}
+  },[state.events,state.players]);
   const [handSort,setHandSort]=React.useState("DRAW");
   const [commentaryHost,setCommentaryHost]=React.useState<HTMLSpanElement|null>(null);
   const [historyOpen, setHistoryOpen] = React.useState(false);
@@ -2618,9 +2625,11 @@ function BoardSlot({
             event.stopPropagation();
             onUseActive();
           }}
-          className="ko-card-active-button absolute top-9 left-1/2 z-[120] -translate-x-1/2 whitespace-nowrap rounded border border-blue-500 bg-blue-900/95 px-3 py-1.5 text-[10px] font-bold text-blue-100 shadow-lg transition-colors hover:bg-blue-700 disabled:cursor-not-allowed disabled:border-neutral-700 disabled:bg-neutral-900 disabled:text-neutral-500 min-h-11 min-w-[56px] touch-manipulation md:min-h-0 md:-top-12 md:px-4 md:py-2 md:text-xs"
+          data-state={card.activeUsed || card.activeUsedThisTurn ? "used" : activeUsable ? "ready" : "waiting"}
+          className="ko-card-active-button touch-manipulation"
         >
-          {card.activeUsed || card.activeUsedThisTurn ? "사용 완료" : "액티브"}
+          {/* 2026-12-12: 파란 큰 버튼이 카드 그림 한가운데를 가렸다 → 카드 위쪽 테두리에 걸친 블랙·골드 작은 배지(누르는 범위는 44px 유지) */}
+          <span>{card.activeUsed || card.activeUsedThisTurn ? "사용함" : "액티브"}</span>
         </button>
       )}
       {positionSideOf(card) && !animating && <PositionStamp side={positionSideOf(card)!} instanceId={card.instanceId} mine={!isOpponent} fresh={card.enteredThisTurn} />}

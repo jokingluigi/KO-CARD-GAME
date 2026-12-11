@@ -86,7 +86,7 @@ export function WelcomeLanding({
           aria-label="KO CARD GAME 처음으로"
         >
           <span className="font-display">KO</span>
-          <span>CARD BATTLE</span>
+          <span>카드 배틀</span>
         </a>
         <nav aria-label="첫 화면 메뉴">
           <a href="#welcome-game" className="kw-about">
@@ -137,11 +137,11 @@ export function WelcomeLanding({
             alt="마피아와 슈퍼히어로가 정면으로 맞붙는 KO CARD GAME의 대결 일러스트"
           />
           <figcaption>
-            <span>MAFIA</span>
+            <span>마피아</span>
             <span className="font-display" aria-hidden="true">
               VS
             </span>
-            <span>SUPERHERO</span>
+            <span>슈퍼히어로</span>
           </figcaption>
         </figure>
       </section>
@@ -152,7 +152,7 @@ export function WelcomeLanding({
       >
         <div className="kw-section-heading">
           <div>
-            <p className="kw-eyebrow">THE NEXT MOVE IS YOURS</p>
+            <p className="kw-eyebrow">다음 한 수는 당신의 것</p>
             <h2 id="welcome-game-title">
               한 장의 선택으로,
               <br className="kw-mobile-break" /> 전투의 흐름을 바꾸다.

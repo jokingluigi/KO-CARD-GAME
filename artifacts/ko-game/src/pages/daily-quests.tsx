@@ -304,7 +304,7 @@ export default function DailyQuestsPage() {
     <main className="ko-experience-page ko-player-page">
       <div className="ko-page-content">
         <GamePageHeader
-          eyebrow="QUEST JOURNAL"
+          eyebrow="퀘스트"
           title="퀘스트"
           description="다음 목표를 확인하고, 플레이로 보상을 채워보세요."
           links={REWARD_PAGE_LINKS}

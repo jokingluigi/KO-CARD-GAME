@@ -57,7 +57,7 @@ main.kmm>*:not(.ko-main-menu__art):not(.kmm-shade):not(.ko-home-plain-backdrop){
 .kmm-status{font-size:13px;font-weight:800;color:#c8a865}
 
 /* dock */
-.kmm-dock{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:2px;padding:8px clamp(8px,3vw,36px) calc(8px + env(safe-area-inset-bottom));background:rgba(6,6,5,.9);border-top:1px solid #2a2722;backdrop-filter:blur(8px)}
+.kmm-dock{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;padding:8px clamp(8px,3vw,36px) calc(8px + env(safe-area-inset-bottom));background:rgba(6,6,5,.9);border-top:1px solid #2a2722;backdrop-filter:blur(8px)}
 .kmm-dock__item{display:flex;flex-direction:column;align-items:center;gap:4px;min-height:58px;padding:6px 0;border-radius:10px;font-size:12px;font-weight:800;color:#bdb5a6}
 .kmm-dock__item:hover{color:#ece6da;background:rgba(200,168,101,.06)}
 .kmm-dock__icon{position:relative;display:grid;place-items:center;width:36px;height:30px;color:#c8a865}

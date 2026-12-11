@@ -134,7 +134,7 @@ function QuickMatchPage() {
 
   return (
     <OnlineShell
-      eyebrow="QUICK MATCH"
+      eyebrow="빠른 대전"
       title={quickState === "searching" ? "상대를 찾는 중" : quickState === "joining" ? "대기열 입장 중" : "빠르게 입장하기"}
       description={quickState === "searching"
         ? "대기열에서 가장 오래 기다린 상대와 연결합니다. 이 화면을 닫으면 검색이 취소됩니다."
