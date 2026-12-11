@@ -1016,7 +1016,7 @@ function OnlineMatchPage({ draft = false }: { draft?: boolean }) {
         <span className={isConnected ? "text-emerald-400" : "text-red-300"} data-testid="status-online-match-connection">
           {sessionReplaced ? "다른 기기에서 접속됨" : inputState.label}
         </span>
-        <span data-testid="text-online-match-version">v{version ?? "-"}</span>
+        <span className="sr-only" data-testid="text-online-match-version">v{version ?? "-"}</span>{/* 내부 버전 번호는 플레이어에게 보이지 않게(2026-12-12) */}
         <span>{seat === "PLAYER_ONE" ? "플레이어 1" : seat === "PLAYER_TWO" ? "플레이어 2" : "자리 확인 중"}</span>
         {state.status === "IN_PROGRESS" && <BattleTurnClock compact seconds={TURN_TIME_LIMIT_SECONDS} deadline={turnDeadlineAt} offset={serverOffset} pauseUntil={state.presentationDeadlineAt} />}
         {connectionStates && <span className="hidden sm:inline">{connectionStates.PLAYER_ONE === "CONNECTED" && connectionStates.PLAYER_TWO === "CONNECTED" ? "연결 양호" : "재연결 대기"}</span>}
