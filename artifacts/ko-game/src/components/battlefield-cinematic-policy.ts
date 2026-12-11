@@ -18,3 +18,14 @@ export function battlefieldCinematicPhase(previous: BattlefieldSnapshot | null, 
 export function isBattlefieldSource(instanceId: string | undefined | null): boolean {
   return typeof instanceId === 'string' && instanceId.startsWith('battlefield:');
 }
+
+/** 발동 중인 전장의 성격 → 판 가장자리 빛 색. 차가움(봉인) / 붉음(공격) / 초록(성장·회복) / 금(자원) */
+export type BattlefieldTone = 'cold' | 'crimson' | 'verdant' | 'gold';
+export function battlefieldTone(effectType: string | undefined | null): BattlefieldTone {
+  switch (effectType) {
+    case 'SUPPRESS_ENTER': case 'SUPPRESS_RETIRE': return 'cold';
+    case 'GRANT_RUSH': case 'GRANT_SURPRISE': case 'NO_RETALIATION': case 'DAMAGE_END': return 'crimson';
+    case 'HEAL_START': case 'BUFF_HAND_END': case 'BUFF_BOARD_END': return 'verdant';
+    default: return 'gold';
+  }
+}

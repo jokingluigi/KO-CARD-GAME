@@ -20,7 +20,7 @@ test("only committed positive damage and actual healing announce; max health cha
   ];
   assert.equal(battleEventCaption(a, b), null);
   b.events[0].amount = 5;
-  assert.equal(battleEventCaption(a, b), "내 챔피언 5 피해");
+  assert.equal(battleEventCaption(a, b), "내 챔피언 5 데미지");
   b.events = [];
   b.players[0].health += 2;
   b.players[0].maxHealth += 2;

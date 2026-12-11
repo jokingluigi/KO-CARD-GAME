@@ -11,7 +11,7 @@ export const PREPARATION_EVENTS: ReadonlyArray<
   ["CARD_DESTROYED", "파괴"],
   ["CARD_REMOVED", "카드 제외"],
   ["ATTACK_DECLARED", "공격 선언"],
-  ["DAMAGE_DEALT", "피해 발생 횟수"],
+  ["DAMAGE_DEALT", "데미지 발생 횟수"],
   ["CHAMPION_ABILITY_USED", "고유 능력 사용"],
   ["GOLD_CHANGED", "골드 변동 횟수"],
   ["FUSION", "합체"],

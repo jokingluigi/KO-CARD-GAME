@@ -16,7 +16,7 @@ test('피해 기록은 공격자, 대상, 실제 피해량을 보여준다', () 
     target: { type: 'CARD', cardInstanceId: defendingCard.instanceId },
     amount: 3,
   }, state.players[0]!.id);
-  assert.match(title, /→.*3 피해/);
+  assert.match(title, /→.*3 데미지/);
 });
 
 test('퀘스트 보상과 대상 챔피언은 화면 플레이어 기준으로 표시한다', () => {
@@ -25,7 +25,7 @@ test('퀘스트 보상과 대상 챔피언은 화면 플레이어 기준으로 �
   assert.ok(player.champion?.quest);
   player.champion.quest.rewardText = '좀비 토큰을 전개합니다.';
   assert.match(eventTitle(state, { type: 'CHAMPION_QUEST_COMPLETED', playerId: player.id }, state.players[1]!.id), /좀비 토큰을 전개합니다/);
-  assert.equal(eventTitle(state, { type: 'DAMAGE_DEALT', target: { type: 'PLAYER', playerId: player.id }, amount: 2 }, state.players[1]!.id), '효과 → 상대 챔피언: 2 피해');
+  assert.equal(eventTitle(state, { type: 'DAMAGE_DEALT', target: { type: 'PLAYER', playerId: player.id }, amount: 2 }, state.players[1]!.id), '효과 → 상대 챔피언: 2 데미지');
 });
 
 test('변신 기록은 원래 카드와 변신 후 카드의 이름을 구분하고 전체 기록을 열 수 있다', () => {
@@ -78,8 +78,8 @@ test('V23: 같은 카드의 연속 피해는 공격·반격·효과로 구분하
   const base = { type: 'DAMAGE_DEALT' as const, source: { type: 'CARD' as const, cardInstanceId: d.instanceId }, target: { type: 'CARD' as const, cardInstanceId: a.instanceId }, amount: 1 };
   const counter = eventTitle(state, { ...base, before: 1, after: 0, sourceContext: { sourcePlayerId: state.players[1]!.id, sourceActionType: 'ATTACK', combatRole: 'DEFENDER' } }, state.players[0]!.id);
   const reaction = eventTitle(state, { ...base, before: 0, after: -1, sourceContext: { sourcePlayerId: state.players[1]!.id, sourceActionType: 'ATTACK' } }, state.players[0]!.id);
-  assert.match(counter, /1 피해 · 반격 \(체력 1 → 0\)/);
-  assert.match(reaction, /1 피해 · 효과 \(체력 0 → 0, 초과 피해 1\)/);
+  assert.match(counter, /1 데미지 · 반격 \(체력 1 → 0\)/);
+  assert.match(reaction, /1 데미지 · 효과 \(체력 0 → 0, 초과 데미지 1\)/);
 });
 
 test('N: 사라진 토큰의 소환 기록도 실제 이름과 챔피언 능력 출처를 보여 준다', () => {

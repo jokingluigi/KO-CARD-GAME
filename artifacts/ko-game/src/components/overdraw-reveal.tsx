@@ -64,7 +64,7 @@ export function OverdrawReveal({ state }: { state: GameState }) {
     <div className="pointer-events-none fixed inset-0 z-[70] flex items-center justify-center" role="status" aria-live="polite">
       <div className="ko-fatigue">
         <div className="ko-fatigue__card"><span>피로</span><b>{current.fatigue}</b></div>
-        <p>{current.playerId === state.players[0]?.id ? "덱이 비었어요!" : "상대 덱이 비었어요!"} 피로 피해 {current.fatigue}</p>
+        <p>{current.playerId === state.players[0]?.id ? "덱이 비었어요!" : "상대 덱이 비었어요!"} 피로 데미지 {current.fatigue}</p>
       </div>
     </div>
   );

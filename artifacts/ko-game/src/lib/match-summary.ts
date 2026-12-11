@@ -141,5 +141,5 @@ export function matchEndReason(
     return "직접 공격으로 매치가 종료되었습니다.";
   if (terminalEvent?.type === "DAMAGE_DEALT")
     return "카드 효과로 매치가 종료되었습니다.";
-  return "매치 결과가 확정되었습니다.";
+  return "경기 결과가 확정되었어요.";
 }

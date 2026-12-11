@@ -13,19 +13,19 @@ export const KEYWORD_DESCRIPTIONS: Record<string, string> = {
   COUNTDOWN: '다음 자기 턴 시작부터 1씩 감소합니다. 0이 될 때 살아 있으면 한 번 발동합니다. 침묵하면 해제되며, 재등장하면 처음부터 시작합니다.',
   IMMUNE: '카드나 챔피언의 효과로 직접 지정할 수 없습니다.',
   REGEN: '양쪽 플레이어의 턴이 끝날 때마다 체력을 2 회복합니다. 기본 회복은 최대 체력을 넘지 않습니다.',
-  ARMOR: '공격과 반격으로 받는 피해를 아머 수치만큼 줄입니다. 카드 효과 피해는 줄이지 않습니다. 최소 피해는 0입니다.',
+  ARMOR: '공격과 반격으로 받는 데미지를 아머 수치만큼 줄입니다. 카드 효과 데미지는 줄이지 않습니다. 최소 데미지는 0입니다.',
   CONDITION: '설정된 사용 조건을 달성했을 때만 낼 수 있습니다.',
-  DEFENSE: '등장 후 다음 자기 턴 시작까지 피해와 광역·무작위 파괴·리타이어·소멸을 막으며, 공격 및 효과의 지정 대상으로 선택할 수 없습니다.',
-  LIFESTEAL: '자신의 공격으로 준 피해만큼 아군 챔피언의 체력을 회복합니다.',
+  DEFENSE: '등장 후 다음 자기 턴 시작까지 데미지와 광역·무작위 파괴·리타이어·소멸을 막으며, 공격 및 효과의 지정 대상으로 선택할 수 없습니다.',
+  LIFESTEAL: '자신의 공격으로 준 데미지만큼 아군 챔피언의 체력을 회복합니다.',
   RUSH: '등장한 턴에도 선수 또는 상대 챔피언을 공격할 수 있습니다.',
   SURPRISE: '등장한 턴에도 상대 선수 카드를 공격할 수 있습니다.',
   TAUNT: '상대는 가능한 경우 이 선수를 먼저 공격해야 합니다.',
-  DODGE: '처음 받는 피해 1회를 완전히 무효화합니다.',
+  DODGE: '처음 받는 데미지 1회를 완전히 무효화합니다.',
   STUN: '기절한 동안 공격할 수 없습니다. 기절한 선수의 자기 턴 종료 시 해제됩니다.',
   MULTI_STRIKE: '자기 행동 턴에 두 번 공격할 수 있습니다.',
   SILENCE: '카드의 키워드와 능력을 비활성화합니다.',
   DISABLED: '봉인된 동안 액티브·카운트다운 같은 카드 능력이 작동하지 않습니다. 침묵과 달리 도발·회피 같은 키워드는 그대로 남습니다.',
-  INVULNERABLE: '피해를 전혀 받지 않으며, 파괴되거나 리타이어되지 않습니다.',
+  INVULNERABLE: '데미지를 전혀 받지 않으며, 파괴되거나 리타이어되지 않습니다.',
 };
 
 export const KEYWORD_LABELS: Record<string, string> = {
@@ -89,7 +89,7 @@ export function getCardInspectorMetadata(card: CardInstance, override?:ReturnTyp
     .map((keyword) => ({
       key: keyword,
       label: keyword === 'DEFENSE' && card.entryDefenseActive === false ? '방어 · 끝남' : keyword === 'ARMOR' ? `아머(${armorNow})` : keyword === 'DODGE' && dodgeNow > 1 ? `회피(${dodgeNow})` : keyword === 'COUNTDOWN' ? card.countdownResolved ? '카운트다운 · 발동 완료' : `카운트다운(${card.countdownRemaining ?? configuredCountdownTurns({countdownTurns:card.grantedText?.countdownTurns ?? card.countdownTurns})})` : KEYWORD_LABELS[keyword] ?? keyword,
-      description: keyword === 'DEFENSE' && card.entryDefenseActive === false ? '등장한 뒤 첫 보호 시간이 끝나서 지금은 막아 주지 않습니다.' : keyword === 'DODGE' && dodgeNow > 1 ? `받는 피해를 ${dodgeNow}번 완전히 무효화합니다.` : keyword === 'ARMOR' ? `공격과 반격으로 받는 피해를 ${armorNow} 줄입니다. 카드 효과 피해는 줄이지 않습니다. 최소 피해는 0입니다.` : KEYWORD_DESCRIPTIONS[keyword] ?? '특수 키워드입니다.',
+      description: keyword === 'DEFENSE' && card.entryDefenseActive === false ? '등장한 뒤 첫 보호 시간이 끝나서 지금은 막아 주지 않습니다.' : keyword === 'DODGE' && dodgeNow > 1 ? `받는 데미지를 ${dodgeNow}번 완전히 무효화합니다.` : keyword === 'ARMOR' ? `공격과 반격으로 받는 데미지를 ${armorNow} 줄입니다. 카드 효과 데미지는 줄이지 않습니다. 최소 데미지는 0입니다.` : KEYWORD_DESCRIPTIONS[keyword] ?? '특수 키워드입니다.',
     }));
   const statuses = [
     card.isSilenced ? { key: 'SILENCE', label: '침묵', description: KEYWORD_DESCRIPTIONS.SILENCE } : null,
@@ -165,7 +165,7 @@ export function getNumericChanges(card: CardInstance): NumericChange[] {
       before: card.maxHealth,
       after: card.currentHealth,
       delta: card.currentHealth - card.maxHealth,
-      sourceName: '피해/회복',
+      sourceName: '데미지/회복',
     });
   }
   return [...changes, ...inferred].sort((left, right) => (right.turnNumber ?? -1) - (left.turnNumber ?? -1));

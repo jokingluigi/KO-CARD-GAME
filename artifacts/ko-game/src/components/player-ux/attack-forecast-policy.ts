@@ -53,7 +53,7 @@ export function basicAttackForecast(
   )
     warnings.push("공격·피격·리타이어 발동 효과가 있는 교환입니다.");
   if (attacker.awakening || target?.awakening)
-    warnings.push("각성 연계 효과는 이 기본 피해에 포함되지 않습니다.");
+    warnings.push("각성 연계 효과는 이 기본 데미지에 포함되지 않습니다.");
   const basic = (
     recipient: CardInstance,
     amount: number,
@@ -136,4 +136,4 @@ export function basicAttackForecast(
   };
 }
 export const FORECAST_LIMITATION =
-  "현재 공개된 공격력·피해 오라·아머·방어·회피·턴당 피해 제한을 반영한 기본 교환 예상입니다. 콤보와 발동 효과 등으로 실제 결과가 달라질 수 있어요. 승패를 확정하는 표시가 아닙니다.";
+  "현재 공개된 공격력·데미지 오라·아머·방어·회피·턴당 데미지 제한을 반영한 기본 교환 예상입니다. 콤보와 발동 효과 등으로 실제 결과가 달라질 수 있어요. 승패를 확정하는 표시가 아닙니다.";

@@ -168,10 +168,10 @@ export function CombatSettingsPreview({
         />
       </div>
       <label className="flex min-h-11 items-center justify-between">
-        시험 피해
+        시험 데미지
         <select
           className="min-h-11 bg-black p-2"
-          aria-label="미리보기 피해"
+          aria-label="미리보기 데미지"
           value={damage}
           onChange={(e) => {
             playSound.current = false;

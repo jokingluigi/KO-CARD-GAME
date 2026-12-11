@@ -51,7 +51,7 @@ function objectiveLabel(objective: string) {
         CARD_PLAYED: "카드 플레이",
         TECHNIQUE_PLAYED: "주문 사용",
         ATTACK_DECLARED: "공격 선언",
-        DAMAGE_DEALT: "피해 주기",
+        DAMAGE_DEALT: "데미지 주기",
       } as Record<string, string>
     )[objective] ?? objective
   );

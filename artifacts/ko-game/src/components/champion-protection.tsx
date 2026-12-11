@@ -10,7 +10,7 @@ export function ChampionProtection() {
       data-reduced-motion={prefersReducedMotion()}
       data-testid="champion-protection"
       role="status"
-      aria-label="챔피언 무적. 필드의 챔피언 토큰이 보호하여 본체를 향한 공격과 피해를 막습니다."
+      aria-label="챔피언 무적. 필드의 챔피언 토큰이 보호하여 본체를 향한 공격과 데미지를 막습니다."
     >
       <span className="ko-champion-ward__surface" aria-hidden="true" />
       <span className="ko-champion-ward__seal" aria-hidden="true">

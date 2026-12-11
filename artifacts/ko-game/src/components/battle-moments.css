@@ -20,6 +20,8 @@
 /* The turn banner replaces the small floating "YOUR TURN" label. */
 .presentation-feedback--turn{display:none}
 .ko-turn-banner{position:fixed;left:50%;top:46%;z-index:310;pointer-events:none;transform:translate(-50%,-50%)}
+/* 2026-12-12: 상대 턴 배너가 가운데 턴 표시줄(제 n턴·턴 종료)을 가렸다 → 상대 판 쪽(위)으로 */
+.ko-turn-banner:not(.ko-turn-banner--mine){top:31%}
 .ko-turn-banner__plate{position:relative;overflow:hidden;padding:clamp(10px,2.2vh,20px) clamp(36px,8vw,90px);
   background:linear-gradient(90deg,transparent,rgba(12,10,8,.88) 18%,rgba(18,14,10,.94) 50%,rgba(12,10,8,.88) 82%,transparent);
   border-top:1px solid rgba(230,190,110,.55);border-bottom:1px solid rgba(230,190,110,.55)}
@@ -27,7 +29,7 @@
   background:linear-gradient(#fff6d6,#f3c766 55%,#b9792a);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
   filter:drop-shadow(0 2px 0 #3a2208) drop-shadow(0 0 12px rgba(255,190,80,.45))}
 .ko-turn-banner:not(.ko-turn-banner--mine) .ko-turn-banner__text{font-size:clamp(16px,3vw,28px);background:linear-gradient(#e8e2d8,#a59f96);-webkit-background-clip:text;background-clip:text;filter:drop-shadow(0 2px 0 #111)}
-.ko-turn-banner__sweep{position:absolute;top:0;bottom:0;left:0;width:30%;background:linear-gradient(90deg,transparent,rgba(255,240,200,.35),transparent);mix-blend-mode:screen}
+.ko-turn-banner__sweep{position:absolute;top:0;bottom:0;left:0;width:30%;background:linear-gradient(90deg,transparent,rgba(255,240,200,.22),transparent)}
 
 /* Match-result stinger (Hearthstone-style): framed portrait cracks and explodes, then the ribbon. */
 .ko-result-stinger{position:fixed;inset:0;z-index:320;pointer-events:none;overflow:hidden;

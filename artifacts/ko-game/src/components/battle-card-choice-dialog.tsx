@@ -47,7 +47,7 @@ export function BattleCardChoiceDialog({
         onPointerDownOutside={(e) => e.preventDefault()}
       >
         <DialogTitle>
-          {exchange?'덱으로 돌려보낼 손패 선택':'피해를 줄 선수 선택'}
+          {exchange?'덱으로 돌려보낼 손패 선택':'데미지를 줄 선수 선택'}
         </DialogTitle>
         <DialogDescription>
           {exchange?`0~${candidates.length}장을 선택해 덱에 섞고 같은 수만큼 뽑습니다. 선택하지 않고 계속할 수도 있습니다.`:'원하는 선수를 한 장 이상 선택한 뒤 효과를 발동하세요.'}

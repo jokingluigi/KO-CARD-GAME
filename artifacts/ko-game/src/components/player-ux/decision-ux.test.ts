@@ -106,7 +106,7 @@ test("history groups one action and its explicit nested roots, separates later a
   assert.equal(g.length, 3);
   assert.equal(g[1].events.length, 2);
   assert.equal(g[2].events.length, 3);
-  assert.match(historyGroupSummary(g[2]), /피해 합계 3/);
+  assert.match(historyGroupSummary(g[2]), /데미지 합계 3/);
   assert.match(historyGroupSummary(g[2]), /소환 1/);
   assert.equal(historyGroups(s, 1).length, 1);
 });

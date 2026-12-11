@@ -325,7 +325,7 @@ export function AttackAnimation({
           className="h-full w-full"
         />
       </div>
-      {impacted && animation.target && animation.damage>Math.max(0,animation.target.currentHealth) && <span className="ko-overkill-note" style={{left:contactX,top:contactY-40}}>초과 피해 포함</span>}
+      {impacted && animation.target && animation.damage>Math.max(0,animation.target.currentHealth) && <span className="ko-overkill-note" style={{left:contactX,top:contactY-40}}>초과 데미지 포함</span>}
       {released && (animation.counterDamage??0)>0 && <span className="ko-counter-contact" style={{left:contactX,top:contactY+24}}>반격</span>}
 
     </div>, document.body

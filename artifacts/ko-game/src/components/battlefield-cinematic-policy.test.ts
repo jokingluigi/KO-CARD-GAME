@@ -25,3 +25,12 @@ test('전장 효과 출처를 알아본다', () => {
   assert.equal(isBattlefieldSource('champion-abc'), false);
   assert.equal(isBattlefieldSource(undefined), false);
 });
+
+import { battlefieldTone } from './battlefield-cinematic-policy.ts';
+test('전장 성격에 맞는 판 빛 색', () => {
+  assert.equal(battlefieldTone('SUPPRESS_ENTER'), 'cold');
+  assert.equal(battlefieldTone('GRANT_RUSH'), 'crimson');
+  assert.equal(battlefieldTone('HEAL_START'), 'verdant');
+  assert.equal(battlefieldTone('GOLD_START'), 'gold');
+  assert.equal(battlefieldTone(undefined), 'gold');
+});

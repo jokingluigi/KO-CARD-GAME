@@ -116,14 +116,14 @@ export function ForecastText({
   ) : x ? (
     <>
       <strong>
-        기본 피해 {x.damage} · 반격 {x.counter}
+        기본 데미지 {x.damage} · 반격 {x.counter}
       </strong>
       <br />
       대상 체력 {x.targetHealth} · 내 선수 체력 {x.selfHealth}
       {x.targetFalls && (
         <span className="block text-amber-200">
           {x.champion
-            ? "기본 피해가 현재 체력 이상"
+            ? "기본 데미지가 현재 체력 이상"
             : "기본 교환 시 대상 리타이어 예상"}
         </span>
       )}
@@ -312,7 +312,7 @@ export function LocalActionFeedback({
 const guideText = {
   SUMMON: "선택한 선수를 빈 아군 슬롯에 놓으세요. 필드 밖에 놓으면 취소돼요.",
   ATTACK:
-    "밝게 표시된 상대를 선택하세요. 교환 예상에서 피해와 반격을 먼저 확인할 수 있어요.",
+    "밝게 표시된 상대를 선택하세요. 교환 예상에서 데미지와 반격을 먼저 확인할 수 있어요.",
   TARGET:
     "밝은 대상만 선택할 수 있어요. 선택 취소가 표시되면 확정 전에 취소할 수 있어요.",
   ACTIVE:

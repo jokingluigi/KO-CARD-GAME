@@ -94,11 +94,17 @@ export function MatchResultOverlay({
   useEffect(()=>{
     if(state.status!=="FINISHED"||(!isVictory&&!isDefeat)||stingerRef.current===state.gameId)return;
     stingerRef.current=state.gameId;
-    const timer=window.setTimeout(()=>{
-      spawnResultStinger(isVictory?"victory":"defeat",isVictory?{loser:opponentPortrait??questPortrait(state.players[1]?.champion),winner:portrait??originalPortrait}:{loser:portrait??originalPortrait});
+    // 2026-12-12: 승리 연출 첫 장면에서 챔피언 그림이 아직 안 받아져 빈 액자(금 간 선만)가 보였다 →
+    // 그림을 먼저 받아 두고(최대 0.7초만 기다림) 연출을 시작한다.
+    const art=isVictory?{loser:opponentPortrait??questPortrait(state.players[1]?.champion),winner:portrait??originalPortrait}:{loser:portrait??originalPortrait};
+    let cancelled=false;
+    const ready=Promise.all([art.loser,art.winner].filter((u):u is string=>Boolean(u)).map(u=>{const img=new Image();img.src=u;return img.decode().catch(()=>undefined);}));
+    void Promise.race([ready,new Promise(r=>window.setTimeout(r,700))]).then(()=>{
+      if(cancelled)return;
+      spawnResultStinger(isVictory?"victory":"defeat",art);
       audioManager.playImpactOverlay(`${import.meta.env.BASE_URL}sfx/${isVictory?"victory":"defeat"}-stinger.wav`,isVictory?70:64,9);
-    },0);
-    return()=>window.clearTimeout(timer);
+    });
+    return()=>{cancelled=true;};
   },[state.gameId,state.status,isVictory,isDefeat]);
   const resultMusic =
     mediaCatalog?.resultMusic?.[isVictory ? "VICTORY_BGM" : "DEFEAT_BGM"];
@@ -302,7 +308,7 @@ export function MatchResultOverlay({
                   </strong>
                   <b>
                     {finishingHit.amount ?? 0}
-                    <small>피해</small>
+                    <small>데미지</small>
                   </b>
                 </div>
               )}
@@ -320,7 +326,7 @@ export function MatchResultOverlay({
                     <span>{opponentNickname || "상대"}</span>
                   </div>
                   <div className="ko-result-score-row">
-                    <span>준 피해</span>
+                    <span>준 데미지</span>
                     <strong>{ownSummary.damageDealt}</strong>
                     <strong>{opponentSummary.damageDealt}</strong>
                   </div>

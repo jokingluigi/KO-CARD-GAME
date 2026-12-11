@@ -50,3 +50,20 @@
   :is(.ko-game-shell,.ko-field-proxy) .ko-card-depth[data-kfx] [data-card-name]{bottom:22%!important;height:14%!important;left:3%!important;right:3%!important}
   :is(.ko-game-shell,.ko-field-proxy) .ko-card-depth[data-kfx] .kfx-names{bottom:37%!important}
 }
+/* 2026-12-12 등급 장식(하스스톤의 레전더리 용 장식 같은 역할, 가볍게): 위쪽 두 모서리에 꺾쇠 + 윗변 가운데 작은 보석.
+   레전더리·챔피언 = 금, 에픽 = 보라. 일반·토큰은 장식 없음. 그림 위를 거의 가리지 않는 얇은 선만. */
+:is(.ko-game-shell,.ko-field-proxy) .ko-card-depth[data-kfx]:is([data-rarity=LEGENDARY],[data-rarity=CHAMPION],[data-rarity=EPIC])::after{
+  content:"";position:absolute;inset:-2px;z-index:16;pointer-events:none;border-radius:10px;--rc:#e0ad4f;--rc2:#7a5420;
+  background:
+    linear-gradient(var(--rc),var(--rc)) 0 0/16px 3px no-repeat,
+    linear-gradient(var(--rc),var(--rc)) 0 0/3px 16px no-repeat,
+    linear-gradient(var(--rc),var(--rc)) 100% 0/16px 3px no-repeat,
+    linear-gradient(var(--rc),var(--rc)) 100% 0/3px 16px no-repeat,
+    linear-gradient(90deg,transparent,var(--rc2) 30%,var(--rc) 50%,var(--rc2) 70%,transparent) 50% 0/46% 2px no-repeat;
+  filter:none}
+:is(.ko-game-shell,.ko-field-proxy) .ko-card-depth[data-kfx][data-rarity=EPIC]::after{--rc:#a585e0;--rc2:#4d3a72}
+/* 윗변 가운데 보석(마름모) */
+:is(.ko-game-shell,.ko-field-proxy) .ko-card-depth[data-kfx]:is([data-rarity=LEGENDARY],[data-rarity=CHAMPION],[data-rarity=EPIC])::before{
+  content:"";position:absolute;left:50%;top:-5px;z-index:17;width:9px;height:9px;margin-left:-4.5px;transform:rotate(45deg);pointer-events:none;
+  background:#e0ad4f;border:1.5px solid #0b0a09;box-shadow:0 0 0 1px #7a5420}
+:is(.ko-game-shell,.ko-field-proxy) .ko-card-depth[data-kfx][data-rarity=EPIC]::before{background:#a585e0;box-shadow:0 0 0 1px #4d3a72}

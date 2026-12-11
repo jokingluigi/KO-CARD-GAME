@@ -72,6 +72,8 @@ import { AwakeningStatus } from './awakening-status';
 import { ChampionEmoteMenu } from './champion-emote-menu';
 import React from 'react';
 import {BattlefieldIndicator} from './battlefield-indicator';
+import { battlefieldDefinition } from '@/game/engine/battlefield';
+import { battlefieldTone } from './battlefield-cinematic-policy';
 import { matchTurnNumber } from '@workspace/game-engine/rules';
 import { EntranceVolumeControl, SfxVolumeControl } from './sfx-volume-control';
 import { CardRenderer } from './card-renderer';
@@ -687,7 +689,7 @@ export function GameStatePreview({
       if(!firstBloodRef.current.has(live.gameId)){firstBloodRef.current.add(live.gameId);audience({type:'caption',text:'선제공격! 경기가 달아오릅니다',tone:'info'});}
       if((cue.value??0)>=6){
         const name=cue.cardInstanceId?getCardDefinition(currentCards(live).get(cue.cardInstanceId)?.definitionId??'')?.name:(cue.playerId===liveMe.id?(audienceNamesRef.current.me||liveMe.champion?.name):(audienceNamesRef.current.opp||liveOpp.champion?.name));
-        audience({type:'caption',text:`${name??'상대'}에게 ${cue.value} 피해! ${(cue.value??0)>=10?'경기장이 흔들립니다!':'강력한 한 방!'}`,tone:'hype'});
+        audience({type:'caption',text:`${name??'상대'}에게 ${cue.value} 데미지! ${(cue.value??0)>=10?'경기장이 흔들립니다!':'강력한 한 방!'}`,tone:'hype'});
       }
     }
     if(cue.kind==='SILENCE'){if(!spriteTarget){motion.react(target?.querySelector<HTMLElement>('img')??target,'SILENCE');motion.react(target?.querySelector<HTMLElement>('[data-card-rules]'),'SILENCE');}return;}
@@ -1668,7 +1670,7 @@ export function GameStatePreview({
                     <span className="kj-lethal-reticle" aria-hidden="true"><i /><b>K.O.</b></span>
                   )}
                   {selectedAttackerId && legalAttackTargets.has(opp.id) && (
-                    <span className={`ko-champion-target-hint pointer-events-none absolute -bottom-4 left-1/2 z-20 -translate-x-1/2 whitespace-nowrap rounded bg-red-950 px-1.5 py-0.5 text-[8px] font-bold text-white ${attackBaseDamage >= opponentSurvivalHealth && opponentSurvivalHealth > 0 && !opponentChampionProtected ? 'kj-lethal-hint' : ''}`}>{attackBaseDamage >= opponentSurvivalHealth && opponentSurvivalHealth > 0 && !opponentChampionProtected ? `KO 가능! 피해 ${attackBaseDamage}` : `기본 피해 ${attackBaseDamage}`}</span>
+                    <span className={`ko-champion-target-hint pointer-events-none absolute -bottom-4 left-1/2 z-20 -translate-x-1/2 whitespace-nowrap rounded bg-red-950 px-1.5 py-0.5 text-[8px] font-bold text-white ${attackBaseDamage >= opponentSurvivalHealth && opponentSurvivalHealth > 0 && !opponentChampionProtected ? 'kj-lethal-hint' : ''}`}>{attackBaseDamage >= opponentSurvivalHealth && opponentSurvivalHealth > 0 && !opponentChampionProtected ? `KO 가능! 데미지 ${attackBaseDamage}` : `기본 데미지 ${attackBaseDamage}`}</span>
                   )}
                 </div>
                 <div className="ko-opponent-stats flex w-[76px] shrink-0 flex-col items-start gap-1">
@@ -1704,6 +1706,8 @@ export function GameStatePreview({
 
          {/* BOARDS AREA */}
           <div className="ko-board-area relative flex min-h-0 flex-1 flex-col items-center justify-center gap-4 py-2 md:gap-6 md:py-4">
+            {/* 2026-12-12: 전장 발동 중에는 판 가장자리에 전장 성격에 맞는 은은한 빛(조용히 숨 쉬듯). 조작을 막지 않는다. */}
+            {state.battlefield?.activatedAtTurn !== undefined && <i className="ko-bf-ambient" aria-hidden="true" data-tone={battlefieldTone(battlefieldDefinition(state)?.effect?.type)} />}
             {!blackGold && effectTargeting && <div role="status" className="pointer-events-none absolute left-1/2 top-0 z-[115] max-w-[74vw] -translate-x-1/2 rounded border border-amber-400/70 bg-black/90 px-3 py-1 text-center text-[11px] font-bold text-amber-100 shadow-lg md:text-sm">
               {state.targetingState?.fusion?.stage === 'CHOOSE' ? '합체할 다른 아군 선수 1장을 선택하세요.' : state.targetingState?.championRewardReplacement ? '토큰 소환: 돌려보낼 아군 선수 1장을 선택하세요.' : <>{state.targetingState?.pendingAction?.type === 'USE_CHAMPION_ABILITY' ? me.champion?.name : state.cardPool?.find((card) => card.id === state.targetingState?.sourceCard?.definitionId)?.name ?? getCardDefinition(state.targetingState?.sourceCard?.definitionId ?? '')?.name ?? '선수'} 효과의 대상을 선택하세요</>}
             </div>}
@@ -1835,7 +1839,7 @@ export function GameStatePreview({
                   {attackHint}
                 </div>
               )}
-            {blackGold && <div className="ko-battle-command" data-testid="battle-command-strip" data-quiet={(!tutorialGuide && !playError && !interactionStatus && !attackHint && !confirmEndTurn && !effectTargeting && !otherEffectTargeting && !selectedUpgradeHint && !contextGuide.text && !selectedAttackerId && !selectedHandCard && (controlsSeen || !isMyTurn)) || undefined}>
+            {blackGold && state.status !== "FINISHED" && <div className="ko-battle-command" data-testid="battle-command-strip" data-quiet={(!tutorialGuide && !playError && !interactionStatus && !attackHint && !confirmEndTurn && !effectTargeting && !otherEffectTargeting && !selectedUpgradeHint && !contextGuide.text && !selectedAttackerId && !selectedHandCard && (controlsSeen || !isMyTurn)) || undefined}>
               {tutorialGuide || (<p role="status" aria-live="polite" className={playError ? 'text-red-200' : ''} title={selectedUpgradeDetail || undefined}>
                 {playError || interactionStatus || (selectedUpgradeHint && !effectTargeting && !otherEffectTargeting ? selectedUpgradeHint : null) || attackHint || (confirmEndTurn ? '아직 공격이나 능력 사용이 남아 있어요.'
                   : effectTargeting ? state.targetingState?.fusion?.stage === 'CHOOSE' ? '합체할 다른 아군 선수를 선택하세요.'

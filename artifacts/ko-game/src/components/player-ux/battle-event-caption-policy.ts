@@ -64,7 +64,7 @@ export function battleEventCaption(
         ? "상대"
         : null;
   if (important.type === "DAMAGE_DEALT")
-    return `${who ?? ""} 챔피언 ${important.amount} 피해`;
+    return `${who ?? ""} 챔피언 ${important.amount} 데미지`;
   if (important.type === "TURN_STARTED")
     return who === "내" ? "내 턴 시작" : "상대 턴 시작";
   if (important.type === "CHAMPION_QUEST_PROGRESS") {

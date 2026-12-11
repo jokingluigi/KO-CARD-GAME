@@ -246,10 +246,10 @@ export function eventTitle(
       const health =
         event.before !== undefined && event.after !== undefined
           ? event.after < 0
-            ? ` (체력 ${Math.max(0, event.before)} → 0, 초과 피해 ${-event.after - Math.max(0, -event.before)})`
+            ? ` (체력 ${Math.max(0, event.before)} → 0, 초과 데미지 ${-event.after - Math.max(0, -event.before)})`
             : ` (체력 ${event.before} → ${event.after})`
           : "";
-      return `${source} → ${subject(event.target)}: ${event.reason === "DODGE" ? "회피" : `${event.amount ?? 0} 피해${role}`}${health}`;
+      return `${source} → ${subject(event.target)}: ${event.reason === "DODGE" ? "회피" : `${event.amount ?? 0} 데미지${role}`}${health}`;
     }
     case "STAT_CHANGED": {
       const stat = {
@@ -409,7 +409,7 @@ export function historyGroupSummary(group: HistoryGroup) {
     )
     .reduce((n, e) => n + Math.max(0, e.delta ?? 0), 0);
   return [
-    damage ? `피해 합계 ${damage}` : null,
+    damage ? `데미지 합계 ${damage}` : null,
     healing ? `회복 ${healing}` : null,
     summons ? `소환 ${summons}` : null,
     `${group.events.length}개 기록`,

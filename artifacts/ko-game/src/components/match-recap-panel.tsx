@@ -20,11 +20,11 @@ export function MatchRecapPanel({
     id === viewerId ? "나" : id ? "상대" : "";
   const text = (h: MatchHighlight) =>
     h.kind === "FINISHER"
-      ? `결정타 · ${side(h.playerId)}의 ${h.sourceName} · ${h.amount} 피해`
+      ? `결정타 · ${side(h.playerId)}의 ${h.sourceName} · ${h.amount} 데미지`
       : h.kind === "QUEST"
         ? `${side(h.playerId)}의 ${h.sourceName} · 피니셔 준비 완료`
         : h.kind === "BIG_HIT"
-          ? `큰 한 방 · ${side(h.playerId)}의 ${h.sourceName} · ${h.amount} 피해`
+          ? `큰 한 방 · ${side(h.playerId)}의 ${h.sourceName} · ${h.amount} 데미지`
           : h.kind === "FATIGUE"
             ? "덱 소진으로 경기 종료"
             : `${side(h.playerId)}의 항복으로 경기 종료`;
@@ -78,7 +78,7 @@ export function MatchRecapPanel({
             <div className="min-w-0">
               <p className="break-words text-lg font-black">{recap.mvp.name}</p>
               <p className="mt-1 text-xs text-neutral-300">
-                {side(recap.mvp.playerId)}의 선수 · 피해 {recap.mvp.damage} ·
+                {side(recap.mvp.playerId)}의 선수 · 데미지 {recap.mvp.damage} ·
                 처치 {recap.mvp.kills}
               </p>
               <p className="mt-1 text-xs font-bold text-amber-200">
@@ -94,7 +94,7 @@ export function MatchRecapPanel({
         <details className="mt-3 text-xs text-neutral-400">
           <summary className="cursor-pointer">선정 기준</summary>
           <p className="mt-2 leading-5">
-            공개된 선수가 준 상대 피해량 + 상대 선수 처치 × 5. 동점이면 피해량,
+            공개된 선수가 준 상대 데미지양 + 상대 선수 처치 × 5. 동점이면 데미지양,
             처치 수, 먼저 기여한 순서로 선정합니다. 변신·부활은 같은 선수 개체의
             기록으로 집계됩니다.
           </p>
