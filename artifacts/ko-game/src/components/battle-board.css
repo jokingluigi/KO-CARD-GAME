@@ -788,7 +788,7 @@ html.ko-board-preview-on body
 /* 액티브 배지: 카드 위쪽 테두리에 걸친 블랙·골드 작은 명판. 그림을 가리지 않는다.
    버튼 자체는 투명하고 넓게(누르기 쉬운 44px), 보이는 건 안쪽 배지뿐. */
 .ko-game-shell .ko-card-active-button {
-  position: absolute; z-index: 120; left: 50%; top: -22px; transform: translateX(-50%);
+  position: absolute; z-index: 120; left: 50%; top: -15px; transform: translateX(-50%);
   min-width: 64px; min-height: 44px; padding: 0 6px; display: grid; place-items: center;
   background: transparent; border: 0; cursor: pointer; white-space: nowrap;
 }
@@ -806,7 +806,7 @@ html.ko-board-preview-on body
 .ko-game-shell .ko-card-active-button[data-state="waiting"] > span { border-color: #5a4a2a; color: #9c8a62; box-shadow: none; }
 .ko-game-shell .ko-card-active-button[data-state="used"] > span { height: 16px; padding: 0 6px; font-size: 9px; border-color: #3a3324; color: #7d725b; background: rgba(11,9,5,.85); box-shadow: none; }
 @media (prefers-reduced-motion: reduce) { .ko-game-shell .ko-card-active-button > span { animation: none !important; } }
-@media (min-width: 769px) { .ko-game-shell .ko-card-active-button { top: -24px; } .ko-game-shell .ko-card-active-button > span { height: 22px; font-size: 11px; } }
+@media (min-width: 769px) { .ko-game-shell .ko-card-active-button { top: -16px; } .ko-game-shell .ko-card-active-button > span { height: 22px; font-size: 11px; } }
 
 /* Desktop hand cards are taller than the old fixed 220px tray. Let their row
    determine its height and reserve room for the existing hover/selection lift. */
