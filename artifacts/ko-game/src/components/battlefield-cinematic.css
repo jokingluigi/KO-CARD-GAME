@@ -63,3 +63,4 @@
 .ko-bf-ambient[data-tone=verdant]{--bf-c:rgba(90,190,120,.28)}
 @keyframes ko-bf-breathe{0%,100%{opacity:.5}50%{opacity:.9}}
 @media (prefers-reduced-motion:reduce){.ko-bf-ambient{animation:none}}
+.ko-bf-ambient--felt{position:absolute;inset:auto;border-radius:10px;z-index:1}

@@ -259,6 +259,7 @@ export function AuthForm({onAuthenticated, loginOnly=false, recoveryMessage, onR
                   setPasswordConfirmation(event.target.value)
                 }
                 autoComplete="new-password"
+                placeholder="한 번 더 입력"
               />
             </label>
           )}

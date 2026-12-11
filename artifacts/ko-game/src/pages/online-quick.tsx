@@ -1,3 +1,4 @@
+import "@/components/player-surfaces.css";
 import {resolveLaunchDeck,launchDeckEditor} from "@/lib/launch-deck";
 import {rememberMatchDeck} from "@/components/player-tools/shelf";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -161,7 +162,7 @@ function QuickMatchPage() {
           <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full border border-amber-400/30 bg-amber-400/[0.07] text-amber-400">
             <LoaderCircle className="h-8 w-8 animate-spin" aria-hidden="true" />
           </div>
-          <p className="mt-7 font-display text-xs font-black tracking-[0.25em] text-amber-400">{quickState==="joining"?"QUEUE CONNECTION":"SEARCHING LIVE QUEUE"}</p>
+          <p className="mt-7 font-display text-xs font-black tracking-[0.25em] text-amber-400">{quickState==="joining"?"대기열 연결 중":"상대를 찾는 중"}</p>
           <h2 className="mt-3 text-2xl font-black text-white" data-ui-motion-state={`ACTIVE:${quickState}`} data-testid="status-quick-searching">{quickState==="joining"?"대기열 입장을 확인 중이에요.":"상대를 찾는 중..."}</h2>
           <p className="mt-2 text-sm text-neutral-500" data-testid="text-quick-elapsed">검색 {elapsed}초</p>
           <div className="mx-auto mt-8 max-w-sm text-left">
@@ -186,6 +187,12 @@ function QuickMatchPage() {
               {error}
             </div>
           )}
+          {/* 2026-12-12: PC에서 화면이 텅 비어 보였다 → 빠른 대전 진행 순서 안내 */}
+          <ol className="ko-quick-steps" aria-label="빠른 대전 진행 순서">
+            <li><b>1</b><span><strong>상대 찾기</strong>를 누르면 비슷한 경험의 상대를 찾아요.</span></li>
+            <li><b>2</b><span>상대가 정해지면 서로의 챔피언이 소개되고 바로 경기가 시작돼요.</span></li>
+            <li><b>3</b><span>이기면 보상을 받고, 경기 기록은 '내 기록'에 남아요.</span></li>
+          </ol>
           <div className="mt-8 flex flex-col items-stretch justify-between gap-4 border-t border-neutral-900 pt-6 sm:flex-row sm:items-center">
             <p className="text-xs leading-5 text-neutral-500"><Radio className="mr-2 inline h-3.5 w-3.5 text-amber-500" aria-hidden="true" />최근 온라인 경기 경험을 참고해 상대를 찾고, 10초 이후에는 검색 범위를 넓혀요. 순위 점수는 없어요.</p>
             <button

@@ -192,7 +192,10 @@ function medallion(art: string | null | undefined, kind: 'gold' | 'dark') {
   const m = document.createElement('div');
   m.className = `ko-result-medallion ko-result-medallion--${kind}`;
   const frame = document.createElement('div'); frame.className = 'ko-result-medallion__frame';
-  if (art) { const img = document.createElement('img'); img.src = art; img.alt = ''; img.draggable = false; frame.append(img); }
+  // 그림이 없거나 못 받으면 빈 액자 대신 금색 'KO' 문장을 보여 준다(2026-12-12)
+  const mono = () => { const m = document.createElement('div'); m.className = 'ko-result-medallion__mono'; m.textContent = 'KO'; return m; };
+  if (art) { const img = document.createElement('img'); img.src = art; img.alt = ''; img.draggable = false; img.onerror = () => img.replaceWith(mono()); frame.append(img); }
+  else frame.append(mono());
   m.append(frame);
   return m;
 }

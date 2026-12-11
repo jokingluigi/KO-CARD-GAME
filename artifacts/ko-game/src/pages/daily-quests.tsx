@@ -365,7 +365,7 @@ export default function DailyQuestsPage() {
             </section>
           )}
           <p className="ko-quest-reset">
-            {tab === "DAILY" ? `매일 ${timezone} 00:00 초기화` : "시즌 진행도는 날짜가 바뀌어도 유지돼요"}
+            {tab === "DAILY" ? (timezone === "UTC" ? "매일 오전 9시(한국 시간)에 새 퀘스트" : "매일 자정(한국 시간)에 새 퀘스트") : "시즌 진행도는 날짜가 바뀌어도 유지돼요"}
           </p>
         </div>
         {completionBonus?.status === "COMPLETED" && bonusCard}

@@ -108,3 +108,4 @@
   animation:ko-critical-pulse 2.4s ease-in-out infinite}
 @keyframes ko-critical-pulse{50%{opacity:.55}}
 @media (prefers-reduced-motion:reduce){.ko-game-stage[data-critical="true"]::after{animation:none;opacity:.8}}
+.ko-result-medallion__mono{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--font-display);font-weight:900;font-size:clamp(40px,9vw,72px);color:#e0ad4f;background:radial-gradient(circle at 50% 40%,#2a2010,#0b0905 70%);letter-spacing:.06em}

@@ -41,7 +41,7 @@ function RoomMember({
         {!empty && (
           <span className={`inline-flex items-center gap-1 text-[0.62rem] font-black ${ready ? "text-emerald-400" : "text-neutral-500"}`} data-testid={`status-room-ready-${label.toLowerCase()}`}>
             {ready ? <Check className="h-3.5 w-3.5" aria-hidden="true" /> : null}
-            {ready ? "READY" : "NOT READY"}
+            {ready ? "준비 완료" : "준비 전"}
           </span>
         )}
       </div>
@@ -214,7 +214,7 @@ function FriendlyMatchPage() {
         <section className="space-y-6">
           <div className="ko-online-panel flex flex-col items-start justify-between gap-5 rounded-xl p-6 sm:flex-row sm:items-center">
             <div>
-              <p className="text-xs font-black tracking-[0.2em] text-neutral-500">PRIVATE ROOM CODE</p>
+              <p className="text-xs font-black tracking-[0.2em] text-neutral-500">방 코드 (친구에게 알려 주세요)</p>
               <p className="ko-online-code ko-selectable mt-2 text-3xl font-black text-amber-300" data-testid="text-room-code">{room.roomCode}</p>
             </div>
             <div className="flex gap-2">
@@ -276,7 +276,7 @@ function FriendlyMatchPage() {
           )}
           {mode === "join" && (
             <div className="ko-online-panel rounded-lg p-5" data-testid="panel-room-join">
-              <label className="block text-xs font-black tracking-[0.18em] text-neutral-400" htmlFor="friendly-room-code">ROOM CODE</label>
+              <label className="block text-xs font-black tracking-[0.18em] text-neutral-400" htmlFor="friendly-room-code">방 코드</label>
               <div className="mt-3 flex flex-col gap-3 sm:flex-row">
                 <input id="friendly-room-code" data-testid="input-room-code" value={roomCodeInput} onChange={(event) => { setRoomCodeInput(event.target.value.toUpperCase()); setError(null); }} placeholder="KO-A7F2" maxLength={10} className="min-w-0 flex-1 rounded border border-neutral-700 bg-neutral-950 px-4 py-3 font-display text-lg tracking-[0.18em] text-white outline-none placeholder:text-neutral-700 focus:border-amber-400" />
                 <button type="button" data-testid="button-room-join" disabled={!selectedDeck?.isValid || connection !== "open"} onClick={joinRoom} className="ko-online-action inline-flex items-center justify-center gap-2 rounded bg-amber-400 px-5 py-3 text-sm font-black text-black hover:bg-amber-300 disabled:cursor-not-allowed disabled:bg-neutral-800 disabled:text-neutral-500"><DoorOpen className="h-4 w-4" aria-hidden="true" />입장</button>

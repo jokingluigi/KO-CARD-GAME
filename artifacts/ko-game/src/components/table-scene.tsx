@@ -20,7 +20,8 @@ function measure(): Box | null {
   return { L: Math.min(opp.left, me.left), R: Math.max(opp.right, me.right), T: opp.top, B: me.bottom, W: viewportWidth(), H: viewportHeight() };
 }
 
-export function TableScene() {
+/** ambientTone: 전장 발동 중이면 초록 판(필드) 둘레에만 은은한 빛을 깐다(2026-12-12). */
+export function TableScene({ ambientTone }: { ambientTone?: string } = {}) {
   const [box, setBox] = useState<Box | null>(null);
 
   useEffect(() => {
@@ -80,6 +81,7 @@ export function TableScene() {
     >
       <div className="ko-table-scene__table" />
       <img className="ko-table-scene__art" src={picture} alt="" draggable={false} decoding="async" />
+      {ambientTone && <i className="ko-bf-ambient ko-bf-ambient--felt" data-tone={ambientTone} style={{ left: box.L, top: box.T, width: box.R - box.L, height: box.B - box.T }} />}
     </div>
   );
 }

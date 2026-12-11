@@ -1684,7 +1684,7 @@ export default function Home({ initialAuthUser }: { initialAuthUser?: AuthUser }
             firstSpeaker={aiOpening.firstSpeaker}
             startedAt={aiOpening.startedAt}
             gameplayStartsAt={aiOpening.gameplayStartsAt}
-            matchLabel="AI MATCH"
+            matchLabel="AI 대전"
             onSkipRequest={() => setAiOpeningSkipped(true)}
           />
         )

@@ -49,7 +49,7 @@ function MatchTransitionPage() {
       title={error ? "매치에 입장하지 못했습니다" : "상대 발견"}
       description={error ?? "서버 권한으로 준비된 매치를 기존 온라인 전투 화면에 전달하고 있습니다."}
       backHref={ROUTES.ONLINE}
-      status={<span className="mt-2 text-[0.62rem] font-black text-emerald-400" data-testid="status-match-transition">SERVER CONFIRMED</span>}
+      status={<span className="mt-2 text-[0.62rem] font-black text-emerald-400" data-testid="status-match-transition">서버 확인 완료</span>}
     >
       <section className="ko-online-panel mx-auto max-w-2xl rounded-xl p-7 sm:p-12">
         {error ? (

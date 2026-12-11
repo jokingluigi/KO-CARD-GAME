@@ -329,7 +329,7 @@ export default function CollectionPage() {
       <main className="min-h-screen bg-neutral-950 px-4 py-6 text-neutral-100 sm:px-8 sm:py-8">
         <div className="mx-auto flex min-h-[70vh] max-w-xl items-center justify-center">
           <section className="w-full rounded-xl border border-red-900/60 bg-black/40 p-8 text-center">
-            <p className="font-display text-xs font-bold tracking-[0.25em] text-red-300">COLLECTION ERROR</p>
+            <p className="font-display text-xs font-bold tracking-[0.25em] text-red-300">컬렉션 오류</p>
             <h1 className="mt-3 text-xl font-black">컬렉션을 불러오지 못했습니다.</h1>
             <p className="mt-3 text-sm leading-6 text-neutral-400">
               {loadError || "잠시 후 다시 시도해주세요."}

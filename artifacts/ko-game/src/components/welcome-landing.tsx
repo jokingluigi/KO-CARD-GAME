@@ -102,7 +102,7 @@ export function WelcomeLanding({
       </header>
       <section className="kw-hero" aria-labelledby="welcome-title">
         <div className="kw-copy">
-          <p className="kw-eyebrow">KO CARD GAME · 전략 카드게임</p>
+          <p className="kw-eyebrow">KO CARD GAME · 전략 카드 게임</p>
           <h1 id="welcome-title">
             당신만의 챔피언으로
             <br />
@@ -110,7 +110,7 @@ export function WelcomeLanding({
           </h1>
           <p className="kw-description">
             개성 넘치는 챔피언과 다양한 카드 연계로
-            <br className="kw-desktop-break" /> 승부하는 전략 카드게임.
+            <br className="kw-desktop-break" /> 승부하는 전략 카드 게임.
           </p>
           <div className="kw-actions" id="welcome-play">
             <Link
@@ -222,7 +222,7 @@ export function WelcomeLanding({
       </section>
       <section className="kw-start" aria-labelledby="welcome-start-title">
         <div>
-          <p className="kw-eyebrow">READY TO PLAY?</p>
+          <p className="kw-eyebrow">준비됐나요?</p>
           <h2 id="welcome-start-title">첫 한 수는, 부담 없이.</h2>
           <p>카드를 보유하지 않아도 실습할 수 있어요.</p>
         </div>
@@ -251,6 +251,8 @@ export function WelcomeLanding({
       <Dialog open={authOpen} onOpenChange={setAuthOpen}>
         <DialogContent
           className="kw-auth-dialog"
+          // 2026-12-12: 창이 열리자마자 첫 탭('로그인')에 포커스 테두리가 그려져 디버그 표시처럼 보였다 → 창 자체에 포커스
+          onOpenAutoFocus={(event) => { event.preventDefault(); (event.currentTarget as HTMLElement | null)?.focus?.(); }}
           onCloseAutoFocus={(event) => {
             if (authTrigger.current) {
               event.preventDefault();

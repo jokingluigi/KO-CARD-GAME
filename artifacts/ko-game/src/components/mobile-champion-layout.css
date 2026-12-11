@@ -221,3 +221,10 @@
   .ko-game-shell.ko-board-preview .ko-game-stage.ko-champion-arena .ko-ability-explained .ko-champion-ability .ko-ability-label { font-size: 10px; line-height: 12px; }
   .ko-game-shell.ko-board-preview .ko-game-stage.ko-champion-arena .ko-ability-explained .ko-champion-ability .ko-ability-cost { font-size: 9px; line-height: 10px; }
 }
+
+/* 2026-12-12: 폰 왼쪽 위 안내 칸의 '확인' 버튼이 좁고 길쭉하게 찌그러졌다 → 칸 너비만큼, 높이는 손가락 크기 */
+@media (max-width: 767px) and (orientation: portrait) {
+  .ko-game-shell.ko-board-preview .ko-game-stage.ko-champion-arena .ko-battle-command .ko-battle-command-actions { width: 100%; display: flex; gap: 4px; }
+  .ko-game-shell.ko-board-preview .ko-game-stage.ko-champion-arena .ko-battle-command .ko-battle-command-actions > button,
+  .ko-game-shell.ko-board-preview .ko-game-stage.ko-champion-arena .ko-battle-command > button { flex: 1; width: 100%; min-height: 36px; writing-mode: horizontal-tb; white-space: nowrap; }
+}

@@ -8,7 +8,7 @@ export function BestHitReplay({ hit }: { hit: BestHit }) {
   return (
     <button type="button" className="kj-best-hit" data-finisher={hit.finisher || undefined} onClick={() => setTake((n) => n + 1)}
       aria-label={`최고의 한 방: ${hit.attacker}, ${hit.target}에게 ${hit.damage} 데미지. 눌러서 다시 보기`}>
-      <span className="kj-best-hit__label">BEST HIT · 최고의 한 방</span>
+      <span className="kj-best-hit__label">최고의 한 방</span>
       <span key={take} className="kj-best-hit__stage" aria-hidden="true">
         {hit.art ? <img src={hit.art} alt="" draggable={false} /> : <i className="kj-best-hit__blank" />}
         <span className="kj-best-hit__flash" />

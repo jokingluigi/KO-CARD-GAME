@@ -58,6 +58,7 @@ import { cardTypeLabel, deckValidityLabel, normalizeCardRulesText } from "@/lib/
 import { getVisibleCardRulesText } from "@/lib/card-display-state";
 import { CardRulesText } from "@/components/card-rules-text";
 import { DECK_SIZE, MAX_LEGENDARY_CARDS, maxCardCopies, cardCopyLimitMessage, validateDeckCounts } from "@workspace/game-engine";
+import { autoFillDeck } from "./deck-autofill";
 import { cardLimitReason, cardOwnershipReason, getDeckCardAction, getDeckCardCountView } from "./deck-card-availability";
 import { cardOwnershipValidationReason, formatDeckValidationReason, mergeDeckValidationReasons, uniqueValidationReasons } from "./deck-validation";
 
@@ -840,6 +841,15 @@ export default function Decks() {
                 </div>
               </div>
 
+              {cardIds.length < DECK_SIZE && (
+                <button type="button" className="kdb-autofill" data-testid="button-deck-autofill" onClick={() => {
+                  if (mutationLock.current) return;
+                  const next = autoFillDeck(cardIds, options.cards, { isTestAccount: options.isTestAccount === true, isAdmin: authUser?.role === "ADMIN" });
+                  if (next.length === cardIds.length) { setNotice("더 넣을 수 있는 보유 카드가 없어요."); return; }
+                  setCardIds(next); setStatusMessage("");
+                  setNotice(`남은 ${next.length - cardIds.length}장을 자동으로 채웠어요. 마음에 들면 저장하세요.`);
+                }}>남은 {DECK_SIZE - cardIds.length}장 자동으로 채우기</button>
+              )}
               {selectedRows.length === 0 ? (
                 <div className="kdb-deck__empty" data-testid="empty-selected-cards" data-deck-target>카드를 눌러서 덱에 넣으세요.<br/><small>덱에 넣은 카드를 누르면 한 장씩 빠져요.</small></div>
               ) : (

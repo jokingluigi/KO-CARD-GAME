@@ -326,6 +326,11 @@ export function AltInspectProvider({ children }: { children: ReactNode }) {
   );
 }
 
+// 2026-12-12: PC에서 카드를 낸 직후 마우스가 그 칸 위에 있으면 큰 설명 창이 바로 떠 판을 가렸다.
+// 카드가 내려앉은 뒤 잠깐은 '마우스 올려 크게 보기'를 쉬게 한다.
+let hoverPeekQuietUntil = 0;
+export function quietHoverPeek(ms = 1200) { hoverPeekQuietUntil = Date.now() + ms; }
+
 export function Inspectable({
   children,
   content,
@@ -382,7 +387,7 @@ export function Inspectable({
         cancelHover();
         // Dragging an attack onto a card (or the attack playing out) must not pop the big preview over the hit.
         if (event.buttons !== 0) return;
-        hoverTimer.current = window.setTimeout(() => { hoverTimer.current = null; if (element.isConnected && !document.querySelector('.attack-animation')) peek(element); }, 320);
+        hoverTimer.current = window.setTimeout(() => { hoverTimer.current = null; if (element.isConnected && !document.querySelector('.attack-animation') && Date.now() >= hoverPeekQuietUntil) peek(element); }, 320);
       }}
       onMouseDown={() => { cancelHover(); if (releaseHeldPeek || press.current.shown || Date.now() < press.current.suppressUntil) return; if (!context.isAltPressed && !context.isTouchInspecting) context.clear(); }}
       onMouseLeave={(event) => {

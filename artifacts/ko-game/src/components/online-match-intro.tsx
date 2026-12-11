@@ -207,7 +207,7 @@ export function MatchIntroOverlay({
       className={styles.overlay}
       style={sceneStyle}
       role="dialog"
-      aria-label={matchLabel === "온라인 대전" ? "Online match introduction" : `${matchLabel} introduction`}
+      aria-label={`${matchLabel} 시작 소개`}
       data-testid="match-intro-overlay"
       data-intro-phase={elapsed >= versusAt ? "versus" : activeSpeaker ?? "entrance"}
     >

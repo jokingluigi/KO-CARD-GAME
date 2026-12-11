@@ -94,8 +94,9 @@ export default function BossMode() {
                   </select>
                 ) : <button type="button" className="kboss__link" onClick={() => navigate('/decks')}>사용할 수 있는 덱이 없어요 · 덱 만들기 ›</button>}
               </label>
-              <button type="button" className="kboss__go" data-testid="button-boss-start" disabled={boss.locked || !deckId || starting} onClick={() => void challenge()}>
-                {starting ? '준비 중…' : boss.locked ? '잠겨 있어요' : boss.cleared ? '다시 도전' : '도전하기'}
+              {/* 2026-12-12: 덱이 없으면 회색 버튼 대신 '덱 만들고 도전하기'로 덱 화면에 바로 안내 */}
+              <button type="button" className="kboss__go" data-testid="button-boss-start" disabled={boss.locked || starting || (!deckId && Boolean(decks && decks.length))} onClick={() => { if (!deckId) { navigate('/decks'); return; } void challenge(); }}>
+                {starting ? '준비 중…' : boss.locked ? '잠겨 있어요' : !deckId ? '덱 만들고 도전하기' : boss.cleared ? '다시 도전' : '도전하기'}
               </button>
             </section>
           )}

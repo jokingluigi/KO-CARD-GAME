@@ -1370,3 +1370,19 @@ body .ko-player-page .ko-quest-toolbar > .ko-surface-tabs {
   .ko-attendance-day:last-child:nth-child(3n + 1) { grid-column: 1 / -1; }
   .ko-attendance-day .ko-reward-display strong { white-space: normal; word-break: keep-all; line-height: 1.25; }
 }
+
+/* 2026-12-12: 상점 보유 재화가 '보유 재화 / ∞ / 크레딧'으로 세로로 좁게 쌓여 어색했다 → 한 줄 금테 알약 */
+.ko-market-balance{display:inline-flex!important;align-items:baseline;gap:8px;padding:8px 14px!important;border:1px solid #6b5520!important;border-radius:999px;background:#0e0b06}
+.ko-market-balance>span{display:inline!important;margin:0!important;font-size:11px}
+.ko-market-balance strong{font-size:20px!important;line-height:1}
+.ko-market-balance small{display:inline!important;padding:0!important;font-size:11px!important}
+/* 빠른 대전 진행 순서 (2026-12-12) */
+.ko-quick-steps{display:grid;gap:8px;margin:20px 0 0;padding:0;list-style:none}
+@media (min-width:900px){.ko-quick-steps{grid-template-columns:repeat(3,1fr)}}
+.ko-quick-steps li{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border:1px solid #2a2418;border-radius:10px;background:#0f0d09;color:#cfc6b2;font-size:13px;line-height:1.45}
+.ko-quick-steps b{display:grid;place-items:center;flex:0 0 24px;height:24px;border-radius:50%;border:1px solid #c9973f;color:#f0c96a;font-size:12px}
+.ko-quick-steps strong{color:#f0c96a}
+/* 2026-12-12 PC: 출석 보상 수가 적으면 작은 칸 하나가 왼쪽에만 붙어 나머지가 비었다 → 가운데 정렬 */
+@media (min-width: 561px) {
+  .ko-attendance-track { grid-template-columns: repeat(auto-fit, minmax(118px, 150px)); justify-content: center; }
+}

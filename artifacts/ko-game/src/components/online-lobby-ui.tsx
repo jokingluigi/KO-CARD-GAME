@@ -77,7 +77,7 @@ export function OnlineShell({
             뒤로
           </button>
           <div className="text-right">
-            <div className="font-display text-[0.68rem] font-black tracking-[0.42em] text-amber-400">KO / {brand}</div>
+            <div className="font-display text-[0.68rem] font-black tracking-[0.42em] text-amber-400">KO · {brand === "BATTLE" ? "대전" : "온라인"}</div>
             {status}
           </div>
         </header>

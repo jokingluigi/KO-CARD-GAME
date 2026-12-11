@@ -226,3 +226,4 @@
   .kdb-costs .kdb-gem{width:calc((100% - 21px) / 8);max-width:48px;height:44px;font-size:16px}
   .kdb-costs__count{flex-basis:auto}
 }
+.kdb-autofill{display:block;width:calc(100% - 16px);margin:6px 8px;min-height:40px;border-radius:8px;border:1px dashed #8a6424;background:#120e07;color:#f0c96a;font-weight:900;font-size:13px}.kdb-autofill:hover{border-style:solid}

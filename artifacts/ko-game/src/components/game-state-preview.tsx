@@ -115,6 +115,7 @@ import {
   ChampionQuestInspectContent,
   Inspectable,
   justLongPressed,
+  quietHoverPeek,
 } from './alt-inspector';
 import { useBattleMotion, useHandMotion, MotionNumber } from './presentation-motion';
 import { withEffectSources, statusPresentation, mergeStatusPresentation } from './presentation-event-feedback';
@@ -324,6 +325,7 @@ export function GameStatePreview({
   const [landedPlayIds,setLandedPlayIds]=React.useState<ReadonlySet<string>>(()=>new Set());
   const onPlayLanded=React.useCallback((instanceId:string)=>{
     markSpeechLanding(instanceId);
+    quietHoverPeek(1400);
     setLandedPlayIds(current=>{if(current.has(instanceId))return current;const next=new Set(current);next.add(instanceId);return next;});
   },[markSpeechLanding]);
   const publicCardIds=usePublicCardIds(state);
@@ -1582,7 +1584,7 @@ export function GameStatePreview({
       {state.status==='IN_PROGRESS' && (state.waitingForHandDiscardPlayerId && state.waitingForHandDiscardPlayerId!==me.id || state.targetingState?.handAddition && state.targetingState.playerId!==me.id) && <div role="status" className="pointer-events-none fixed left-1/2 top-4 z-40 -translate-x-1/2 rounded border border-amber-700 bg-neutral-950/95 p-3 text-sm text-amber-200">상대가 손패에서 버릴 카드를 선택하고 있어요.</div>}
       <ActionHistory state={state} viewerPlayerId={presentationPlayerId ?? me.id} mobileOpen={historyOpen} onMobileClose={() => setHistoryOpen(false)} />
 
-      {blackGold && !backgroundAssetUrl && !selectedBackground && <TableScene />}
+      {blackGold && !backgroundAssetUrl && !selectedBackground && <TableScene ambientTone={state.battlefield?.activatedAtTurn !== undefined ? battlefieldTone(battlefieldDefinition(state)?.effect?.type) : undefined} />}
       {blackGold && <AudienceLayer captionHost={commentaryHost} captionsAllowed={!interactionStatus&&!introActive&&!effectTargeting&&!Object.keys(championCaptions.lines).length&&!activePresentationCues.some(c=>c.kind==='TURN'||c.kind==='QUEST_COMPLETE')} gameId={state.gameId} tension={audienceTension} lowHp={audienceLow} finished={state.status==='FINISHED'} />}
       {/* Background Ambience */}
       <div className="ko-cinematic-background pointer-events-none absolute inset-0 z-0 bg-neutral-950">
@@ -1707,7 +1709,7 @@ export function GameStatePreview({
          {/* BOARDS AREA */}
           <div className="ko-board-area relative flex min-h-0 flex-1 flex-col items-center justify-center gap-4 py-2 md:gap-6 md:py-4">
             {/* 2026-12-12: 전장 발동 중에는 판 가장자리에 전장 성격에 맞는 은은한 빛(조용히 숨 쉬듯). 조작을 막지 않는다. */}
-            {state.battlefield?.activatedAtTurn !== undefined && <i className="ko-bf-ambient" aria-hidden="true" data-tone={battlefieldTone(battlefieldDefinition(state)?.effect?.type)} />}
+
             {!blackGold && effectTargeting && <div role="status" className="pointer-events-none absolute left-1/2 top-0 z-[115] max-w-[74vw] -translate-x-1/2 rounded border border-amber-400/70 bg-black/90 px-3 py-1 text-center text-[11px] font-bold text-amber-100 shadow-lg md:text-sm">
               {state.targetingState?.fusion?.stage === 'CHOOSE' ? '합체할 다른 아군 선수 1장을 선택하세요.' : state.targetingState?.championRewardReplacement ? '토큰 소환: 돌려보낼 아군 선수 1장을 선택하세요.' : <>{state.targetingState?.pendingAction?.type === 'USE_CHAMPION_ABILITY' ? me.champion?.name : state.cardPool?.find((card) => card.id === state.targetingState?.sourceCard?.definitionId)?.name ?? getCardDefinition(state.targetingState?.sourceCard?.definitionId ?? '')?.name ?? '선수'} 효과의 대상을 선택하세요</>}
             </div>}

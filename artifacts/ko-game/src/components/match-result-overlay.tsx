@@ -299,7 +299,7 @@ export function MatchResultOverlay({
               {bestHit && <BestHitReplay hit={bestHit} />}
               {finishingHit && (
                 <div className="ko-result-finisher">
-                  <span>LAST HIT / 마지막 일격</span>
+                  <span>마지막 일격</span>
                   <strong>
                     {finisher?.sourceName ??
                       finishingName ??

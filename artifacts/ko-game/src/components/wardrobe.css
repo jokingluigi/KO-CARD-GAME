@@ -587,3 +587,6 @@
   display: grid;
   place-items: center;
 }
+/* 2026-12-12: 탭 아래 숫자가 따로 떨어져 보였다 → 작은 배지 */
+.ko-wardrobe__tabs button > span{display:inline-grid;place-items:center;min-width:18px;height:16px;padding:0 5px;border-radius:8px;background:#1b1710;border:1px solid #3a3020;font-size:10px;line-height:1}
+.ko-wardrobe__tabs button[aria-pressed="true"] > span{border-color:#8a6424;color:#f0c96a}
