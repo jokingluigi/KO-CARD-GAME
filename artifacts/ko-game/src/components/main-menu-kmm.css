@@ -76,3 +76,19 @@ main.kmm>*:not(.ko-main-menu__art):not(.kmm-shade):not(.ko-home-plain-backdrop){
   .kmm-dock__item{font-size:11px;min-height:54px}
 }
 @media (min-width:1100px){main.kmm .kmm-dock{align-self:center;width:min(760px,92vw);margin:0 0 18px;border:1px solid #2a2722;border-radius:16px}.kmm-dock__item{font-size:13px}}
+
+/* 2026-12-12 메인 배경 살아 있게: 그림은 아주 천천히 다가오고, 금빛 먼지 8개가 위로 떠오른다(transform·opacity만) */
+main.kmm .ko-main-menu__art .ko-main-menu__art-original,main.kmm .ko-main-menu__art img{animation:kmm-drift 28s ease-in-out infinite alternate;transform-origin:50% 40%;will-change:transform}
+@keyframes kmm-drift{from{transform:scale(1)}to{transform:scale(1.045)}}
+.kmm-motes{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden}
+.kmm-motes i{position:absolute;bottom:-12px;width:4px;height:4px;border-radius:50%;background:#e8c06a;opacity:0;will-change:transform,opacity;animation:kmm-mote 14s linear infinite}
+.kmm-motes i:nth-child(1){left:8%;animation-delay:0s}
+.kmm-motes i:nth-child(2){left:21%;animation-delay:-3s;width:3px;height:3px}
+.kmm-motes i:nth-child(3){left:34%;animation-delay:-7s}
+.kmm-motes i:nth-child(4){left:47%;animation-delay:-10s;width:2px;height:2px}
+.kmm-motes i:nth-child(5){left:61%;animation-delay:-5s}
+.kmm-motes i:nth-child(6){left:73%;animation-delay:-12s;width:3px;height:3px}
+.kmm-motes i:nth-child(7){left:86%;animation-delay:-2s}
+.kmm-motes i:nth-child(8){left:94%;animation-delay:-8s;width:2px;height:2px}
+@keyframes kmm-mote{0%{transform:translate3d(0,0,0);opacity:0}12%{opacity:.55}70%{opacity:.35}100%{transform:translate3d(18px,-72vh,0);opacity:0}}
+@media (prefers-reduced-motion:reduce){main.kmm .ko-main-menu__art img,main.kmm .ko-main-menu__art .ko-main-menu__art-original{animation:none}.kmm-motes{display:none}}

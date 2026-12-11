@@ -1,0 +1,7 @@
+/* 카드 크게 보기 기울기(2026-12-12). transform만 쓴다. */
+.ko-card-tilt{transform:perspective(900px) rotateX(var(--tilt-x,0deg)) rotateY(var(--tilt-y,0deg));transition:transform .35s cubic-bezier(.2,.8,.3,1);will-change:transform}
+.ko-card-tilt[data-tilting]{transition:transform .08s linear}
+.ko-card-tilt__glare{position:absolute;inset:0;z-index:30;pointer-events:none;border-radius:12px;opacity:0;transition:opacity .3s;
+  background:radial-gradient(circle at var(--glare-x,50%) var(--glare-y,30%),rgba(255,240,205,.22),rgba(255,240,205,.06) 28%,transparent 55%)}
+.ko-card-tilt[data-tilting] .ko-card-tilt__glare{opacity:1}
+@media (prefers-reduced-motion:reduce){.ko-card-tilt{transform:none!important}.ko-card-tilt__glare{display:none}}

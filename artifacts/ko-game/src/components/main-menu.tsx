@@ -193,6 +193,8 @@ export function MainMenu({ onComingSoon, onDeckEdit, onAiMatch, user, onLogout, 
       )}
       {!backgroundUrl&&<div aria-hidden="true" className="ko-home-plain-backdrop font-display">KO</div>}
       <div aria-hidden="true" className="kmm-shade" />
+      {/* 2026-12-12: 메인 배경이 멈춘 사진처럼 보여, 아주 느린 빛 먼지를 띄운다(transform만, 움직임 줄이기면 멈춤) */}
+      <div aria-hidden="true" className="kmm-motes"><i/><i/><i/><i/><i/><i/><i/><i/></div>
 
       <header className="kmm-top">
         <div className="kmm-brand"><h1 className="kmm-logo font-display">KO</h1><span className="kmm-tag">카드 배틀</span>{winStreak >= 2 && <span className="kj-streak kj-streak--menu" aria-label={`${winStreak}연승 중`}><i aria-hidden="true" />{winStreak}연승</span>}</div>

@@ -118,7 +118,7 @@ export function OnlineAuthGate({ children }: { children: (user: AuthUser) => Rea
           <h1 className="mt-4 text-xl font-black text-white">로그인하고 대전을 시작하세요</h1>
           <p className="mt-3 text-sm leading-6 text-neutral-400" data-testid="status-online-auth-error">온라인 대전·AI 대전은 내 덱으로 싸우기 때문에 로그인이 필요해요. 가입 없이 전투 실습부터 해 볼 수도 있어요.</p>
           <div className="mt-7 flex flex-wrap justify-center gap-3">
-            <button type="button" data-testid="button-online-auth-main" onClick={() => navigate(ROUTES.MAIN_MENU)}
+            <button type="button" data-testid="button-online-auth-main" onClick={() => navigate(`/?auth=login&next=${encodeURIComponent(window.location.pathname)}`)}
               className="ko-online-action rounded bg-amber-400 px-5 py-3 text-sm font-black text-black hover:bg-amber-300">로그인하러 가기</button>
             <button type="button" data-testid="button-online-auth-practice" onClick={() => navigate("/practice")}
               className="ko-online-action rounded border border-neutral-700 px-5 py-3 text-sm font-black text-neutral-200 hover:border-neutral-500">가입 없이 실습하기</button>
