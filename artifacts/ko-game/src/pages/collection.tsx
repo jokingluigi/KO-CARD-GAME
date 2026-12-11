@@ -1,3 +1,4 @@
+import { CARD_RARITY_LABELS } from "@/game/cards/types";
 import { correctRulesSpelling } from "@/lib/korean-copy-display";
 import { createCardSearch } from "@/lib/card-search";
 import { CatalogCardWindow } from "@/components/catalog-card-window";
@@ -45,7 +46,7 @@ return <CatalogCardWindow><CardRenderer cardId={card.id} isToken={card.isToken} 
 });
 
 function rarityLabel(rarity: string) {
-  return rarity === "CHAMPION" ? "CHAMPION" : rarity === "EPIC" ? "EPIC" : rarity === "LEGENDARY" ? "LEGENDARY" : "NORMAL";
+  return CARD_RARITY_LABELS[rarity as keyof typeof CARD_RARITY_LABELS] ?? CARD_RARITY_LABELS.NORMAL;
 }
 
 function CardCollectionItem({ card, onOpen, showCraftable = false, unlimited = false, favorite = false, onFavorite }: { card: CollectionCard; onOpen: () => void; showCraftable?: boolean; unlimited?: boolean; favorite?: boolean; onFavorite: () => void }) {

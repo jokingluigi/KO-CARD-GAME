@@ -67,10 +67,13 @@ export function summonPose(profile:ImpactProfile){
  };
 }
 export type SummonPose=ReturnType<typeof summonPose>&{dx?:number};
-export function summonFrames(source:{left:number;top:number},target:{left:number;top:number},scale:number,profile:ImpactProfile,landing:number,duration:number,reduced=false,poseOverride?:SummonPose):Keyframe[]{
+export function summonFrames(source:{left:number;top:number;width?:number},target:{left:number;top:number},scale:number,profile:ImpactProfile,landing:number,duration:number,reduced=false,poseOverride?:SummonPose):Keyframe[]{
  const position=(x:number,y:number,size:number,angle=0)=>`translate3d(${x}px,${y}px,0) scale(${size}) rotate(${angle}deg)`;
  if(reduced)return [{opacity:0,transform:position(target.left,target.top,scale)},{opacity:1,transform:position(target.left,target.top,scale)}];
- const pose:SummonPose=poseOverride??summonPose(profile),heavy=impactRank(profile)>=3,hx=target.left+(pose.dx??0);
+ const pose:SummonPose=poseOverride??summonPose(profile),heavy=impactRank(profile)>=3;
+ // 2026-12-12: 칸 위에 크게 떠 있을 때 왼쪽 위를 기준으로 커져 칸보다 오른쪽으로 치우쳐 보였다 → 칸 가운데에 맞춘다
+ const centerShift=pose.dx===undefined&&source.width?source.width*scale*(pose.boost-1)/2:0;
+ const hx=target.left+(pose.dx??0)-centerShift;
  const d=Math.max(1,duration),t=landing/d;
  const hangEnd=Math.max(.2,t-pose.slam/d),hangStart=Math.max(.14,hangEnd-pose.hang/d);
  const lean=source.left<target.left?2.5:-2.5;

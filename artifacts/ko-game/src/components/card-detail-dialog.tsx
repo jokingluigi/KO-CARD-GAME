@@ -1,3 +1,4 @@
+import { CARD_RARITY_LABELS } from "@/game/cards/types";
 import {CardIntroduction} from "./card-introduction";
 import {useTagLabels,tagLabel} from '@/lib/tag-labels';
 import {cardSilenceProtection} from '../lib/card-protection-display';
@@ -44,8 +45,9 @@ export type CardDetailRecord = {
   imagePositionY: number;
 };
 
+// 2026-12-12: 영어(NORMAL·EPIC) 대신 게임 공통 한국어 등급 이름
 function rarityLabel(rarity: string) {
-  return rarity === "EPIC" ? "EPIC" : rarity === "LEGENDARY" ? "LEGENDARY" : rarity === "CHAMPION" ? "CHAMPION" : "NORMAL";
+  return CARD_RARITY_LABELS[rarity as keyof typeof CARD_RARITY_LABELS] ?? CARD_RARITY_LABELS.NORMAL;
 }
 
 export function CardDetailDialog({

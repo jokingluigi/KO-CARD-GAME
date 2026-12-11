@@ -116,10 +116,12 @@ export default function Settings() {
         )}
         {tab === "sound" && (
           <section className="ko-settings-panel">
-            <label>
-              배경음 {volume}%
+            {/* 2026-12-12: 배경음만 파란 기본 막대·다른 글 모양이던 것을 효과음과 같은 금색·같은 모양으로 */}
+            <label className="block text-xs font-bold text-neutral-300">
+              <span className="flex items-center justify-between gap-3"><span>배경음 볼륨</span><span className="text-amber-300">{volume}%</span></span>
               <input
                 type="range"
+                className="mt-2 w-full accent-amber-400"
                 aria-label="배경음 볼륨"
                 min={0}
                 max={100}
