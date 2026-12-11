@@ -1,3 +1,4 @@
+import { CARD_RARITY_LABELS } from "@/game/cards/types";
 import "./card-foil.css";
 import {FittedCardName} from "./fitted-card-name";
 import {frameWindowsFromImage,type DetectedFrameWindows} from "@/lib/card-frame-windows";
@@ -565,7 +566,7 @@ export function CardRenderer({
 
         <div className="pointer-events-none absolute right-[5%] top-[15%] z-30 flex max-w-[52%] flex-col items-end gap-1">
           <span className={`ko-card-rarity max-w-full break-all rounded px-1 text-[8px] font-black leading-tight ${rarityBadgeColors[normalizedRarity]}`}>
-            {normalizedRarity}
+            {CARD_RARITY_LABELS[normalizedRarity as keyof typeof CARD_RARITY_LABELS] ?? normalizedRarity}
           </span>
         {keywordBadges.length > 0 && (
              <div
