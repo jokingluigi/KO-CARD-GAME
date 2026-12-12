@@ -2,15 +2,17 @@
    규칙: 블랙·골드, 데미지는 주황, 빨간 피 없음. transform·opacity만 움직이고 blend/filter 안 씀. 움직임 줄이기 존중. */
 
 /* 1·2. 숫자 색: 강화=초록, 깎임/약화=붉은 주황 (하스스톤 방식) */
-.ko-game-shell [data-card-stat][data-tone="buff"] *,
-:is(.ko-game-shell,.ko-field-proxy) .ko-card-depth[data-kfx] [data-card-stat][data-tone="buff"] *{color:#8ff08f!important;text-shadow:0 0 6px rgba(80,200,90,.55),0 1px 2px #000!important}
-.ko-game-shell [data-card-stat]:is([data-tone="damaged"],[data-tone="debuff"]) *,
-:is(.ko-game-shell,.ko-field-proxy) .ko-card-depth[data-kfx] [data-card-stat]:is([data-tone="damaged"],[data-tone="debuff"]) *{color:#ff9a52!important;text-shadow:0 0 6px rgba(255,110,40,.6),0 1px 2px #000!important}
+.ko-game-shell [data-card-stat][data-tone="buff"],.ko-game-shell [data-card-stat][data-tone="buff"] *,
+html body :is(.ko-game-shell,.ko-field-proxy) .ko-card-depth[data-kfx] [data-card-stat][data-tone="buff"],
+html body :is(.ko-game-shell,.ko-field-proxy) .ko-card-depth[data-kfx] [data-card-stat][data-tone="buff"] *{color:#8ff08f!important;text-shadow:0 0 6px rgba(80,200,90,.55),0 1px 2px #000!important}
+.ko-game-shell [data-card-stat]:is([data-tone="damaged"],[data-tone="debuff"]),.ko-game-shell [data-card-stat]:is([data-tone="damaged"],[data-tone="debuff"]) *,
+html body :is(.ko-game-shell,.ko-field-proxy) .ko-card-depth[data-kfx] [data-card-stat]:is([data-tone="damaged"],[data-tone="debuff"]),
+html body :is(.ko-game-shell,.ko-field-proxy) .ko-card-depth[data-kfx] [data-card-stat]:is([data-tone="damaged"],[data-tone="debuff"]) *{color:#ff9a52!important;text-shadow:0 0 6px rgba(255,110,40,.6),0 1px 2px #000!important}
 /* 비용이 싸진 손패: 비용 보석에 초록 테두리 */
 .ko-game-shell .ko-hand-card [data-card-stat="cost"][data-tone="buff"]{filter:none}
 
 /* 3. 필드 선수의 '나중에 발동' 표시 */
-.ko-trigger-marks{position:absolute;left:50%;bottom:21%;z-index:24;display:flex;gap:3px;transform:translateX(-50%);pointer-events:auto}
+.ko-trigger-marks{position:absolute;left:50%;bottom:4.5%;z-index:24;display:flex;gap:3px;transform:translateX(-50%);pointer-events:auto}
 .ko-trigger-marks i{display:block;width:15px;height:15px;border-radius:50%;background:#14100a;border:1.5px solid #caa25a;box-shadow:0 1px 3px rgba(0,0,0,.7);position:relative}
 .ko-trigger-marks i::before{content:"";position:absolute;inset:2px;background:#f2d28a;
   -webkit-mask:var(--icon) center/contain no-repeat;mask:var(--icon) center/contain no-repeat}
