@@ -1,10 +1,11 @@
 import {reportClientFailure} from '@/lib/client-diagnostics';
-import {isScreenAssetFailure} from '@/lib/screen-recovery';
+import {autoReloadOnceAfterAssetFailure, isScreenAssetFailure} from '@/lib/screen-recovery';
 import {
   Component,
   type ComponentType,
   type ErrorInfo,
   type ReactNode,
+  useEffect,
 } from 'react';
 
 export interface ErrorFallbackProps {
@@ -42,6 +43,8 @@ function readDiagnosticId(){try{return sessionStorage.getItem('ko-last-diagnosti
 
 function DefaultFallback({ error, resetError }: ErrorFallbackProps) {
   const assetFailure = isScreenAssetFailure(error);
+  // 업데이트 직후 예전 화면 파일을 못 찾은 경우: 한 번은 알아서 새로 불러온다
+  useEffect(() => { if (assetFailure) autoReloadOnceAfterAssetFailure(); }, [assetFailure]);
   return (
     <div className="min-h-screen w-full flex items-center justify-center bg-neutral-950 p-6">
       <div className="ko-state-panel text-center">
