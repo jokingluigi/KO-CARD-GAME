@@ -6,6 +6,7 @@
 import { readCombatPreferences } from './combat-preferences';
 import { audioManager } from '@/audio/audio-manager';
 import { multiKoLabel, type EventFx } from './battle-event-fx-plan';
+import { KEYWORD_NAMES } from './keyword-fx';
 import './battle-fx-2.css';
 
 type Rect = { left: number; top: number; width: number; height: number };
@@ -18,6 +19,9 @@ export type FxLocator = {
   champion: (playerId: string) => Rect | null;
   ability: (playerId: string) => HTMLElement | null;
   board: () => Rect | null;
+  deck?: (playerId: string) => HTMLElement | null;
+  grave?: (playerId: string) => HTMLElement | null;
+  handCardElement?: (id: string) => HTMLElement | null;
 };
 
 function prefs() {
@@ -66,19 +70,20 @@ function sound(file: string, volume: number) {
  */
 type Sprite = HTMLCanvasElement;
 const spriteCache = new Map<string, Sprite>();
-function sprite(kind: 'coin' | 'ember' | 'smoke' | 'star'): Sprite {
+function sprite(kind: 'coin' | 'ember' | 'smoke' | 'star' | 'shard'): Sprite {
   const hit = spriteCache.get(kind); if (hit) return hit;
-  const size = kind === 'smoke' ? 48 : kind === 'star' ? 18 : kind === 'coin' ? 16 : 10;
+  const size = kind === 'smoke' ? 48 : kind === 'star' ? 18 : kind === 'coin' ? 16 : kind === 'shard' ? 12 : 10;
   const c = document.createElement('canvas'); c.width = c.height = size;
   const g = c.getContext('2d')!; const h = size / 2;
   if (kind === 'coin') { const gr = g.createRadialGradient(h * .7, h * .6, 1, h, h, h); gr.addColorStop(0, '#fff2c0'); gr.addColorStop(.35, '#f0c85a'); gr.addColorStop(.8, '#b8862a'); gr.addColorStop(1, '#5a3d0c'); g.fillStyle = gr; g.beginPath(); g.arc(h, h, h - .5, 0, Math.PI * 2); g.fill(); }
   else if (kind === 'ember') { const gr = g.createRadialGradient(h, h, 0, h, h, h); gr.addColorStop(0, '#ffe2a0'); gr.addColorStop(.35, '#ff9a2e'); gr.addColorStop(1, 'rgba(255,120,30,0)'); g.fillStyle = gr; g.fillRect(0, 0, size, size); }
   else if (kind === 'smoke') { const gr = g.createRadialGradient(h, h, 0, h, h, h); gr.addColorStop(0, 'rgba(225,215,195,.8)'); gr.addColorStop(.55, 'rgba(150,140,125,.35)'); gr.addColorStop(1, 'rgba(120,110,100,0)'); g.fillStyle = gr; g.fillRect(0, 0, size, size); }
+  else if (kind === 'shard') { g.fillStyle = '#e9d6a6'; g.beginPath(); g.moveTo(h, 0); g.lineTo(size, h * .8); g.lineTo(h * .7, size); g.lineTo(0, h * .6); g.closePath(); g.fill(); g.strokeStyle = '#8a6a38'; g.stroke(); }
   else { g.fillStyle = '#ffe27a'; g.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? h * .42 : h; g.lineTo(h + Math.cos(a) * r, h + Math.sin(a) * r); } g.closePath(); g.fill(); }
   spriteCache.set(kind, c); return c;
 }
 const canvasPool: HTMLCanvasElement[] = [];
-type Particle = { kind: 'coin' | 'ember' | 'smoke' | 'star'; delay: number; life: number; at: (k: number) => { x: number; y: number; s: number; a: number; r?: number } };
+type Particle = { kind: 'coin' | 'ember' | 'smoke' | 'star' | 'shard'; delay: number; life: number; at: (k: number) => { x: number; y: number; s: number; a: number; r?: number } };
 /** 입자들이 지나가는 범위만 덮는 캔버스 하나에 그린다. 모두 끝나면 캔버스를 지운다. */
 function particleCanvas(particles: Particle[], startDelay = 0) {
   if (!particles.length) return;
@@ -274,10 +279,10 @@ export function fxCountdownBurst(rect: Rect, delay = 0) {
 }
 
 /** 17. 연속 KO 도장 */
-export function fxMultiKo(board: Rect | null, count: number, delay = 0) {
+export function fxMultiKo(board: Rect | null, count: number, delay = 0, label?: string) {
   const { reduced } = prefs();
   const c = board ? center(board) : { x: window.innerWidth / 2, y: window.innerHeight * .45 };
-  const stamp = el('ko-fx-multiko', { left: `${c.x}px`, top: `${c.y}px` }, `<b>${multiKoLabel(count)}</b>`);
+  const stamp = el('ko-fx-multiko', { left: `${c.x}px`, top: `${c.y}px` }, `<b>${label ?? multiKoLabel(count)}</b>`);
   play(stamp, reduced ? [{ opacity: 1, transform: 'translate(-50%,-50%)' }, { opacity: 0, transform: 'translate(-50%,-50%)' }] : [
     { opacity: 0, transform: 'translate(-50%,-50%) scale(2.4) rotate(-12deg)' },
     { opacity: 1, transform: 'translate(-50%,-50%) scale(.95) rotate(-6deg)', offset: .16 },
@@ -321,6 +326,62 @@ export function fxSurrender(portrait: Rect | null) {
   ], { duration: 1800, easing: 'ease-out' });
 }
 
+
+/** 3차-2. 키워드를 새로 얻음: 도발이면 방패가 생기고, 그 밖엔 금빛 고리 + '○○ 획득' */
+export function fxKeywordGain(rect: Rect, label: string, keyword: string, delay = 0) {
+  const { reduced } = prefs();
+  window.setTimeout(() => batch(() => {
+    if (keyword === 'TAUNT') {
+      const shield = el('ko-fx-taunt', { left: `${rect.left - 6}px`, top: `${rect.top - 6}px`, width: `${rect.width + 12}px`, height: `${rect.height + 12}px` });
+      play(shield, reduced ? [{ opacity: 1 }, { opacity: 0 }] : [{ opacity: 0, transform: 'scale(.7)' }, { opacity: 1, transform: 'scale(1.04)', offset: .35 }, { opacity: 0, transform: 'scale(1)' }], { duration: 800, easing: 'cubic-bezier(.2,1.4,.4,1)' });
+    } else pulse(rect, 'ko-fx-ability-glow', 0);
+    const tag = el('ko-fx-overkill ko-fx-gain-tag', { left: `${rect.left + rect.width / 2}px`, top: `${rect.top}px` }, `<b>${label}</b> 획득`);
+    play(tag, [{ opacity: 0, transform: 'translate(-50%,-30%) scale(.7)' }, { opacity: 1, transform: 'translate(-50%,-110%) scale(1)', offset: .25 }, { opacity: 1, offset: .75 }, { opacity: 0, transform: 'translate(-50%,-140%)' }], { duration: reduced ? 700 : 1100, easing: 'ease-out' });
+    sound(keyword === 'TAUNT' || keyword === 'ARMOR' ? 'vendor/hs-mixes/armor.wav' : 'vendor/hs-mixes/ability-cast.wav', 22);
+  }), delay);
+}
+
+/** 3차-3. 키워드가 지워짐: 표시가 조각나 떨어짐 */
+export function fxKeywordLost(rect: Rect, count: number, delay = 0) {
+  const { reduced, low } = prefs();
+  if (reduced) return;
+  const c = center(rect), n = Math.min(low ? 4 : 8, 3 + count * 2);
+  particleCanvas(Array.from({ length: n }, (_, i): Particle => {
+    const sx = c.x + (i - n / 2) * rect.width * .09, sy = rect.top + rect.height * .25, dx = (i - n / 2) * 6;
+    return { kind: 'shard', delay: i * 25, life: 700, at: k => ({ x: sx + dx * k, y: sy + rect.height * .55 * k * k, s: 1 - .3 * k, a: 1 - k, r: k * (i % 2 ? 4 : -4) }) };
+  }), delay);
+}
+
+/** 3차-4. 손패 비용이 바뀜: 비용 보석이 톡 튐(싸지면 초록, 비싸지면 주황 고리) */
+export function fxCostChange(costElement: HTMLElement | null, cheaper: boolean, delay = 0) {
+  if (!costElement) return;
+  const { reduced } = prefs();
+  window.setTimeout(() => {
+    try { costElement.animate(reduced ? [{ opacity: .3 }, { opacity: 1 }] : [{ scale: '1' }, { scale: '1.7', offset: .3 }, { scale: '1' }], { duration: 520, easing: 'cubic-bezier(.2,1.5,.4,1)' }); } catch { /* 꾸밈 */ }
+    const r = costElement.getBoundingClientRect();
+    if (r.width) batch(() => { const ring = el(`ko-fx-burst-ring ${cheaper ? 'ko-fx-burst-ring--green' : ''}`, { left: `${r.left + r.width / 2}px`, top: `${r.top + r.height / 2}px` }); play(ring, [{ opacity: 1, transform: 'scale(.4)' }, { opacity: 0, transform: 'scale(2.2)' }], { duration: 480, easing: 'ease-out' }); });
+  }, delay);
+}
+
+/** 3차-6. 카드가 덱으로 섞여 들어감 */
+export function fxDeckInsert(from: Rect | null, deck: HTMLElement | null, delay = 0) {
+  const { reduced } = prefs();
+  if (!deck || reduced) return;
+  const to = deck.getBoundingClientRect();
+  if (!to.width) return;
+  batch(() => {
+    const start = from ? center(from) : { x: window.innerWidth / 2, y: window.innerHeight * .45 };
+    fly('ko-fx-hand-card', start, center(to), { w: 40, h: 56 }, 620, delay);
+  });
+  window.setTimeout(() => { try { deck.animate([{ scale: '1' }, { scale: '1.12' }, { scale: '1' }], { duration: 300, easing: 'ease-out' }); } catch { /* 꾸밈 */ } sound('vendor/hs-mixes/card-draw.wav', 22); }, delay + 600);
+}
+
+/** 3차-7. 묘지에 카드가 들어감: 숫자 칸이 톡 튐 */
+export function fxGrave(grave: HTMLElement | null, delay = 0) {
+  if (!grave) return;
+  window.setTimeout(() => { try { grave.animate([{ scale: '1' }, { scale: '1.14', offset: .35 }, { scale: '1' }], { duration: 360, easing: 'ease-out' }); } catch { /* 꾸밈 */ } }, delay);
+}
+
 /** 계획(battle-event-fx-plan)대로 한꺼번에 띄운다. 같은 순간 여러 개면 조금씩 늦춘다. */
 export function runEventFx(list: EventFx[], at: FxLocator, baseDelay = 220) {
   if (typeof document === 'undefined' || document.hidden || !list.length) return;
@@ -346,6 +407,13 @@ export function runEventFx(list: EventFx[], at: FxLocator, baseDelay = 220) {
         case 'overkill': fxOverkill(fx.cardId ? at.card(fx.cardId) : fx.playerId ? at.champion(fx.playerId) : null, fx.excess, baseDelay + 300); break;
         case 'ability-changed': fxAbilityChanged(at.ability(fx.playerId), baseDelay); break;
         case 'surrender': fxSurrender(at.champion(fx.playerId)); break;
+        case 'board-clear': fxMultiKo(at.board(), fx.count, baseDelay + 650, '싹쓸이!'); break;
+        case 'keyword-gain': { const r = at.card(fx.cardId); if (r) fxKeywordGain(r, KEYWORD_NAMES[fx.keyword] ?? fx.keyword, fx.keyword, baseDelay + 320); break; }
+        case 'keyword-lost': { const r = at.card(fx.cardId); if (r) fxKeywordLost(r, fx.count, baseDelay + 300); break; }
+        case 'cost-change': fxCostChange(at.handCardElement?.(fx.cardId)?.querySelector<HTMLElement>('[data-card-stat="cost"]') ?? null, fx.cheaper, baseDelay + 200); break;
+        case 'deck-insert': fxDeckInsert(fx.fromCardId ? at.card(fx.fromCardId) : null, at.deck?.(fx.playerId) ?? null, baseDelay + 200); break;
+        case 'grave': fxGrave(at.grave?.(fx.playerId) ?? null, baseDelay + 500); break;
+        case 'deck-low': sound('vendor/hs-mixes/rope-tick.wav', 18); break;
       }
     } catch { /* 연출 하나가 실패해도 경기는 그대로 */ }
   }
@@ -364,4 +432,17 @@ export function fxTauntDeny(elements: HTMLElement[]) {
   }
   sound('vendor/hs-mixes/armor.wav', 30);
   });
+}
+
+/** 3차-10. '턴 종료'를 누른 순간: 버튼이 뒤집히고 판 위로 빛 줄기가 한 번 지나감 */
+export function fxEndTurnPress(button: HTMLElement) {
+  const { reduced } = prefs();
+  try { button.animate(reduced ? [{ opacity: .5 }, { opacity: 1 }] : [{ transform: 'perspective(400px) rotateX(0)' }, { transform: 'perspective(400px) rotateX(-180deg)', offset: .5 }, { transform: 'perspective(400px) rotateX(-360deg)' }], { duration: 520, easing: 'cubic-bezier(.4,0,.2,1)' }); } catch { /* 꾸밈 */ }
+  if (reduced) return;
+  const r = button.getBoundingClientRect();
+  batch(() => {
+    const sweep = el('ko-fx-turn-sweep', { top: `${r.top + r.height / 2 - 40}px` });
+    play(sweep, [{ transform: 'translateX(-60%)', opacity: 0 }, { opacity: 1, offset: .25 }, { transform: 'translateX(60%)', opacity: 0 }], { duration: 640, easing: 'ease-in-out' });
+  });
+  sound('vendor/hs-mixes/board-knock.wav', 26);
 }

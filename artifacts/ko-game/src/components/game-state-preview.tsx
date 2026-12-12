@@ -1,5 +1,5 @@
 import { planEventFx } from './battle-event-fx-plan';
-import { fxTauntDeny, runEventFx } from './battle-event-fx';
+import { fxEndTurnPress, fxTauntDeny, runEventFx } from './battle-event-fx';
 import { cardStatTones } from '@/lib/card-stat-tone';
 import { cardTriggerMarks } from '@/lib/card-trigger-marks';
 import {isVariableTargetSelection} from '../game/effects/target-selection';
@@ -845,7 +845,7 @@ export function GameStatePreview({
       const nextZoneCards = zoneCards(state);
       const beforeZoneCards = previousZoneCardsRef.current ?? nextZoneCards;
       previousZoneCardsRef.current = nextZoneCards;
-      const plan = planEventFx(newEvents, beforeZoneCards, nextZoneCards);
+      const plan = planEventFx(newEvents, beforeZoneCards, nextZoneCards, state.players[0]?.id);
       if (plan.length) {
         const rectOf = (node: Element | null | undefined) => { if (!node) return null; const r = node.getBoundingClientRect(); return r.width > 0 ? { left: r.left, top: r.top, width: r.width, height: r.height } : null; };
         const meId = state.players[0]?.id;
@@ -858,6 +858,9 @@ export function GameStatePreview({
           champion: pid => rectOf(pid === meId ? playerChampionRef.current : championRef.current),
           ability: pid => pid === meId ? document.querySelector<HTMLElement>('.ko-champion-ability') : null,
           board: () => null,
+          deck: pid => document.querySelector<HTMLElement>(`[data-zone-deck="${pid === meId ? 'player' : 'opponent'}"]`),
+          grave: pid => document.querySelector<HTMLElement>(`[data-zone-grave="${pid === meId ? 'player' : 'opponent'}"]`),
+          handCardElement: id => handCardRefs.current.get(id) ?? null,
         });
       }
     }
@@ -1278,6 +1281,31 @@ export function GameStatePreview({
   ));
   const legalActions = getLegalActions(state, me.id);
   const playableHandIds = new Set(legalActions.flatMap(action => action.type === "PLAY_WRESTLER" || action.type === "PLAY_TECHNIQUE" ? [action.cardInstanceId] : []));
+  // 3차-9. 일격 표시: 지금 상대 챔피언을 칠 수 있는 내 선수들의 공격력 합이 상대 체력 이상이면 조준선
+  const lethalOnBoard = (() => {
+    if (!isMyTurn || state.status === 'FINISHED' || !combatPreferences.lethalHint) return false;
+    const attackers = new Set(legalActions.flatMap(action => action.type === 'ATTACK' && action.target.type === 'PLAYER' && action.target.playerId === opp.id ? [action.attackerInstanceId] : []));
+    if (!attackers.size) return false;
+    let total = 0;
+    for (const card of me.board) if (card && attackers.has(card.instanceId)) total += Math.max(0, card.currentAttack) * (getActiveCardKeywords(card).includes('MULTI_STRIKE') ? 2 : 1);
+    return total >= opp.health;
+  })();
+  // 3차-1. 내 턴이 시작될 때 낼 수 있는 손패 카드가 한 번 반짝(왼쪽부터 차례로)
+  const playableKey = isMyTurn && !introActive ? `${state.turn}:${[...playableHandIds].join(',')}` : '';
+  const flashedTurnRef = React.useRef<number | null>(null);
+  React.useEffect(() => {
+    if (!playableKey || flashedTurnRef.current === state.turn) return;
+    flashedTurnRef.current = state.turn;
+    if (prefersReducedMotion()) return;
+    const ids = me.hand.map(card => card.instanceId).filter(id => playableHandIds.has(id));
+    ids.forEach((id, index) => window.setTimeout(() => {
+      const node = handCardRefs.current.get(id);
+      if (!node) return;
+      node.dataset.koPlayableFlash = 'true';
+      window.setTimeout(() => { delete node.dataset.koPlayableFlash; }, 760);
+    }, 900 + index * 90));
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [playableKey]);
   const selectedPlayPreviews = React.useMemo(() => {
     const previews = new Map<number, { short: string; full: string }>();
     if (!selectedHandCard || pendingEffect || state.activePlayerId !== me.id) return previews;
@@ -1699,6 +1727,7 @@ export function GameStatePreview({
                 <div className="ko-champion-core flex items-start gap-2 md:gap-3">
                  <div
                     ref={championRef}
+                    data-lethal={lethalOnBoard || undefined}
                     data-champion-owner={opp.id}
                     data-champion-protected={opponentChampionProtected}
                     data-defeated={state.status === "FINISHED" && state.loserId === opp.id}
@@ -1877,6 +1906,7 @@ export function GameStatePreview({
                   return;
                 }
                 setConfirmEndTurn(false);
+                fxEndTurnPress(event.currentTarget);
                 onEndTurn();
               }}
               className={`ko-turn-end rounded px-2 py-2 text-[10px] font-black transition-all md:py-3 md:text-sm ${
@@ -2791,7 +2821,7 @@ function ZoneStack({
 }) {
   return (
     <div className={`ko-zone-stack flex shrink-0 flex-col gap-2 md:gap-3 ${className}`}>
-      <div ref={deckRef} data-empty={deckCount===0} data-deck-count={deckCount} aria-label={`덱 ${deckCount}장`} style={{boxShadow:deckCount>0?`${Math.min(4,Math.ceil(deckCount/8))}px ${Math.min(4,Math.ceil(deckCount/8))}px 0 #796c4b`:"none"}} className="ko-deck-stack relative flex h-12 w-10 flex-col items-center justify-end overflow-hidden rounded border-2 border-neutral-600 bg-neutral-800 shadow md:h-16 md:w-14">
+      <div ref={deckRef} data-empty={deckCount===0} data-deck-count={deckCount} data-deck-low={(deckCount>0&&deckCount<=3)||undefined} data-zone-deck={isOpponent?"opponent":"player"} aria-label={`덱 ${deckCount}장`} style={{boxShadow:deckCount>0?`${Math.min(4,Math.ceil(deckCount/8))}px ${Math.min(4,Math.ceil(deckCount/8))}px 0 #796c4b`:"none"}} className="ko-deck-stack relative flex h-12 w-10 flex-col items-center justify-end overflow-hidden rounded border-2 border-neutral-600 bg-neutral-800 shadow md:h-16 md:w-14">
         <CosmeticBack loadout={cosmeticLoadout}/><span className="ko-deck-label hidden">덱</span>
         <div className="absolute inset-1 border border-neutral-700/60" />
         <div className="h-4 w-4 rotate-45 border border-neutral-700/60 md:h-6 md:w-6" />
@@ -2802,6 +2832,7 @@ function ZoneStack({
       <button
         type="button"
         onClick={onGraveyardClick}
+         data-zone-grave={isOpponent?"opponent":"player"}
          aria-label={`묘지 열기, ${graveyardCount}장`}
         className={`flex h-12 w-10 flex-col items-center justify-end overflow-hidden rounded border-2 bg-neutral-900 transition-colors hover:bg-neutral-800 md:h-16 md:w-14 ${
           isOpponent ? 'border-red-900' : 'border-blue-900'

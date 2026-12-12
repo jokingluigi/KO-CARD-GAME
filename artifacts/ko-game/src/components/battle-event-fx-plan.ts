@@ -12,6 +12,7 @@ type Card = {
   abilities?: Array<{ trigger?: string }>;
   isSilenced?: boolean; isStunned?: boolean; isAbilityDisabled?: boolean;
   countdownRemaining?: number; countdownResolved?: boolean;
+  battlefieldKeywords?: string[]; currentCost?: number;
 };
 
 export type EventFx =
@@ -29,7 +30,14 @@ export type EventFx =
   | { kind: 'multi-ko'; count: number; victimId: string }
   | { kind: 'overkill'; cardId?: string; playerId?: string; excess: number }
   | { kind: 'ability-changed'; playerId: string }
-  | { kind: 'surrender'; playerId: string };
+  | { kind: 'surrender'; playerId: string }
+  | { kind: 'keyword-gain'; cardId: string; keyword: string }
+  | { kind: 'keyword-lost'; cardId: string; count: number }
+  | { kind: 'cost-change'; cardId: string; cheaper: boolean }
+  | { kind: 'deck-insert'; cardId: string; playerId: string; fromCardId?: string }
+  | { kind: 'grave'; playerId: string }
+  | { kind: 'deck-low'; playerId: string; count: number }
+  | { kind: 'board-clear'; victimId: string; count: number };
 
 const RESOURCE_ONLY = new Set(['TURN_REFRESH', 'TURN_ENDED', 'CARD_COST', 'PLAY_FROM_HAND', 'CARD_EFFECT_COST', 'CHAMPION_ABILITY_COST']);
 const LEAVE = new Set(['CARD_RETIRED', 'CARD_DESTROYED']);
@@ -40,8 +48,15 @@ function keywordsOf(card: Card | undefined): string[] {
   if (!card) return [];
   return [...(card.keywords ?? []), ...(card.grantedText?.keywords ?? []), ...(card.temporaryKeywordGrants ?? []).map(g => g.keyword)];
 }
+/** 지금 실제로 켜져 있는 키워드(침묵이면 원래 키워드는 꺼짐) — 엔진의 getActiveCardKeywords와 같은 규칙 */
+function activeKeywords(card: Card): Set<string> {
+  const granted = [...(card.grantedText?.keywords ?? []), ...(card.battlefieldKeywords ?? []), ...(card.temporaryKeywordGrants ?? []).map(g => g.keyword)];
+  return new Set(card.isSilenced ? granted : [...(card.keywords ?? []), ...granted]);
+}
+/** 필드 위에 '보이는' 키워드만 연출한다(자물쇠·합체처럼 손패용은 빼고) */
+const SHOWN_KEYWORDS = new Set(['TAUNT', 'DODGE', 'DEFENSE', 'IMMUNE', 'ARMOR', 'RUSH', 'SURPRISE', 'MULTI_STRIKE', 'LIFESTEAL', 'REGEN', 'CANNOT_ATTACK', 'WANTED', 'PROGRAM']);
 
-export function planEventFx(events: readonly GameEvent[], before: ReadonlyMap<string, Card>, after: ReadonlyMap<string, Card>): EventFx[] {
+export function planEventFx(events: readonly GameEvent[], before: ReadonlyMap<string, Card>, after: ReadonlyMap<string, Card>, viewerId?: string): EventFx[] {
   const fx: EventFx[] = [];
   const played = new Set(events.filter(e => e.type === 'CARD_PLAYED' || e.type === 'ENTER_FIELD').map(e => e.cardInstanceId).filter(Boolean) as string[]);
   const leftThisBatch = new Set(events.filter(e => LEAVE.has(e.type)).map(e => e.cardInstanceId).filter(Boolean) as string[]);
@@ -124,8 +139,38 @@ export function planEventFx(events: readonly GameEvent[], before: ReadonlyMap<st
       fx.push({ kind: 'tick', cardId: id, value: now.countdownRemaining });
     if (!old.countdownResolved && now.countdownResolved) fx.push({ kind: 'countdown-burst', cardId: id });
   }
-  // 17. 한 번에 둘 이상 쓰러뜨림
-  for (const [victimId, count] of victims) if (count >= 2) fx.push({ kind: 'multi-ko', count, victimId });
+  // 3차: 키워드 생김/지워짐, 손패 비용 변화, 덱에 섞여 들어감, 묘지, 덱 부족
+  const graveGain = new Set<string>();
+  const deckCount = (map: ReadonlyMap<string, Card>, owner: string) => { let n = 0; for (const c of map.values()) if (c.zone === 'DECK' && c.ownerId === owner) n++; return n; };
+  for (const [id, now] of after) {
+    const old = before.get(id);
+    if (now.zone === 'BOARD' && old?.zone === 'BOARD') {
+      const was = activeKeywords(old), is = activeKeywords(now);
+      const gained = [...is].filter(k => !was.has(k) && SHOWN_KEYWORDS.has(k));
+      if (gained.length) fx.push({ kind: 'keyword-gain', cardId: id, keyword: gained[0]! });
+      const lost = [...was].filter(k => !is.has(k) && SHOWN_KEYWORDS.has(k) && k !== 'WANTED');
+      if (lost.length) fx.push({ kind: 'keyword-lost', cardId: id, count: lost.length });
+    }
+    if (viewerId && now.zone === 'HAND' && old?.zone === 'HAND' && now.ownerId === viewerId && typeof now.currentCost === 'number' && typeof old.currentCost === 'number' && now.currentCost !== old.currentCost)
+      fx.push({ kind: 'cost-change', cardId: id, cheaper: now.currentCost < old.currentCost });
+    if (now.zone === 'DECK' && old && old.zone !== 'DECK' && now.ownerId) fx.push({ kind: 'deck-insert', cardId: id, playerId: now.ownerId, fromCardId: old.zone === 'BOARD' ? id : undefined });
+    else if (now.zone === 'DECK' && !old && now.ownerId && before.size > 0) {
+      const gen = events.find(e => e.type === 'CARD_GENERATED' && e.cardInstanceId === id);
+      fx.push({ kind: 'deck-insert', cardId: id, playerId: now.ownerId, fromCardId: gen?.source?.type === 'CARD' ? gen.source.cardInstanceId : undefined });
+    }
+    if (now.zone === 'GRAVE' && old && old.zone !== 'GRAVE' && now.ownerId) graveGain.add(now.ownerId);
+  }
+  for (const owner of graveGain) fx.push({ kind: 'grave', playerId: owner });
+  if (viewerId && before.size > 0) {
+    const was = deckCount(before, viewerId), is = deckCount(after, viewerId);
+    if (was > 3 && is <= 3 && is > 0) fx.push({ kind: 'deck-low', playerId: viewerId, count: is });
+  }
+  // 17. 한 번에 둘 이상 쓰러뜨림(상대 필드를 다 비웠으면 '싹쓸이!')
+  for (const [victimId, count] of victims) {
+    if (count < 2) continue;
+    let left = 0; for (const c of after.values()) if (c.zone === 'BOARD' && c.ownerId === victimId) left++;
+    fx.push(left === 0 ? { kind: 'board-clear', victimId, count } : { kind: 'multi-ko', count, victimId });
+  }
   return fx;
 }
 

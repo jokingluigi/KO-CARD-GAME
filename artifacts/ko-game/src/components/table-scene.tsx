@@ -23,6 +23,7 @@ function measure(): Box | null {
 /** ambientTone: 전장 발동 중이면 초록 판(필드) 둘레에만 은은한 빛을 깐다(2026-12-12). */
 export function TableScene({ ambientTone }: { ambientTone?: string } = {}) {
   const [box, setBox] = useState<Box | null>(null);
+  const [reducedMotionAtMount] = useState(() => prefersReducedMotion());
 
   useEffect(() => {
     let frame = 0;
@@ -82,6 +83,8 @@ export function TableScene({ ambientTone }: { ambientTone?: string } = {}) {
       <div className="ko-table-scene__table" />
       <img className="ko-table-scene__art" src={picture} alt="" draggable={false} decoding="async" />
       {ambientTone && <i className="ko-bf-ambient ko-bf-ambient--felt" data-tone={ambientTone} style={{ left: box.L, top: box.T, width: box.R - box.L, height: box.B - box.T }} />}
+      {/* 3차-13. 일반 대전에서도 판 위로 은은한 먼지가 천천히 떠다닌다(판 크기 안에서만, 움직임 줄이기면 없음) */}
+      {!ambientTone && !reducedMotionAtMount && <span className="ko-felt-motes" aria-hidden="true" style={{ left: box.L, top: box.T, width: box.R - box.L, height: box.B - box.T }}>{Array.from({ length: 7 }, (_, i) => <i key={i} />)}</span>}
     </div>
   );
 }

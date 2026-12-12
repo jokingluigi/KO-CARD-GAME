@@ -94,6 +94,14 @@ export function ReadingAccessibilitySettings() {
       <label className="flex min-h-11 items-center gap-3 text-sm">
         <input
           type="checkbox"
+          checked={value.lethalHint}
+          onChange={(e) => update({ lethalHint: e.target.checked })}
+        />
+        일격 표시 (내 필드로 상대를 끝낼 수 있으면 조준선)
+      </label>
+      <label className="flex min-h-11 items-center gap-3 text-sm">
+        <input
+          type="checkbox"
           checked={value.audience}
           onChange={(e) => update({ audience: e.target.checked })}
         />

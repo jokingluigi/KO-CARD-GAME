@@ -15,6 +15,8 @@ export type CombatPreferences = {
   colorblind: boolean;
   /** 관중석·관중 소리·중계 자막 */
   audience: boolean;
+  /** 3차-9. 내 필드 공격력으로 상대를 끝낼 수 있으면 상대 초상화에 조준 표시 */
+  lethalHint: boolean;
 };
 export const COMBAT_PREFERENCES_KEY = "ko-combat-presentation-v1";
 export const DEFAULT_COMBAT_PREFERENCES: CombatPreferences = {
@@ -33,6 +35,7 @@ export const DEFAULT_COMBAT_PREFERENCES: CombatPreferences = {
   colorblind: false,
   // Crowd (wrestling-broadcast) effects are opt-in now that the table is a Hearthstone-style board game.
   audience: false,
+  lethalHint: true,
 };
 export function parseCombatPreferences(
   value: string | null,
@@ -57,6 +60,7 @@ export function parseCombatPreferences(
       highContrastTargets: p.highContrastTargets !== false,
       visualEventCaptions: p.visualEventCaptions !== false,
       colorblind: p.colorblind === true,
+      lethalHint: p.lethalHint !== false,
       // Older saves stored audience:true by default; only an explicit opt-in turns the crowd back on.
       audience: p.crowdOptIn === true,
     };

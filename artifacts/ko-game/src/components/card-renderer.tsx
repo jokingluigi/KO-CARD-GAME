@@ -607,6 +607,10 @@ export function CardRenderer({
         )}
         </div>
 
+        {/* 3차-14. 필드에서 체력이 1만 남은 선수: 카드 가장자리에 금이 감 */}
+        {triggerMarks && statTones?.health === "damaged" && health === 1 && <span className="ko-card-crack" aria-hidden="true" />}
+        {/* 3차-12. 필드의 레전더리·챔피언 카드: 금 테두리를 따라 작은 불씨 하나가 천천히 돈다(필드에서만 보임) */}
+        {triggerMarks && (rarity === "LEGENDARY" || rarity === "CHAMPION") && <span className="ko-legend-ember" aria-hidden="true"><i /></span>}
         {triggerMarks && triggerMarks.length > 0 && (
           <span className="ko-trigger-marks" role="img" aria-label={triggerMarks.map(mark => TRIGGER_MARK_LABELS[mark]).join(", ")} title={triggerMarks.map(mark => TRIGGER_MARK_LABELS[mark]).join(" · ")}>
             {triggerMarks.map(mark => <i key={mark} data-mark={mark} />)}

@@ -41,9 +41,10 @@ test('수배 선수를 상대가 쓰러뜨리면 찢어진 수배지, 둘 이상
   const fx = planEventFx([
     { type: 'CARD_RETIRED', playerId: 'p1', cardInstanceId: 'w', sourceContext: { sourcePlayerId: 'p2', sourceActionType: 'ATTACK' } },
     { type: 'CARD_DESTROYED', playerId: 'p1', cardInstanceId: 'v', sourceContext: { sourcePlayerId: 'p2', sourceActionType: 'ATTACK' } },
-  ] as never, map(w, v), map(card('w', { zone: 'GRAVE' }), card('v', { zone: 'GRAVE' })));
+  ] as never, map(w, v, card('k')), map(card('w', { zone: 'GRAVE' }), card('v', { zone: 'GRAVE' }), card('k')));
   assert.ok(fx.some(f => f.kind === 'wanted' && f.rewardPlayerId === 'p2'));
   assert.ok(fx.some(f => f.kind === 'multi-ko' && f.count === 2));
+  assert.ok(fx.some(f => f.kind === 'grave' && f.playerId === 'p1'));
   assert.equal(multiKoLabel(2), '더블 KO!'); assert.equal(multiKoLabel(3), '트리플 KO!'); assert.equal(multiKoLabel(5), '5연속 KO!');
 });
 
@@ -53,4 +54,20 @@ test('상태 변화: 기절·침묵이 새로 걸림, 카운트다운이 줄어�
     map(card('s', { isStunned: true }), card('m', { isSilenced: true }), card('c', { countdownRemaining: 1 }), card('d', { countdownRemaining: 0, countdownResolved: true })));
   const kinds = fx.map(f => f.kind).sort();
   assert.deepEqual(kinds, ['countdown-burst', 'overkill', 'silence', 'stun', 'tick']);
+});
+
+test('필드를 다 비우면 싹쓸이, 키워드 생김/지워짐, 내 손패 비용 변화, 덱에 섞임, 덱 부족', () => {
+  const clear = planEventFx([
+    { type: 'CARD_RETIRED', playerId: 'p1', cardInstanceId: 'a' }, { type: 'CARD_RETIRED', playerId: 'p1', cardInstanceId: 'b' },
+  ] as never, map(card('a'), card('b')), map(card('a', { zone: 'GRAVE' }), card('b', { zone: 'GRAVE' })));
+  assert.ok(clear.some(f => f.kind === 'board-clear' && f.count === 2));
+  const deck = (n: number, prefix: string) => Array.from({ length: n }, (_, i) => card(prefix + i, { zone: 'DECK' }));
+  const fx = planEventFx([] as never,
+    map(card('t'), card('s', { keywords: ['ARMOR', 'TAUNT'] }), card('h', { zone: 'HAND', currentCost: 4 }), card('x', { zone: 'HAND' }), ...deck(4, 'd')),
+    map(card('t', { grantedText: { keywords: ['TAUNT'] } }), card('s', { keywords: ['ARMOR', 'TAUNT'], isSilenced: true }), card('h', { zone: 'HAND', currentCost: 2 }), card('x', { zone: 'DECK' }), ...deck(3, 'd').slice(0, 2)), 'p1');
+  assert.ok(fx.some(f => f.kind === 'keyword-gain' && f.keyword === 'TAUNT'));
+  assert.ok(fx.some(f => f.kind === 'keyword-lost' && f.count === 2));
+  assert.ok(fx.some(f => f.kind === 'cost-change' && f.cheaper));
+  assert.ok(fx.some(f => f.kind === 'deck-insert' && f.cardId === 'x'));
+  assert.ok(fx.some(f => f.kind === 'deck-low' && f.count === 3));
 });

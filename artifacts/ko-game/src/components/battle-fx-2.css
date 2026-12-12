@@ -84,3 +84,44 @@ html body :is(.ko-game-shell,.ko-field-proxy) .ko-card-depth[data-kfx] [data-car
 .ko-fx-taunt{position:fixed;z-index:209;pointer-events:none;border-radius:14px 14px 40% 40%/14px 14px 26% 26%;border:3px solid #e8c77a;background:radial-gradient(ellipse at 50% 40%,rgba(255,210,130,0) 55%,rgba(255,210,130,.32) 100%);box-shadow:0 0 0 5px rgba(255,200,100,.25)}
 /* 렉 대책 2: 작은 입자들을 그리는 캔버스(효과가 닿는 상자 크기만) */
 .ko-fx-canvas{position:fixed;z-index:211;pointer-events:none}
+
+/* ── 이펙트 3차 (2026-12-13) ── */
+.ko-fx-burst-ring--green{border-color:#8ff08f;box-shadow:0 0 0 3px rgba(120,220,120,.25)}
+.ko-fx-gain-tag b{color:#ffe2a0;font-size:13px}
+/* 5. 덱이 3장 이하: 더미가 주황으로 은은히 깜빡, 숫자 강조 */
+.ko-game-shell [data-deck-low]{border-color:#ff9a52!important;animation:ko-deck-low 1.6s ease-in-out infinite}
+.ko-game-shell [data-deck-low] span:last-child{color:#ffb070!important;background:rgba(60,20,0,.85)!important}
+@keyframes ko-deck-low{0%,100%{box-shadow:0 0 0 0 rgba(255,140,60,0)}50%{box-shadow:0 0 0 3px rgba(255,140,60,.45)}}
+@media (prefers-reduced-motion:reduce){.ko-game-shell [data-deck-low]{animation:none}}
+/* 1. 턴 시작: 낼 수 있는 손패가 차례로 한 번 반짝 */
+[data-ko-playable-flash="true"]{animation:ko-playable-flash .76s ease-out}
+@keyframes ko-playable-flash{0%{translate:0 0;box-shadow:0 0 0 0 rgba(140,240,140,0)}35%{translate:0 -8px;box-shadow:0 0 0 3px rgba(140,240,140,.7)}100%{translate:0 0;box-shadow:0 0 0 0 rgba(140,240,140,0)}}
+/* 9. 일격 표시: 상대 초상화에 주황 조준선(네 귀퉁이 꺾쇠)과 '일격!' */
+.ko-game-shell [data-lethal]::after{content:"일격!";position:absolute;left:50%;top:-4px;z-index:40;transform:translate(-50%,-100%);padding:2px 8px;border:1.5px solid #ffb070;border-radius:999px;background:rgba(30,12,2,.92);color:#ffd2a8;font:900 11px/1.3 var(--app-font-display,sans-serif);white-space:nowrap;pointer-events:none;animation:ko-lethal-tag 1.4s ease-in-out infinite}
+.ko-game-shell [data-lethal]::before{content:"";position:absolute;inset:-6px;z-index:39;pointer-events:none;border-radius:6px;
+  background:linear-gradient(#ff9a52,#ff9a52) 0 0/14px 2px,linear-gradient(#ff9a52,#ff9a52) 0 0/2px 14px,linear-gradient(#ff9a52,#ff9a52) 100% 0/14px 2px,linear-gradient(#ff9a52,#ff9a52) 100% 0/2px 14px,
+  linear-gradient(#ff9a52,#ff9a52) 0 100%/14px 2px,linear-gradient(#ff9a52,#ff9a52) 0 100%/2px 14px,linear-gradient(#ff9a52,#ff9a52) 100% 100%/14px 2px,linear-gradient(#ff9a52,#ff9a52) 100% 100%/2px 14px;background-repeat:no-repeat;animation:ko-lethal-aim 1.4s ease-in-out infinite}
+@keyframes ko-lethal-aim{0%,100%{transform:scale(1.06);opacity:.6}50%{transform:scale(1);opacity:1}}
+@keyframes ko-lethal-tag{0%,100%{opacity:.75}50%{opacity:1}}
+@media (prefers-reduced-motion:reduce){.ko-game-shell [data-lethal]::before,.ko-game-shell [data-lethal]::after{animation:none}}
+/* 색약 모드: 강화=파랑 */
+html[data-ko-colorblind="on"] .ko-game-shell [data-card-stat][data-tone="buff"],html[data-ko-colorblind="on"] .ko-game-shell [data-card-stat][data-tone="buff"] *{color:#7cc4ff!important;text-shadow:0 1px 2px #000!important}
+html[data-ko-colorblind="on"] body :is(.ko-game-shell,.ko-field-proxy) .ko-card-depth[data-kfx] [data-card-stat][data-tone="buff"],html[data-ko-colorblind="on"] body :is(.ko-game-shell,.ko-field-proxy) .ko-card-depth[data-kfx] [data-card-stat][data-tone="buff"] *{color:#7cc4ff!important}
+/* 10. 턴 종료 빛 줄기(가로로 한 번 지나감) */
+.ko-fx-turn-sweep{position:fixed;left:-20vw;width:140vw;height:80px;z-index:204;pointer-events:none;background:linear-gradient(90deg,transparent 30%,rgba(255,214,140,.22) 48%,rgba(255,230,180,.38) 50%,rgba(255,214,140,.22) 52%,transparent 70%)}
+/* 11. 카드 고르기 창: 후보 카드가 한 장씩 뒤집히며 펼쳐짐 */
+.ko-card-choice-grid>*{animation:ko-choice-deal .5s cubic-bezier(.2,1.2,.4,1) both}
+.ko-card-choice-grid>*:nth-child(2){animation-delay:.09s}.ko-card-choice-grid>*:nth-child(3){animation-delay:.18s}.ko-card-choice-grid>*:nth-child(4){animation-delay:.27s}.ko-card-choice-grid>*:nth-child(5){animation-delay:.36s}.ko-card-choice-grid>*:nth-child(n+6){animation-delay:.42s}
+@keyframes ko-choice-deal{from{opacity:0;transform:translateY(40px) rotateY(80deg) scale(.85)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.ko-card-choice-grid>*{animation:none}}
+/* 12. 레전더리 필드 카드 테두리를 도는 불씨(지원하는 브라우저에서만, 아니면 숨김) */
+.ko-legend-ember{display:none}
+@supports (offset-path: inset(0 round 8px)){
+  .ko-legend-ember{display:block;position:absolute;inset:1px;z-index:23;pointer-events:none;border-radius:9px}
+  .ko-legend-ember i{position:absolute;left:0;top:0;width:6px;height:6px;border-radius:50%;background:radial-gradient(circle,#fff3c4 0 30%,#ffb84a 55%,rgba(255,150,40,0) 72%);offset-path:inset(0 round 9px);offset-rotate:0deg;animation:ko-legend-orbit 6s linear infinite}
+}
+@keyframes ko-legend-orbit{from{offset-distance:0%}to{offset-distance:100%}}
+@media (prefers-reduced-motion:reduce){.ko-legend-ember{display:none!important}}
+/* 14. 체력 1 남은 선수의 금 간 가장자리(정지 그림, 움직임 없음) */
+.ko-card-crack{position:absolute;inset:0;z-index:21;pointer-events:none;border-radius:9px;opacity:.85;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 140' preserveAspectRatio='none'%3E%3Cg fill='none' stroke='%23f3e2b8' stroke-width='1.1' stroke-linecap='round' opacity='.75'%3E%3Cpath d='M0 22 L10 27 L8 35 L17 41'/%3E%3Cpath d='M100 62 L91 66 L94 74 L84 80 L87 88'/%3E%3Cpath d='M72 0 L69 9 L76 14'/%3E%3Cpath d='M22 140 L26 131 L19 125'/%3E%3C/g%3E%3C/svg%3E") center/100% 100% no-repeat}

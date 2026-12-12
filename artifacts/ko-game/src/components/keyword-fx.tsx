@@ -43,7 +43,7 @@ export const KEYWORD_LOOKS: Record<string, string> = {
   CANNOT_ATTACK: "카드 위 X자 쇠사슬", WANTED: "빨간 WANTED 도장", COUNTDOWN: "그림 위 째깍이는 숫자 시계",
 };
 
-const NAMES: Record<string, string> = {
+export const KEYWORD_NAMES: Record<string, string> = {
   TAUNT: "도발", DODGE: "회피", DEFENSE: "방어", IMMUNE: "면역", ARMOR: "아머", RUSH: "러쉬", SURPRISE: "기습",
   MULTI_STRIKE: "연타", LIFESTEAL: "흡혈", REGEN: "치유", CANNOT_ATTACK: "공격불가", WANTED: "수배", COUNTDOWN: "카운트다운", PROGRAM: "업그레이드", FUSION: "합체", CONDITION: "조건",
 };
@@ -51,7 +51,7 @@ const NAMES: Record<string, string> = {
 export function keywordFxName(k: string, counts: { armor?: unknown; dodge?: unknown } = {}): string {
   if (k === "DODGE" && typeof counts.dodge === "number" && counts.dodge > 1) return `회피(${counts.dodge})`;
   if (k === "ARMOR" && typeof counts.armor === "number" && counts.armor > 0) return `아머(${counts.armor})`;
-  return NAMES[k] ?? k;
+  return KEYWORD_NAMES[k] ?? k;
 }
 
 export function KeywordFx({ keywords, armor, dodge, countdown, messenger }: { keywords: string[]; armor?: unknown; dodge?: unknown; countdown?: unknown; messenger?: MessengerKind }) {

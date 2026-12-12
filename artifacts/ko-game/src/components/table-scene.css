@@ -23,3 +23,12 @@
   background:radial-gradient(ellipse 52% 46% at 50% 46%,rgba(255,190,110,calc(.10 * var(--kj-dusk,0))),transparent 62%),
     radial-gradient(ellipse 80% 70% at 50% 46%,transparent 30%,rgba(0,0,0,calc(.62 * var(--kj-dusk,0))) 100%);
   transition:background 2.5s ease}
+
+/* 3차-13. 일반 대전 판 위 먼지(2026-12-13): 7개, 위치 이동·투명도만 */
+.ko-felt-motes{position:absolute;z-index:0;pointer-events:none;overflow:hidden;border-radius:10px}
+.ko-felt-motes i{position:absolute;bottom:-8px;width:3px;height:3px;border-radius:50%;background:rgba(240,214,150,.7);opacity:0;animation:ko-felt-mote 16s linear infinite}
+.ko-felt-motes i:nth-child(1){left:9%;animation-delay:0s}.ko-felt-motes i:nth-child(2){left:23%;animation-delay:-5s}
+.ko-felt-motes i:nth-child(3){left:38%;animation-delay:-10s;width:2px;height:2px}.ko-felt-motes i:nth-child(4){left:52%;animation-delay:-2.5s}
+.ko-felt-motes i:nth-child(5){left:66%;animation-delay:-7.5s;width:2px;height:2px}.ko-felt-motes i:nth-child(6){left:79%;animation-delay:-12.5s}
+.ko-felt-motes i:nth-child(7){left:91%;animation-delay:-4s}
+@keyframes ko-felt-mote{0%{transform:translate(0,0);opacity:0}12%{opacity:.7}85%{opacity:.35}100%{transform:translate(22px,-60vh);opacity:0}}
