@@ -77,6 +77,7 @@ function sprite(kind: 'coin' | 'ember' | 'smoke' | 'star'): Sprite {
   else { g.fillStyle = '#ffe27a'; g.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? h * .42 : h; g.lineTo(h + Math.cos(a) * r, h + Math.sin(a) * r); } g.closePath(); g.fill(); }
   spriteCache.set(kind, c); return c;
 }
+const canvasPool: HTMLCanvasElement[] = [];
 type Particle = { kind: 'coin' | 'ember' | 'smoke' | 'star'; delay: number; life: number; at: (k: number) => { x: number; y: number; s: number; a: number; r?: number } };
 /** 입자들이 지나가는 범위만 덮는 캔버스 하나에 그린다. 모두 끝나면 캔버스를 지운다. */
 function particleCanvas(particles: Particle[], startDelay = 0) {
@@ -86,12 +87,15 @@ function particleCanvas(particles: Particle[], startDelay = 0) {
   const pad = 40, left = Math.max(0, minX - pad), top = Math.max(0, minY - pad);
   const width = Math.min(window.innerWidth, maxX + pad) - left, height = Math.min(window.innerHeight, maxY + pad) - top;
   if (width <= 0 || height <= 0) return;
-  const canvas = document.createElement('canvas');
+  // 캔버스는 만들 때 비용이 커서 다 쓴 것을 최대 3장까지 다시 쓴다
+  const canvas = canvasPool.pop() ?? document.createElement('canvas');
   canvas.className = 'ko-fx-canvas'; canvas.setAttribute('aria-hidden', 'true');
   canvas.width = Math.ceil(width); canvas.height = Math.ceil(height);
   canvas.style.left = `${left}px`; canvas.style.top = `${top}px`; canvas.style.width = `${width}px`; canvas.style.height = `${height}px`;
   const ctx = canvas.getContext('2d'); if (!ctx) return;
   const total = Math.max(...particles.map(p => p.delay + p.life));
+  let released = false;
+  const release = () => { if (released) return; released = true; canvas.remove(); if (canvasPool.length < 3) canvasPool.push(canvas); };
   window.setTimeout(() => {
     document.body.appendChild(canvas);
     const t0 = performance.now();
@@ -106,10 +110,10 @@ function particleCanvas(particles: Particle[], startDelay = 0) {
         else ctx.drawImage(img, q.x - left - w / 2, q.y - top - w / 2, w, w);
       }
       ctx.globalAlpha = 1;
-      if (t < total && canvas.isConnected) requestAnimationFrame(frame); else canvas.remove();
+      if (t < total && canvas.isConnected) requestAnimationFrame(frame); else release();
     };
     requestAnimationFrame(frame);
-    window.setTimeout(() => canvas.remove(), total + 500);
+    window.setTimeout(release, total + 500);
   }, startDelay);
 }
 const easeOut = (k: number) => 1 - (1 - k) * (1 - k);
@@ -177,7 +181,8 @@ export function fxWanted(rect: Rect, toGold: Rect | null, delay = 0) {
   const { reduced } = prefs();
   const w = Math.max(56, rect.width * .8), h = w * .55, c = center(rect);
   if (!reduced) for (const side of [-1, 1]) {
-    const half = el(`ko-fx-wanted ko-fx-wanted--${side < 0 ? 'l' : 'r'}`, { left: `${c.x - w / 2}px`, top: `${c.y - h / 2 - rect.height * .15}px`, width: `${w}px`, height: `${h}px` }, '<b>WANTED</b>');
+    // 렉 대책: 잘라내기(clip-path) 대신 반쪽짜리 상자 두 개로 만든다
+    const half = el(`ko-fx-wanted ko-fx-wanted--${side < 0 ? 'l' : 'r'}`, { left: `${side < 0 ? c.x - w / 2 : c.x}px`, top: `${c.y - h / 2 - rect.height * .15}px`, width: `${w / 2}px`, height: `${h}px` }, `<b style="width:${w}px;left:${side < 0 ? 0 : -w / 2}px">WANTED</b>`);
     play(half, [
       { transform: 'translate(0,0) rotate(0)', opacity: 1 },
       { transform: `translate(${side * 6}px,0) rotate(${side * 4}deg)`, opacity: 1, offset: .2 },

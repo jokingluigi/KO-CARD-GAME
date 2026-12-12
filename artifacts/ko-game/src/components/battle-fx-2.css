@@ -56,12 +56,9 @@ html body :is(.ko-game-shell,.ko-field-proxy) .ko-card-depth[data-kfx] [data-car
 .ko-fx-coin{position:fixed;z-index:211;pointer-events:none;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff2c0 0 18%,#f0c85a 30%,#b8862a 70%,#7a5414 100%);border:1px solid #5a3d0c}
 /* 9. 수배 종이 반쪽 */
 .ko-fx-wanted{position:fixed;z-index:208;pointer-events:none;overflow:hidden;background:#e9d9b0;border:1px solid #6b5228;box-shadow:0 4px 10px rgba(0,0,0,.55)}
-.ko-fx-wanted b{position:absolute;top:50%;width:200%;text-align:center;transform:translateY(-50%);font:900 15px/1 var(--app-font-display,serif);letter-spacing:.08em;color:#4a2a10}
-.ko-fx-wanted--l{clip-path:polygon(0 0,52% 0,46% 30%,55% 55%,47% 78%,52% 100%,0 100%)}
-.ko-fx-wanted--l b{left:0}
-.ko-fx-wanted--r{clip-path:polygon(52% 0,100% 0,100% 100%,52% 100%,47% 78%,55% 55%,46% 30%)}
-.ko-fx-wanted--r b{left:-100%}
-.ko-fx-wanted b{left:0;width:100%}
+.ko-fx-wanted b{position:absolute;top:50%;text-align:center;transform:translateY(-50%);font:900 15px/1 var(--app-font-display,serif);letter-spacing:.08em;color:#4a2a10}
+.ko-fx-wanted--l{border-right:2px dashed #8a6a38}
+.ko-fx-wanted--r{border-left:2px dashed #8a6a38}
 /* 11. 버리기: 타는 카드와 불씨(주황, 붉은 피 아님) */
 .ko-fx-burn-card{position:fixed;z-index:208;pointer-events:none;border-radius:6px;background:linear-gradient(0deg,rgba(255,120,30,.95),rgba(255,170,60,.5) 35%,rgba(40,25,10,.9) 70%);border:2px solid #ff9a3c;box-shadow:0 0 0 3px rgba(255,120,30,.25)}
 .ko-fx-ember{position:fixed;z-index:209;pointer-events:none;width:8px;height:8px;border-radius:50%;background:radial-gradient(circle,#ffd27a 0 30%,#ff8a1e 45%,transparent 70%)}
