@@ -335,7 +335,7 @@
 .ko-attendance-day__number {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-start; gap: 3px; align-items: baseline;
   color: #bab3a2;
 }
 .ko-attendance-day__number > span {

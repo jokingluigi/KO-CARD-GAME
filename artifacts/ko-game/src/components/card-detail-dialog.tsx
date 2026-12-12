@@ -95,7 +95,6 @@ export function CardDetailDialog({
       >
         {card && (
           <>
-            <WishButton item={{id:card.id,kind:"card",name:card.name,image:card.imageUrl}}/>
             <DialogHeader>
               <DialogTitle className="text-left text-xl font-black">{card.name}</DialogTitle>
               <DialogDescription className="text-left text-xs text-neutral-500">
@@ -103,6 +102,8 @@ export function CardDetailDialog({
                 {quantityText ? ` · ${quantityText}` : ""}
               </DialogDescription>
             </DialogHeader>
+            {/* 2026-12-12: 찜 버튼이 맨 위 제목 자리를 차지해 카드 이름이 밀려 보였다 → 이름·종류 아래로 */}
+            <div className="-mt-1"><WishButton item={{id:card.id,kind:"card",name:card.name,image:card.imageUrl}}/></div>
             <SilenceImmunityNotice {...cardSilenceProtection(card,getCardDefinition(card.id))}/>
             <div className="grid gap-5 sm:grid-cols-[minmax(220px,320px)_1fr] sm:items-start">
               <FullCardArtwork name={card.name} imageUrl={card.imageUrl}>

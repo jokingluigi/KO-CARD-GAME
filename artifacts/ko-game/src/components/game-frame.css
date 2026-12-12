@@ -147,3 +147,7 @@ html body .kboss__head .kboss__progress { position: absolute; right: 0; top: 6px
 ::view-transition-new(root) { animation: ko-vt-in 240ms ease-out both; }
 @keyframes ko-vt-out { to { opacity: 0; transform: translateX(-24px); } }
 @keyframes ko-vt-in { from { opacity: 0; transform: translateX(24px); } }
+/* 2026-12-12: 폰에서 비밀번호 찾기·게임 가이드의 '← 메인' 버튼이 제목 장식선에 붙어 보였다 → 제목을 버튼 아래로 내림 */
+@media (max-width: 600px) {
+  html body main.ko-player-page:is(.ko-account-page, .ko-guide-page) .lux-pagehead { padding-top: 52px; }
+}

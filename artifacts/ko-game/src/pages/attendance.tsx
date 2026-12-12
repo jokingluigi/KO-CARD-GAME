@@ -195,7 +195,7 @@ export default function AttendancePage() {
               <div className="ko-reward-today__copy">
                 <p>
                   {today
-                    ? `DAY ${today.dayIndex} / 오늘 받을 수 있어요`
+                    ? `${today.dayIndex}일차 · 오늘 받을 수 있어요`
                     : claimedToday
                       ? "오늘의 출석을 확인했어요"
                       : "출석 보상 현황"}
@@ -258,8 +258,8 @@ export default function AttendancePage() {
                   aria-label={`${day.dayIndex}일차 · ${day.state === "CLAIMED" ? "수령 완료" : day.state === "AVAILABLE" ? "오늘 수령 가능" : "다음 보상"}`}
                 >
                   <div className="ko-attendance-day__number">
-                    <span>DAY</span>
-                    <strong>{String(day.dayIndex).padStart(2, "0")}</strong>
+                    <strong>{day.dayIndex}</strong>
+                    <span>일차</span>
                   </div>
                   <RewardDisplay reward={day} catalog={catalog} />
                   <p className="ko-attendance-day__state">
