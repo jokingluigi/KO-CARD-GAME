@@ -619,3 +619,9 @@
   .ko-player-page .ko-market-item .ko-pack-sleeve.has-art .ko-pack-sleeve__brand { font-size: 6px; }
   .ko-player-page .ko-market-item .ko-pack-sleeve.has-art .ko-pack-sleeve__name { font-size: 10px; }
 }
+
+/* 이메일 복구를 쓸 수 없을 때 안내 상자 */
+.ko-account-form .ko-account-notice[role="status"], .ko-account-notice {
+  border: 1px solid rgba(214, 164, 72, 0.55); border-left-width: 3px; border-radius: 6px;
+  background: rgba(30, 22, 10, 0.6); padding: 12px 14px; color: #f1e3c2 !important; font-size: 13px; line-height: 1.6;
+}

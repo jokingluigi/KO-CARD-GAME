@@ -13,8 +13,20 @@ export default function AccountRecovery() {
     [message, setMessage] = useState(""),
     [error, setError] = useState(""),
     [busy, setBusy] = useState(false),
-    [done, setDone] = useState(false);
+    [done, setDone] = useState(false),
+    // 이메일 복구가 서버에 아직 설정되지 않았으면(null=확인 중) 입력부터 받지 않고 먼저 알려 준다(2026-12-12)
+    [emailRecovery, setEmailRecovery] = useState<boolean | null>(null);
   const pending = useRef<AbortController | null>(null);
+  useEffect(() => {
+    if (token.current) return;
+    let active = true;
+    fetch(api + "/recovery-options", { credentials: "include" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data: { emailRecovery?: boolean } | null) => { if (active) setEmailRecovery(data ? data.emailRecovery === true : true); })
+      .catch(() => { if (active) setEmailRecovery(true); });
+    return () => { active = false; };
+  }, []);
+  const recoveryUnavailable = !token.current && emailRecovery === false;
   useEffect(() => {
     if (token.current) history.replaceState(null, "", window.location.pathname);
     return () => pending.current?.abort();
@@ -74,7 +86,13 @@ export default function AccountRecovery() {
           description="계정에 등록한 이메일로 본인 확인 후 변경합니다."
         />
         <form onSubmit={submit} className="ko-account-form">
-          {!done &&
+          {recoveryUnavailable && (
+            <p role="status" className="ko-account-notice">
+              지금은 이메일로 비밀번호를 찾을 수 없어요. 로그인할 수 있다면 설정 › 계정에서 비밀번호를 바꿀 수 있고,
+              로그인이 안 되면 공지에 있는 운영 채널로 문의해 주세요.
+            </p>
+          )}
+          {!done && !recoveryUnavailable &&
             (token.current ? (
               <>
                 <label>
@@ -116,8 +134,8 @@ export default function AccountRecovery() {
             ))}
           {error && <p role="alert">{error}</p>}
           {message && <p role="status">{message}</p>}
-          {!done && (
-            <button disabled={busy} className="ko-surface-action">
+          {!done && !recoveryUnavailable && (
+            <button disabled={busy || (!token.current && emailRecovery === null)} className="ko-surface-action">
               {busy
                 ? "처리 중…"
                 : token.current
