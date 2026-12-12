@@ -43,22 +43,32 @@ interface PortraitProps {
 
 function Portrait({ player, side }: PortraitProps) {
   const [ready, setReady] = useState<Record<string,string>>({});
+  const [failed, setFailed] = useState<Record<string,true>>({});
   useEffect(() => {
     let active = true;
     // Load independently: an unavailable skin must never hold the original hostage.
     for (const url of new Set([player.portraitUrl, player.originalPortraitUrl].filter((v):v is string=>Boolean(v)))) {
-      void loadPortrait(url).then(src => { if(active && src) setReady(current=>({...current,[url]:src})); });
+      void loadPortrait(url).then(src => {
+        if(!active) return;
+        if(src) setReady(current=>({...current,[url]:src}));
+        else setFailed(current=>({...current,[url]:true}));
+      }, () => { if(active) setFailed(current=>({...current,[url]:true})); });
     }
     return () => { active = false; };
   }, [player.portraitUrl, player.originalPortraitUrl]);
   const portraitSource = [player.portraitUrl, player.originalPortraitUrl].filter((url):url is string=>Boolean(url)).find(url=>ready[url]??cachedPortrait(url));
   const portraitUrl=portraitSource?(ready[portraitSource]??cachedPortrait(portraitSource)):undefined;
+  const sources=[player.portraitUrl, player.originalPortraitUrl].filter((url):url is string=>Boolean(url));
+  const allFailed=!portraitUrl&&(sources.length===0||sources.every(url=>failed[url]));
 
   return (
     <div className={styles.portraitWrap} data-testid={`portrait-${side}`}>
       <div className={styles.portraitFrame}>
         <span className={styles.portraitFallback} aria-hidden="true">
-          {portraitUrl ? '' : <small role="status">초상화 불러오는 중…</small>}
+          {/* 그림을 끝내 못 불러오면 '불러오는 중'에 멈춰 있지 않고 챔피언 이름 첫 글자를 금색으로 보여 준다 */}
+          {portraitUrl ? '' : allFailed
+            ? <b className={styles.portraitMono}>{Array.from(player.championName || 'KO')[0]}</b>
+            : <small role="status">초상화 불러오는 중…</small>}
         </span>
         {portraitUrl ? (
           <img
@@ -70,7 +80,7 @@ function Portrait({ player, side }: PortraitProps) {
               objectPosition:`${player.portraitSettings.imagePositionX}% ${player.portraitSettings.imagePositionY}%`,
               transform:`scale(${player.portraitSettings.imageScale})`,transformOrigin:`${player.portraitSettings.imagePositionX}% ${player.portraitSettings.imagePositionY}%`,
             }:undefined}
-            alt={`${player.championName} portrait`}
+            alt={`${player.championName} 초상화`}
             data-testid={`img-champion-portrait-${side}`}
             decoding="async"
             fetchPriority="high"

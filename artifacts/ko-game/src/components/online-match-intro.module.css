@@ -600,3 +600,18 @@
 }
 
 .portraitFallback small{font-size:12px;letter-spacing:0;line-height:1.6;text-align:center;padding:12px;}
+
+/* 초상화를 못 불러왔을 때: 챔피언 이름 첫 글자 금색 문장 */
+.portraitMono {
+  display: grid;
+  place-items: center;
+  width: 38%;
+  aspect-ratio: 1;
+  border: 2px solid rgba(231, 182, 93, 0.7);
+  border-radius: 50%;
+  background: rgba(12, 10, 6, 0.82);
+  color: #f2d49a;
+  font-family: var(--app-font-display, sans-serif);
+  font-size: clamp(1.8rem, 9vw, 3.6rem);
+  font-weight: 900;
+}

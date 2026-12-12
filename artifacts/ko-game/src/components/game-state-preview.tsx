@@ -1046,7 +1046,7 @@ export function GameStatePreview({
         ...leaveAnimations,
       ]);
     }
-    const drafts = withEffectSources(presentationCueDrafts(newEvents, 0, newEventKeys, presentationPlayerId));
+    const drafts = withEffectSources(presentationCueDrafts(newEvents, 0, newEventKeys, presentationPlayerId ?? state.players[0]?.id) /* AI 대전·튜토리얼은 presentationPlayerId가 없어 내 턴도 "상대 턴"으로 떴다(2026-12-12) */);
     // Some confirmed transformations (TRANSFORM_SOURCE) change the exact
     // instance's definition without emitting CARD_TRANSFORMED. Preserve identity.
     for(const [id,after] of currentCardSnapshot){

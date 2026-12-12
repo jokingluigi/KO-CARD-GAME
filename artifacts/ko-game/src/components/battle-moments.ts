@@ -141,6 +141,8 @@ export function spawnHealGlow({ x, y, size = 110 }: { x: number; y: number; size
 // ------------------------------------------------------------------ turn banner
 
 let lastTurnBanner = 0;
+let lastTurnBannerMine: boolean | null = null;
+let currentTurnBanner: HTMLElement | null = null;
 let coinTossUntil = 0;
 export function spawnTurnBanner(mine: boolean, label: string) {
   const p = prefs();
@@ -148,9 +150,14 @@ export function spawnTurnBanner(mine: boolean, label: string) {
   const wait = coinTossUntil - Date.now();
   if (wait > 0) { window.setTimeout(() => spawnTurnBanner(mine, label), wait); return; }
   const now = Date.now();
-  if (now - lastTurnBanner < 400) return;
+  // 2026-12-12: 상대 턴이 아주 짧으면 '상대 턴' 직후 0.4초 안에 오는 '내 턴'이 버려져서,
+  // 내 턴인데 '상대 턴' 글자가 떠 있었다. 같은 쪽 배너만 겹치지 않게 막고, 다른 쪽이면 앞 배너를 지우고 새로 띄운다.
+  if (now - lastTurnBanner < 400 && lastTurnBannerMine === mine) return;
+  currentTurnBanner?.remove();
   lastTurnBanner = now;
+  lastTurnBannerMine = mine;
   const banner = add(`ko-turn-banner${mine ? ' ko-turn-banner--mine' : ''}`);
+  currentTurnBanner = banner;
   const plate = document.createElement('div'); plate.className = 'ko-turn-banner__plate';
   const text = document.createElement('div'); text.className = 'ko-turn-banner__text'; text.textContent = label;
   const sweep = document.createElement('div'); sweep.className = 'ko-turn-banner__sweep';
