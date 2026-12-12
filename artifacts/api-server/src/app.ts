@@ -71,5 +71,9 @@ app.get(
 );
 
 app.use("/api", router);
+// 없는 서버 주소는 영어 HTML("Cannot GET …") 대신 한국어 JSON으로 답한다(2026-12-12)
+app.use("/api", (_request, response) => {
+  response.status(404).json({ message: "요청한 기능을 찾을 수 없어요." });
+});
 
 export default app;
