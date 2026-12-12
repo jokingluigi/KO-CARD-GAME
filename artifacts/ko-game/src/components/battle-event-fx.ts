@@ -24,13 +24,29 @@ function prefs() {
   const p = readCombatPreferences();
   return { reduced: p.reducedMotion, low: p.quality === 'LOW' };
 }
+let batchLayer: HTMLDivElement | null = null;
+/**
+ * 렉 대책: 입자 여러 개를 body에 하나씩 붙이면 매번 화면 계산이 다시 돌아 휴대폰에서 끊겼다.
+ * 한 연출의 조각들은 화면 밖에서 한 상자(layer)에 다 만든 뒤 한 번에 붙인다.
+ */
+function batch(run: () => void) {
+  if (batchLayer) { run(); return; }
+  const layer = document.createElement('div');
+  layer.className = 'ko-fx-layer';
+  layer.setAttribute('aria-hidden', 'true');
+  batchLayer = layer;
+  try { run(); } finally { batchLayer = null; }
+  if (!layer.childElementCount) return;
+  document.body.appendChild(layer);
+  window.setTimeout(() => layer.remove(), 2600);
+}
 function el(className: string, style: Record<string, string> = {}, html = '') {
   const node = document.createElement('div');
   node.className = className;
   node.setAttribute('aria-hidden', 'true');
   for (const [k, v] of Object.entries(style)) node.style.setProperty(k, v);
   if (html) node.innerHTML = html;
-  document.body.appendChild(node);
+  (batchLayer ?? document.body).appendChild(node);
   return node;
 }
 function play(node: HTMLElement, frames: Keyframe[], options: KeyframeAnimationOptions) {
@@ -42,6 +58,61 @@ const center = (r: Rect) => ({ x: r.left + r.width / 2, y: r.top + r.height / 2 
 function sound(file: string, volume: number) {
   try { if (!document.hidden) audioManager.playImpactOverlay(import.meta.env.BASE_URL + file, volume, 4); } catch { /* 소리는 꾸밈 */ }
 }
+
+
+/**
+ * 렉 대책 2: 금화·불씨·연기·별처럼 작은 조각이 여러 개인 연출은 DOM 조각 대신
+ * '효과가 닿는 상자만 한' 캔버스 하나에 그린다(AGENTS.md: 화면 전체 캔버스 금지, 비율 1).
+ */
+type Sprite = HTMLCanvasElement;
+const spriteCache = new Map<string, Sprite>();
+function sprite(kind: 'coin' | 'ember' | 'smoke' | 'star'): Sprite {
+  const hit = spriteCache.get(kind); if (hit) return hit;
+  const size = kind === 'smoke' ? 48 : kind === 'star' ? 18 : kind === 'coin' ? 16 : 10;
+  const c = document.createElement('canvas'); c.width = c.height = size;
+  const g = c.getContext('2d')!; const h = size / 2;
+  if (kind === 'coin') { const gr = g.createRadialGradient(h * .7, h * .6, 1, h, h, h); gr.addColorStop(0, '#fff2c0'); gr.addColorStop(.35, '#f0c85a'); gr.addColorStop(.8, '#b8862a'); gr.addColorStop(1, '#5a3d0c'); g.fillStyle = gr; g.beginPath(); g.arc(h, h, h - .5, 0, Math.PI * 2); g.fill(); }
+  else if (kind === 'ember') { const gr = g.createRadialGradient(h, h, 0, h, h, h); gr.addColorStop(0, '#ffe2a0'); gr.addColorStop(.35, '#ff9a2e'); gr.addColorStop(1, 'rgba(255,120,30,0)'); g.fillStyle = gr; g.fillRect(0, 0, size, size); }
+  else if (kind === 'smoke') { const gr = g.createRadialGradient(h, h, 0, h, h, h); gr.addColorStop(0, 'rgba(225,215,195,.8)'); gr.addColorStop(.55, 'rgba(150,140,125,.35)'); gr.addColorStop(1, 'rgba(120,110,100,0)'); g.fillStyle = gr; g.fillRect(0, 0, size, size); }
+  else { g.fillStyle = '#ffe27a'; g.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? h * .42 : h; g.lineTo(h + Math.cos(a) * r, h + Math.sin(a) * r); } g.closePath(); g.fill(); }
+  spriteCache.set(kind, c); return c;
+}
+type Particle = { kind: 'coin' | 'ember' | 'smoke' | 'star'; delay: number; life: number; at: (k: number) => { x: number; y: number; s: number; a: number; r?: number } };
+/** 입자들이 지나가는 범위만 덮는 캔버스 하나에 그린다. 모두 끝나면 캔버스를 지운다. */
+function particleCanvas(particles: Particle[], startDelay = 0) {
+  if (!particles.length) return;
+  let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+  for (const p of particles) for (const k of [0, .25, .5, .75, 1]) { const q = p.at(k); minX = Math.min(minX, q.x); minY = Math.min(minY, q.y); maxX = Math.max(maxX, q.x); maxY = Math.max(maxY, q.y); }
+  const pad = 40, left = Math.max(0, minX - pad), top = Math.max(0, minY - pad);
+  const width = Math.min(window.innerWidth, maxX + pad) - left, height = Math.min(window.innerHeight, maxY + pad) - top;
+  if (width <= 0 || height <= 0) return;
+  const canvas = document.createElement('canvas');
+  canvas.className = 'ko-fx-canvas'; canvas.setAttribute('aria-hidden', 'true');
+  canvas.width = Math.ceil(width); canvas.height = Math.ceil(height);
+  canvas.style.left = `${left}px`; canvas.style.top = `${top}px`; canvas.style.width = `${width}px`; canvas.style.height = `${height}px`;
+  const ctx = canvas.getContext('2d'); if (!ctx) return;
+  const total = Math.max(...particles.map(p => p.delay + p.life));
+  window.setTimeout(() => {
+    document.body.appendChild(canvas);
+    const t0 = performance.now();
+    const frame = (now: number) => {
+      const t = now - t0;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      for (const p of particles) {
+        const k = (t - p.delay) / p.life; if (k < 0 || k > 1) continue;
+        const q = p.at(k), img = sprite(p.kind), w = img.width * q.s;
+        ctx.globalAlpha = Math.max(0, Math.min(1, q.a));
+        if (q.r) { ctx.save(); ctx.translate(q.x - left, q.y - top); ctx.rotate(q.r); ctx.drawImage(img, -w / 2, -w / 2, w, w); ctx.restore(); }
+        else ctx.drawImage(img, q.x - left - w / 2, q.y - top - w / 2, w, w);
+      }
+      ctx.globalAlpha = 1;
+      if (t < total && canvas.isConnected) requestAnimationFrame(frame); else canvas.remove();
+    };
+    requestAnimationFrame(frame);
+    window.setTimeout(() => canvas.remove(), total + 500);
+  }, startDelay);
+}
+const easeOut = (k: number) => 1 - (1 - k) * (1 - k);
 
 /** 4. 능력 발동: 금빛 테두리 + '발동' 꼬리표, 발동 표시 튐 */
 export function fxFired(rect: Rect, label: string, element?: HTMLElement | null, delay = 0) {
@@ -73,30 +144,36 @@ function pulse(rect: Rect | null, className: string, delay: number) {
 
 /** 7. 효과로 손패에 들어온 카드: 출처에서 손패로 빛나는 카드가 날아감 */
 export function fxHandGain(from: Rect | null, to: Rect | null, delay = 0) {
+  batch(() => {
   const { reduced } = prefs();
   if (reduced || !to) return;
   const start = from ? center(from) : { x: window.innerWidth / 2, y: window.innerHeight * .45 };
   fly('ko-fx-hand-card', start, center(to), { w: 46, h: 64 }, 620, delay);
   pulse(to, 'ko-fx-hand-glow', delay + 560);
+  });
 }
 
 /** 9·10. 금화가 골드 칸으로 날아감 */
 export function fxCoins(from: Rect | null, to: Rect | null, amount: number, delay = 0) {
+  batch(() => {
   const { reduced, low } = prefs();
   if (!to) return;
   if (reduced) { pulse(to, 'ko-fx-gold-glow', delay); return; }
   const start = from ? center(from) : { x: window.innerWidth / 2, y: window.innerHeight * .45 };
-  const n = Math.min(low ? 2 : 5, Math.max(1, amount * 2));
-  for (let i = 0; i < n; i++) {
-    const jitter = { x: start.x + (i - n / 2) * 9, y: start.y + ((i * 37) % 11) - 5 };
-    fly('ko-fx-coin', jitter, center(to), { w: 16, h: 16 }, 560, delay + i * 70);
-  }
+  const n = Math.min(low ? 2 : 3, Math.max(1, amount));
+  const end = center(to);
+  particleCanvas(Array.from({ length: n }, (_, i): Particle => {
+    const sx = start.x + (i - n / 2) * 10, sy = start.y + ((i * 37) % 11) - 5, lift = Math.min(80, Math.hypot(end.x - sx, end.y - sy) * .25);
+    return { kind: 'coin', delay: i * 70, life: 560, at: k => { const e = easeOut(k); return { x: sx + (end.x - sx) * e, y: sy + (end.y - sy) * e - Math.sin(Math.PI * k) * lift, s: k < .9 ? .8 + .3 * Math.sin(Math.PI * k) : .6, a: k < .1 ? k * 10 : k > .92 ? (1 - k) * 12 : 1 }; } };
+  }), delay);
   pulse(to, 'ko-fx-gold-glow', delay + 560 + n * 70);
   window.setTimeout(() => sound('vendor/kenney/interface/drop_001.wav', 24), delay + 520);
+  });
 }
 
 /** 9. 수배 선수가 쓰러짐: WANTED 종이가 반으로 찢어져 떨어지고 금화가 날아감 */
 export function fxWanted(rect: Rect, toGold: Rect | null, delay = 0) {
+  batch(() => {
   const { reduced } = prefs();
   const w = Math.max(56, rect.width * .8), h = w * .55, c = center(rect);
   if (!reduced) for (const side of [-1, 1]) {
@@ -109,10 +186,12 @@ export function fxWanted(rect: Rect, toGold: Rect | null, delay = 0) {
   }
   window.setTimeout(() => sound('vendor/kenney/rpg/cloth_1.ogg', 30), delay);
   fxCoins(rect, toGold, 1, delay + 260);
+  });
 }
 
 /** 11. 버리기: 카드 모양 불씨가 타올라 사라짐 */
 export function fxDiscard(rect: Rect | null, delay = 0) {
+  batch(() => {
   const { reduced, low } = prefs();
   if (!rect) return;
   const w = Math.min(90, Math.max(46, rect.width)), h = w * 1.38, c = center(rect);
@@ -121,23 +200,25 @@ export function fxDiscard(rect: Rect | null, delay = 0) {
     { opacity: 0, transform: 'translateY(10px) scale(.9)' }, { opacity: 1, transform: 'translateY(0) scale(1)', offset: .15 },
     { opacity: 1, transform: 'translateY(-6px) scale(1)', offset: .5 }, { opacity: 0, transform: 'translateY(-22px) scale(.92)' },
   ], { duration: reduced ? 400 : 1000, delay, easing: 'ease-out' });
-  if (!reduced) for (let i = 0; i < (low ? 4 : 9); i++) {
-    const ember = el('ko-fx-ember', { left: `${c.x - w / 2 + ((i * 41) % w)}px`, top: `${c.y + h / 4}px` });
-    play(ember, [{ opacity: 0, transform: 'translate(0,0) scale(1)' }, { opacity: 1, offset: .2 }, { opacity: 0, transform: `translate(${((i % 3) - 1) * 10}px,${-h * .8 - (i % 4) * 10}px) scale(.4)` }], { duration: 900 + (i % 3) * 120, delay: delay + 200 + i * 40, easing: 'ease-out' });
-  }
+  if (!reduced) particleCanvas(Array.from({ length: low ? 4 : 8 }, (_, i): Particle => {
+    const sx = c.x - w / 2 + ((i * 41) % w), sy = c.y + h / 4, dx = ((i % 3) - 1) * 12, rise = h * .8 + (i % 4) * 10;
+    return { kind: 'ember', delay: 200 + i * 40, life: 900 + (i % 3) * 120, at: k => ({ x: sx + dx * k, y: sy - rise * easeOut(k), s: 1.2 - .6 * k, a: k < .2 ? k * 5 : 1 - k }) };
+  }), delay);
   window.setTimeout(() => sound('vendor/hs-mixes/card-burn.wav', 28), delay);
+  });
 }
 
 /** 12. 변신: 카드를 감싸는 연기 고리(기존 그림 바뀜 연출 위에 덧댐) */
 export function fxSmoke(rect: Rect, delay = 0) {
+  batch(() => {
   const { reduced, low } = prefs();
   if (reduced) return;
-  const c = center(rect), n = low ? 5 : 10;
-  for (let i = 0; i < n; i++) {
-    const a = (i / n) * Math.PI * 2, r = rect.width * .45;
-    const puff = el('ko-fx-smoke', { left: `${c.x + Math.cos(a) * r * .4 - 18}px`, top: `${c.y + Math.sin(a) * r * .55 - 18}px` });
-    play(puff, [{ opacity: 0, transform: 'scale(.4)' }, { opacity: .85, transform: 'scale(1)', offset: .3 }, { opacity: 0, transform: `translate(${Math.cos(a) * r}px,${Math.sin(a) * r - 10}px) scale(1.6)` }], { duration: 820, delay: delay + i * 18, easing: 'ease-out' });
-  }
+  const c = center(rect), n = low ? 4 : 6;
+  particleCanvas(Array.from({ length: n + 4 }, (_, i): Particle => {
+    const a = (i / (n + 4)) * Math.PI * 2, r = rect.width * .45, sx = c.x + Math.cos(a) * r * .4, sy = c.y + Math.sin(a) * r * .55;
+    return { kind: 'smoke', delay: i * 18, life: 820, at: k => ({ x: sx + Math.cos(a) * r * easeOut(k), y: sy + (Math.sin(a) * r - 10) * easeOut(k), s: .6 + k, a: k < .3 ? k * 2.8 : (1 - k) * 1.2 }) };
+  }), delay);
+  });
 }
 
 /** 13. 업그레이드: 골드 칸에서 금화가 카드로 빨려 들어가고 카드가 빛남 */
@@ -148,14 +229,15 @@ export function fxProgram(cardRect: Rect, fromGold: Rect | null, element: HTMLEl
 
 /** 15. 기절: 별이 쏟아짐 / 침묵: 글이 지워지는 보랏빛 물결 */
 export function fxStun(rect: Rect, delay = 0) {
+  batch(() => {
   const { reduced, low } = prefs();
   if (reduced) return;
-  const c = center(rect), n = low ? 4 : 7;
-  for (let i = 0; i < n; i++) {
-    const star = el('ko-fx-star', { left: `${c.x - 8}px`, top: `${rect.top - 4}px` });
-    const dx = (i - (n - 1) / 2) * rect.width * .14;
-    play(star, [{ opacity: 0, transform: 'translate(0,-20px) scale(.5) rotate(0)' }, { opacity: 1, transform: `translate(${dx}px,${rect.height * .1}px) scale(1.1) rotate(90deg)`, offset: .45 }, { opacity: 0, transform: `translate(${dx * 1.3}px,${rect.height * .32}px) scale(.6) rotate(200deg)` }], { duration: 760, delay: delay + i * 45, easing: 'ease-out' });
-  }
+  const c = center(rect), n = low ? 3 : 5;
+  particleCanvas(Array.from({ length: n + 2 }, (_, i): Particle => {
+    const dx = (i - (n + 1) / 2) * rect.width * .14, sx = c.x, sy = rect.top - 20;
+    return { kind: 'star', delay: i * 45, life: 760, at: k => ({ x: sx + dx * 1.3 * k, y: sy + (rect.height * .32 + 20) * easeOut(k), s: .6 + .6 * Math.sin(Math.PI * k), a: k < .2 ? k * 5 : 1 - Math.max(0, k - .5) * 2, r: k * 3.5 }) };
+  }), delay);
+  });
 }
 export function fxSilence(rect: Rect, delay = 0) {
   const { reduced } = prefs();
@@ -175,6 +257,7 @@ export function fxTick(rect: Rect, value: number, delay = 0) {
   window.setTimeout(() => sound('vendor/hs-mixes/rope-tick.wav', 26), delay);
 }
 export function fxCountdownBurst(rect: Rect, delay = 0) {
+  batch(() => {
   const { reduced } = prefs();
   if (reduced) return;
   const c = center(rect);
@@ -182,6 +265,7 @@ export function fxCountdownBurst(rect: Rect, delay = 0) {
     const ring = el('ko-fx-burst-ring', { left: `${c.x}px`, top: `${c.y}px` });
     play(ring, [{ opacity: 1, transform: 'scale(.4)' }, { opacity: 0, transform: `scale(${4 + i * 1.6})` }], { duration: 620, delay: delay + i * 120, easing: 'ease-out' });
   }
+  });
 }
 
 /** 17. 연속 KO 도장 */
@@ -264,6 +348,7 @@ export function runEventFx(list: EventFx[], at: FxLocator, baseDelay = 220) {
 
 /** 8. 도발에 막힘: 도발 선수의 방패가 '쾅' 빛나며 흔들림 */
 export function fxTauntDeny(elements: HTMLElement[]) {
+  batch(() => {
   const { reduced } = prefs();
   for (const element of elements) {
     const r = element.getBoundingClientRect();
@@ -273,4 +358,5 @@ export function fxTauntDeny(elements: HTMLElement[]) {
     if (!reduced) try { element.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-5px)' }, { transform: 'translateX(5px)' }, { transform: 'translateX(-3px)' }, { transform: 'translateX(0)' }], { duration: 320, easing: 'ease-out' }); } catch { /* 꾸밈 */ }
   }
   sound('vendor/hs-mixes/armor.wav', 30);
+  });
 }

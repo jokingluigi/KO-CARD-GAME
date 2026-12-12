@@ -22,7 +22,7 @@ html body :is(.ko-game-shell,.ko-field-proxy) .ko-card-depth[data-kfx] [data-car
 @media (min-width:900px){.ko-trigger-marks i{width:19px;height:19px}}
 
 /* 4. 능력이 발동하는 순간: 그 카드가 금빛으로 번쩍 + 발동 표시가 튐 */
-.ko-fx-fired{position:fixed;z-index:205;pointer-events:none;border-radius:10px;border:2px solid rgba(255,214,130,.95);box-shadow:0 0 18px rgba(255,190,90,.65),inset 0 0 14px rgba(255,214,130,.4)}
+.ko-fx-fired{position:fixed;z-index:205;pointer-events:none;border-radius:10px;border:2px solid rgba(255,214,130,.95);box-shadow:0 0 0 4px rgba(255,190,90,.3);background:radial-gradient(ellipse at 50% 50%,transparent 60%,rgba(255,214,130,.28))}
 .ko-fx-fired b{position:absolute;left:50%;top:-6px;transform:translate(-50%,-100%);white-space:nowrap;font:900 11px/1 var(--app-font-display,sans-serif);color:#ffe7ad;background:#140f07;border:1px solid #caa25a;border-radius:999px;padding:3px 8px;box-shadow:0 2px 6px rgba(0,0,0,.6)}
 [data-ko-fired="true"] .ko-trigger-marks i{animation:ko-mark-pop .6s cubic-bezier(.2,1.6,.4,1)}
 @keyframes ko-mark-pop{0%{transform:scale(1)}40%{transform:scale(1.55)}100%{transform:scale(1)}}
@@ -46,12 +46,14 @@ html body :is(.ko-game-shell,.ko-field-proxy) .ko-card-depth[data-kfx] [data-car
   .kfx-program i,.kfx-fusion i,[data-ko-fired="true"] .ko-trigger-marks i{animation:none}
 }
 
+/* 렉 대책: 한 연출의 조각을 담는 상자. 화면 계산이 이 안에서만 일어나게 */
+.ko-fx-layer{position:fixed;inset:0;z-index:205;pointer-events:none;contain:strict}
 /* 7. 효과로 손패에 들어오는 카드(카드 뒷면처럼 생긴 금빛 카드) */
-.ko-fx-hand-card{position:fixed;z-index:210;pointer-events:none;border-radius:6px;background:linear-gradient(160deg,#2a2113,#120d06);border:2px solid #e3be6e;box-shadow:0 0 14px rgba(255,200,110,.6),0 6px 12px rgba(0,0,0,.6)}
+.ko-fx-hand-card{position:fixed;z-index:210;pointer-events:none;border-radius:6px;background:linear-gradient(160deg,#2a2113,#120d06);border:2px solid #e3be6e;box-shadow:0 0 0 3px rgba(255,200,110,.3)}
 .ko-fx-hand-card::after{content:"KO";position:absolute;inset:0;display:grid;place-items:center;font:900 13px/1 var(--app-font-display,sans-serif);color:#e8c77a}
-.ko-fx-hand-glow,.ko-fx-gold-glow,.ko-fx-ability-glow{position:fixed;z-index:209;pointer-events:none;border-radius:10px;border:2px solid rgba(255,214,130,.9);box-shadow:0 0 16px rgba(255,190,90,.6)}
+.ko-fx-hand-glow,.ko-fx-gold-glow,.ko-fx-ability-glow{position:fixed;z-index:209;pointer-events:none;border-radius:10px;border:2px solid rgba(255,214,130,.9);box-shadow:0 0 0 4px rgba(255,190,90,.28)}
 /* 9·10. 금화 */
-.ko-fx-coin{position:fixed;z-index:211;pointer-events:none;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff2c0 0 18%,#f0c85a 30%,#b8862a 70%,#7a5414 100%);border:1px solid #5a3d0c;box-shadow:0 0 8px rgba(255,200,90,.7)}
+.ko-fx-coin{position:fixed;z-index:211;pointer-events:none;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff2c0 0 18%,#f0c85a 30%,#b8862a 70%,#7a5414 100%);border:1px solid #5a3d0c}
 /* 9. 수배 종이 반쪽 */
 .ko-fx-wanted{position:fixed;z-index:208;pointer-events:none;overflow:hidden;background:#e9d9b0;border:1px solid #6b5228;box-shadow:0 4px 10px rgba(0,0,0,.55)}
 .ko-fx-wanted b{position:absolute;top:50%;width:200%;text-align:center;transform:translateY(-50%);font:900 15px/1 var(--app-font-display,serif);letter-spacing:.08em;color:#4a2a10}
@@ -61,12 +63,12 @@ html body :is(.ko-game-shell,.ko-field-proxy) .ko-card-depth[data-kfx] [data-car
 .ko-fx-wanted--r b{left:-100%}
 .ko-fx-wanted b{left:0;width:100%}
 /* 11. 버리기: 타는 카드와 불씨(주황, 붉은 피 아님) */
-.ko-fx-burn-card{position:fixed;z-index:208;pointer-events:none;border-radius:6px;background:linear-gradient(0deg,rgba(255,120,30,.95),rgba(255,170,60,.5) 35%,rgba(40,25,10,.9) 70%);border:2px solid #ff9a3c;box-shadow:0 0 18px rgba(255,120,30,.7)}
-.ko-fx-ember{position:fixed;z-index:209;pointer-events:none;width:5px;height:5px;border-radius:50%;background:#ffb04a;box-shadow:0 0 6px #ff8a1e}
+.ko-fx-burn-card{position:fixed;z-index:208;pointer-events:none;border-radius:6px;background:linear-gradient(0deg,rgba(255,120,30,.95),rgba(255,170,60,.5) 35%,rgba(40,25,10,.9) 70%);border:2px solid #ff9a3c;box-shadow:0 0 0 3px rgba(255,120,30,.25)}
+.ko-fx-ember{position:fixed;z-index:209;pointer-events:none;width:8px;height:8px;border-radius:50%;background:radial-gradient(circle,#ffd27a 0 30%,#ff8a1e 45%,transparent 70%)}
 /* 12. 변신 연기 */
 .ko-fx-smoke{position:fixed;z-index:207;pointer-events:none;width:36px;height:36px;border-radius:50%;background:radial-gradient(circle,rgba(220,210,190,.75),rgba(150,140,125,.35) 55%,transparent 70%)}
 /* 15. 기절 별 / 침묵 물결 */
-.ko-fx-star{position:fixed;z-index:208;pointer-events:none;width:16px;height:16px;background:#ffe27a;clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%);box-shadow:0 0 6px #ffcf4a}
+.ko-fx-star{position:fixed;z-index:208;pointer-events:none;width:16px;height:16px;background:#ffe27a;clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)}
 .ko-fx-silence{position:fixed;z-index:208;pointer-events:none;border-radius:8px;background:linear-gradient(180deg,transparent,rgba(170,130,230,.55) 45%,rgba(120,90,190,.25) 60%,transparent)}
 /* 6. 숫자 째깍 / 터짐 고리 (주황) */
 .ko-fx-burst-ring--gold{border-color:#ffd27a;box-shadow:0 0 18px rgba(255,210,120,.8)}
@@ -82,4 +84,6 @@ html body :is(.ko-game-shell,.ko-field-proxy) .ko-card-depth[data-kfx] [data-car
 @keyframes ko-flag-drop{from{transform:translateY(-60px) rotate(-8deg);opacity:0}to{transform:translateY(0) rotate(-3deg);opacity:1}}
 @media (prefers-reduced-motion:reduce){.ko-fx-surrender b{animation:none}}
 /* 8. 도발 방패 */
-.ko-fx-taunt{position:fixed;z-index:209;pointer-events:none;border-radius:14px 14px 40% 40%/14px 14px 26% 26%;border:3px solid #e8c77a;box-shadow:0 0 22px rgba(255,200,100,.75),inset 0 0 18px rgba(255,210,130,.45)}
+.ko-fx-taunt{position:fixed;z-index:209;pointer-events:none;border-radius:14px 14px 40% 40%/14px 14px 26% 26%;border:3px solid #e8c77a;background:radial-gradient(ellipse at 50% 40%,rgba(255,210,130,0) 55%,rgba(255,210,130,.32) 100%);box-shadow:0 0 0 5px rgba(255,200,100,.25)}
+/* 렉 대책 2: 작은 입자들을 그리는 캔버스(효과가 닿는 상자 크기만) */
+.ko-fx-canvas{position:fixed;z-index:211;pointer-events:none}
