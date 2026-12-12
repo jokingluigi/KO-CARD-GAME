@@ -248,3 +248,8 @@ html:root body .ko-game-shell.ko-board-preview[data-tutorial-focus] .ko-game-sta
    버튼이 없을 때는 칸을 없애고, 안내 줄이 남은 폭을 다 쓴다. */
 .ko-battle-command .ko-battle-command-actions:empty{display:none !important}
 .ko-game-shell .ko-battle-command .ko-tutorial-command.kt-coach{flex:1 1 auto}
+/* 2026-12-12: '안내' 버튼 아래가 안내 칸 테두리에 잘렸다 → 보이는 높이는 38px로, 누르는 범위는 그대로 44px 이상 */
+.ko-game-shell .ko-tutorial-command.kt-coach > button{position:relative;min-height:36px !important;height:36px !important;align-self:center}
+.ko-game-shell .ko-tutorial-command.kt-coach > button::after{content:"";position:absolute;inset:-4px -2px}
+/* '안내' 딱지를 숨겼으니 그 자리(위 14px 여백)도 없애서 여울 안내 줄이 칸 안에 딱 맞게 */
+html:root body .ko-game-shell.ko-board-preview[data-tutorial-focus] .ko-game-stage.ko-champion-arena .ko-battle-command { padding-top: 2px !important; padding-bottom: 2px !important; }

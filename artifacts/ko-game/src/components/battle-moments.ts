@@ -158,6 +158,12 @@ export function spawnTurnBanner(mine: boolean, label: string) {
   lastTurnBannerMine = mine;
   const banner = add(`ko-turn-banner${mine ? ' ko-turn-banner--mine' : ''}`);
   currentTurnBanner = banner;
+  // 2026-12-12: '상대 턴' 글자가 상대 카드 줄(31%)을 가렸다 → 판 가운데의 턴 정보 줄 위에 띄운다
+  if (!mine) {
+    const strip = document.querySelector('.ko-battle-time');
+    const r = strip?.getBoundingClientRect();
+    if (r && r.height > 0) banner.style.top = `${Math.round(r.top + r.height / 2)}px`;
+  }
   const plate = document.createElement('div'); plate.className = 'ko-turn-banner__plate';
   const text = document.createElement('div'); text.className = 'ko-turn-banner__text'; text.textContent = label;
   const sweep = document.createElement('div'); sweep.className = 'ko-turn-banner__sweep';

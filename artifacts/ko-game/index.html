@@ -29,7 +29,16 @@
     <link rel="manifest" href="%BASE_URL%app.webmanifest" />
   </head>
   <body>
-    <div id="root"></div>
+    <!-- 게임 파일을 받는 동안(느린 폰에서 2~3초) 검은 화면 대신 바로 보이는 첫 화면. React가 뜨면 자동으로 사라진다(2026-12-12) -->
+    <style>
+      .ko-boot{position:fixed;inset:0;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 42%,#1d1810 0%,#0a0a0a 62%);color:#e8c77a;font-family:system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;text-align:center}
+      .ko-boot b{display:block;font-size:72px;font-weight:900;letter-spacing:.04em;line-height:1;text-shadow:0 2px 0 #3a2a10}
+      .ko-boot small{display:block;margin-top:10px;font-size:12px;letter-spacing:.42em;color:#bfa66d}
+      .ko-boot i{display:block;width:120px;height:2px;margin:22px auto 0;background:linear-gradient(90deg,transparent,#e8c77a,transparent);background-size:200% 100%;animation:ko-boot 1.4s linear infinite}
+      @keyframes ko-boot{from{background-position:200% 0}to{background-position:-200% 0}}
+      @media (prefers-reduced-motion:reduce){.ko-boot i{animation:none}}
+    </style>
+    <div id="root"><div class="ko-boot" role="status" aria-label="게임을 불러오는 중"><div><b>KO</b><small>CARD GAME</small><i></i></div></div></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

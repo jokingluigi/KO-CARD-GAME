@@ -99,6 +99,9 @@ export function MainMenu({ onComingSoon, onDeckEdit, onAiMatch, user, onLogout, 
   const [announcementsOpen, setAnnouncementsOpen] = useState(false);
   const [mainContent, setMainContent] = useState<MainContent>(emptyMainContent);
   const [backgroundState, setBackgroundState] = useState<"fallback" | "loading" | "ready">("fallback");
+  // 2026-12-12: 메인 배경은 서버 정보를 받고 그림을 다 내려받은 뒤에야 떠서 매번 2~4초 검은 화면이었다.
+  // 지난번에 띄운 배경 주소를 기억해 두고 바로 깐다(브라우저가 이미 받아 둔 그림이라 즉시 뜬다). 서버 배경이 바뀌면 새 그림을 다 받은 뒤 바꾼다.
+  const [cachedBackground] = useState<string | null>(() => { try { return localStorage.getItem("ko-home-bg-v1"); } catch { return null; } });
   const [bgmMuted, setBgmMuted] = useState(readStoredBgmMute);
   const [bgmVolume, setBgmVolume] = useState(readStoredBgmVolume);
   const [soundSettingsOpen, setSoundSettingsOpen] = useState(false);
@@ -150,7 +153,7 @@ export function MainMenu({ onComingSoon, onDeckEdit, onAiMatch, user, onLogout, 
     }
     setBackgroundState("loading");
     const image = new window.Image();
-    image.onload = () => setBackgroundState("ready");
+    image.onload = () => { setBackgroundState("ready"); try { localStorage.setItem("ko-home-bg-v1", url); } catch { /* 저장 못 해도 화면엔 영향 없음 */ } };
     image.onerror = () => setBackgroundState("fallback");
     image.src = url;
     return () => {
@@ -159,7 +162,7 @@ export function MainMenu({ onComingSoon, onDeckEdit, onAiMatch, user, onLogout, 
     };
   }, [mainContent.background?.assetUrl]);
 
-  const backgroundUrl = backgroundState === "ready" ? mainContent.background?.assetUrl : null;
+  const backgroundUrl = backgroundState === "ready" ? mainContent.background?.assetUrl : backgroundState === "fallback" && mainContent !== emptyMainContent ? null : cachedBackground;
   const latestNotice=latestHomeNotice(mainContent.notices),noticeVersion=homeNoticeVersion(latestNotice);
   const noticeKey=`ko-home-notice-seen-v1:${user?.id??'guest'}`;
   useEffect(()=>{let version='';try{version=localStorage.getItem(noticeKey)??'';}catch{}setNoticeSeen({account:noticeKey,version});},[noticeKey]);

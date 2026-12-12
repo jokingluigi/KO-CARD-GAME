@@ -10,6 +10,7 @@
 :is(.ko-game-shell,.ko-field-proxy) .ko-card-depth[data-kfx] .kfx-names{top:auto;bottom:16%;left:8%;right:8%}
 /* hand cards on phones: the clipped text is unreadable anyway */
 @media (max-width:700px){.ko-game-shell .ko-hand-card [data-card-rules]>*{visibility:hidden}}
+@media (min-width:701px) and (max-height:500px) and (pointer:coarse){.ko-game-shell .ko-player-hand:not([data-zoomed]) .ko-hand-card [data-card-rules]>*{visibility:hidden}}
 
 /* 4. gold: coin + number only */
 .ko-game-shell [data-resource=gold]>div:first-child{display:none}
@@ -56,8 +57,12 @@
 /* 폰 손패: 읽을 수 없는 작은 글 대신 "등장·러쉬" 같은 효과 꼬리표를 한 줄로 보여 준다(12-09).
    손패를 눌러 크게 펼치면 원래대로 전체 글이 보인다. */
 .ko-hand-rules-tags{display:none}
-@media (max-width:700px){
+/* 2026-12-12: 폰을 가로로 돌려도(높이 500 이하) 손패 글이 '턴…'처럼 잘려 읽을 수 없었다 → 같은 꼬리표 방식 */
+@media (max-width:700px), (max-height:500px) and (pointer:coarse){
   .ko-game-shell .ko-player-hand:not([data-zoomed]) .ko-hand-card .ko-hand-rules-tags{position:absolute;inset:0 -10%;display:flex;align-items:center;justify-content:center;padding:0 1px;overflow:hidden;visibility:visible!important;pointer-events:none}
   .ko-hand-rules-tags i{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-style:normal;font-weight:800;font-size:8px;line-height:1.2;letter-spacing:-.04em;padding:1px 2px;border-radius:3px;color:#f1dda4;background:rgba(0,0,0,.55);border:1px solid rgba(201,171,109,.55)}
   .ko-hand-rules-tags i[data-plain]{color:#cfc6b4;border-color:rgba(255,255,255,.18)}
 }
+
+/* 2026-12-12: 손패 카드의 등급 표시('에픽' 등)가 12px로 커져 그림을 가렸다 → 작은 꼬리표로 */
+html body .ko-game-shell .ko-hand-card .ko-card-rarity.ko-card-rarity.ko-card-rarity{font-size:7px!important;line-height:1.15!important;padding:0 3px!important;letter-spacing:0!important}
