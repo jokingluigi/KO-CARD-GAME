@@ -192,7 +192,7 @@ export function PackOpening({ packName, rewards, packCount = 1, perPackRewards, 
           </section>
         )}
         <span ref={vault} className="ko-pack-vault">{preview ? "테스트 보상" : "획득 보상 · 컬렉션 보관"}</span>
-        {opened && (!isBulkResult || detailsExpanded) && <div className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
+        {opened && (!isBulkResult || detailsExpanded) && <div className={`mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5${rewards.length === 5 ? " ko-pack-grid-5" : ""}`}>
           {rewards.map((reward, index) => {
             const isRevealed = revealed.includes(index);
             const card = reward.card;

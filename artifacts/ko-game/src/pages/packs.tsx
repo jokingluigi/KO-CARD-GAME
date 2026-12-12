@@ -489,7 +489,7 @@ export default function PacksPage() {
                           onClick={() => chooseQuantity(pack, pack.quantity)}
                           className={`rounded border px-2 py-2.5 text-sm font-black disabled:cursor-not-allowed disabled:opacity-40 ${chosenQuantity === pack.quantity && allAvailable ? "border-amber-400 bg-amber-400/15 text-amber-200" : "border-neutral-700 text-neutral-300"}`}
                         >
-                          ALL
+                          전체
                           {pack.quantity <= MAX_BULK_PACK_OPEN_QUANTITY
                             ? ` (${pack.quantity})`
                             : ""}
@@ -523,7 +523,7 @@ export default function PacksPage() {
                       role="status"
                     >
                       한 번에 최대 {MAX_BULK_PACK_OPEN_QUANTITY}개까지 안전하게
-                      개봉할 수 있습니다. 100개를 초과하는 ALL 개봉은 지원되지
+                      개봉할 수 있습니다. 100개를 넘는 전체 개봉은 지원되지
                       않습니다. 필요한 수량만 선택해 별도 배치로 개봉하세요.
                     </p>
                   )}

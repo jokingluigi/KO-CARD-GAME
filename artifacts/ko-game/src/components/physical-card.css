@@ -29,3 +29,12 @@
 .ko-champion-speaking-frame::after{content:"";position:absolute;left:50%;top:var(--tether-top,0px);width:var(--tether-length,0px);height:1px;background:#d8bd7c66;transform-origin:0 0;transform:rotate(var(--tether-angle,0rad));pointer-events:none;}
 .ko-overkill-note{position:fixed;translate:-50% 0;font-size:10px;color:#dfc58e;text-shadow:1px 1px #000;pointer-events:none;}
 .ko-portrait-rim :is(i,b)[style*="background-image"]{width:10px;height:26px;clip-path:polygon(0 0,100% 0,100% 100%,50% 85%,0 100%);box-shadow:inset 0 0 0 2px #96804b;}
+
+/* 2026-12-12: 폰에서 5장 팩이 2열로 3줄이 되어 마지막 카드가 화면 아래로 밀려났다.
+   하스스톤처럼 한 화면에 위 3장 · 아래 2장(가운데)으로 놓는다. */
+@media (max-width: 639px) {
+  .ko-pack-grid-5 { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0.6rem; margin-top: 1.25rem; }
+  .ko-pack-grid-5 > * { grid-column: span 2; }
+  .ko-pack-grid-5 > :nth-child(4) { grid-column: 2 / span 2; }
+  .ko-pack-grid-5 > :nth-child(5) { grid-column: 4 / span 2; }
+}
