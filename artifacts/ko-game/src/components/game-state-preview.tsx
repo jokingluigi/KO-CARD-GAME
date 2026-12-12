@@ -1971,7 +1971,7 @@ export function GameStatePreview({
                    <div className="space-y-3">
                      {adminTestTools && <section aria-label="관리자 테스트 도구" className="border-b border-amber-800 pb-3" onClick={event=>{if((event.target as HTMLElement).closest('button'))closeSettings();}}>{adminTestTools}</section>}
                      {/* 설정을 용도별로 묶는다(Q). 각 항목의 동작·저장값은 그대로. */}
-                     <section aria-label="도움말 · 기록" className="ko-settings-group space-y-2">
+                     <section aria-label="도움말 · 기록" className="ko-settings-group ko-settings-group--help space-y-2">
                        <h3 className="ko-settings-group__title">도움말 · 기록</h3>
                        <button type="button" onClick={() => { closeSettings(); setTutorialStep(0); }}
                        className="w-full rounded border border-amber-600 bg-amber-950/40 px-3 py-2 text-xs font-black text-amber-200">
@@ -1985,11 +1985,13 @@ export function GameStatePreview({
                      <section aria-label="소리 · 진동" className="ko-settings-group space-y-3">
                        <h3 className="ko-settings-group__title">소리 · 진동</h3>
                        <label className="flex items-center justify-between gap-3 text-xs font-bold text-neutral-300">
-                       <span>배경 음악 음소거</span>
+                       {/* '음소거 OFF'(=음악 켜짐)가 헷갈려서 '배경 음악 켜짐/꺼짐'으로(2026-12-12) */}
+                       <span>배경 음악</span>
                        <button
                          type="button"
                          role="switch"
-                         aria-checked={bgmMuted}
+                         aria-label="배경 음악 켜기"
+                         aria-checked={!bgmMuted}
                          onClick={() => onBgmMutedChange(!bgmMuted)}
                          className={`rounded-full border px-3 py-1 text-[10px] font-black transition-colors ${
                            bgmMuted
@@ -1997,7 +1999,7 @@ export function GameStatePreview({
                              : 'border-primary bg-primary text-black'
                          }`}
                        >
-                         {bgmMuted ? 'ON' : 'OFF'}
+                         {bgmMuted ? '꺼짐' : '켜짐'}
                        </button>
                      </label>
                        <label className="block text-xs font-bold text-neutral-300">

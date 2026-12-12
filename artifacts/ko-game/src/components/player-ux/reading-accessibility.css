@@ -85,3 +85,13 @@ html[data-contrast-targets="true"]
 /* 전투 설정 묶음(Q): 기존 '전투 연출'·'읽기 · 접근성' 구역과 같은 모양의 제목과 구분선 */
 .ko-settings-group { border-top: 1px solid rgba(180, 130, 40, 0.35); padding-top: 0.75rem; }
 .ko-settings-group__title { font-size: 0.75rem; font-weight: 800; color: #fde68a; margin: 0 0 0.25rem; }
+
+/* 2026-12-12: 대전 설정 '도움말·기록'의 버튼 모양이 제각각(채움/회색 테두리/왼쪽 정렬)이라 하나로 맞춤 */
+.ko-settings-group--help button:not([role="switch"]) {
+  min-height: 44px; width: 100%; border: 1px solid rgba(180, 120, 40, 0.75); border-radius: 4px;
+  background: rgba(10, 8, 5, 0.6); color: #fde68a; text-align: center; font-size: 0.75rem; font-weight: 700;
+  padding: 0 0.75rem;
+}
+.ko-settings-group--help button:not([role="switch"]):hover { background: rgba(60, 40, 12, 0.6); }
+.ko-settings-group--help label { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; font-weight: 700; }
+.ko-settings-group--help select { min-height: 40px; border: 1px solid rgba(180, 120, 40, 0.75); border-radius: 4px; padding: 0 0.5rem; }

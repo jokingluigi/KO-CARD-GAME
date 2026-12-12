@@ -78,9 +78,11 @@ export function SaveBattleImage({ state }: { state: GameState }) {
   const [busy, setBusy] = useState(false),
     [error, setError] = useState("");
   return (
-    <span data-capture-exclude>
+    <span data-capture-exclude className="flex flex-col gap-1">
+      {/* 설정의 다른 버튼과 같은 글자 크기·폭(2026-12-12) */}
       <button
-        className="min-h-11 border border-amber-800 px-2"
+        type="button"
+        className="min-h-11 w-full border border-amber-800 px-2 text-xs"
         disabled={busy}
         onClick={async () => {
           setBusy(true);

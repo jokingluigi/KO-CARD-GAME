@@ -80,5 +80,5 @@ export function useScreenImpactManager(container:RefObject<HTMLDivElement|null>,
 }
 export function ScreenShakeSetting(){
  const {mode,setMode}=useScreenImpact();
- return <label className="flex min-h-10 items-center justify-between gap-3 text-xs font-bold text-neutral-300"><span>화면 흔들림</span><select aria-label="화면 흔들림" className="rounded border border-neutral-700 bg-neutral-900 px-2 py-2 text-white" value={mode} onChange={e=>setMode(parseShakeMode(e.target.value))}><option value="FULL">Full · 강하게</option><option value="REDUCED">Reduced · 약하게</option><option value="OFF">Off · 끄기</option></select></label>;
+ return <label className="flex min-h-10 items-center justify-between gap-3 text-xs font-bold text-neutral-300"><span>화면 흔들림</span><select aria-label="화면 흔들림" className="rounded border border-neutral-700 bg-neutral-900 px-2 py-2 text-white" value={mode} onChange={e=>setMode(parseShakeMode(e.target.value))}><option value="FULL">강하게</option><option value="REDUCED">약하게</option><option value="OFF">끄기</option></select></label>;
 }
