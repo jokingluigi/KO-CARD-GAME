@@ -127,6 +127,8 @@ export type CardAbility =
           invulnerableWhileOtherAllyTag?:string;
           absorbDestroyedTargetStats?:boolean;
           cardGainGrowth?:{attack:number;health:number};
+          /** 손패가 최대 장수에 도달한 순간 필드의 이 카드에게 적용한다. */
+          handFullGrowth?:{attack:number;health:number};
           generatedCardTagBuff?:{tag:string;attack:number;health:number};
           /** 필드에 있는 동안 내가 생성한 카드의 비용 감소(최소값) */
           generatedCostReduction?:{amount:number;minimum:number};
@@ -152,6 +154,7 @@ export type CardAbility =
     };
 
 export type AbilityCondition =
+  | {type:'PLAYED_FROM_HAND'}
   | {type:'COMBAT_HIT'}
   | {type:'REMOVED_TARGET_TAG';tag:string}
   | {type:'ATTACK_TARGET_TAG';tag:string}

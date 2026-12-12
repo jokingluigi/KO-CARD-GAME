@@ -50,6 +50,7 @@ export type BalanceOperation =
   // 2026-12-09 비공개·비활성화 카드/챔피언 효과
   | "WANTED_REMOVED_NEIGHBORS"
   | "BOUNTY_HUNT"
+  | "MARK_WANTED_DAMAGE"
   | "DAMAGE_ALL_HEAL_PER_RETIRE"
   | "SHUFFLE_TAGGED_INTO_DECK"
   | "P_PREPARE_EXPERIMENTS" | "COPY_FIELD_TEXT" | "TRANSFER_ENEMY_ATTACK" | "EXCHANGE_SELECTED_HAND" | "DRAW_NAMED_FROM_DECK"
@@ -445,7 +446,8 @@ export function applyBalanceEffect(
     case "REFILL_NAMED_HAND": {
       const count=state.players.find(p=>p.id===playerId)?.hand.length??0;
       const next=apply(state,fx('MOVE_TO_DECK',{zone:'HAND',owner:'SELF',selection:'ALL',count:MAX_HAND_SIZE}));
-      return count>0?apply(next,fx('GENERATE',undefined,{definitionRef:{name:String(c.name)},count})):next;
+      const definitionRef=c.definitionId?{id:String(c.definitionId)}:{name:String(c.name)};
+      return count>0?apply(next,fx('GENERATE',undefined,{definitionRef,count})):next;
     }
     case "REFILL_RANDOM_HAND": {
       let n = apply(
@@ -966,6 +968,14 @@ export function applyBalanceEffect(
         if (card && card.instanceId !== victim.instanceId && card.boardSlot !== null && Math.abs(card.boardSlot - slot) === 1)
           n = chosen(n, "ADD_KEYWORD", { keyword: "WANTED", resolvedAutomaticTarget: true }, card.instanceId);
       return n;
+    }
+    case "MARK_WANTED_DAMAGE": {
+      if (!found) return state;
+      // 수배 여부는 부여 전 상태로 판정하고, 추가량을 포함한 단일 피해로 처리한다.
+      const already = getActiveCardKeywords(found.card).includes("WANTED");
+      return chosen(chosen(state, "ADD_KEYWORD", {keyword:"WANTED"}), "DAMAGE", {
+        amount:num("amount",2)+(already?num("bonus",1):0),
+      });
     }
     case "BOUNTY_HUNT": {
       // 고른 상대 선수에게 '수배'. 이미 수배였다면 상대 손패 선수 2장을 공개하고 그 카드들에게도 '수배'.

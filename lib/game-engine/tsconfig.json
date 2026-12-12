@@ -72,6 +72,7 @@
     "../../artifacts/ko-game/src/game/cards/reviewed-admin-content-20261203.ts",
     "../../artifacts/ko-game/src/game/cards/reviewed-admin-content-20261209.ts",
     "../../artifacts/ko-game/src/game/cards/reviewed-admin-content-20261210.ts",
+    "../../artifacts/ko-game/src/game/cards/reviewed-admin-content-20261212.ts",
     "../../artifacts/ko-game/src/game/boss/**/*.ts"
   ],
   "references": [

@@ -1,3 +1,4 @@
+import {reviewedDecember12Abilities} from "./reviewed-admin-content-20261212";
 import {reviewedDecember3Abilities} from './reviewed-admin-content-20261203';
 import {reviewedDecember9Abilities} from './reviewed-admin-content-20261209';
 import {reviewedDecember10Abilities} from './reviewed-admin-content-20261210';
@@ -706,7 +707,7 @@ const entries = {
 const stable=(value:unknown):string=>JSON.stringify(value,(_key,item)=>item && typeof item==='object' && !Array.isArray(item) ? Object.fromEntries(Object.entries(item).sort(([a],[b])=>a.localeCompare(b))) : item);
 const scarletRevision12 = "등장:필드에 있는 아군 선수 카드들에게 총 4 만큼 공격력을 무작위로 나눠서 증가시킵니다.\n업그레이드:필드에 있는 상대 선수 카드들에게 총 4 만큼 데미지를 무작위로 나눠서 줍니다.\n이 카드가 '빌런' 태그를 가진 카드를 리타이어시키면 자신의 덱 맨 위에 있는 카드의 공격력을 2 증가시킵니다.(턴당 1회 발동)";
 export function reviewedDecember2Abilities(card:PublishedCardRecord):CardAbility[]|null {
- const newest=reviewedDecember10Abilities(card)??reviewedDecember9Abilities(card)??reviewedDecember3Abilities(card);if(newest)return newest;
+ const newest=reviewedDecember12Abilities(card)??reviewedDecember10Abilities(card)??reviewedDecember9Abilities(card)??reviewedDecember3Abilities(card);if(newest)return newest;
  const row=(entries as Record<string,{text:string;abilities:unknown;effectId:string|null;effectConfig:unknown}>)[card.id];
  const latestJoker=card.id==='8a09fec1-16d8-452b-85c3-a38c7a3a03f6' && card.text.replace(/\s/gu,'')==="등장:상대 전원에게 총 4만큼의 데미지를 무작위로 나눠줍니다.\n이 카드가 필드에서 손패 혹은 덱으로 돌아가면 비용이 1 감소합니다.".replace(/\s/gu,'');
  const latestScarlet=card.id==='a40e2092-f479-46f2-8619-2d8a030583d6' && card.text.replace(/\s/gu,'')===scarletRevision12.replace(/\s/gu,'');

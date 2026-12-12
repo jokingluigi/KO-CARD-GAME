@@ -1,7 +1,7 @@
 import type { GameState, PlayerState } from '../types/game-state';
 import { MAX_HAND_SIZE } from '../rules/constants';
 import { isChampionProtectedByToken } from './direct-champion';
-import { resolveCardGainGrowth, resolveRegisteredRuleListeners, resolveCardRetiredListeners, resolveTriggeredAbilities } from '../effects/effect-engine';
+import { resolveHandFullGrowth, resolveCardGainGrowth, resolveRegisteredRuleListeners, resolveCardRetiredListeners, resolveTriggeredAbilities } from '../effects/effect-engine';
 import { normalizeCardForZone } from '../cards/zone-state';
 import { checkpointAwakening, hasAwakeningInvulnerability } from '../champions/awakening';
 
@@ -94,5 +94,5 @@ export function drawCard(state: GameState, playerId: string): GameState {
         target: { type: 'CARD', cardInstanceId: drawnCard.instanceId }, reason: 'DRAW' },
     ],
   };
-  return resolveCardGainGrowth(resolveTriggeredAbilities(drawState, playerId, drawnCard, 'CARD_DRAWN'),playerId);
+  return resolveCardGainGrowth(resolveTriggeredAbilities(resolveHandFullGrowth(drawState,playerId,drawingPlayer.hand.length), playerId, drawnCard, 'CARD_DRAWN'),playerId);
 }

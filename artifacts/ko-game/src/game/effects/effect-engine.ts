@@ -48,7 +48,7 @@ type UnimplementedStructuredAction = Exclude<Action, typeof RUNTIME_STRUCTURED_A
 const runtimeStructuredActionsAreExhaustive: UnimplementedStructuredAction extends never ? true : never = true;
 void runtimeStructuredActionsAreExhaustive;
 import type { GameState, PendingRuleListener } from '../types/game-state';
-import type { EventAttribution, LeaveReason } from '../events/types';
+import type { EventAttribution, LeaveReason, EntryCause } from '../events/types';
 import { createDeterministicRandom, shuffle } from '../random/random';
 import { destroyCard } from '../engine/destroy-card';
 import { drawCard } from '../engine/draw-card';
@@ -1399,6 +1399,21 @@ export function resolveCardGainGrowth(state:GameState,playerId:string):GameState
   if(!live||live.isAbilityDisabled||live.currentHealth<=0)continue;
   for(const ability of getActiveCardAbilities(live))if('cardGainGrowth' in ability&&ability.cardGainGrowth){
    next=applyEffect(next,playerId,live,{type:'STRUCTURED',action:'BUFF',target:{zone:'BOARD',owner:'SELF',selection:'SELF',count:1},values:ability.cardGainGrowth});
+  }
+ }
+ return next;
+}
+/** 드로우·생성·반환의 실제 6→7장 전이를 공통 처리한다. 초과 드로우 시도에는 반응하지 않는다. */
+export function resolveHandFullGrowth(state:GameState,playerId:string,previousCount:number):GameState {
+ const owner=state.players.find(p=>p.id===playerId);
+ if(!owner || previousCount>=MAX_HAND_SIZE || owner.hand.length<MAX_HAND_SIZE)return state;
+ let next=state;
+ const ids=owner.board.flatMap(c=>c?[c.instanceId]:[]);
+ for(const id of ids){
+  const live=next.players.find(p=>p.id===playerId)?.board.find(c=>c?.instanceId===id);
+  if(!live || live.currentHealth<=0 || live.isAbilityDisabled)continue;
+  for(const ability of getActiveCardAbilities(live))if('handFullGrowth' in ability&&ability.handFullGrowth){
+   next=applyEffect(next,playerId,live,{type:'STRUCTURED',action:'BUFF',target:{zone:'BOARD',owner:'SELF',selection:'SELF',count:1},values:ability.handFullGrowth});
   }
  }
  return next;
@@ -4227,6 +4242,7 @@ export function resolveTriggeredAbilities(
       if(condition.type==='SOURCE_ATTACKED_CHAMPION_THIS_TURN' && !state.events.slice(turnStart+1).some(event=>event.type==='DAMAGE_DEALT'&&(event.amount??0)>0&&event.source?.type==='CARD'&&event.source.cardInstanceId===card.instanceId&&event.target?.type==='PLAYER'&&event.reason==='BASIC_ATTACK'))return false;
       if(condition.type==='WRESTLER_DESTROYED_THIS_TURN' && !state.events.slice(turnStart+1).some(event=>event.type==='CARD_DESTROYED'&&(event.cardType??event.targetSnapshot?.cardType)==='WRESTLER'))return false;
       if (condition.type === 'HAND_COUNT' && !compare(owner.hand.length, condition.compare, condition.amount)) return false;
+      if (condition.type === 'PLAYED_FROM_HAND' && !options.playedFromHand) return false;
       if (condition.type === 'BOARD_COUNT' && !compare(owner.board.filter(entry=>entry && (!isPresenceComparison(condition.compare,condition.amount) || entry.instanceId!==card.instanceId)).length, condition.compare, condition.amount)) return false;
       // A field-presence prerequisite requires another instance, including another copy of the same definition.
       if (condition.type === 'BOARD_HAS_TAG' && owner.board.some(entry => entry && entry.instanceId !== card.instanceId && matchesStateCardTagFilter(state, entry, {tagsAny:[condition.tag]})) !== (condition.present ?? true)) return false;
@@ -4496,6 +4512,7 @@ export function resolveCardEntryListeners(
   playerId: string,
   enteredCard: CardInstance,
   sourceContext?: EventAttribution,
+  entryCause?: EntryCause,
 ): GameState {
   const sources=state.players.flatMap(player=>player.board
     .filter((card):card is CardInstance=>card!==null && card.instanceId!==enteredCard.instanceId)
@@ -4504,7 +4521,7 @@ export function resolveCardEntryListeners(
     const live=next.players.find(player=>player.id===source.playerId)?.board.find(card=>card?.instanceId===source.instanceId);
     if(!live || live.currentHealth<=0)return next;
     return resolveTriggeredAbilities(next,source.playerId,live,'CARD_ENTERED',{
-      chosenTargetInstanceIds:[enteredCard.instanceId],eventPlayerId:playerId,sourceContext,
+      chosenTargetInstanceIds:[enteredCard.instanceId],eventPlayerId:playerId,sourceContext,playedFromHand:entryCause==='PLAY_FROM_HAND',
     });
   },state);
 }

@@ -86,7 +86,7 @@ export function enterField(
     )
     : enteredState;
   const afterSelfEntry = resolveTriggeredAbilities(afterEnter, playerId, enteredCard, 'SELF_ENTERED', {boardSlot,chosenTargetInstanceIds});
-  const afterEntryListeners = resolveCardEntryListeners(afterSelfEntry, playerId, enteredCard);
+  const afterEntryListeners = resolveCardEntryListeners(afterSelfEntry, playerId, enteredCard, undefined, entryCause);
   const afterSummonListeners = entryCause === 'SUMMON'
     ? resolveSummonListeners(afterEntryListeners, playerId, enteredCard)
     : afterEntryListeners;

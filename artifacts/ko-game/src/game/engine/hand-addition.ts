@@ -8,6 +8,7 @@ import {
 import { MAX_HAND_SIZE } from "../rules/constants";
 import {
   resolveHandAdditionListeners,
+  resolveHandFullGrowth,
   resolvePendingEffects,
   resolveTriggeredAbilities,
 } from "../effects/effect-engine";
@@ -141,6 +142,7 @@ export function resumeHandAddition(state: GameState): GameState {
       },
     ],
   };
+  added = resolveHandFullGrowth(added, owner.id, owner.hand.length);
   if (arrival.notifyListeners !== false)
     added = resolveHandAdditionListeners(added, owner.id, [card]);
   if (arrival.returnedFromBoard)

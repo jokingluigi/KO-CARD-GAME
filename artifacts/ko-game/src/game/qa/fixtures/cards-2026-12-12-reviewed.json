@@ -1,0 +1,569 @@
+[
+  {
+    "id": "5923f760-9c54-4df3-ada0-bcdb3347cf1b",
+    "name": "허름한 트레져 헌터",
+    "cardType": "WRESTLER",
+    "cost": 1,
+    "attack": 1,
+    "health": 2,
+    "text": "등장:선택한 상대 선수 카드에게 1 데미지를 줍니다.\n핀폴:무작위 카드 1장을 생성합니다.",
+    "rarity": "NORMAL",
+    "isStarterGrant": false,
+    "keywords": [],
+    "tags": [
+      "헌터"
+    ],
+    "isToken": false,
+    "isChampionToken": false,
+    "effectId": null,
+    "effectConfig": {},
+    "imageDisplayMode": "COVER",
+    "imageScale": 0.76,
+    "imagePositionX": 50,
+    "imagePositionY": 46,
+    "entranceAudioVolume": 100,
+    "entranceAudioEnabled": false,
+    "status": "DISABLED",
+    "version": 19,
+    "createdAt": "2026-12-05T15:41:07.821Z",
+    "updatedAt": "2026-12-10T16:43:41.030Z"
+  },
+  {
+    "id": "028acb4e-71f6-4910-8c52-c51ac6c19552",
+    "name": "사냥",
+    "cardType": "TECHNIQUE",
+    "cost": 1,
+    "attack": 0,
+    "health": 0,
+    "text": "선택한 상대 선수 카드에게 수배를 걸고 2 데미지를 줍니다. 이때 이미 수배상태였다면 1 데미지를 추가로 줍니다.\n핀폴:덱에서 카드를 한 장 드로우 합니다.",
+    "rarity": "TOKEN",
+    "isStarterGrant": false,
+    "keywords": [],
+    "tags": [],
+    "isToken": true,
+    "isChampionToken": false,
+    "effectId": null,
+    "effectConfig": {
+      "effectText": "선택한 상대 선수 카드에게 3데미지를 줍니다.\n핀폴:상대 챔피언에게 1 데미지를 줍니다."
+    },
+    "imageDisplayMode": "COVER",
+    "imageScale": 0.92,
+    "imagePositionX": 50,
+    "imagePositionY": 50,
+    "entranceAudioVolume": 100,
+    "entranceAudioEnabled": false,
+    "status": "DRAFT",
+    "version": 7,
+    "createdAt": "2026-11-18T16:28:15.395Z",
+    "updatedAt": "2026-12-10T16:11:11.112Z"
+  },
+  {
+    "id": "8c274b84-f672-4672-9d09-d676a71ee2cc",
+    "name": "최후의 조킹루이지(로마니 마피아)",
+    "cardType": "WRESTLER",
+    "cost": 6,
+    "attack": 5,
+    "health": 5,
+    "text": "퇴장:모든 상대 선수 카드에게 3 데미지를 주고, 이 카드의 최대 체력과 공격력을 2 깎고 부활합니다.",
+    "rarity": "CHAMPION",
+    "isStarterGrant": false,
+    "keywords": [
+      "TAUNT"
+    ],
+    "tags": [],
+    "isToken": true,
+    "isChampionToken": true,
+    "effectId": null,
+    "effectConfig": {},
+    "imageDisplayMode": "COVER",
+    "imageScale": 0.88,
+    "imagePositionX": 50,
+    "imagePositionY": 50,
+    "entranceAudioVolume": 100,
+    "entranceAudioEnabled": false,
+    "status": "DISABLED",
+    "version": 32,
+    "createdAt": "2026-12-10T02:16:41.051Z",
+    "updatedAt": "2026-12-10T02:20:27.052Z"
+  },
+  {
+    "id": "43664a08-f13d-4b43-8f4a-ce70d4d1ec4b",
+    "name": "헌터 협회장",
+    "cardType": "WRESTLER",
+    "cost": 4,
+    "attack": 1,
+    "health": 5,
+    "text": "이 카드가 필드에 있을 때 '헌터' 태그가 있는 카드들을 내면 해당 카드에게 +1/+1을 부여합니다.",
+    "rarity": "EPIC",
+    "isStarterGrant": false,
+    "keywords": [
+      "DEFENSE"
+    ],
+    "tags": [
+      "헌터"
+    ],
+    "isToken": false,
+    "isChampionToken": false,
+    "effectId": null,
+    "effectConfig": {},
+    "imageDisplayMode": "COVER",
+    "imageScale": 0.76,
+    "imagePositionX": 50.3662,
+    "imagePositionY": 43.042,
+    "entranceAudioVolume": 100,
+    "entranceAudioEnabled": false,
+    "status": "DISABLED",
+    "version": 24,
+    "createdAt": "2026-12-11T02:43:23.274Z",
+    "updatedAt": "2026-12-12T03:06:34.021Z"
+  },
+  {
+    "id": "f33b689d-705c-4d35-abe4-c681b4588a89",
+    "name": "만신창이 트레져 헌터",
+    "cardType": "WRESTLER",
+    "cost": 2,
+    "attack": 2,
+    "health": 3,
+    "text": "등장:무작위 카드를 생성합니다.\n이 카드는 손패가 꽉 찰 때마다 +1/+1을 얻습니다.",
+    "rarity": "NORMAL",
+    "isStarterGrant": false,
+    "keywords": [],
+    "tags": [],
+    "isToken": false,
+    "isChampionToken": false,
+    "effectId": null,
+    "effectConfig": {},
+    "imageDisplayMode": "COVER",
+    "imageScale": 1,
+    "imagePositionX": 50,
+    "imagePositionY": 50,
+    "entranceAudioVolume": 100,
+    "entranceAudioEnabled": false,
+    "status": "DISABLED",
+    "version": 26,
+    "createdAt": "2026-12-10T16:32:37.932Z",
+    "updatedAt": "2026-12-10T16:41:51.794Z"
+  },
+  {
+    "id": "a9c7c3cb-831e-41d8-be4d-6716a0c15a9a",
+    "name": "능숙한 바운티 헌터",
+    "cardType": "WRESTLER",
+    "cost": 2,
+    "attack": 2,
+    "health": 2,
+    "text": "핀폴:이카드가 리타이어시킨 선수 카드의 양옆에 있는 선수 카드를 '수배' 상태로 만듭니다.",
+    "rarity": "NORMAL",
+    "isStarterGrant": false,
+    "keywords": [
+      "SURPRISE",
+      "DODGE"
+    ],
+    "tags": [
+      "레이디",
+      "헌터"
+    ],
+    "isToken": false,
+    "isChampionToken": false,
+    "effectId": null,
+    "effectConfig": {},
+    "imageDisplayMode": "COVER",
+    "imageScale": 0.79,
+    "imagePositionX": 50,
+    "imagePositionY": 50,
+    "entranceAudioVolume": 100,
+    "entranceAudioEnabled": false,
+    "status": "DISABLED",
+    "version": 40,
+    "createdAt": "2026-12-10T16:34:50.817Z",
+    "updatedAt": "2026-12-10T16:41:25.142Z"
+  },
+  {
+    "id": "14b31c92-bfab-458a-8e7e-28c17179e89c",
+    "name": "헌터 에델바이스(본모습)",
+    "cardType": "WRESTLER",
+    "cost": 5,
+    "attack": 4,
+    "health": 6,
+    "text": "이 카드가 아군 필드에 있을 때 나의 '사냥'으로 상대 선수 카드가 리타이어하면, 상대 챔피언에게 2 데미지를 줍니다.",
+    "rarity": "CHAMPION",
+    "isStarterGrant": false,
+    "keywords": [
+      "ARMOR",
+      "WANTED"
+    ],
+    "tags": [
+      "헌터",
+      "용병"
+    ],
+    "isToken": true,
+    "isChampionToken": true,
+    "effectId": null,
+    "effectConfig": {
+      "armor": 2,
+      "effectText": "이 카드가 필드에 있을때 '파이어 브레스'의 데미지가 2 증가합니다."
+    },
+    "imageDisplayMode": "COVER",
+    "imageScale": 0.88,
+    "imagePositionX": 50,
+    "imagePositionY": 50,
+    "entranceAudioVolume": 100,
+    "entranceAudioEnabled": false,
+    "status": "DRAFT",
+    "version": 27,
+    "createdAt": "2026-12-03T17:41:47.761Z",
+    "updatedAt": "2026-12-10T16:11:43.172Z"
+  },
+  {
+    "id": "0c41841a-94a2-47e8-875f-7db653828728",
+    "name": "헌터 에델바이스",
+    "cardType": "WRESTLER",
+    "cost": 5,
+    "attack": 3,
+    "health": 5,
+    "text": "등장:선택한 상대 선수 카드에게 '수배'를 걸고, '사냥'을 손패에 추가합니다. 이 카드가 필드에 있을 때, '수배'가 걸린 상대 선수 카드가 리타이어될 때마다 필드에 있는 상대 선수 카드 중 무작위로 한 장에게 '수배'를 걸고, '사냥'을 손패에 추가합니다.",
+    "rarity": "LEGENDARY",
+    "isStarterGrant": false,
+    "keywords": [
+      "ARMOR",
+      "WANTED"
+    ],
+    "tags": [
+      "헌터",
+      "레이디",
+      "용병"
+    ],
+    "isToken": false,
+    "isChampionToken": false,
+    "effectId": null,
+    "effectConfig": {
+      "armor": 1,
+      "effectText": "등장:선택한 상대 선수 카드에게 '수배'를 걸고, '드래곤 브레스'를 손패에 추가합니다. 이 카드가 필드에 있을때, '수배'가 걸린 상대 선수 카드가 리타이어 될 때마다 필드에 있는 상대 선수 카드 중 무작위로 한장에게 '수배'를 걸고, '드래곤 브레스'를 손패에 추가합니다."
+    },
+    "imageDisplayMode": "COVER",
+    "imageScale": 0.88,
+    "imagePositionX": 59.4482,
+    "imagePositionY": 66,
+    "entranceAudioVolume": 100,
+    "entranceAudioEnabled": false,
+    "status": "DRAFT",
+    "version": 21,
+    "createdAt": "2026-11-18T16:07:05.099Z",
+    "updatedAt": "2026-12-11T16:52:25.303Z"
+  },
+  {
+    "id": "2f11ae64-c827-4f96-8914-c08b9ffb1eb7",
+    "name": "전설의 드래곤",
+    "cardType": "TECHNIQUE",
+    "cost": 4,
+    "attack": 0,
+    "health": 0,
+    "text": "내 손에 있는 카드들을 모두 덱으로 보내고, 그 수만큼 '사냥'을 추가합니다. 그 후 '헌터 에델바이스(본모습)'을 소환합니다.",
+    "rarity": "CHAMPION",
+    "isStarterGrant": false,
+    "keywords": [],
+    "tags": [
+      "피니셔"
+    ],
+    "isToken": true,
+    "isChampionToken": true,
+    "effectId": null,
+    "effectConfig": {},
+    "imageDisplayMode": "COVER",
+    "imageScale": 0.9,
+    "imagePositionX": 50,
+    "imagePositionY": 100,
+    "entranceAudioVolume": 100,
+    "entranceAudioEnabled": false,
+    "status": "DRAFT",
+    "version": 11,
+    "createdAt": "2026-12-03T17:57:08.674Z",
+    "updatedAt": "2026-12-12T06:14:46.975Z"
+  },
+  {
+    "id": "66143efe-2eec-450a-8570-9a4c4d92330e",
+    "name": "좀비",
+    "cardType": "WRESTLER",
+    "cost": 1,
+    "attack": 1,
+    "health": 1,
+    "text": "좀비를 손에서 내는 것이 아니라 효과로 소환할 때 이미 아군 좀비가 있다면 새 좀비를 소환하지 않고 소환 될 좀비의 능력치만큼 기존 좀비에게 부여합니다. 필드에 있는 동안 다른 아군 선수가 리타이어할 때마다 +1/+1을 얻습니다.(한턴에 효과 최대 2번까지만 발동)",
+    "rarity": "TOKEN",
+    "isStarterGrant": false,
+    "keywords": [],
+    "tags": [
+      "언데드"
+    ],
+    "isToken": true,
+    "isChampionToken": false,
+    "effectId": null,
+    "effectConfig": {},
+    "imageDisplayMode": "CONTAIN",
+    "imageScale": 0.86,
+    "imagePositionX": 40,
+    "imagePositionY": 55,
+    "entranceAudioVolume": 100,
+    "entranceAudioEnabled": false,
+    "status": "PUBLISHED",
+    "version": 17,
+    "createdAt": "2026-09-10T08:34:04.745Z",
+    "updatedAt": "2026-11-20T02:40:58.809Z"
+  },
+  {
+    "id": "8be831d2-6e56-4f77-985e-3860d6eaa2d3",
+    "name": "디 오리진",
+    "cardType": "WRESTLER",
+    "cost": 6,
+    "attack": 2,
+    "health": 6,
+    "text": "등장:자신의 묘지에 있는 선수 카드 2장당 1씩 공격력이 증가합니다.",
+    "rarity": "LEGENDARY",
+    "isStarterGrant": false,
+    "keywords": [
+      "IMMUNE"
+    ],
+    "tags": [
+      "기계",
+      "KO"
+    ],
+    "isToken": false,
+    "isChampionToken": false,
+    "effectId": null,
+    "effectConfig": {
+      "effectText": "등장:자신의 묘지에 있는 선수 카드 2장당 1 씩 공격력이 증가합니다."
+    },
+    "imageDisplayMode": "COVER",
+    "imageScale": 0.89,
+    "imagePositionX": 50,
+    "imagePositionY": 51,
+    "entranceAudioVolume": 100,
+    "entranceAudioEnabled": true,
+    "status": "PUBLISHED",
+    "version": 23,
+    "createdAt": "2026-09-10T08:28:09.431Z",
+    "updatedAt": "2026-12-11T17:07:40.024Z"
+  },
+  {
+    "id": "91ab4c39-d8f4-4071-8416-f176784f4b19",
+    "name": "역사상 최강의 주문 카드",
+    "cardType": "TECHNIQUE",
+    "cost": 6,
+    "attack": 0,
+    "health": 0,
+    "text": "이 카드는 아무런 효과도 없습니다.\n뭐....비웃는 소리라도 넣어야될까봐요...",
+    "rarity": "TOKEN",
+    "isStarterGrant": false,
+    "keywords": [],
+    "tags": [],
+    "isToken": true,
+    "isChampionToken": false,
+    "effectId": null,
+    "effectConfig": {},
+    "imageDisplayMode": "COVER",
+    "imageScale": 0.83,
+    "imagePositionX": 54.9438,
+    "imagePositionY": 8.66699,
+    "entranceAudioVolume": 100,
+    "entranceAudioEnabled": false,
+    "status": "PUBLISHED",
+    "version": 3,
+    "createdAt": "2026-10-11T02:39:59.653Z",
+    "updatedAt": "2026-10-15T05:11:00.217Z"
+  },
+  {
+    "id": "152011c5-5d5d-4c8c-946d-eaf69c2d6442",
+    "name": "소버린",
+    "cardType": "WRESTLER",
+    "cost": 4,
+    "attack": 4,
+    "health": 4,
+    "text": "이 카드가 리타이어되면 공격력과 최대 체력을 2씩 깎고 부활합니다. 이 카드가 상대 선수 카드를 리타이어시키면 +1/+1을 얻으며, 만약 그 카드에 '악마' 태그가 있다면 +1/+1을 추가로 얻습니다.",
+    "rarity": "LEGENDARY",
+    "isStarterGrant": false,
+    "keywords": [
+      "SURPRISE"
+    ],
+    "tags": [
+      "용병"
+    ],
+    "isToken": false,
+    "isChampionToken": false,
+    "effectId": null,
+    "effectConfig": {
+      "effectText": "이 카드가 리타이어 되면 공격력과 최대 체력을 2씩 깎고 부활합니다. 이 카드가 상대 선수 카드를 리타이어 시키면 +1/+1을 얻으며, 만약 그 카드가 '악마' 태그가 있다면 +1/+1을 추가로 얻습니다."
+    },
+    "imageDisplayMode": "COVER",
+    "imageScale": 0.78,
+    "imagePositionX": 49.5605,
+    "imagePositionY": 48.5352,
+    "entranceAudioVolume": 100,
+    "entranceAudioEnabled": true,
+    "status": "PUBLISHED",
+    "version": 9,
+    "createdAt": "2026-11-11T02:27:26.958Z",
+    "updatedAt": "2026-12-11T17:06:15.900Z"
+  },
+  {
+    "id": "f6061f3c-531a-4000-bc8e-a7d2e23e45bc",
+    "name": "뱀파이어 왕자 MPG",
+    "cardType": "WRESTLER",
+    "cost": 4,
+    "attack": 2,
+    "health": 5,
+    "text": "등장:모든 상대 선수에게 1 데미지를 줍니다. 이 효과로 실제로 준 총 데미지양만큼 이 카드의 공격력을 증가시킵니다.",
+    "rarity": "EPIC",
+    "isStarterGrant": false,
+    "keywords": [
+      "LIFESTEAL"
+    ],
+    "tags": [
+      "슈퍼스타",
+      "빌런",
+      "악마"
+    ],
+    "isToken": false,
+    "isChampionToken": false,
+    "effectId": null,
+    "effectConfig": {
+      "effectText": "등장:모든 상대 선수에게 1 데미지를 줍니다. 이 효과로 실제로 준 총 데미지량만큼 이 카드의 공격력을 증가시킵니다."
+    },
+    "imageDisplayMode": "COVER",
+    "imageScale": 0.77,
+    "imagePositionX": 50,
+    "imagePositionY": 50,
+    "entranceAudioVolume": 100,
+    "entranceAudioEnabled": false,
+    "status": "PUBLISHED",
+    "version": 13,
+    "createdAt": "2026-10-03T13:32:10.013Z",
+    "updatedAt": "2026-12-12T03:48:49.566Z"
+  },
+  {
+    "id": "3d11ff5a-f21c-4e89-9c68-fc7bb8f2a6b9",
+    "name": "도적왕 브리간다",
+    "cardType": "WRESTLER",
+    "cost": 4,
+    "attack": 3,
+    "health": 3,
+    "text": "등장:자신의 필드에 있는 수배 키워드가 있는 선수 카드만큼 다음 턴에 추가 골드를 얻습니다.\n이 카드가 필드에 있는 동안 상대방이 언제든 기본 골드를 제외한 추가 골드를 얻을 때마다 그걸 무효화하고 다음 턴에 자신이 그만큼 추가 골드를 얻습니다.\n턴 종료:다음 턴에 얻는 추가 1 골드당 이 카드에게 +1/+1을 부여합니다.",
+    "rarity": "LEGENDARY",
+    "isStarterGrant": false,
+    "keywords": [
+      "WANTED"
+    ],
+    "tags": [
+      "군주",
+      "빌런",
+      "레이디"
+    ],
+    "isToken": false,
+    "isChampionToken": false,
+    "effectId": null,
+    "effectConfig": {
+      "effectText": "등장:자신의 필드에 있는 수배 키워드가 있는 선수 카드만큼 다음 턴에 추가 골드를 얻습니다.\n이 카드가 필드에 있는 동안 상대방이 언제든 기본 골드를 제외한 추가 골드를 얻을 때마다 그걸 무효화하고 다음 턴에 자신이 그만큼 추가 골드를 얻습니다.\n턴 종료:다음 턴에 얻는 추가 1 골드 당 이 카드에게 +1/+1을 부여합니다."
+    },
+    "imageDisplayMode": "COVER",
+    "imageScale": 0.8,
+    "imagePositionX": 47.7375,
+    "imagePositionY": 48.3303,
+    "entranceAudioVolume": 100,
+    "entranceAudioEnabled": true,
+    "status": "PUBLISHED",
+    "version": 20,
+    "createdAt": "2026-10-11T02:51:33.632Z",
+    "updatedAt": "2026-12-11T17:10:35.062Z"
+  },
+  {
+    "id": "b101e673-1313-4e47-8782-5dce5d385080",
+    "name": "다이아몬드 군주 루나",
+    "cardType": "WRESTLER",
+    "cost": 6,
+    "attack": 4,
+    "health": 4,
+    "text": "이 카드는 합체할 때마다 +2/+2를 얻습니다.\n액티브:'다이아몬드 군주 루나(캐논)'으로 변신합니다.",
+    "rarity": "LEGENDARY",
+    "isStarterGrant": false,
+    "keywords": [
+      "ARMOR",
+      "DEFENSE"
+    ],
+    "tags": [
+      "기계",
+      "군주",
+      "빌런",
+      "레이디"
+    ],
+    "isToken": false,
+    "isChampionToken": false,
+    "effectId": "STRUCTURED_EFFECTS_V1",
+    "effectConfig": {
+      "armor": 1,
+      "effects": [
+        {
+          "action": "BUFF",
+          "target": {
+            "zone": "BOARD",
+            "count": 1,
+            "owner": "SELF",
+            "selection": "SELF"
+          },
+          "values": {
+            "attack": 2,
+            "health": 2
+          },
+          "trigger": "ON_FUSION"
+        },
+        {
+          "action": "TRANSFORM_SOURCE",
+          "values": {
+            "definitionRef": {
+              "id": "f10b5c7d-4bc2-4c02-b3f9-2ae25f60af7e"
+            }
+          },
+          "trigger": "ACTIVE"
+        }
+      ],
+      "effectText": "이 카드는 합체 할 때 마다 +2/+2를 얻습니다.\n액티브:'다이아몬드 군주 루나(캐논)'으로 변신합니다."
+    },
+    "imageDisplayMode": "COVER",
+    "imageScale": 0.84,
+    "imagePositionX": 50,
+    "imagePositionY": 50,
+    "entranceAudioVolume": 100,
+    "entranceAudioEnabled": true,
+    "status": "DRAFT",
+    "version": 20,
+    "createdAt": "2026-10-07T15:47:13.698Z",
+    "updatedAt": "2026-12-11T17:05:17.234Z"
+  },
+  {
+    "id": "34016ea5-8a1e-431a-8e47-9c6c7bf8e572",
+    "name": "리브, 지식의 천사",
+    "cardType": "WRESTLER",
+    "cost": 5,
+    "attack": 1,
+    "health": 1,
+    "text": "등장:필드에 있는 아군 선수 카드 한 장에게 +1/+1을 부여하고 '지식의 사자'로 임명합니다! 해당 카드에게 다음 효과를 부여합니다.\n지식의 사자:이 카드가 공격을 할 때마다 덱에서 카드 한 장을 드로우를 합니다. 이 카드는 덱에서 카드를 드로우하거나 손패에 새로운 카드를 생성할 때마다 +1/+1을 얻습니다.",
+    "rarity": "LEGENDARY",
+    "isStarterGrant": false,
+    "keywords": [],
+    "tags": [
+      "천사"
+    ],
+    "isToken": false,
+    "isChampionToken": false,
+    "effectId": null,
+    "effectConfig": {
+      "effectText": "등장:필드에 있는 아군 선수 카드 한장에게 +1/+1을 부여하고 '지식의 사자'로 임명합니다! 해당 카드에게 다음 효과를 부여합니다.\n지식의 사자:이 카드가 공격을 할때마다 덱에서 카드 한장을 드로우를 합니다. 이 카드는 덱에서 카드를 드로우하거나 손패에 새로운 카드를 생성 할때마다 +1/+1을 얻습니다."
+    },
+    "imageDisplayMode": "COVER",
+    "imageScale": 1,
+    "imagePositionX": 55.7129,
+    "imagePositionY": 0,
+    "entranceAudioVolume": 100,
+    "entranceAudioEnabled": false,
+    "status": "DRAFT",
+    "version": 11,
+    "createdAt": "2026-11-18T17:02:20.187Z",
+    "updatedAt": "2026-12-11T17:18:45.460Z"
+  }
+]
