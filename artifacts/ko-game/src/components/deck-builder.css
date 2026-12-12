@@ -227,3 +227,6 @@
   .kdb-costs__count{flex-basis:auto}
 }
 .kdb-autofill{display:block;width:calc(100% - 16px);margin:6px 8px;min-height:40px;border-radius:8px;border:1px dashed #8a6424;background:#120e07;color:#f0c96a;font-weight:900;font-size:13px}.kdb-autofill:hover{border-style:solid}
+
+/* 2026-12-12: 카드 모서리 ⓘ·☆ 단추가 26px라 손가락으로 누르기 어려웠다 → 보이는 크기는 그대로, 누르는 범위만 44px로 */
+.kdb-card__info::after{content:"";position:absolute;inset:-9px;border-radius:50%}
