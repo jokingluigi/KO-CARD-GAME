@@ -828,7 +828,7 @@ export default function Decks() {
             </button>
             <div className="kdb-deck__body">
               <div className="kdb-hero">
-                <button type="button" className="kdb-hero__art" onClick={openChampionPicker} data-testid="panel-selected-champion" aria-label={selectedChampion ? `${selectedChampion.name} 챔피언 변경` : "챔피언 선택"}>
+                <button type="button" key={selectedChampion?.id ?? "none"} data-picked={selectedChampion ? true : undefined} className="kdb-hero__art" onClick={openChampionPicker} data-testid="panel-selected-champion" aria-label={selectedChampion ? `${selectedChampion.name} 챔피언 변경` : "챔피언 선택"}>
                   {selectedChampion?.imageUrl ? <CardArtwork src={selectedChampion.imageUrl} alt="" className="h-full w-full" imageDisplayMode={selectedChampion.imageDisplayMode} imageScale={selectedChampion.imageScale} imagePositionX={selectedChampion.imagePositionX} imagePositionY={selectedChampion.imagePositionY} /> : <span className="kdb-hero__pick"><Plus className="h-6 w-6" aria-hidden="true" />챔피언 선택</span>}
                 </button>
                 <div className="kdb-hero__info">

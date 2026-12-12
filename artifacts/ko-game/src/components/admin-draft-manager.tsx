@@ -1,3 +1,4 @@
+import { fxDeckInsert } from "./battle-event-fx";
 import { matchTurnNumber } from '../../../../lib/game-engine/src/rules';
 
 import { ArrowRight, Bot, Swords } from "lucide-react";
@@ -504,7 +505,7 @@ export function AdminDraftManager({
           ) : (
             <>
               <div className="flex flex-wrap gap-3">
-                <span className="font-bold">
+                <span className="font-bold" data-draft-count>
                   {own?.championId
                     ? `${own.deck.length}/25장 선택`
                     : "챔피언을 선택해 주세요"}
@@ -673,7 +674,7 @@ export function AdminDraftManager({
                           disabled={busy}
                           className="min-h-11 w-full min-w-0 rounded border border-primary/50 bg-neutral-900 p-3 text-left hover:border-primary disabled:opacity-40"
                           key={id}
-                          onClick={() => void run(() => command("PICK", id))}
+                          onClick={(event) => { const from = event.currentTarget.getBoundingClientRect(); const to = document.querySelector('[data-draft-count]')?.getBoundingClientRect(); if (c && to?.width) fxDeckInsert({ left: from.left, top: from.top, width: from.width, height: from.height }, document.querySelector<HTMLElement>('[data-draft-count]')); void run(() => command("PICK", id)); }}
                         >
                           {c ? (
                             cardContent(c)

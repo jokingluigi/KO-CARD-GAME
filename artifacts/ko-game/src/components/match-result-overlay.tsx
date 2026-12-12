@@ -145,6 +145,8 @@ export function MatchResultOverlay({
   // 14. 매치 리포트 숫자가 0부터 올라간다
   const reportReady = Boolean(ownSummary && opponentSummary);
   useEffect(()=>countUp(root.current,".ko-result-score-row strong",700),[state.gameId,reportReady]);
+  // 3차-23. 보상 크레딧도 0부터 촤라락 올라간다
+  useEffect(()=>countUp(root.current,".ko-reward-count",250),[state.gameId,reward?.amount]);
   const winner = state.players.find(
     (candidate) => candidate.id === state.winnerId,
   );
@@ -389,7 +391,7 @@ export function MatchResultOverlay({
               <>
                 <span>경기 보상 · 지급 완료</span>
                 <strong>
-                  +{reward.amount.toLocaleString()}
+                  +<span className="ko-reward-count">{reward.amount < 1000 ? reward.amount : reward.amount.toLocaleString()}</span>
                   <small>크레딧</small>
                 </strong>
               </>

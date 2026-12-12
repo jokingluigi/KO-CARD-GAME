@@ -1,3 +1,4 @@
+import { fxCoins } from '@/components/battle-event-fx';
 import {CollectionRequestError} from '@/lib/collection-client';
 import {fetchCurrentUser} from '@/lib/auth-client';
 import {readShopPurchase,storeShopPurchase,clearShopPurchase,type ShopPurchaseIntention} from '@/lib/shop-purchase-recovery';
@@ -138,6 +139,10 @@ export default function ShopPage() {
       intentionRef.current=intention;setPurchaseRecovery(intention);
       const result = await purchaseShopListing(listing.id, quantity,intention);
       confirmedReceipt=result;
+      // 3차-18. 산 순간: 크레딧 칸에서 금화가 산 상품 쪽으로 빨려 들어간다
+      { const from=document.querySelector('.ko-market-balance'), to=purchaseOrigin.current?.closest('article,li,.ko-market-item')??purchaseOrigin.current;
+        const rect=(n:Element|null|undefined)=>{const r=n?.getBoundingClientRect();return r&&r.width?{left:r.left,top:r.top,width:r.width,height:r.height}:null;};
+        fxCoins(rect(from),rect(to),3,0); }
       clearShopPurchase(localStorage,purchaseOwner,intention.idempotencyKey);intentionRef.current=null;setPurchaseRecovery(null);
       setCurrency(result.currencyBalance);
       setPendingPurchase(null);

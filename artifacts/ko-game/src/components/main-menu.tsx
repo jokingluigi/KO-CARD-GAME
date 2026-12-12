@@ -101,6 +101,19 @@ export function MainMenu({ onComingSoon, onDeckEdit, onAiMatch, user, onLogout, 
   const [backgroundState, setBackgroundState] = useState<"fallback" | "loading" | "ready">("fallback");
   // 2026-12-12: 메인 배경은 서버 정보를 받고 그림을 다 내려받은 뒤에야 떠서 매번 2~4초 검은 화면이었다.
   // 지난번에 띄운 배경 주소를 기억해 두고 바로 깐다(브라우저가 이미 받아 둔 그림이라 즉시 뜬다). 서버 배경이 바뀌면 새 그림을 다 받은 뒤 바꾼다.
+  // 3차-21. PC에서 마우스를 따라 배경 그림이 아주 살짝 움직인다(입체감). 터치 기기·움직임 줄이기면 끔.
+  const parallaxRef = useRef<HTMLDivElement | null>(null);
+  useEffect(() => {
+    if (!window.matchMedia?.("(pointer: fine)").matches || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+    let frame = 0, x = 0, y = 0;
+    const move = (event: PointerEvent) => {
+      x = event.clientX / window.innerWidth - .5; y = event.clientY / window.innerHeight - .5;
+      if (frame) return;
+      frame = requestAnimationFrame(() => { frame = 0; parallaxRef.current?.style.setProperty("translate", `${(-x * 14).toFixed(1)}px ${(-y * 10).toFixed(1)}px`); });
+    };
+    window.addEventListener("pointermove", move, { passive: true });
+    return () => { window.removeEventListener("pointermove", move); cancelAnimationFrame(frame); };
+  }, []);
   const [cachedBackground] = useState<string | null>(() => { try { return localStorage.getItem("ko-home-bg-v1"); } catch { return null; } });
   const [bgmMuted, setBgmMuted] = useState(readStoredBgmMute);
   const [bgmVolume, setBgmVolume] = useState(readStoredBgmVolume);
@@ -189,7 +202,7 @@ export function MainMenu({ onComingSoon, onDeckEdit, onAiMatch, user, onLogout, 
   return (
     <main data-launch-state={launchStatus.kind} className={`ko-home-lobby ko-main-menu kmm ${backgroundUrl ? "ko-main-menu--illustrated" : ""}`}>
       {backgroundUrl && (
-        <div aria-hidden="true" className="ko-main-menu__art pointer-events-none">
+        <div aria-hidden="true" ref={parallaxRef} className="ko-main-menu__art pointer-events-none">
           <div className="ko-main-menu__art-fill" style={{ backgroundImage: `url(${JSON.stringify(backgroundUrl)})` }} />
           <HomeBackgroundImage url={backgroundUrl} placement={mainContent.backgroundPlacement}/>
         </div>

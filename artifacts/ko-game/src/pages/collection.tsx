@@ -1,3 +1,5 @@
+import { audioManager } from "@/audio/audio-manager";
+import { computeNewCards, readSeenCards, writeSeenCards } from '@/lib/new-cards';
 import { CARD_RARITY_LABELS } from "@/game/cards/types";
 import { correctRulesSpelling } from "@/lib/korean-copy-display";
 import { createCardSearch } from "@/lib/card-search";
@@ -166,6 +168,21 @@ export default function CollectionPage() {
     });
   }
   const [selectedCard, setSelectedCard] = useState<CollectionCard | null>(null);
+  // 3차-15. 새로 얻은 카드 NEW 표시(테스트 계정은 전부 보유라 표시하지 않음)
+  const [newCardIds, setNewCardIds] = useState<Set<string>>(() => new Set());
+  const ownedKey = collection && !collection.isTestAccount ? (collection.cards ?? []).filter(c => c.quantity > 0).map(c => c.id).sort().join(',') : '';
+  useEffect(() => {
+    if (!ownedKey) return;
+    const { fresh, seen } = computeNewCards(ownedKey.split(','), readSeenCards());
+    writeSeenCards(seen);
+    setNewCardIds(fresh);
+  }, [ownedKey]);
+  const markCardSeen = (id: string) => {
+    if (!newCardIds.has(id)) return;
+    try { audioManager.playImpactOverlay(import.meta.env.BASE_URL + "vendor/hs-mixes/dialogue-pop.wav", 26, 2); } catch { /* 소리는 꾸밈 */ }
+    writeSeenCards([...(readSeenCards() ?? []), id]);
+    setNewCardIds(current => { const next = new Set(current); next.delete(id); return next; });
+  };
   const [disassemblyQuantity, setDisassemblyQuantity] = useState(1);
   const [selectedChampion, setSelectedChampion] = useState<CollectionChampion | null>(null);
   const [pendingAction, setPendingAction] = useState<
@@ -415,7 +432,8 @@ export default function CollectionPage() {
                   const owned=collection.isTestAccount||card.quantity>0;
                   return (
                     <article key={card.id} data-motion-key={card.id} className="kdb-card" data-unowned={!owned||undefined}>
-                      <button type="button" className="kdb-card__hit" aria-label={`${card.name} 자세히 보기`} onClick={()=>setSelectedCard(card)}>
+                      {newCardIds.has(card.id) && <span className="kcol-new" aria-label="새로 얻은 카드">NEW</span>}
+                      <button type="button" className="kdb-card__hit" aria-label={`${card.name} 자세히 보기`} onClick={()=>{markCardSeen(card.id);setSelectedCard(card);}}>
                         <CollectionCardFace card={card} />
                       </button>
                       <button type="button" className="kdb-card__info kcol-fav" aria-pressed={fav} aria-label={`${card.name} ${fav ? '즐겨찾기 해제' : '즐겨찾기'}`} onClick={()=>toggleFavorite(card.id)}><Star className="h-3.5 w-3.5" /></button>

@@ -102,3 +102,5 @@ main.kmm .ko-main-menu__art .ko-main-menu__art-original,main.kmm .ko-main-menu__
 .kmm-play::after{content:"";position:absolute;inset:-3px;z-index:-1;border-radius:16px;pointer-events:none;box-shadow:0 0 0 1px rgba(255,190,100,.35),0 0 18px rgba(255,150,60,.32);opacity:.45;animation:kmm-play-ember 3.2s ease-in-out infinite}
 @keyframes kmm-play-ember{0%,100%{opacity:.35}50%{opacity:1}}
 @media (prefers-reduced-motion:reduce){.kmm-badge,.kmm-dot,.kmm-play::after{animation:none}}
+/* 3차-21. PC 마우스 패럴랙스: 움직여도 가장자리가 비지 않게 그림을 조금 크게 */
+@media (pointer:fine) and (prefers-reduced-motion:no-preference){main.kmm .ko-main-menu__art{inset:-16px;transition:translate .5s ease-out}}

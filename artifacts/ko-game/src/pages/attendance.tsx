@@ -1,3 +1,4 @@
+import { celebrate } from "@/lib/celebrate";
 import { rewardBurst } from "@/lib/reward-burst";
 
 import {ClaimAllRewardsButton} from "@/components/claim-all-rewards";
@@ -92,6 +93,9 @@ export default function AttendancePage() {
       setData(result.attendance);
       if (result.reward) setLastBalance(result.reward.balanceAfter);
       if (result.reward && !result.alreadyClaimed) rewardBurst(result.reward.amount);
+      // 3차-22. 마지막 날·챔피언·카드 보상 같은 큰 보상 날은 금빛 축포를 한 번 더
+      { const lastDay = Math.max(0, ...(data?.definitions ?? []).map(d => d.dayIndex));
+        if (!result.alreadyClaimed && (day.dayIndex === lastDay && lastDay >= 3 || day.rewardType === "CHAMPION" || day.rewardType === "CARD")) celebrate(day.rewardType === "CHAMPION" ? "champion" : "legendary"); }
       setMessage(
         result.alreadyClaimed
           ? "오늘 출석은 이미 완료했어요."

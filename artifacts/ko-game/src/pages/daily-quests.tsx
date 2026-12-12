@@ -1,3 +1,4 @@
+import { AnimatedProgress } from "@/components/animated-progress";
 import { rewardBurst } from "@/lib/reward-burst";
 
 import {ClaimAllRewardsButton} from "@/components/claim-all-rewards";
@@ -270,7 +271,7 @@ export default function DailyQuestsPage() {
           <p>오늘의 마무리 / 일일 퀘스트 3개 완료 보상</p>
           <QuestReward reward={completionBonus} catalog={catalog} />
           <div className="ko-quest-entry__progress">
-            <progress
+            <AnimatedProgress
               aria-label="일일 퀘스트 완료 보상 진행도"
               value={completionBonus.progress}
               max={completionBonus.targetValue}
@@ -430,7 +431,7 @@ export default function DailyQuestsPage() {
                       {quest.description}
                     </p>
                     <div className="ko-quest-entry__progress">
-                      <progress
+                      <AnimatedProgress
                         aria-label={`${quest.title} 진행도`}
                         max={Math.max(1, quest.targetValue)}
                         value={progress}

@@ -75,3 +75,12 @@ body .ko-wardrobe header.ko-wardrobe__luxhead .lux-title{font-size:clamp(26px,4v
 @media (min-width: 1680px) and (min-height: 900px) and (pointer: fine) {
   body :is(.ko-player-page,.ko-experience-page) .ko-page-content { zoom: 1.28; }
 }
+
+/* 3차-19. 모든 버튼 공통 '눌림'(2026-12-13): 누르면 살짝 눌렸다 올라온다. 대전판의 카드는 끌기와 겹치지 않게 제외 */
+:where(button,[role="button"],a.ko-surface-action):not(:disabled):not([aria-disabled="true"]):not(.ko-game-shell *):active,
+.ko-game-shell :where(.ko-game-controls,.ko-battle-command,.ko-champion-ability) :where(button):not(:disabled):active{scale:.96}
+:where(button,[role="button"],a.ko-surface-action){transition:scale 90ms ease-out}
+/* 3차-18. 상점 상품: 누르고 있는 동안 살짝 떠오름 */
+.ko-market-item:has(button:active){translate:0 -3px}
+.ko-market-item{transition:translate .12s ease-out}
+@media (prefers-reduced-motion:reduce){:where(button,[role="button"]):active{scale:1!important}}
