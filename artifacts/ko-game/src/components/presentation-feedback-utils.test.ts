@@ -50,7 +50,7 @@ test("이벤트 순서대로 피해, 퇴장, 퀘스트 완료 피드백을 만�
     cues.map((cue) => [cue.kind, cue.label]),
     [
       ["DAMAGE", "-4"],
-      ["RETIRE", "RETIRE"],
+      ["RETIRE", "퇴장"],
       ["QUEST_COMPLETE", "피니셔 준비 완료"],
     ],
   );
@@ -72,7 +72,7 @@ test("0 피해는 피해 숫자 대신 회피 피드백을 사용하고 알 수 
 
   assert.equal(cues.length, 1);
   assert.equal(cues[0]?.kind, "DODGE");
-  assert.equal(cues[0]?.label, "DODGE");
+  assert.equal(cues[0]?.label, "회피");
 });
 
 test("피해 차단과 실제 회피를 다른 피드백으로 표시한다", () => {

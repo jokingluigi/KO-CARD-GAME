@@ -357,10 +357,10 @@
   color: rgba(246, 229, 189, 0.84);
   cursor: pointer;
   font-family: var(--app-font-display, "Oswald", sans-serif);
-  font-size: 0.68rem;
+  font-size: 0.78rem; /* 한글 '건너뛰기'가 읽히게 조금 키우고 자간을 줄임 */
   font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  min-height: 40px;
   transition: border-color 160ms ease, background-color 160ms ease, color 160ms ease;
 }
 

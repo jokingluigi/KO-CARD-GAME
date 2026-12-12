@@ -47,7 +47,7 @@ router.get("/", async (request, response): Promise<void> => {
 router.get('/ai-match-progress/:matchId/reward', async (request, response): Promise<void> => {
   const matchId = String(request.params.matchId);
   if (!/^ai-[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(matchId)) {
-    response.status(400).json({ message: 'Invalid match ID' }); return;
+    response.status(400).json({ message: '경기 정보를 찾을 수 없어요.' }); return;
   }
   const [grant] = await db.select({ amount: rewardGrantsTable.amount, sourceType: rewardGrantsTable.sourceType })
     .from(rewardGrantsTable).where(and(eq(rewardGrantsTable.userId, request.authUser!.id), eq(rewardGrantsTable.sourceId, matchId), eq(rewardGrantsTable.sourceType, 'MATCH_AI_RESULT'))).limit(1);
@@ -58,7 +58,7 @@ router.get('/ai-match-progress/:matchId/reward', async (request, response): Prom
 
 router.post('/ai-match-start',async(request,response):Promise<void>=>{
  const {deckId,aiDeckId,matchId}=request.body??{};
- if(typeof deckId!=='string'||typeof aiDeckId!=='string'||typeof matchId!=='string'){response.status(400).json({message:'Match and deck IDs are required'});return;}
+ if(typeof deckId!=='string'||typeof aiDeckId!=='string'||typeof matchId!=='string'){response.status(400).json({message:'경기와 덱 정보가 필요해요.'});return;}
  const identity={userId:request.authUser!.id,deckId,aiDeckId,matchId};
  try {
   const existing=await storedAIQuestMatch(identity);
@@ -70,7 +70,7 @@ router.post('/ai-match-start',async(request,response):Promise<void>=>{
   }
   const prepared=await completeAIMatchQuestProgress({...identity,isTestAccount:isTestAccountUser(request.authUser!),outcome:'LOSS',actions:[],prepareOnly:true});
   response.json({...await saveAIQuestStart(identity,prepared.state,prepared.difficulty,prepared.startingDeck),intro:prepared.intro});
- }catch(error){response.status(422).json({message:error instanceof Error?error.message:'Could not prepare AI match'});}
+ }catch(error){response.status(422).json({message:error instanceof Error?error.message:'AI 대전을 준비하지 못했어요. 잠시 후 다시 시도해 주세요.'});}
 });
 
 router.post("/ai-match-progress", async (request, response): Promise<void> => {

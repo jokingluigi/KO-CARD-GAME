@@ -132,7 +132,7 @@ export function presentationCueDrafts(
           drafts.push({
             id,
             kind: "DODGE",
-            label: "DODGE",
+            label: "회피",
             sourceCardInstanceId: event.source?.type === 'CARD' ? event.source.cardInstanceId : undefined,
             ...target,
             duration: 280,
@@ -173,7 +173,7 @@ export function presentationCueDrafts(
         }
         break;
       case "CARD_RETIRED":
-        drafts.push({ id, kind: "RETIRE", label: "RETIRE", ...target, duration: 400 });
+        drafts.push({ id, kind: "RETIRE", label: "퇴장", ...target, duration: 400 });
         break;
       case "CARD_DESTROYED":
         drafts.push({ id, kind: "DESTROY", label: "파괴", sourceCardInstanceId: event.source?.type === "CARD" ? event.source.cardInstanceId : undefined, ...target, duration: 490 });
@@ -182,13 +182,13 @@ export function presentationCueDrafts(
         drafts.push({
           id,
           kind: "REMOVE",
-          label: event.reason === "OVERDRAW" ? "OVERDRAW" : "REMOVED",
+          label: event.reason === "OVERDRAW" ? "손패 초과" : "제거",
           ...target,
           duration: 300,
         });
         break;
       case "CARD_DRAWN":
-        drafts.push({ id, kind: "DRAW", label: "DRAW", ...target, duration: 260 });
+        drafts.push({ id, kind: "DRAW", label: "드로우", ...target, duration: 260 });
         break;
       case "CARD_GENERATED":
         drafts.push({ id, kind: "GENERATE", label: "생성", sourceCardInstanceId: event.source?.type === "CARD" ? event.source.cardInstanceId : undefined, ...target, duration: 460 });
@@ -200,7 +200,7 @@ export function presentationCueDrafts(
         drafts.push({
           id,
           kind: "QUEST_PROGRESS",
-          label: "QUEST",
+          label: "퀘스트",
           value: event.amount,
           ...target,
           playerId: event.playerId ?? target.playerId,

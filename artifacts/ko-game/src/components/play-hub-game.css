@@ -11,7 +11,7 @@ body .ko-mode-hub .lux-wrap { max-width: 1180px; margin-inline: auto; }
 /* 그림이 있는 패널: 그림 + 아래쪽 어둡게 해서 글자가 잘 보이게 */
 body .ko-mode-hub :is(.kplay-main, .kplay-tile)[data-art] { position: relative; overflow: hidden; isolation: isolate; }
 body .ko-mode-hub :is(.kplay-main, .kplay-tile)[data-art]::before {
-  content: ""; position: absolute; inset: 0; z-index: -2; background: var(--kplay-art) center 25% / cover no-repeat;
+  content: ""; position: absolute; inset: 0; z-index: -2; background-image: var(--kplay-art); background-position: center 25%; background-size: cover; background-repeat: no-repeat; /* 그림 여러 장(깨질 때 대신 보일 그림)도 같은 크기로 */
   transform: scale(1.02); transition: transform .35s ease, filter .35s ease; filter: saturate(.85) brightness(.8);
 }
 body .ko-mode-hub :is(.kplay-main, .kplay-tile)[data-art]::after {

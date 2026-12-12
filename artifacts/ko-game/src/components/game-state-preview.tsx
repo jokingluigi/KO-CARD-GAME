@@ -2284,7 +2284,7 @@ export function GameStatePreview({
          </div>
       </div>
       <MessengerRevelation state={state} />
-      {/* 시작 손패 고르기·등장 소개 중에는 카드 위에 겹쳐 보여서, 끝난 뒤에 띄운다 */}{!abilityDetails && !effectDetails && !mulliganOpen && !mulliganExit && !introActive && <InspectHint />}
+      {/* 시작 손패 고르기·등장 소개 중에는 카드 위에 겹쳐 보여서, 끝난 뒤에 띄운다 */}{!abilityDetails && !effectDetails && !mulliganOpen && !mulliganExit && !introActive && !tutorialGuide && <InspectHint />}
       <TargetingArrow
         sourceId={abilityDetails || effectDetails ? null : selectedAttackerId ?? (effectTargeting && state.targetingState?.playerId === me.id ? (typeof document !== 'undefined' && document.querySelector(`[data-card-instance-id="${state.targetingState.sourceInstanceId}"]`) ? state.targetingState.sourceInstanceId : 'champion') : null)}
         validIds={selectedAttackerId ? legalAttackTargets : validEffectTargetIds}

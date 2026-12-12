@@ -251,9 +251,9 @@ export function MatchIntroOverlay({
             type="button"
             onClick={onSkipRequest}
             data-testid="button-skip-match-intro"
-            aria-label="Skip match introduction"
+            aria-label="대전 소개 건너뛰기"
           >
-            SKIP
+            건너뛰기
           </button>
         ) : null}
       </main>

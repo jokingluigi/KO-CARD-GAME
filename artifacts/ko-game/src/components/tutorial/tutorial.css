@@ -243,3 +243,8 @@
 }
 /* 실습 중엔 여울 초상화가 안내를 대신하므로, 일반 대전용 '안내' 딱지를 숨긴다(엉뚱한 자리에 떠 있었음). */
 html:root body .ko-game-shell.ko-board-preview[data-tutorial-focus] .ko-game-stage.ko-champion-arena .ko-battle-command::before { display: none; }
+
+/* 2026-12-12: 빈 버튼 칸(.ko-battle-command-actions)이 폭의 절반을 차지해 여울 안내 글이 좁은 칸에 4줄로 끼어 보였다.
+   버튼이 없을 때는 칸을 없애고, 안내 줄이 남은 폭을 다 쓴다. */
+.ko-battle-command .ko-battle-command-actions:empty{display:none !important}
+.ko-game-shell .ko-battle-command .ko-tutorial-command.kt-coach{flex:1 1 auto}
