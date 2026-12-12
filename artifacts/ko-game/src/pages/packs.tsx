@@ -404,13 +404,13 @@ export default function PacksPage() {
                     </div>
                     <span
                       data-testid={`text-pack-quantity-${pack.id}`}
-                      className="rounded bg-amber-400 px-2 py-1 text-sm font-black text-black"
+                      className="ko-pack-qty-badge"
                     >
                       ×{pack.quantity}
                     </span>
                   </div>
                   <p className="ko-market-item__meta">
-                    팩 하나당 {pack.cardsPerPack}개 보상 · 각 슬롯의 확률
+                    팩 하나당 {pack.cardsPerPack}개 보상 · 칸마다 아래 확률로 나와요
                   </p>
                   <dl className="ko-pack-rate-list">
                     {[

@@ -1386,3 +1386,10 @@ body .ko-player-page .ko-quest-toolbar > .ko-surface-tabs {
 @media (min-width: 561px) {
   .ko-attendance-track { grid-template-columns: repeat(auto-fit, minmax(118px, 150px)); justify-content: center; }
 }
+
+/* 2026-12-12: 보유 팩 수량 배지 — 제목 줄 글자색(베이지)이 금색 바탕 위에 덮여 숫자가 안 보였다 */
+.ko-market-item__title > span.ko-pack-qty-badge {
+  flex: none; border: 1px solid rgba(240, 200, 110, 0.85); border-radius: 6px;
+  background: rgba(14, 11, 6, 0.9); color: #f4d48c; padding: 4px 8px;
+  font-size: 14px; font-weight: 900; line-height: 1; white-space: nowrap;
+}
