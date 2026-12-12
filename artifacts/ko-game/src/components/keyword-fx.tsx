@@ -20,6 +20,8 @@ export function messengerKind(card: { grantedText?: { donorDefinitionId?: string
 export const VISUAL_KEYWORDS = new Set([
   "TAUNT", "DODGE", "DEFENSE", "IMMUNE", "ARMOR", "RUSH", "SURPRISE", "MULTI_STRIKE",
   "LIFESTEAL", "REGEN", "CANNOT_ATTACK", "WANTED", "COUNTDOWN",
+  // 2026-12-12: 필드 표시가 없던 3종
+  "PROGRAM", "FUSION", "CONDITION",
 ]);
 
 export const KEYWORD_NAMES_KEY = "ko-keyword-names";
@@ -43,7 +45,7 @@ export const KEYWORD_LOOKS: Record<string, string> = {
 
 const NAMES: Record<string, string> = {
   TAUNT: "도발", DODGE: "회피", DEFENSE: "방어", IMMUNE: "면역", ARMOR: "아머", RUSH: "러쉬", SURPRISE: "기습",
-  MULTI_STRIKE: "연타", LIFESTEAL: "흡혈", REGEN: "치유", CANNOT_ATTACK: "공격불가", WANTED: "수배", COUNTDOWN: "카운트다운",
+  MULTI_STRIKE: "연타", LIFESTEAL: "흡혈", REGEN: "치유", CANNOT_ATTACK: "공격불가", WANTED: "수배", COUNTDOWN: "카운트다운", PROGRAM: "업그레이드", FUSION: "합체", CONDITION: "조건",
 };
 
 export function keywordFxName(k: string, counts: { armor?: unknown; dodge?: unknown } = {}): string {
@@ -74,6 +76,9 @@ export function KeywordFx({ keywords, armor, dodge, countdown, messenger }: { ke
       {has("DEFENSE") && <span className="kfx-defense" />}
       {has("IMMUNE") && <span className="kfx-immune" />}
       {has("DODGE") && <span className="kfx-dodge"><i /></span>}
+      {has("PROGRAM") && <span className="kfx-program"><i /></span>}
+      {has("FUSION") && <span className="kfx-fusion"><i /><i /></span>}
+      {has("CONDITION") && <span className="kfx-condition" />}
       {has("COUNTDOWN") && <span className="kfx-countdown"><b>{typeof countdown === "number" ? countdown : ""}</b></span>}
     </span>
     </>

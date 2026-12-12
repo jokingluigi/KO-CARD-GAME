@@ -1,3 +1,7 @@
+import { planEventFx } from './battle-event-fx-plan';
+import { fxTauntDeny, runEventFx } from './battle-event-fx';
+import { cardStatTones } from '@/lib/card-stat-tone';
+import { cardTriggerMarks } from '@/lib/card-trigger-marks';
 import {isVariableTargetSelection} from '../game/effects/target-selection';
 import {waveDelays} from './effect-missile-model';
 import {preloadFx} from './fx-particles';
@@ -156,6 +160,7 @@ import { FinalBlowLens } from "./final-blow";
 import "./field-frame.css";
 import "./champion-caption-layout.css";
 import "./playtest-readability.css";
+import "./battle-fx-2.css";
 import { ChampionSwapSlam, useChampionSwaps } from "./champion-swap-slam";
 
 // CLASSIC is retained for isolated visual comparisons; production uses the reviewed board.
@@ -228,6 +233,17 @@ interface GameStatePreviewProps {
 
 const RenderCardCatalog=React.createContext(defaultCardDefinition);
 /** Keywords as they work on the field right now: '방어' only lasts until its owner's next turn. */
+type ZoneCard = CardInstance & { zone: 'HAND' | 'BOARD' | 'GRAVE' | 'REMOVED' | 'DECK'; ownerId: string };
+/** 카드마다 지금 어느 구역에 있는지(이펙트 묶음 2용) */
+function zoneCards(nextState: GameState): Map<string, ZoneCard> {
+  const cards = new Map<string, ZoneCard>();
+  for (const player of nextState.players) {
+    const zones: Array<[ZoneCard['zone'], ReadonlyArray<CardInstance | null | undefined>]> = [['DECK', player.deck], ['HAND', player.hand], ['GRAVE', player.graveyard], ['REMOVED', player.removedFromGame], ['BOARD', player.board]];
+    for (const [zone, list] of zones) for (const card of list) if (card) cards.set(card.instanceId, { ...card, zone, ownerId: player.id });
+  }
+  return cards;
+}
+
 function fieldKeywords(card: CardInstance) {
   const keywords = getActiveCardKeywords(card);
   return card.entryDefenseActive === false ? keywords.filter((keyword) => keyword !== 'DEFENSE') : keywords;
@@ -652,6 +668,8 @@ export function GameStatePreview({
     if (!questPresentationAllowed) setPresentationQueue(current => current.filter(cue => !['QUEST_COMPLETE', 'QUEST_PROGRESS'].includes(cue.kind)));
   }, [questPresentationAllowed]);
   const lastCardPositionsRef = React.useRef(new Map<string, { left: number; top: number; width: number; height: number }>());
+  /** 이펙트 묶음 2: 직전 상태의 카드(어느 구역·누구 것인지 포함) */
+  const previousZoneCardsRef = React.useRef<Map<string, ZoneCard> | null>(null);
   const lastHandPositionsRef = React.useRef(new Map<string, DOMRect>());
   React.useEffect(()=>{lastHandPositionsRef.current.clear();},[state.gameId]);
   const previousCardStatsRef = React.useRef(new Map<string, { attack: number; health: number; maxHealth:number }>());
@@ -781,6 +799,7 @@ export function GameStatePreview({
       );
       previousCardStatsRef.current = currentCardStats;
       previousCardsRef.current = currentCardSnapshot;
+      previousZoneCardsRef.current = zoneCards(state);
       if (eventLogReset) {
         championCaptions.clear();setWrestlerSpeech([]);
 
@@ -821,6 +840,27 @@ export function GameStatePreview({
         opponent }];
     });
     if (flights.length) setDrawFlights(current=>[...current,...flights].slice(-12));
+    // 이펙트 묶음 2(2026-12-12): 능력 발동 반짝, 손패에 생긴 카드, 금화, 수배, 버리기, 변신, 업그레이드, 기절·침묵, 카운트다운, 연속 KO, 오버킬, 능력 변경, 항복
+    {
+      const nextZoneCards = zoneCards(state);
+      const beforeZoneCards = previousZoneCardsRef.current ?? nextZoneCards;
+      previousZoneCardsRef.current = nextZoneCards;
+      const plan = planEventFx(newEvents, beforeZoneCards, nextZoneCards);
+      if (plan.length) {
+        const rectOf = (node: Element | null | undefined) => { if (!node) return null; const r = node.getBoundingClientRect(); return r.width > 0 ? { left: r.left, top: r.top, width: r.width, height: r.height } : null; };
+        const meId = state.players[0]?.id;
+        runEventFx(plan, {
+          card: id => rectOf(boardCardRefs.current.get(id)) ?? lastCardPositionsRef.current.get(id) ?? null,
+          cardElement: id => boardCardRefs.current.get(id) ?? null,
+          handCard: id => rectOf(handCardRefs.current.get(id)) ?? lastHandPositionsRef.current.get(id) ?? null,
+          hand: pid => rectOf(pid === meId ? playerHandRef.current : opponentHandRef.current),
+          gold: pid => rectOf(document.querySelector(pid === meId ? '.ko-player-stats [data-resource="gold"]' : '.ko-opponent-stats [data-resource="gold"]')),
+          champion: pid => rectOf(pid === meId ? playerChampionRef.current : championRef.current),
+          ability: pid => pid === meId ? document.querySelector<HTMLElement>('.ko-champion-ability') : null,
+          board: () => null,
+        });
+      }
+    }
     const incomingSpeech:WrestlerSpeech[]=[];
     for (const event of newEvents) {
       const wrestlerLine = wrestlerEventLine(event, state.cardPool ?? [], previousCardsRef.current, currentCardSnapshot);
@@ -1205,6 +1245,21 @@ export function GameStatePreview({
   const selectedEffectTargetIds = new Set(effectTargeting ? choiceProgress?.selectedIds ?? [] : []);
 
   const isMyTurn = state.activePlayerId === me.id;
+  // 18. 상대가 고민하는 모습(2026-12-12): 상대 턴에 상대 손패 카드가 하나씩 살짝 들썩인다(하스스톤 느낌). 움직임 줄이기면 끈다.
+  const opponentThinking = !isMyTurn && state.status !== 'FINISHED' && !introActive;
+  React.useEffect(() => {
+    if (!opponentThinking || prefersReducedMotion()) return;
+    let last = -1;
+    const timer = window.setInterval(() => {
+      const cards = Array.from(opponentHandRef.current?.children ?? []) as HTMLElement[];
+      if (cards.length < 2 || document.hidden) return;
+      let pick = Math.floor(Math.random() * cards.length);
+      if (pick === last) pick = (pick + 1) % cards.length;
+      last = pick;
+      try { cards[pick]!.animate([{ transform: 'translateY(0) rotate(2deg)' }, { transform: 'translateY(9px) rotate(-1deg)', offset: .4 }, { transform: 'translateY(0) rotate(2deg)' }], { duration: 900, easing: 'ease-in-out' }); } catch { /* 꾸밈 */ }
+    }, 1500);
+    return () => window.clearInterval(timer);
+  }, [opponentThinking]);
   // 내 차례가 시작되면 톡톡 (첫 차례·관전 제외)
   const myTurnHapticRef = React.useRef<string>('');
   React.useEffect(() => {
@@ -1468,6 +1523,13 @@ export function GameStatePreview({
     }
     if (!selectedAttackerId) return;
     if (!legalAttackTargets.has(cardId)) {
+      // 2026-12-12: 도발에 막힌 경우 도발 선수의 방패가 빛나고 흔들린다
+      const tauntIds = opp.board.filter((card): card is CardInstance => Boolean(card) && getActiveCardKeywords(card!).includes('TAUNT') && legalAttackTargets.has(card!.instanceId)).map(card => card.instanceId);
+      if (tauntIds.length) {
+        fxTauntDeny(tauntIds.map(id => boardCardRefs.current.get(id)).filter((node): node is HTMLDivElement => Boolean(node)));
+        explainAt(cardId,'도발 선수를 먼저 쓰러뜨려야 해요.');
+        return;
+      }
       explainAt(cardId,'이 대상은 공격할 수 없습니다. 강조된 대상을 선택하세요.');
       return;
     }
@@ -1482,6 +1544,8 @@ export function GameStatePreview({
     }
     if (!selectedAttackerId) return;
     if (!legalAttackTargets.has(opp.id)) {
+      { const tauntIds = opp.board.filter((card): card is CardInstance => Boolean(card) && getActiveCardKeywords(card!).includes('TAUNT') && legalAttackTargets.has(card!.instanceId)).map(card => card.instanceId);
+        if (tauntIds.length && !opponentChampionProtected) { fxTauntDeny(tauntIds.map(id => boardCardRefs.current.get(id)).filter((node): node is HTMLDivElement => Boolean(node))); explainAt(opp.id,'도발 선수를 먼저 쓰러뜨려야 해요.'); return; } }
       explainAt(opp.id,opponentChampionProtected ? '챔피언 토큰이 보호하는 동안 본체를 공격할 수 없습니다.' : '이 대상은 공격할 수 없습니다. 강조된 대상을 선택하세요.');
       return;
     }
@@ -2493,6 +2557,7 @@ function HandCardVisual({
                       isToken={card.isToken}
                       isSilenceImmune={card.isSilenceImmune}
        highlight={isSelected ? "selected" : targetable ? "target" : undefined}
+       statTones={cardStatTones(card, def)}
       onClick={onClick}
       tabIndex={0}
       containerRef={cardRef}
@@ -2667,6 +2732,8 @@ function BoardSlot({
                       isToken={card.isToken}
                       isSilenceImmune={card.isSilenceImmune}
          highlight={selected ? "selected" : targetable ? "target" : attackReady ? "attack" : undefined}
+         statTones={cardStatTones(card, def)}
+         triggerMarks={cardTriggerMarks(card)}
           containerRef={cardRef}
          onClick={() => onClick(card.instanceId)}
          tabIndex={0}

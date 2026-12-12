@@ -1,3 +1,5 @@
+import type { CardStatTones } from '@/lib/card-stat-tone';
+import { TRIGGER_MARK_LABELS, type TriggerMark } from '@/lib/card-trigger-marks';
 import { CARD_RARITY_LABELS } from "@/game/cards/types";
 import "./card-foil.css";
 import {FittedCardName} from "./fitted-card-name";
@@ -196,6 +198,8 @@ export function CardRenderer({
   isChampionToken = false,
   isToken = false,
   isSilenceImmune = false,
+  statTones,
+  triggerMarks,
   onClick,
   onKeyDown,
   tabIndex,
@@ -238,6 +242,10 @@ export function CardRenderer({
   keywordConfig?: Record<string, unknown> | null;
   isSilenced?: boolean;
   isStunned?: boolean;
+  /** 숫자 색(강화=초록, 깎임=붉은 주황). 대전 화면에서만 넘긴다. */
+  statTones?: CardStatTones;
+  /** 필드 선수의 '나중에 발동' 표시(퇴장 시·턴마다·반응). */
+  triggerMarks?: TriggerMark[];
   isAbilityDisabled?: boolean;
   dodgeCharges?: number;
   countdownRemaining?: number;
@@ -509,7 +517,7 @@ export function CardRenderer({
               width: `${scaleSize(frameLayout.cost.size, frameScale)}%`,
             }}
           >
-            <span data-card-stat="cost"><MotionNumber className={statClass} value={cost} /></span>
+            <span data-card-stat="cost" data-tone={statTones?.cost}><MotionNumber className={statClass} value={cost} /></span>
           </div>
         )}
 
@@ -549,7 +557,7 @@ export function CardRenderer({
                 width: `${scaleSize(frameLayout.attack.size, frameScale)}%`,
               }}
             >
-            <span data-card-stat="attack"><MotionNumber className={`${statClass} text-amber-300`} value={attack} /></span>
+            <span data-card-stat="attack" data-tone={statTones?.attack}><MotionNumber className={`${statClass} text-amber-300`} value={attack} /></span>
             </div>
             <div
               className="pointer-events-none absolute z-20 flex aspect-square -translate-x-1/2 -translate-y-1/2 items-center justify-center font-display font-black text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.95)]"
@@ -559,7 +567,7 @@ export function CardRenderer({
                 width: `${scaleSize(frameLayout.health.size, frameScale)}%`,
               }}
             >
-              <span data-card-stat="health"><MotionNumber className={`${statClass} text-red-400`} value={health} /></span>
+              <span data-card-stat="health" data-tone={statTones?.health}><MotionNumber className={`${statClass} text-red-400`} value={health} /></span>
             </div>
           </>
         )}
@@ -599,6 +607,11 @@ export function CardRenderer({
         )}
         </div>
 
+        {triggerMarks && triggerMarks.length > 0 && (
+          <span className="ko-trigger-marks" role="img" aria-label={triggerMarks.map(mark => TRIGGER_MARK_LABELS[mark]).join(", ")} title={triggerMarks.map(mark => TRIGGER_MARK_LABELS[mark]).join(" · ")}>
+            {triggerMarks.map(mark => <i key={mark} data-mark={mark} />)}
+          </span>
+        )}
         {overlay && <div className="pointer-events-none absolute inset-0 z-30">{overlay}</div>}
       </div>
     </div>
