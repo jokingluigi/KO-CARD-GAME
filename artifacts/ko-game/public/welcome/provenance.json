@@ -9,12 +9,12 @@
     "processing": "Only proportional downsize and WebP compression; no art/pose edits."
   },
   "screenshots": {
-    "source": "Actual guest practice through current Home and common battle UI; public pinned tutorial catalog; no synthetic interface overlays.",
-    "captureScript": "docs/qa/20261128-first-impression/browser.mjs",
-    "battle": "spell lesson after selecting the actual hand card",
-    "champion": "champion lesson before using ability, progression prefilled by existing tutorial",
-    "finisher": "same lesson after legal ability use completes preparation",
-    "details": "Rectangular crops of those screenshots only. Full source is available in the welcome preview."
+    "source": "Actual guest practice through the current game UI (2026-12-12, local build of this branch); public pinned tutorial catalog; no synthetic interface overlays.",
+    "captureScript": "Playwright, 1440x900 at device scale 2, guest (not logged in)",
+    "battle": "taunt lesson start (two player cards vs. opponent taunt card)",
+    "champion": "champion lesson before using ability",
+    "finisher": "same lesson after legal ability use completes preparation (finisher card added to hand)",
+    "details": "Rectangular crops of those screenshots only (2x source). Full source is available in the welcome preview."
   },
   "assets": {
     "mafia-vs-hero-1672.webp": {
@@ -30,28 +30,28 @@
       "sha256": "1cb8ec0cd5211f9de5f5fc2dafc4563188adeb1b023d1a73377e091135007770"
     },
     "practice-battle-detail.webp": {
-      "bytes": 18422,
-      "sha256": "9c2d3f18fbbce96aab8d6adefd488227521a2e98b9208235cbdcf16446762216"
+      "bytes": 19430,
+      "sha256": "dc2b6edfa51a184d62c4bfedf6315e876fe1ceb627970ae292434fbde35abc8e"
     },
     "practice-battle.webp": {
-      "bytes": 145196,
-      "sha256": "95286c3ba9523b2929b80a58ff1883fdaf805c32c4b7c091ab1788d267601426"
+      "bytes": 118456,
+      "sha256": "89dbd008c35349a370bf16c178b36f1aa8da9b4a08f2bd0dc49fe3c515aa87d8"
     },
     "practice-champion-detail.webp": {
-      "bytes": 51668,
-      "sha256": "9b8934b025f33f2953d1118ce1c05b29eef3461e1721ef564d9b84ce4e7da8ca"
+      "bytes": 89780,
+      "sha256": "dbf6776e48d706720f8df78d9e8c75ac85b85206dbaba0728b233eb8e6232687"
     },
     "practice-champion.webp": {
-      "bytes": 129442,
-      "sha256": "735e6aeac0d2110a21d5e36f0ce2b9971e3396ab69b6f0a883d2da86b2e6aac0"
+      "bytes": 111274,
+      "sha256": "bf7081d3a1500df28d4fbc24630fbcace0b791d82a4f21a2a5880adba272c839"
     },
     "practice-finisher-detail.webp": {
-      "bytes": 8474,
-      "sha256": "1da6a8670203d10f063e37d73f898edcdea879126808657990516ceeb15cc8f7"
+      "bytes": 38088,
+      "sha256": "f9a83c860b2ef872e154604f09f69b9b2a5c2f00e5fb6b835e4b7f7f3db9013d"
     },
     "practice-finisher.webp": {
-      "bytes": 127394,
-      "sha256": "92d3b0b4973e2e3da24dda6a15207dc98f1dc96b31f5cb2a3650c935155c3e23"
+      "bytes": 125046,
+      "sha256": "545ca275757bea19d507f304f1a5199c65c340d016f196c79f4ecb6e5e92526e"
     }
   }
 }

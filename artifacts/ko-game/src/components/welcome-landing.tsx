@@ -17,7 +17,7 @@ const pictures = {
     file: "practice-battle.webp",
     title: "전략적인 카드 연계",
     text: "선수를 소환하고, 카드의 능력을 연결해 전황을 바꾸세요.",
-    alt: "실제 전투 실습: 전투판에 소환된 선수와 손패의 카드",
+    alt: "실제 전투 실습: 내 선수 두 명과 상대의 도발 선수",
     icon: Layers3,
   },
   champion: {
@@ -31,7 +31,7 @@ const pictures = {
     file: "practice-finisher.webp",
     title: "각성과 피니셔",
     text: "챔피언마다 정해진 조건을 달성하고, 고유한 보상으로 승부를 뒤집으세요.",
-    alt: "실제 챔피언 실습: 피니셔 준비 조건과 챔피언 능력",
+    alt: "실제 챔피언 실습: 피니셔 준비 완료와 손패에 들어온 피니셔 카드",
     icon: Zap,
   },
 };
