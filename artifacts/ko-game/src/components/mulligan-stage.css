@@ -117,3 +117,13 @@
 .ko-mull-stage .ko-mull-sheet.ko-mulligan-sheet{background:none;border:0;box-shadow:none;padding:0}
 .ko-mull-stage .ko-mulligan-sheet button.ko-mull-card,.ko-mull-stage .ko-mulligan-sheet button.ko-mull-card[aria-pressed]{background:none}
 .ko-mull-stage .ko-mulligan-sheet .ko-mull-title h2{color:var(--gold-hi)}
+/* 27. 시작 손패를 고르는 동안 아래에서 천천히 떠오르는 금빛 불씨(2026-12-12) */
+.ko-mull-motes{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.ko-mull-motes i{position:absolute;bottom:-10px;width:4px;height:4px;border-radius:50%;background:#e8c06a;box-shadow:0 0 6px rgba(255,190,90,.8);opacity:0;animation:ko-mull-mote 11s linear infinite}
+.ko-mull-motes i:nth-child(1){left:7%;animation-delay:0s}.ko-mull-motes i:nth-child(2){left:19%;animation-delay:-2.5s;width:3px;height:3px}
+.ko-mull-motes i:nth-child(3){left:31%;animation-delay:-6s}.ko-mull-motes i:nth-child(4){left:44%;animation-delay:-8.4s;width:3px;height:3px}
+.ko-mull-motes i:nth-child(5){left:57%;animation-delay:-1.2s}.ko-mull-motes i:nth-child(6){left:68%;animation-delay:-4.6s;width:5px;height:5px}
+.ko-mull-motes i:nth-child(7){left:79%;animation-delay:-9.3s}.ko-mull-motes i:nth-child(8){left:88%;animation-delay:-3.3s;width:3px;height:3px}
+.ko-mull-motes i:nth-child(9){left:95%;animation-delay:-7.1s}
+@keyframes ko-mull-mote{0%{transform:translate(0,0);opacity:0}10%{opacity:.85}80%{opacity:.5}100%{transform:translate(28px,-105vh);opacity:0}}
+@media (prefers-reduced-motion:reduce){.ko-mull-motes{display:none}}

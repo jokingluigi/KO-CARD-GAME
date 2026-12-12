@@ -49,6 +49,18 @@ function playRevealMusic(reward: PackReward) {
   }
 }
 
+function spawnRevealBurst(target: HTMLElement, tier: 'major' | 'epic') {
+  if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+  const r = target.getBoundingClientRect();
+  if (!r.width) return;
+  const make = (className: string) => { const n = document.createElement('div'); n.className = className; n.setAttribute('aria-hidden', 'true'); n.style.left = `${r.left + r.width / 2}px`; n.style.top = `${r.top + r.height / 2}px`; n.style.setProperty('--w', `${r.width}px`); n.style.setProperty('--h', `${r.height}px`); document.body.appendChild(n); window.setTimeout(() => n.remove(), 1600); return n; };
+  if (tier === 'major') {
+    make('ko-reveal-pillar');
+    try { target.animate([{ transform: 'translate(0,0)' }, { transform: 'translate(-3px,2px)' }, { transform: 'translate(3px,-2px)' }, { transform: 'translate(-2px,1px)' }, { transform: 'translate(0,0)' }], { duration: 380, easing: 'ease-out' }); } catch { /* 꾸밈 */ }
+  }
+  make(tier === 'major' ? 'ko-reveal-ring ko-reveal-ring--gold' : 'ko-reveal-ring');
+}
+
 export function PackOpening({ packName, rewards, packCount = 1, perPackRewards, notice, preview = false, onClose, onRepeat, onRegenerate }: PackOpeningProps) {
   const [opened,setOpened]=useState(preview || packCount>1);
   const [sealVisible,setSealVisible]=useState(!preview && packCount===1);
@@ -100,6 +112,9 @@ export function PackOpening({ packName, rewards, packCount = 1, perPackRewards, 
         const area=reward?.alreadyOwned?87:({NORMAL_CARD:82,EPIC_CARD:83,LEGENDARY_CARD:84,CHAMPION_UNLOCK:85,SKIN:86,CHAMPION_SKIN:86,IMAGE_EMOTE:86} as Record<string,number>)[reward?.rewardType??'']??82;
         const target=openingRoot.current?.querySelectorAll('[data-pack-revealed]')[index];
         if(!reward?.alreadyOwned)haptic(reward?.rewardType==='LEGENDARY_CARD'||reward?.rewardType==='CHAMPION_UNLOCK'?'legendReveal':reward?.rewardType==='EPIC_CARD'?'rareReveal':'tap');
+        // 23. 뒤집는 순간 등급별 빛(2026-12-12): 레전더리·챔피언=금빛 기둥+흔들림, 에픽=보라 고리
+        const tier=reward?.rewardType==='LEGENDARY_CARD'||reward?.rewardType==='CHAMPION_UNLOCK'?'major':reward?.rewardType==='EPIC_CARD'?'epic':null;
+        if(tier&&target instanceof HTMLElement)spawnRevealBurst(target,tier);
 
       }
       const specials = newlyRevealed.filter(index =>

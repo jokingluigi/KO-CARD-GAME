@@ -77,6 +77,9 @@ export function CollectionActionAnimation({
                   ? "보상 수령"
                   : "카드 제작"}
         </p>
+        <div className="collection-action__visual-wrap">
+          {/* 26. 프리즘 가루가 카드로 모여듦(제작) / 카드에서 흩어짐(분해) — 2026-12-12 */}
+          {!reward && <span className="collection-action__shards" data-mode={disenchant ? "out" : "in"} aria-hidden="true">{Array.from({ length: 12 }, (_, i) => <i key={i} style={{ ["--a" as string]: `${i * 30}deg`, ["--d" as string]: `${(i % 4) * 70}ms` }} />)}</span>}
         <div className="collection-action__visual">
           {scene.imageUrl ? (
             <CardArtwork
@@ -93,6 +96,7 @@ export function CollectionActionAnimation({
           ) : (
             <Hammer className="h-20 w-20" />
           )}
+        </div>
         </div>
         <h2>{scene.name}</h2>
         <p>

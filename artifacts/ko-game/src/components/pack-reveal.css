@@ -5,3 +5,10 @@
 @keyframes ko-pack-hint-epic{50%{box-shadow:0 0 30px rgba(155,108,255,.7),inset 0 0 30px rgba(155,108,255,.28)}}
 @keyframes ko-pack-hint-major{50%{box-shadow:0 0 42px rgba(255,200,90,.9),inset 0 0 34px rgba(255,200,90,.35);transform:translateY(-2px)}}
 @media (prefers-reduced-motion:reduce){[data-pack-revealed="false"][data-reveal-tier]>div{animation:none}}
+
+/* 23. 카드를 뒤집는 순간 등급별 빛(2026-12-12): 금빛 기둥(레전더리·챔피언)과 고리(에픽=보라) */
+.ko-reveal-pillar{position:fixed;z-index:80;pointer-events:none;width:calc(var(--w) * .9);height:200vh;transform:translate(-50%,-50%);background:linear-gradient(90deg,transparent,rgba(255,220,140,.42) 35%,rgba(255,240,200,.6) 50%,rgba(255,220,140,.42) 65%,transparent);animation:ko-reveal-pillar 1.3s ease-out both}
+@keyframes ko-reveal-pillar{0%{opacity:0;transform:translate(-50%,-50%) scaleX(.2)}18%{opacity:1;transform:translate(-50%,-50%) scaleX(1)}100%{opacity:0;transform:translate(-50%,-50%) scaleX(.6)}}
+.ko-reveal-ring{position:fixed;z-index:81;pointer-events:none;width:calc(var(--w) * .8);height:calc(var(--w) * .8);border-radius:50%;transform:translate(-50%,-50%);border:3px solid #b48cf0;box-shadow:0 0 22px rgba(170,120,240,.7);animation:ko-reveal-ring .9s ease-out both}
+.ko-reveal-ring--gold{border-color:#f0cf86;box-shadow:0 0 26px rgba(255,200,110,.8)}
+@keyframes ko-reveal-ring{0%{opacity:1;transform:translate(-50%,-50%) scale(.4)}100%{opacity:0;transform:translate(-50%,-50%) scale(2.6)}}

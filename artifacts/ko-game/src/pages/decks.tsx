@@ -190,6 +190,9 @@ export default function Decks() {
   const [deckName, setDeckName] = useState(EMPTY_DECK_NAME);
   const [championId, setChampionId] = useState<string | null>(null);
   const [cardIds, setCardIds] = useState<string[]>([]);
+  // 22. 덱 25장을 채우는 순간(2026-12-12): 덱 칸이 금빛으로 한 번 감싸이고 '덱 완성!' 표시
+  const [deckCompleteKey, setDeckCompleteKey] = useState(0);
+  const celebrateDeckComplete = () => setDeckCompleteKey(key => key + 1);
   const [search, setSearch] = useBrowsingState("decks:search","",v=>typeof v==='string'&&v.length<300);
   const [filter, setFilter] = useBrowsingState<CardFilter>("decks:cardType","ALL",v=>typeof v==='string'&&["ALL","WRESTLER","TECHNIQUE"].includes(v));
   const [favoritesOnly, setFavoritesOnly] = useBrowsingState("decks:favoritesOnly",false,v=>typeof v==='boolean');
@@ -545,6 +548,7 @@ export default function Decks() {
     setCardIds((current) => [...current, card.id]);
     setStatusMessage("");
     setNotice(`+ ${card.name}  (${cardIds.length + 1}/${DECK_SIZE})`);
+    if (cardIds.length + 1 === DECK_SIZE) celebrateDeckComplete();
   }
 
   async function openCraftFlow(card: DeckCard) {
@@ -815,6 +819,7 @@ export default function Decks() {
           </section>
 
           <aside id="deck-workspace" className="kdb-deck" aria-label="현재 덱">
+            {deckCompleteKey > 0 && <span key={deckCompleteKey} className="kdb-complete" role="status"><b>덱 완성!</b></span>}
             <button type="button" className="kdb-peek" data-deck-target onClick={()=>setSheetOpen(open=>!open)} aria-expanded={sheetOpen}>
               <span className="kdb-peek__champ">{selectedChampion?.imageUrl ? <CardArtwork src={selectedChampion.imageUrl} alt="" className="h-full w-full" imageDisplayMode={selectedChampion.imageDisplayMode} imageScale={selectedChampion.imageScale} imagePositionX={selectedChampion.imagePositionX} imagePositionY={selectedChampion.imagePositionY} /> : <Shield className="h-5 w-5" aria-hidden="true" />}</span>
               <span className="kdb-peek__text"><b>{deckName || EMPTY_DECK_NAME}</b><small>{dirty ? '저장 안 됨' : editingDeck?.isSelected ? '출전 덱' : '덱 보기'}</small></span>
@@ -848,6 +853,7 @@ export default function Decks() {
                   if (next.length === cardIds.length) { setNotice("더 넣을 수 있는 보유 카드가 없어요."); return; }
                   setCardIds(next); setStatusMessage("");
                   setNotice(`남은 ${next.length - cardIds.length}장을 자동으로 채웠어요. 마음에 들면 저장하세요.`);
+                  if (next.length === DECK_SIZE) celebrateDeckComplete();
                 }}>남은 {DECK_SIZE - cardIds.length}장 자동으로 채우기</button>
               )}
               {selectedRows.length === 0 ? (

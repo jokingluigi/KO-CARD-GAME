@@ -99,6 +99,8 @@ export function MulliganStage({
       <div className="ko-mull-backdrop" aria-hidden="true">
         <span className="ko-mull-rays" />
         <span className="ko-mull-dust" />
+        {/* 27. 떠오르는 불씨(2026-12-12) */}
+        <span className="ko-mull-motes">{Array.from({ length: 9 }, (_, i) => <i key={i} />)}</span>
       </div>
       <div className="ko-mulligan-sheet ko-mull-sheet">
         <header className="ko-mull-head">

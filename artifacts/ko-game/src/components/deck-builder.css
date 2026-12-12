@@ -230,3 +230,11 @@
 
 /* 2026-12-12: 카드 모서리 ⓘ·☆ 단추가 26px라 손가락으로 누르기 어려웠다 → 보이는 크기는 그대로, 누르는 범위만 44px로 */
 .kdb-card__info::after{content:"";position:absolute;inset:-9px;border-radius:50%}
+
+/* 22. 덱 완성(25장) 순간: 덱 칸 전체를 금빛 테두리가 한 번 감싸고 '덱 완성!' 도장 */
+.kdb-deck{position:relative}
+.kdb-complete{position:absolute;inset:0;z-index:40;pointer-events:none;border-radius:inherit;border:2px solid #f0cf86;box-shadow:0 0 24px rgba(255,200,110,.55),inset 0 0 20px rgba(255,200,110,.3);animation:kdb-complete-ring 1.8s ease-out both}
+.kdb-complete b{position:absolute;left:50%;top:38%;white-space:nowrap;padding:8px 18px;border:2px solid #f0cf86;border-radius:6px;background:rgba(18,13,6,.94);color:#ffe2a0;font:900 22px/1 var(--app-font-display,sans-serif);letter-spacing:.06em;box-shadow:0 8px 24px rgba(0,0,0,.6);animation:kdb-complete-stamp 1.8s cubic-bezier(.2,.9,.3,1) both}
+@keyframes kdb-complete-ring{0%{opacity:0}12%{opacity:1}70%{opacity:1}100%{opacity:0}}
+@keyframes kdb-complete-stamp{0%{opacity:0;transform:translate(-50%,-50%) scale(2) rotate(-10deg)}14%{opacity:1;transform:translate(-50%,-50%) scale(.95) rotate(-4deg)}75%{opacity:1;transform:translate(-50%,-50%) scale(1) rotate(-4deg)}100%{opacity:0;transform:translate(-50%,-60%) scale(1) rotate(-4deg)}}
+@media (prefers-reduced-motion:reduce){.kdb-complete,.kdb-complete b{animation-duration:.01s;animation-delay:0s}.kdb-complete{display:none}}
