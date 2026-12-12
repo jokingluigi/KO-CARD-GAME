@@ -1,5 +1,7 @@
 import { planEventFx } from './battle-event-fx-plan';
 import { fxEndTurnPress, fxTauntDeny, runEventFx } from './battle-event-fx';
+import { artRecoil, effectHitFlash } from './hit-feel-4';
+import { attackKoIds } from '../lib/attack-ko-preview';
 import { cardStatTones } from '@/lib/card-stat-tone';
 import { cardTriggerMarks } from '@/lib/card-trigger-marks';
 import {isVariableTargetSelection} from '../game/effects/target-selection';
@@ -330,6 +332,11 @@ export function GameStatePreview({
   const [emoteOpen, setEmoteOpen] = React.useState(false);
   React.useEffect(() => {
     audioManager.preloadAttackSounds(['1-2', '3-5', '6-9', '10-plus'].map((tier) => `${import.meta.env.BASE_URL}sfx/combat-hit-${tier}.wav?v=1`).concat(`${import.meta.env.BASE_URL}sfx/combat-finisher.wav?v=1`,`${import.meta.env.BASE_URL}sfx/champion-glass-shatter.wav`));
+    // 기술 카드 타격음·처치음 등도 미리 풀어 둔다 → 휴대폰에서 '맞는 순간' 바로 소리가 난다.
+    const B=import.meta.env.BASE_URL;
+    audioManager.preloadImpactBuffers(['light','normal','heavy','very-heavy','finisher'].map(t=>`${B}sfx/impact-${t}.wav`).concat(
+      ['fire-impact.mp3','fire-launch.mp3','magic-launch.mp3','shadow-launch.mp3'].map(f=>`${B}vendor/fx-sfx/${f}`),
+      ['armor','card-destroy','card-retire','heal','card-draw','board-knock','card-burn','dialogue-pop'].map(f=>`${B}vendor/kenney/../hs-mixes/${f}.wav`)));
   }, []);
   const [wrestlerSpeech,setWrestlerSpeech]=React.useState<WrestlerSpeech[]>([]);
   const markSpeechLanding=React.useCallback((instanceId:string)=>setWrestlerSpeech(lines=>{
@@ -713,7 +720,14 @@ export function GameStatePreview({
       }
     }
     if(cue.kind==='SILENCE'){if(!spriteTarget){motion.react(target?.querySelector<HTMLElement>('img')??target,'SILENCE');motion.react(target?.querySelector<HTMLElement>('[data-card-rules]'),'SILENCE');}return;}
-    if(cue.kind==='DAMAGE'&&!cue.combat&&!spriteTarget)motion.react(target,'HIT',Math.min(3,(cue.value??1)/3));
+    if(cue.kind==='DAMAGE'&&!cue.combat&&!spriteTarget){
+      motion.react(target,'HIT',Math.min(3,(cue.value??1)/3));
+      // 타격감 4차: 기술 데미지에 맞은 카드도 순간 번쩍(짧게 멈춘 듯) + 그림만 맞은 방향으로 출렁
+      if(!cue.quiet&&(cue.value??0)>0){
+        effectHitFlash(target,cue.value??0);
+        artRecoil(target,cue.left-(cue.sourceLeft??cue.left),cue.top-(cue.sourceTop??(cue.top+(cue.top<window.innerHeight/2?200:-200))),cue.value??0);
+      }
+    }
     if(cue.kind!=='DAMAGE'||cue.combat) return;
     const key=`${state.gameId}:${cue.id}`;
     if(startedDamageCueRef.current===key) return;
@@ -1334,6 +1348,14 @@ export function GameStatePreview({
       ? [action.target.type === 'PLAYER' ? action.target.playerId : action.target.cardInstanceId]
       : [],
   ));
+  // 타격감 4차 17: 이번 공격으로 확실히 쓰러뜨릴 수 있는 상대 선수 (K.O. 표시)
+  const koPreviewIds = React.useMemo(() => {
+    if (!selectedAttackerId) return new Set<string>();
+    const toPreview = (card: CardInstance) => ({ instanceId: card.instanceId, currentAttack: card.currentAttack, currentHealth: card.currentHealth, armor: card.armor, keywords: getActiveCardKeywords(card) as readonly string[] });
+    const attacker = me.board.find((card) => card?.instanceId === selectedAttackerId) ?? null;
+    return attackKoIds(attacker ? toPreview(attacker) : null, opp.board.filter((card): card is CardInstance => Boolean(card)).map(toPreview), legalAttackTargets);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedAttackerId, me.board, opp.board, legalActions]);
   const attackBaseDamage = selectedAttacker ? Math.max(0, selectedAttacker.currentAttack) : 0;
   const legalActiveCardIds = new Set(
     legalActions
@@ -2385,6 +2407,7 @@ export function GameStatePreview({
         sourceId={abilityDetails || effectDetails ? null : selectedAttackerId ?? (effectTargeting && state.targetingState?.playerId === me.id ? (typeof document !== 'undefined' && document.querySelector(`[data-card-instance-id="${state.targetingState.sourceInstanceId}"]`) ? state.targetingState.sourceInstanceId : 'champion') : null)}
         validIds={selectedAttackerId ? legalAttackTargets : validEffectTargetIds}
         championValid={selectedAttackerId ? legalAttackTargets.has(opp.id) : validEffectTargetIds.has(opp.id)}
+        koIds={selectedAttackerId ? koPreviewIds : undefined}
       />
       {playAnimation && (
         <CardPlayAnimation key={presentationIdentity(playAnimation)}

@@ -7,6 +7,7 @@ import { readCombatPreferences } from './combat-preferences';
 import { audioManager } from '@/audio/audio-manager';
 import { multiKoLabel, type EventFx } from './battle-event-fx-plan';
 import { KEYWORD_NAMES } from './keyword-fx';
+import { koFromEffect } from './hit-feel-4';
 import './battle-fx-2.css';
 
 type Rect = { left: number; top: number; width: number; height: number };
@@ -70,22 +71,28 @@ function sound(file: string, volume: number) {
  */
 type Sprite = HTMLCanvasElement;
 const spriteCache = new Map<string, Sprite>();
-function sprite(kind: 'coin' | 'ember' | 'smoke' | 'star' | 'shard'): Sprite {
+type SpriteKind = 'coin' | 'ember' | 'smoke' | 'star' | 'shard' | 'dust' | 'chunk';
+function sprite(kind: SpriteKind): Sprite {
   const hit = spriteCache.get(kind); if (hit) return hit;
-  const size = kind === 'smoke' ? 48 : kind === 'star' ? 18 : kind === 'coin' ? 16 : kind === 'shard' ? 12 : 10;
+  const size = kind === 'smoke' ? 48 : kind === 'star' ? 18 : kind === 'coin' ? 16 : kind === 'shard' ? 12 : kind === 'chunk' ? 8 : kind === 'dust' ? 5 : 10;
   const c = document.createElement('canvas'); c.width = c.height = size;
   const g = c.getContext('2d')!; const h = size / 2;
   if (kind === 'coin') { const gr = g.createRadialGradient(h * .7, h * .6, 1, h, h, h); gr.addColorStop(0, '#fff2c0'); gr.addColorStop(.35, '#f0c85a'); gr.addColorStop(.8, '#b8862a'); gr.addColorStop(1, '#5a3d0c'); g.fillStyle = gr; g.beginPath(); g.arc(h, h, h - .5, 0, Math.PI * 2); g.fill(); }
   else if (kind === 'ember') { const gr = g.createRadialGradient(h, h, 0, h, h, h); gr.addColorStop(0, '#ffe2a0'); gr.addColorStop(.35, '#ff9a2e'); gr.addColorStop(1, 'rgba(255,120,30,0)'); g.fillStyle = gr; g.fillRect(0, 0, size, size); }
   else if (kind === 'smoke') { const gr = g.createRadialGradient(h, h, 0, h, h, h); gr.addColorStop(0, 'rgba(225,215,195,.8)'); gr.addColorStop(.55, 'rgba(150,140,125,.35)'); gr.addColorStop(1, 'rgba(120,110,100,0)'); g.fillStyle = gr; g.fillRect(0, 0, size, size); }
+  else if (kind === 'dust') { g.fillStyle = 'rgba(214,196,160,.9)'; g.beginPath(); g.arc(h, h, h * .8, 0, Math.PI * 2); g.fill(); }
+  else if (kind === 'chunk') { g.fillStyle = '#6d5f4b'; g.beginPath(); g.moveTo(1, 2); g.lineTo(size - 1, 0); g.lineTo(size, size - 2); g.lineTo(2, size); g.closePath(); g.fill(); }
   else if (kind === 'shard') { g.fillStyle = '#e9d6a6'; g.beginPath(); g.moveTo(h, 0); g.lineTo(size, h * .8); g.lineTo(h * .7, size); g.lineTo(0, h * .6); g.closePath(); g.fill(); g.strokeStyle = '#8a6a38'; g.stroke(); }
   else { g.fillStyle = '#ffe27a'; g.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? h * .42 : h; g.lineTo(h + Math.cos(a) * r, h + Math.sin(a) * r); } g.closePath(); g.fill(); }
   spriteCache.set(kind, c); return c;
 }
 const canvasPool: HTMLCanvasElement[] = [];
-type Particle = { kind: 'coin' | 'ember' | 'smoke' | 'star' | 'shard'; delay: number; life: number; at: (k: number) => { x: number; y: number; s: number; a: number; r?: number } };
-/** 입자들이 지나가는 범위만 덮는 캔버스 하나에 그린다. 모두 끝나면 캔버스를 지운다. */
-function particleCanvas(particles: Particle[], startDelay = 0) {
+export type Particle = { kind: SpriteKind; delay: number; life: number; at: (k: number) => { x: number; y: number; s: number; a: number; r?: number } };
+/**
+ * 입자들이 지나가는 범위만 덮는 캔버스 하나에 그린다. 모두 끝나면 캔버스를 지운다.
+ * scale: 화면 넓게 퍼지는 먼지처럼 범위가 큰 연출은 0.5(가로세로 절반 해상도 → 그릴 점 1/4)로 가볍게.
+ */
+export function particleCanvas(particles: Particle[], startDelay = 0, scale = 1) {
   if (!particles.length) return;
   let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
   for (const p of particles) for (const k of [0, .25, .5, .75, 1]) { const q = p.at(k); minX = Math.min(minX, q.x); minY = Math.min(minY, q.y); maxX = Math.max(maxX, q.x); maxY = Math.max(maxY, q.y); }
@@ -95,7 +102,8 @@ function particleCanvas(particles: Particle[], startDelay = 0) {
   // 캔버스는 만들 때 비용이 커서 다 쓴 것을 최대 3장까지 다시 쓴다
   const canvas = canvasPool.pop() ?? document.createElement('canvas');
   canvas.className = 'ko-fx-canvas'; canvas.setAttribute('aria-hidden', 'true');
-  canvas.width = Math.ceil(width); canvas.height = Math.ceil(height);
+  const res = Math.max(.25, Math.min(1, scale));
+  canvas.width = Math.ceil(width * res); canvas.height = Math.ceil(height * res);
   canvas.style.left = `${left}px`; canvas.style.top = `${top}px`; canvas.style.width = `${width}px`; canvas.style.height = `${height}px`;
   const ctx = canvas.getContext('2d'); if (!ctx) return;
   const total = Math.max(...particles.map(p => p.delay + p.life));
@@ -106,7 +114,9 @@ function particleCanvas(particles: Particle[], startDelay = 0) {
     const t0 = performance.now();
     const frame = (now: number) => {
       const t = now - t0;
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.setTransform(res, 0, 0, res, 0, 0);
       for (const p of particles) {
         const k = (t - p.delay) / p.life; if (k < 0 || k > 1) continue;
         const q = p.at(k), img = sprite(p.kind), w = img.width * q.s;
@@ -124,7 +134,7 @@ function particleCanvas(particles: Particle[], startDelay = 0) {
 const easeOut = (k: number) => 1 - (1 - k) * (1 - k);
 
 /** 4. 능력 발동: 금빛 테두리 + '발동' 꼬리표, 발동 표시 튐 */
-export function fxFired(rect: Rect, label: string, element?: HTMLElement | null, delay = 0) {
+export function fxFired(rect: Rect, label: string, element?: HTMLElement | null, delay = 0, step = 0) {
   const { reduced } = prefs();
   const box = el('ko-fx-fired', { left: `${rect.left - 3}px`, top: `${rect.top - 3}px`, width: `${rect.width + 6}px`, height: `${rect.height + 6}px` }, `<b>${label}</b>`);
   play(box, reduced ? [{ opacity: 1 }, { opacity: 0 }] : [
@@ -132,6 +142,8 @@ export function fxFired(rect: Rect, label: string, element?: HTMLElement | null,
   ], { duration: reduced ? 500 : 900, delay, easing: 'ease-out' });
   if (element) { window.setTimeout(() => { element.dataset.koFired = 'true'; window.setTimeout(() => { delete element.dataset.koFired; }, 700); }, delay); }
   if (!reduced) window.setTimeout(() => sound('vendor/hs-mixes/ability-cast.wav', 14), delay);
+  // 4차 14. 발동이 이어지면 '도·레·미'처럼 한 음씩 높아지는 틱 (발라트로식 연쇄 쾌감)
+  if (step > 0) window.setTimeout(() => { try { if (!document.hidden) audioManager.comboTick(step, 46); } catch { /* 소리 */ } }, delay);
 }
 
 /** 날아가는 작은 물체(카드·금화) 공통 */
@@ -389,7 +401,8 @@ export function runEventFx(list: EventFx[], at: FxLocator, baseDelay = 220) {
   for (const fx of list) {
     try {
       switch (fx.kind) {
-        case 'fired': { const r = at.card(fx.cardId); if (r) fxFired(r, fx.label, at.cardElement(fx.cardId), baseDelay + 140 * firedIndex++); break; }
+        case 'fired': { const r = at.card(fx.cardId); if (r) { const step = firedIndex++; fxFired(r, fx.label, at.cardElement(fx.cardId), baseDelay + 140 * step, step); } break; }
+        case 'ko': { const r = at.card(fx.cardId); if (r) koFromEffect(r, fx.excess, fx.from ?? null, baseDelay + 120); break; }
         case 'hand-gain': {
           const from = (fx.fromBoardCardId && at.card(fx.fromBoardCardId)) || (fx.sourceCardId && at.card(fx.sourceCardId)) || null;
           fxHandGain(from, at.handCard(fx.cardId) ?? at.hand(fx.playerId), baseDelay + 120); break;

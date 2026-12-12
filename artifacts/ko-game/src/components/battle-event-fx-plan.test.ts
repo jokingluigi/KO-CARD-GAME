@@ -71,3 +71,14 @@ test('필드를 다 비우면 싹쓸이, 키워드 생김/지워짐, 내 손패 
   assert.ok(fx.some(f => f.kind === 'deck-insert' && f.cardId === 'x'));
   assert.ok(fx.some(f => f.kind === 'deck-low' && f.count === 3));
 });
+
+test('4차: 기술 데미지로 쓰러진 카드만 K.O. 도장(전투로 쓰러진 카드는 공격 연출이 찍으므로 제외)', () => {
+  const victim = card('v', { ownerId: 'p2' }), fighter = card('f', { ownerId: 'p2' });
+  const fx = planEventFx([
+    { type: 'DAMAGE_DEALT', amount: 7, excessDamage: 5, reason: 'CARD_EFFECT', source: { type: 'CARD', cardInstanceId: 's' }, target: { type: 'CARD', cardInstanceId: 'v' } },
+    { type: 'CARD_RETIRED', playerId: 'p2', cardInstanceId: 'v' },
+    { type: 'DAMAGE_DEALT', amount: 4, reason: 'COMBAT', source: { type: 'CARD', cardInstanceId: 'a' }, target: { type: 'CARD', cardInstanceId: 'f' } },
+    { type: 'CARD_RETIRED', playerId: 'p2', cardInstanceId: 'f' },
+  ] as never, map(victim, fighter), map(card('v', { zone: 'GRAVE' }), card('f', { zone: 'GRAVE' })));
+  assert.deepEqual(fx.filter(f => f.kind === 'ko'), [{ kind: 'ko', cardId: 'v', excess: 5 }]);
+});

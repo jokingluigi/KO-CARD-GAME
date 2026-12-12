@@ -12,7 +12,8 @@ import { getActiveCardKeywords } from "../game/cards/granted-text";
 import { getCardRuntimeRulesText } from "../lib/card-display-state";
 import type { AttackAnimationState } from "./attack-animation-utils";
 import { readCombatPreferences } from './combat-preferences';
-import { combatTimeline, attackFrames, targetReactionFrames } from './battle-vfx-model';
+import { combatTimeline, attackFrames, targetReactionFrames, targetWeight, smearFrames } from './battle-vfx-model';
+import { artRecoil, overkillFling } from './hit-feel-4';
 
 import { audioManager } from '../audio/audio-manager';
 import { prefersReducedMotion } from "./presentation-config";
@@ -63,7 +64,10 @@ export function AttackAnimation({
   if(geometryRef.current.id!==animation.soundKey)geometryRef.current={id:animation.soundKey,value:animation.geometry};
   const { source, target } = geometryRef.current.value;
   const reduced = prefersReducedMotion();
-  const baseTimeline = combatTimeline(animation.currentAttack,animation.damage,animation.finishingBlow,reduced);
+  // 타격감 4차 9: 쓰러뜨리는 한 방은 멈춤을 0.06초 더 (화면 연출 시간만 늘어나고 결과와는 무관)
+  const kills = animation.targetKind==='CARD' && Boolean(animation.target) && animation.damage>0 && animation.damage>=(animation.target?.currentHealth??Infinity);
+  const plainTimeline = combatTimeline(animation.currentAttack,animation.damage,animation.finishingBlow,reduced);
+  const baseTimeline = kills && !reduced && !animation.finishingBlow ? {duration:plainTimeline.duration+60,impact:plainTimeline.impact,release:plainTimeline.release+60} : plainTimeline;
   const slow = slowMotion && !reduced;
   const timeline = slow
     ? { duration: Math.round(baseTimeline.duration*2.4 + 260), impact: Math.round(baseTimeline.impact*2.4), release: Math.round(baseTimeline.impact*2.4 + (baseTimeline.release-baseTimeline.impact)*2 + 260) }
@@ -103,7 +107,7 @@ export function AttackAnimation({
     let shudder:Animation|undefined;
     let healthPop:Animation|undefined;
     if (animation.finishingBlow) audioManager.duckForPresentation(.4, 500);
-    let soundPlayed=false,vacuumed=false;
+    let soundPlayed=false,vacuumed=false,inhaled=false;
     // 3차 5. 공격력 6 이상: 예비 동작 동안 주변이 어두워지고 공격자·대상에만 빛
     const closeSpot=animation.currentAttack>=6&&!document.hidden
       ? attackSpotlight(
@@ -130,6 +134,9 @@ export function AttackAnimation({
         // The struck card's own number sits under this portal's copy of it; show the badge on top.
         if(animation.targetKind==='CHAMPION'&&!championNode?.querySelector('.ko-sprite-visual'))spawnPortraitCracks(whiteNode??null,animation.damage);
         if(animation.targetKind==='CARD')spawnDamageBadge({x:target.left+target.width/2,y:target.top+target.height/2,damage:animation.damage,finisher:Boolean(animation.finishingBlow),reduced});
+        // 타격감 4차: 맞은 카드의 그림만 액자 안에서 출렁 / 남는 데미지가 5 이상이면 판 밖으로 튕겨 날아감
+        artRecoil(championNode?.querySelector<HTMLElement>('.ko-portrait-window')??targetRef.current,dx,dy,animation.damage);
+        if(kills&&animation.damage-(animation.target?.currentHealth??0)>=5)overkillFling(target,dx,dy,targetRef.current);
       }
       const burst=impactBurstProfile(animation.damage,Boolean(animation.finishingBlow),{flash:readCombatPreferences().flash,reduced});
       if(burst&&whiteNode)try{
@@ -144,7 +151,8 @@ export function AttackAnimation({
         // Uses the separate `translate` property so it stacks on the existing recoil transform.
         // Like a health gem taking a hit: the struck card's health number bulges and flashes.
         const health=whiteNode.querySelector<HTMLElement>('[data-card-stat="health"]');
-        if(health)healthPop=health.animate([{scale:'1',color:'#fff'},{offset:.12,scale:'1.75',color:'#fff',filter:'drop-shadow(0 0 6px #ff7a1a)'},{offset:.35,scale:'1.25',color:'#ff5a3a'},{scale:'1',filter:'none'}],{duration:hold+520,easing:'ease-out'});
+        // 데미지 색은 주황(빨간 피 색 금지 규칙)
+        if(health)healthPop=health.animate([{scale:'1',color:'#fff'},{offset:.12,scale:'1.75',color:'#fff',filter:'drop-shadow(0 0 6px #ff7a1a)'},{offset:.35,scale:'1.25',color:'#ff9a3c'},{scale:'1',filter:'none'}],{duration:hold+520,easing:'ease-out'});
         if(burst.shake>0)shudder=whiteNode.animate(shudderFrames(burst.shake,Math.max(4,Math.round(hold/16))).map(translate=>({translate,easing:'steps(1,end)'})),{duration:hold+40});
       }catch{}
       if(hapticsRef.current && animation.damage>0) {
@@ -198,7 +206,11 @@ export function AttackAnimation({
           const r=node.getBoundingClientRect();
           return Math.abs(r.left+r.width/2-(target.left+target.width/2))<r.width/2 && Math.abs(r.top+r.height/2-(target.top+target.height/2))<r.height/2;
         });
-    const targetMotion=championNode?.querySelector(".ko-sprite-visual")?undefined:animate(championNode??targetRef.current,targetReactionFrames(dx,dy,animation.damage,timeline,reduced));
+    // 4차 8·10: 체력이 큰 선수는 덜 밀리고, 기울기는 매번 조금씩 다르게
+    const targetMotion=championNode?.querySelector(".ko-sprite-visual")?undefined:animate(championNode??targetRef.current,targetReactionFrames(dx,dy,animation.damage,timeline,reduced,targetWeight(animation.targetKind,animation.target?.currentHealth),.7+Math.random()*.6));
+    // 4차 8(새 목록): 공격 카드가 가장 빠른 순간 길쭉 → 부딪히며 납작
+    let smear:Animation|undefined;
+    if(!reduced)try{smear=element?.animate(smearFrames(dx,dy,timeline,animation.currentAttack),{duration,fill:'both',easing:'linear'});}catch{}
     // Committed attack only: a short visual focus during existing anticipation,
     // without moving hit areas or adding any timing to the battle.
     const focusNode=championNode?.querySelector<HTMLElement>('.ko-portrait-window')??targetRef.current;
@@ -216,6 +228,8 @@ export function AttackAnimation({
         movementPlayed=true;
         audioManager.playImpactOverlay(import.meta.env.BASE_URL+"sfx/combat-movement.wav", 22, 4);
       }
+      // 4차 15. 공격력 6 이상: 맞기 직전 '숨 들이마시는' 바람 소리가 차오른다
+      if(!inhaled&&animation.currentAttack>=6&&!reduced&&!document.hidden&&time>=impactDelay-360&&time<impactDelay-60){inhaled=true;try{audioManager.inhale(Math.max(150,impactDelay-time),62,Math.max(-.6,Math.min(.6,(contactX/Math.max(1,window.innerWidth)-.5)*1.2)));}catch{/* 소리 */}}
       // 2. 큰 타격 직전 음악이 확 줄었다가(진공) 맞는 순간 돌아온다
       if(!vacuumed&&!animation.finishingBlow&&time>=impactDelay-120&&time<impactDelay){vacuumed=true;preImpactVacuum(animation.damage);}
       // 1. 휴대폰 소리 지연만큼 '퍽' 소리를 먼저
@@ -238,7 +252,7 @@ export function AttackAnimation({
       closeSpot();
       cancelAnimationFrame(frame);
       if(motion){motion.onfinish=null;motion.cancel();}
-      targetMotion?.cancel();hush?.cancel();focus?.cancel();whiteout?.cancel();shudder?.cancel();lift?.cancel();healthPop?.cancel();
+      targetMotion?.cancel();smear?.cancel();hush?.cancel();focus?.cancel();whiteout?.cancel();shudder?.cancel();lift?.cancel();healthPop?.cancel();
       document.removeEventListener('visibilitychange',hidden);
       window.removeEventListener('resize',complete);
       window.removeEventListener('ko-combat-preferences',complete);

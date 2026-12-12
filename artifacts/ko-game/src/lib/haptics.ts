@@ -1,6 +1,9 @@
 /**
  * 진동(햅틱) 한 곳 모음.
- * - 휴대폰: navigator.vibrate (안드로이드 크롬·앱). 아이폰 웹은 기기가 막아 두어 진동이 없다.
+ * - 휴대폰: navigator.vibrate (안드로이드 크롬·앱).
+ * - 아이폰(사파리 18 이상): navigator.vibrate 가 없다. 대신 '스위치 모양 체크박스'를 누르면 기기가 '톡' 진동을 내는
+ *   점을 이용해, 숨겨 둔 스위치를 코드로 눌러 준다(공개된 방법을 참고해 직접 작성). 세기·길이는 못 바꾸므로
+ *   진동 패턴의 '굵은 박자 수'만큼(최대 3번) 톡톡 울린다. 화면을 누른 직후에만 되는 기기도 있다(최선 노력).
  * - 게임패드(엑스박스·듀얼센스 등): 양쪽 모터를 세기·길이를 다르게 울린다 (PC 크롬·데스크톱 앱).
  * 설정의 "진동" 끄기(ko-match-haptics=off)를 따른다.
  */
@@ -19,7 +22,8 @@ export type HapticKind =
   | "reward"       // 보상 받기
   | "rareReveal"   // 에픽 공개
   | "legendReveal" // 전설·챔피언 공개
-  | "menu";        // 메뉴 버튼
+  | "menu"         // 메뉴 버튼
+  | "aim";         // 조준이 '잡을 수 있는' 대상에 걸림
 
 /** 휴대폰: [진동, 쉼, 진동, ...] (ms) */
 const PHONE: Record<HapticKind, number | number[]> = {
@@ -42,6 +46,7 @@ const PHONE: Record<HapticKind, number | number[]> = {
   rareReveal: [40, 40, 80],
   legendReveal: [60, 50, 60, 50, 260],
   menu: 6,
+  aim: 12,
 };
 
 /** 게임패드: [시작ms, 길이ms, 강한모터, 약한모터] 묶음 */
@@ -76,6 +81,38 @@ export function hapticsEnabled(): boolean {
 
 const lastAt = new Map<HapticKind, number>();
 
+/** 아이폰 '톡' 횟수: 패턴에서 50ms 이상인 굵은 박자만 센다(최소 1, 최대 3). */
+export function iosTapCount(pattern: number | number[]) {
+  const pulses = (Array.isArray(pattern) ? pattern : [pattern]).filter((_, i) => i % 2 === 0);
+  return Math.max(1, Math.min(3, pulses.filter((ms) => ms >= 50).length));
+}
+
+let iosSwitch: HTMLLabelElement | null = null;
+function iosCapable() {
+  if (typeof navigator === "undefined" || typeof document === "undefined") return false;
+  if (typeof navigator.vibrate === "function") return false;
+  const ua = navigator.userAgent || "";
+  return /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && (navigator.maxTouchPoints || 0) > 1);
+}
+function iosTap(count: number) {
+  try {
+    if (!iosSwitch || !iosSwitch.isConnected) {
+      const label = document.createElement("label");
+      label.setAttribute("aria-hidden", "true");
+      label.style.cssText = "position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0;pointer-events:none";
+      const input = document.createElement("input");
+      input.type = "checkbox";
+      input.setAttribute("switch", "");
+      input.tabIndex = -1;
+      label.appendChild(input);
+      document.body.appendChild(label);
+      iosSwitch = label;
+    }
+    const label = iosSwitch;
+    for (let i = 0; i < count; i++) window.setTimeout(() => { try { label.click(); } catch { /* 무시 */ } }, i * 70);
+  } catch { /* 진동이 없는 기기 */ }
+}
+
 type Actuator = { playEffect?: (type: string, params: Record<string, number>) => Promise<unknown>; reset?: () => void };
 
 function padRumble(kind: HapticKind) {
@@ -100,6 +137,7 @@ export function haptic(kind: HapticKind, options: { force?: boolean } = {}) {
   lastAt.set(kind, now);
   try {
     if (typeof navigator.vibrate === "function" && window.matchMedia?.("(pointer: coarse)").matches) navigator.vibrate(PHONE[kind]);
+    else if (iosCapable() && kind !== "menu") iosTap(iosTapCount(PHONE[kind]));
   } catch { /* 진동이 없는 기기 */ }
   try { padRumble(kind); } catch { /* 게임패드 없음 */ }
 }

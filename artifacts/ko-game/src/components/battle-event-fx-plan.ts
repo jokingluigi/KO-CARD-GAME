@@ -37,7 +37,9 @@ export type EventFx =
   | { kind: 'deck-insert'; cardId: string; playerId: string; fromCardId?: string }
   | { kind: 'grave'; playerId: string }
   | { kind: 'deck-low'; playerId: string; count: number }
-  | { kind: 'board-clear'; victimId: string; count: number };
+  | { kind: 'board-clear'; victimId: string; count: number }
+  /** 4차 5. 기술(효과) 데미지로 쓰러뜨림 → K.O. 도장 + 처치음 (전투 공격은 공격 연출에서 따로 찍는다) */
+  | { kind: 'ko'; cardId: string; excess: number; from?: { x: number; y: number } };
 
 const RESOURCE_ONLY = new Set(['TURN_REFRESH', 'TURN_ENDED', 'CARD_COST', 'PLAY_FROM_HAND', 'CARD_EFFECT_COST', 'CHAMPION_ABILITY_COST']);
 const LEAVE = new Set(['CARD_RETIRED', 'CARD_DESTROYED']);
@@ -63,6 +65,8 @@ export function planEventFx(events: readonly GameEvent[], before: ReadonlyMap<st
   const fired = new Set<string>();
   const generatedSource = new Map<string, string>();
   const victims = new Map<string, number>();
+  const effectKills = new Map<string, number>();
+  const combatHit = new Set<string>();
 
   for (const event of events) {
     const id = event.cardInstanceId;
@@ -112,6 +116,11 @@ export function planEventFx(events: readonly GameEvent[], before: ReadonlyMap<st
         if (event.playerId) fx.push({ kind: 'surrender', playerId: event.playerId });
         break;
       case 'DAMAGE_DEALT':
+        // 효과 데미지를 맞은 카드를 기억했다가, 같은 묶음에서 쓰러지면 K.O. (전투로 맞은 카드는 공격 연출이 따로 찍는다)
+        if (event.target?.type === 'CARD' && event.target.cardInstanceId && (event.amount ?? 0) > 0) {
+          if (event.reason === 'COMBAT') combatHit.add(event.target.cardInstanceId);
+          else effectKills.set(event.target.cardInstanceId, Math.max(effectKills.get(event.target.cardInstanceId) ?? 0, event.excessDamage ?? 0));
+        }
         if ((event.excessDamage ?? 0) >= 3) fx.push({ kind: 'overkill', excess: event.excessDamage!,
           cardId: event.target?.type === 'CARD' ? event.target.cardInstanceId : undefined,
           playerId: event.target?.type === 'PLAYER' ? event.target.playerId : undefined });
@@ -121,6 +130,7 @@ export function planEventFx(events: readonly GameEvent[], before: ReadonlyMap<st
         const card = before.get(id);
         const owner = event.playerId ?? card?.ownerId;
         if (owner) victims.set(owner, (victims.get(owner) ?? 0) + 1);
+        if (effectKills.has(id) && !combatHit.has(id)) { fx.push({ kind: 'ko', cardId: id, excess: effectKills.get(id)! }); effectKills.delete(id); }
         if (keywordsOf(card).includes('WANTED') && !card?.isSilenced && owner) {
           const killer = event.sourceContext?.sourcePlayerId;
           if (killer && killer !== owner) fx.push({ kind: 'wanted', cardId: id, rewardPlayerId: killer });

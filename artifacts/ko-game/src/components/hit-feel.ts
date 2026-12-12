@@ -4,6 +4,7 @@ import { juiceSound } from './battle-juice';
 import './hit-feel.css';
 import { audience, shout } from './audience-bus';
 import { viewportHeight, viewportWidth } from "../lib/viewport-size";
+import { killConfirm, quakeDustCanvas } from './hit-feel-4';
 
 /**
  * 타격감 2차 (화면·소리 연출 전용 — 게임 규칙·카드 정보와 무관).
@@ -87,7 +88,7 @@ export function spawnKoStamp(x: number, y: number) {
   if (!live()) return;
   const now = Date.now();
   // 광역으로 여러 장이 한꺼번에 쓰러지면 소리는 한 번만
-  if (now - lastKo > 250) { juiceSound(SYN('ko-bell.mp3'), 34, 3, x); if (Math.random() < .7) shout('ko'); audience({ type: 'hype', amount: 1 }); }
+  if (now - lastKo > 250) { juiceSound(SYN('ko-bell.mp3'), 34, 3, x); killConfirm(x); if (Math.random() < .7) shout('ko'); audience({ type: 'hype', amount: 1 }); }
   lastKo = now;
   const { reduced } = prefs();
   const el = layer('kh-ko', { left: px(x), top: px(y) }, '<b>K.O.</b>');
@@ -261,19 +262,8 @@ export function arenaQuake(damage: number, finisher = false) {
     ], { duration: 520, delay: 60, easing: 'steps(1,end)' });
   }
   if (reduced) return;
-  const count = low ? 10 : finisher ? 34 : 22;
-  for (let i = 0; i < count; i++) {
-    const big = Math.random() < .25;
-    const speck = layer(`kh-dust${big ? ' kh-dust--chunk' : ''}`, { left: `${Math.random() * 100}%` });
-    const fall = viewportHeight() * (.35 + Math.random() * .55);
-    const drift = (Math.random() - .5) * 60;
-    play(speck, [
-      { opacity: 0, transform: 'translate(0,-12px) rotate(0deg)' },
-      { opacity: .95, transform: `translate(${drift * .1}px,${fall * .08}px) rotate(40deg)`, offset: .08 },
-      { opacity: .85, transform: `translate(${drift * .6}px,${fall * .6}px) rotate(220deg)`, offset: .7 },
-      { opacity: 0, transform: `translate(${drift}px,${fall}px) rotate(320deg)` },
-    ], { duration: 900 + Math.random() * 900, delay: 120 + Math.random() * 500, easing: 'cubic-bezier(.45,0,.9,.6)' });
-  }
+  // 4차: 먼지 22~34개를 DOM 조각으로 따로 붙이면 가장 큰 타격 순간에 휴대폰이 끊겼다 → 캔버스 한 장(절반 해상도)에 그린다
+  quakeDustCanvas(low ? 10 : finisher ? 34 : 22);
 }
 
 // ─────────────────────────────── 3차 5. 큰 공격 직전 집중 조명 (공격력 6 이상)

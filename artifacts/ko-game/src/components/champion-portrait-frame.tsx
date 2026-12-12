@@ -6,6 +6,7 @@ import { MotionNumber } from "./presentation-motion";
 import { displayHealth } from "./match-display-utils";
 import "./champion-portrait-frame.css";
 import { spawnHealthChunk } from "./hit-feel";
+import { rollDuration } from "../lib/rolling-number";
 
 /** HUD chrome inside the existing champion target; never intercepts input. */
 export function ChampionPortraitFrame({
@@ -19,6 +20,7 @@ export function ChampionPortraitFrame({
   maxHealth: number;
   awakened?: boolean;
 }) {
+  const rolled = useRollingNumber(health);
   return (
     <>
       <div className="ko-portrait-arch" aria-hidden="true" />
@@ -69,13 +71,38 @@ export function ChampionPortraitFrame({
       >
         <span className="ko-portrait-health__label">체력</span>
         <span className="ko-portrait-health__value font-display">
-          <MotionNumber value={health} format={displayHealth} motion="color" />
+          <MotionNumber value={health} format={() => displayHealth(rolled)} motion="color" />
           <small> / {maxHealth}</small>
         </span>
         <HealthTrack health={health} maxHealth={maxHealth} />
       </div>
     </>
   );
+}
+
+/**
+ * 타격감 4차 2: 체력 숫자가 한 번에 바뀌지 않고 '30, 29, 28… 22'처럼 빠르게 굴러 내려간다(발라트로식).
+ * 크게 깎일수록 조금 더 오래(최대 0.7초). 화면 읽기(aria-label)는 언제나 진짜 값을 쓴다.
+ */
+function useRollingNumber(value: number) {
+  const [shown, setShown] = useState(value);
+  const from = useRef(value);
+  useEffect(() => {
+    const start = from.current;
+    from.current = value;
+    const duration = rollDuration(start, value);
+    if (!Number.isFinite(start) || !Number.isFinite(value) || duration <= 0 || prefersReducedMotion()) { setShown(value); return; }
+    const t0 = performance.now();
+    let frame = 0;
+    const step = (now: number) => {
+      const k = Math.min(1, (now - t0) / duration), e = 1 - Math.pow(1 - k, 3);
+      setShown(Math.round(start + (value - start) * e));
+      if (k < 1) frame = requestAnimationFrame(step);
+    };
+    frame = requestAnimationFrame(step);
+    return () => { cancelAnimationFrame(frame); setShown(value); };
+  }, [value]);
+  return shown;
 }
 
 function HealthTrack({

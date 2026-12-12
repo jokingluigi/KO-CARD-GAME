@@ -12,7 +12,7 @@ const readMode=()=>{try{return parseShakeMode(window.localStorage.getItem(SHAKE_
 export function useScreenImpactManager(container:RefObject<HTMLDivElement|null>,cancelCamera:()=>void){
  const [mode,setPreference]=useState<ShakeMode>(readMode),modeRef=useRef(mode);
  const [impact,setImpact]=useState<ScreenImpact|null>(null);
- const current=useRef<{event:ScreenImpact;until:number}|null>(null),motions=useRef<Animation[]>([]);
+ const current=useRef<{event:ScreenImpact;until:number;duration:number}|null>(null),motions=useRef<Animation[]>([]);
  // Board hops outlive the camera shake, so they are tracked apart from it.
  const hops=useRef<Animation[]>([]);
  const timer=useRef<ReturnType<typeof setTimeout>|null>(null),seen=useRef<string[]>([]);
@@ -31,10 +31,22 @@ export function useScreenImpactManager(container:RefObject<HTMLDivElement|null>,
   if(event.profile.tier==='NONE'||document.hidden||seen.current.includes(event.id))return false;
   seen.current=[...seen.current,event.id].slice(-96);
   const active=current.current;
-  if(active&&performance.now()<active.until&&(impactRank(active.event.profile)>impactRank(event.profile)||(impactRank(active.event.profile)===impactRank(event.profile)&&active.event.profile.amplitude>event.profile.amplitude)))return false;
+  // 타격감 4차 7: 흔들리는 중에 또 맞으면 버리지 않고 '쌓는다'(GDC Eiserloh의 충격 누적 방식을 단순화).
+  // 남아 있는 흔들림(시간이 지날수록 줄어듦)과 새 충격을 에너지처럼 합치되, 큰 쪽의 1.6배·화면 한도를 넘지 않는다.
+  const now=performance.now();
+  if(active&&now<active.until){
+   const strongerActive=impactRank(active.event.profile)>impactRank(event.profile)||(impactRank(active.event.profile)===impactRank(event.profile)&&active.event.profile.amplitude>event.profile.amplitude);
+   const remain=Math.max(0,Math.min(1,(active.until-now)/Math.max(1,active.duration)));
+   const carried=active.event.profile.amplitude*remain,fresh=event.profile.amplitude;
+   const merged=Math.min(42,Math.hypot(carried,fresh),Math.max(carried,fresh)*1.6);
+   if(strongerActive){
+    if(merged<=active.event.profile.amplitude*1.05)return false;
+    event={...active.event,id:event.id,x:event.x,y:event.y,direction:event.direction??active.event.direction,nearby:false,profile:{...active.event.profile,amplitude:merged}};
+   }else if(merged>fresh)event={...event,profile:{...event.profile,amplitude:merged}};
+  }
   clear();
   const reduced=prefersReducedMotion(),multiplier=impactMultiplier(readCombatPreferences().intensity),profile=effectiveImpact({...event.profile,amplitude:event.profile.amplitude*multiplier,wave:event.profile.wave*multiplier},{width:viewportWidth(),height:viewportHeight()},modeRef.current,reduced);
-  current.current={event,until:performance.now()+profile.duration};
+  current.current={event,until:performance.now()+profile.duration,duration:profile.duration};
   const stage=container.current?.querySelector<HTMLElement>('.ko-game-stage'),background=container.current?.querySelector<HTMLElement>('.ko-cinematic-background');
   const animate=(node:HTMLElement|null|undefined,frames:Keyframe[],duration:number)=>{
    if(!node?.animate)return;try{motions.current.push(node.animate(frames,{duration,easing:'linear'}));}catch{/* Always fall back to the finite overlay. */}

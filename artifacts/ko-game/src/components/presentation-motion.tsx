@@ -82,10 +82,10 @@ export function MotionNumber({value,className='',format=(n:number)=>String(n),pa
     ?value>previousValue
      ?[{scale:'1',textShadow:'0 0 0 transparent'},{scale:'1.55',color:'#ffe27a',textShadow:'0 0 10px #ffb52e,0 0 2px #3d2a06',offset:.25},{scale:'1',textShadow:'0 0 0 transparent'}]
      :[{scale:'1',opacity:1},{scale:'.82',opacity:.6,offset:.3},{scale:'1',opacity:1}]
-   // Hearthstone-style: a buff swells green, a loss punches red and shakes.
+   // Hearthstone-style: a buff swells green, a loss punches orange and shakes (데미지는 주황 — 빨간 피 색 금지).
    :value>previousValue
     ?[{scale:'1',translate:'0px 0px',textShadow:'0 0 0 transparent'},{scale:'1.65',translate:'0px -3px',color:cb?'#7cc4ff':'#8dff8a',textShadow:cb?'0 0 8px #2f8cff,0 0 2px #061a3d':'0 0 8px #3ddc5a,0 0 2px #0a3d14',offset:.22},{scale:'1.15',translate:'0px 0px',color:cb?'#7cc4ff':'#8dff8a',offset:.6},{scale:'1',translate:'0px 0px',textShadow:'0 0 0 transparent'}]
-    :[{scale:'1',translate:'0px 0px',textShadow:'0 0 0 transparent'},{scale:'1.5',translate:'-2px 0px',color:cb?'#ffa23c':'#ff5a46',textShadow:cb?'0 0 8px #ff8a00,0 0 2px #3d1f00':'0 0 8px #ff2a1a,0 0 2px #3d0a0a',offset:.16},{scale:'1.3',translate:'2px 0px',color:cb?'#ffa23c':'#ff5a46',offset:.3},{scale:'1.12',translate:'-1px 0px',color:cb?'#ffb866':'#ff7a66',offset:.5},{scale:'1',translate:'0px 0px',textShadow:'0 0 0 transparent'}];
+    :[{scale:'1',translate:'0px 0px',textShadow:'0 0 0 transparent'},{scale:'1.5',translate:'-2px 0px',color:cb?'#ffa23c':'#ff8a3c',textShadow:cb?'0 0 8px #ff8a00,0 0 2px #3d1f00':'0 0 8px #ff6a10,0 0 2px #3d1a05',offset:.16},{scale:'1.3',translate:'2px 0px',color:cb?'#ffa23c':'#ff8a3c',offset:.3},{scale:'1.12',translate:'-1px 0px',color:cb?'#ffb866':'#ffa866',offset:.5},{scale:'1',translate:'0px 0px',textShadow:'0 0 0 transparent'}];
   // Dense HUD numbers keep their allocated row; color still communicates gain/loss.
   const animation=animatePresentation(element.current,
    motion==='color'?frames.map(({scale:_scale,translate:_translate,...frame})=>frame):frames,

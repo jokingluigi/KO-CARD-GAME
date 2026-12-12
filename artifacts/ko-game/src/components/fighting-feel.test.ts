@@ -46,3 +46,18 @@ test("prevented damage is not amplified by printed attack and preferences tolera
   assert.ok(impactMultiplier("STANDARD") < impactMultiplier("STRONG"));
   assert.ok(impactMultiplier("STRONG") < impactMultiplier("EXTREME"));
 });
+
+test('4차: 무게·스미어·체력 굴림 — 무거운 선수는 덜 밀리고, 스미어는 순서대로, 1 깎이면 굴리지 않는다', async () => {
+  const { targetWeight, smearFrames } = await import('./battle-vfx-model');
+  const { rollDuration } = await import('../lib/rolling-number');
+  const t = combatTimeline(6, 6);
+  const light = targetReactionFrames(0, -200, 6, t, false, targetWeight('CARD', 1));
+  const heavy = targetReactionFrames(0, -200, 6, t, false, targetWeight('CARD', 12));
+  const push = (f: Keyframe[]) => Math.abs(Number(String(f[4].transform).match(/translate3d\([^,]+,(-?[\d.]+)px/)?.[1]));
+  assert.ok(push(light) > push(heavy));
+  const s = smearFrames(0, -200, t, 6), offsets = s.map((f) => Number(f.offset));
+  assert.deepEqual(offsets, [...offsets].sort((a, b) => a - b));
+  assert.equal(s.at(-1)?.scale, '1 1');
+  assert.equal(rollDuration(10, 9), 0);
+  assert.ok(rollDuration(30, 22) > 0 && rollDuration(30, 0) <= 700);
+});

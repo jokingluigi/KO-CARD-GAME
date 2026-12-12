@@ -1,0 +1,31 @@
+/* 타격감 4차 (hit-feel-4.ts). transform·opacity만 움직인다. */
+
+/* 기술 데미지 맞은 카드 순간 번쩍 (카드 크기 작은 조각이라 가볍다) */
+.kh4-flash{position:fixed;z-index:213;pointer-events:none;border-radius:8px;
+  background:radial-gradient(ellipse at 50% 45%,rgba(255,246,226,.95) 0%,rgba(255,196,120,.75) 45%,rgba(255,140,40,.25) 80%,rgba(255,120,30,0) 100%)}
+
+/* 내가 맞은 쪽 가장자리 주황 띠 */
+.kh4-edge{position:fixed;z-index:212;pointer-events:none}
+.kh4-edge--top{left:0;right:0;top:0;height:22vh;background:linear-gradient(to bottom,rgba(255,138,40,.6),rgba(255,110,20,.18) 45%,rgba(255,110,20,0))}
+.kh4-edge--bottom{left:0;right:0;bottom:0;height:22vh;background:linear-gradient(to top,rgba(255,138,40,.6),rgba(255,110,20,.18) 45%,rgba(255,110,20,0))}
+.kh4-edge--left{top:0;bottom:0;left:0;width:22vw;background:linear-gradient(to right,rgba(255,138,40,.6),rgba(255,110,20,.18) 45%,rgba(255,110,20,0))}
+.kh4-edge--right{top:0;bottom:0;right:0;width:22vw;background:linear-gradient(to left,rgba(255,138,40,.6),rgba(255,110,20,.18) 45%,rgba(255,110,20,0))}
+
+/* 넘치게 맞은 카드 잔상이 날아감 */
+.kh4-fling{position:fixed;z-index:214;pointer-events:none;border-radius:8px;overflow:hidden;
+  background:#1a1410;border:2px solid #c9a25a;box-shadow:0 8px 18px rgba(0,0,0,.5)}
+.kh4-fling img{width:100%;height:100%;object-fit:cover;display:block;opacity:.92}
+
+/* 이번 턴 총 데미지 */
+.kh4-tally{position:fixed;z-index:216;pointer-events:none;right:10px;top:40%;display:flex;flex-direction:column;align-items:center;
+  min-width:64px;padding:5px 10px 6px;border:1px solid #b89a5a;border-radius:10px;background:rgba(10,8,6,.86);color:#e9d6a6;
+  transform-origin:50% 50%;contain:layout paint style}
+.kh4-tally b{will-change:transform}
+.kh4-tally small{font-size:10px;line-height:1.2;letter-spacing:.02em;color:#bfa978}
+.kh4-tally b{display:block;font-size:26px;line-height:1.05;font-weight:900;color:#ffb35a;font-variant-numeric:tabular-nums}
+.kh4-tally[data-big="true"]{border-color:#e0b85e}
+.kh4-tally[data-big="true"] b{color:#ffcf6a;font-size:30px}
+/* 휴대폰: 상대 챔피언 오른쪽 빈자리(덱·묘지 아래). 턴 바·카드 칸을 가리지 않게 */
+@media (max-width:767px){.kh4-tally{top:96px;right:8px;min-width:58px;padding:4px 8px 5px}.kh4-tally b{font-size:22px}.kh4-tally[data-big="true"] b{font-size:26px}}
+/* PC: 판 위쪽 가운데(덱 아이콘 아래 빈 나무 바닥). 챔피언·카드를 가리지 않는다 */
+@media (min-width:1024px){.kh4-tally{right:auto;left:50%;top:46px;width:150px;margin-left:-75px;flex-direction:row;justify-content:center;align-items:baseline;gap:6px;padding:4px 12px}.kh4-tally b{font-size:24px}.kh4-tally[data-big="true"] b{font-size:28px}}

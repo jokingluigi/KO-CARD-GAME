@@ -3,6 +3,7 @@ import {impactAudioPriority} from "./impact-audio-policy";
 import {externalSound} from './external-assets';
 import type { MusicContext } from './music-route';
 import { acceptsSound } from '../components/presentation-policy';
+import { WebAudioSfx } from './web-audio-sfx';
 
 export const AUDIO_STINGER_DURATION = 10;
 export const AUDIO_FADE_IN_DURATION = 0.5;
@@ -39,7 +40,7 @@ function hasBrowserAudio() {
   return typeof window !== "undefined" && typeof Audio !== "undefined";
 }
 
-export type SfxOptions = { pan?: number; pitch?: number };
+export type SfxOptions = { pan?: number; pitch?: number; reverb?: number };
 
 class AudioManager {
   private attackRevision = 0;
@@ -239,6 +240,10 @@ class AudioManager {
     const revision=this.attackRevision;
     this.soundPriority = priority; this.soundUntil = Date.now() + (priority === 9 ? 650 : 180);
     this.duckBgmForImpact(url.includes('combat-finisher') ? 0.28 : 0.66, url.includes('combat-finisher') ? 650 : 270);
+    const bufferUrl=externalSound(url);
+    const bufferRate=Math.max(0.8, Math.min(1.25, pitch === 1 ? 1 + (Math.random() - .5) * .07 : pitch));
+    // 미리 풀어 둔 소리가 있으면 즉시(지연 없이) 튼다. 없으면 예전 방식.
+    if (this.fxBank.play(bufferUrl, { level: safeVolume(volume * this.sfxVolume / 100), pitch: bufferRate, reverb: /finisher|10-plus/.test(url) ? .22 : /6-9/.test(url) ? .12 : 0 })) { this.attackAudio = null; return; }
     try {
       const assetUrl=externalSound(url);
       const audio = this.cachedAttackAudio.get(assetUrl) ?? new Audio(assetUrl);
@@ -261,8 +266,10 @@ class AudioManager {
 
   preloadAttackSounds(urls: string[]) {
     if (!hasBrowserAudio()) return;
+    this.ensureSpatial();
     for (const requestedUrl of urls) {
       const url=externalSound(requestedUrl);
+      void this.fxBank.load(url);
       if (this.cachedAttackAudio.has(url)) continue;
       const audio = new Audio(url);
       audio.preload = 'auto';
@@ -279,6 +286,8 @@ class AudioManager {
   /** One-shot layer that does not cut off the ongoing finishing blow. */
   playImpactOverlay(url: string, volume: number, priority = 4, options: SfxOptions = {}) {
     if (!hasBrowserAudio() || !url || !acceptsSound(this.soundPriority, this.soundUntil, priority, Date.now())) return;
+    const bufferUrl = externalSound(url);
+    if (this.fxBank.play(bufferUrl, { level: safeVolume(volume * this.sfxVolume / 100), pan: options.pan, pitch: this.variationRate(url, options.pitch), reverb: options.reverb })) return;
     if (this.overlays.size >= 4) { const oldest = this.overlays.values().next().value; oldest?.pause(); if (oldest) this.overlays.delete(oldest); }
     const audio = new Audio(externalSound(url));
     this.overlays.add(audio);
@@ -292,15 +301,54 @@ class AudioManager {
   }
 
   /** Repeated hits never sound identical: impacts get a small random pitch drift. */
-  private applyVariation(audio: HTMLAudioElement, url: string, pitch?: number) {
+  private variationRate(url: string, pitch?: number) {
     const varied = /combat-|impact-|armor|card-destroy|board-knock|combo-hit|coin-tick/.test(url);
-    const rate = (pitch ?? 1) * (varied ? 1 + (Math.random() - .5) * .09 : 1);
+    return (pitch ?? 1) * (varied ? 1 + (Math.random() - .5) * .09 : 1);
+  }
+
+  private applyVariation(audio: HTMLAudioElement, url: string, pitch?: number) {
+    const rate = this.variationRate(url, pitch);
     if (rate === 1) return;
     try { (audio as HTMLAudioElement & { preservesPitch?: boolean }).preservesPitch = false; } catch { /* optional */ }
     audio.playbackRate = Math.max(.7, Math.min(1.6, rate));
   }
 
   private spatial: AudioContext | null = null;
+  /** 타격음을 미리 풀어 두고 즉시 트는 Web Audio 엔진 (web-audio-sfx.ts). */
+  private fxBank = new WebAudioSfx(() => this.spatial);
+
+  /** 타격 효과음 파일을 미리 받아 풀어 둔다(대전 시작 때 한 번). */
+  preloadImpactBuffers(urls: string[]) {
+    if (typeof window === 'undefined') return;
+    this.ensureSpatial();
+    for (const url of urls) void this.fxBank.load(externalSound(url));
+  }
+
+  private sfxLevel(level: number) { return safeVolume(level * this.sfxVolume / 100); }
+
+  /** 큰 타격 직후 귀가 멍해졌다 돌아오는 느낌: 효과음은 먹먹하게, 배경음악은 푹 꺼졌다 차오른다. */
+  muffle(ms: number, depth = 1) {
+    this.fxBank.muffle(ms, depth);
+    this.duckBgmForImpact(Math.max(.25, .6 - depth * .3), ms);
+  }
+
+  /** 연타·연쇄 '틱' (step 이 클수록 높은 음). 소리 파일 없이 코드로 만든다. */
+  comboTick(step: number, level = 70, pan = 0) {
+    if (this.sfxVolume <= 0) return;
+    this.fxBank.tick(step, this.sfxLevel(level), pan);
+  }
+
+  /** 처치 확인 '퉁' (쇠 소리 없음). */
+  killThump(level = 80, pan = 0, heavy = false) {
+    if (this.sfxVolume <= 0) return;
+    this.fxBank.thump(this.sfxLevel(level), pan, heavy);
+  }
+
+  /** 큰 공격 직전 '숨 들이마시기'. ms 뒤에 맞는다. */
+  inhale(ms: number, level = 70, pan = 0) {
+    if (this.sfxVolume <= 0) return;
+    this.fxBank.inhale(ms, this.sfxLevel(level), pan);
+  }
   /** Left-side hits come from the left speaker. Only once audio is unlocked; otherwise plays centred. */
   private routePanned(audio: HTMLAudioElement, pan: number | undefined, level: number) {
     if (pan === undefined || !Number.isFinite(pan) || Math.abs(pan) < .04) return false;
@@ -365,6 +413,7 @@ class AudioManager {
     this.attackRevision++;this.attackCleanup?.();this.attackCleanup=null;
     this.soundPriority = 0; this.soundUntil = 0;
     for (const audio of this.overlays) audio.pause(); this.overlays.clear();
+    this.fxBank.stopAll();
     if (!this.attackAudio) return;
     this.attackAudio.pause();
     this.attackAudio.currentTime = 0;
@@ -403,6 +452,7 @@ class AudioManager {
   /** 3차 7. 결정타 직후 정적: 배경음악·효과음을 잠깐 완전히 끊었다가 되돌린다. delay 뒤 시작, ms 동안. */
   hushAll(ms: number, delay = 0) {
     if (typeof window === 'undefined') return;
+    this.fxBank.hush(ms, delay);
     window.setTimeout(() => {
       this.duckBgmForImpact(0.001, ms);
       const muted: Array<[HTMLAudioElement, number]> = [];

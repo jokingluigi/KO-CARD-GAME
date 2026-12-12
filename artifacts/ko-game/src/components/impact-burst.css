@@ -179,3 +179,24 @@
   0%   { opacity: .9; transform: scale(.3); border-width: 10px; }
   100% { opacity: 0; transform: scale(1); border-width: 1px; }
 }
+
+/* 타격감 4차 4·10: 데미지 숫자는 매번 살짝 다른 각도로, 큰 숫자(6 이상)는 떨리며 맞은 반대쪽으로 튕겨 나간다 */
+.presentation-feedback.presentation-feedback--damage .presentation-feedback__label { rotate: var(--dn-tilt, 0deg); }
+.presentation-feedback.presentation-feedback--damage[data-impact="heavy"] .presentation-feedback__label,
+.presentation-feedback.presentation-feedback--damage[data-impact="finisher"] .presentation-feedback__label {
+  animation-name: ko-damage-badge-knock;
+}
+@keyframes ko-damage-badge-knock {
+  0%   { transform: translate(0, 0) scale(.4); }
+  16%  { transform: translate(0, 0) scale(1.28); }
+  22%  { transform: translate(3px, -2px) scale(1.2); }
+  28%  { transform: translate(-3px, 2px) scale(1.12); }
+  34%  { transform: translate(2px, 1px) scale(1.04); }
+  42%  { transform: translate(calc(var(--presentation-source-x, 0px) * -.05), calc(var(--presentation-source-y, 0px) * -.05 - 6px)) scale(.96); }
+  60%, 100% { transform: translate(calc(var(--presentation-source-x, 0px) * -.08), calc(var(--presentation-source-y, 0px) * -.08 - 10px)) scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .presentation-feedback.presentation-feedback--damage .presentation-feedback__label { rotate: none; }
+  .presentation-feedback.presentation-feedback--damage[data-impact="heavy"] .presentation-feedback__label,
+  .presentation-feedback.presentation-feedback--damage[data-impact="finisher"] .presentation-feedback__label { animation: none; }
+}

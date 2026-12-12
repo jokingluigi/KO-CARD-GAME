@@ -82,6 +82,7 @@ export function PresentationFeedback({
   const onCompleteRef = useRef(onComplete);
   const onStartRef=useRef(onStart);
   const startedCueRef=useRef('');
+  const tiltRef=useRef(Math.round((Math.random()*14-7)*10)/10);
   onStartRef.current=onStart;
   onCompleteRef.current = onComplete;
 
@@ -117,6 +118,8 @@ export function PresentationFeedback({
     "--presentation-duration": `${cue.duration}ms`,
     "--presentation-source-x": `${(cue.sourceLeft ?? cue.left) - cue.left}px`,
     "--presentation-source-y": `${(cue.sourceTop ?? cue.top) - cue.top}px`,
+    // 4차 10: 데미지 숫자 기울기를 매번 조금씩 다르게 (-7°~7°, 같은 숫자 안에서는 고정)
+    "--dn-tilt": `${tiltRef.current}deg`,
   } as CSSProperties;
 
   if(!ready)return null;
