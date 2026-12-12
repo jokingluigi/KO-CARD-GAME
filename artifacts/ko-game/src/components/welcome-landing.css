@@ -638,3 +638,14 @@
 .kw-auth-dialog > p {
   font-family: "Noto Sans KR", sans-serif;
 }
+
+/* 2026-12-12: PC 첫 화면이 넓은 화면에 비해 작아 보였다 → 큰 화면에서 제목·그림을 키우고 그림에 금빛 테두리 그림자 */
+@media (min-width: 1200px) {
+  .kw-hero { grid-template-columns: 0.8fr 1.2fr; gap: 48px; min-height: min(760px, calc(100vh - 100px)); }
+  .kw-copy h1 { font-size: clamp(44px, 4.1vw, 64px); line-height: 1.22; }
+  .kw-eyebrow { font-size: 14px; }
+  .kw-description { font-size: 19px; }
+  .kw-primary { min-height: 64px; font-size: 19px; padding-inline: 30px; }
+  .kw-hero-art img { box-shadow: 0 0 0 1px rgba(232, 199, 122, 0.25), 0 24px 60px rgba(0, 0, 0, 0.6), 0 0 80px rgba(232, 160, 60, 0.12); }
+  .kw-brand > span:last-child { font-size: 13px; }
+}

@@ -66,3 +66,12 @@ body .ko-wardrobe .ko-wardrobe__luxhead{max-width:1180px;margin:0 auto 14px;padd
 body .ko-wardrobe .ko-wardrobe__tabs button[aria-pressed=true],body .ko-wardrobe .ko-wardrobe__tabs button[aria-selected=true]{color:var(--lux-gold-hi)}
 body .ko-wardrobe header.ko-wardrobe__luxhead{display:flex!important;flex-direction:row!important;flex-wrap:wrap;align-items:center;gap:12px;text-align:left}
 body .ko-wardrobe header.ko-wardrobe__luxhead .lux-title{font-size:clamp(26px,4vw,38px)}
+
+/* 2026-12-12: PC(1440) 화면에서 퀘스트·출석·상점·설정 글자가 대부분 10~13px로 작았다.
+   큰 화면에서는 화면 내용 전체를 비율 그대로 키운다(폰은 그대로). */
+@media (min-width: 1280px) and (min-height: 760px) and (pointer: fine) {
+  body :is(.ko-player-page,.ko-experience-page) .ko-page-content { zoom: 1.15; }
+}
+@media (min-width: 1680px) and (min-height: 900px) and (pointer: fine) {
+  body :is(.ko-player-page,.ko-experience-page) .ko-page-content { zoom: 1.28; }
+}
