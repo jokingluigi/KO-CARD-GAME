@@ -42,7 +42,7 @@ export function PackCover({
           className="ko-pack-sleeve"
           aria-label={`${name} 팩 이미지 대체 표시`}
         >
-          <span>KO CARD BATTLE</span>
+          <span>KO CARD GAME</span>
           <strong>KO</strong>
           <span>CARD PACK</span>
           <i aria-hidden="true" />

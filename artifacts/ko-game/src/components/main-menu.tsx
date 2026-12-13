@@ -11,7 +11,8 @@ import {ReadingAccessibilitySettings} from "./player-ux/reading-accessibility";
 import {BattleModeButton} from "./battle-mode-button";
 import {LaunchDeckBanner} from "./launch-deck-banner";
 import "./main-menu-viewport.css";
-import { BookOpen, Bot, CalendarCheck2, ClipboardList, Globe2, Gift, Layers3, LogOut, ShoppingBag, Library, Volume2, VolumeX, Pencil, ChevronDown, Settings, Play, LayoutGrid } from "lucide-react";
+import { BookOpen, Bot, CalendarCheck2, ClipboardList, Globe2, Gift, Layers3, LogOut, ShoppingBag, Library, Volume2, VolumeX, Pencil, ChevronDown, Settings, Play, LayoutGrid, Power } from "lucide-react";
+import { canQuitApp } from "@/lib/app-shell";
 import "./main-menu-kmm.css";
 import { CardArtwork } from "./card-artwork";
 import { fetchDecks, type Deck } from "@/lib/decks-client";
@@ -175,7 +176,9 @@ export function MainMenu({ onComingSoon, onDeckEdit, onAiMatch, user, onLogout, 
     };
   }, [mainContent.background?.assetUrl]);
 
-  const backgroundUrl = backgroundState === "ready" ? mainContent.background?.assetUrl : backgroundState === "fallback" && mainContent !== emptyMainContent ? null : cachedBackground;
+  // 처음 켤 때(저장된 배경이 없을 때) 관리자 배경을 받는 동안 검은 화면 대신 타이틀과 같은 그림을 먼저 보여 준다 (2026-12-14 PC판 검사)
+  const bundledBackground = `${import.meta.env.BASE_URL}welcome/mafia-vs-hero-1672.webp`;
+  const backgroundUrl = backgroundState === "ready" ? mainContent.background?.assetUrl : backgroundState === "fallback" && mainContent !== emptyMainContent ? null : (cachedBackground ?? bundledBackground);
   const latestNotice=latestHomeNotice(mainContent.notices),noticeVersion=homeNoticeVersion(latestNotice);
   const noticeKey=`ko-home-notice-seen-v1:${user?.id??'guest'}`;
   useEffect(()=>{let version='';try{version=localStorage.getItem(noticeKey)??'';}catch{}setNoticeSeen({account:noticeKey,version});},[noticeKey]);
@@ -213,7 +216,7 @@ export function MainMenu({ onComingSoon, onDeckEdit, onAiMatch, user, onLogout, 
       <div aria-hidden="true" className="kmm-motes"><i/><i/><i/><i/><i/><i/><i/><i/></div>
 
       <header className="kmm-top">
-        <div className="kmm-brand"><h1 className="kmm-logo font-display">KO</h1><span className="kmm-tag">카드 배틀</span>{winStreak >= 2 && <span className="kj-streak kj-streak--menu" aria-label={`${winStreak}연승 중`}><i aria-hidden="true" />{winStreak}연승</span>}</div>
+        <div className="kmm-brand"><h1 className="kmm-logo font-display">KO</h1><span className="kmm-tag">카드 게임</span>{winStreak >= 2 && <span className="kj-streak kj-streak--menu" aria-label={`${winStreak}연승 중`}><i aria-hidden="true" />{winStreak}연승</span>}</div>
         {user && (
           <div className="kmm-wallet" aria-label="보유 재화">
             <span title="크레딧"><i className="kmm-coin" aria-hidden="true" />{user.isTestAccount ? "∞" : <MotionNumber value={user.currencyBalance} format={n=>n.toLocaleString()} />}</span>
@@ -233,6 +236,7 @@ export function MainMenu({ onComingSoon, onDeckEdit, onAiMatch, user, onLogout, 
                 <DropdownMenuItem className="min-h-11 gap-2" onSelect={()=>navigate("/settings")}>계정 · 화면 설정</DropdownMenuItem>
                 <DropdownMenuItem className="min-h-11 gap-2" onSelect={()=>setReadingOpen(true)}>글자 · 읽기 설정</DropdownMenuItem>
                 <DropdownMenuItem className="min-h-11 gap-2" disabled={logoutPending} onSelect={()=>void attemptLogout()}><LogOut aria-hidden="true" className="h-4 w-4"/>{logoutPending?"로그아웃 중…":"로그아웃"}</DropdownMenuItem>
+                {canQuitApp()&&<DropdownMenuItem className="min-h-11 gap-2" onSelect={()=>void window.koDesktop?.quit?.()}><Power aria-hidden="true" className="h-4 w-4"/>게임 종료</DropdownMenuItem>}
               </DropdownMenuContent>
             </DropdownMenu>
           )}

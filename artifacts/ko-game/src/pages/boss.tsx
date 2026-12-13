@@ -66,7 +66,7 @@ export default function BossMode() {
             {bosses.map((entry, index) => (
               <li key={entry.id}>
                 <button type="button" className={`kboss__stage ${entry.id === chosen ? 'is-chosen' : ''} ${entry.locked ? 'is-locked' : ''} ${entry.cleared ? 'is-cleared' : ''}`} onClick={() => setChosen(entry.id)}>
-                  <span className="kboss__stage-no">STAGE {index + 1}</span>
+                  <span className="kboss__stage-no">{index + 1}단계</span>
                   <span className="kboss__stage-art">{entry.imageUrl ? <img src={entry.imageUrl} alt="" /> : <Crown className="h-7 w-7" />}</span>
                   <span className="kboss__stage-text"><b>{entry.locked ? '???' : entry.name}</b><small>{entry.locked ? '앞 스테이지를 깨면 열려요' : entry.subtitle || `${entry.phaseCount}페이즈`}</small></span>
                   <span className="kboss__stage-state">{entry.locked ? <Lock className="h-4 w-4" /> : entry.cleared ? <Check className="h-4 w-4" /> : <Swords className="h-4 w-4" />}</span>

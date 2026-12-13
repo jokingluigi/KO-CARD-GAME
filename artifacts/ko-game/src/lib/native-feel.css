@@ -31,3 +31,12 @@ html.ko-native :focus:not(:focus-visible) {
   html.ko-app :is(a[href], button:not(:disabled), [role='button'], [role='tab'], summary, label[for], select, .cursor-pointer) { cursor: url("/cursors/pointer.svg") 3 2, pointer; }
   html.ko-app :is(input[type='text'], input[type='search'], input[type='email'], input[type='password'], input[type='number'], textarea) { cursor: text; }
 }
+/* 스크롤바: 윈도우 기본 회색 막대 대신 게임 색(검정 바탕·어두운 금색 손잡이), 얇게 */
+html.ko-native { scrollbar-color: #5c4826 #0b0907; }
+@media (pointer: fine) {
+  html.ko-native ::-webkit-scrollbar { width: 10px; height: 10px; }
+  html.ko-native ::-webkit-scrollbar-track { background: #0b0907; }
+  html.ko-native ::-webkit-scrollbar-thumb { background: #4a3a1f; border: 2px solid #0b0907; border-radius: 6px; }
+  html.ko-native ::-webkit-scrollbar-thumb:hover { background: #7a5f30; }
+  html.ko-native ::-webkit-scrollbar-corner { background: #0b0907; }
+}

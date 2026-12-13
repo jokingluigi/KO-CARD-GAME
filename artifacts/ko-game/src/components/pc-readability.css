@@ -1,0 +1,25 @@
+/*
+ * PC(넓은 화면·마우스)에서 8~10px로 너무 작던 글씨를 읽을 만한 크기로 (2026-12-14 PC판 검사).
+ * 카드 그림 안의 글씨(카드와 함께 커지고 작아짐)는 카드 모양이 깨지지 않게 조금만 키운다.
+ * 휴대폰 크기 배치는 그대로다.
+ */
+@media (min-width: 1000px) {
+  html body .ko-quest-entry__eyebrow,
+  html body .ko-attendance-day__state,
+  html body .ko-attendance-day__number span,
+  html body .ko-pack-rate-total,
+  html body .ko-market-item__copy dt,
+  html body .ko-market-item__copy dd { font-size: 11.5px !important; }
+  html body .ko-pack-sleeve small { font-size: 11px !important; }
+  html body .ko-pack-sleeve > span { font-size: 10px !important; }
+  html body main time, html body main p:has(+ time) { font-size: 12px; }
+  html body .ko-quest-entry .text-\[10px\] { font-size: 11.5px !important; }
+  /* 컬렉션 카드 위 등급·키워드: 카드 틀 안이라 조금만 */
+  html body .ko-collection-page .ko-card-rarity,
+  html body main .ko-card-rarity.text-\[8px\] { font-size: 9.5px !important; }
+}
+
+/* PC: 팩이 한두 개뿐일 때 왼쪽에 몰려 있던 것 → 가운데 정렬 (3개 이상이면 예전처럼 3줄) */
+@media (min-width: 1001px) {
+  html body .ko-market-grid { grid-template-columns: repeat(auto-fit, minmax(260px, 340px)); justify-content: center; }
+}

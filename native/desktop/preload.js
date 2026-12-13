@@ -4,6 +4,7 @@ contextBridge.exposeInMainWorld('koDesktop', {
   isApp: true,
   platform: process.platform,
   toggleFullscreen: () => ipcRenderer.invoke('ko:toggle-fullscreen'),
+  isFullscreen: () => ipcRenderer.invoke('ko:is-fullscreen'),
   retry: (url) => ipcRenderer.invoke('ko:retry', url),
   quit: () => ipcRenderer.invoke('ko:quit'),
 });

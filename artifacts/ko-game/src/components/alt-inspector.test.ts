@@ -77,3 +77,35 @@ test('카드 수치 변경은 기본값 대비 before/after와 delta를 만든�
     ],
   );
 });
+
+test('기술 카드는 체력·공격력 변화를 보여 주지 않고 비용 변화만 보여 준다(체력 0→1 오표시 방지)', () => {
+  const card = {
+    instanceId: 'spell-card',
+    definitionId: 'missing-definition',
+    cardType: 'TECHNIQUE',
+    currentCost: 2,
+    baseCost: 3,
+    currentAttack: 5,
+    baseAttack: 3,
+    currentHealth: 1,
+    maxHealth: 4,
+    baseHealth: 2,
+    boardSlot: 0,
+    enteredThisTurn: false,
+    attacksUsedThisTurn: 0,
+    isGenerated: false,
+    isToken: false,
+    isChampionToken: false,
+    keywords: [],
+    abilities: [],
+    isSilenced: false,
+    isSilenceImmune: false,
+    dodgeAvailable: false,
+    dodgeCharges: 0,
+    isStunned: false,
+    activeUsedThisTurn: false,
+    isDirectDeployedChampion: false,
+  } satisfies CardInstance;
+  const changes = getNumericChanges(card);
+  assert.deepEqual(changes.map((c) => c.stat), ['cost']);
+});

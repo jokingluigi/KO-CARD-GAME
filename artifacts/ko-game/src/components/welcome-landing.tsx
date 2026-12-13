@@ -86,7 +86,7 @@ export function WelcomeLanding({
           aria-label="KO CARD GAME 처음으로"
         >
           <span className="font-display">KO</span>
-          <span>카드 배틀</span>
+          <span>카드 게임</span>
         </a>
         <nav aria-label="첫 화면 메뉴">
           <a href="#welcome-game" className="kw-about">

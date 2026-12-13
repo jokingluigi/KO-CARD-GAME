@@ -2,6 +2,7 @@
 import { FormEvent, useEffect, useRef, useState } from "react";
 import { Link } from "wouter";
 import { CombatSettings } from "@/components/combat-settings";
+import { DesktopWindowSettings } from "@/components/desktop-window-settings";
 import { SfxVolumeControl } from "@/components/sfx-volume-control";
 import { GamePageHeader } from "@/components/game-page-header";
 import { fetchCurrentUser, clearLocalSession, type AuthUser } from "@/lib/auth-client";
@@ -111,6 +112,7 @@ export default function Settings() {
             <p className="ko-surface-message">
               이 기기에 저장돼요. 전투 중에도 설정에서 조절할 수 있어요.
             </p>
+            <DesktopWindowSettings />
             <CombatSettings />
           </section>
         )}

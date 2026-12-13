@@ -625,3 +625,13 @@
   border: 1px solid rgba(214, 164, 72, 0.55); border-left-width: 3px; border-radius: 6px;
   background: rgba(30, 22, 10, 0.6); padding: 12px 14px; color: #f1e3c2 !important; font-size: 13px; line-height: 1.6;
 }
+
+/* PC 프로그램 전용: 화면 모드·게임 종료 (desktop-window-settings.tsx) */
+.ko-desktop-window{display:grid;gap:8px;margin:0 0 14px;padding:12px 14px;border:1px solid #4a3c22;border-radius:10px;background:rgba(14,11,7,.7)}
+.ko-desktop-window__title{margin:0;font-size:13px;font-weight:800;color:#e9d29a}
+.ko-desktop-window__seg{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.ko-desktop-window__btn,.ko-desktop-window__quit{min-height:44px;padding:0 14px;border:1px solid #5d4b2a;border-radius:8px;background:#17130d;color:#d9c08a;font-weight:700;font-size:14px;cursor:pointer}
+.ko-desktop-window__btn[aria-checked="true"]{border-color:#c9a24b;background:#c9a24b;color:#140f07}
+.ko-desktop-window__btn:hover,.ko-desktop-window__quit:hover{border-color:#c9a24b}
+.ko-desktop-window__hint{margin:0;font-size:12px;color:#9c8b62}
+.ko-desktop-window__quit{justify-self:start;margin-top:4px;color:#e7b08a;border-color:#6b3f24}

@@ -4,6 +4,7 @@ import './battle-presentation.css';
 import './game-experience.css';
 import './lib/native-feel.css';
 import './components/game-frame.css';
+import './components/pc-readability.css';
 
 import { createRoot } from 'react-dom/client';
 

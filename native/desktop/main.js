@@ -49,8 +49,19 @@ function createWindow() {
     else if ((input.control || input.meta) && key === 'r') event.preventDefault();
     else if (key === 'f5') event.preventDefault();
   });
-  win.webContents.setZoomFactor(1);
-  win.webContents.on('zoom-changed', () => win.webContents.setZoomFactor(1));
+  // 큰 모니터(창이 1920×1080보다 클 때): 게임 화면 전체를 그 비율만큼 키운다(최대 2배).
+  // 예) 2560×1440 → 1.33배: 1920×1080에서 보던 화면이 그대로 커진다. 작은 창은 1배 그대로.
+  // (사용자가 Ctrl+휠로 바꾸는 확대는 계속 막는다)
+  const fitZoom = () => {
+    if (!win || win.isDestroyed()) return;
+    const [w, h] = win.getContentSize();
+    const factor = Math.max(1, Math.min(2, Math.min(w / 1920, h / 1080)));
+    win.webContents.setZoomFactor(Math.round(factor * 100) / 100);
+  };
+  fitZoom();
+  win.webContents.on('zoom-changed', fitZoom);
+  win.webContents.on('did-finish-load', fitZoom);
+  for (const event of ['resize', 'enter-full-screen', 'leave-full-screen', 'maximize', 'unmaximize']) win.on(event, fitZoom);
 
   // 접속 실패 시 브라우저 오류 화면 대신 게임 안내 화면
   win.webContents.on('did-fail-load', (_event, code, _desc, url, isMainFrame) => {
@@ -70,6 +81,7 @@ function createWindow() {
 }
 
 ipcMain.handle('ko:toggle-fullscreen', () => { if (win) win.setFullScreen(!win.isFullScreen()); return win?.isFullScreen() ?? false; });
+ipcMain.handle('ko:is-fullscreen', () => win?.isFullScreen() ?? false);
 ipcMain.handle('ko:retry', (_e, url) => { if (win) win.loadURL(isGameUrl(url) ? url : GAME_URL); });
 ipcMain.handle('ko:quit', () => app.quit());
 

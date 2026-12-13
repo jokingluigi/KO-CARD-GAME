@@ -163,6 +163,7 @@ import "./field-frame.css";
 import "./champion-caption-layout.css";
 import "./playtest-readability.css";
 import "./battle-fx-2.css";
+import "./pc-battle-fit.css";
 import { ChampionSwapSlam, useChampionSwaps } from "./champion-swap-slam";
 
 // CLASSIC is retained for isolated visual comparisons; production uses the reviewed board.
@@ -444,7 +445,9 @@ export function GameStatePreview({
       else if (selectedAttackerId) onSelectAttacker(selectedAttackerId);
     };
     const settings = () => { setSettingsOpen((open) => !open); setSurrenderConfirming(false); };
-    const key=(e:KeyboardEvent)=>{if(e.key==='Escape'&&!e.defaultPrevented&&!(e.target as Element)?.closest?.('[role=dialog]')){cancel();}};
+    // PC: ESC는 고른 것·겨누기를 먼저 취소하고, 취소할 게 없으면 메뉴(설정·항복)를 연다 (PC 게임 관례)
+    const nothingToCancel = () => tutorialStep === null && !openGraveyardPlayerId && !settingsOpen && !state.targetingState?.active && !selectedCardId && !selectedAttackerId;
+    const key=(e:KeyboardEvent)=>{if(e.key==='Escape'&&!e.defaultPrevented&&!(e.target as Element)?.closest?.('[role=dialog]')){if(nothingToCancel()&&state.status!=='FINISHED')settings();else cancel();}};
     window.addEventListener('keydown',key);
     window.addEventListener('ko-gamepad-cancel', cancel);
     window.addEventListener('ko-gamepad-settings', settings);

@@ -1,0 +1,46 @@
+/*
+ * PC 노트북 화면(높이 840px 이하: 1280×650·1280×720·1366×768 등)에서 대전 필드 카드가
+ * 54×76px까지 쪼그라들던 문제 (2026-12-14 PC판 검사).
+ *
+ * 원인: PC 배치가 챔피언 대사 칸 2개(64px씩)를 대사가 없어도 늘 비워 두고, 손패 줄도 184px 이상을
+ *       고정으로 써서, 남은 높이를 필드 두 줄이 나눠 가지면 83px밖에 안 남았다.
+ * 고침: 이 높이에서만 대사 칸을 휴대폰처럼 '떠 있는 말풍선'으로 바꾸고(빈 칸은 자리를 차지하지 않음),
+ *       손패 줄을 조금 낮춰 그만큼 필드 카드를 키운다(1280×650 기준 약 2.3배).
+ *       키 큰 PC 화면(900px 이상)과 휴대폰 배치는 그대로다.
+ */
+@media (min-width: 1000px) and (max-height: 840px) and (orientation: landscape) {
+  :root.ko-caption-stage-on body .ko-game-shell.ko-board-preview.ko-caption-layout,
+  :root body .ko-caption-stage-on .ko-game-shell.ko-board-preview.ko-caption-layout,
+  :root body .ko-game-shell.ko-board-preview.ko-caption-layout.ko-caption-layout {
+    --fit-hand-h: clamp(150px, 26dvh, 210px);
+    --fit-field-h: calc((100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - var(--fit-hand-h) - var(--fit-controls-h) - 24px - 16px - 14px) / 2);
+  }
+  html body .ko-game-shell.ko-board-preview .ko-game-stage.ko-champion-arena.ko-caption-stage {
+    grid-template-rows: 24px 8px minmax(0, 1fr) var(--fit-controls-h) 8px minmax(0, 1fr) var(--fit-hand-h);
+  }
+  /* 대사 말풍선: 높이 0인 칸에 붙어서 아래 필드 위로 잠깐 떠 있는다(빈 칸은 자리를 차지하지 않음) */
+  html body .ko-game-shell.ko-board-preview .ko-game-stage.ko-champion-arena.ko-caption-stage .ko-champion-caption-dock {
+    position: relative;
+    z-index: 60;
+    grid-column: 2;
+    min-height: 0;
+    height: 0;
+    overflow: visible;
+    align-self: start;
+    pointer-events: none;
+  }
+  html body .ko-game-shell.ko-board-preview .ko-game-stage.ko-champion-arena.ko-caption-stage [data-caption-side="opponent"] { grid-row: 2; top: 10px; bottom: auto; }
+  html body .ko-game-shell.ko-board-preview .ko-game-stage.ko-champion-arena.ko-caption-stage [data-caption-side="self"] { grid-row: 5; top: 10px; bottom: auto; }
+  html body .ko-game-shell.ko-board-preview .ko-game-stage.ko-champion-arena.ko-caption-stage .ko-champion-caption-dock > * {
+    flex-shrink: 0;
+  }
+  html body .ko-game-shell.ko-board-preview .ko-game-stage.ko-champion-arena.ko-caption-stage .ko-champion-caption-dock .ko-champion-speech {
+    max-height: 72px;
+    margin-inline: 12px;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, .6);
+  }
+  /* 손패 카드는 줄 높이에 맞춰 조금 작게 (필드보다 크지 않게) */
+  html body .ko-game-shell.ko-board-preview .ko-game-stage.ko-champion-arena .ko-player-hand {
+    padding-top: 8px;
+  }
+}

@@ -154,6 +154,9 @@ export function getNumericChanges(card: CardInstance): NumericChange[] {
     }
   };
   add('cost', baseline.cost, card.currentCost);
+  // 기술 카드(TECHNIQUE)는 공격력·체력이 없다. 엔진이 내부적으로 체력 1을 두는 경우가 있어
+  // '수치 변화 체력 0→1'이 잘못 뜨던 것(2026-12-14 PC판 검사) → 기술 카드는 비용 변화만 보여 준다.
+  if ((card.cardType ?? definition?.cardType) === 'TECHNIQUE') return [...changes.filter((entry) => entry.stat === 'cost'), ...inferred];
   add('attack', baseline.attack, card.currentAttack);
   add('maxHealth', baseline.maxHealth, card.maxHealth);
   if (card.currentHealth === card.maxHealth) {
