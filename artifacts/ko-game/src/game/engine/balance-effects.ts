@@ -11,7 +11,9 @@ import type {
   StructuredTarget,
 } from "../effects/types";
 import { getActiveCardAbilities, getActiveCardKeywords } from "../cards/granted-text";
-import { generateCard } from "../cards/generation";
+import { generateCard, getRandomCardGenerationCandidates } from "../cards/generation";
+import { normalizeCardForZone } from "../cards/zone-state";
+import { addCardsToHand } from "./hand-addition";
 import { createDeterministicRandom } from "../random/random";
 import { currentChampionAbility } from "../champions/types";
 export type BalanceOperation =
@@ -464,21 +466,26 @@ export function applyBalanceEffect(
         (n.players.find((p) => p.id === playerId)?.hand.length ?? 0) <
           MAX_HAND_SIZE;
       ) {
-        const candidates = c.randomScope === "FULL" ? (n.minionACardPool ?? n.cardPool ?? []) : pool(n, source, {
+        const candidates = c.randomScope === "FULL" ? getRandomCardGenerationCandidates(n.minionACardPool ?? n.cardPool ?? [], {randomScope:'FULL'}) : pool(n, source, {
           operation: "GENERATE_RANDOM_MATCH",
         });
         if (!candidates.length) break;
         const d =
           candidates[randomIndex(n, source, candidates.length, `refill:${i}`)];
-        n = apply(
-          n,
-          fx("GENERATE", undefined, {
-            definitionRef: { id: d.id },
-            generatedModifiers: { cost: -num("costReduction"), attack:-num("attackReduction"), health:-num("healthReduction") },
-            ...(typeof c.minimumCost === "number" ? {generatedMinimumCost:c.minimumCost} : {}),
-            count: 1,
-          }),
-        );
+        // 무작위 후보로 검증한 정의를 공통 생성·손패 추가 경로로 전달한다.
+        // 이름 지정 소환 경로를 거치면 완전 무작위에 허용된 전용 토큰이 누락된다.
+        const generated = generateCard(d, {
+          instanceId: `${source.instanceId}:GENERATE:${n.events.length}:0`,
+          playerId,
+          source: {type:'CARD',cardInstanceId:source.instanceId},
+          sourceDefinitionId: source.definitionId,
+          sourceContext: context?.sourceContext ?? {sourcePlayerId:playerId,sourceActionType:'CARD_EFFECT',sourceEffectId:source.definitionId},
+          creationEventIndex: n.events.length,
+          reason: 'GENERATE',
+          statModifiers: {cost:-num('costReduction'),attack:-num('attackReduction'),health:-num('healthReduction')},
+        });
+        if (typeof c.minimumCost === 'number') generated.card.currentCost = Math.max(c.minimumCost,generated.card.currentCost);
+        n = addCardsToHand({...n,events:[...n.events,generated.event]},playerId,[{card:normalizeCardForZone(generated.card,'HAND')}]);
         i++;
       }
       return n;

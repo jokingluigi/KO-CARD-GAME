@@ -53,8 +53,9 @@ export function isEligibleForRandomPool(
   randomScope: RandomScope = 'STANDARD',
 ): boolean {
   // Legacy built-in definitions have no publication metadata and are public.
-  // Owner-confirmed FULL includes awakening-exclusive champion tokens too.
-  return randomScope === 'FULL' || ((card.status ?? 'PUBLISHED') === 'PUBLISHED' && !isTokenCard(card));
+  // 완전히 무작위는 미공개·전용 토큰도 포함하지만, 비활성은 두 범위 모두 제외한다.
+  return card.status !== 'DISABLED' &&
+    (randomScope === 'FULL' || ((card.status ?? 'PUBLISHED') === 'PUBLISHED' && !isTokenCard(card)));
 }
 
 export function generateCardInstance(

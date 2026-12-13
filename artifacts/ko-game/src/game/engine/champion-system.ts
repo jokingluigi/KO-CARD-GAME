@@ -1,4 +1,5 @@
 import { isMinionAAbility } from '../champions/minion-a';
+import { isEligibleForRandomPool } from '../cards/generation';
 import { currentChampionAbility } from '../champions/types';
 import {presentationHealingAfter} from "./presentation-health";
 import { MINION_A_ID } from '../champions/minion-a';
@@ -98,6 +99,10 @@ function currentAbilityCost(state: GameState, playerId: string): number | null {
   return ability.cost ?? player.champion.abilityCost;
 }
 
+function hasFullGenerationCandidates(state:GameState):boolean {
+  return state.minionACardPool?.some(card=>isEligibleForRandomPool(card,'FULL')) ?? false;
+}
+
 export function canUseChampionAbility(
   state: GameState,
   playerId: string,
@@ -108,7 +113,7 @@ export function canUseChampionAbility(
     state.status === 'IN_PROGRESS' &&
       state.activePlayerId === playerId &&
       player?.champion &&
-      (!isMinionAAbility(state,{type:'USE_CHAMPION_ABILITY',playerId}) || Boolean(state.minionACardPool?.length)) &&
+      (!isMinionAAbility(state,{type:'USE_CHAMPION_ABILITY',playerId}) || hasFullGenerationCandidates(state)) &&
       !player.championAbilityUsedThisTurn &&
       cost !== null &&
       player.currentGold >= cost,
@@ -140,7 +145,7 @@ export function useChampionAbility(
       '사용할 수 있는 챔피언 능력이 없습니다.',
     );
   }
-  if (isMinionAAbility(state,{type:'USE_CHAMPION_ABILITY',playerId}) && !state.minionACardPool?.length) return actionFailure(state, 'CHAMPION_ABILITY_UNAVAILABLE', '전체 카드 후보 목록이 없습니다.');
+  if (isMinionAAbility(state,{type:'USE_CHAMPION_ABILITY',playerId}) && !hasFullGenerationCandidates(state)) return actionFailure(state, 'CHAMPION_ABILITY_UNAVAILABLE', '생성할 수 있는 카드 후보가 없습니다.');
   const abilityCost = ability.cost ?? player.champion.abilityCost;
   if (player.championAbilityUsedThisTurn) {
     return actionFailure(

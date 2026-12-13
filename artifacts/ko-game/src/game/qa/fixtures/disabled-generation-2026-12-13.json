@@ -1,0 +1,92 @@
+[
+  {
+    "id": "cb18bb12-107d-4eaa-8c43-5dce24a4cec7",
+    "name": "피 스타 세븐 & 만드릴쿤",
+    "cardType": "WRESTLER",
+    "cost": 3,
+    "attack": 3,
+    "health": 4,
+    "text": "등장:필드에 있는 'KO' 태그가 있는 선수 카드들의 공격력을 1 증가시킵니다.(L)/\n등장:내 손패에 있는 'KO' 태그가 있는 선수 카드들의 공격력을 1 증가시킵니다.(R)",
+    "rarity": "EPIC",
+    "isStarterGrant": false,
+    "keywords": [],
+    "tags": [
+      "KO"
+    ],
+    "isToken": false,
+    "isChampionToken": false,
+    "effectId": null,
+    "effectConfig": {},
+    "imageDisplayMode": "COVER",
+    "imageScale": 0.8,
+    "imagePositionX": 50,
+    "imagePositionY": 50,
+    "entranceAudioVolume": 100,
+    "entranceAudioEnabled": false,
+    "status": "DISABLED",
+    "version": 35,
+    "createdAt": "2026-12-09T04:27:56.036Z",
+    "updatedAt": "2026-12-09T16:44:16.975Z"
+  },
+  {
+    "id": "0785ff4f-ce7c-4ab0-83e7-197249767543",
+    "name": "어셈블!!!",
+    "cardType": "TECHNIQUE",
+    "cost": 4,
+    "attack": 0,
+    "health": 0,
+    "text": "등장:자신의 필드를 완전히 무작위 선수 카드들로 채웁니다.",
+    "rarity": "CHAMPION",
+    "isStarterGrant": false,
+    "keywords": [],
+    "tags": [
+      "피니셔"
+    ],
+    "isToken": true,
+    "isChampionToken": true,
+    "effectId": null,
+    "effectConfig": {},
+    "imageDisplayMode": "COVER",
+    "imageScale": 0.91,
+    "imagePositionX": 47.1069,
+    "imagePositionY": 35.6567,
+    "entranceAudioVolume": 100,
+    "entranceAudioEnabled": false,
+    "status": "PUBLISHED",
+    "version": 8,
+    "createdAt": "2026-10-03T13:52:58.182Z",
+    "updatedAt": "2026-12-02T09:56:05.044Z"
+  },
+  {
+    "id": "c651644e-de3b-4e28-b925-a4c9f9bcd29c",
+    "name": "로지양",
+    "cardType": "WRESTLER",
+    "cost": 6,
+    "attack": 0,
+    "health": 1,
+    "text": "등장:현재 손패에 있는 카드들을 전부 덱으로 보내고, 자신의 손패를 완전히 무작위 카드들로 채우고, 그 카드들의 비용/체력/공격력을 전부 1씩 깎습니다.(비용과 체력은 1이 최소치)",
+    "rarity": "LEGENDARY",
+    "isStarterGrant": false,
+    "keywords": [
+      "TAUNT"
+    ],
+    "tags": [
+      "레이디",
+      "마피아"
+    ],
+    "isToken": false,
+    "isChampionToken": false,
+    "effectId": null,
+    "effectConfig": {},
+    "imageDisplayMode": "COVER",
+    "imageScale": 0.8,
+    "imagePositionX": 51.7944,
+    "imagePositionY": 54.5044,
+    "entranceAudioVolume": 100,
+    "entranceAudioEnabled": true,
+    "status": "PUBLISHED",
+    "version": 15,
+    "createdAt": "2026-11-04T16:31:18.813Z",
+    "updatedAt": "2026-12-11T17:06:09.816Z"
+  }
+]

@@ -5,13 +5,13 @@ import type { PublishedCardRecord } from '../cards/published-cards';
 import { cardRecordToDefinition } from '../cards/published-cards';
 export const MINION_A_ID = 'champion-minion-a';
 export const MINION_A_TEXT = '완전히 무작위 카드 1장을 내 손에 생성합니다.';
-/** Status, ownership, rarity and deck eligibility deliberately do not participate. */
+/** 비활성·삭제·잘못된 기록을 제외한다. 미공개·토큰·덱 편입 여부는 생성 자격과 구분한다. */
 export function minionACatalog(records: readonly unknown[]): CardDefinition[] {
   const definitions = new Map<string, CardDefinition>();
   for (const raw of records) {
     if (!raw || typeof raw !== 'object') continue;
     const r = raw as PublishedCardRecord & { deleted?: boolean; deletedAt?: unknown };
-    if (r.deleted === true || r.deletedAt != null || typeof r.id !== 'string' || !r.id.trim() ||
+    if (r.status === 'DISABLED' || r.deleted === true || r.deletedAt != null || typeof r.id !== 'string' || !r.id.trim() ||
         typeof r.name !== 'string' || !r.name.trim() || !['WRESTLER','TECHNIQUE'].includes(r.cardType) ||
         ![r.cost,r.attack,r.health].every(n => Number.isSafeInteger(n) && n >= 0) ||
         typeof r.text !== 'string' ||

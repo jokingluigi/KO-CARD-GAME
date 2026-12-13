@@ -26,9 +26,9 @@ const randomEffect = (scope: 'STANDARD'|'FULL', action: 'GENERATE'|'SUMMON' = 'G
   type:'STRUCTURED', action, target:{zone:action==='GENERATE'?'HAND':'BOARD', owner:'SELF', selection:'RANDOM', count:20, randomScope:scope},
 });
 
-test('STANDARD filters publication and both token kinds; FULL includes all valid categories', () => {
+test('STANDARD filters publication and both token kinds; FULL includes active categories but excludes disabled', () => {
   assert.deepEqual(getRandomCardGenerationCandidates(catalog).map(d=>d.id), ['public']);
-  assert.deepEqual(getRandomCardGenerationCandidates(catalog,{randomScope:'FULL'}).map(d=>d.id), catalog.map(d=>d.id));
+  assert.deepEqual(getRandomCardGenerationCandidates(catalog,{randomScope:'FULL'}).map(d=>d.id), catalog.filter(d=>d.status!=='DISABLED').map(d=>d.id));
 });
 
 for (const action of ['GENERATE', 'SUMMON'] as const) test(`FULL ${action} includes every exclusive awakening token without completing a quest`, () => {
@@ -53,7 +53,7 @@ for(const scope of ['STANDARD','FULL'] as const) {
   test(`${scope} generation by an ordinary card uses the correct catalog after serialization`,()=>{
     const state=fixture();const before=JSON.stringify(catalog);
     const result=applyEffect(JSON.parse(JSON.stringify(state)),'player-1',source,randomEffect(scope));
-    assert.deepEqual(result.players[0].hand.map(c=>c.definitionId).sort(),(scope==='FULL'?catalog.map(d=>d.id):['public']).sort());
+    assert.deepEqual(result.players[0].hand.map(c=>c.definitionId).sort(),(scope==='FULL'?catalog.filter(d=>d.status!=='DISABLED').map(d=>d.id):['public']).sort());
     assert.equal(JSON.stringify(catalog),before);
     for(const card of result.players[0].hand) {
       assert.deepEqual([card.baseCost,card.baseAttack,card.baseHealth],[2,2,3]);
@@ -88,12 +88,12 @@ for(const donor of catalog.slice(1)) for(const scope of ['STANDARD','FULL'] as c
     state.players[0].board[0]={...generateCardInstance(definition('recipient'),{instanceId:'recipient'}),boardSlot:0};
     const effect:CardEffect={type:'STRUCTURED',action:'GRANT_RANDOM_CARD_TEXT',target:{zone:'BOARD',owner:'SELF',selection:'PLAYER_CHOICE',count:1,randomScope:scope}};
     const result=applyEffect(state,'player-1',source,effect,['recipient']);
-    assert.equal(result.players[0].board[0]?.grantedText?.donorDefinitionId,scope==='FULL'?donor.id:undefined);
+    assert.equal(result.players[0].board[0]?.grantedText?.donorDefinitionId,scope==='FULL'&&donor.status!=='DISABLED'?donor.id:undefined);
   });
 }
 
 test('FULL random summon and adjacent summon include an unpublished champion token',()=>{
-  const token=definition('hidden-champion-token',{status:'DISABLED',isToken:true,isChampionToken:true});
+  const token=definition('hidden-champion-token',{status:'DRAFT',isToken:true,isChampionToken:true});
   const state=fixture([token]);
   state.cardPool=[token];
   const summoned=applyEffect(state,'player-1',source,randomEffect('FULL','SUMMON'));
@@ -123,9 +123,9 @@ test('SCRIPT text grants preserve FULL when applying a previously selected recip
   assert.equal(result.players[0].board[0]?.grantedText?.donorDefinitionId,'draft');
 });
 
-test('complete validated catalog contains published, draft, disabled and both token kinds',()=>{
+test('complete validated catalog excludes disabled while keeping published, draft and both token kinds',()=>{
   const records=catalog.map(d=>({...d,text:d.rulesText,effectId:null,effectConfig:{}}));
   const pool=completeMinionACatalog([...records,{...records[0],id:'deleted',deletedAt:'today'}]);
-  assert.deepEqual(pool.filter(d=>d.id!=='ko-fallback-zombie-token').map(d=>d.id).sort(),catalog.map(d=>d.id).sort());
+  assert.deepEqual(pool.filter(d=>d.id!=='ko-fallback-zombie-token').map(d=>d.id).sort(),catalog.filter(d=>d.status!=='DISABLED').map(d=>d.id).sort());
   assert.deepEqual(getRandomCardGenerationCandidates(pool).map(d=>d.id),['public']);
 });

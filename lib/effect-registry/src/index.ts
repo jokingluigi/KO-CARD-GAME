@@ -37,7 +37,7 @@ export const TARGET_SELECTIONS = ["SELF", "PLAYER_CHOICE", "RANDOM", "TOP", "ADJ
 export const RANDOM_SCOPES = ["STANDARD", "FULL"] as const;
 export const RANDOM_SCOPE_RULES = {
   STANDARD: "무작위: 공개(PUBLISHED)된 비토큰 카드만. 초안·비활성·일반 토큰·챔피언 토큰 제외.",
-  FULL: "완전 무작위: 미공개·초안(DRAFT)·비활성(DISABLED)·일반 토큰·챔피언 토큰까지 포함. 명시된 대상·유형·태그·수치 조건은 유지.",
+  FULL: "완전 무작위: 미공개·초안(DRAFT)·일반 토큰·챔피언 토큰까지 포함하되 비활성(DISABLED)은 제외. 명시된 대상·유형·태그·수치 조건은 유지.",
 } as const;
 export const DAMAGE_SOURCES = ["GENERATED", "ALL"] as const;
 
