@@ -1,3 +1,4 @@
+import { CardCraftControls } from '@/components/card-craft-controls';
 import { audioManager } from "@/audio/audio-manager";
 import { computeNewCards, readSeenCards, writeSeenCards } from '@/lib/new-cards';
 import { CARD_RARITY_LABELS } from "@/game/cards/types";
@@ -296,7 +297,7 @@ export default function CollectionPage() {
     setMessage("");
     try {
       if (action.type === "CRAFT") {
-        await craftCard(action.card.id);
+        await craftCard(action.card.id, action.quantity);
       } else if (action.type === "DISENCHANT") {
          earnedPrism = (await disenchantCard(action.card.id, action.quantity, action.keepPlayableCopies)).reward;
       } else {
@@ -311,7 +312,7 @@ export default function CollectionPage() {
         setSelectedChampion(nextCollection.champions.find((champion) => champion.id === action.champion.id) ?? null);
       }
       setPendingAction(null);
-       setMessage(action.type === "CRAFT" ? "카드를 제작했습니다." : action.type === "DISENCHANT"
+       setMessage(action.type === "CRAFT" ? `${action.card.name} ${action.quantity}장 제작 완료` : action.type === "DISENCHANT"
          ? `${action.card.name} ${action.quantity}장 분해 · ${earnedPrism.toLocaleString()} 프리즘 획득`
          : "챔피언을 제작했습니다.");
     } catch (error) {
@@ -483,11 +484,11 @@ export default function CollectionPage() {
                   <p>제작 비용: <strong className="whitespace-nowrap text-amber-200">{selectedSetting.craftCost!.toLocaleString()} 프리즘</strong></p>
                   <p>분해 획득량: <strong className="whitespace-nowrap text-emerald-300">{selectedSetting.disenchantReward!.toLocaleString()} 프리즘</strong></p>
                 </div>
-                <div className="grid gap-2 sm:grid-cols-3">
-                  <button type="button" disabled={isMutating || selectedCard.quantity >= maxCardCopies(selectedCard.rarity) || (!collection?.isTestAccount && prismBalance < selectedSetting.craftCost!)} onClick={() => setPendingAction({ type: "CRAFT", card: selectedCard, quantity: 1 })} className="flex items-center justify-center gap-2 rounded bg-amber-400 px-3 py-2.5 font-black text-black disabled:cursor-not-allowed disabled:opacity-40"><Hammer className="h-4 w-4" /> {selectedCard.quantity >= maxCardCopies(selectedCard.rarity) ? "제작 한도 도달" : "제작"}</button>
+                <CardCraftControls key={selectedCard.id} rarity={selectedCard.rarity} owned={selectedCard.quantity} unitCost={selectedSetting.craftCost!} balance={prismBalance} unlimited={Boolean(collection?.isTestAccount)} busy={isMutating} onCraft={quantity=>setPendingAction({type:"CRAFT",card:selectedCard,quantity})}/>
+                <div className="grid gap-2 sm:grid-cols-2">
                    <button type="button" disabled={isMutating || selectedCard.quantity < 1} onClick={() => setPendingAction({ type: "DISENCHANT", card: selectedCard, quantity: 1 })} className="rounded border border-emerald-700 px-3 py-2.5 font-black text-emerald-300 disabled:cursor-not-allowed disabled:opacity-40">1장 분해</button>
                    <button type="button" disabled={isMutating || selectedExcess === 0} onClick={() => setPendingAction({ type: "DISENCHANT", card: selectedCard, quantity: selectedExcess, keepPlayableCopies: true })} className="rounded border border-emerald-700 px-3 py-2.5 font-black text-emerald-300 disabled:cursor-not-allowed disabled:opacity-40">최대 분해 ({maxCardCopies(selectedCard.rarity)}장 유지)</button>
-                   <div className="sm:col-span-3 flex flex-wrap items-center gap-2 rounded border border-neutral-700 bg-neutral-950/70 px-3 py-2">
+                   <div className="sm:col-span-2 flex flex-wrap items-center gap-2 rounded border border-neutral-700 bg-neutral-950/70 px-3 py-2">
                      <label htmlFor="disassembly-quantity" className="shrink-0 text-[11px] font-bold text-neutral-400">수량</label>
                      <input
                        id="disassembly-quantity"
@@ -504,7 +505,6 @@ export default function CollectionPage() {
                      <button type="button" disabled={isMutating || selectedCard.quantity < 1} onClick={() => setPendingAction({ type: "DISENCHANT", card: selectedCard, quantity: safeDisassemblyQuantity })} className="shrink-0 rounded bg-emerald-700 px-3 py-2 text-xs font-black text-white disabled:cursor-not-allowed disabled:opacity-40">분해</button>
                    </div>
                 </div>
-                {!collection?.isTestAccount && prismBalance < selectedSetting.craftCost! && <p className="text-[11px] text-red-300">프리즘이 부족합니다.</p>}
                 {selectedCard.quantity < 1 && <p className="text-[11px] text-neutral-500">소유한 카드가 있어야 분해할 수 있습니다.</p>}
               </div>
             ) : (
@@ -539,7 +539,7 @@ export default function CollectionPage() {
                  <DialogTitle className="text-left text-xl font-black">{pendingAction.type === "CRAFT" ? "카드 제작 확인" : pendingAction.type === "DISENCHANT" ? "카드 분해 확인" : "챔피언 제작 확인"}</DialogTitle>
                 <DialogDescription className="whitespace-pre-line text-left text-sm leading-6 text-neutral-400">
                    {pendingAction.type === "CRAFT"
-                    ? `${selectedSetting?.craftCost?.toLocaleString() ?? "—"} 프리즘을 사용해\n${pendingAction.card.name} 카드를 제작하시겠습니까?`
+                    ? `${((selectedSetting?.craftCost ?? 0) * pendingAction.quantity).toLocaleString()} 프리즘을 사용해\n${pendingAction.card.name} 카드를 ${pendingAction.quantity}장 제작하시겠습니까?`
                      : pendingAction.type === "DISENCHANT"
                        ? `이 카드를 ${pendingAction.quantity}장 분해하고\n${((selectedSetting?.disenchantReward ?? 0) * pendingAction.quantity).toLocaleString()} 프리즘을 획득하시겠습니까?`
                        : `${collection.championPrismSetting.craftCost?.toLocaleString() ?? "—"} 챔피언 프리즘을 사용해\n${pendingAction.champion.name}을 제작하시겠습니까?`}

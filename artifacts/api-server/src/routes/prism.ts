@@ -166,21 +166,30 @@ router.post("/champion/craft/:championDefinitionId", async (request, response): 
 router.post("/craft/:cardDefinitionId", async (request, response): Promise<void> => {
   const user = requireUser(request, response);
   if (!user) return;
+  const quantity = request.body?.quantity === undefined ? 1 : request.body.quantity;
+  if (!Number.isSafeInteger(quantity) || quantity < 1 || quantity > maxCardCopies('NORMAL')) {
+    response.status(400).json({message:'제작 수량은 1~3 사이의 정수여야 합니다.'});
+    return;
+  }
   try {
     const result = await db.transaction(async (tx) => {
       const card = await getCraftableCard(request.params.cardDefinitionId, tx);
       if (!card) throw new PrismError(404, "제작할 수 없는 카드입니다.");
+      const limit = maxCardCopies(card.rarity);
+      if (quantity > limit) throw new PrismError(422, `이 카드는 최대 ${limit}장까지 제작할 수 있습니다.`);
       const setting = await getUsableSetting(card.rarity as PrismRarity, "제작", tx);
+      const totalCost = setting.craftCost * quantity;
+      if (!Number.isSafeInteger(totalCost) || totalCost > 2_147_483_647) throw new PrismError(422, '총 제작 비용이 너무 큽니다.');
       let prismBalance = user.prismBalance;
       if (!isTestAccountUser(user)) {
         const [updatedUser] = await tx.update(usersTable)
           .set({
-            prismBalance: sql`${usersTable.prismBalance} - ${setting.craftCost}`,
+            prismBalance: sql`${usersTable.prismBalance} - ${totalCost}`,
             updatedAt: new Date(),
           })
           .where(and(
             eq(usersTable.id, user.id),
-            sql`${usersTable.prismBalance} >= ${setting.craftCost}`,
+            sql`${usersTable.prismBalance} >= ${totalCost}`,
           ))
           .returning({ prismBalance: usersTable.prismBalance });
         if (!updatedUser) throw new PrismError(422, "프리즘이 부족합니다.");
@@ -192,14 +201,14 @@ router.post("/craft/:cardDefinitionId", async (request, response): Promise<void>
         .values({
           userId: user.id,
           cardDefinitionId: card.id,
-          quantity: 1,
+          quantity,
         })
         .onConflictDoUpdate({
           target: [userCardCollectionsTable.userId, userCardCollectionsTable.cardDefinitionId],
           set: {
-            quantity: sql`${userCardCollectionsTable.quantity} + 1`,
+            quantity: sql`${userCardCollectionsTable.quantity} + ${quantity}`,
           },
-          setWhere: sql`${userCardCollectionsTable.quantity} < ${maxCardCopies(card.rarity)}`,
+          setWhere: sql`${userCardCollectionsTable.quantity} + ${quantity} <= ${limit}`,
         })
         .returning({ quantity: userCardCollectionsTable.quantity });
       if (!collection) throw new PrismError(422, `이 카드는 최대 ${maxCardCopies(card.rarity)}장까지 제작할 수 있습니다.`);
@@ -207,12 +216,12 @@ router.post("/craft/:cardDefinitionId", async (request, response): Promise<void>
         id: randomUUID(),
         userId: user.id,
         type: "CRAFT",
-        amount: -setting.craftCost,
+        amount: -totalCost,
         balanceAfter: prismBalance,
         cardDefinitionId: card.id,
-        metadata: JSON.stringify({ rarity: card.rarity }),
+        metadata: JSON.stringify({ rarity: card.rarity, quantity }),
       });
-      return { card, prismBalance, quantity: collection?.quantity ?? 1 };
+      return { card, prismBalance, quantity: collection.quantity, craftedQuantity: quantity, cost: totalCost };
     });
     response.json(result);
   } catch (error) {

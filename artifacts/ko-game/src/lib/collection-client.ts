@@ -140,11 +140,13 @@ export const fetchCollection = async () => {
   return { ...result, cards: result.cards.map(normalize), craftableCards: result.craftableCards.map(normalize) };
 };
 export const disenchantExtras = () => request<{ dismantledQuantity: number; reward: number }>("/prism/disenchant-extras", { method: "POST" });
-export const craftCard = (cardDefinitionId: string) => request<{
+export const craftCard = (cardDefinitionId: string, quantity = 1) => request<{
   prismBalance: number;
   quantity: number;
   card: CollectionCard;
-}>(`/prism/craft/${encodeURIComponent(cardDefinitionId)}`, { method: "POST" });
+  craftedQuantity: number;
+  cost: number;
+}>(`/prism/craft/${encodeURIComponent(cardDefinitionId)}`, { method: "POST", body: JSON.stringify({quantity}) });
 export const craftChampion = (championDefinitionId: string) => request<{
   championPrismBalance: number;
   owned: true;

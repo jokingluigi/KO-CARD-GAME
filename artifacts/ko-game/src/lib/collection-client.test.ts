@@ -4,6 +4,7 @@ import {
   aggregatePackRewards,
   clearBulkOpenIntention,
   CollectionRequestError,
+  craftCard,
   getBulkOpenIntention,
   getBulkOpenQuantities,
   isDefinitivePackOpenRejection,
@@ -13,6 +14,13 @@ import {
   saveBulkOpenIntention,
   type PackReward,
 } from "./collection-client";
+
+test('card crafting sends the selected quantity in a single request and keeps the one-card default',async()=>{
+ const original=globalThis.fetch;const calls:Array<{url:string;quantity:number}>=[];
+ globalThis.fetch=async(url,init)=>{calls.push({url:String(url),quantity:JSON.parse(String(init?.body)).quantity});return Response.json({quantity:3,craftedQuantity:3,cost:30});};
+ try{await craftCard('card/with space',3);await craftCard('legacy');assert.deepEqual(calls,[{url:'/api/prism/craft/card%2Fwith%20space',quantity:3},{url:'/api/prism/craft/legacy',quantity:1}]);}
+ finally{globalThis.fetch=original;}
+});
 
 test("bulk quantity presets never exceed pack inventory", () => {
   assert.deepEqual(getBulkOpenQuantities(0), []);
