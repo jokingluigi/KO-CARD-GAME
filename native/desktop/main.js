@@ -1,10 +1,13 @@
 // KO CARD GAME PC 프로그램 — 브라우저 티(주소창·메뉴·새 창·확대)를 없앤 전용 게임 창.
-const { app, BrowserWindow, shell, Menu, ipcMain, screen } = require('electron');
+const { app, BrowserWindow, shell, Menu, ipcMain, screen, nativeTheme } = require('electron');
 const path = require('node:path');
 const fs = require('node:fs');
 const { GAME_URL, ALLOWED_HOSTS } = require('./config');
 
 app.setName('KO CARD GAME');
+app.setAppUserModelId('com.kocardgame.desktop'); // 윈도우 작업 표시줄·알림에서 'KO CARD GAME'으로 묶이게
+nativeTheme.themeSource = 'dark'; // 윈도우 창 맨 위 제목 막대를 밝은 회색 대신 어두운 색으로
+app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required'); // 켜자마자 타이틀 음악
 if (!app.requestSingleInstanceLock()) app.quit(); // 두 번 실행하면 기존 창을 앞으로
 
 const statePath = () => path.join(app.getPath('userData'), 'window-state.json');
@@ -13,6 +16,17 @@ const saveState = (win) => {
   try { fs.writeFileSync(statePath(), JSON.stringify({ bounds: win.getNormalBounds(), maximized: win.isMaximized(), fullScreen: win.isFullScreen() })); } catch { /* 저장 실패는 무시 */ }
 };
 const isGameUrl = (url) => { try { return ALLOWED_HOSTS.includes(new URL(url).hostname); } catch { return false; } };
+// 게임 밖 링크는 웹 주소(http·https)만 PC 브라우저로 연다. 파일·프로그램 실행 주소 같은 건 무시(보안).
+const openOutside = (url) => { try { const { protocol } = new URL(url); if (protocol === 'https:' || protocol === 'http:') void shell.openExternal(url); } catch { /* 잘못된 주소 */ } };
+// 저장된 창 위치가 지금 연결된 모니터 안에 있는지(모니터를 빼면 창이 화면 밖에서 열리던 문제)
+const onScreen = (b) => {
+  if (!b || ![b.x, b.y, b.width, b.height].every(Number.isFinite)) return false;
+  return screen.getAllDisplays().some(({ workArea: a }) => {
+    const w = Math.min(b.x + b.width, a.x + a.width) - Math.max(b.x, a.x);
+    const h = Math.min(b.y + b.height, a.y + a.height) - Math.max(b.y, a.y);
+    return w >= 200 && h >= 120; // 창 제목 부분이 충분히 보여야 '화면 안'
+  });
+};
 
 let win = null;
 let splash = null;
@@ -25,9 +39,10 @@ function createSplash() {
 function createWindow() {
   const state = readState();
   const area = screen.getPrimaryDisplay().workAreaSize;
+  const saved = onScreen(state.bounds) ? state.bounds : null;
   win = new BrowserWindow({
-    width: state.bounds?.width ?? Math.min(1600, area.width), height: state.bounds?.height ?? Math.min(900, area.height),
-    x: state.bounds?.x, y: state.bounds?.y, minWidth: 960, minHeight: 600,
+    width: Math.min(saved?.width ?? 1600, area.width), height: Math.min(saved?.height ?? 900, area.height),
+    x: saved?.x, y: saved?.y, center: !saved, minWidth: 960, minHeight: 600,
     show: false, backgroundColor: '#0a0a0a', title: 'KO CARD GAME', autoHideMenuBar: true,
     icon: path.join(__dirname, 'build', 'icon.png'),
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: true, spellcheck: false },
@@ -37,8 +52,14 @@ function createWindow() {
   if (state.fullScreen) win.setFullScreen(true);
 
   // 게임 서버 밖 링크는 게임 창이 아니라 PC 기본 브라우저로 연다.
-  win.webContents.setWindowOpenHandler(({ url }) => { if (!isGameUrl(url)) void shell.openExternal(url); return { action: 'deny' }; });
-  win.webContents.on('will-navigate', (event, url) => { if (!isGameUrl(url) && !url.startsWith('file:')) { event.preventDefault(); void shell.openExternal(url); } });
+  win.webContents.setWindowOpenHandler(({ url }) => {
+    // 게임 안 주소를 새 창으로 열려고 하면 같은 창에서 연다(아무 일도 안 일어나던 것 방지)
+    if (isGameUrl(url)) win.loadURL(url); else openOutside(url);
+    return { action: 'deny' };
+  });
+  win.webContents.on('will-navigate', (event, url) => { if (!isGameUrl(url) && !url.startsWith('file:')) { event.preventDefault(); openOutside(url); } });
+  // 창 제목은 늘 'KO CARD GAME' (화면마다 '컬렉션 · KO CARD GAME'처럼 웹페이지 제목이 되던 것)
+  win.on('page-title-updated', (event) => event.preventDefault());
 
   // 단축키: F11 전체 화면, Alt+Enter 전체 화면, F12/개발자 도구 막음, Ctrl+R 새로고침은 허용하지 않음(게임 중 실수 방지)
   win.webContents.on('before-input-event', (event, input) => {
@@ -76,7 +97,7 @@ function createWindow() {
   if (process.env.KO_SHOT) win.webContents.once('did-finish-load', () => setTimeout(async () => {
     const image = await win.webContents.capturePage(); fs.writeFileSync(process.env.KO_SHOT, image.toPNG());
     const probe = await win.webContents.executeJavaScript(`JSON.stringify({desktop: !!window.koDesktop?.isApp, native: document.documentElement.classList.contains('ko-native'), title: document.title, url: location.href})`).catch(e => String(e));
-    fs.writeFileSync(process.env.KO_SHOT + '.json', probe); app.quit();
+    fs.writeFileSync(process.env.KO_SHOT + '.json', JSON.stringify({ ...JSON.parse(probe), windowTitle: win.getTitle(), bounds: win.getBounds(), zoom: win.webContents.getZoomFactor() })); app.quit();
   }, Number(process.env.KO_SHOT_WAIT || 12000)));
 }
 

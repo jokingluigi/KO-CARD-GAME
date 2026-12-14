@@ -135,6 +135,8 @@ function GlobalAudioBridge() {
       audioManager.playImpactOverlay(import.meta.env.BASE_URL+'vendor/kenney/interface/click_001.wav',20,2);
     };
     window.addEventListener('click',feedback);
+    // PC 프로그램은 브라우저의 '한 번 눌러야 소리' 제한이 없다 → 켜자마자 타이틀 음악이 나오게 바로 연다
+    if (window.koDesktop?.isApp) unlock();
     window.addEventListener('pointerdown', unlock, { passive: true });
     window.addEventListener('keydown', unlock);
     window.addEventListener('touchend', unlock, { passive: true });
