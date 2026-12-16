@@ -11,7 +11,7 @@ export function cardOwnershipValidationReason(
   return {
     scope: "CARD",
     reasonCode: "CARD_QUANTITY_EXCEEDED",
-    message: `보유 수량보다 ${deckCount - ownedCount}장 많이 포함되어 있습니다.`,
+    message: `보유 수량보다 ${deckCount - ownedCount}장 많이 포함되어 있어요.`,
     cardDefinitionIds: [card.id],
     count: deckCount,
     limit: ownedCount,

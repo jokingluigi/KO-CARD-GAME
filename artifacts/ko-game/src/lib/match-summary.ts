@@ -132,14 +132,14 @@ export function matchEndReason(
 
   if (terminalEvent?.type === "SURRENDER") {
     return terminalEvent.playerId === viewerPlayerId
-      ? "항복으로 매치가 종료되었습니다."
-      : "상대의 항복으로 매치가 종료되었습니다.";
+      ? "항복으로 경기가 종료되었어요."
+      : "상대의 항복으로 경기가 종료되었어요.";
   }
   if (terminalEvent?.reason === "FATIGUE")
-    return "덱 소진으로 매치가 종료되었습니다.";
+    return "덱 소진으로 경기가 종료되었어요.";
   if (terminalEvent?.reason === "BASIC_ATTACK")
-    return "직접 공격으로 매치가 종료되었습니다.";
+    return "직접 공격으로 경기가 종료되었어요.";
   if (terminalEvent?.type === "DAMAGE_DEALT")
-    return "카드 효과로 매치가 종료되었습니다.";
+    return "카드 효과로 경기가 종료되었어요.";
   return "경기 결과가 확정되었어요.";
 }

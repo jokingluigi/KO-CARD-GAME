@@ -40,7 +40,7 @@ export function startAppInstallation() {
       void window.navigator.serviceWorker.register(`${base}service-worker.js`, {
         scope: base,
         updateViaCache: 'none',
-      }).catch((error: unknown) => console.warn('앱 설치 지원을 시작하지 못했습니다.', error));
+      }).catch((error: unknown) => console.warn('앱 설치 지원을 시작하지 못했어요.', error));
     }, { once: true });
   }
 }

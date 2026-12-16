@@ -52,8 +52,8 @@ export function PublicCards({
           <DialogTitle>상대가 공개한 카드</DialogTitle>
           <DialogDescription>
             이번 접속에서 필드에 등장했거나 사용·공개가 명시적으로 확인된 결과로
-            확인된 카드입니다. 숨겨진 손패와 덱은 조회하지 않습니다. 카드를
-            누르면 기본 정보를 확인할 수 있습니다.
+            확인된 카드예요. 숨겨진 손패와 덱은 조회하지 않아요. 카드를
+            누르면 기본 정보를 확인할 수 있어요.
           </DialogDescription>
           <div className="grid grid-cols-3 gap-2">
             {ids.map((id) => {
@@ -98,7 +98,7 @@ export function PublicCards({
               );
             })}
           </div>
-          {!ids.length && <p>아직 확인된 카드가 없습니다.</p>}
+          {!ids.length && <p>아직 확인된 카드가 없어요.</p>}
         </DialogContent>
       </Dialog>
       <CardDetailDialog

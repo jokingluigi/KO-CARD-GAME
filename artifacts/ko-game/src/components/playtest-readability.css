@@ -98,3 +98,6 @@
   .ko-hand-card--selected {
   transform: scale(1.02);
 }
+/* 2026-12-17: 비어 있는 해설 칸이 안내 글 뒤에 '보이지 않는 줄'을 만들어 다 보이는 글 끝에도
+   '….'(마침표+말줄임)이 붙던 원인 → 비어 있으면 자리 자체를 없앤다. */
+.ko-commentary-host:empty { display: none; }

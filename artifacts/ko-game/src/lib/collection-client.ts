@@ -265,7 +265,7 @@ export function getBulkOpenIntention(
 ): BulkOpenIntention {
   if (previous) {
     if (previous.packId === packId && previous.quantity === quantity) return previous;
-    throw new Error("이전 팩 개봉 결과를 먼저 복구해야 새 개봉을 시작할 수 있습니다.");
+    throw new Error("이전 팩 개봉 결과를 먼저 복구해야 새 개봉을 시작할 수 있어요.");
   }
   return { packId, quantity, key: createKey() };
 }
@@ -287,7 +287,7 @@ export function aggregatePackRewards(rewards: PackReward[]): AggregatedPackRewar
 }
 
 export async function openPacksBulk(id: string, quantity: number, idempotencyKey: string): Promise<BulkPackOpenResult> {
-  if (!isValidBulkOpenQuantity(quantity)) throw new Error(`개봉 수량은 1~${MAX_BULK_PACK_OPEN_QUANTITY} 사이의 정수여야 합니다.`);
+  if (!isValidBulkOpenQuantity(quantity)) throw new Error(`개봉 수량은 1~${MAX_BULK_PACK_OPEN_QUANTITY} 사이의 정수여야 해요.`);
   return request<BulkPackOpenResult>(`/packs/${encodeURIComponent(id)}/open-bulk`, {
     method: "POST",
     body: JSON.stringify({ quantity }),

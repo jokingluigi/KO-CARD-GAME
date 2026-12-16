@@ -39,49 +39,49 @@ type MainMenuProps = {
 const menuItems = [
   {label:"게임 규칙",description:"헷갈리는 규칙과 조작 찾기",icon:BookOpen},
   {
-    label: "온라인 매치",
-    description: "다른 플레이어와 대결합니다",
+    label: "온라인 대전",
+    description: "다른 플레이어와 대결해요",
     icon: Globe2,
   },
   {
-    label: "AI 매치",
-    description: "AI와 연습 대전을 즐깁니다",
+    label: "AI 대전",
+    description: "AI와 연습 대전을 즐겨요",
     icon: Bot,
   },
   {
     label: "튜토리얼",
-    description: "카드 사용과 공격 방법을 배웁니다",
+    description: "카드 사용과 공격 방법을 배워요",
     icon: BookOpen,
   },
   {
     label: "덱 편집",
-    description: "나만의 덱을 구성합니다",
+    description: "나만의 덱을 구성해요",
     icon: Layers3,
   },
   {
     label: "상점",
-    description: "카드와 아이템을 확인합니다",
+    description: "카드와 아이템을 확인해요",
     icon: ShoppingBag,
   },
   {
     label: "컬렉션",
-    description: "보유 카드와 챔피언을 확인합니다",
+    description: "보유 카드와 챔피언을 확인해요",
     icon: Library,
   },
-  {label:"꾸미기",description:"보유 스킨과 이미지 이모티콘을 장착합니다",icon:Layers3},
+  {label:"꾸미기",description:"보유 스킨과 이미지 이모티콘을 장착해요",icon:Layers3},
   {
     label: "내 팩",
-    description: "보유한 팩을 열어 보상을 확인합니다",
+    description: "보유한 팩을 열어 보상을 확인해요",
     icon: Gift,
   },
   {
     label: "일일 퀘스트",
-    description: "오늘의 퀘스트를 완료하고 보상을 받습니다",
+    description: "오늘의 퀘스트를 완료하고 보상을 받아요",
     icon: ClipboardList,
   },
   {
     label: "출석 보드",
-    description: "매일 출석하고 단계별 보상을 받습니다",
+    description: "매일 출석하고 단계별 보상을 받아요",
     icon: CalendarCheck2,
   },
 ] as const;
@@ -152,7 +152,7 @@ export function MainMenu({ onComingSoon, onDeckEdit, onAiMatch, user, onLogout, 
         setMainContent(content);
       })
       .catch((error) => {
-        if (!cancelled) console.warn("메인 콘텐츠를 불러오지 못했습니다.", error);
+        if (!cancelled) console.warn("메인 콘텐츠를 불러오지 못했어요.", error);
       });
     return () => {
       cancelled = true;
@@ -279,7 +279,7 @@ export function MainMenu({ onComingSoon, onDeckEdit, onAiMatch, user, onLogout, 
         </button>
       </nav>
 
-      <Dialog open={readingOpen} onOpenChange={setReadingOpen}><DialogContent className="max-h-[85dvh] overflow-auto bg-neutral-950 text-white"><DialogTitle>화면 · 접근성</DialogTitle><DialogDescription>글자와 전투 안내를 조절합니다. 설정은 이 기기에 저장됩니다.</DialogDescription><ReadingAccessibilitySettings/></DialogContent></Dialog>
+      <Dialog open={readingOpen} onOpenChange={setReadingOpen}><DialogContent className="max-h-[85dvh] overflow-auto bg-neutral-950 text-white"><DialogTitle>화면 · 접근성</DialogTitle><DialogDescription>글자와 전투 안내를 조절해요. 설정은 이 기기에 저장돼요.</DialogDescription><ReadingAccessibilitySettings/></DialogContent></Dialog>
       <Dialog open={Boolean(user && editingNickname)} onOpenChange={setEditingNickname}><DialogContent onCloseAutoFocus={e=>{e.preventDefault();accountRef.current?.focus({preventScroll:true});}} className="border-neutral-700 bg-neutral-950 text-white"><DialogHeader><DialogTitle>닉네임 변경</DialogTitle><DialogDescription>새 닉네임은 2~16자로 입력해 주세요.</DialogDescription></DialogHeader><form className="mx-auto mt-3 flex max-w-sm flex-wrap items-center justify-center gap-2" onSubmit={async (event) => {
             event.preventDefault();
             if (nicknameSaving) return;
@@ -295,7 +295,7 @@ export function MainMenu({ onComingSoon, onDeckEdit, onAiMatch, user, onLogout, 
               onNicknameChanged?.(updated);
               setEditingNickname(false);
             } catch (error) {
-              setNicknameError(error instanceof Error ? error.message : "닉네임을 변경하지 못했습니다.");
+              setNicknameError(error instanceof Error ? error.message : "닉네임을 변경하지 못했어요.");
             } finally {
               setNicknameSaving(false);
             }
@@ -332,7 +332,7 @@ export function MainMenu({ onComingSoon, onDeckEdit, onAiMatch, user, onLogout, 
               title={description}
               aria-description={description}
               type="button"
-              data-testid={`button-main-menu-${label === "온라인 매치" ? "online" : label === "AI 매치" ? "ai" : label}`}
+              data-testid={`button-main-menu-${label === "온라인 대전" ? "online" : label === "AI 대전" ? "ai" : label}`}
               onClick={() => {
                 setAllMenusOpen(false);
                 if (label === '드래프트 모드') { navigate('/draft'); return; }
@@ -342,7 +342,7 @@ export function MainMenu({ onComingSoon, onDeckEdit, onAiMatch, user, onLogout, 
                   onDeckEdit?.();
                   return;
                 }
-                if (label === "AI 매치") {
+                if (label === "AI 대전") {
                   onAiMatch?.();
                   return;
                 }
@@ -351,7 +351,7 @@ export function MainMenu({ onComingSoon, onDeckEdit, onAiMatch, user, onLogout, 
                   navigate("/tutorial");
                   return;
                 }
-                if (label === "온라인 매치") {
+                if (label === "온라인 대전") {
                   navigate(ROUTES.ONLINE);
                   return;
                 }
@@ -375,7 +375,7 @@ export function MainMenu({ onComingSoon, onDeckEdit, onAiMatch, user, onLogout, 
                   navigate(ROUTES.ATTENDANCE);
                   return;
                 }
-                setNotice(`${label}은 준비 중입니다.`);
+                setNotice(`${label}은 준비 중이에요.`);
                 onComingSoon?.(label);
               }}
               className="ko-main-menu__item group flex min-h-28 flex-col items-start rounded-[10px] border bg-transparent text-left transition-all duration-200 hover:bg-amber-400/[0.04] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"

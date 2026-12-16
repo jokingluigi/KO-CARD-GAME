@@ -137,7 +137,7 @@ export function AuthForm({onAuthenticated, loginOnly=false, recoveryMessage, onR
         setErrorMessage(
           error instanceof Error
             ? error.message
-            : "요청을 처리하지 못했습니다.",
+            : "요청을 처리하지 못했어요.",
         );
     } finally {
       if (submission.current === controller) submission.current = null;
@@ -184,7 +184,7 @@ export function AuthForm({onAuthenticated, loginOnly=false, recoveryMessage, onR
 
         {loginOnly && (
           <p className="mb-4 text-sm text-amber-300">
-            서버 점검 중에는 관리자 계정만 로그인할 수 있습니다.
+            서버 점검 중에는 관리자 계정만 로그인할 수 있어요.
           </p>
         )}
         {recoveryMessage && (

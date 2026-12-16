@@ -25,18 +25,18 @@ test("fetchCurrentUser converts a timeout into a recoverable error", async () =>
   });
   await assert.rejects(
     fetchCurrentUser({ timeoutMs: 5 }),
-    (error: unknown) => error instanceof Error && error.message === "인증 서버에 연결할 수 없습니다.",
+    (error: unknown) => error instanceof Error && error.message === "인증 서버에 연결할 수 없어요.",
   );
 });
 
 test("fetchCurrentUser surfaces a bounded server error without logging out", async () => {
   globalThis.fetch = async () => new Response(
-    JSON.stringify({ message: "인증 서버에 연결할 수 없습니다. 잠시 후 다시 시도해 주세요." }),
+    JSON.stringify({ message: "인증 서버에 연결할 수 없어요. 잠시 후 다시 시도해 주세요." }),
     { status: 503, headers: { "Content-Type": "application/json" } },
   );
   await assert.rejects(
     fetchCurrentUser({ timeoutMs: 50 }),
-    (error: unknown) => error instanceof Error && error.message.includes("인증 서버에 연결할 수 없습니다."),
+    (error: unknown) => error instanceof Error && error.message.includes("인증 서버에 연결할 수 없어요."),
   );
 });
 const account = { id: 'auth-qa', email: 'qa@example.invalid', nickname: 'QA', role: 'USER', currency: 0, currencyBalance: 0, prismBalance: 0, championPrismBalance: 0, isTestAccount: false };
@@ -148,4 +148,4 @@ test('refused logout preserves a confirmed session instead of pretending to log 
  await assert.rejects(logout(),/로그아웃 서버 오류/);assert.equal((await fetchCurrentUser()).user?.id,account.id);assert.equal(calls,1);
 });
 
-test('confirmed nickname changes update navigation cache; failed changes keep the last confirmed name',async()=>{let calls=0;const renamed={...account,nickname:'New QA'};globalThis.fetch=async()=>{calls++;return new Response(JSON.stringify({authenticated:true,user:renamed}));};assert.equal((await changeNickname('New QA')).nickname,'New QA');assert.equal((await fetchCurrentUser()).user?.nickname,'New QA');assert.equal(calls,1);globalThis.fetch=async()=>new Response(JSON.stringify({message:'이미 사용 중인 닉네임입니다.'}),{status:409});await assert.rejects(changeNickname('Duplicate'),/이미 사용/);assert.equal((await fetchCurrentUser()).user?.nickname,'New QA');});
+test('confirmed nickname changes update navigation cache; failed changes keep the last confirmed name',async()=>{let calls=0;const renamed={...account,nickname:'New QA'};globalThis.fetch=async()=>{calls++;return new Response(JSON.stringify({authenticated:true,user:renamed}));};assert.equal((await changeNickname('New QA')).nickname,'New QA');assert.equal((await fetchCurrentUser()).user?.nickname,'New QA');assert.equal(calls,1);globalThis.fetch=async()=>new Response(JSON.stringify({message:'이미 사용 중인 닉네임이에요.'}),{status:409});await assert.rejects(changeNickname('Duplicate'),/이미 사용/);assert.equal((await fetchCurrentUser()).user?.nickname,'New QA');});

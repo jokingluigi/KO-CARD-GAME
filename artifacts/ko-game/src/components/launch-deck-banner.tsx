@@ -212,7 +212,7 @@ export function LaunchDeckBanner({
         signal: controller.signal,
       });
       if (!result.deck || !result.deck.isSelected)
-        throw Error("출전 덱 선택 결과를 확인하지 못했습니다.");
+        throw Error("출전 덱 선택 결과를 확인하지 못했어요.");
       if (mounted.current) {
         setDecks((current) =>
           (current ?? []).map((d) =>
@@ -378,7 +378,7 @@ export function LaunchDeckBanner({
         >
           <DialogTitle>출전 덱 선택</DialogTitle>
           <DialogDescription>
-            선택하면 빠른 대전과 AI 대전에 바로 사용합니다. 덱 내용은 편집기에서
+            선택하면 빠른 대전과 AI 대전에 바로 사용해요. 덱 내용은 편집기에서
             수정하세요.
           </DialogDescription>
           <input

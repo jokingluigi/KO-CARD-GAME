@@ -23,7 +23,7 @@ export function AIDeckCodeImport({
       </legend>
       <p className="text-sm text-neutral-300">
         코드 또는 공유 링크를 붙여 넣으면 현재 편집 중인 챔피언과 카드 구성을
-        교체합니다. 확인 후 저장하세요.
+        교체해요. 확인 후 저장하세요.
       </p>
       <label className="block text-sm" htmlFor="ai-shared-deck-code">
         덱 코드 또는 공유 링크
@@ -50,7 +50,7 @@ export function AIDeckCodeImport({
             onApply(result);
             setError("");
             setNotice(
-              `${result.name} · 25장을 편집기에 적용했습니다. 저장해야 반영됩니다.${result.changed.length ? " 공유 후 정보가 바뀐 카드는 현재 능력치와 효과를 사용합니다: " + result.changed.join(", ") : ""}`,
+              `${result.name} · 25장을 편집기에 적용했어요. 저장해야 반영돼요.${result.changed.length ? " 공유 후 정보가 바뀐 카드는 현재 능력치와 효과를 사용해요: " + result.changed.join(", ") : ""}`,
             );
           } catch (e) {
             setNotice("");

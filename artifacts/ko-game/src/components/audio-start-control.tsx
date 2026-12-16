@@ -78,11 +78,11 @@ export function AudioStartControl({
         {duration !== null
           ? `곡 길이 ${Math.floor(duration / 60)}분 ${(duration % 60).toFixed(1)}초 · `
           : ""}
-        0초는 처음부터 재생합니다. 미리듣기로 확인한 뒤 저장해 주세요.
+        0초는 처음부터 재생해요. 미리듣기로 확인한 뒤 저장해 주세요.
       </p>
       {duration !== null && start >= duration && (
         <p role="alert" className="text-xs text-amber-300">
-          시작 지점이 곡 길이를 넘습니다. 곡이 끝나기 전으로 조절해 주세요.
+          시작 지점이 곡 길이를 넘어요. 곡이 끝나기 전으로 조절해 주세요.
         </p>
       )}
     </div>
@@ -130,7 +130,7 @@ export function SavedAudioStartControl({
             void onSave(audioStartSeconds(draft))
               .catch(() =>
                 setError(
-                  "시작 지점을 저장하지 못했습니다. 다시 시도해 주세요.",
+                  "시작 지점을 저장하지 못했어요. 다시 시도해 주세요.",
                 ),
               )
               .finally(() => setSaving(false));

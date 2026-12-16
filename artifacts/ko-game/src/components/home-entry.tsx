@@ -34,7 +34,7 @@ export default function HomeEntry() {
         setError(
           failure instanceof Error
             ? failure.message
-            : "로그인 상태를 확인하지 못했습니다.",
+            : "로그인 상태를 확인하지 못했어요.",
         );
         if (
           failure instanceof AuthRequestError &&

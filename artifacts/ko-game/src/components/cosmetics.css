@@ -256,3 +256,8 @@
   position: relative;
   z-index: 130;
 }
+/* 2026-12-17: 이모티콘 창 맨 위 기본 감정표현 6개 */
+.cosmetic-basic-emotes{flex-shrink:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.cosmetic-basic-emotes button{min-height:40px;border:1px solid #5c4d2c;border-radius:5px;background:#ffffff06;color:#eadcb6;font-size:13px;font-weight:800}
+.cosmetic-basic-emotes button:active{transform:translateY(1px)}
+@media(hover:hover){.cosmetic-basic-emotes button:hover{border-color:#d7bd80;background:#d7bd8015}}

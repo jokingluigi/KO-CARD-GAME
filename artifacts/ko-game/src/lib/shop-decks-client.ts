@@ -46,7 +46,7 @@ export async function shopDeckRequest<T>(
     },
   );
   const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(data.message ?? "완성 덱 요청에 실패했습니다.");
+  if (!res.ok) throw new Error(data.message ?? "완성 덱 요청에 실패했어요.");
   return data;
 }
 export function deckCounts(ids: readonly string[]) {

@@ -114,7 +114,7 @@ function QuickMatchPage() {
       return;
     }
     if (connection !== "open") {
-      setError("온라인 서버에 연결할 수 없습니다. 잠시 후 다시 시도해 주세요.");
+      setError("온라인 서버에 연결할 수 없어요. 잠시 후 다시 시도해 주세요.");
       return;
     }
     setError(null);
@@ -138,8 +138,8 @@ function QuickMatchPage() {
       eyebrow="빠른 대전"
       title={quickState === "searching" ? "상대를 찾는 중" : quickState === "joining" ? "대기열 입장 중" : "빠르게 입장하기"}
       description={quickState === "searching"
-        ? "대기열에서 가장 오래 기다린 상대와 연결합니다. 이 화면을 닫으면 검색이 취소됩니다."
-        : "출전 덱으로 자동 입장합니다. 덱 변경은 덱 편집기에서 할 수 있어요."}
+        ? "대기열에서 가장 오래 기다린 상대와 연결해요. 이 화면을 닫으면 검색이 취소돼요."
+        : "출전 덱으로 자동 입장해요. 덱 변경은 덱 편집기에서 할 수 있어요."}
       status={
         <span className={`mt-2 inline-flex items-center gap-1.5 text-[0.62rem] font-black ${
           connection === "open" ? "text-emerald-400" : "text-neutral-500"

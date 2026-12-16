@@ -50,7 +50,7 @@ export function RelatedCards({
     setCards([]);
     setLoading(true);
     const timer = setTimeout(() => {
-      setError("연결 정보를 불러오는 데 시간이 걸립니다. 다시 확인하세요.");
+      setError("연결 정보를 불러오는 데 시간이 걸려요. 다시 확인하세요.");
       setLoading(false);
       c.abort();
     }, 8000);
@@ -86,7 +86,7 @@ export function RelatedCards({
       })
       .catch(() => {
         if (!c.signal.aborted)
-          setError("연결 카드 정보를 불러오지 못했습니다.");
+          setError("연결 카드 정보를 불러오지 못했어요.");
       })
       .finally(() => {
         clearTimeout(timer);
@@ -119,13 +119,13 @@ export function RelatedCards({
             className="mr-2 min-h-11 border border-amber-900 p-2"
             onClick={() => onSelect(c)}
           >
-            {c.name} · {c.cost}코스트
+            {c.name} · 비용 {c.cost}
             {cardSilenceProtection(c).immune && <span className="ml-2 inline-block rounded border border-amber-400/60 px-1.5 py-0.5 text-xs font-bold text-amber-200">침묵 면역</span>}
           </button>
         ))
       ) : (
         <p className="text-sm text-neutral-400">
-          등록된 명시적 연결이 없습니다. 무작위 생성 결과는 효과 설명을
+          등록된 명시적 연결이 없어요. 무작위 생성 결과는 효과 설명을
           확인하세요.
         </p>
       )}

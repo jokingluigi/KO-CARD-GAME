@@ -34,7 +34,7 @@ export function FinisherPublicationDialog({
           <AlertDialogTitle>피니셔 공개 후 연결 저장</AlertDialogTitle>
           <AlertDialogDescription className="text-slate-300">
             기존 공개 챔피언에 연결하려는 아래 피니셔가 아직 미공개예요.
-            확인하면 해당 카드 공개와 챔피언 변경 내용을 함께 저장합니다.
+            확인하면 해당 카드 공개와 챔피언 변경 내용을 함께 저장해요.
           </AlertDialogDescription>
         </AlertDialogHeader>
         <ul className="max-h-48 space-y-2 overflow-y-auto">
@@ -46,7 +46,7 @@ export function FinisherPublicationDialog({
           ))}
         </ul>
         <p className="text-sm text-slate-400">
-          취소하면 공개하지 않고 현재 편집 내용을 그대로 유지합니다.
+          취소하면 공개하지 않고 현재 편집 내용을 그대로 유지해요.
         </p>
         <AlertDialogFooter>
           <AlertDialogCancel onClick={onCancel}>

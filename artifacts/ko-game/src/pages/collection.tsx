@@ -140,7 +140,7 @@ function ChampionCollectionItem({ champion, onOpen }: { champion: CollectionCham
       </div>
       <div className="p-4">
         <h3 className="font-black text-white">{champion.name}</h3>
-        <p className="mt-2 line-clamp-2 text-xs leading-5 text-neutral-400">{champion.owned ? correctRulesSpelling(champion.abilityText || champion.description || "") : "미보유 챔피언 · 상세 정보를 확인하고 제작할 수 있습니다."}</p>
+        <p className="mt-2 line-clamp-2 text-xs leading-5 text-neutral-400">{champion.owned ? correctRulesSpelling(champion.abilityText || champion.description || "") : "미보유 챔피언 · 상세 정보를 확인하고 제작할 수 있어요."}</p>
         <p className="mt-3 text-[10px] font-bold uppercase tracking-wider text-amber-300">고유 능력</p>
       </div>
     </button>
@@ -220,7 +220,7 @@ export default function CollectionPage() {
           return;
         }
         setLoadState("error");
-        setLoadError(error.message || "컬렉션을 불러오지 못했습니다. 다시 시도해주세요.");
+        setLoadError(error.message || "컬렉션을 불러오지 못했어요. 다시 시도해주세요.");
       });
     return () => {
       cancelled = true;
@@ -284,7 +284,7 @@ export default function CollectionPage() {
       setSelectedCard(null);
       setMessage(`${result.dismantledQuantity}장 일괄 분해 · ${result.reward.toLocaleString()} 프리즘 획득`);
     } catch (error) {
-      setMessage(applied ? '분해는 완료됐지만 목록을 다시 불러오지 못했습니다. 컬렉션을 다시 열어 확인해 주세요.' : error instanceof Error ? error.message : '일괄 분해에 실패했습니다.');
+      setMessage(applied ? '분해는 완료됐지만 목록을 다시 불러오지 못했어요. 컬렉션을 다시 열어 확인해 주세요.' : error instanceof Error ? error.message : '일괄 분해에 실패했어요.');
     } finally { setIsMutating(false); }
   }
 
@@ -314,11 +314,11 @@ export default function CollectionPage() {
       setPendingAction(null);
        setMessage(action.type === "CRAFT" ? `${action.card.name} ${action.quantity}장 제작 완료` : action.type === "DISENCHANT"
          ? `${action.card.name} ${action.quantity}장 분해 · ${earnedPrism.toLocaleString()} 프리즘 획득`
-         : "챔피언을 제작했습니다.");
+         : "챔피언을 제작했어요.");
     } catch (error) {
       setMessage(applied
-        ? `작업은 완료됐지만 컬렉션을 새로고침하지 못했습니다: ${error instanceof Error ? error.message : "다시 열어 확인해 주세요."}`
-        : error instanceof Error ? error.message : "프리즘 요청을 처리하지 못했습니다.");
+        ? `작업은 완료됐지만 컬렉션을 새로고침하지 못했어요: ${error instanceof Error ? error.message : "다시 열어 확인해 주세요."}`
+        : error instanceof Error ? error.message : "프리즘 요청을 처리하지 못했어요.");
     } finally {
       if (applied) {
         setPendingAction(null);
@@ -349,7 +349,7 @@ export default function CollectionPage() {
         <div className="mx-auto flex min-h-[70vh] max-w-xl items-center justify-center">
           <section className="w-full rounded-xl border border-red-900/60 bg-black/40 p-8 text-center">
             <p className="font-display text-xs font-bold tracking-[0.25em] text-red-300">컬렉션 오류</p>
-            <h1 className="mt-3 text-xl font-black">컬렉션을 불러오지 못했습니다.</h1>
+            <h1 className="mt-3 text-xl font-black">컬렉션을 불러오지 못했어요.</h1>
             <p className="mt-3 text-sm leading-6 text-neutral-400">
               {loadError || "잠시 후 다시 시도해주세요."}
             </p>
@@ -505,10 +505,10 @@ export default function CollectionPage() {
                      <button type="button" disabled={isMutating || selectedCard.quantity < 1} onClick={() => setPendingAction({ type: "DISENCHANT", card: selectedCard, quantity: safeDisassemblyQuantity })} className="shrink-0 rounded bg-emerald-700 px-3 py-2 text-xs font-black text-white disabled:cursor-not-allowed disabled:opacity-40">분해</button>
                    </div>
                 </div>
-                {selectedCard.quantity < 1 && <p className="text-[11px] text-neutral-500">소유한 카드가 있어야 분해할 수 있습니다.</p>}
+                {selectedCard.quantity < 1 && <p className="text-[11px] text-neutral-500">소유한 카드가 있어야 분해할 수 있어요.</p>}
               </div>
             ) : (
-              <p className="mt-2 text-xs leading-5 text-amber-200">관리자 프리즘 설정이 없어 제작/분해를 사용할 수 없습니다.</p>
+              <p className="mt-2 text-xs leading-5 text-amber-200">관리자 프리즘 설정이 없어 제작/분해를 사용할 수 없어요.</p>
             )}
           </div>
         )}
@@ -539,10 +539,10 @@ export default function CollectionPage() {
                  <DialogTitle className="text-left text-xl font-black">{pendingAction.type === "CRAFT" ? "카드 제작 확인" : pendingAction.type === "DISENCHANT" ? "카드 분해 확인" : "챔피언 제작 확인"}</DialogTitle>
                 <DialogDescription className="whitespace-pre-line text-left text-sm leading-6 text-neutral-400">
                    {pendingAction.type === "CRAFT"
-                    ? `${((selectedSetting?.craftCost ?? 0) * pendingAction.quantity).toLocaleString()} 프리즘을 사용해\n${pendingAction.card.name} 카드를 ${pendingAction.quantity}장 제작하시겠습니까?`
+                    ? `${((selectedSetting?.craftCost ?? 0) * pendingAction.quantity).toLocaleString()} 프리즘을 사용해\n${pendingAction.card.name} 카드를 ${pendingAction.quantity}장 제작할까요?`
                      : pendingAction.type === "DISENCHANT"
-                       ? `이 카드를 ${pendingAction.quantity}장 분해하고\n${((selectedSetting?.disenchantReward ?? 0) * pendingAction.quantity).toLocaleString()} 프리즘을 획득하시겠습니까?`
-                       : `${collection.championPrismSetting.craftCost?.toLocaleString() ?? "—"} 챔피언 프리즘을 사용해\n${pendingAction.champion.name}을 제작하시겠습니까?`}
+                       ? `이 카드를 ${pendingAction.quantity}장 분해하고\n${((selectedSetting?.disenchantReward ?? 0) * pendingAction.quantity).toLocaleString()} 프리즘을 획득할까요?`
+                       : `${collection.championPrismSetting.craftCost?.toLocaleString() ?? "—"} 챔피언 프리즘을 사용해\n${pendingAction.champion.name}을 제작할까요?`}
                 </DialogDescription>
               </DialogHeader>
               <div className="flex gap-2">
@@ -621,7 +621,7 @@ function ChampionDetail({
               <>
                 <p className="mt-1 text-sm text-neutral-300">제작 비용: <strong className="text-rose-200">{setting.craftCost!.toLocaleString()} 챔피언 프리즘</strong></p>
                 {champion.owned ? (
-                  <p className="mt-3 rounded border border-emerald-800/60 bg-emerald-950/30 px-3 py-2 text-xs font-bold text-emerald-300">이미 보유한 챔피언입니다.</p>
+                  <p className="mt-3 rounded border border-emerald-800/60 bg-emerald-950/30 px-3 py-2 text-xs font-bold text-emerald-300">이미 보유한 챔피언이에요.</p>
                 ) : (
                   <>
                     <button
@@ -632,12 +632,12 @@ function ChampionDetail({
                     >
                       <Hammer className="h-4 w-4" /> {champion.isCraftable === false ? "제작 불가" : "챔피언 제작"}
                     </button>
-                    {!unlimited && balance < setting.craftCost! && <p className="mt-2 text-[11px] text-red-300">챔피언 프리즘이 부족합니다.</p>}
+                    {!unlimited && balance < setting.craftCost! && <p className="mt-2 text-[11px] text-red-300">챔피언 프리즘이 부족해요.</p>}
                   </>
                 )}
               </>
             ) : (
-              <p className="mt-2 text-xs leading-5 text-rose-200">관리자 챔피언 프리즘 설정이 없어 제작을 사용할 수 없습니다.</p>
+              <p className="mt-2 text-xs leading-5 text-rose-200">관리자 챔피언 프리즘 설정이 없어 제작을 사용할 수 없어요.</p>
             )}
           </section>
         </div>

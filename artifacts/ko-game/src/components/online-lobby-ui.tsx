@@ -29,7 +29,7 @@ export function useOnlineAuth() {
       })
       .catch((error) => {
         if (generation !== requestGeneration.current) return;
-        setAuth({ status: "error", user: null, message: error instanceof Error ? error.message : "로그인 상태를 확인하지 못했습니다." });
+        setAuth({ status: "error", user: null, message: error instanceof Error ? error.message : "로그인 상태를 확인하지 못했어요." });
       });
   }, []);
 
@@ -110,7 +110,7 @@ export function OnlineAuthGate({ children }: { children: (user: AuthUser) => Rea
     );
   }
   if (auth.status === "guest") {
-    // 2026-12-12: 손님에게 '열 수 없습니다 + 다시 시도'(오류처럼 보임) 대신 로그인·연습 안내
+    // 2026-12-12: 손님에게 '열 수 없어요 + 다시 시도'(오류처럼 보임) 대신 로그인·연습 안내
     return (
       <main className="ko-online-shell flex min-h-[100dvh] items-center justify-center p-6">
         <section className="ko-online-panel w-full max-w-md rounded-xl p-8 text-center" data-testid="status-online-auth-guest">
@@ -132,7 +132,7 @@ export function OnlineAuthGate({ children }: { children: (user: AuthUser) => Rea
       <main className="ko-online-shell flex min-h-[100dvh] items-center justify-center p-6">
         <section className="ko-online-panel w-full max-w-md rounded-xl p-8 text-center">
           <CircleAlert className="mx-auto h-8 w-8 text-amber-400" aria-hidden="true" />
-          <h1 className="mt-4 text-xl font-black text-white">온라인 대전을 열 수 없습니다</h1>
+          <h1 className="mt-4 text-xl font-black text-white">온라인 대전을 열 수 없어요</h1>
           <p className="mt-3 text-sm leading-6 text-neutral-400" data-testid="status-online-auth-error">{auth.message}</p>
           <div className="mt-7 flex flex-wrap justify-center gap-3">
             <button
@@ -168,7 +168,7 @@ export function useOnlineDecks() {
     const controller=new AbortController();setError(null);setDecks(null);
     fetchDecks({signal:controller.signal})
       .then(value=>{if(!controller.signal.aborted)setDecks(value);})
-      .catch(reason=>{if(!controller.signal.aborted)setError(reason instanceof Error?reason.message:'덱을 불러오지 못했습니다.');});
+      .catch(reason=>{if(!controller.signal.aborted)setError(reason instanceof Error?reason.message:'덱을 불러오지 못했어요.');});
     return ()=>controller.abort();
   }, [attempt]);
   return { decks, error, retry };
@@ -209,7 +209,7 @@ export function DeckPicker({
       </div>
       {decks.length === 0 ? (
         <div className="rounded-lg border border-dashed border-neutral-700 bg-black/20 p-8 text-center text-sm text-neutral-500" data-testid="status-online-empty-decks">
-          온라인 대전에 사용할 덱이 없습니다. 덱 편집에서 챔피언과 카드를 준비해 주세요.
+          온라인 대전에 사용할 덱이 없어요. 덱 편집에서 챔피언과 카드를 준비해 주세요.
           <a href="/decks" className="ko-experience-action">덱 만들러 가기 →</a>
         </div>
       ) : (

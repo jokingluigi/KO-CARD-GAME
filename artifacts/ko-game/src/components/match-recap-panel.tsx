@@ -88,15 +88,15 @@ export function MatchRecapPanel({
           </div>
         ) : (
           <p className="mt-2 text-sm text-neutral-300">
-            MVP를 선정할 선수 기록이 없습니다.
+            MVP를 선정할 선수 기록이 없어요.
           </p>
         )}
         <details className="mt-3 text-xs text-neutral-400">
           <summary className="cursor-pointer">선정 기준</summary>
           <p className="mt-2 leading-5">
             공개된 선수가 준 상대 데미지양 + 상대 선수 처치 × 5. 동점이면 데미지양,
-            처치 수, 먼저 기여한 순서로 선정합니다. 변신·부활은 같은 선수 개체의
-            기록으로 집계됩니다.
+            처치 수, 먼저 기여한 순서로 선정해요. 변신·부활은 같은 선수 개체의
+            기록으로 집계돼요.
           </p>
         </details>
       </section>
@@ -118,7 +118,7 @@ export function MatchRecapPanel({
             </ol>
           ) : (
             <p className="mt-2 text-sm text-neutral-300">
-              기록된 주요 장면이 없습니다.
+              기록된 주요 장면이 없어요.
             </p>
           )}
         </details>
@@ -141,7 +141,7 @@ export function MatchRecapPanel({
             </ol>
           ) : (
             <p className="mt-2 text-sm text-neutral-300">
-              기록된 주요 장면이 없습니다.
+              기록된 주요 장면이 없어요.
             </p>
           )}
         </section>

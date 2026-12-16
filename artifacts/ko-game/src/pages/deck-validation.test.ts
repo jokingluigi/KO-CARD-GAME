@@ -36,7 +36,7 @@ test("existing normal cards are legal at the owned limit; adding one more is dis
       ownedCount: owned, deckCount: count, availableToAdd: Math.max(0, owned - count),
     });
   }
-  assert.equal(cardOwnershipValidationReason(card(1), 2, false)?.message, "보유 수량보다 1장 많이 포함되어 있습니다.");
+  assert.equal(cardOwnershipValidationReason(card(1), 2, false)?.message, "보유 수량보다 1장 많이 포함되어 있어요.");
 });
 
 test("legendary equality is legal, while a second copy exceeds the separate duplicate rule", () => {
@@ -72,14 +72,14 @@ test("saved and live errors for the same card are not repeated, and real errors 
   ];
   const saved: DeckValidationReason[] = [{
     scope: "CARD", reasonCode: "CARD_QUANTITY_EXCEEDED",
-    message: "현재 보유 수량보다 많은 카드가 덱에 포함되어 있습니다.",
+    message: "현재 보유 수량보다 많은 카드가 덱에 포함되어 있어요.",
     cardDefinitionIds: [first.id, second.id],
   }];
   const merged = mergeDeckValidationReasons(local, saved);
   assert.deepEqual(merged, local);
   const names = new Map([[first.id, "퍼스트"], [second.id, "세컨드"]]);
-  assert.equal(formatDeckValidationReason(merged[0]!, names), "카드 문제 · 퍼스트 · 보유 수량보다 1장 많이 포함되어 있습니다.");
-  assert.equal(formatDeckValidationReason(merged[1]!, names), "카드 문제 · 세컨드 · 보유 수량보다 1장 많이 포함되어 있습니다.");
-  assert.equal(formatDeckValidationReason(saved[0]!, names), "카드 문제 · 퍼스트, 세컨드 · 현재 보유 수량보다 많은 카드가 덱에 포함되어 있습니다.");
+  assert.equal(formatDeckValidationReason(merged[0]!, names), "카드 문제 · 퍼스트 · 보유 수량보다 1장 많이 포함되어 있어요.");
+  assert.equal(formatDeckValidationReason(merged[1]!, names), "카드 문제 · 세컨드 · 보유 수량보다 1장 많이 포함되어 있어요.");
+  assert.equal(formatDeckValidationReason(saved[0]!, names), "카드 문제 · 퍼스트, 세컨드 · 현재 보유 수량보다 많은 카드가 덱에 포함되어 있어요.");
   assert.deepEqual(mergeDeckValidationReasons([], saved), saved);
 });

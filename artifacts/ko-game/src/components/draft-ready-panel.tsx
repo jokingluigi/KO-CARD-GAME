@@ -33,7 +33,7 @@ export function DraftReadyPanel({ view, busy, onReady }: { view: DraftView; busy
     </div>
     <div className="flex flex-col items-center gap-3">
       <button type="button" disabled={busy || view.own.ready} onClick={onReady} data-testid="button-draft-ready" className="ko-online-action inline-flex min-h-12 w-full items-center justify-center gap-2 rounded bg-amber-400 px-7 py-3 text-sm font-black text-black hover:bg-amber-300 disabled:cursor-not-allowed disabled:bg-neutral-800 disabled:text-neutral-400 sm:w-auto">{view.own.ready ? <Check className="h-4 w-4" /> : <Swords className="h-4 w-4" />}{view.own.ready ? "상대 준비를 기다리는 중" : "준비 완료"}</button>
-      <p className="text-center text-xs leading-5 text-neutral-500">{view.mode === "PVP" ? "양쪽 모두 준비하면 대전이 시작됩니다. 상대에게 내 카드 목록은 공개되지 않습니다." : "준비가 끝나면 AI와 대전을 시작합니다."}</p>
+      <p className="text-center text-xs leading-5 text-neutral-500">{view.mode === "PVP" ? "양쪽 모두 준비하면 대전이 시작돼요. 상대에게 내 카드 목록은 공개되지 않아요." : "준비가 끝나면 AI와 대전을 시작해요."}</p>
     </div>
   </section>;
 }

@@ -134,7 +134,7 @@ export function MatchResultOverlay({
     resultMusic?.assetUrl,
     resultMusic?.volume,
   ]);
-  const title = isVictory ? "승리" : isDefeat ? "패배" : "매치 종료";
+  const title = isVictory ? "승리" : isDefeat ? "패배" : "경기 종료";
   const subtitle = isVictory
     ? "VICTORY"
     : isDefeat
@@ -216,7 +216,7 @@ export function MatchResultOverlay({
       tabIndex={-1}
       role="dialog"
       aria-modal="true"
-      aria-label="매치 결과"
+      aria-label="경기 결과"
       data-testid="match-result-overlay"
       className="ko-result-overlay"
       data-motion={prefersReducedMotion()?"reduced":"full"}
@@ -320,7 +320,7 @@ export function MatchResultOverlay({
                   aria-label="경기 기록"
                 >
                   <h2>
-                    매치 리포트 <span>경기 기록</span>
+                    경기 리포트 <span>경기 기록</span>
                   </h2>
                   <div className="ko-result-score-row ko-result-score-heading">
                     <span>기록</span>
@@ -373,7 +373,7 @@ export function MatchResultOverlay({
             )}
             {rewardStatus === "error" && !reward && (
               <div role="alert">
-                <p>경기 보상 지급에 실패했습니다. {rewardError}</p>
+                <p>경기 보상 지급에 실패했어요. {rewardError}</p>
                 {onRetryReward && (
                   <button type="button" onClick={onRetryReward}>
                     다시 시도
@@ -396,9 +396,9 @@ export function MatchResultOverlay({
                 </strong>
               </>
             ) : rewardStatus === "pending" ? (
-              <p role="status">경기 결과와 크레딧 지급을 확인하는 중입니다…</p>
+              <p role="status">경기 결과와 크레딧 지급을 확인하는 중이에요…</p>
             ) : (
-              <span>{rewardStatus==="error"?"보상 확인 실패 · 위에서 다시 확인하세요":"경기 종료 · GG"}</span>
+              <span>{rewardStatus==="error"?"보상 확인 실패 · 위에서 다시 확인하세요":"경기 종료 · 수고했어요"}</span>
             )}
           </div>
 <ResultTools state={state} deck={deckRecord} onRematch={onRematch} onChooseDeck={onChooseDeck} chooseDeckLabel={chooseDeckLabel} disabled={rewardStatus==="pending"||rewardStatus==="error"||Boolean(questError)}/>

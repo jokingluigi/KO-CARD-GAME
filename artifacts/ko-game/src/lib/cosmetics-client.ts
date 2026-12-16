@@ -31,7 +31,7 @@ export type CosmeticInventory = {
 export class CosmeticsTimeoutError extends Error {
   constructor(label: string) {
     super(
-      `${label} 응답 확인이 늦어지고 있어요. 입력 내용은 유지됩니다. 잠시 후 다시 확인해 주세요.`,
+      `${label} 응답 확인이 늦어지고 있어요. 입력 내용은 유지돼요. 잠시 후 다시 확인해 주세요.`,
     );
     this.name = "CosmeticsTimeoutError";
   }
@@ -65,7 +65,7 @@ export async function cosmeticsRequest<T>(
       return {};
     });
     if (!response.ok)
-      throw new Error(body.message ?? "꾸미기 요청을 처리하지 못했습니다.");
+      throw new Error(body.message ?? "꾸미기 요청을 처리하지 못했어요.");
     return body;
   } catch (error) {
     if (timedOut)

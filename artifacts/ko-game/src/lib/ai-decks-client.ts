@@ -66,7 +66,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     },
   });
   if (!response.ok) {
-    let message = "AI 덱 요청을 처리하지 못했습니다.";
+    let message = "AI 덱 요청을 처리하지 못했어요.";
     try {
       const body = await response.json() as { message?: string };
       if (body.message) message = body.message;

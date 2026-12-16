@@ -145,7 +145,7 @@ export default function Settings() {
           <section className="ko-settings-panel">
             <h2>비밀번호 변경</h2>
             <p className="ko-surface-message">
-              변경 후 모든 기기에서 로그아웃됩니다.
+              변경 후 모든 기기에서 로그아웃돼요.
             </p>
             {user ? (
               <form className="ko-account-form" onSubmit={change}>

@@ -15,7 +15,7 @@ function MatchTransitionPage() {
   const [, navigate] = useLocation();
   const client = getOnlineLobbyClient();
   const [opponent, setOpponent] = useState<LobbyOpponentSummary | null>(null);
-  const [message, setMessage] = useState("매치 정보를 확인하는 중입니다.");
+  const [message, setMessage] = useState("경기 정보를 확인하는 중이에요.");
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -24,7 +24,7 @@ function MatchTransitionPage() {
       if (incoming.type === "MATCH_FOUND" || incoming.type === "MATCH_STARTING") {
         if (incoming.matchId !== matchId) return;
         setOpponent(incoming.opponent ?? null);
-        setMessage(incoming.type === "MATCH_FOUND" ? "상대를 찾았습니다." : "매치를 시작합니다.");
+        setMessage(incoming.type === "MATCH_FOUND" ? "상대를 찾았어요." : "경기를 시작해요.");
         client.send({ type: "SUBSCRIBE", matchId: incoming.matchId });
       }
       if ((incoming.type === "LOBBY_ERROR" || incoming.type === "ERROR") && incoming.code !== "OFFLINE") {
@@ -38,7 +38,7 @@ function MatchTransitionPage() {
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
-      if (!matchId) setError("매치 ID를 확인할 수 없습니다.");
+      if (!matchId) setError("경기 ID를 확인할 수 없어요.");
     }, 9000);
     return () => window.clearTimeout(timer);
   }, [matchId]);
@@ -46,8 +46,8 @@ function MatchTransitionPage() {
   return (
     <OnlineShell
       eyebrow="대전 연결"
-      title={error ? "매치에 입장하지 못했습니다" : "상대 발견"}
-      description={error ?? "서버 권한으로 준비된 매치를 기존 온라인 전투 화면에 전달하고 있습니다."}
+      title={error ? "경기에 입장하지 못했어요" : "상대 발견"}
+      description={error ?? "서버 권한으로 준비된 경기를 기존 온라인 전투 화면에 전달하고 있어요."}
       backHref={ROUTES.ONLINE}
       status={<span className="mt-2 text-[0.62rem] font-black text-emerald-400" data-testid="status-match-transition">서버 확인 완료</span>}
     >

@@ -94,7 +94,7 @@ export default function PacksPage() {
         setMessage(
           error instanceof Error
             ? error.message
-            : "내 팩을 불러오지 못했습니다.",
+            : "내 팩을 불러오지 못했어요.",
         );
         setLoadError(true);
       }
@@ -190,22 +190,22 @@ export default function PacksPage() {
         openingIntentionRef.current = intention;
         setPendingRecovery(intention);
         setMessage(
-          "개봉 결과는 서버에서 확인됐지만 복구 기록을 정리하지 못했습니다. 같은 요청을 다시 확인하기 전까지 새 개봉은 잠깁니다.",
+          "개봉 결과는 서버에서 확인됐지만 복구 기록을 정리하지 못했어요. 같은 요청을 다시 확인하기 전까지 새 개봉은 잠겨요.",
         );
       }
       try {
         setPacks(await fetchPacks().then((body) => body.packs));
       } catch (error) {
         const prefix = removed
-          ? "개봉 결과는 저장되었습니다."
-          : "개봉 결과는 저장되었습니다. 복구 기록도 아직 정리되지 않았습니다.";
+          ? "개봉 결과는 저장되었어요."
+          : "개봉 결과는 저장되었어요. 복구 기록도 아직 정리되지 않았어요.";
         setMessage(
-          `${prefix} 보유 팩을 새로고침하지 못했습니다: ${error instanceof Error ? error.message : "알 수 없는 오류"}`,
+          `${prefix} 보유 팩을 새로고침하지 못했어요: ${error instanceof Error ? error.message : "알 수 없는 오류"}`,
         );
       }
     } catch (error) {
       const errorMessage =
-        error instanceof Error ? error.message : "팩을 열 수 없습니다.";
+        error instanceof Error ? error.message : "팩을 열 수 없어요.";
       setSelected(null);
       if (isDefinitivePackOpenRejection(error)) {
         const removed = clearBulkOpenIntention(sessionStorage, userId);
@@ -213,20 +213,20 @@ export default function PacksPage() {
           openingIntentionRef.current = null;
           setPendingRecovery(null);
           setMessage(
-            `${errorMessage} 서버가 요청을 거부해 팩은 소모되지 않았습니다. 새 수량으로 다시 시도할 수 있습니다.`,
+            `${errorMessage} 서버가 요청을 거부해 팩은 소모되지 않았어요. 새 수량으로 다시 시도할 수 있어요.`,
           );
         } else {
           openingIntentionRef.current = intention;
           setPendingRecovery(intention);
           setMessage(
-            `${errorMessage} 요청은 거부되어 소모되지 않았지만 복구 기록을 정리하지 못했습니다. 기록을 안전하게 확인할 때까지 새 개봉은 잠깁니다.`,
+            `${errorMessage} 요청은 거부되어 소모되지 않았지만 복구 기록을 정리하지 못했어요. 기록을 안전하게 확인할 때까지 새 개봉은 잠겨요.`,
           );
         }
       } else {
         openingIntentionRef.current = intention;
         setPendingRecovery(intention);
         setMessage(
-          "개봉 요청 결과를 확인하지 못했습니다. 서버에서 이미 처리됐을 수 있으므로 수량 변경이나 새 개봉은 잠겼습니다. 같은 요청을 다시 확인해 결과를 안전하게 복구하세요.",
+          "개봉 요청 결과를 확인하지 못했어요. 서버에서 이미 처리됐을 수 있으므로 수량 변경이나 새 개봉은 잠겼어요. 같은 요청을 다시 확인해 결과를 안전하게 복구하세요.",
         );
       }
     } finally {
@@ -238,7 +238,7 @@ export default function PacksPage() {
   async function handleOpen(pack: Pack) {
     const quantity = selectedQuantity(pack);
     if (!validPackRates(pack)) {
-      setMessage("팩 확률 설정을 확인 중입니다. 팩은 소모되지 않았습니다.");
+      setMessage("팩 확률 설정을 확인 중이에요. 팩은 소모되지 않았어요.");
       return;
     }
     if (
@@ -257,13 +257,13 @@ export default function PacksPage() {
       );
     } catch (error) {
       setMessage(
-        error instanceof Error ? error.message : "요청을 준비하지 못했습니다.",
+        error instanceof Error ? error.message : "요청을 준비하지 못했어요.",
       );
       return;
     }
     if (!saveBulkOpenIntention(sessionStorage, userId, intention)) {
       setMessage(
-        "개봉 복구 정보를 브라우저 세션에 저장하지 못해 팩은 개봉하지 않았습니다. 브라우저 저장 공간을 허용한 뒤 다시 시도하세요.",
+        "개봉 복구 정보를 브라우저 세션에 저장하지 못해 팩은 개봉하지 않았어요. 브라우저 저장 공간을 허용한 뒤 다시 시도하세요.",
       );
       return;
     }
@@ -358,9 +358,9 @@ export default function PacksPage() {
             <p className="mt-2 text-sm leading-relaxed text-neutral-200">
               {packs.find((pack) => pack.id === pendingRecovery.packId)?.name ??
                 "팩"}{" "}
-              · {pendingRecovery.quantity}개 요청의 응답을 받지 못했습니다.
+              · {pendingRecovery.quantity}개 요청의 응답을 받지 못했어요.
               서버에서 이미 개봉했을 수 있으므로 수량 변경과 새 개봉은 잠겨
-              있습니다. 동일한 요청 키로 재확인해 결과를 복구합니다.
+              있어요. 동일한 요청 키로 재확인해 결과를 복구해요.
             </p>
             <button
               type="button"
@@ -441,8 +441,8 @@ export default function PacksPage() {
                   </button>
                   {!validPackRates(pack) && (
                     <p className="mt-2 text-xs text-amber-200" role="status">
-                      확률 설정 확인이 필요해 개봉할 수 없습니다. 보유 팩은
-                      유지됩니다.
+                      확률 설정 확인이 필요해 개봉할 수 없어요. 보유 팩은
+                      유지돼요.
                     </p>
                   )}
                   <fieldset
@@ -523,8 +523,8 @@ export default function PacksPage() {
                       role="status"
                     >
                       한 번에 최대 {MAX_BULK_PACK_OPEN_QUANTITY}개까지 안전하게
-                      개봉할 수 있습니다. 100개를 넘는 전체 개봉은 지원되지
-                      않습니다. 필요한 수량만 선택해 별도 배치로 개봉하세요.
+                      개봉할 수 있어요. 100개를 넘는 전체 개봉은 지원되지
+                      않아요. 필요한 수량만 선택해 별도 배치로 개봉하세요.
                     </p>
                   )}
                   <button

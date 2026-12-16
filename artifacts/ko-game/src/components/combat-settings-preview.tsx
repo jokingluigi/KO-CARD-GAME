@@ -196,8 +196,8 @@ export function CombatSettingsPreview({
         타격·소리 재생{playing ? " · 다시 재생" : ""}
       </button>
       <p className="text-neutral-400">
-        설정 변경 시 화면만 다시 재생합니다. 소리는 버튼을 누를 때만 재생하며
-        현재 효과음 음량을 따릅니다.
+        설정 변경 시 화면만 다시 재생해요. 소리는 버튼을 누를 때만 재생하며
+        현재 효과음 음량을 따라요.
       </p>
     </section>
   );

@@ -17,7 +17,7 @@ export function battleInputState(input: {
         : input.intro
           ? "등장 연출이 끝나면 시작해요."
           : input.presentation
-            ? "전투 연출 중이에요. 연출 시간은 턴 제한 시간에서 제외돼요."
+            ? "전투 연출 중이에요. 이 시간은 턴 시간에서 빠져요."
             : input.mulligan
               ? "시작 손패 교체를 완료해 주세요."
               : input.choiceOwner === "other"

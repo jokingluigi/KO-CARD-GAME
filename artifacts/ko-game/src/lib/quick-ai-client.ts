@@ -3,7 +3,7 @@ export type QuickAiHandoff={opponentCosmetics?:import("@workspace/cosmetics").Co
 const base=`${import.meta.env.BASE_URL.replace(/\/$/,'')}/api/online-matches/quick-ai`;
 export async function fetchQuickAI(id:string,signal:AbortSignal):Promise<QuickAiHandoff>{
  const response=await fetch(`${base}/${encodeURIComponent(id)}`,{credentials:'include',cache:'no-store',signal:AbortSignal.any([signal,AbortSignal.timeout(15_000)])});
- const body=await response.json();if(!response.ok)throw new Error(body.message??'대전을 준비하지 못했습니다.');return body;
+ const body=await response.json();if(!response.ok)throw new Error(body.message??'대전을 준비하지 못했어요.');return body;
 }
 const released=new Set<string>();
 export async function releaseQuickAI(id:string){

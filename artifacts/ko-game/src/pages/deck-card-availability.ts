@@ -40,7 +40,7 @@ export function cardLimitReason(
 
 export function cardOwnershipReason(card: DeckCard, count: number, isTestAccount: boolean): string | undefined {
   if (!isTestAccount && card.quantity !== undefined && count >= card.quantity) {
-    return `보유 수량 ${card.quantity}장에 도달했습니다.`;
+    return `보유 수량 ${card.quantity}장에 도달했어요.`;
   }
   return undefined;
 }
@@ -71,15 +71,15 @@ export function getDeckCardAction(
   },
 ): DeckCardAction {
   if ((card.status !== "PUBLISHED" && !(card.status === "DRAFT" && (isAdmin || (card.quantity ?? 0) > 0))) || card.isToken || card.isChampionToken) {
-    return { kind: "DISABLED", reason: "공개된 일반 카드만 덱에 넣을 수 있습니다." };
+    return { kind: "DISABLED", reason: "공개된 일반 카드만 덱에 넣을 수 있어요." };
   }
   if (!isTestAccount && card.quantity === 0) return { kind: "CRAFT" };
 
-  const limit = cardLimitReason(card, count, legendaryCount, maxLegendaryCards) ?? (deckCount >= deckSize ? `덱은 정확히 ${deckSize}장까지 구성할 수 있습니다.` : undefined);
+  const limit = cardLimitReason(card, count, legendaryCount, maxLegendaryCards) ?? (deckCount >= deckSize ? `덱은 정확히 ${deckSize}장까지 구성할 수 있어요.` : undefined);
   if (!limit && card.status === "PUBLISHED" && !isTestAccount && card.quantity !== undefined && count >= card.quantity && card.quantity < maxCardCopies(card.rarity)) return { kind: "CRAFT" };
   const reason =
     limit ??
     cardOwnershipReason(card, count, isTestAccount) ??
-    (deckCount >= deckSize ? `덱은 정확히 ${deckSize}장까지 구성할 수 있습니다.` : undefined);
+    (deckCount >= deckSize ? `덱은 정확히 ${deckSize}장까지 구성할 수 있어요.` : undefined);
   return reason ? { kind: "DISABLED", reason } : { kind: "ADD" };
 }

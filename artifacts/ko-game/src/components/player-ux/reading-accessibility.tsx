@@ -108,11 +108,11 @@ export function ReadingAccessibilitySettings() {
         관중 연출 (관중 등장·함성·중계 자막)
       </label>
       <p className="ko-reading-sample border-l-2 border-amber-700 pl-3 text-neutral-200">
-        설명 예시: 선택한 선수에게 효과를 적용합니다.
+        설명 예시: 선택한 선수에게 효과를 적용해요.
       </p>
       <p className="text-xs leading-5 text-neutral-400">
-        상세 설명·손패 읽기와 대사에 적용됩니다. 필드 카드 크기와 대상 영역은
-        바뀌지 않습니다.
+        상세 설명·손패 읽기와 대사에 적용돼요. 필드 카드 크기와 대상 영역은
+        바뀌지 않아요.
       </p>
     </fieldset>
   );

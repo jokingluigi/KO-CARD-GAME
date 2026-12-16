@@ -264,7 +264,7 @@ export function CardPlayAnimation({
           <p className="card-play-animation__label">
             {animation.playerId === undefined || animation.playerId === viewerPlayerId
               ? "주문 사용"
-              : "상대가 주문을 사용했습니다"}
+              : "상대가 주문을 사용했어요"}
           </p>
         </>
       )}

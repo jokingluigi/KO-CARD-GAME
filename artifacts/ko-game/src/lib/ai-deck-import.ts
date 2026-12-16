@@ -5,7 +5,7 @@ export function readSharedAIDeck(code: string, options: AIDeckOptions) {
   const deck = decodeDeck(code),
     champion = options.champions.find((c) => c.id === deck.championId);
   if (!champion || !["PUBLISHED", "DRAFT"].includes(champion.status))
-    throw Error("공유 덱의 챔피언이 삭제되었거나 비활성화되어 있습니다.");
+    throw Error("공유 덱의 챔피언이 삭제되었거나 비활성화되어 있어요.");
   const changed: string[] = [],
     cardDefinitionIds: string[] = [];
   if (
@@ -23,7 +23,7 @@ export function readSharedAIDeck(code: string, options: AIDeckOptions) {
       !["WRESTLER", "TECHNIQUE"].includes(card.cardType)
     )
       throw Error(
-        `${card?.name ?? entry.id}: AI 덱에 사용할 수 없는 카드입니다.`,
+        `${card?.name ?? entry.id}: AI 덱에 사용할 수 없는 카드예요.`,
       );
     cardDefinitionIds.push(...Array(entry.count).fill(entry.id));
     if (

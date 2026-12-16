@@ -9,7 +9,7 @@ const PREFIX = 'KO1.';
 const MAX_BYTES = 4096;
 const encoder = new TextEncoder();
 const decoder = new TextDecoder('utf-8', { fatal: true });
-const invalid = () => new Error('덱 코드가 손상되었거나 올바르지 않습니다. 코드를 다시 복사해주세요.');
+const invalid = () => new Error('덱 코드가 손상되었거나 올바르지 않아요. 코드를 다시 복사해주세요.');
 export function checksum(bytes: Uint8Array): number {
   let crc = 0xffffffff;
   for (const byte of bytes) {
@@ -38,7 +38,7 @@ function validate(deck: SharedDeck) {
     if (!card || !idOk(card.id) || seen.has(card.id) || !Number.isInteger(card.count) || card.count < 1 || card.count > 25 || !revOk(card.revision)) throw invalid();
     seen.add(card.id); total += card.count;
   }
-  if (total !== 25) throw new Error('공유 덱에는 정확히 25장이 필요합니다.');
+  if (total !== 25) throw new Error('공유 덱에는 정확히 25장이 필요해요.');
 }
 export function encodeDeck(deck: SharedDeck): string {
   validate(deck);

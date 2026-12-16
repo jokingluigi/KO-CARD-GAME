@@ -83,7 +83,7 @@ export default function AccountRecovery() {
         <GamePageHeader
           eyebrow="계정 복구"
           title="비밀번호 재설정"
-          description="계정에 등록한 이메일로 본인 확인 후 변경합니다."
+          description="계정에 등록한 이메일로 본인 확인 후 변경해요."
         />
         <form onSubmit={submit} className="ko-account-form">
           {recoveryUnavailable && (

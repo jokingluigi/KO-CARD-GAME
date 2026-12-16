@@ -2,6 +2,7 @@ import { Smile } from "lucide-react";
 import {championEmoteLayout} from './champion-emote-layout';
 import { fetchCosmetics } from "@/lib/cosmetics-client";
 import { createPortal } from "react-dom";
+import { CHAMPION_EMOTES, CHAMPION_EMOTE_LABELS, type ChampionEmote } from "@/game/champions/types";
 import {
   createContext,
   useContext,
@@ -177,10 +178,13 @@ export function CosmeticEmoteTools({
   onSend,
   hide,
   onHide,
+  onChampionEmote,
 }: {
   onSend?: (item: CosmeticItem) => void;
   hide: boolean;
   onHide: (hide: boolean) => void;
+  /** 2026-12-17: 기본 감정표현(인사·감사…)도 이 버튼 창에서 바로 쓰게 한다. */
+  onChampionEmote?: (emote: ChampionEmote) => void;
 }) {
   const [open, setOpen] = useState(false),
     [items, setItems] = useState<CosmeticItem[]>([]),
@@ -254,7 +258,7 @@ export function CosmeticEmoteTools({
       <button
         type="button"
         ref={button}
-        aria-label="이미지 이모티콘"
+        aria-label="감정표현·이미지 이모티콘"
         aria-expanded={open}
         onClick={() => setOpen(!open)}
       >
@@ -265,7 +269,7 @@ export function CosmeticEmoteTools({
           <div
             ref={panel}
             role="dialog"
-            aria-label="보유 이모티콘"
+            aria-label="감정표현·보유 이모티콘"
             className="cosmetic-emote-picker cosmetic-emote-picker--owned"
             onKeyDown={(e) => {
               if (e.key === "Escape") {
@@ -295,6 +299,25 @@ export function CosmeticEmoteTools({
               ),
             }}
           >
+            {onChampionEmote && (
+              <>
+                <strong className="text-sm text-amber-200">기본 감정표현</strong>
+                <div className="cosmetic-basic-emotes" role="group" aria-label="기본 감정표현">
+                  {CHAMPION_EMOTES.map((emote) => (
+                    <button
+                      type="button"
+                      key={emote}
+                      onClick={() => {
+                        onChampionEmote(emote);
+                        setOpen(false);
+                      }}
+                    >
+                      {CHAMPION_EMOTE_LABELS[emote]}
+                    </button>
+                  ))}
+                </div>
+              </>
+            )}
             <strong className="text-sm text-amber-200">보유 이모티콘</strong>
             {loading ? (
               <p role="status">목록을 불러오고 있어요…</p>
@@ -340,7 +363,7 @@ export function CosmeticEmoteTools({
                 </div>
                 {!items.length && (
                   <p className="text-xs text-white">
-                    사용 가능한 이모티콘이 없어요.
+                    {onChampionEmote ? "가진 이미지 이모티콘이 없어요. 상점에서 얻을 수 있어요." : "사용 가능한 이모티콘이 없어요."}
                   </p>
                 )}
                 {items.length > 0 &&

@@ -162,7 +162,7 @@ export function PackDetailDialog({
                 <Probability label="이모티콘" value={pack.emoteRate ?? 0} />
               </div>
               <p className="mt-3 text-[11px] text-neutral-500">
-                각 보상 슬롯에서 여섯 종류 중 하나를 추첨합니다. 스킨·이모티콘도
+                각 보상 슬롯에서 여섯 종류 중 하나를 추첨해요. 스킨·이모티콘도
                 슬롯 한 칸을 차지하며 현재 확률 합계는 {packRateTotal(pack)}
                 %입니다.
               </p>
@@ -177,7 +177,7 @@ export function PackDetailDialog({
               <div className="flex gap-2 rounded border border-red-800/70 bg-red-950/30 px-4 py-3 text-sm text-red-200">
                 <AlertTriangle className="h-5 w-5 shrink-0" />
                 <div>
-                  <p className="font-black">현재 팩 설정을 확인해야 합니다.</p>
+                  <p className="font-black">현재 팩 설정을 확인해야 해요.</p>
                   <ul className="mt-1 list-disc pl-5">
                     {details.invalidReasons.map((reason) => (
                       <li key={reason}>{reason}</li>
@@ -189,25 +189,25 @@ export function PackDetailDialog({
             {details && (
               <>
                 <p className="text-xs text-neutral-400">
-                  각 슬롯에서 여섯 종류 중 하나를 추첨합니다. 아래 확률의 전체
-                  합계는 100%이며 스킨·이모티콘도 보상 한 칸을 차지합니다.
+                  각 슬롯에서 여섯 종류 중 하나를 추첨해요. 아래 확률의 전체
+                  합계는 100%이며 스킨·이모티콘도 보상 한 칸을 차지해요.
                 </p>
                 <Section title="포함 카드" probability={pack.normalRate}>
                   <ContentRow
                     items={details.normalCards}
-                    empty="일반 카드가 없습니다."
+                    empty="일반 카드가 없어요."
                   />
                 </Section>
                 <Section title="에픽 카드" probability={pack.epicRate ?? 0}>
                   <ContentRow
                     items={details.epicCards ?? []}
-                    empty="에픽 확률 및 카드 풀이 설정되지 않았습니다."
+                    empty="에픽 확률 및 카드 풀이 설정되지 않았어요."
                   />
                 </Section>
                 <Section title="레전더리 카드" probability={pack.legendaryRate}>
                   <ContentRow
                     items={details.legendaryCards}
-                    empty="레전더리 카드가 없습니다."
+                    empty="레전더리 카드가 없어요."
                   />
                 </Section>
                 <Section title="챔피언" probability={pack.championRate}>
@@ -235,7 +235,7 @@ export function PackDetailDialog({
                     </div>
                   ) : (
                     <p className="text-sm text-neutral-500">
-                      챔피언이 없습니다.
+                      챔피언이 없어요.
                     </p>
                   )}
                 </Section>
@@ -258,13 +258,13 @@ export function PackDetailDialog({
                     </div>
                   ) : (
                     <p className="text-sm text-neutral-500">
-                      등록된 이모티콘 보상이 없습니다.
+                      등록된 이모티콘 보상이 없어요.
                     </p>
                   )}
                 </Section>
                 <Section title="팩 전용 스킨" probability={pack.skinChance}>
                   <p className="mb-3 text-xs text-neutral-400">
-                    스킨 당첨 시 미보유 원본 카드 또는 챔피언도 함께 획득합니다.
+                    스킨 당첨 시 미보유 원본 카드 또는 챔피언도 함께 획득해요.
                   </p>
                   {details.skins.length ? (
                     <div className="flex gap-4 overflow-x-auto pb-2">
@@ -324,7 +324,7 @@ export function PackDetailDialog({
                     </div>
                   ) : (
                     <p className="text-sm text-neutral-500">
-                      팩 전용 스킨이 없습니다.
+                      팩 전용 스킨이 없어요.
                     </p>
                   )}
                 </Section>

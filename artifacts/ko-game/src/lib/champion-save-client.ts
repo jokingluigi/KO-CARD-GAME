@@ -2,7 +2,7 @@ import { championSaveValuesMatch } from "../../../../lib/game-engine/src/champio
 export class ChampionSaveUncertainError extends Error {
   constructor() {
     super(
-      "저장 응답이 끊겨 저장 여부를 확인하지 못했습니다. 입력 내용은 유지했습니다. 다시 저장하면 먼저 서버의 저장 결과를 확인합니다.",
+      "저장 응답이 끊겨 저장 여부를 확인하지 못했어요. 입력 내용은 유지했어요. 다시 저장하면 먼저 서버의 저장 결과를 확인해요.",
     );
     this.name = "ChampionSaveUncertainError";
   }

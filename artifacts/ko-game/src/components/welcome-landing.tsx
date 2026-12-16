@@ -185,7 +185,7 @@ export function WelcomeLanding({
           <figcaption>
             현재 게임 화면 그대로 · 게스트 전투 실습 캡처{" "}
             <span>
-              실습은 준비된 상황에서 진행되며, 상대는 공격하지 않습니다.
+              실습은 준비된 상황에서 진행되며, 상대는 공격하지 않아요.
             </span>
           </figcaption>
         </figure>
@@ -292,7 +292,7 @@ export function WelcomeLanding({
             {preview ? pictures[preview].title : "실제 게임 화면"}
           </DialogTitle>
           <DialogDescription>
-            게스트 전투 실습에서 직접 캡처한 화면입니다. 이미지를 확대하거나
+            게스트 전투 실습에서 직접 캡처한 화면이에요. 이미지를 확대하거나
             가로로 움직여 카드와 UI를 확인하세요.
           </DialogDescription>
           {preview && (

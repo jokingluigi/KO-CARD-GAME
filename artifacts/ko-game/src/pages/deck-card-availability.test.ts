@@ -70,7 +70,7 @@ test("tokens cannot be added and full deck remains protected", () => {
   assert.equal(getDeckCardAction(deckCard({ isToken: true }), args).kind, "DISABLED");
   assert.deepEqual(
     getDeckCardAction(deckCard(), { ...args, deckCount: args.deckSize }),
-    { kind: "DISABLED", reason: `덱은 정확히 ${args.deckSize}장까지 구성할 수 있습니다.` },
+    { kind: "DISABLED", reason: `덱은 정확히 ${args.deckSize}장까지 구성할 수 있어요.` },
   );
 });
 
@@ -92,7 +92,7 @@ test("a single owned copy cannot be added twice and full decks stay blocked", ()
   );
   assert.deepEqual(
     getDeckCardAction(card, { ...args, deckCount: args.deckSize }),
-    { kind: "DISABLED", reason: `덱은 정확히 ${args.deckSize}장까지 구성할 수 있습니다.` },
+    { kind: "DISABLED", reason: `덱은 정확히 ${args.deckSize}장까지 구성할 수 있어요.` },
   );
 });
 

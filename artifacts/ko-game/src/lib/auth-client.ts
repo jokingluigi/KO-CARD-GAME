@@ -114,7 +114,7 @@ async function waitForAuthServer(
           response.status !== 408
         )
           throw new AuthRequestError(
-            "로그인 서버 연결을 확인하지 못했습니다.",
+            "로그인 서버 연결을 확인하지 못했어요.",
             response.status,
           );
       } catch (error) {
@@ -171,7 +171,7 @@ async function readCurrentUser(options: {
     });
     if (!response.ok)
       throw new AuthRequestError(
-        await readResponseMessage(response, "인증 상태를 확인하지 못했습니다."),
+        await readResponseMessage(response, "인증 상태를 확인하지 못했어요."),
         response.status,
       );
     return (await response.json()) as AuthResponse;
@@ -192,9 +192,9 @@ async function readCurrentUser(options: {
     return rememberAuth(result, revision, options);
   } catch (error) {
     if (controller.signal.aborted)
-      throw new AuthRequestError("인증 서버에 연결할 수 없습니다.");
+      throw new AuthRequestError("인증 서버에 연결할 수 없어요.");
     if (error instanceof AuthRequestError) throw error;
-    throw new AuthRequestError("인증 상태를 확인하지 못했습니다.");
+    throw new AuthRequestError("인증 상태를 확인하지 못했어요.");
   } finally {
     globalThis.clearTimeout(timer);
     controller.abort();
@@ -250,7 +250,7 @@ export async function changeNickname(nickname: string): Promise<AuthUser> {
   const body = await requestJson<AuthResponse>(`${authApiBase}/nickname`, {
     method:'PATCH', headers:{'Content-Type':'application/json'}, body:JSON.stringify({nickname}),
   },{label:'닉네임 변경'});
-  if(!body.authenticated || !body.user) throw new AuthRequestError('로그인 상태를 확인하지 못했습니다.');
+  if(!body.authenticated || !body.user) throw new AuthRequestError('로그인 상태를 확인하지 못했어요.');
   invalidateAuth();confirmedAuth={response:body,expiresAt:Date.now()+30000};publishSession(body);
   return body.user;
 }
@@ -292,17 +292,17 @@ export async function submitAuth(
     });
   } catch {
     throw new AuthRequestError(
-      "서버 응답이 지연되고 있습니다. 잠시 후 다시 로그인해 주세요.",
+      "서버 응답이 지연되고 있어요. 잠시 후 다시 로그인해 주세요.",
     );
   }
   if (!response.ok) {
     throw new Error(
-      await readResponseMessage(response, "요청을 처리하지 못했습니다."),
+      await readResponseMessage(response, "요청을 처리하지 못했어요."),
     );
   }
   const body = (await response.json()) as AuthResponse;
   if (!body.authenticated || !body.user) {
-    throw new Error("로그인 상태를 확인하지 못했습니다.");
+    throw new Error("로그인 상태를 확인하지 못했어요.");
   }
   invalidateAuth();
   confirmedAuth = { response: body, expiresAt: Date.now() + 30_000 };
@@ -327,13 +327,13 @@ export async function submitTestAuth(
     throw new Error(
       await readResponseMessage(
         response,
-        "개발용 테스트 로그인을 사용할 수 없습니다.",
+        "개발용 테스트 로그인을 사용할 수 없어요.",
       ),
     );
   }
   const body = (await response.json()) as AuthResponse;
   if (!body.authenticated || !body.user) {
-    throw new Error("개발용 테스트 로그인 상태를 확인하지 못했습니다.");
+    throw new Error("개발용 테스트 로그인 상태를 확인하지 못했어요.");
   }
   publishSession(body);
   return body.user;

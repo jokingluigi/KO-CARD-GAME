@@ -13,7 +13,7 @@ function AdminBattlefieldEntry() {
   }
   return <div data-testid="battlefield-unavailable"><AuthPage
     loginOnly
-    recoveryMessage="전장 모드는 관리자 테스트 전용입니다. 관리자 계정으로 로그인해 주세요."
+    recoveryMessage="전장 모드는 관리자 테스트 전용이에요. 관리자 계정으로 로그인해 주세요."
     onRetry={retry}
     onAuthenticated={retry}
   /></div>;

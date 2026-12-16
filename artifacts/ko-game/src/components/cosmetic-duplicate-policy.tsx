@@ -35,7 +35,7 @@ export function CosmeticDuplicatePolicy() {
           ? `일반 프리즘으로 전환돼요. 선수 스킨 +${values.SKIN} · 챔피언 스킨 +${values.CHAMPION_SKIN} · 이모티콘 +${values.IMAGE_EMOTE}`
           : "중복 꾸미기 보상 수량은 개봉 결과에서 확인할 수 있어요."}
       </p>
-      <small>중복 챔피언 해금 보상과는 별도입니다.</small>
+      <small>중복 챔피언 해금 보상과는 별도예요.</small>
     </aside>
   );
 }

@@ -44,7 +44,7 @@ export function storeShopPurchase(
   const existing = readShopPurchase(storage, v.accountId);
   if (existing && existing.idempotencyKey !== v.idempotencyKey)
     throw new Error(
-      "이전 구매 결과부터 확인해 주세요. 새 구매 요청은 보내지 않았습니다.",
+      "이전 구매 결과부터 확인해 주세요. 새 구매 요청은 보내지 않았어요.",
     );
   try {
     storage.setItem(key(v.accountId), JSON.stringify(v));
@@ -55,7 +55,7 @@ export function storeShopPurchase(
       return;
   } catch {}
   throw new Error(
-    "구매 복구 기록을 저장하지 못했어요. 구매 요청은 보내지 않았습니다.",
+    "구매 복구 기록을 저장하지 못했어요. 구매 요청은 보내지 않았어요.",
   );
 }
 export function clearShopPurchase(

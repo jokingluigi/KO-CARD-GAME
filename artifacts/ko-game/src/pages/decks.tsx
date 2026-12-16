@@ -273,7 +273,7 @@ export default function Decks() {
       })
       .catch((error) => {
         if (generation !== authRequestGeneration.current) return;
-        setAuthError(error instanceof Error ? error.message : "인증 상태를 확인하지 못했습니다.");
+        setAuthError(error instanceof Error ? error.message : "인증 상태를 확인하지 못했어요.");
         setAuthStatus("error");
         setIsLoading(false);
       });
@@ -321,7 +321,7 @@ export default function Decks() {
       .catch((error: unknown) => {
         if (!cancelled) {
           setLoadFailed(true);
-          setErrorMessage(error instanceof Error ? error.message : "덱 정보를 불러오지 못했습니다.");
+          setErrorMessage(error instanceof Error ? error.message : "덱 정보를 불러오지 못했어요.");
         }
       })
       .finally(() => {
@@ -381,26 +381,26 @@ export default function Decks() {
   );
   const localValidationReasons = useMemo(() => {
     const reasons: DeckValidationReason[] = [];
-    if (!selectedChampion) reasons.push(validationReason("DECK", "CHAMPION_REQUIRED", "챔피언을 선택해야 합니다.", undefined, { count: 0, limit: 1 }));
-    else if ((selectedChampion.status !== "PUBLISHED" && !(selectedChampion.status === "DRAFT"))) reasons.push(validationReason("DECK", "CHAMPION_UNAVAILABLE", "챔피언이 현재 공개 상태가 아닙니다."));
-    if (missingIds.length > 0) reasons.push(validationReason("CARD", "CARD_DEFINITION_MISSING", `확인할 수 없는 카드 참조 ${missingIds.length}개가 있습니다.`, missingIds));
+    if (!selectedChampion) reasons.push(validationReason("DECK", "CHAMPION_REQUIRED", "챔피언을 선택해야 해요.", undefined, { count: 0, limit: 1 }));
+    else if ((selectedChampion.status !== "PUBLISHED" && !(selectedChampion.status === "DRAFT"))) reasons.push(validationReason("DECK", "CHAMPION_UNAVAILABLE", "챔피언이 현재 공개 상태가 아니에요."));
+    if (missingIds.length > 0) reasons.push(validationReason("CARD", "CARD_DEFINITION_MISSING", `확인할 수 없는 카드 참조 ${missingIds.length}개가 있어요.`, missingIds));
     const tokenIds = unique(cardIds.filter((id) => {
       const card = cardById.get(id);
       return Boolean(card && isTokenCard(card));
     }));
-    if (tokenIds.length > 0) reasons.push(validationReason("CARD", "TOKEN_CARD_NOT_ALLOWED", "Token 카드는 덱에 직접 편성할 수 없습니다.", tokenIds));
+    if (tokenIds.length > 0) reasons.push(validationReason("CARD", "TOKEN_CARD_NOT_ALLOWED", "Token 카드는 덱에 직접 편성할 수 없어요.", tokenIds));
     const unavailableIds = unique(cardIds.filter((id) => {
       const card = cardById.get(id);
       return Boolean(card && (card.status !== "PUBLISHED" && !(card.status === "DRAFT" && (authUser?.role === "ADMIN" || (card.quantity ?? 0) > 0))) && !isTokenCard(card));
     }));
-    if (unavailableIds.length > 0) reasons.push(validationReason("CARD", "CARD_NOT_PLAYABLE", "공개된 일반 카드만 출전 덱에 사용할 수 있습니다.", unavailableIds));
+    if (unavailableIds.length > 0) reasons.push(validationReason("CARD", "CARD_NOT_PLAYABLE", "공개된 일반 카드만 출전 덱에 사용할 수 있어요.", unavailableIds));
     counts.forEach((count, id) => {
       const card = cardById.get(id);
       if (!card) return;
       if (card.rarity !== "LEGENDARY" && count > maxCardCopies(card.rarity)) {
         reasons.push(validationReason("CARD", "DUPLICATE_CARD", cardCopyLimitMessage(card.rarity), [id], { count, limit: maxCardCopies(card.rarity) }));
       } else if (card.rarity === "LEGENDARY" && count > 1) {
-        reasons.push(validationReason("CARD", "DUPLICATE_LEGENDARY", "레전더리 카드는 같은 카드를 1장만 넣을 수 있습니다.", [id], { count, limit: 1 }));
+        reasons.push(validationReason("CARD", "DUPLICATE_LEGENDARY", "레전더리 카드는 같은 카드를 1장만 넣을 수 있어요.", [id], { count, limit: 1 }));
       }
       const ownershipViolation = cardOwnershipValidationReason(card, count, options.isTestAccount === true);
       if (ownershipViolation) reasons.push(ownershipViolation);
@@ -414,11 +414,11 @@ export default function Decks() {
       championCount: selectedChampion ? 1 : 0,
     });
     for (const reason of canonicalReasons) {
-       if (reason === "INVALID_CARD_COUNT") reasons.push(validationReason("DECK", "CARD_COUNT_INVALID", `카드는 정확히 ${DECK_SIZE}장이어야 합니다.`, undefined, { count: cardIds.length, limit: DECK_SIZE }));
+       if (reason === "INVALID_CARD_COUNT") reasons.push(validationReason("DECK", "CARD_COUNT_INVALID", `카드는 정확히 ${DECK_SIZE}장이어야 해요.`, undefined, { count: cardIds.length, limit: DECK_SIZE }));
        if (reason === "TOO_MANY_LEGENDARIES") {
-         reasons.push(validationReason("CARD", "LEGENDARY_LIMIT_EXCEEDED", `레전더리 카드는 덱에 총 ${MAX_LEGENDARY_CARDS}장까지만 넣을 수 있습니다.`, unique(cardIds.filter((id) => cardById.get(id)?.rarity === "LEGENDARY")), { count: legendaryCount, limit: MAX_LEGENDARY_CARDS }));
+         reasons.push(validationReason("CARD", "LEGENDARY_LIMIT_EXCEEDED", `레전더리 카드는 덱에 총 ${MAX_LEGENDARY_CARDS}장까지만 넣을 수 있어요.`, unique(cardIds.filter((id) => cardById.get(id)?.rarity === "LEGENDARY")), { count: legendaryCount, limit: MAX_LEGENDARY_CARDS }));
        }
-       if (reason === "INVALID_CHAMPION_COUNT" && !selectedChampion) reasons.push(validationReason("DECK", "CHAMPION_REQUIRED", "챔피언을 선택해야 합니다.", undefined, { count: 0, limit: 1 }));
+       if (reason === "INVALID_CHAMPION_COUNT" && !selectedChampion) reasons.push(validationReason("DECK", "CHAMPION_REQUIRED", "챔피언을 선택해야 해요.", undefined, { count: 0, limit: 1 }));
     }
      return uniqueValidationReasons(reasons);
   }, [authUser?.role, cardById, cardIds, counts, legendaryCount, missingIds.length, options.isTestAccount, selectedChampion]);
@@ -563,7 +563,7 @@ export default function Decks() {
       if (generation === craftRequestGeneration.current) setCraftCollection(collection);
     } catch (error: unknown) {
       if (generation === craftRequestGeneration.current) {
-        setCraftError(error instanceof Error ? error.message : "제작 정보를 불러오지 못했습니다.");
+        setCraftError(error instanceof Error ? error.message : "제작 정보를 불러오지 못했어요.");
       }
     } finally {
       if (generation === craftRequestGeneration.current) setCraftLoading(false);
@@ -596,7 +596,7 @@ export default function Decks() {
         setCraftCollection(collectionResult.value);
       } else {
         setCraftError(
-          `카드는 제작했지만 보유 정보 갱신에 실패했습니다. ${collectionResult.reason instanceof Error ? collectionResult.reason.message : ""}`.trim(),
+          `카드는 제작했지만 보유 정보 갱신에 실패했어요. ${collectionResult.reason instanceof Error ? collectionResult.reason.message : ""}`.trim(),
         );
       }
       if (optionsResult.status === "fulfilled") {
@@ -611,15 +611,15 @@ export default function Decks() {
           ),
         }));
         setCraftError((current) =>
-          [current, `덱 카드 목록 갱신에 실패했습니다. ${optionsResult.reason instanceof Error ? optionsResult.reason.message : ""}`.trim()]
+          [current, `덱 카드 목록 갱신에 실패했어요. ${optionsResult.reason instanceof Error ? optionsResult.reason.message : ""}`.trim()]
             .filter(Boolean)
             .join(" "),
         );
       }
-      setCraftNotice(`${target.name} 카드를 제작했습니다. 덱에는 자동으로 추가되지 않았습니다.`);
+      setCraftNotice(`${target.name} 카드를 제작했어요. 덱에는 자동으로 추가되지 않았어요.`);
       setCraftScene({ id: Date.now(), kind: "CRAFT", name: target.name, imageUrl: target.imageUrl });
     } catch (error: unknown) {
-      setCraftError(error instanceof Error ? error.message : "카드를 제작하지 못했습니다.");
+      setCraftError(error instanceof Error ? error.message : "카드를 제작하지 못했어요.");
     } finally {
       setCraftMutating(false);
     }
@@ -655,14 +655,14 @@ export default function Decks() {
         championDefinitionId: championId,
         cardDefinitionIds: cardIds,
       });
-      if (!result.deck) throw new Error("서버가 저장된 덱을 반환하지 않았습니다.");
+      if (!result.deck) throw new Error("서버가 저장된 덱을 반환하지 않았어요.");
       setDecks((current) => replaceDeck(current, result.deck!));
       recovery.discard();
       openDeck(result.deck);
-      setStatusMessage("전략을 저장했습니다.");
+      setStatusMessage("전략을 저장했어요.");
 
     } catch (error: unknown) {
-      setErrorMessage(error instanceof Error ? error.message : "덱을 저장하지 못했습니다.");
+      setErrorMessage(error instanceof Error ? error.message : "덱을 저장하지 못했어요.");
     } finally {
       endMutation();
     }
@@ -676,13 +676,13 @@ export default function Decks() {
     setStatusMessage("");
     try {
       const result = await selectDeck(editingId);
-      if (!result.deck) throw new Error("서버가 선택된 덱을 반환하지 않았습니다.");
+      if (!result.deck) throw new Error("서버가 선택된 덱을 반환하지 않았어요.");
       const selected = result.deck;
       setDecks(current => replaceDeck(current.map(deck => ({...deck, isSelected:false})), {...selected,isSelected:true}));
       openDeck({...selected,isSelected:true});
-      setStatusMessage("출전 덱을 변경했습니다.");
+      setStatusMessage("출전 덱을 변경했어요.");
     } catch (error: unknown) {
-      setErrorMessage(error instanceof Error ? error.message : "출전 덱을 변경하지 못했습니다.");
+      setErrorMessage(error instanceof Error ? error.message : "출전 덱을 변경하지 못했어요.");
     } finally {
       endMutation();
     }
@@ -706,10 +706,10 @@ export default function Decks() {
       recovery.discard();
       createDraft();
       setWorkspace('decks');
-      setStatusMessage("덱을 삭제했습니다. 보유 카드는 그대로 유지돼요.");
+      setStatusMessage("덱을 삭제했어요. 보유 카드는 그대로 유지돼요.");
       requestAnimationFrame(() => document.getElementById("deck-name")?.focus());
     } catch (error: unknown) {
-      setErrorMessage(error instanceof Error ? error.message : "덱을 삭제하지 못했습니다.");
+      setErrorMessage(error instanceof Error ? error.message : "덱을 삭제하지 못했어요.");
     } finally {
       endMutation();
     }
@@ -890,7 +890,7 @@ export default function Decks() {
                 <button type="button" className="kdb-ghost" data-testid="button-select-deck" title={dirty?"먼저 저장하세요.":"빠른 대전·AI 대전에 쓸 덱"} disabled={isMutating || !editingId || !isValidForSelection || dirty || editingDeck?.isSelected} onClick={handleSelect}><Swords className="h-4 w-4" aria-hidden="true" />{editingDeck?.isSelected?"출전 중":"출전 덱으로"}</button>
                 <button type="button" className="kdb-icon" aria-label="덱 코드 공유" data-testid="button-share-deck" disabled={isMutating} onClick={() => {
                   try { setShareSnapshot(createDeckSnapshot(deckName, selectedChampion ?? undefined, cardIds, cardById)); setShareMode('share'); setErrorMessage(''); }
-                  catch (error) { setErrorMessage(error instanceof Error ? error.message : '덱을 공유하지 못했습니다.'); }
+                  catch (error) { setErrorMessage(error instanceof Error ? error.message : '덱을 공유하지 못했어요.'); }
                 }}><Share2 className="h-4 w-4" aria-hidden="true" /></button>
                 {editingId && <button type="button" className="kdb-icon kdb-icon--danger" aria-label="덱 삭제" data-testid="button-delete-deck" disabled={isMutating} onClick={handleDelete}><Trash2 className="h-4 w-4" aria-hidden="true" /></button>}
               </div>
@@ -925,7 +925,7 @@ export default function Decks() {
         onOpenChange={(open) => { if (!open) setDetailCard(null); }}
       />
       <DeckShareDialog mode={isLoading ? null : shareMode} snapshot={shareSnapshot} initialCode={importCode} options={options} onClose={closeShare} onImported={deck => {
-        setDecks(current => replaceDeck(current, deck)); openDeck(deck); setEditorCollapsed(false); closeShare(); setStatusMessage('공유 덱을 새 전략으로 추가했습니다.');
+        setDecks(current => replaceDeck(current, deck)); openDeck(deck); setEditorCollapsed(false); closeShare(); setStatusMessage('공유 덱을 새 전략으로 추가했어요.');
       }} />
       <Dialog
         open={Boolean(craftTarget)}
@@ -937,7 +937,7 @@ export default function Decks() {
               <DialogHeader>
                 <DialogTitle className="text-left text-xl font-black">{craftInfoCard?.name ?? craftTarget.name}</DialogTitle>
                 <DialogDescription className="text-left text-sm text-neutral-400">
-                  {craftTarget.rarity} · {cardTypeLabel(craftTarget.cardType)} · 미보유 카드는 제작 전 덱에 추가되지 않습니다.
+                  {craftTarget.rarity} · {cardTypeLabel(craftTarget.cardType)} · 미보유 카드는 제작 전 덱에 추가되지 않아요.
                 </DialogDescription>
               </DialogHeader>
               <div className="grid gap-4 sm:grid-cols-[minmax(160px,240px)_1fr] sm:items-start">
@@ -993,10 +993,10 @@ export default function Decks() {
                             </p>
                           )}
                           {!isCraftable && (
-                            <p className="mt-2 text-xs text-amber-200">제작할 수 없는 카드입니다.</p>
+                            <p className="mt-2 text-xs text-amber-200">제작할 수 없는 카드예요.</p>
                           )}
                           {isCraftable && !craftCollection.isTestAccount && craftCollection.prismBalance < craftSetting.craftCost && (
-                            <p className="mt-2 text-xs text-red-300">프리즘이 부족합니다.</p>
+                            <p className="mt-2 text-xs text-red-300">프리즘이 부족해요.</p>
                           )}
                         </>
                       ) : (

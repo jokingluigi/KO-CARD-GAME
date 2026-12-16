@@ -154,8 +154,8 @@ function SkinBattleContents({ item }: { item: CosmeticItem }) {
       <DialogTitle>{item.name} 전투 미리보기</DialogTitle>
       <DialogDescription>
         전투에서 보이는 액자와 표정·각성 모습을 확인하세요. 미등록 표정은 이
-        스킨의 기본 이미지로 표시됩니다. 각성 세트가 없는 스킨은 외형을
-        유지합니다.
+        스킨의 기본 이미지로 표시돼요. 각성 세트가 없는 스킨은 외형을
+        유지해요.
       </DialogDescription>
       <WishButton
         item={{

@@ -37,7 +37,7 @@ export function TitleScreen({ renderAuth }: { renderAuth: (mode: AuthMode, onMod
       <Dialog open={authOpen} onOpenChange={setAuthOpen}>
         <DialogContent className="kw-auth-dialog kts-auth">
           <DialogTitle>{mode === "login" ? "로그인" : "새 계정 만들기"}</DialogTitle>
-          <DialogDescription>계정에 덱과 보유 카드가 저장됩니다.</DialogDescription>
+          <DialogDescription>계정에 덱과 보유 카드가 저장돼요.</DialogDescription>
           {renderAuth(mode, setMode)}
         </DialogContent>
       </Dialog>

@@ -217,7 +217,7 @@ function OnlineMatchPage({ draft = false }: { draft?: boolean }) {
       setMediaCatalog(media);
       setResourcesReady(true);
     }).catch((reason) => {
-      if (!cancelled) setPlayError(reason instanceof Error ? reason.message : "온라인 매치 데이터를 불러오지 못했습니다.");
+      if (!cancelled) setPlayError(reason instanceof Error ? reason.message : "온라인 대전 데이터를 불러오지 못했어요.");
     });
     return () => {
       cancelled = true;
@@ -327,7 +327,7 @@ function OnlineMatchPage({ draft = false }: { draft?: boolean }) {
         if (!projected) {
           console.info("[KO online match]", { event: "snapshot-projection-failed", matchId, seat: nextSeat });
           setHasAuthoritativeSnapshot(false);
-          setPlayError("서버 매치 상태를 해석하지 못했습니다.");
+          setPlayError("서버 경기 상태를 해석하지 못했어요.");
           return;
         }
         if (message.type === "MATCH_SNAPSHOT") {
@@ -371,7 +371,7 @@ function OnlineMatchPage({ draft = false }: { draft?: boolean }) {
           setPlayError(null);
         }
         if (message.type === "MATCH_ENDED") {
-          setNotice("매치가 종료되었습니다.");
+          setNotice("경기가 종료되었어요.");
           client.send({ type: "UNSUBSCRIBE", matchId });
         } else if (message.type === "MATCH_SNAPSHOT" && projected.status === "FINISHED") {
           client.send({ type: "UNSUBSCRIBE", matchId });
@@ -392,10 +392,10 @@ function OnlineMatchPage({ draft = false }: { draft?: boolean }) {
         if (noticeTimerRef.current !== null) window.clearTimeout(noticeTimerRef.current);
         setNotice(
           noticeKind === "OPPONENT_DISCONNECTED"
-            ? "상대의 연결이 끊어졌습니다. 재접속을 기다리는 중..."
+            ? "상대의 연결이 끊어졌어요. 재접속을 기다리는 중..."
             : noticeKind === "OPPONENT_FORFEITED"
-              ? "상대의 연결 시간이 초과되었습니다."
-              : "상대가 다시 연결되었습니다.",
+              ? "상대의 연결 시간이 초과되었어요."
+              : "상대가 다시 연결되었어요.",
         );
         noticeTimerRef.current = window.setTimeout(() => {
           if (noticeTokenRef.current === noticeToken) setNotice(null);
@@ -486,18 +486,18 @@ function OnlineMatchPage({ draft = false }: { draft?: boolean }) {
             return;
           }
           if (result.status === 'ENDED' && !result.rewardEnabled) {
-            setRewardError('경기 보상 설정이 꺼져 있어 크레딧이 지급되지 않았습니다. 관리자에게 보상 설정을 확인해 달라고 알려주세요.');
+            setRewardError('경기 보상 설정이 꺼져 있어 크레딧이 지급되지 않았어요. 관리자에게 보상 설정을 확인해 달라고 알려주세요.');
             setRewardStatus('error');
             return;
           }
         } catch (error) {
           if (cancelled) return;
-          if (attempt === 5) setRewardError(error instanceof Error ? error.message : '보상 조회에 실패했습니다.');
+          if (attempt === 5) setRewardError(error instanceof Error ? error.message : '보상 조회에 실패했어요.');
         }
         if (attempt < 5) await new Promise((resolve) => window.setTimeout(resolve, 650 * (attempt + 1)));
       }
       if (!cancelled) {
-        setRewardError((previous) => previous ?? '지급 내역을 확인하지 못했습니다. 보상 설정과 서버 정산 상태를 확인해 주세요.');
+        setRewardError((previous) => previous ?? '지급 내역을 확인하지 못했어요. 보상 설정과 서버 정산 상태를 확인해 주세요.');
         setRewardStatus('error');
       }
     })();
@@ -512,7 +512,7 @@ function OnlineMatchPage({ draft = false }: { draft?: boolean }) {
     let leaving = false;
     const handlePopState = () => {
       if (leaving) return;
-      if (window.confirm("진행 중인 매치에서 나가시겠습니까? 현재 진행 상황이 사라질 수 있습니다.")) {
+      if (window.confirm("진행 중인 경기에서 나갈까요? 현재 진행 상황이 사라질 수 있어요.")) {
         leaving = true;
         window.history.back();
       } else {
@@ -693,7 +693,7 @@ function OnlineMatchPage({ draft = false }: { draft?: boolean }) {
 
   async function abandonAndReturnToMain() {
     if (!matchId || abandoningMatch) return;
-    if (!window.confirm("매치를 항복으로 종료하고 메인 화면으로 돌아갈까요? 이 결과는 매치 기록에 저장됩니다.")) return;
+    if (!window.confirm("경기를 항복으로 종료하고 메인 화면으로 돌아갈까요? 이 결과는 경기 기록에 저장돼요.")) return;
     setAbandoningMatch(true);
     setPlayError(null);
     try {
@@ -701,7 +701,7 @@ function OnlineMatchPage({ draft = false }: { draft?: boolean }) {
       client.send({ type: "UNSUBSCRIBE", matchId });
       navigate(returnRoute);
     } catch (reason) {
-      setPlayError(reason instanceof Error ? reason.message : "매치를 종료하지 못했습니다. 다시 시도해 주세요.");
+      setPlayError(reason instanceof Error ? reason.message : "경기를 종료하지 못했어요. 다시 시도해 주세요.");
       setShowRecoveryActions(true);
     } finally {
       setAbandoningMatch(false);
@@ -720,11 +720,11 @@ function OnlineMatchPage({ draft = false }: { draft?: boolean }) {
       stillPending: () => pendingActionInFlightRef.current && pendingActionIdRef.current === requestId,
       resync: () => {
         recoveringActionRef.current=true;
-        setPlayError("행동 결과 확인이 지연되고 있어요. 서버 상태를 다시 확인합니다.");
+        setPlayError("행동 결과 확인이 지연되고 있어요. 서버 상태를 다시 확인해요.");
         requestMatchResync();
       },
       reconnect: () => {
-        setPlayError("연결을 복구하고 있어요. 같은 행동을 다시 실행하지 않습니다.");
+        setPlayError("연결을 복구하고 있어요. 같은 행동을 다시 실행하지 않아요.");
         setHasAuthoritativeSnapshot(false);
         client.reconnectNow();
       },
@@ -764,7 +764,7 @@ function OnlineMatchPage({ draft = false }: { draft?: boolean }) {
       pendingActionIdRef.current = null;
       pendingActionInFlightRef.current = false;
       setPendingAction(false);
-      setPlayError("온라인 서버에 연결할 수 없습니다.");
+      setPlayError("온라인 서버에 연결할 수 없어요.");
       return false;
     }
     setSelectedCardId(null);
@@ -807,7 +807,7 @@ function OnlineMatchPage({ draft = false }: { draft?: boolean }) {
     const targeting = currentState?.targetingState;
     if (!targeting?.active || !acceptsEffectSelection(targeting,targetId)) {
       preserveRejectedActionMessageRef.current = true;
-      setPlayError("대상 상태가 변경되었습니다. 최신 매치 상태를 불러옵니다.");
+      setPlayError("대상 상태가 변경되었어요. 최신 경기 상태를 불러와요.");
       if (!pendingActionInFlightRef.current) requestMatchResync();
       return;
     }
@@ -823,7 +823,7 @@ function OnlineMatchPage({ draft = false }: { draft?: boolean }) {
     const activeAbility = currentChampionAbility(champion);
     const action = activeAbility ? championAbilityAction(activeAbility.effects) : null;
     if (!action) {
-      setPlayError("현재 챔피언 능력을 사용할 수 없습니다. 최신 매치 상태를 불러옵니다.");
+      setPlayError("현재 챔피언 능력을 사용할 수 없어요. 최신 경기 상태를 불러와요.");
       requestMatchResync();
       return;
     }
@@ -940,18 +940,18 @@ function OnlineMatchPage({ draft = false }: { draft?: boolean }) {
       <main className="flex min-h-[100dvh] flex-col items-center justify-center bg-black px-6 text-white">
         <div className="text-center">
           {playError ? <CircleAlert className="mx-auto h-8 w-8 text-red-300" /> : <LoaderCircle className="mx-auto h-8 w-8 animate-spin text-amber-400" />}
-          <p className="mt-5 text-sm font-black">{playError ?? "서버 매치를 불러오는 중입니다."}</p>
-          <p className="mt-3 text-xs text-neutral-500">{connection === "open" ? "서버의 최신 매치 상태를 기다리는 중" : "서버에 재연결하는 중"}</p>
+          <p className="mt-5 text-sm font-black">{playError ?? "서버 경기를 불러오는 중이에요."}</p>
+          <p className="mt-3 text-xs text-neutral-500">{connection === "open" ? "서버의 최신 경기 상태를 기다리는 중" : "서버에 재연결하는 중"}</p>
         </div>
         {showRecoveryActions && (
           <section
             className="mt-8 w-full max-w-xl rounded-xl border border-amber-500/40 bg-neutral-950 p-4 shadow-2xl"
             data-testid="online-match-recovery-actions"
-            aria-label="매치 연결 복구 옵션"
+            aria-label="경기 연결 복구 옵션"
           >
-            <p className="text-sm font-black text-amber-100">매치 상태를 아직 확인하지 못했습니다.</p>
+            <p className="text-sm font-black text-amber-100">경기 상태를 아직 확인하지 못했어요.</p>
             <p className="mt-1 text-xs leading-5 text-neutral-400">
-              다시 연결하거나, 매치를 유지한 채 메인으로 돌아갈 수 있습니다. 항복은 서버에 결과를 저장한 뒤 종료합니다.
+              다시 연결하거나, 경기를 유지한 채 메인으로 돌아갈 수 있어요. 항복은 서버에 결과를 저장한 뒤 종료해요.
             </p>
             <div className="mt-4 flex flex-wrap gap-2">
               <button
@@ -968,7 +968,7 @@ function OnlineMatchPage({ draft = false }: { draft?: boolean }) {
                 onClick={returnToMainWithMatchSaved}
                 className="rounded border border-neutral-700 px-3 py-2 text-xs font-bold text-neutral-200 hover:border-neutral-500"
               >
-                매치 유지하고 메인으로
+                경기 유지하고 메인으로
               </button>
               <button
                 type="button"
@@ -977,7 +977,7 @@ function OnlineMatchPage({ draft = false }: { draft?: boolean }) {
                 onClick={() => void abandonAndReturnToMain()}
                 className="rounded border border-red-900/70 px-3 py-2 text-xs font-bold text-red-200 hover:bg-red-950/60 disabled:opacity-50"
               >
-                {abandoningMatch ? "매치 종료 중…" : "항복하고 메인으로"}
+                {abandoningMatch ? "경기 종료 중…" : "항복하고 메인으로"}
               </button>
             </div>
           </section>
@@ -1009,7 +1009,7 @@ function OnlineMatchPage({ draft = false }: { draft?: boolean }) {
       )}
       {gameplayStartsAt !== null && !introFinished && introSkipped && (
         <div className="fixed inset-0 z-[210] flex items-center justify-center bg-black/80 text-sm font-bold text-amber-200" data-testid="match-intro-wait">
-          매치 시작을 기다리는 중… 서버 시각에 맞춰 곧 게임이 시작됩니다.
+          경기 시작을 기다리는 중… 서버 시각에 맞춰 곧 게임이 시작돼요.
         </div>
       )}
       <div className="ko-match-status pointer-events-none fixed left-1/2 top-2 z-[220] flex max-w-[calc(100vw-16px)] -translate-x-1/2 flex-wrap justify-center items-center gap-x-3 gap-y-1 rounded-sm border border-neutral-700 bg-black/80 px-4 py-2 text-[10px] font-black tracking-[0.16em] text-neutral-300 shadow-lg">
@@ -1024,18 +1024,18 @@ function OnlineMatchPage({ draft = false }: { draft?: boolean }) {
       {(playError || notice || !isConnected) && (
         <div className="fixed bottom-3 left-1/2 z-[220] flex max-w-[calc(100vw-2rem)] -translate-x-1/2 items-center gap-2 rounded border border-amber-900/80 bg-black/90 px-4 py-2 text-xs font-bold text-amber-100 shadow-lg" data-testid="status-online-match-error">
           <CircleAlert className="h-4 w-4 shrink-0" />
-          <span>{playError ?? notice ?? "연결이 끊겼습니다. 재연결 중..."}</span>
+          <span>{playError ?? notice ?? "연결이 끊겼어요. 재연결 중..."}</span>
         </div>
       )}
       {showRecoveryActions && state.status !== "FINISHED" && (
         <section
           className="fixed bottom-14 left-1/2 z-[240] w-[min(34rem,calc(100vw-2rem))] -translate-x-1/2 rounded-xl border border-amber-500/40 bg-neutral-950/95 p-4 shadow-2xl"
           data-testid="online-match-recovery-actions"
-          aria-label="매치 연결 복구 옵션"
+          aria-label="경기 연결 복구 옵션"
         >
-          <p className="text-sm font-black text-amber-100">서버 상태를 다시 확인하고 있습니다.</p>
+          <p className="text-sm font-black text-amber-100">서버 상태를 다시 확인하고 있어요.</p>
           <p className="mt-1 text-xs leading-5 text-neutral-400">
-            다시 연결하거나, 매치를 유지한 채 메인으로 돌아갈 수 있습니다. 항복은 서버에 결과를 저장한 뒤 종료합니다.
+            다시 연결하거나, 경기를 유지한 채 메인으로 돌아갈 수 있어요. 항복은 서버에 결과를 저장한 뒤 종료해요.
           </p>
           <div className="mt-4 flex flex-wrap gap-2">
             <button
@@ -1052,7 +1052,7 @@ function OnlineMatchPage({ draft = false }: { draft?: boolean }) {
               onClick={returnToMainWithMatchSaved}
               className="rounded border border-neutral-700 px-3 py-2 text-xs font-bold text-neutral-200 hover:border-neutral-500"
             >
-              매치 유지하고 메인으로
+              경기 유지하고 메인으로
             </button>
             <button
               type="button"
@@ -1061,7 +1061,7 @@ function OnlineMatchPage({ draft = false }: { draft?: boolean }) {
               onClick={() => void abandonAndReturnToMain()}
               className="rounded border border-red-900/70 px-3 py-2 text-xs font-bold text-red-200 hover:bg-red-950/60 disabled:opacity-50"
             >
-              {abandoningMatch ? "매치 종료 중…" : "항복하고 메인으로"}
+              {abandoningMatch ? "경기 종료 중…" : "항복하고 메인으로"}
             </button>
           </div>
         </section>

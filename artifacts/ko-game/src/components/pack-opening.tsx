@@ -190,7 +190,7 @@ export function PackOpening({ packName, rewards, packCount = 1, perPackRewards, 
                   </li>
                 ))}
               </ul>
-            ) : <p className="mt-4 text-sm text-neutral-400">획득한 보상이 없습니다.</p>}
+            ) : <p className="mt-4 text-sm text-neutral-400">획득한 보상이 없어요.</p>}
             {perPackRewards && <div className="mt-4 border-t border-neutral-800 pt-4">
               <button type="button" data-testid="button-toggle-pack-details" aria-expanded={detailsExpanded} onClick={() => setDetailsExpanded((expanded) => !expanded)} className="rounded border border-neutral-700 px-4 py-2.5 text-sm font-bold text-neutral-200 hover:border-amber-500">
                 {detailsExpanded ? "팩별 상세 접기" : "팩별 보상 상세 보기"}

@@ -153,7 +153,7 @@ export default function ShopPage() {
             : item,
         ),
       );
-      setSuccess(recovering?`이전 구매 결과를 확인했어요. 지급 팩 ${result.packQuantity}개.`:`팩 ${result.packQuantity}개를 획득했습니다.`);
+      setSuccess(recovering?`이전 구매 결과를 확인했어요. 지급 팩 ${result.packQuantity}개.`:`팩 ${result.packQuantity}개를 획득했어요.`);
       const scene: CollectionActionScene = {
         id: Date.now(),
         kind: "PACK_PURCHASE",
@@ -169,7 +169,7 @@ export default function ShopPage() {
       );
       toast({
         title: recovering?"구매 결과 확인 완료":"구매 완료",
-        description: `팩 ${result.packQuantity}개를 획득했습니다.`,
+        description: `팩 ${result.packQuantity}개를 획득했어요.`,
       });
       try{await refresh();}catch{setRecoveryBlocked(true);setLoadError(true);setMessage('구매는 완료됐어요. 새 구매 전에 최신 보유량을 다시 확인해 주세요.');}
     } catch (error) {
@@ -187,12 +187,12 @@ export default function ShopPage() {
         try{clearShopPurchase(localStorage,intention.accountId,intention.idempotencyKey);intentionRef.current=null;setPurchaseRecovery(null);}catch{setRecoveryBlocked(true);}
       } else if(intentionRef.current) {
         setPurchaseRecovery(intentionRef.current);
-        setMessage(message+' 같은 구매 확인으로 결과를 복구하세요. 새 구매는 잠시 잠깁니다.');
+        setMessage(message+' 같은 구매 확인으로 결과를 복구하세요. 새 구매는 잠시 잠겨요.');
       }
       if (message.includes("크레딧이 부족합니다")) {
         toast({
           title: "구매 실패",
-          description: "크레딧이 부족합니다.",
+          description: "크레딧이 부족해요.",
           variant: "destructive",
         });
       }
@@ -287,7 +287,7 @@ export default function ShopPage() {
                 )}
               </p>
             )}
-            {purchaseRecovery&&<section ref={recoveryFocus} tabIndex={-1} className="ko-surface-message" role="status" data-testid="shop-purchase-recovery"><h2 className="font-bold">이전 구매 결과 확인</h2><p>{listings.find(item=>item.id===purchaseRecovery.listingId)?.name??"이전 상품"} · {purchaseRecovery.quantity}묶음</p><p>서버에서 이미 처리됐을 수 있어요. 같은 요청으로 확인하면 재화가 중복 차감되지 않습니다.</p><button type="button" className="ko-surface-action" disabled={Boolean(purchasingId)} onClick={()=>{const item=listings.find(x=>x.id===purchaseRecovery.listingId)??{id:purchaseRecovery.listingId,name:'이전 상품',pack:{name:'이전 상품'}} as ShopListing;void handlePurchase(item,purchaseRecovery.quantity,purchaseRecovery);}}>{purchasingId?'구매 확인 중…':'같은 구매 확인'}</button></section>}
+            {purchaseRecovery&&<section ref={recoveryFocus} tabIndex={-1} className="ko-surface-message" role="status" data-testid="shop-purchase-recovery"><h2 className="font-bold">이전 구매 결과 확인</h2><p>{listings.find(item=>item.id===purchaseRecovery.listingId)?.name??"이전 상품"} · {purchaseRecovery.quantity}묶음</p><p>서버에서 이미 처리됐을 수 있어요. 같은 요청으로 확인하면 재화가 중복 차감되지 않아요.</p><button type="button" className="ko-surface-action" disabled={Boolean(purchasingId)} onClick={()=>{const item=listings.find(x=>x.id===purchaseRecovery.listingId)??{id:purchaseRecovery.listingId,name:'이전 상품',pack:{name:'이전 상품'}} as ShopListing;void handlePurchase(item,purchaseRecovery.quantity,purchaseRecovery);}}>{purchasingId?'구매 확인 중…':'같은 구매 확인'}</button></section>}
             {success && (
               <p
                 data-ui-mount-motion

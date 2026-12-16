@@ -120,7 +120,7 @@ export function CardTagExplorerDialog({
       })
       .catch((error: unknown) => {
         if (!cancelled) {
-          setLoadError(error instanceof Error ? error.message : "공개 카드 목록을 불러오지 못했습니다.");
+          setLoadError(error instanceof Error ? error.message : "공개 카드 목록을 불러오지 못했어요.");
         }
       })
       .finally(() => {
@@ -158,7 +158,7 @@ export function CardTagExplorerDialog({
           <DialogDescription className="text-left text-xs text-neutral-400">
             {catalog
               ? `공개 카드 ${matchingCards.length}장`
-              : "공개된 카드 목록에서 태그가 일치하는 카드를 찾습니다."}
+              : "공개된 카드 목록에서 태그가 일치하는 카드를 찾아요."}
           </DialogDescription>
         </DialogHeader>
 
@@ -182,7 +182,7 @@ export function CardTagExplorerDialog({
             data-testid="tag-card-empty"
             className="rounded-lg border border-neutral-800 bg-black/30 px-4 py-10 text-center text-sm text-neutral-400"
           >
-            이 태그가 지정된 공개 카드가 없습니다.
+            이 태그가 지정된 공개 카드가 없어요.
           </div>
         ) : (
           <div

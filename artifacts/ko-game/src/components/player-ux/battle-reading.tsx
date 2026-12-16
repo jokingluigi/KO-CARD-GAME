@@ -53,8 +53,8 @@ export function HandReader({
         >
           <DialogTitle>손패 읽기</DialogTitle>
           <DialogDescription>
-            카드를 사용하지 않고 설명을 읽습니다. 닫으면 기존 선택으로
-            돌아갑니다.
+            카드를 사용하지 않고 설명을 읽어요. 닫으면 기존 선택으로
+            돌아가요.
           </DialogDescription>
           {card ? (
             <article className="ko-hand-reader">
@@ -112,7 +112,7 @@ export function HandReader({
               </nav>
             </article>
           ) : (
-            <p>손패가 없습니다.</p>
+            <p>손패가 없어요.</p>
           )}
         </DialogContent>
       </Dialog>
@@ -148,11 +148,11 @@ export function BattleHelp() {
             </li>
             <li>
               3. 주문은 선택 후 ‘사용’을 누르거나 대상에게 드래그하세요. 가능한
-              대상만 강조됩니다.
+              대상만 강조돼요.
             </li>
             <li>
               4. 선택 취소 버튼 또는 Esc로 취소하세요. 이미 확정된 효과는 취소할
-              수 없습니다.
+              수 없어요.
             </li>
             <li>
               5. 카드의 ⓘ 또는 기존 길게 누르기·ALT 기능으로 상세정보를

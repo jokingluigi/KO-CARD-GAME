@@ -299,7 +299,7 @@ export default function Home({ initialAuthUser }: { initialAuthUser?: AuthUser }
     let leaving = false;
     const handlePopState = () => {
       if (leaving) return;
-      if (window.confirm('진행 중인 매치에서 나가시겠습니까? 현재 진행 상황이 사라질 수 있습니다.')) {
+      if (window.confirm('진행 중인 경기에서 나갈까요? 현재 진행 상황이 사라질 수 있어요.')) {
         leaving = true;
         window.history.back();
       } else {
@@ -365,7 +365,7 @@ export default function Home({ initialAuthUser }: { initialAuthUser?: AuthUser }
             continue;
           }
           setAuthUser(null);
-          setAuthError(error instanceof Error ? error.message : '인증 상태를 확인하지 못했습니다.');
+          setAuthError(error instanceof Error ? error.message : '인증 상태를 확인하지 못했어요.');
           setAuthStatus('error');
           return;
         }
@@ -447,7 +447,7 @@ export default function Home({ initialAuthUser }: { initialAuthUser?: AuthUser }
         fetch(`${import.meta.env.BASE_URL.replace(/\/$/, '')}/api/admin/cards/${encodeURIComponent(testCardId)}/test`, {
           credentials: 'include',
         }).then(async (response) => {
-          if (!response.ok) throw new Error('관리자 테스트 카드를 불러오지 못했습니다.');
+          if (!response.ok) throw new Error('관리자 테스트 카드를 불러오지 못했어요.');
           return (await response.json()) as { card: Parameters<typeof cardRecordToDefinition>[0]; relatedCards?: Array<Parameters<typeof cardRecordToDefinition>[0]> };
         }),
         fetchGameMedia(),
@@ -522,7 +522,7 @@ export default function Home({ initialAuthUser }: { initialAuthUser?: AuthUser }
         })
         .catch(() => {
           if (!cancelled) {
-            setPlayError('관리자 테스트 카드를 불러오지 못했습니다.');
+            setPlayError('관리자 테스트 카드를 불러오지 못했어요.');
              setRuntimeCardDefinitions([]);
              setMatchReady(false);
           }
@@ -534,13 +534,13 @@ export default function Home({ initialAuthUser }: { initialAuthUser?: AuthUser }
         fetch(`${import.meta.env.BASE_URL.replace(/\/$/, '')}/api/admin/champions/${encodeURIComponent(testChampionId)}/test`, {
           credentials: 'include',
         }).then(async (response) => {
-          if (!response.ok) throw new Error('관리자 테스트 챔피언을 불러오지 못했습니다.');
+          if (!response.ok) throw new Error('관리자 테스트 챔피언을 불러오지 못했어요.');
           return (await response.json()) as { champion: Parameters<typeof championRecordToDefinition>[0] };
         }),
         fetch(`${import.meta.env.BASE_URL.replace(/\/$/, '')}/api/admin/cards`, {
           credentials: 'include',
         }).then(async (response) => {
-          if (!response.ok) throw new Error('테스트용 카드 데이터를 불러오지 못했습니다.');
+          if (!response.ok) throw new Error('테스트용 카드 데이터를 불러오지 못했어요.');
           return (await response.json()) as { cards: Array<Parameters<typeof cardRecordToDefinition>[0]> };
         }),
         fetchAiTestChampions(),
@@ -549,11 +549,11 @@ export default function Home({ initialAuthUser }: { initialAuthUser?: AuthUser }
         if (cancelled) return;
         const testChampion = championRecordToDefinition(champion);
         const opponent = publishedChampions.find((item) => item.id !== testChampion.id) ?? publishedChampions[0];
-        if (!opponent) throw new Error('테스트용 상대 챔피언이 없습니다.');
+        if (!opponent) throw new Error('테스트용 상대 챔피언이 없어요.');
         const runtimeDefinitions = cards
           .filter((card) => card.status !== 'DISABLED')
           .map(cardRecordToDefinition);
-        if (runtimeDefinitions.length === 0) throw new Error('테스트용 카드가 없습니다.');
+        if (runtimeDefinitions.length === 0) throw new Error('테스트용 카드가 없어요.');
         setMediaCatalog(media);
         const minionACardPool = completeMinionACatalog(cards);
         setRuntimeCardDefinitions([...minionACardPool, ...runtimeDefinitions]);
@@ -575,7 +575,7 @@ export default function Home({ initialAuthUser }: { initialAuthUser?: AuthUser }
         setMatchReady(true);
       }).catch(() => {
         if (!cancelled) {
-          setPlayError('관리자 테스트 챔피언과 게임 데이터를 불러오지 못했습니다.');
+          setPlayError('관리자 테스트 챔피언과 게임 데이터를 불러오지 못했어요.');
           setRuntimeCardDefinitions([]);
           setMatchReady(false);
         }
@@ -592,13 +592,13 @@ export default function Home({ initialAuthUser }: { initialAuthUser?: AuthUser }
       .then(([definitions, minionACardPool, publishedDefinitions, champions, media]) => {
         if (cancelled) return;
         if (definitions.length === 0) {
-          setPlayError('공개된 카드가 없어 게임을 시작할 수 없습니다.');
+          setPlayError('공개된 카드가 없어 게임을 시작할 수 없어요.');
           setRuntimeCardDefinitions([]);
           setMatchReady(false);
           return;
         }
         if (champions.length < 2) {
-          setPlayError('공개된 챔피언이 2명 이상 필요해 게임을 시작할 수 없습니다.');
+          setPlayError('공개된 챔피언이 2명 이상 필요해 게임을 시작할 수 없어요.');
           setRuntimeCardDefinitions([]);
           setMatchReady(false);
           return;
@@ -619,7 +619,7 @@ export default function Home({ initialAuthUser }: { initialAuthUser?: AuthUser }
       })
       .catch(() => {
         if (!cancelled) {
-          setPlayError('공개 카드와 게임 데이터를 불러오지 못했습니다. 다시 시도해 주세요.');
+          setPlayError('공개 카드와 게임 데이터를 불러오지 못했어요. 다시 시도해 주세요.');
           setRuntimeCardDefinitions([]);
           setMatchReady(false);
         }
@@ -649,7 +649,7 @@ export default function Home({ initialAuthUser }: { initialAuthUser?: AuthUser }
       setAiOpeningNow(startedAt);setAiOpeningSkipped(false);
       latestGameStateRef.current=next;setGameState(next);setMediaCatalog(media);
       setSelectedCardId(null);setSelectedAttackerId(null);setAiMatchStarted(true);setMatchReady(true);loaded=true;
-    }).catch(error=>{if(!controller.signal.aborted)setPlayError(error instanceof Error?error.message:'대전을 준비하지 못했습니다.');});
+    }).catch(error=>{if(!controller.signal.aborted)setPlayError(error instanceof Error?error.message:'대전을 준비하지 못했어요.');});
     return()=>{controller.abort();if(loaded&&!isBossMatch)void releaseQuickAI(quickMatchId);};
   },[quickMatchId,authStatus,authUser?.id]);
   useEffect(()=>{if(quickMatchId&&!isBossMatch&&gameState.status==='FINISHED')void releaseQuickAI(quickMatchId);},[quickMatchId,gameState.status]);
@@ -687,11 +687,11 @@ export default function Home({ initialAuthUser }: { initialAuthUser?: AuthUser }
     if (aiMatchStartingRef.current) return;
     const deck = aiDecks?.find((candidate) => candidate.id === deckId);
     const data = aiMatchData;
-    if (!deck?.isValid || !deck.championDefinitionId || !data) {aiRestartErrorRef.current="이전 덱을 사용할 수 없습니다. 덱을 다시 선택하세요.";return;}
+    if (!deck?.isValid || !deck.championDefinitionId || !data) {aiRestartErrorRef.current="이전 덱을 사용할 수 없어요. 덱을 다시 선택하세요.";return;}
     const matchId = createLocalAIMatchId();
     const aiDeck = selectAIOpponentDeck(availableAIDecks ?? [], matchId);
     if (!aiDeck) {
-      aiRestartErrorRef.current='사용 가능한 AI 덱이 없습니다.';setPlayError(aiRestartErrorRef.current);
+      aiRestartErrorRef.current='사용 가능한 AI 덱이 없어요.';setPlayError(aiRestartErrorRef.current);
       return;
     }
     let userChampion = data.champions.find((champion) => champion.id === deck.championDefinitionId);
@@ -728,7 +728,7 @@ export default function Home({ initialAuthUser }: { initialAuthUser?: AuthUser }
         champion.id === aiDeck.championDefinitionId,
     );
     if (!authUser || !userChampion || !aiChampion || deck.cardDefinitionIds.length < 20 || !aiDeckDefinitionIds.length) {
-      aiRestartErrorRef.current='AI 매치를 시작할 수 있는 공개 카드와 챔피언이 부족합니다.';setPlayError(aiRestartErrorRef.current);
+      aiRestartErrorRef.current='AI 대전을 시작할 수 있는 공개 카드와 챔피언이 부족해요.';setPlayError(aiRestartErrorRef.current);
       return;
     }
     let nextState = startGame(
@@ -754,7 +754,7 @@ export default function Home({ initialAuthUser }: { initialAuthUser?: AuthUser }
       userChampion=nextState.players[0].champion??userChampion;
       aiChampion=nextState.players[1].champion??aiChampion;
       setRuntimeCardDefinitions(nextState.cardPool??matchDefinitions);
-    }catch(error){aiRestartErrorRef.current=error instanceof Error?error.message:'경기를 준비하지 못했습니다.';setPlayError(aiRestartErrorRef.current);return;}
+    }catch(error){aiRestartErrorRef.current=error instanceof Error?error.message:'경기를 준비하지 못했어요.';setPlayError(aiRestartErrorRef.current);return;}
     finally{aiMatchStartingRef.current=false;setAiStarting(false);}
     aiMatchQuestContextRef.current = {
       deckId: deck.id,
@@ -885,7 +885,7 @@ export default function Home({ initialAuthUser }: { initialAuthUser?: AuthUser }
           // Credits are settled independently of optional daily-quest replay.
           // A successful response must never retry or report paid credits as failed.
           setAiRewardStatus('success');
-          setAiQuestError(result.completed ? null : result.message ?? '일반 퀘스트 진행도를 확인하지 못했습니다. 다시 저장해 주세요.');
+          setAiQuestError(result.completed ? null : result.message ?? '일반 퀘스트 진행도를 확인하지 못했어요. 다시 저장해 주세요.');
           return;
         } catch (error) {
           lastError = error;
@@ -1103,7 +1103,7 @@ export default function Home({ initialAuthUser }: { initialAuthUser?: AuthUser }
       setGameState(result.state);
       setSelectedCardId(null);
       setSelectedAttackerId(null);
-      setPlayError(isTimeout ? '시간 초과로 턴이 자동 종료되었습니다.' : null);
+      setPlayError(isTimeout ? '시간 초과로 턴이 자동 종료되었어요.' : null);
       return;
     }
 
@@ -1115,7 +1115,7 @@ export default function Home({ initialAuthUser }: { initialAuthUser?: AuthUser }
       setGameState(result.state);
       setSelectedCardId(null);
       setSelectedAttackerId(null);
-      setPlayError(isTimeout ? '시간 초과로 턴이 자동 종료되었습니다.' : null);
+      setPlayError(isTimeout ? '시간 초과로 턴이 자동 종료되었어요.' : null);
       return;
     }
 
@@ -1134,7 +1134,7 @@ export default function Home({ initialAuthUser }: { initialAuthUser?: AuthUser }
     setSelectedCardId(null);
     setSelectedAttackerId(null);
     setPlayError(
-      isTimeout ? '시간 초과로 턴이 자동 종료되었습니다.' : null,
+      isTimeout ? '시간 초과로 턴이 자동 종료되었어요.' : null,
     );
   }
 
@@ -1296,7 +1296,7 @@ export default function Home({ initialAuthUser }: { initialAuthUser?: AuthUser }
     if(!allowPractice({type:'SELECT_EFFECT_TARGET',playerId:gameState.players[0].id,targetId}))return;
     if (!gameplayReady || gameState.status !== 'IN_PROGRESS') return;
     if (!acceptsEffectSelection(gameState.targetingState,targetId)) {
-      setPlayError('선택할 수 없는 대상입니다.');
+      setPlayError('선택할 수 없는 대상이에요.');
       return;
     }
     const before = gameState;
@@ -1321,7 +1321,7 @@ export default function Home({ initialAuthUser }: { initialAuthUser?: AuthUser }
     if(isTutorial)recordHumanAIMatchAction(before.targetingState?.phase==='PRE_COMMIT'?{type:'CONFIRM_PRECOMMIT_TARGET',playerId:before.players[0].id,targetId}:{type:'SELECT_EFFECT_TARGET',playerId:before.players[0].id,targetId});
     const next=selected.state;
     if (next === before) {
-      setPlayError('선택할 수 없는 대상입니다.');
+      setPlayError('선택할 수 없는 대상이에요.');
       return;
     }
     setGameState(next);
@@ -1588,9 +1588,9 @@ export default function Home({ initialAuthUser }: { initialAuthUser?: AuthUser }
       <main className="ko-auth-screen flex min-h-screen items-center justify-center px-5 text-white">
         <section className="w-full max-w-sm text-center">
           <p className="font-display text-xs font-bold tracking-[0.45em] text-amber-400">KO</p>
-          <h1 className="mt-4 text-xl font-black">관리자 권한이 필요합니다</h1>
+          <h1 className="mt-4 text-xl font-black">관리자 권한이 필요해요</h1>
           <p className="mt-3 text-sm leading-6 text-neutral-500">
-            이 테스트 게임은 관리자 계정으로 로그인한 경우에만 열 수 있습니다.
+            이 테스트 게임은 관리자 계정으로 로그인한 경우에만 열 수 있어요.
           </p>
           <button
             type="button"
@@ -1625,7 +1625,7 @@ export default function Home({ initialAuthUser }: { initialAuthUser?: AuthUser }
   if(isAiMatch&&!quickMatchId&&!isAdminSource&&!aiMatchStarted){
     const launch=aiDecks?resolveLaunchDeck(aiDecks):null;
     const message=aiSetupError??playError??launch?.reason;
-    return <main className="grid min-h-[100dvh] place-content-center bg-black p-6 text-white" data-testid="ai-match-setup" data-state={aiSetupError?'ERROR':message?'BLOCKED':'LOADING'}><section className="max-w-md space-y-4"><h1 className="text-xl text-amber-200">{isBattlefieldMatch?"전장 모드 · AI 상대":"AI 대전"}</h1>{isBattlefieldMatch&&<p>무작위 전장 하나가 3턴 시작에 공개되고, 6턴 시작부터 양쪽에 적용됩니다. 시험 모드로 일반전 보상·퀘스트 진행은 지급하지 않습니다.</p>}<p role="status">{message??(aiStarting?"출전 덱으로 경기를 준비하고 있어요.":aiSetupMessage)}</p>{launch?.deck&&<p>출전 덱 · {launch.deck.name}</p>}<div className="flex flex-wrap gap-3">{message&&<button type="button" disabled={aiStarting} className="min-h-11 border border-amber-500 bg-amber-300 px-4 text-black disabled:opacity-50" onClick={()=>{aiAutoLaunchRef.current=false;setAiDecks(null);setAiMatchData(null);setAiSetupError(null);setPlayError(null);setAiSetupRetry(x=>x+1);}}>다시 시도</button>}<button type="button" className="min-h-11 border border-amber-700 px-4" onClick={()=>navigate(launchDeckEditor(launch?.deck?.id))}>덱 편집기</button><button type="button" className="min-h-11 px-4" onClick={()=>navigate(ROUTES.MAIN_MENU)}>메인 메뉴</button></div></section></main>;
+    return <main className="grid min-h-[100dvh] place-content-center bg-black p-6 text-white" data-testid="ai-match-setup" data-state={aiSetupError?'ERROR':message?'BLOCKED':'LOADING'}><section className="max-w-md space-y-4"><h1 className="text-xl text-amber-200">{isBattlefieldMatch?"전장 모드 · AI 상대":"AI 대전"}</h1>{isBattlefieldMatch&&<p>무작위 전장 하나가 3턴 시작에 공개되고, 6턴 시작부터 양쪽에 적용돼요. 시험 모드로 일반전 보상·퀘스트 진행은 지급하지 않아요.</p>}<p role="status">{message??(aiStarting?"출전 덱으로 경기를 준비하고 있어요.":aiSetupMessage)}</p>{launch?.deck&&<p>출전 덱 · {launch.deck.name}</p>}<div className="flex flex-wrap gap-3">{message&&<button type="button" disabled={aiStarting} className="min-h-11 border border-amber-500 bg-amber-300 px-4 text-black disabled:opacity-50" onClick={()=>{aiAutoLaunchRef.current=false;setAiDecks(null);setAiMatchData(null);setAiSetupError(null);setPlayError(null);setAiSetupRetry(x=>x+1);}}>다시 시도</button>}<button type="button" className="min-h-11 border border-amber-700 px-4" onClick={()=>navigate(launchDeckEditor(launch?.deck?.id))}>덱 편집기</button><button type="button" className="min-h-11 px-4" onClick={()=>navigate(ROUTES.MAIN_MENU)}>메인 메뉴</button></div></section></main>;
   }
   if (isAiMatch && !quickMatchId && !aiMatchStarted) {
     return (
@@ -1646,9 +1646,9 @@ export default function Home({ initialAuthUser }: { initialAuthUser?: AuthUser }
       <main className="flex min-h-screen items-center justify-center bg-[#080808] px-6 text-white">
         <section className="w-full max-w-md rounded-xl border border-neutral-800 bg-neutral-950/95 p-8 text-center shadow-2xl">
           <p className="mb-3 text-xs font-bold uppercase tracking-[0.3em] text-amber-400">KO</p>
-          <h1 className="text-xl font-black">게임을 준비하는 중입니다</h1>
+          <h1 className="text-xl font-black">게임을 준비하는 중이에요</h1>
           <p className="mt-3 text-sm leading-6 text-neutral-400">
-            {playError ?? '공개 카드와 게임 데이터를 불러오고 있습니다.'}
+            {playError ?? '공개 카드와 게임 데이터를 불러오고 있어요.'}
           </p>
           {playError && (
             <button
@@ -1674,7 +1674,7 @@ export default function Home({ initialAuthUser }: { initialAuthUser?: AuthUser }
       {aiOpeningActive && aiOpening && (
         aiOpeningSkipped ? (
           <div className="fixed inset-0 z-[210] flex items-center justify-center bg-black/80 text-sm font-bold text-amber-200" data-testid="match-intro-wait">
-            매치 시작을 기다리는 중… 곧 게임이 시작됩니다.
+            경기 시작을 기다리는 중… 곧 게임이 시작돼요.
           </div>
         ) : (
           <MatchIntroOverlay
@@ -1696,7 +1696,7 @@ export default function Home({ initialAuthUser }: { initialAuthUser?: AuthUser }
         setGameState(state);
         setPlayAnimation(null);setAttackAnimation(null);
         setSelectedCardId(null);setSelectedAttackerId(null);setPlayError(null);setTestDeckOpen(false);
-      } catch {throw new Error('테스트 덱으로 경기를 시작하지 못했습니다. 다시 시도해 주세요.');}
+      } catch {throw new Error('테스트 덱으로 경기를 시작하지 못했어요. 다시 시도해 주세요.');}
     }}/>}
     <GameStatePreview adminTestTools={isAdminTestMatch ? <div className="grid gap-2 text-xs text-amber-200">
         <strong>테스트 경기 도구</strong>
@@ -1715,7 +1715,7 @@ export default function Home({ initialAuthUser }: { initialAuthUser?: AuthUser }
       selectedCardId={selectedCardId}
       selectedAttackerId={selectedAttackerId}
       mediaCatalog={mediaCatalog}
-      interactionStatus={playAnimation || attackAnimation ? "전투 연출 중이에요. 잠시 후 다음 행동을 할 수 있어요." : null}
+      interactionStatus={playAnimation || attackAnimation ? "전투 연출 중이에요. 잠시만 기다려 주세요." : null}
       playError={playError}
       turnSecondsRemaining={turnSecondsRemaining}
       onEndTurn={handleEndTurn}

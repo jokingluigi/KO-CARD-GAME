@@ -64,7 +64,7 @@ export async function draftRequest<T>(
     ...(body === undefined ? {} : { body: JSON.stringify(body) }),
   });
   const data = await r.json();
-  if (!r.ok) throw new DraftRequestError(data.message ?? "드래프트 요청에 실패했습니다.", data.code);
+  if (!r.ok) throw new DraftRequestError(data.message ?? "드래프트 요청에 실패했어요.", data.code);
   return data;
 }
 export const draftCommand = async (view: DraftView, type: string, pickId?: string): Promise<DraftView> => {
@@ -205,7 +205,7 @@ export class DraftBattleClient {
         type: "ERROR",
         code: "DRAFT_UNAVAILABLE",
         message:
-          e instanceof Error ? e.message : "드래프트를 불러오지 못했습니다.",
+          e instanceof Error ? e.message : "드래프트를 불러오지 못했어요.",
       });
       this.connection("error");
     } finally {
@@ -215,7 +215,7 @@ export class DraftBattleClient {
   send(message: OnlineLobbyClientMessage): boolean {
     if(message.type==='IMAGE_EMOTE'){
       if(this.matchId!==message.matchId)return false;
-      void draftRequest<{event:ImageEmoteEvent|null}>(`/sessions/${message.matchId}/image-emotes`,'POST',{requestId:message.requestId,...(message.itemId?{itemId:message.itemId}:{slot:message.slot})}).then(result=>{if(result.event)this.imageEmote(result.event);}).catch(()=>this.emit({type:'ERROR',code:'IMAGE_EMOTE_UNAVAILABLE',message:'이미지 이모티콘을 전송하지 못했습니다.'}));
+      void draftRequest<{event:ImageEmoteEvent|null}>(`/sessions/${message.matchId}/image-emotes`,'POST',{requestId:message.requestId,...(message.itemId?{itemId:message.itemId}:{slot:message.slot})}).then(result=>{if(result.event)this.imageEmote(result.event);}).catch(()=>this.emit({type:'ERROR',code:'IMAGE_EMOTE_UNAVAILABLE',message:'이미지 이모티콘을 전송하지 못했어요.'}));
       return true;
     }
     if (message.type === "SUBSCRIBE" || message.type === "RESYNC") {
@@ -264,7 +264,7 @@ export class DraftBattleClient {
             requestId: message.requestId,
             code: "DRAFT_ACTION_REJECTED",
             message:
-              e instanceof Error ? e.message : "행동을 처리하지 못했습니다.",
+              e instanceof Error ? e.message : "행동을 처리하지 못했어요.",
             currentVersion: message.expectedVersion,
           });
         })

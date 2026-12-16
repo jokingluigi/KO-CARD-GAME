@@ -77,7 +77,7 @@ export function DraftConfigFields({
   return (
     <div className="min-w-0 space-y-4">
       <p className="text-sm text-neutral-400">
-        저장한 규칙은 새 드래프트부터 적용됩니다.
+        저장한 규칙은 새 드래프트부터 적용돼요.
       </p>
       <fieldset className="grid gap-3 sm:grid-cols-2">
         <legend className="mb-2 font-bold">추가 규칙</legend>
@@ -112,12 +112,12 @@ export function DraftConfigFields({
         <div className="mt-2 space-y-4">
           {slots("techniquePicks", "기술 카드 우선 순서")}
           <p className="text-xs text-neutral-400">
-            공개된 기술 카드가 부족하면 해당 순서에서 선수 카드를 선택합니다.
+            공개된 기술 카드가 부족하면 해당 순서에서 선수 카드를 선택해요.
           </p>
           {slots("legendaryPicks", "레전더리 우선 순서")}
           <p className="text-xs text-neutral-400">
-            레전더리 후보가 3장 이상일 때 적용됩니다. 덱 전체 최대 3장 제한은
-            유지됩니다.
+            레전더리 후보가 3장 이상일 때 적용돼요. 덱 전체 최대 3장 제한은
+            유지돼요.
           </p>
         </div>
       </details>

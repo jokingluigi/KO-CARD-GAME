@@ -46,7 +46,7 @@ function RoomMember({
         )}
       </div>
       {empty ? (
-        <p className="mt-6 text-sm font-bold text-neutral-600">상대가 방 코드를 입력하면 표시됩니다.</p>
+        <p className="mt-6 text-sm font-bold text-neutral-600">상대가 방 코드를 입력하면 표시돼요.</p>
       ) : (
         <>
           <p className="mt-5 flex items-center gap-2 text-lg font-black text-white" data-testid={`text-room-nickname-${label.toLowerCase()}`}>
@@ -148,7 +148,7 @@ function FriendlyMatchPage() {
 
   const makeRoom = () => {
     if (!selectedDeck?.isValid || connection !== "open") {
-       setError(connection !== "open" ? "온라인 서버에 연결할 수 없습니다." : "온라인 대전에 사용할 수 있는 덱을 선택해 주세요.");
+       setError(connection !== "open" ? "온라인 서버에 연결할 수 없어요." : "온라인 대전에 사용할 수 있는 덱을 선택해 주세요.");
       return;
     }
     setError(null);
@@ -166,7 +166,7 @@ function FriendlyMatchPage() {
       return;
     }
     if (connection !== "open") {
-      setError("온라인 서버에 연결할 수 없습니다.");
+      setError("온라인 서버에 연결할 수 없어요.");
       return;
     }
     setError(null);
@@ -195,7 +195,7 @@ function FriendlyMatchPage() {
       setCopied(true);
       window.setTimeout(() => setCopied(false), 1600);
     } catch {
-      setError("방 코드를 복사하지 못했습니다. 직접 선택해 복사해 주세요.");
+      setError("방 코드를 복사하지 못했어요. 직접 선택해 복사해 주세요.");
     }
   };
 
@@ -203,7 +203,7 @@ function FriendlyMatchPage() {
     <OnlineShell
       eyebrow="친선전"
       title={room ? "친선전 대기실" : "친구와 한 판"}
-      description={room ? "양쪽이 준비되면 서버가 하나의 온라인 매치를 생성합니다." : "방 코드를 공유하고, 두 플레이어가 모두 준비되었을 때만 매치에 입장합니다."}
+      description={room ? "양쪽이 준비되면 서버가 하나의 온라인 대전을 생성해요." : "방 코드를 공유하고, 두 플레이어가 모두 준비되었을 때만 경기에 입장해요."}
       status={<span className={`mt-2 inline-flex items-center gap-1.5 text-[0.62rem] font-black ${connection === "open" ? "text-emerald-400" : "text-neutral-500"}`} data-testid="status-online-connection">{connection === "open" ? "서버 연결됨" : "서버 연결 안 됨"}</span>}
     >
       {decksError ? (
@@ -247,7 +247,7 @@ function FriendlyMatchPage() {
             ) : (
               <p className="text-sm font-bold text-neutral-500" data-testid="status-room-waiting">상대를 기다리는 중...</p>
             )}
-            <p className="text-xs text-neutral-600">상대에게는 덱 이름과 챔피언만 표시됩니다.</p>
+            <p className="text-xs text-neutral-600">상대에게는 덱 이름과 챔피언만 표시돼요.</p>
           </div>
           {error && <p className="text-center text-sm font-bold text-red-300" data-testid="status-friendly-error">{error}</p>}
         </section>
@@ -258,12 +258,12 @@ function FriendlyMatchPage() {
             <button type="button" data-testid="button-room-create-mode" onClick={() => { setMode("create"); setError(null); }} className={`ko-online-action rounded-lg border p-5 text-left ${mode === "create" ? "border-amber-400 bg-amber-400/[0.07]" : "border-neutral-800 bg-black/20 hover:border-amber-500/50"}`}>
               <LockKeyhole className="h-5 w-5 text-amber-400" aria-hidden="true" />
               <p className="mt-5 text-lg font-black text-white">방 만들기</p>
-              <p className="mt-2 text-sm text-neutral-500">새 코드를 발급하고 친구를 초대합니다.</p>
+              <p className="mt-2 text-sm text-neutral-500">새 코드를 발급하고 친구를 초대해요.</p>
             </button>
             <button type="button" data-testid="button-room-join-mode" onClick={() => { setMode("join"); setError(null); }} className={`ko-online-action rounded-lg border p-5 text-left ${mode === "join" ? "border-amber-400 bg-amber-400/[0.07]" : "border-neutral-800 bg-black/20 hover:border-amber-500/50"}`}>
               <DoorOpen className="h-5 w-5 text-amber-400" aria-hidden="true" />
               <p className="mt-5 text-lg font-black text-white">방 코드 입력</p>
-              <p className="mt-2 text-sm text-neutral-500">친구에게 받은 코드를 입력합니다.</p>
+              <p className="mt-2 text-sm text-neutral-500">친구에게 받은 코드를 입력해요.</p>
             </button>
           </div>
           {mode === "create" && (

@@ -9,7 +9,7 @@ export async function saveResultPoster(state: GameState) {
     (state.status === "FINISHED"
       ? document.querySelector<HTMLElement>(".ko-game-shell")
       : null) ?? document.getElementById("root");
-  if (!root) throw Error("전투 화면을 찾지 못했습니다.");
+  if (!root) throw Error("전투 화면을 찾지 못했어요.");
   const { toBlob } = await import("html-to-image");
   let blob = await toBlob(root, {
     width: innerWidth,
@@ -225,11 +225,11 @@ export function ResultTools({
           setBusy(true);
           try {
             await saveResultPoster(state);
-            setNotice("결과 기념 이미지를 저장·공유했습니다.");
+            setNotice("결과 기념 이미지를 저장·공유했어요.");
           } catch (e) {
             if ((e as Error).name !== "AbortError")
               setNotice(
-                "이미지를 저장하지 못했습니다. 브라우저 다운로드 권한을 확인하세요.",
+                "이미지를 저장하지 못했어요. 브라우저 다운로드 권한을 확인하세요.",
               );
           } finally {
             setBusy(false);

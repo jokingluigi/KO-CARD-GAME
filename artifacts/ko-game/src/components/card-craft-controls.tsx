@@ -84,7 +84,7 @@ export function CardCraftControls({
       </div>
       {insufficient && (
         <p className="text-xs text-red-300" role="status">
-          프리즘이 부족합니다. 수량을 줄이거나 프리즘을 더 모아 주세요.
+          프리즘이 부족해요. 수량을 줄이거나 프리즘을 더 모아 주세요.
         </p>
       )}
       {!insufficient &&
@@ -93,7 +93,7 @@ export function CardCraftControls({
         remaining > 1 && (
           <p className="text-xs text-neutral-400">
             최대 {remaining}장 제작에는{" "}
-            {(unitCost * remaining).toLocaleString()} 프리즘이 필요합니다.
+            {(unitCost * remaining).toLocaleString()} 프리즘이 필요해요.
           </p>
         )}
     </section>

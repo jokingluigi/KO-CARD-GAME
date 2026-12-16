@@ -41,7 +41,7 @@ export function ShopDecks({
     if (working.current) return;
     if (
       !window.confirm(
-        `${item.name} · ${item.price.toLocaleString()} 크레딧\n카드 부족분 지급 및 덱 자동 저장. 계정당 1회 구매합니다.\n${item.includeChampion ? "추천 챔피언 포함" : "챔피언 미포함, 보유 챔피언 사용"}`,
+        `${item.name} · ${item.price.toLocaleString()} 크레딧\n카드 부족분 지급 및 덱 자동 저장. 계정당 1회 구매해요.\n${item.includeChampion ? "추천 챔피언 포함" : "챔피언 미포함, 보유 챔피언 사용"}`,
       )
     )
       return;
@@ -62,8 +62,8 @@ export function ShopDecks({
       await load();
       setMessage(
         r.alreadyPurchased
-          ? "이미 구매한 상품입니다. 추가 차감은 없습니다."
-          : "구매 완료! 부족한 카드와 완성 덱을 지급했습니다. 덱 편집에서 확인해 주세요.",
+          ? "이미 구매한 상품이에요. 추가 차감은 없어요."
+          : "구매 완료! 부족한 카드와 완성 덱을 지급했어요. 덱 편집에서 확인해 주세요.",
       );
     } catch (e) {
       setMessage(e instanceof Error ? e.message : "구매 실패");
@@ -83,7 +83,7 @@ export function ShopDecks({
           {message}
         </p>
       )}
-      {!message && !items.length && <p>현재 판매 중인 완성 덱이 없습니다.</p>}
+      {!message && !items.length && <p>현재 판매 중인 완성 덱이 없어요.</p>}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {items.map((item) => (
           <article

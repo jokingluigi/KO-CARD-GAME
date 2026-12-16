@@ -111,7 +111,7 @@ export default function DailyQuestsPage() {
         setError(
           error instanceof Error
             ? error.message
-            : "일일 퀘스트를 불러오지 못했습니다.",
+            : "일일 퀘스트를 불러오지 못했어요.",
         );
     } finally {
       if (mounted.current && revision === generation.current) setLoading(false);
@@ -158,7 +158,7 @@ export default function DailyQuestsPage() {
       );
       setMessage(
         result.alreadyClaimed
-          ? "이미 받은 보상입니다."
+          ? "이미 받은 보상이에요."
           : rewardLabel(result.assignment),
       );
       if (!result.alreadyClaimed) {
@@ -187,7 +187,7 @@ export default function DailyQuestsPage() {
     } catch (error) {
       if (mounted.current)
         setError(
-          error instanceof Error ? error.message : "보상을 받을 수 없습니다.",
+          error instanceof Error ? error.message : "보상을 받을 수 없어요.",
         );
     } finally {
       pending.current = false;
@@ -213,7 +213,7 @@ export default function DailyQuestsPage() {
       setCompletionBonus(result.bonus);
       setMessage(
         result.alreadyClaimed
-          ? "이미 받은 보상입니다."
+          ? "이미 받은 보상이에요."
           : rewardLabel(result.bonus),
       );
       if (!result.alreadyClaimed)
@@ -227,7 +227,7 @@ export default function DailyQuestsPage() {
         setError(
           error instanceof Error
             ? error.message
-            : "추가 보상을 받을 수 없습니다.",
+            : "추가 보상을 받을 수 없어요.",
         );
     } finally {
       pending.current = false;
@@ -246,12 +246,12 @@ export default function DailyQuestsPage() {
         )
         .join(" + ");
     if (quest.rewardType === "CARD")
-      return `카드 ${catalog.cards.find((card) => card.id === quest.rewardTargetId)?.name ?? "보상 카드"} ×${quest.rewardAmount}을 받았습니다.`;
+      return `카드 ${catalog.cards.find((card) => card.id === quest.rewardTargetId)?.name ?? "보상 카드"} ×${quest.rewardAmount}을 받았어요.`;
     if (quest.rewardType === "CHAMPION")
-      return `챔피언 ${catalog.champions.find((c) => c.id === quest.rewardTargetId)?.name ?? "보상 챔피언"}을 받았습니다.`;
+      return `챔피언 ${catalog.champions.find((c) => c.id === quest.rewardTargetId)?.name ?? "보상 챔피언"}을 받았어요.`;
     if (quest.rewardType === "PACK")
-      return `팩 ${catalog.packs.find((pack) => pack.id === quest.rewardTargetId)?.name ?? "보상 팩"} ×${quest.rewardAmount}을 받았습니다.`;
-    return `${quest.rewardAmount.toLocaleString()} 크레딧을 받았습니다.`;
+      return `팩 ${catalog.packs.find((pack) => pack.id === quest.rewardTargetId)?.name ?? "보상 팩"} ×${quest.rewardAmount}을 받았어요.`;
+    return `${quest.rewardAmount.toLocaleString()} 크레딧을 받았어요.`;
   }
 
   const shown = quests.filter(

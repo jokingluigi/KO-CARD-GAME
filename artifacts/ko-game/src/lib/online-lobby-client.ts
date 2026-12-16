@@ -75,9 +75,9 @@ export type OnlineLobbyConnectionListener = (state: OnlineLobbyConnectionState) 
 
 async function requestWebSocketTicket(): Promise<string> {
   const response = await fetch(onlineApiUrl(ONLINE_WS_TICKET_PATH, import.meta.env.BASE_URL), { method: "POST", credentials: "include" });
-  if (!response.ok) throw new Error("온라인 서버 인증 ticket을 발급받지 못했습니다.");
+  if (!response.ok) throw new Error("온라인 서버 인증 ticket을 발급받지 못했어요.");
   const body = (await response.json()) as { ticket?: unknown };
-  if (typeof body.ticket !== "string" || !body.ticket) throw new Error("온라인 서버 인증 ticket 응답이 올바르지 않습니다.");
+  if (typeof body.ticket !== "string" || !body.ticket) throw new Error("온라인 서버 인증 ticket 응답이 올바르지 않아요.");
   return body.ticket;
 }
 
@@ -97,7 +97,7 @@ export async function abandonOnlineMatch(matchId: string): Promise<AbandonOnline
     throw new Error(
       typeof body?.message === "string"
         ? body.message
-        : "매치를 안전하게 종료하지 못했습니다. 다시 시도해 주세요.",
+        : "경기를 안전하게 종료하지 못했어요. 다시 시도해 주세요.",
     );
   }
   if (
@@ -107,7 +107,7 @@ export async function abandonOnlineMatch(matchId: string): Promise<AbandonOnline
   ) {
     return body.status;
   }
-  throw new Error("매치 종료 응답을 확인하지 못했습니다. 다시 시도해 주세요.");
+  throw new Error("경기 종료 응답을 확인하지 못했어요. 다시 시도해 주세요.");
 }
 
 function websocketUrl(ticket?: string): string {
@@ -270,7 +270,7 @@ class OnlineLobbyClient {
         }
       } catch {
         this.trace("message-parse-or-listener-failed");
-        this.listeners.forEach((listener) => listener({ type: "LOBBY_ERROR", code: "INVALID_SERVER_MESSAGE", message: "온라인 서버 응답을 해석하지 못했습니다." }));
+        this.listeners.forEach((listener) => listener({ type: "LOBBY_ERROR", code: "INVALID_SERVER_MESSAGE", message: "온라인 서버 응답을 해석하지 못했어요." }));
       }
     });
     socket.addEventListener("error", () => {
@@ -309,7 +309,7 @@ class OnlineLobbyClient {
       const background = ["SUBSCRIBE", "UNSUBSCRIBE", "RESYNC"].includes(message.type);
       if (!background && !this.offlineNoticeSent) {
         this.offlineNoticeSent = true;
-        this.listeners.forEach((listener) => listener({ type: "LOBBY_ERROR", code: "OFFLINE", message: "연결이 끊겨 요청을 보내지 못했습니다. 재연결 후 다시 시도해 주세요." }));
+        this.listeners.forEach((listener) => listener({ type: "LOBBY_ERROR", code: "OFFLINE", message: "연결이 끊겨 요청을 보내지 못했어요. 재연결 후 다시 시도해 주세요." }));
       }
       if (this.shouldReconnect) {
         this.setConnectionState("connecting");

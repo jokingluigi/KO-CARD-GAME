@@ -84,7 +84,7 @@ export default function Online() {
       });
       if (!response.ok) {
         throw new Error(
-          "진행 중인 매치 상태를 확인할 수 없습니다. 다시 시도해 주세요.",
+          "진행 중인 경기 상태를 확인할 수 없어요. 다시 시도해 주세요.",
         );
       }
       const result = (await response.json()) as {
@@ -92,7 +92,7 @@ export default function Online() {
       };
       if (result.match !== null && typeof result.match?.id !== "string") {
         throw new Error(
-          "매치 상태 응답을 확인할 수 없습니다. 다시 시도해 주세요.",
+          "경기 상태 응답을 확인할 수 없어요. 다시 시도해 주세요.",
         );
       }
       if (generation === activeRequestGeneration.current) {
@@ -103,7 +103,7 @@ export default function Online() {
     } catch {
       if (generation === activeRequestGeneration.current) {
         setActiveMatchError(
-          "진행 중인 매치 상태를 확인할 수 없습니다. 연결을 확인하고 다시 시도해 주세요.",
+          "진행 중인 경기 상태를 확인할 수 없어요. 연결을 확인하고 다시 시도해 주세요.",
         );
       }
     } finally {

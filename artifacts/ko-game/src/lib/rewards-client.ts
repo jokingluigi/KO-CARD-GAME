@@ -15,7 +15,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   });
   if (!response.ok) {
     const body = await response.json().catch(() => ({})) as { message?: string };
-    throw new Error(body.message ?? "요청을 처리하지 못했습니다.");
+    throw new Error(body.message ?? "요청을 처리하지 못했어요.");
   }
   return response.status === 204 ? undefined as T : await response.json() as T;
 }

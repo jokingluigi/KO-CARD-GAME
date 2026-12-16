@@ -44,7 +44,7 @@ test("failed persistence and corrupted recovery do not silently permit a new pur
         },
         ticket,
       ),
-    /구매 요청은 보내지 않았습니다/,
+    /구매 요청은 보내지 않았어요/,
   );
   storage.setItem("ko-shop-purchase:one", "broken");
   assert.throws(() => readShopPurchase(storage, "one"), /이전 구매 결과/);

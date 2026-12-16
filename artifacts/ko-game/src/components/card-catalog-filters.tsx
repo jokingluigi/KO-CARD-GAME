@@ -21,7 +21,7 @@ export function CardCatalogFilters({ cards, value, onChange, children, label="�
     ['ownership', '보유 여부', [['ALL','전체 보유 상태'],['OWNED','보유'],['UNOWNED','미보유']]],
     ['rarity', '등급', [['ALL','전체 등급'],['NORMAL','일반'],['EPIC','에픽'],['LEGENDARY','레전더리'],['CHAMPION','챔피언']]],
     ['tag', '태그', [['ALL','전체 태그'], ...tags.map(tag => [tag,tagLabel(tag,labels)] as [string,string])]],
-    ['cost', '코스트', [['ALL','전체 코스트'], ...costs.map(cost => [String(cost),String(cost)] as [string,string])]],
+    ['cost', '비용', [['ALL','전체 비용'], ...costs.map(cost => [String(cost),String(cost)] as [string,string])]],
   ];
   const active = Object.values(value).filter(v=>v && v!=="ALL").length;
   const keywordValue = value.keyword ?? 'ALL';

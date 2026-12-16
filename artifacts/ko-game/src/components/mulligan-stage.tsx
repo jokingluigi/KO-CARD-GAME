@@ -109,7 +109,7 @@ export function MulliganStage({
             <h2>시작 손패</h2>
             <span className="ko-mull-title__line" aria-hidden="true" />
           </div>
-          <p>바꾸고 싶은 카드를 누르세요. 고른 카드만 덱의 카드와 바뀝니다.</p>
+          <p>바꾸고 싶은 카드를 누르세요. 고른 카드만 덱의 카드와 바뀌어요.</p>
           <div
             className="ko-mull-timer"
             data-urgent={urgent}
@@ -154,17 +154,27 @@ export function MulliganStage({
           })}
         </div>
         <footer className="ko-mull-actions">
-          <button type="button" className="ko-mull-btn ko-mull-btn--ghost" onClick={onKeep}>
-            그대로 시작
-          </button>
-          <button
-            type="button"
-            className="ko-mull-btn ko-mull-btn--gold"
-            disabled={confirmDisabled}
-            onClick={onConfirm}
-          >
-            {selection.length}장 교체
-          </button>
+          {/* 2026-12-17: 아무 카드도 안 골랐을 때 금색 '0장 교체'가 주인공처럼 떠 있던 것 →
+              고른 카드가 없으면 '그대로 시작' 하나만, 고르면 '그대로 시작' + 'N장 교체' 두 개. */}
+          {selection.length === 0 ? (
+            <button type="button" className="ko-mull-btn ko-mull-btn--gold" onClick={onKeep}>
+              그대로 시작
+            </button>
+          ) : (
+            <>
+              <button type="button" className="ko-mull-btn ko-mull-btn--ghost" onClick={onKeep}>
+                그대로 시작
+              </button>
+              <button
+                type="button"
+                className="ko-mull-btn ko-mull-btn--gold"
+                disabled={confirmDisabled}
+                onClick={onConfirm}
+              >
+                {selection.length}장 교체
+              </button>
+            </>
+          )}
         </footer>
       </div>
     </div>

@@ -43,3 +43,5 @@
   outline: 2px solid #dbc58b;
   outline-offset: 2px;
 }
+/* 2026-12-17: '내 전적'(링크) 글자가 옆 버튼보다 위로 붙어 보이던 것 → 가운데 정렬 */
+.ko-player-result-tools a { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
