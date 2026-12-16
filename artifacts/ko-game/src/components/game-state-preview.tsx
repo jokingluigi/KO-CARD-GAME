@@ -1,3 +1,5 @@
+import {BattleObserver} from './observer/battle-observer';
+import {notifyObserver} from './observer/observer-policy';
 import { planEventFx } from './battle-event-fx-plan';
 import { fxEndTurnPress, fxTauntDeny, runEventFx } from './battle-event-fx';
 import { artRecoil, effectHitFlash } from './hit-feel-4';
@@ -684,7 +686,16 @@ export function GameStatePreview({
   React.useEffect(()=>{lastHandPositionsRef.current.clear();},[state.gameId]);
   const previousCardStatsRef = React.useRef(new Map<string, { attack: number; health: number; maxHealth:number }>());
   const previousCardsRef = React.useRef(new Map<string, CardInstance>());
+  const observerRetiresRef=React.useRef({gameId:state.gameId,groups:new Map<string,Set<string>>()});
   const handlePresentationQueueComplete = React.useCallback((id: string) => {
+    const ended=presentationQueueRef.current.find(c=>c.id===id),live=audienceStateRef.current;
+    if(ended&&!ended.quiet&&live.status!=='FINISHED'){
+      if(observerRetiresRef.current.gameId!==live.gameId)observerRetiresRef.current={gameId:live.gameId,groups:new Map()};
+      if(['RETIRE','DESTROY'].includes(ended.kind)&&ended.group&&ended.cardInstanceId){const groups=observerRetiresRef.current.groups,cards=groups.get(ended.group)??new Set<string>();cards.add(ended.cardInstanceId);groups.set(ended.group,cards);if(groups.size>128)groups.delete(groups.keys().next().value!);if(cards.size>=2)notifyObserver({gameId:live.gameId,key:ended.id,group:ended.group,kind:'startled',major:true});}
+      const k=ended.kind,champion=live.players.find(p=>p.id===ended.playerId||p.champion?.id===ended.championId),survivalHealth=champion?getPlayerSurvivalHealth(live,champion.id):0;
+      const kind=k==='QUEST_COMPLETE'?'impressed':k==='DAMAGE'&&(ended.value??0)>=6?'startled':k==='DAMAGE'&&!ended.cardInstanceId&&survivalHealth===1?'relieved':k==='HEAL'&&!ended.cardInstanceId&&(ended.value??0)>=6&&survivalHealth>5?'relieved':k==='TRANSFORM'?'intrigued':k==='BLOCK'||k==='DODGE'?'skeptical':null;
+      if(kind)notifyObserver({gameId:live.gameId,key:ended.id,group:ended.group,kind,major:['impressed','startled','relieved'].includes(kind)});
+    }
     const next = presentationQueueRef.current.filter(cue => cue.id !== id);
     const batchLeft = activeBatchIdsRef.current.filter(other => other !== id);
     // 지금 묶음의 마지막 연출이 끝났고 기다리는 게 있으면 잠깐 숨 고르기
@@ -1451,6 +1462,9 @@ export function GameStatePreview({
     return()=>{window.clearTimeout(timer);document.removeEventListener('visibilitychange',resume);window.removeEventListener('pageshow',resume);};
   },[state.gameId,headSpeech?.id,headSpeech?.ready,speechDuration]);
   const legendarySpotlight=!!visibleWrestlerSpeech && getCardDefinition(visibleWrestlerSpeech.definitionId)?.rarity==="LEGENDARY";
+  const [observerVisible,setObserverVisible]=React.useState(false);
+  const observerCommandAvailable=!tutorialGuide&&!playError&&!interactionStatus&&!attackHint&&!confirmEndTurn&&!effectTargeting&&!otherEffectTargeting&&!selectedUpgradeHint&&!contextGuide.text&&!selectedAttackerId&&!selectedHandCard&&(controlsSeen||!isMyTurn);
+  const observerBlocked=state.status!=='IN_PROGRESS'||!!(introActive||mulliganOpen||mulliganExit||tutorialGuide||settingsOpen||historyOpen||emoteOpen||openGraveyardPlayerId||effectTargeting||otherEffectTargeting||selectedCardId||selectedAttackerId||cardChoiceDialogOpen||abilityDetails||effectDetails||confirmEndTurn||playError||attackHint||visibleWrestlerSpeech||bubbleWrestlerSpeech||koSpeechActive||Object.keys(championCaptions.lines).length);
   const wrestlerDialogue=visibleWrestlerSpeech ? <WrestlerDialogue key={visibleWrestlerSpeech.id} speech={visibleWrestlerSpeech} definition={getCardDefinition(visibleWrestlerSpeech.definitionId)} cosmetics={cosmetics} selfId={me.id} onComplete={()=>setWrestlerSpeech(lines=>lines.filter(line=>line.id!==visibleWrestlerSpeech.id))} /> : null;
   // 피니셔 준비 후 그림이 바뀌지 않으므로(12-09) 각성 그림을 미리 받지 않는다.
 
@@ -1687,7 +1701,7 @@ export function GameStatePreview({
       <CardRevealPresentation state={state} />
       {cinematicIntro && <CinematicIntro event={cinematicIntro} />}
       {activePresentationCue && <CinematicCue cue={activePresentationCue} state={state} spriteManaged={blackGold} />}
-      <BattleCutinLayer request={cutin} state={state} meId={me.id} onDone={() => setCutin(null)} />
+      <BattleCutinLayer request={cutin} state={state} meId={me.id} onDone={() => {if(cutin?.kind==='FINISHER')notifyObserver({gameId:state.gameId,key:cutin.id,kind:'impressed',major:true});setCutin(null);}} />
       <LocalActionFeedback message={!settingsOpen&&!historyOpen&&!emoteOpen?localReason?.message??null:null} node={localReason?.id===me.id?playerChampionRef.current:localReason?.id===opp.id?championRef.current:localReason?handCardRefs.current.get(localReason.id)??boardCardRefs.current.get(localReason.id)??null:null}/>
       <p role="status" aria-live="polite" aria-atomic="true" className="ko-battle-event-reader" data-testid="battle-event-caption">{eventCaption}</p>
       <OverdrawReveal state={state}/>
@@ -1702,7 +1716,8 @@ export function GameStatePreview({
       <ActionHistory state={state} viewerPlayerId={presentationPlayerId ?? me.id} mobileOpen={historyOpen} onMobileClose={() => setHistoryOpen(false)} />
 
       {blackGold && !backgroundAssetUrl && !selectedBackground && <TableScene ambientTone={state.battlefield?.activatedAtTurn !== undefined ? battlefieldTone(battlefieldDefinition(state)?.effect?.type) : undefined} />}
-      {blackGold && <AudienceLayer captionHost={commentaryHost} captionsAllowed={!interactionStatus&&!introActive&&!effectTargeting&&!Object.keys(championCaptions.lines).length&&!activePresentationCues.some(c=>c.kind==='TURN'||c.kind==='QUEST_COMPLETE')} gameId={state.gameId} tension={audienceTension} lowHp={audienceLow} finished={state.status==='FINISHED'} />}
+      {blackGold && <BattleObserver gameId={state.gameId} turn={state.turn} blocked={observerBlocked} busy={!!(visualInputBusy||cutin||activePresentationCues.length||playAnimation||attackAnimation||generatedPlayAnimations.length||cardLeaveAnimations.length)} commandAvailable={observerCommandAvailable} onVisible={setObserverVisible}/>}
+      {blackGold && <AudienceLayer captionHost={commentaryHost} captionsAllowed={!observerVisible&&!interactionStatus&&!introActive&&!effectTargeting&&!Object.keys(championCaptions.lines).length&&!activePresentationCues.some(c=>c.kind==='TURN'||c.kind==='QUEST_COMPLETE')} gameId={state.gameId} tension={audienceTension} lowHp={audienceLow} finished={state.status==='FINISHED'} />}
       {/* Background Ambience */}
       <div className="ko-cinematic-background pointer-events-none absolute inset-0 z-0 bg-neutral-950">
         {(backgroundAssetUrl || selectedBackground) && (

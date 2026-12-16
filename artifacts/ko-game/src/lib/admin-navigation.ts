@@ -43,7 +43,7 @@ export const ADMIN_PAGES = [
   { id: "quests", group: "economy", path: "/admin/quests", label: "퀘스트", description: "일일·시즌 퀘스트의 조건, 기간, 보상을 정해요.", keywords: "목표 배정 시즌 일일 테스트" },
 
   { id: "cosmetics", group: "content", path: "/admin/cosmetics", label: "스킨 · 이모티콘", description: "스킨·카드 뒷면·이모티콘을 등록하고 계정에 주거나 회수해요.", keywords: "꾸미기 스킨 이모티콘 외형 지급 회수 카드 뒷면" },
-  { id: "media", group: "content", path: "/admin/media", label: "음악 · 배경 · 효과음", description: "홈 메뉴 그림, 게임 음악, 배경, 타격음을 바꿔요.", keywords: "OST 사운드 이미지 음악 연출 홈 메뉴" },
+  { id: "media", group: "content", path: "/admin/media", label: "그림 · 음악 · 관찰자", description: "홈 메뉴 그림, 음악, 타격음과 관찰자 대사·스프라이트를 바꿔요.", keywords: "OST 사운드 이미지 음악 연출 홈 메뉴 관찰자 대사 스프라이트" },
   { id: "notices", group: "content", path: "/admin/notices", label: "공지사항", description: "메인 화면에 보일 공지를 쓰고 공개해요.", keywords: "콘텐츠 안내" },
 
   { id: "users", group: "operations", path: "/admin/users", label: "유저 · 자산 지급", description: "유저를 찾고 크레딧·카드팩·프리즘을 주거나 회수해요.", keywords: "유저 닉네임 이메일 계정 자산 크레딧 지급 카드팩 지급 프리즘 지급 회수" },

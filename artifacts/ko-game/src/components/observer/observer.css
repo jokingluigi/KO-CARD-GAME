@@ -1,0 +1,210 @@
+.ko-observer-message {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  pointer-events: none;
+  color: #fff1d3;
+  max-width: 100%;
+  box-sizing: border-box;
+  font-family: system-ui, sans-serif;
+  animation: ko-observer-enter 0.2s ease-out both;
+}
+.ko-observer-art {
+  display: block;
+  flex: 0 0 160px;
+  width: 160px;
+  height: 160px;
+  object-fit: contain;
+  background-repeat: no-repeat;
+}
+.ko-observer-speech {
+  background: #14110ef5;
+  border: 1px solid #ac8d4a;
+  border-radius: 4px;
+  padding: 9px;
+  min-width: 0;
+  max-width: 190px;
+  overflow-wrap: anywhere;
+}
+.ko-observer-speech b {
+  display: block;
+  font-size: 11px;
+  line-height: 1.4;
+  color: #d8bb80;
+}
+.ko-observer-speech p {
+  margin: 3px 0 0;
+  font-size: 17px;
+  line-height: 1.4;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.ko-observer-message.is-compact {
+  width: 100%;
+  min-height: 100%;
+  height: 100%;
+  gap: 8px;
+  background: #17140d;
+}
+.ko-observer-art.is-face {
+  flex-basis: 62px;
+  width: 62px;
+  height: 46px;
+  object-fit: cover;
+}
+.is-compact .ko-observer-speech {
+  border: 0;
+  background: none;
+  padding: 0 6px 0 0;
+  max-width: none;
+}
+.is-compact .ko-observer-speech b {
+  font-size: 10px;
+  line-height: 1.3;
+}
+.is-compact .ko-observer-speech p {
+  font-size: 15px;
+  line-height: 1.25;
+  margin: 0;
+}
+.ko-observer-overlay {
+  position: fixed;
+  pointer-events: none;
+  z-index: 65;
+}
+.ko-observer-command {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+  background: #17140d;
+  overflow: hidden;
+}
+.ko-battle-command[data-observer-active] {
+  visibility: visible !important;
+}
+.ko-battle-command[data-observer-active] > p {
+  visibility: hidden;
+}
+.ko-observer-editor input,
+.ko-observer-editor select,
+.ko-observer-editor textarea {
+  max-width: 100%;
+  min-height: 44px;
+  background: #121110;
+  border: 1px solid #61543b;
+  border-radius: 4px;
+  padding: 8px;
+  color: #f9edcf;
+}
+.ko-observer-editor button {
+  min-height: 44px;
+}
+.ko-observer-editor textarea {
+  width: 100%;
+  min-height: 150px;
+}
+.ko-observer-preview {
+  border: 1px solid #61543b;
+  padding: 8px;
+  background: #15120f;
+  max-width: 100%;
+  overflow: auto;
+}
+.ko-observer-preview .is-compact {
+  height: auto;
+  min-height: 48px;
+}
+.ko-observer-preview .is-compact .ko-observer-speech {
+  padding: 4px 6px 4px 0;
+}
+.ko-observer-preview .ko-observer-message:not(.is-compact) {
+  flex-wrap: wrap;
+}
+.ko-observer-preview .ko-observer-message {
+  animation: none;
+}
+.ko-observer-editor fieldset {
+  min-width: 0;
+}
+.ko-observer-editor input[type="checkbox"] {
+  min-height: 20px;
+  width: 20px;
+}
+.ko-observer-editor input[type="range"] {
+  padding: 0;
+  width: 100%;
+}
+.ko-observer-editor input[type="file"] {
+  width: 100%;
+  font-size: 12px;
+}
+.ko-observer-editor button:focus-visible {
+  outline: 2px solid #e0bd6b;
+  outline-offset: 3px;
+}
+@keyframes ko-observer-enter {
+  from {
+    opacity: 0;
+    transform: translateX(-12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ko-observer-message {
+    animation: none;
+  }
+}
+.ko-observer-message[data-reduced-motion],
+[data-reduced-motion] .ko-observer-message {
+  animation: none;
+}
+.ko-observer-message.is-narrow {
+  flex-direction: column;
+  justify-content: center;
+  gap: 0;
+  padding: 1px 3px;
+  height: auto;
+  min-height: 100%;
+  text-align: center;
+}
+.is-narrow .ko-observer-art.is-face {
+  flex: 0 0 auto;
+  width: 34px;
+  height: 25px;
+}
+.is-narrow .ko-observer-speech {
+  padding: 0;
+  max-width: 100%;
+}
+.is-narrow .ko-observer-speech b {
+  font-size: 10px;
+  line-height: 11px;
+}
+.is-narrow .ko-observer-speech p {
+  font-size: 14px;
+  line-height: 16px;
+  margin: 0;
+}
+.ko-game-shell.ko-board-preview
+  .ko-game-stage.ko-champion-arena
+  .ko-battle-command
+  .ko-observer-speech
+  p {
+  font-size: 14px !important;
+  line-height: 16px !important;
+  padding: 0 !important;
+  max-height: none !important;
+  display: block !important;
+  -webkit-line-clamp: unset;
+}
+.ko-battle-command[data-observer-active]::before {
+  display: none !important;
+}
+.ko-observer-preview:has(.is-narrow) {
+  width: 106px;
+  min-height: 88px;
+}

@@ -1,3 +1,5 @@
+import {confirmDiscardAdminDraft} from './admin-editor-sections';
+import {AdminObserverManager} from './admin-observer-manager';
 import { Notice, Tabs } from "./admin-kit";
 import {SavedAudioStartControl} from './audio-start-control';
 import {AdminHomeMenuArt} from "./admin-home-menu-art";
@@ -317,12 +319,14 @@ export function AdminGameMediaManager({ onUnauthorized }: Props) {
     return Math.abs(ratio - viewportRatio) / viewportRatio > 0.12;
   };
 
-  const [mediaTab, setMediaTab] = useState<"home" | "bg" | "bgm" | "hit" | "result">("home");
+  const [observerDirty,setObserverDirty]=useState(false);
+  const [mediaTab, setMediaTab] = useState<"home" | "bg" | "bgm" | "hit" | "result" | "observer">("home");
   return (
     <div className="ak-page">
-      <Tabs<"home" | "bg" | "bgm" | "hit" | "result"> value={mediaTab} onChange={setMediaTab} tabs={[["home", "홈 메뉴 그림"], ["bg", "게임 배경 그림"], ["bgm", "배경 음악"], ["hit", "공격 타격음"], ["result", "승리·패배 음악"]] as const} />
+      <Tabs<"home" | "bg" | "bgm" | "hit" | "result" | "observer"> value={mediaTab} onChange={tab=>{void confirmDiscardAdminDraft(observerDirty).then(ok=>{if(ok)setMediaTab(tab);});}} tabs={[["observer", "관찰자"], ["home", "홈 메뉴 그림"], ["bg", "게임 배경 그림"], ["bgm", "배경 음악"], ["hit", "공격 타격음"], ["result", "승리·패배 음악"]] as const} />
       {(errorMessage || message) && <Notice tone={errorMessage ? "error" : "ok"}>{errorMessage || message}</Notice>}
       {loading && mediaTab !== "home" && <p className="text-xs text-neutral-500">불러오는 중…</p>}
+      {mediaTab === "observer" && <AdminObserverManager onDirty={setObserverDirty}/>}
       {mediaTab === "home" && <AdminHomeMenuArt onUnauthorized={onUnauthorized}/>}
       {mediaTab === "bg" && <><><MediaSection
         title="배경 이미지"

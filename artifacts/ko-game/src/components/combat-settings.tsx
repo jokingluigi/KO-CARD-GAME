@@ -30,6 +30,7 @@ export function CombatSettings() {
         <button type="button" className={style} onClick={()=>update({intensity:'STANDARD',zoom:.4,flash:.4,spriteMotion:.4,reducedMotion:false})}>편안한 표현</button>
         <button type="button" className={style} onClick={()=>update({intensity:'STANDARD',zoom:0,flash:0,spriteMotion:0,reducedMotion:true})}>움직임 최소화</button>
       </div>
+      <label className="flex min-h-11 items-center gap-2"><input type="checkbox" checked={value.observerReactions} onChange={e=>update({observerReactions:e.target.checked})}/>관찰자 반응 표시</label>
       <label className="flex items-center justify-between gap-2">
         그래픽 품질
         <select

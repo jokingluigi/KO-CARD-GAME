@@ -1,3 +1,4 @@
+import {observerRouter,adminObserverRouter} from './observer';
 import {adminBattlefieldsRouter,battlefieldPoolRouter} from './admin-battlefields';
 import { adminBossesRouter, bossesRouter } from "./bosses";
 import {cardTagLabels} from "../lib/card-tag-catalog";
@@ -69,6 +70,8 @@ router.use("/admin/server-keepalive", adminRenderKeepaliveRouter);
 router.get('/card-tags',async (_request,response,next)=>{try{response.setHeader('Cache-Control','no-store');response.json({labels:await cardTagLabels()});}catch(error){next(error);}});
 router.use("/admin/tags", adminTagsRouter);
 router.use("/admin/home-menu",adminHomeMenuRouter);
+router.use("/observer",observerRouter);
+router.use("/admin/observer",adminObserverRouter);
 router.use("/admin", adminRouter);
 router.use("/admin/accounts", adminAccountsRouter);
 router.use("/auth", authRouter);

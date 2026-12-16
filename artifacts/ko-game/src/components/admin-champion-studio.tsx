@@ -1,3 +1,4 @@
+import {compareCreation} from '../lib/admin-creation-sort';
 import {NEW_CHAMPION_PORTRAIT_DISPLAY} from '../lib/champion-portrait-display';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { CHAMPION_USAGE_LABELS, CHAMPION_USAGE_TYPES, championUsageType, type ChampionUsageType } from "@workspace/game-engine";
@@ -41,6 +42,7 @@ export function AdminChampionStudio({ onUnauthorized, advancedEditor, presentati
   const [decision, setDecision] = useState(false);
   const [draftHidden, setDraftHidden] = useState<string[] | null>(null);
   const [q, setQ] = useState("");
+  const [sort,setSort]=useState<"default"|"created"|"oldest">("default");
   const [uploading, setUploading] = useState(false);
   const saved = useRef<Champion | null>(null);
   const timer = useRef<number | null>(null);
@@ -208,7 +210,7 @@ export function AdminChampionStudio({ onUnauthorized, advancedEditor, presentati
     finally { setUploading(false); }
   }
 
-  const shown = useMemo(() => (list ?? []).filter((c) => !q.trim() || c.name.includes(q.trim())).sort((a, b) => (a.status === "PUBLISHED" ? 0 : 1) - (b.status === "PUBLISHED" ? 0 : 1) || a.name.localeCompare(b.name, "ko")), [list, q]);
+  const shown = useMemo(() => (list ?? []).filter((c) => !q.trim() || c.name.includes(q.trim())).sort((a, b) => sort!=="default"?compareCreation(a,b,sort==="oldest"):(a.status === "PUBLISHED" ? 0 : 1) - (b.status === "PUBLISHED" ? 0 : 1) || a.name.localeCompare(b.name, "ko")), [list, q, sort]);
   if (!list) return <p className="text-sm text-neutral-400">불러오는 중…</p>;
   const d = draft;
 
@@ -216,6 +218,7 @@ export function AdminChampionStudio({ onUnauthorized, advancedEditor, presentati
     <div className="ak-page">
       <Split editing={mobile.editing}
         list={<ListPane actions={<button type="button" onClick={() => void create()}>+ 새 챔피언</button>} search={q} onSearch={setQ} count={`${list.length}명 · 공개 ${list.filter((c) => c.status === "PUBLISHED").length}명`}>
+          <label className="block p-2 text-sm">정렬<select aria-label="챔피언 정렬" value={sort} onChange={e=>setSort(e.target.value as typeof sort)} className="ml-2 min-h-11 max-w-full rounded border border-neutral-600 bg-black p-2"><option value="default">공개 · 이름 순</option><option value="created">최근 추가한 순</option><option value="oldest">먼저 추가한 순</option></select></label>
           {shown.map((c) => <ListRow key={c.id} thumb={c.imageUrl} selected={c.id === selectedId} onClick={() => { if (c.id === selectedId) return; if (advanced) void embedded.go(null, () => select(c)); else select(c); }} title={c.name} sub={`체력 ${c.maxHealth} · ${c.abilityName}`} badge={STATUS_KO[c.status]} tone={statusTone(c.status)} />)}
         </ListPane>}
         editor={<EditorPane onBack={() => { flushNow(); mobile.back(); }} status={<SaveLine state={save} />}

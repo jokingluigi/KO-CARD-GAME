@@ -1,3 +1,4 @@
+import {compareCreation} from '../lib/admin-creation-sort';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { AdminCardTextTidy } from "./admin-card-text-tidy";
 import { adminConfirm } from "./admin-confirm";
@@ -56,7 +57,7 @@ export function AdminCardStudio({ onUnauthorized, advancedEditor, onTestGame }: 
   const [statusFilter, setStatusFilter] = useState<"ALL" | Status>("ALL");
   const [rarityFilter, setRarityFilter] = useState("");
   const [tagFilter, setTagFilter] = useState("");
-  const [sort, setSort] = useState<"updated" | "name" | "cost">("updated");
+  const [sort, setSort] = useState<"updated" | "name" | "cost" | "created" | "oldest">("updated");
   const [moreFilters, setMoreFilters] = useState(false);
   const [spellAuto, setSpellAuto] = useSpellingAuto();
   const [spellUndo, setSpellUndo] = useState<{ label: string; onUndo: () => void } | null>(null);
@@ -291,7 +292,7 @@ export function AdminCardStudio({ onUnauthorized, advancedEditor, onTestGame }: 
     .filter((c) => !tagFilter || (c.tags ?? []).some((t) => t === tagFilter || tagLabels[t] === tagFilter || t === tagLabels[tagFilter]))
     .filter((c) => !auditFilter || audit?.[c.id]?.status === auditFilter)
     .filter((c) => !query.trim() || c.name.includes(query.trim()) || (c.text ?? "").includes(query.trim()))
-    .sort((a, b) => sort === "name" ? a.name.localeCompare(b.name, "ko") : sort === "cost" ? Number(a.cost) - Number(b.cost) || a.name.localeCompare(b.name, "ko") : String(b.updatedAt).localeCompare(String(a.updatedAt))),
+    .sort((a, b) => sort === "created" || sort === "oldest" ? compareCreation(a,b,sort==="oldest") : sort === "name" ? a.name.localeCompare(b.name, "ko") : sort === "cost" ? Number(a.cost) - Number(b.cost) || a.name.localeCompare(b.name, "ko") : String(b.updatedAt).localeCompare(String(a.updatedAt))),
     [cards, query, typeFilter, statusFilter, rarityFilter, tagFilter, sort, tagLabels, audit, auditFilter]);
   const extraFilters = (rarityFilter ? 1 : 0) + (tagFilter ? 1 : 0) + (sort !== "updated" ? 1 : 0) + (auditFilter ? 1 : 0);
   const auditCount = (status: string) => Object.values(audit ?? {}).filter((r) => r.status === status).length;
@@ -351,7 +352,7 @@ export function AdminCardStudio({ onUnauthorized, advancedEditor, onTestGame }: 
         {moreFilters && <div className="kst-more-filters">
           <label>등급<select value={rarityFilter} onChange={(e) => setRarityFilter(e.target.value)}><option value="">전체</option>{RARITIES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}<option value="CHAMPION">챔피언</option><option value="TOKEN">토큰만</option></select></label>
           <label>태그<select value={tagFilter} onChange={(e) => setTagFilter(e.target.value)}><option value="">전체</option>{Object.entries(tagLabels).map(([id, label]) => <option key={id} value={id}>{label}</option>)}</select></label>
-          <label>정렬<select value={sort} onChange={(e) => setSort(e.target.value as typeof sort)}><option value="updated">최근 고친 순</option><option value="name">이름 순</option><option value="cost">비용 순</option></select></label>
+          <label>정렬<select value={sort} onChange={(e) => setSort(e.target.value as typeof sort)}><option value="updated">최근 고친 순</option><option value="created">최근 추가한 순</option><option value="oldest">먼저 추가한 순</option><option value="name">이름 순</option><option value="cost">비용 순</option></select></label>
           {audit ? <label>효과 점검<select value={auditFilter} onChange={(e) => setAuditFilter(e.target.value)}><option value="">전체</option><option value="missing">⚠ 설정이 빠진 듯 ({auditCount("missing")})</option><option value="review">? 직접 확인 필요 ({auditCount("review")})</option><option value="aligned">✓ 글과 설정 맞음 ({auditCount("aligned")})</option></select></label>
             : <button type="button" className="kst-audit-run" disabled={auditing} onClick={() => void runAudit()}>{auditing ? "점검 중…" : "모든 카드 효과 점검하기"}</button>}
           {extraFilters > 0 && <button type="button" onClick={() => { setRarityFilter(""); setTagFilter(""); setSort("updated"); setAuditFilter(""); }}>초기화</button>}
