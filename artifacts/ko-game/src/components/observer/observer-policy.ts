@@ -27,7 +27,6 @@ export class ObserverPolicy {
   pending: ObserverCandidate | null = null;
   lastAt = -Infinity;
   lastOrdinary = -Infinity;
-  ordinaryCount = 0;
   lastLine = "";
   offer(event: ObserverEvent, now: number, config: ObserverConfig) {
     if (!config.enabled || !config.reactions[event.kind].enabled) return;
@@ -61,9 +60,7 @@ export class ObserverPolicy {
     }
     if (
       now - this.lastAt < config.majorInterval * 1000 ||
-      (!p.major &&
-        (this.ordinaryCount >= 5 ||
-          now - this.lastOrdinary < config.ordinaryInterval * 1000))
+      (!p.major && now - this.lastOrdinary < config.ordinaryInterval * 1000)
     ) {
       this.pending = null;
       return null;
@@ -72,7 +69,6 @@ export class ObserverPolicy {
     this.lastAt = now;
     if (!p.major) {
       this.lastOrdinary = now;
-      this.ordinaryCount++;
     }
     const lines = config.reactions[p.kind].lines,
       alternatives = lines.filter((l) => l !== this.lastLine);

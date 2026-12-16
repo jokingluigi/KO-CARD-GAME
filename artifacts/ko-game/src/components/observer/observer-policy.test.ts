@@ -24,7 +24,7 @@ test("같은 광역 묶음과 사건은 한 번, 피니셔는 낮은 반응을 �
   p.offer({ gameId: "g", key: "3", kind: "impressed", major: true }, 13000, c);
   assert.equal(p.pending, null);
 });
-test("큰 사건은 12초 간격이며 일반 반응 다섯 번 제한과 독립적이다", () => {
+test("큰 사건은 횟수 제한 없이 12초 간격을 지킨다", () => {
   const p = new ObserverPolicy(),
     c = defaultObserverConfig();
   for (let i = 0; i < 8; i++) {
@@ -56,15 +56,43 @@ test("오래된 후보·꺼진 반응은 표시하지 않으며 빈 원고는 �
   assert.equal(r?.line, "");
   assert.equal(r?.duration, 1600);
 });
-test("일반 반응은 35초 간격과 경기당 5회 상한을 적용한다", () => {
+test("일반 반응은 5회를 넘어 20회까지 나오며 35초 간격은 지킨다", () => {
   const p = new ObserverPolicy(),
     c = defaultObserverConfig();
-  for (let i = 0; i < 5; i++) {
-    p.offer({ gameId: "g", key: String(i), kind: "observe" }, i * 35000, c);
-    assert.ok(p.take(i * 35000, c));
+  for (let i = 0; i < 20; i++) {
+    const now = i * 35000;
+    if (i > 0) {
+      p.offer(
+        { gameId: "g", key: `early-${i}`, kind: "intrigued" },
+        now - 1,
+        c,
+      );
+      assert.equal(
+        p.take(now - 1, c),
+        null,
+        "35초 전에는 일반 반응을 표시하지 않는다",
+      );
+    }
+    p.offer(
+      {
+        gameId: "g",
+        key: `reaction-${i}`,
+        kind: i % 2 ? "skeptical" : "intrigued",
+      },
+      now,
+      c,
+    );
+    assert.ok(p.take(now, c), `${i + 1}번째 일반 반응도 표시한다`);
   }
-  p.offer({ gameId: "g", key: "six", kind: "observe" }, 200000, c);
-  assert.equal(p.take(200000, c), null);
+  p.offer(
+    { gameId: "g", key: "major-after-20", kind: "impressed", major: true },
+    19 * 35000 + 12000,
+    c,
+  );
+  assert.ok(
+    p.take(19 * 35000 + 12000, c),
+    "일반 반응 이후에도 큰 사건의 12초 간격을 적용한다",
+  );
 });
 test("관리자 자료는 잘못된 원고·빈도·그림 참조를 거부한다", () => {
   const c = defaultObserverConfig();
