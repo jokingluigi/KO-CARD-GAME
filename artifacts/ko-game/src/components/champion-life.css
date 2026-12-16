@@ -2,9 +2,11 @@
 
 /* 11. 테두리 빛은 잔렉의 원인이라 뺐다 (숨쉬는 그림 위 필터는 매 프레임 다시 계산됨). */
 
-/* 액자에 딱 붙게: 그림 아래 잘린 선이 이름판 밑으로 숨도록 살짝 내리고,
+/* 액자에 딱 붙게: 그림 아래 잘린 선이 이름판 밑으로 숨도록 하되,
+   예전처럼 그림 전체를 6% 내리면 그림 '위쪽' 경계가 아치 안에 일자로 드러나 뿔·머리가 칼로 자른 듯 보였다
+   (2026-12-17 대표님 지적). → 위쪽은 액자 꼭대기에 붙여 두고, 위를 기준으로 7%만 키워 아래 경계만 이름판 밑으로 보낸다.
    숨쉬기는 발밑 기준으로 커졌다 작아질 뿐 공중으로 뜨지 않게 */
-.ko-champion-arena .ko-battle-actor .ko-sprite-visual{translate:0 6%}
+.ko-champion-arena .ko-battle-actor .ko-sprite-visual{translate:none;scale:1.07;transform-origin:50% 0}
 .ko-champion-arena .ko-battle-actor .ko-sprite-breath{animation-name:kj-breathe-planted;transform-origin:50% 100%}
 @keyframes kj-breathe-planted{0%,100%{transform:scale(1)}50%{transform:scale(1.012,1.018)}}
 

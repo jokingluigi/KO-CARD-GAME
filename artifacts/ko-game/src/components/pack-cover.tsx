@@ -34,7 +34,7 @@ export function PackCover({
       ) : hasArt ? (
         <div className="ko-pack-sleeve has-art" role="img" aria-label={`${name} 팩`}>
           <img className="ko-pack-sleeve__art" src={src!} alt="" onError={() => setFailed(src!)} />
-          <span className="ko-pack-sleeve__brand">KO CARD PACK</span>
+          <span className="ko-pack-sleeve__brand">KO 카드 팩</span>
           <small className="ko-pack-sleeve__name">{name}</small>
         </div>
       ) : (
@@ -44,7 +44,7 @@ export function PackCover({
         >
           <span>KO CARD GAME</span>
           <strong>KO</strong>
-          <span>CARD PACK</span>
+          <span>카드 팩</span>
           <i aria-hidden="true" />
           <small>{name}</small>
         </div>

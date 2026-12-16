@@ -138,3 +138,23 @@
 /* Finisher box text: gold and readable. */
 .ko-game-shell :is(.ko-player-quest,.ko-opponent-quest) > div{font-size:12px!important;color:#ffdf9e!important;font-weight:800;letter-spacing:.02em}
 @media (max-width:768px){.ko-game-shell :is(.ko-player-quest,.ko-opponent-quest) > div{font-size:10px!important}}
+
+/* 2026-12-17 대표님 지적: 휴대폰에서 '공격할 수 있는 선수'와 '못 하는 선수'가 구분이 안 됐다.
+   원인: 초록 테두리를 카드의 ::before 에 그리는데, 에픽·레전더리·챔피언 카드는 같은 ::before 를
+   등급 보석 장식(field-frame.css)이 차지해 초록 빛이 통째로 사라졌고, 남은 표시는 1px 금색 선뿐이었다.
+   고침: 필드에서는 카드 칸 자체의 그림자로 하스스톤처럼 굵은 초록 테두리를 그린다(등급 장식과 안 겹침).
+   공격 못 하는 카드는 그대로 둔다(흐리게·흑백으로 만들지 않는다는 규칙). */
+.ko-game-shell.ko-board-preview .ko-player-board-row .ko-board-slot.ko-attack-ready:not([data-card-highlight=selected]):not([data-card-highlight=target]){
+  box-shadow:0 0 0 2px rgba(120,255,120,.95),0 0 10px 3px rgba(60,235,90,.72),0 0 22px 6px rgba(40,200,70,.32)!important;
+  animation:ko-ready-board 1.5s ease-in-out infinite alternate}
+@keyframes ko-ready-board{
+  from{box-shadow:0 0 0 2px rgba(120,255,120,.8),0 0 7px 2px rgba(60,235,90,.5),0 0 14px 4px rgba(40,200,70,.2)}
+  to{box-shadow:0 0 0 2px rgba(140,255,140,1),0 0 12px 4px rgba(60,235,90,.8),0 0 24px 7px rgba(40,200,70,.38)}}
+/* 같은 초록 빛이 ::before 로 한 번 더 그려지지 않게(일반 등급 카드) */
+.ko-game-shell .ko-player-board-row .ko-board-slot[data-card-highlight=attack]:not([data-rarity=EPIC]):not([data-rarity=LEGENDARY]):not([data-rarity=CHAMPION])::before{content:none}
+.ko-game-shell[data-quiet-board=true] .ko-player-board-row .ko-board-slot.ko-attack-ready,
+html[data-ko-colorblind=on] .ko-game-shell .ko-player-board-row .ko-board-slot.ko-attack-ready{animation:none}
+/* 색약 모드: 초록 대신 하늘색 */
+html[data-ko-colorblind=on] .ko-game-shell.ko-board-preview .ko-player-board-row .ko-board-slot.ko-attack-ready:not([data-card-highlight=selected]):not([data-card-highlight=target]){
+  box-shadow:0 0 0 2px rgba(124,196,255,.95),0 0 10px 3px rgba(80,160,255,.7),0 0 22px 6px rgba(60,140,240,.3)!important}
+@media (prefers-reduced-motion:reduce){.ko-game-shell .ko-player-board-row .ko-board-slot.ko-attack-ready{animation:none}}

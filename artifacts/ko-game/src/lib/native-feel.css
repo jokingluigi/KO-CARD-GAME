@@ -40,3 +40,5 @@ html.ko-native { scrollbar-color: #5c4826 #0b0907; }
   html.ko-native ::-webkit-scrollbar-thumb:hover { background: #7a5f30; }
   html.ko-native ::-webkit-scrollbar-corner { background: #0b0907; }
 }
+/* 체크 상자·동그라미 선택: 브라우저 기본 파란·흰색 대신 게임 금색 (설정의 '관찰자 반응 표시' 등) */
+html.ko-native input[type="checkbox"], html.ko-native input[type="radio"] { accent-color: #c9a24b; }
