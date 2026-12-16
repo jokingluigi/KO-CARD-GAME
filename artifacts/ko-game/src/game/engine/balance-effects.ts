@@ -565,7 +565,7 @@ export function applyBalanceEffect(
       });
       const grant: CardDefinition = {
         id: "granted-messenger:" + String(c.kind),
-        name: c.kind === "DARK" ? "어둠의 사자" : c.kind==='KNOWLEDGE'?'지식의 사자':'파괴의 사자',
+        name: c.kind === "DARK" ? "어둠의 기사" : c.kind==='KNOWLEDGE'?'지식의 기사':'파괴의 기사',
         cardType: "WRESTLER",
         isToken: true,
         isChampionToken: false,

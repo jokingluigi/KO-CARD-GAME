@@ -1,6 +1,7 @@
 import {reviewedDecember2Abilities} from './reviewed-admin-content-20261202';
 import { CARD_TEXT_REVISIONS_20261120 } from './card-text-revisions-20261120';
 import { CARD_TEXT_REVISIONS_20261209 } from './card-text-revisions-20261209';
+import { CARD_TEXT_REVISIONS_20261217 } from './card-text-revisions-20261217';
 
 // 표시용 글 정리 묶음(최신 먼저). 글이 정리된 문장이면, 효과는 정리 전에 검토된 문장으로 푼다.
 const CARD_TEXT_REVISION_SETS: readonly Readonly<Record<string, { from: string; to: string }>>[] = [CARD_TEXT_REVISIONS_20261209, CARD_TEXT_REVISIONS_20261120];
@@ -251,6 +252,13 @@ function normalizeAnywhereTargets<T>(value: T): T {
 }
 
 export function cardRecordToDefinition(card: PublishedCardRecord): CardDefinition {
+  // 2026-12-17 글 통일: DB 글이 정리된 글이면, 정리 전 글로 '예전과 똑같은 길'(관리자 효과 글·검토 구현 등)을
+  // 그대로 거쳐 효과를 만들고, 화면 글만 새 글로 바꾼다 → 효과는 한 글자도 안 바뀐다.
+  const tidied = CARD_TEXT_REVISIONS_20261217[card.id];
+  if (tidied && card.text === tidied.to && tidied.from !== tidied.to) {
+    const definition = cardRecordToDefinition({ ...card, text: tidied.from });
+    return { ...definition, rulesText: card.text, ...('text' in definition ? { text: card.text } : {}) } as CardDefinition;
+  }
   // An explicitly reviewed rule change supersedes an old implementation-text
   // snapshot. Unreviewed cosmetic rewordings retain the existing fallback below.
   if (reviewedDecember2Abilities(card)) return cardRecordToDefinitionFromText(card);

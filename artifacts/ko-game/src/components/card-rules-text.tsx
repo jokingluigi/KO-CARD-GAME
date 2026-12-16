@@ -75,7 +75,7 @@ function CardRulesTextView({text,interactive=true,sourceDefinitionId}:{text:stri
  const labels=Object.entries(KEYWORD_LABELS).filter(([key])=>KEYWORD_DESCRIPTIONS[key]);
  const matcher=cardNameIndex(cards,labels);
  const sourceId=sourceDefinitionId??cards.find(card=>card.rulesText===text)?.id;
- // Terms this text defines itself ("어둠의 사자:...") and tag references ('마피아' 태그).
+ // Terms this text defines itself ("어둠의 기사:...") and tag references ('마피아' 태그).
  const localDefs=new Map<string,string>();
  for(const line of text.split('\n')){const m=line.match(/^\s*([^:：\n]{2,14})\s*[:：]\s*(.+)$/);if(m&&!/^(등장|퇴장|턴 종료|턴 시작|콤보|업그레이드|조건|공격 시|반격|유언|각성)$/.test(m[1]!.trim())&&new RegExp(`['‘“"]${escapeRe(m[1]!.trim())}['’”"]`).test(text))localDefs.set(m[1]!.trim(),m[2]!.trim());}
  const tagNames=[...new Set([...Object.values(tagLabels),...Object.keys(tagLabels)])].filter(t=>t.length>1);

@@ -1,8 +1,8 @@
 import "./keyword-fx.css";
 
 export type MessengerKind = "DARK" | "DESTRUCTION" | "KNOWLEDGE";
-const MESSENGER_NAMES: Record<MessengerKind, string> = { DARK: "어둠의 사자", DESTRUCTION: "파괴의 사자", KNOWLEDGE: "지식의 사자" };
-/** Angel cards appoint a "사자" by granting card text; find which one a field card carries. */
+const MESSENGER_NAMES: Record<MessengerKind, string> = { DARK: "어둠의 기사", DESTRUCTION: "파괴의 기사", KNOWLEDGE: "지식의 기사" };
+/** Angel cards appoint a "기사" by granting card text; find which one a field card carries. */
 export function messengerKind(card: { grantedText?: { donorDefinitionId?: string; abilities?: unknown[] } | null; isSilenced?: boolean } | null | undefined): MessengerKind | undefined {
   const granted = card?.grantedText;
   if (!granted || card?.isSilenced) return undefined;

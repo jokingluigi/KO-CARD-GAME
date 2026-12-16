@@ -236,7 +236,7 @@ export function CardRenderer({
   overlay?: ReactNode;
   highlight?: CardHighlight;
   runtimeKeywords?: CardKeyword[];
-  /** Angel "사자" appointment carried by a field card. */
+  /** Angel "기사" appointment carried by a field card. */
   messenger?: MessengerKind;
   keywords?: CardKeyword[];
   keywordConfig?: Record<string, unknown> | null;

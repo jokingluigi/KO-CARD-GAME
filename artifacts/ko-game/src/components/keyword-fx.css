@@ -110,7 +110,7 @@ html[data-kw-names=entry] .kfx-names{animation:kfx-names-fade 4.2s ease forwards
 html[data-kw-names=entry] .ko-card-depth[data-kfx]:hover .kfx-names{animation:none;opacity:1}
 @keyframes kfx-names-fade{0%,80%{opacity:1}100%{opacity:0}}
 
-/* ===== 사자 (angel messengers) — one quiet look for every messenger:
+/* ===== 기사 (angel messengers, 예전 이름 사자) — one quiet look for every messenger:
    a thin white-gold halo, soft light falling from above, two slow motes ===== */
 .kfx-blessed{inset:0}
 .kfx-blessed i{position:absolute;left:30%;right:30%;top:-8.5%;height:6.5%;border-radius:50%;border:1.5px solid rgba(255,244,214,.95);

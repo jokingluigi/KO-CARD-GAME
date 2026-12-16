@@ -914,7 +914,7 @@ const bindings: Record<string, {text: string; textAliases?: string[]; abilities:
             "values": {
               "definition": {
                 "id": "reviewed-dark-messenger-20261014",
-                "name": "어둠의 사자",
+                "name": "어둠의 기사",
                 "cost": 0,
                 "attack": 0,
                 "health": 1,
