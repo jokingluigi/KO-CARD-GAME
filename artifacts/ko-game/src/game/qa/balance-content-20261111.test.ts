@@ -26,6 +26,14 @@ const records = JSON.parse(
 const championRecords = JSON.parse(
   readFileSync("docs/qa/snapshots/20261111-admin/champions.json", "utf8"),
 );
+// 2026-12-17: 블랙마카롱은 11-11 기록 뒤 관리자가 능력을 '2 데미지'로 고쳤다(11-11 기록은 '3 데미지 + 따까리'라는
+// 중간 글이라 어떤 구현과도 맞지 않아 검사가 실패했다). 지금 운영 글로 검사한다.
+{
+  const current = JSON.parse(readFileSync("docs/qa/snapshots/20261217-public/champions.json", "utf8")).champions
+    .find((r: any) => r.name === "블랙마카롱");
+  const i = championRecords.findIndex((r: any) => r.name === "블랙마카롱");
+  if (current && i >= 0) championRecords[i] = current;
+}
 const definitions = records.map(cardRecordToDefinition);
 const byName = (name: string) => definitions.find((d: any) => d.name === name)!;
 const body = {
@@ -929,7 +937,7 @@ test("concussion punch only grants the free epic on real retirement and persists
     ),
   );
   assert.equal(s.players[0].champion?.abilityAfterEffects?.length, 1);
-  put(s, "body", 0, 1, { currentHealth: 3 });
+  put(s, "body", 0, 1, { currentHealth: 2 }); // 지금 능력은 2 데미지
   s.players[0].currentGold = 6;
   const r = executeAction(JSON.parse(JSON.stringify(s)), {
     type: "USE_CHAMPION_ABILITY",
