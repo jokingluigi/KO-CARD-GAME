@@ -10,6 +10,7 @@ import {
 import { rulesReferencePieces } from "./rules-reference-pieces";
 test("확정한 일반 용어는 설명이 있고 제외한 8개 용어는 새 설명을 만들지 않는다", () => {
   for (const term of [
+    "조건",
     "핀폴",
     "리타이어",
     "파괴",
@@ -128,3 +129,5 @@ test("아머·회피·카운트다운 수치는 눌린 용어에서 읽고 앞�
   );
   assert.equal(numericKeywordHelp("ARMOR", "아머", " 수치 없음"), undefined);
 });
+
+test("조건 본문 팝업은 손패 사용 제한을 설명한다",()=>{const result=rulesGlossaryHelp("조건");assert.equal(result?.text,"카드에 적힌 조건이 충족되어야 손패에서 낼 수 있습니다.");assert.ok(rulesReferencePieces("조건: 5턴 이상",Object.keys(RULES_GLOSSARY)).some(p=>p.text==="조건"));});

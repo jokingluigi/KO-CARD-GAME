@@ -1,3 +1,5 @@
+import {cardPlayConditionFromText} from '../../../../../lib/game-engine/src/card-play-condition';
+import {validChampionQuestCondition} from '../../../../../lib/game-engine/src/champion-quest-conditions';
 import {reviewedDecember2Abilities} from './reviewed-admin-content-20261202';
 import { CARD_TEXT_REVISIONS_20261120 } from './card-text-revisions-20261120';
 import { CARD_TEXT_REVISIONS_20261209 } from './card-text-revisions-20261209';
@@ -281,6 +283,10 @@ export function cardRecordToDefinition(card: PublishedCardRecord): CardDefinitio
 }
 
 export function cardRecordToDefinitionFromText(card: PublishedCardRecord): CardDefinition {
+  const playRequirement=cardPlayConditionFromText(card.text);
+  if(playRequirement){
+    card={...card,keywords:[...new Set([...card.keywords,'CONDITION' as const])],effectConfig:{...card.effectConfig,playCondition:validChampionQuestCondition(card.effectConfig?.playCondition)?card.effectConfig.playCondition:playRequirement?.condition??null}};
+  }
   const balanceAbilities=reviewedDecember2Abilities(card) ?? reviewedNovember25Abilities(card) ?? reviewedNovember19Abilities(card) ?? reviewedNovember18Abilities(card) ?? reviewedNovember11Abilities(card);
   if(card.id==='06356c51-b4ab-4b36-af7d-7c5e2f1b416b' && reviewedDecember2Abilities(card))card={...card,keywords:[...new Set([...card.keywords,'COUNTDOWN' as const])],effectConfig:{...card.effectConfig,countdownTurns:2}};
   if(balanceAbilities?.some(a=>'invulnerableWhileOtherAllyTag' in a && a.invulnerableWhileOtherAllyTag))card={...card,keywords:card.keywords.filter(k=>k!=='IMMUNE')};

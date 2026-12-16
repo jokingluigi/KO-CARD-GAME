@@ -131,7 +131,7 @@ export function AdminEditorSections({
   },[]);
   return (
     <div ref={sectionRoot}
-      className="admin-editor-sections md:col-span-2"
+      className="admin-editor-sections min-w-0 md:col-span-2"
       data-embedded={embedId ? true : undefined}
       onInvalidCapture={(e) => {
         const panel = (e.target as HTMLElement).closest<HTMLElement>(

@@ -1,3 +1,4 @@
+import {describeCardPlayCondition} from '../../../../../lib/game-engine/src/card-play-condition';
 import {fieldInvulnerable} from './balance-effects';
 import { healNewCardAware } from './new-card-rules';
 import type { CardInstance } from '../cards/types';
@@ -23,10 +24,16 @@ export function keywordDamage(card: CardInstance, amount: number, turn: number, 
  const taken=state.events.slice(start+1).filter(event=>event.type==='DAMAGE_DEALT' && event.target?.type==='CARD' && event.target.cardInstanceId===card.instanceId).reduce((total,event)=>total+Math.max(0,event.amount??0),0);
  return Math.min(damage,Math.max(0,Math.min(...limit)-taken));
 }
+export function conditionalCardUnavailableReason(state:GameState,playerId:string,card:CardInstance):string|null {
+ if(!card.keywords?.includes('CONDITION')&&!card.grantedText?.keywords?.includes('CONDITION'))return null;
+ if(!getActiveCardKeywords(card).includes('CONDITION'))return null;
+ const condition=card.grantedText?.playCondition??card.playCondition;
+ if(!validChampionQuestCondition(condition))return '카드 사용 조건이 설정되지 않았습니다. 조건 구현 또는 설정을 확인해 주세요.';
+ const evaluated=evaluateChampionQuestCondition(condition,state,playerId,state.events);
+ return evaluated.completed?null:`카드 사용 조건 미충족: ${describeCardPlayCondition(condition,evaluated.counts)}`;
+}
 export function canPlayConditionalCard(state:GameState,playerId:string,card:CardInstance):boolean {
- if(!getActiveCardKeywords(card).includes('CONDITION'))return true;
- const condition = card.grantedText?.playCondition ?? card.playCondition;
- return validChampionQuestCondition(condition)&&evaluateChampionQuestCondition(condition,state,playerId,state.events).completed;
+ return conditionalCardUnavailableReason(state,playerId,card)===null;
 }
 export function healLifesteal(state:GameState,playerId:string,card:CardInstance,amount:number):GameState {
  if(amount<=0||!getActiveCardKeywords(card).includes('LIFESTEAL'))return state;

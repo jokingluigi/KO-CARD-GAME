@@ -1,3 +1,4 @@
+import {cardPlayConditionFromText} from '@workspace/game-engine/card-play-condition';
 import {CardIntroduction} from "./card-introduction";
 import {saveAdminCardImage} from '@/lib/admin-card-image-save';
 import {CardRulesText} from "./card-rules-text";
@@ -215,6 +216,8 @@ export function AdminCardManager({
   const preview = form.watch();
   let keywordConfig: Record<string, unknown> = {};
   try { keywordConfig = JSON.parse(preview.effectConfig || '{}'); } catch {}
+  const textPlayCondition=cardPlayConditionFromText(typeof keywordConfig.effectText==='string'?keywordConfig.effectText:preview.text);
+  const currentPlayCondition=validChampionQuestCondition(keywordConfig.playCondition)?keywordConfig.playCondition:textPlayCondition?.condition;
   const updateKeywordConfig = (key: string, value: unknown) => {
     let current: Record<string, unknown>;
     try { current = JSON.parse(form.getValues('effectConfig') || '{}'); } catch { return; }
@@ -554,7 +557,8 @@ export function AdminCardManager({
 <label className="flex items-center gap-2 rounded border border-amber-900/60 bg-amber-950/20 p-3 text-sm"><input type="checkbox" {...form.register("isStarterGrant")} /> 신규 계정 Starter 카드</label></>,
 <><label className="space-y-1.5 md:col-span-2"><span className="text-xs font-bold text-neutral-400">카드 효과 설명</span><textarea {...form.register("text", { onChange: () => { form.setValue("effectId", ""); form.setValue("effectConfig", JSON.stringify(keywordSettingsAfterTextEdit(form.getValues("effectConfig")))); } })} rows={3} data-testid="input-card-text" className="w-full rounded border border-neutral-700 bg-neutral-900 px-3 py-2 outline-none focus:border-primary" /></label>
 
-{preview.keywords.includes('CONDITION') && <fieldset className="md:col-span-2"><legend>카드 사용 조건</legend><ChampionQuestConditionEditor value={validChampionQuestCondition(keywordConfig.playCondition) ? keywordConfig.playCondition : {type:'TURN',turn:5}} onChange={v=>updateKeywordConfig('playCondition',v)}/>{!validChampionQuestCondition(keywordConfig.playCondition)&&<button type="button" className="min-h-11 p-2" onClick={()=>updateKeywordConfig('playCondition',{type:'TURN',turn:5})}>전체 5턴 이상 조건 적용</button>}</fieldset>}
+{(preview.keywords.includes('CONDITION')||textPlayCondition) && <fieldset className="min-w-0 md:col-span-2"><legend>카드 사용 조건</legend><p className="mb-2 text-xs text-neutral-400">조건이 충족되어야 손패에서 낼 수 있습니다. 충족 전에는 카드와 골드를 소모하지 않습니다.</p>{currentPlayCondition?<ChampionQuestConditionEditor value={currentPlayCondition} onChange={v=>updateKeywordConfig('playCondition',v)}/>:<><p className="text-sm text-amber-200">아직 해석되지 않은 조건입니다. 조건을 설정하거나 효과 구현을 요청하세요.</p><button type="button" className="min-h-11 p-2" onClick={()=>updateKeywordConfig('playCondition',{type:'TURN',turn:5})}>새 조건 설정 · 전체 5턴 이상</button></>}</fieldset>}
+
 <div className="space-y-2 md:col-span-2">
                  <details className="rounded border border-neutral-800 bg-neutral-900/50 p-3">
                    <summary className="cursor-pointer text-xs font-bold text-neutral-500">고급 효과 설정 (선택 사항)</summary>

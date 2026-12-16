@@ -1,3 +1,4 @@
+import {conditionalCardUnavailableReason} from '../../game/engine/keyword-rules';
 import {getLegalActions} from '@/game';
 import type { CardInstance, GameState } from "@/game";
 /** Explains observable prerequisites only. Existing engine remains the authority. */
@@ -11,6 +12,8 @@ export function handUnavailableReason(
   if (state.activePlayerId !== me.id) return "내 턴에 사용할 수 있어요.";
   if (state.targetingState?.active)
     return "먼저 강조된 대상을 선택하거나 선택을 취소하세요.";
+  const conditionFailure=conditionalCardUnavailableReason(state,me.id,card);
+  if(conditionFailure)return conditionFailure;
   if (me.currentGold < payable)
     return `골드가 ${payable - me.currentGold} 부족해요. 필요 ${payable} · 보유 ${me.currentGold}`;
   if (card.cardType === "WRESTLER" && me.board.every(Boolean) && !getLegalActions(state,me.id).some(a=>a.type==='PLAY_WRESTLER'&&a.cardInstanceId===card.instanceId))

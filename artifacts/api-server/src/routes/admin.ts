@@ -1,3 +1,4 @@
+import {cardPlayConditionFromText} from '@workspace/game-engine/card-play-condition';
 import {removeObserverImage} from '../lib/observer-media';
 import {validChampionUsageType, type ChampionUsageType} from '@workspace/game-engine';
 import {audioStartSeconds,audioFileUrl,validAudioStartUrl,validAudioStartSeconds,withAudioStart} from '../../../../lib/game-engine/src/audio-start';
@@ -784,7 +785,7 @@ export function parseCardInput(value: unknown): CardInput | null {
     Array.isArray(input.effectConfig)
      || ((input.effectConfig as Record<string, unknown>).armor !== undefined && (!Number.isSafeInteger((input.effectConfig as Record<string, unknown>).armor) || Number((input.effectConfig as Record<string, unknown>).armor) < 0 || Number((input.effectConfig as Record<string, unknown>).armor) > 999))
      || ((input.effectConfig as Record<string, unknown>).dodgeCharges !== undefined && (!Number.isSafeInteger((input.effectConfig as Record<string, unknown>).dodgeCharges) || Number((input.effectConfig as Record<string, unknown>).dodgeCharges) < 1 || Number((input.effectConfig as Record<string, unknown>).dodgeCharges) > 999))
-     || ((input.keywords as string[]).includes('CONDITION') && !validChampionQuestCondition((input.effectConfig as Record<string, unknown>).playCondition))
+     || ((input.keywords as string[]).includes('CONDITION') && !validChampionQuestCondition((input.effectConfig as Record<string, unknown>).playCondition) && !validChampionQuestCondition(cardPlayConditionFromText(typeof (input.effectConfig as Record<string, unknown>).effectText==='string' ? (input.effectConfig as Record<string, unknown>).effectText as string : text)?.condition))
      || !validCountdownCardSettings(input.cardType, input.keywords as string[], input.effectConfig as Record<string, unknown>)
      || !validAbilityReplacementConfig(input.effectConfig) || !validProgramConfig(input.effectConfig)
 

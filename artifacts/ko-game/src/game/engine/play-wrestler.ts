@@ -2,7 +2,7 @@ import {hasVacantBoardSlot} from './board-capacity';
 import { hasPendingProgram } from './program';
 import { canPlayFusion, queueHandFusion } from './fusion';
 import { getActiveCardKeywords } from '../cards/granted-text';
-import { canPlayConditionalCard } from './keyword-rules';
+import { conditionalCardUnavailableReason } from './keyword-rules';
 import {activeBattlefieldEffect} from './battlefield';
 import type { GameState } from '../types/game-state';
 import type { ActionResult } from '../actions/types';
@@ -59,6 +59,9 @@ export function playWrestlerFromHand(
     );
   }
 
+  const conditionFailure=conditionalCardUnavailableReason(state,playerId,card);
+  if(conditionFailure)return actionFailure(state,'CARD_CONDITION_NOT_MET',conditionFailure);
+
   if (isBoardFull(player.board) || !hasVacantBoardSlot(state, playerId)) {
     return actionFailure(state, 'BOARD_FULL', '필드에 빈 자리가 없습니다.');
   }
@@ -71,7 +74,7 @@ export function playWrestlerFromHand(
     );
   }
 
-  if (!canPlayConditionalCard(state, playerId, card)) return actionFailure(state, 'NO_VALID_TARGET', '카드 사용 조건을 충족하지 않았습니다.');
+
   if (!canPlayFusion(state, playerId, card)) return actionFailure(state, "NO_VALID_TARGET", "합체할 다른 아군 선수가 필요합니다.");
   const payableCost = wrestlerPlayCost(state, playerId, card);
   if (player.currentGold < payableCost) {
