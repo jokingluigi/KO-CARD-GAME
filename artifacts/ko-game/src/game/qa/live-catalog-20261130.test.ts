@@ -261,7 +261,12 @@ test('파멸 의식: 내 선수 파괴, 그 공격력만큼 상대에게 무작�
 test('흉내내기: 다른 피니셔 3장 중 1장 가져오기', () => { const n = play(setup(), '흉내내기'); const g = n.players[0].hand[0]; assert.ok(g, 'got one'); const d = definitions.find(x => x.id === g.definitionId)!; assert.ok(d.tags?.includes('피니셔') && d.name !== '흉내내기'); });
 
 // ── 상시·발동 효과 선수 ─────────────────────────────────────────
-test('고양이: 마피아 소환 시 +1/+1', () => { const s = setup(); on(s, '고양이', 0); const n = play(s, '로마니 마피아 신입'); assert.deepEqual(stats(src(n)), [2, 2]); });
+test('고양이: 자기 필드 소환 시 +1/+1, 손패에서 직접 내기는 제외', () => {
+  const s = setup(); const cat = on(s, '고양이', 0);
+  const n = play(s, '로마니 마피아 신입'); assert.deepEqual(stats(src(n)), [1, 1]);
+  const summoned = applyEffect(n, 'player-1', cat, { type: 'STRUCTURED', action: 'SUMMON', values: { definitionRef: { id: def('로마니 마피아 신입').id }, count: 1 } });
+  assert.deepEqual(stats(summoned.players[0].board[1]), [2, 2]);
+});
 test('고통 수집가: 아군/챔피언 피해마다 공격력 +1', () => { let s = setup(); on(s, FILL, 1); s = play(s, '고통 수집가', 0); const a = src(s).currentAttack; s = play(s, '배은망덕한 용병', 3); s = hit(s, s.players[0].board[1]!, 1); assert.equal(s.players[0].board[0]!.currentAttack, a + 2); });
 test('고통 연주자: 턴 종료 아군 챔피언 3 데미지, 무작위 아군 공격력 +2', () => { const s = setup(); on(s, '고통 연주자', 0); const n = endTurn(s); assert.equal(n.players[0].health, 17); assert.equal(n.players[0].board[0]!.currentAttack, def('고통 연주자').attack + 2); });
 test('광신도: 내 챔피언 피해마다 공격력 +1', () => { let s = setup(); s = play(s, '광신도', 0); s = play(s, '배은망덕한 용병'); assert.equal(s.players[0].board[0]!.currentAttack, def('광신도').attack + 1); });

@@ -47,7 +47,8 @@ for (const cause of ['PLAY_FROM_HAND', 'SUMMON'] as const) {
       // Another already-present tagged ally must not receive the entry buff.
       s.players[0].board[2] = { ...generateCardInstance(ally, { instanceId: 'existing' }), boardSlot: 2 };
       const n = enterField(JSON.parse(JSON.stringify(s)), 'player-1', generateCardInstance(ally, { instanceId: 'new' }), 1, undefined, undefined, cause);
-      const amount = tags.some(t => ['솔져', '용병'].includes(t)) ? 1 : 0;
+      // 현재 글은 '소환' 한정이다. 손패에서 직접 낸 '등장'은 강화하지 않는다.
+      const amount = cause === 'SUMMON' && tags.some(t => ['솔져', '용병'].includes(t)) ? 1 : 0;
       const entered = n.players[0].board[1]!;
       assert.deepEqual([entered.currentAttack, entered.currentHealth, entered.maxHealth], [2 + amount, 3 + amount, 3 + amount]);
       assert.equal(n.players[0].board[2]!.currentAttack, 2);
@@ -56,14 +57,14 @@ for (const cause of ['PLAY_FROM_HAND', 'SUMMON'] as const) {
   }
 }
 
-test('actual hand play receives the mercenary buff once and pays only printed cost', () => {
+test('실제 손패에서 낸 용병은 소환 강화 없이 기본 비용만 지불한다', () => {
   const { s, ally } = setup(['용병']);
   s.players[0].hand = [generateCardInstance(ally, { instanceId: 'played' })];
   const result = executeAction(s, { type: 'PLAY_WRESTLER', playerId: 'player-1', cardInstanceId: 'played', boardSlot: 1 });
   assert.ok(result.success);
   assert.equal(result.state.players[0].currentGold, 19);
-  assert.equal(result.state.players[0].board[1]!.currentAttack, 3);
-  assert.equal(result.state.players[0].board[1]!.maxHealth, 4);
+  assert.equal(result.state.players[0].board[1]!.currentAttack, 2);
+  assert.equal(result.state.players[0].board[1]!.maxHealth, 3);
 });
 
 test('enemy entries, a silenced Yeager and an absent Yeager grant no buff', () => {

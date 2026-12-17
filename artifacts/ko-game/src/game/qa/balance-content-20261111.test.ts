@@ -601,7 +601,7 @@ test("Omega grows on allied retirement and separately grows and creates a zombie
     s.players[0].board.some((c) => c?.definitionId === byName("좀비").id),
   );
 });
-test("Cat buffs generated mafia in hand and summoned mafia once per entry", () => {
+test("고양이는 손패 생성에는 반응하지 않고 자기 필드 소환에 한 번 강화한다", () => {
   let s = setup();
   const cat = put(s, "고양이");
   s = finish(
@@ -611,8 +611,8 @@ test("Cat buffs generated mafia in hand and summoned mafia once per entry", () =
       values: { definitionRef: { id: body.id }, count: 1 },
     }),
   );
-  assert.equal(s.players[0].hand[0].currentAttack, 3);
-  assert.equal(s.players[0].hand[0].maxHealth, 9);
+  assert.equal(s.players[0].hand[0].currentAttack, 2);
+  assert.equal(s.players[0].hand[0].maxHealth, 8);
   s = finish(
     applyEffect(s, "player-1", cat, {
       type: "STRUCTURED",
