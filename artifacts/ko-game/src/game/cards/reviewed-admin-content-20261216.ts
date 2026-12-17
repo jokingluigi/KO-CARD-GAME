@@ -53,6 +53,9 @@ export function reviewedDecember16Abilities(
   card: PublishedCardRecord,
 ): CardAbility[] | null {
   if (card.effectId) return null;
+  if (card.id === "9d31c63d-46db-449b-a992-2de20f8635fe" && card.text.replace(/\s/gu, "") === "아군과 상대 필드의 무작위 선수에게 하나씩 '수배'를 겁니다. 이번 턴 동안 '수배'가 걸린 선수가 리타이어할 때마다 그 선수의 챔피언에게 3 데미지를 줍니다.".replace(/\s/gu, "")) {
+    return [{ trigger: "ACTIVE", effects: [op("MARK_DUEL", undefined, { retirementDamage: 3 })] }];
+  }
   if (
     TEXTS[card.id] &&
     (card.text.replace(/\s/gu, "") === TEXTS[card.id].replace(/\s/gu, "") ||

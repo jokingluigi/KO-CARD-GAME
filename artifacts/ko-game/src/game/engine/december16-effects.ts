@@ -4,6 +4,7 @@ import type { CardEffect } from "../effects/types";
 import { getRandomCardGenerationCandidates } from "../cards/generation";
 import { createDeterministicRandom, shuffle } from "../random/random";
 import { vanishCard } from "./fusion";
+import { getActiveCardKeywords } from "../cards/granted-text";
 type Fx = Extract<CardEffect, { type: "STRUCTURED" }>;
 type Runner = (
   state: GameState,
@@ -148,6 +149,15 @@ export function applyDecember16Effect(
           ),
           [card.instanceId],
         );
+      if (Number(c.retirementDamage) > 0) return {
+        ...next,
+        pendingWantedRetirementPenalties: [
+          ...(next.pendingWantedRetirementPenalties ?? []).filter(p => p.turn === state.turn),
+          { id: `${source.instanceId}:wanted-retire:${state.events.length}`, playerId,
+            sourceCard: structuredClone(source), turn: state.turn, amount: Number(c.retirementDamage),
+            registeredEventIndex: next.events.length, processedEventIndices: [] },
+        ],
+      };
       if (!targets.length) return next;
       return {
         ...next,
@@ -166,6 +176,23 @@ export function applyDecember16Effect(
     default:
       return null;
   }
+}
+
+/** 최신 듀얼: 이번 턴의 모든 수배 선수 리타이어에 반응하며, 파괴·소멸에는 반응하지 않는다. */
+export function resolveWantedRetirementPenalties(state: GameState, playerId: string, card: CardInstance, run: (state: GameState, playerId: string, source: CardInstance, effect: CardEffect) => GameState): GameState {
+  if (!state.pendingWantedRetirementPenalties?.length) return state;
+  const active = state.pendingWantedRetirementPenalties.filter(p => p.turn === state.turn);
+  let next = active.length === state.pendingWantedRetirementPenalties.length ? state : { ...state, pendingWantedRetirementPenalties: active.length ? active : undefined };
+  if (card.cardType !== 'WRESTLER' || !getActiveCardKeywords(card).includes('WANTED')) return next;
+  let index = state.events.length - 1;
+  while (index >= 0 && !(state.events[index]!.type === 'CARD_RETIRED' && state.events[index]!.cardInstanceId === card.instanceId)) index--;
+  if (index < 0) return next;
+  for (const p of active) {
+    if (index < p.registeredEventIndex || p.processedEventIndices.includes(index)) continue;
+    next = { ...next, pendingWantedRetirementPenalties: next.pendingWantedRetirementPenalties?.map(x => x.id === p.id ? { ...x, processedEventIndices: [...x.processedEventIndices, index] } : x) };
+    next = run(next, p.playerId, p.sourceCard, fx('DAMAGE', { zone: 'PLAYER', owner: playerId === p.playerId ? 'SELF' : 'ENEMY', selection: 'SELF', count: 1 }, { amount: p.amount }));
+  }
+  return next;
 }
 /** 첫 제거 이벤트를 한 번만 처리한다. 사용한 주문이 소멸해도 유지되며 표적의 소멸·반환은 패배로 세지 않는다. */
 export function resolveDuelWagers(

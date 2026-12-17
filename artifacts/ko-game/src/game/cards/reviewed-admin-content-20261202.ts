@@ -11,6 +11,9 @@ const entries = {
     "text": "이 카드가 필드에 있을 때 '솔져' 혹은 '용병' 태그를 가진 아군 선수 카드가 필드에 소환될 때마다 해당 카드에게+1/+1을 부여합니다.",
     "abilities": [{
       "trigger": "CARD_ENTERED",
+      "eventOwner": "SELF",
+      "sourceZones": ["BOARD"],
+      "condition": { "type": "FIELD_ENTRY_CAUSE", "causes": ["SUMMON"] },
       "effects": [{
         "type": "STRUCTURED",
         "action": "BUFF",

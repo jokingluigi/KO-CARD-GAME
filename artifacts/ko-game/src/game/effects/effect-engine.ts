@@ -1,4 +1,4 @@
-import {resolveDuelWagers} from '../engine/december16-effects';
+import {resolveDuelWagers,resolveWantedRetirementPenalties} from '../engine/december16-effects';
 import {isVariableTargetSelection} from './target-selection';
 import {activeBattlefieldEffect} from '../engine/battlefield';
 import {hasVacantBoardSlot, firstVacantBoardSlot} from '../engine/board-capacity';
@@ -4389,6 +4389,7 @@ export function resolveCardRetiredListeners(
   retiredCard: CardInstance,
   sourceContext?: EventAttribution,
 ): GameState {
+  state=resolveWantedRetirementPenalties(state,playerId,retiredCard,applyEffect);
   state=resolveDuelWagers(state,applyEffect);
   const retirementIndex = removalEventIndex(state, 'CARD_RETIRED', retiredCard.instanceId);
   const growthKey = `zombie-growth:${retirementIndex}:${retiredCard.instanceId}`;

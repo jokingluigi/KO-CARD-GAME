@@ -1,0 +1,356 @@
+{
+  "cards": [
+    {
+      "id": "66143efe-2eec-450a-8570-9a4c4d92330e",
+      "name": "좀비",
+      "cardType": "WRESTLER",
+      "cost": 1,
+      "attack": 1,
+      "health": 1,
+      "text": "좀비를 손에서 내는 것이 아니라 효과로 소환할 때 이미 아군 좀비가 있다면 새 좀비를 소환하지 않고 소환 될 좀비의 능력치만큼 기존 좀비에게 부여합니다. 필드에 있는 동안 다른 아군 선수가 리타이어할 때마다 +1/+1을 얻습니다.(한턴에 효과 최대 2번까지만 발동)",
+      "rarity": "TOKEN",
+      "isStarterGrant": false,
+      "keywords": [],
+      "tags": [
+        "언데드"
+      ],
+      "isToken": true,
+      "isChampionToken": false,
+      "effectId": null,
+      "effectConfig": {},
+      "imageDisplayMode": "CONTAIN",
+      "imageScale": 0.86,
+      "imagePositionX": 40,
+      "imagePositionY": 55,
+      "entranceAudioVolume": 100,
+      "entranceAudioEnabled": false,
+      "status": "PUBLISHED",
+      "version": 17,
+      "createdAt": "2026-09-10T08:34:04.745Z",
+      "updatedAt": "2026-11-20T02:40:58.809Z"
+    },
+    {
+      "id": "e5a60a4a-b683-45f6-a6fe-4e5739d93edd",
+      "name": "스타킬러",
+      "cardType": "WRESTLER",
+      "cost": 0,
+      "attack": 2,
+      "health": 2,
+      "text": "이 카드가 덱에서 드로우 되거나 손패에 생성되어 손패에 들어오는 순간, 모두에게 이 카드를 공개합니다. 그 후 양 플레이어의 손패와 필드에 있는 '수배'가 걸려있는 모든 선수 카드를 파괴하고 그 수만큼 한장당 이 카드의 체력과 공격력을 1 증가시킵니다. 그리고 상대 필드에 이 카드를 소환합니다.\n상대 필드가 가득 차 있다면 비용이 가장 낮은 상대 선수 카드 1장을 파괴한 뒤 이 카드를 소환합니다.",
+      "rarity": "LEGENDARY",
+      "isStarterGrant": false,
+      "keywords": [],
+      "tags": [
+        "헌터",
+        "빌런",
+        "용병"
+      ],
+      "isToken": true,
+      "isChampionToken": false,
+      "effectId": null,
+      "effectConfig": {},
+      "imageDisplayMode": "COVER",
+      "imageScale": 0.85,
+      "imagePositionX": 50,
+      "imagePositionY": 50,
+      "entranceAudioVolume": 100,
+      "entranceAudioEnabled": true,
+      "status": "DRAFT",
+      "version": 18,
+      "createdAt": "2026-11-18T15:43:57.927Z",
+      "updatedAt": "2026-12-11T16:54:11.246Z"
+    },
+    {
+      "id": "9d31c63d-46db-449b-a992-2de20f8635fe",
+      "name": "듀얼",
+      "cardType": "TECHNIQUE",
+      "cost": 3,
+      "attack": 0,
+      "health": 0,
+      "text": "아군과 상대 필드의 무작위 선수에게 하나씩 '수배'를 겁니다. 이번 턴 동안 '수배'가 걸린 선수가 리타이어할 때마다 그 선수의 챔피언에게 3 데미지를 줍니다.",
+      "rarity": "EPIC",
+      "isStarterGrant": false,
+      "keywords": [],
+      "tags": [],
+      "isToken": false,
+      "isChampionToken": false,
+      "effectId": null,
+      "effectConfig": {},
+      "imageDisplayMode": "COVER",
+      "imageScale": 0.9,
+      "imagePositionX": 50,
+      "imagePositionY": 50,
+      "entranceAudioVolume": 100,
+      "entranceAudioEnabled": false,
+      "status": "DISABLED",
+      "version": 36,
+      "createdAt": "2026-12-16T17:48:03.344Z",
+      "updatedAt": "2026-12-17T02:39:00.245Z"
+    },
+    {
+      "id": "2f47b929-7035-4bb9-abea-0af6a6f9c72d",
+      "name": "궁극의 언데드",
+      "cardType": "TECHNIQUE",
+      "cost": 4,
+      "attack": 0,
+      "health": 0,
+      "text": "'오메가 좀비'를 소환합니다.",
+      "rarity": "CHAMPION",
+      "isStarterGrant": false,
+      "keywords": [],
+      "tags": [
+        "피니셔"
+      ],
+      "isToken": true,
+      "isChampionToken": true,
+      "effectId": null,
+      "effectConfig": {},
+      "imageDisplayMode": "COVER",
+      "imageScale": 0.86,
+      "imagePositionX": 50,
+      "imagePositionY": 41,
+      "entranceAudioVolume": 100,
+      "entranceAudioEnabled": false,
+      "status": "PUBLISHED",
+      "version": 5,
+      "createdAt": "2026-11-11T01:59:35.853Z",
+      "updatedAt": "2026-12-09T02:39:46.027Z"
+    },
+    {
+      "id": "5f0d293a-b714-4a40-8398-624d06eea30b",
+      "name": "로마니 마피아 신입",
+      "cardType": "WRESTLER",
+      "cost": 1,
+      "attack": 1,
+      "health": 1,
+      "text": "",
+      "rarity": "TOKEN",
+      "isStarterGrant": false,
+      "keywords": [],
+      "tags": [
+        "마피아"
+      ],
+      "isToken": true,
+      "isChampionToken": false,
+      "effectId": null,
+      "effectConfig": {},
+      "imageDisplayMode": "CUSTOM",
+      "imageScale": 0.88,
+      "imagePositionX": 51.2871,
+      "imagePositionY": 80,
+      "entranceAudioVolume": 100,
+      "entranceAudioEnabled": false,
+      "status": "PUBLISHED",
+      "version": 7,
+      "createdAt": "2026-11-11T02:08:41.463Z",
+      "updatedAt": "2026-12-03T17:14:59.114Z"
+    },
+    {
+      "id": "5db68144-fc58-448d-805f-b061af932783",
+      "name": "엄청난 현상수배서",
+      "cardType": "WRESTLER",
+      "cost": 7,
+      "attack": 0,
+      "health": 1,
+      "text": "퇴장:상대 필드의 모든 선수 카드에게 '수배'를 걸고, 상대 덱 맨 위에 '스타 킬러'를 올려 놓습니다.",
+      "rarity": "LEGENDARY",
+      "isStarterGrant": false,
+      "keywords": [
+        "SURPRISE"
+      ],
+      "tags": [
+        "보물"
+      ],
+      "isToken": false,
+      "isChampionToken": false,
+      "effectId": null,
+      "effectConfig": {},
+      "imageDisplayMode": "CONTAIN",
+      "imageScale": 0.93,
+      "imagePositionX": 50,
+      "imagePositionY": 0,
+      "entranceAudioVolume": 100,
+      "entranceAudioEnabled": true,
+      "status": "DRAFT",
+      "version": 12,
+      "createdAt": "2026-11-18T15:39:03.361Z",
+      "updatedAt": "2026-12-11T17:19:40.350Z"
+    },
+    {
+      "id": "latest-wrestler-5",
+      "name": "예거",
+      "cardType": "WRESTLER",
+      "cost": 4,
+      "attack": 3,
+      "health": 4,
+      "text": "이 카드가 필드에 있을 때 '솔져' 혹은 '용병' 태그를 가진 아군 선수 카드가 필드에 소환될 때마다 해당 카드에게+1/+1을 부여합니다.",
+      "rarity": "EPIC",
+      "isStarterGrant": false,
+      "keywords": [
+        "DODGE"
+      ],
+      "tags": [
+        "솔져",
+        "KO",
+        "용병"
+      ],
+      "isToken": false,
+      "isChampionToken": false,
+      "effectId": "STRUCTURED_EFFECTS_V1",
+      "effectConfig": {
+        "effects": [
+          {
+            "action": "BUFF",
+            "target": {
+              "zone": "BOARD",
+              "count": 1,
+              "owner": "SELF",
+              "filter": {
+                "tagsAny": [
+                  "솔져"
+                ]
+              },
+              "cardType": "WRESTLER",
+              "selection": "SAME_TARGET"
+            },
+            "values": {
+              "attack": 1,
+              "health": 1
+            },
+            "trigger": "CARD_ENTERED"
+          }
+        ],
+        "effectText": "회피. 이 카드가 필드에 있는 동안 '솔져' 태그가 있는 카드들이 등장 혹은 소환 될 때 +1/+1을 받습니다."
+      },
+      "imageDisplayMode": "COVER",
+      "imageScale": 0.79,
+      "imagePositionX": 50,
+      "imagePositionY": 60,
+      "entranceAudioVolume": 100,
+      "entranceAudioEnabled": false,
+      "status": "PUBLISHED",
+      "version": 24,
+      "createdAt": "2026-09-16T20:30:59.255Z",
+      "updatedAt": "2026-12-12T03:56:01.328Z"
+    }
+  ],
+  "champions": [
+    {
+      "id": "5e4a5a52-ef2c-4e1a-9b76-a4edc9f79e2c",
+      "name": "라 칼라베라",
+      "description": "",
+      "imageDisplayMode": "COVER",
+      "imageScale": 1,
+      "imagePositionX": 50,
+      "imagePositionY": 50,
+      "questCompletedPortraitEnabled": false,
+      "maxHealth": 20,
+      "abilityName": "좀비 생성",
+      "abilityCost": 1,
+      "abilityText": "'좀비'를 소환합니다.",
+      "gameStartAbilityName": null,
+      "gameStartAbilityText": null,
+      "gameStartAbilityEffects": null,
+      "abilityEffects": {
+        "effects": [
+          {
+            "action": "SUMMON",
+            "values": {
+              "count": 1,
+              "definitionRef": {
+                "name": "좀비"
+              },
+              "generatedModifiers": {
+                "attack": 0,
+                "health": 0
+              }
+            },
+            "trigger": "ACTIVE"
+          }
+        ]
+      },
+      "hasQuest": true,
+      "questName": "사령술 강화",
+      "questText": "자신의 묘지에 '언데드' 태그를 가진 카드가 8장 이상 있어야 합니다.",
+      "questCondition": {
+        "event": "",
+        "cardType": "WRESTLER",
+        "finisher": {
+          "delivery": "HAND",
+          "cardDefinitionId": "2f47b929-7035-4bb9-abea-0af6a6f9c72d"
+        },
+        "required": 8,
+        "strictEventCount": true
+      },
+      "questProgressRequired": 8,
+      "questRewardText": "고유 능력이 강화됩니다.",
+      "questRewardEffects": {
+        "effects": [
+          {
+            "action": "UPGRADE_CHAMPION_ABILITY",
+            "trigger": "ENTER_FIELD"
+          }
+        ]
+      },
+      "upgradedAbilityName": null,
+      "upgradedAbilityCost": 1,
+      "upgradedAbilityText": null,
+      "upgradedAbilityEffects": null,
+      "championTokenDefinitionId": null,
+      "championTokenEffectText": null,
+      "championTokenEffectEffects": null,
+      "abilityAudioVolume": 100,
+      "questCompleteAudioVolume": 100,
+      "questCompleteAudioEnabled": true,
+      "usageType": "STANDARD",
+      "status": "PUBLISHED",
+      "isCraftable": true,
+      "isStarterGrant": false,
+      "version": 42,
+      "createdAt": "2026-09-23T17:01:05.668Z",
+      "updatedAt": "2026-12-13T13:33:10.583Z"
+    },
+    {
+      "id": "4744a1c0-8b1b-4ec3-8f59-ffec2ee306c0",
+      "name": "조킹루이지(로마니 마피아)",
+      "description": "",
+      "imageDisplayMode": "COVER",
+      "imageScale": 1,
+      "imagePositionX": 50,
+      "imagePositionY": 50,
+      "questCompletedPortraitEnabled": false,
+      "maxHealth": 20,
+      "abilityName": "고유 능력",
+      "abilityCost": 1,
+      "abilityText": "자신에게 1 데미지를 주고, '마피아 잡졸'을 소환합니다.",
+      "gameStartAbilityName": null,
+      "gameStartAbilityText": null,
+      "gameStartAbilityEffects": null,
+      "abilityEffects": {},
+      "hasQuest": false,
+      "questName": null,
+      "questText": null,
+      "questCondition": null,
+      "questProgressRequired": null,
+      "questRewardText": null,
+      "questRewardEffects": null,
+      "upgradedAbilityName": null,
+      "upgradedAbilityCost": null,
+      "upgradedAbilityText": null,
+      "upgradedAbilityEffects": null,
+      "championTokenDefinitionId": null,
+      "championTokenEffectText": null,
+      "championTokenEffectEffects": null,
+      "abilityAudioVolume": 100,
+      "questCompleteAudioVolume": 100,
+      "questCompleteAudioEnabled": false,
+      "usageType": "STANDARD",
+      "status": "DISABLED",
+      "isCraftable": true,
+      "isStarterGrant": false,
+      "version": 15,
+      "createdAt": "2026-12-03T17:11:25.107Z",
+      "updatedAt": "2026-12-08T12:43:44.340Z"
+    }
+  ]
+}

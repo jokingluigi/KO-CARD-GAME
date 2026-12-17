@@ -31,10 +31,10 @@ export function reviewedDecember9Champion(record: PublishedChampionRecord): Publ
       return r;
     }
     case "4744a1c0-8b1b-4ec3-8f59-ffec2ee306c0": // 조킹루이지(로마니 마피아)
-      if (empty(record.abilityEffects) && ability === clean("자신에게 1 데미지를 주고, '마피아 잡졸'을 소환합니다."))
-        return { ...record, abilityEffects: { effects: [
+      if (empty(record.abilityEffects) && [clean("자신에게 1 데미지를 주고, '마피아 잡졸'을 소환합니다."), clean("자신에게 1 데미지를 주고, '로마니 마피아 신입'을 소환합니다.")].includes(ability))
+        return { ...record, abilityText: record.abilityText.replace('마피아 잡졸', '로마니 마피아 신입'), abilityEffects: { effects: [
           { action: "DAMAGE", target: { zone: "PLAYER", owner: "SELF", selection: "SELF", count: 1 }, values: { amount: 1 } },
-          { action: "SUMMON", values: { definitionRef: { name: "마피아 잡졸" }, count: 1, resolveByName: true } },
+          { action: "SUMMON", values: { definitionRef: { name: "로마니 마피아 신입" }, count: 1, resolveByName: true } },
         ] } as never };
       return record;
     case "57d906c3-80ab-4ed9-8f0d-cbf049d51df6": // 판도라(폭주): 판도라와 같은 방식, 피해 2

@@ -121,6 +121,8 @@ export interface GameState {
   pendingCardEffects: PendingCardEffect[];
   pendingDelayedEffects: PendingDelayedEffect[];
   pendingDuelWagers?: Array<{id:string;playerId:string;sourceCard:CardInstance;registeredEventIndex:number;targets:string[]}>;
+  /** 사용한 주문이 소멸한 뒤에도 이번 턴의 수배 리타이어 데미지를 유지한다. */
+  pendingWantedRetirementPenalties?: Array<{id:string;playerId:string;sourceCard:CardInstance;turn:number;amount:number;registeredEventIndex:number;processedEventIndices:number[]}>;
   pendingRuleListeners: PendingRuleListener[];
   /** Durable per-player offsets prevent a replayed event suffix from granting quest progress twice. */
   championQuestEventCursorByPlayer?: Record<string, number>;

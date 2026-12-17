@@ -25,9 +25,10 @@ export function reviewedNovember11Champion(
     case "5e4a5a52-ef2c-4e1a-9b76-a4edc9f79e2c":
       if (
         is("자신의 무덤에 '언데드' 태그를 가진 카드가 10장 이상 있어야합니다.") ||
-        is("자신의 무덤에 '언데드' 태그를 가진 카드가 8장 이상 있어야합니다.")
+        is("자신의 무덤에 '언데드' 태그를 가진 카드가 8장 이상 있어야합니다.") ||
+        is("자신의 묘지에 '언데드' 태그를 가진 카드가 8장 이상 있어야 합니다.")
       ) {
-        r={...r,questText:"자신의 무덤에 '언데드' 태그를 가진 카드가 8장 이상 있어야합니다."};
+        r={...r,questText:is("자신의 묘지에 '언데드' 태그를 가진 카드가 8장 이상 있어야 합니다.") ? record.questText : "자신의 무덤에 '언데드' 태그를 가진 카드가 8장 이상 있어야합니다."};
         condition({
           type: "ZONE_COUNT",
           zone: "GRAVEYARD",

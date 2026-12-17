@@ -249,7 +249,11 @@ export function applyBalanceEffect(
     case "SHUFFLE_ENEMY_CARD":
     case "PLACE_ENEMY_CARD_ON_TOP": {
       const onTop = c.operation === "PLACE_ENEMY_CARD_ON_TOP";
-      const enemy=state.players.find(p=>p.id!==playerId),definition=catalog(state).find(d=>d.name===c.name);
+      const enemy=state.players.find(p=>p.id!==playerId), candidates=catalog(state);
+      const exact = candidates.find(d=>d.name===c.name);
+      // '스타 킬러'처럼 띄어쓰기만 다른 참조는 한 장으로 확정될 때만 연결한다.
+      const normalized = exact ? [] : candidates.filter(d=>d.name.replace(/\s/gu,'')===String(c.name).replace(/\s/gu,''));
+      const definition = exact ?? (normalized.length === 1 ? normalized[0] : undefined);
       if(!enemy||!definition)return state;
       const generated=generateCard(definition,{instanceId:`${source.instanceId}:enemy-deck:${state.events.length}`,playerId:enemy.id,source:{type:'CARD',cardInstanceId:source.instanceId},reason:onTop?'PLACE_ON_ENEMY_DECK':'SHUFFLE_INTO_ENEMY_DECK',sourceContext:context?.sourceContext});
       const position=onTop?0:randomIndex(state,source,enemy.deck.length+1,'enemy-deck');
