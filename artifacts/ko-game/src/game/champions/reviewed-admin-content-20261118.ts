@@ -8,7 +8,8 @@ export function reviewedNovember18Champion(record:PublishedChampionRecord):Publi
   r={...r,abilityText:rosie,abilityEffects:{effects:[{action:'GENERATE',target:{zone:'HAND',owner:'SELF',selection:'RANDOM',randomScope:'FULL',count:1},values:{generatedModifiers:{cost:-1,attack:-1,health:-1},generatedMinimumCost:1}}]}};
  }
  if(record.id==='88d106cf-ee5a-4a22-ab0a-47b33589fcac'){
-  if(clean(record.abilityText)===clean("선택한 상대 선수 카드에게 2 데미지를 줍니다. 이 효과로 상대 선수 카드가 리타이어했다면 아군 필드에 '로마니 마피아 따까리'를 소환합니다."))r={...r,abilityText:record.abilityText.replace("로마니 마피아 따까리","로마니 마피아 신입"),abilityEffects:{effects:[{action:'BUFF',target:{zone:'BOARD',owner:'ENEMY',cardType:'WRESTLER',selection:'PLAYER_CHOICE',count:1},values:{balance:{operation:'DAMAGE_GENERATE_ON_RETIRE',amount:2,summonName:'로마니 마피아 신입'}}}]}};
+  // 2026-12-17 대표님 확인: 소환되는 카드는 '로마니 마피아 신입'이 맞다('따까리' 카드는 없음). 관리자 글을 '신입을'로 고쳐도 같은 효과.
+  if([`선택한 상대 선수 카드에게 2 데미지를 줍니다. 이 효과로 상대 선수 카드가 리타이어했다면 아군 필드에 '로마니 마피아 따까리'를 소환합니다.`,`선택한 상대 선수 카드에게 2 데미지를 줍니다. 이 효과로 상대 선수 카드가 리타이어했다면 아군 필드에 '로마니 마피아 신입'을 소환합니다.`,`선택한 상대 선수 카드에게 2 데미지를 줍니다. 이 효과로 상대 선수 카드가 리타이어했다면 내 필드에 '로마니 마피아 신입'을 소환합니다.`].some(t=>clean(t)===clean(record.abilityText)))r={...r,abilityText:"선택한 상대 선수 카드에게 2 데미지를 줍니다. 이 효과로 상대 선수 카드가 리타이어했다면 내 필드에 '로마니 마피아 신입'을 소환합니다.",abilityEffects:{effects:[{action:'BUFF',target:{zone:'BOARD',owner:'ENEMY',cardType:'WRESTLER',selection:'PLAYER_CHOICE',count:1},values:{balance:{operation:'DAMAGE_GENERATE_ON_RETIRE',amount:2,summonName:'로마니 마피아 신입'}}}]}};
   if(clean(record.questText)===clean('고유 능력으로 상대 선수 카드 5번 리타이어'))r={...r,questProgressRequired:5,questCondition:{...r.questCondition,event:'STATE_CONDITION',required:1,condition:{type:'EVENT',event:'CARD_RETIRED',owner:'ENEMY',sourceOwner:'SELF',sourceActionTypes:['USE_CHAMPION_ABILITY'],cardType:'WRESTLER',required:5}}};
  }
  if(record.id==='c52da37b-5e7a-4223-bcf3-73824c677534'){

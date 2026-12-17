@@ -36,3 +36,10 @@ test('12-17 글 통일: 정해 둔 규칙대로만 바뀐다',()=>{
  assert.ok((CARD_TEXT_REVISIONS_20261217['aeaed438-3c32-48ca-88c5-c294cf0f9eb6']?.to??records.find(r=>r.name==='봉인')!.text).includes('자신의 덱으로')); // 봉인: 대상 카드 주인의 덱
  for(const {fields} of Object.values(CARD_LINE_REVISIONS_20261217))for(const {from,to} of Object.values(fields)){assert.ok(from.includes('…'));assert.equal(to,from.replaceAll('…','...'));}
 });
+test('12-17 글 통일: 관리자가 손으로 다듬은 고양이 글(내 필드에 … 내 필드에)도 예전과 같은 효과', () => {
+ const now: PublishedCardRecord[] = JSON.parse(readFileSync('docs/qa/snapshots/20261217-public/cards-1110kst.json', 'utf8')).cards;
+ for (const record of now) {
+  const before = records.find(r => r.id === record.id)!;
+  assert.equal(strip(cardRecordToDefinition({ ...record, version: before.version, updatedAt: before.updatedAt } as PublishedCardRecord)), strip(cardRecordToDefinition(before)), record.name);
+ }
+});

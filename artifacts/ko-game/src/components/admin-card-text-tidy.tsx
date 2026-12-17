@@ -24,7 +24,7 @@ function rowState(card: AnyCard): Row["state"] {
   if (Object.keys(patchFor(card)).length) return "PENDING";
   const text = TEXTS[card.id];
   const linesDone = Object.entries(LINES[card.id]?.fields ?? {}).every(([field, rev]) => card[field] === rev.to);
-  return (!text || card.text === text.to) && linesDone ? "DONE" : "CHANGED";
+  return (!text || card.text === text.to || Boolean(text.also?.includes(String(card.text)))) && linesDone ? "DONE" : "CHANGED";
 }
 
 export function AdminCardTextTidy({ onUnauthorized, onApplied }: { onUnauthorized: () => void; onApplied?: () => void }) {

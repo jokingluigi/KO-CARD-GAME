@@ -255,7 +255,7 @@ export function cardRecordToDefinition(card: PublishedCardRecord): CardDefinitio
   // 2026-12-17 글 통일: DB 글이 정리된 글이면, 정리 전 글로 '예전과 똑같은 길'(관리자 효과 글·검토 구현 등)을
   // 그대로 거쳐 효과를 만들고, 화면 글만 새 글로 바꾼다 → 효과는 한 글자도 안 바뀐다.
   const tidied = CARD_TEXT_REVISIONS_20261217[card.id];
-  if (tidied && card.text === tidied.to && tidied.from !== tidied.to) {
+  if (tidied && (card.text === tidied.to || tidied.also?.includes(card.text)) && tidied.from !== card.text) {
     const definition = cardRecordToDefinition({ ...card, text: tidied.from });
     return { ...definition, rulesText: card.text, ...('text' in definition ? { text: card.text } : {}) } as CardDefinition;
   }
