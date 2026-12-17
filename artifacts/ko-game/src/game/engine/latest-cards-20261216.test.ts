@@ -409,7 +409,7 @@ test("리브 새 글은 예전 effectText보다 우선하고 새 사자는 공�
   assert.equal(next.players[0].board[1]!.currentAttack, beforeDraw + 1);
 });
 
-test("고양이는 양쪽의 효과 소환 마피아만 강화하고 손패에서 내기·다른 태그·손패 생성은 제외한다", () => {
+test("고양이는 내 필드의 효과 소환 마피아만 강화하고 손패에서 내기·다른 태그·손패 생성은 제외한다", () => {
   for (const owner of [0, 1])
     for (const cause of ["SUMMON", "PLAY_FROM_HAND", "REVIVE"] as const) {
       const { s, source } = setup("고양이");
@@ -427,7 +427,7 @@ test("고양이는 양쪽의 효과 소환 마피아만 강화하고 손패에�
       );
       assert.equal(
         result.players[owner].board[owner === 0 ? 1 : 0]?.currentAttack,
-        cause === "SUMMON" ? 3 : 2,
+        owner === 0 && cause === "SUMMON" ? 3 : 2,
       );
     }
   const { s, source } = setup("고양이");

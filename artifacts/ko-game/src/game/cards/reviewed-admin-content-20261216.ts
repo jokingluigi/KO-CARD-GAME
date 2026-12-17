@@ -6,7 +6,7 @@ const TEXTS: Record<string, string> = {
   "f78c73c7-9365-4b74-8e67-760b5c4cc2dc":
     "손에 비용이 1 감소한 무작위 카드를 생성합니다. 이때 만약 손 혹은 덱이 3장 이하라면 비용이 1 감소한 무작위 카드를 추가로 2장 더 생성합니다.(최소 감소 비용 1)",
   "56223c21-1970-49b4-bfd1-faa08680b587":
-    "이 카드가 내 필드에 있을 때 필드에 '마피아' 태그가 있는 카드들이 생성 혹은 소환될 때 그 카드들에게 +1/+1을 부여합니다.",
+    "이 카드가 내 필드에 있을 때 내 필드에 '마피아' 태그가 있는 카드들이 생성 혹은 소환될 때 그 카드들에게 +1/+1을 부여합니다.",
   "4bf728eb-8e56-44d0-9511-00f550a5d153":
     "등장:이 카드를 제외한 필드에 있는 모든 선수를 소멸시킵니다.(모든 효과 무시)",
   "595fe36e-03fb-4f31-aaa3-904c999030aa":
@@ -55,29 +55,40 @@ export function reviewedDecember16Abilities(
   if (card.effectId) return null;
   if (
     TEXTS[card.id] &&
-    card.text.replace(/\s/gu, "") === TEXTS[card.id].replace(/\s/gu, "")
+    (card.text.replace(/\s/gu, "") === TEXTS[card.id].replace(/\s/gu, "") ||
+      (card.id === "56223c21-1970-49b4-bfd1-faa08680b587" &&
+        [
+          TEXTS[card.id].replace("있을 때 내 필드", "있을 때 필드"),
+          TEXTS[card.id]
+            .replace("있을 때 내 필드", "있을 때 필드")
+            .replace("내 필드에 있을 때", "아군 필드에 있을 때"),
+        ].some(
+          (text) => text.replace(/\s/gu, "") === card.text.replace(/\s/gu, ""),
+        )))
   ) {
     switch (card.id) {
       case "56223c21-1970-49b4-bfd1-faa08680b587":
-        return (["SELF", "ENEMY"] as const).map((eventOwner) => ({
-          trigger: "CARD_ENTERED",
-          sourceZones: ["BOARD"],
-          eventOwner,
-          condition: { type: "FIELD_ENTRY_CAUSE", causes: ["SUMMON"] },
-          effects: [
-            fx(
-              "BUFF",
-              {
-                zone: "BOARD",
-                owner: eventOwner,
-                selection: "SAME_TARGET",
-                count: 1,
-                filter: { tagsAny: ["마피아"] },
-              },
-              { attack: 1, health: 1 },
-            ),
-          ],
-        }));
+        return [
+          {
+            trigger: "CARD_ENTERED",
+            sourceZones: ["BOARD"],
+            eventOwner: "SELF",
+            condition: { type: "FIELD_ENTRY_CAUSE", causes: ["SUMMON"] },
+            effects: [
+              fx(
+                "BUFF",
+                {
+                  zone: "BOARD",
+                  owner: "SELF",
+                  selection: "SAME_TARGET",
+                  count: 1,
+                  filter: { tagsAny: ["마피아"] },
+                },
+                { attack: 1, health: 1 },
+              ),
+            ],
+          },
+        ];
       case "f78c73c7-9365-4b74-8e67-760b5c4cc2dc":
         return [
           {

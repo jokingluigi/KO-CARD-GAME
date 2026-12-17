@@ -30,7 +30,7 @@
     "cost": 3,
     "attack": 1,
     "health": 5,
-    "text": "이 카드가 내 필드에 있을 때 필드에 '마피아' 태그가 있는 카드들이 생성 혹은 소환될 때 그 카드들에게 +1/+1을 부여합니다.",
+    "text": "이 카드가 내 필드에 있을 때 내 필드에 '마피아' 태그가 있는 카드들이 생성 혹은 소환될 때 그 카드들에게 +1/+1을 부여합니다.",
     "rarity": "EPIC",
     "keywords": [],
     "tags": [
@@ -40,7 +40,7 @@
     "isToken": false,
     "isChampionToken": false,
     "status": "PUBLISHED",
-    "version": 4,
+    "version": 5,
     "effectId": null,
     "effectConfig": {}
   },

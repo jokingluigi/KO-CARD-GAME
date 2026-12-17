@@ -1,0 +1,288 @@
+[
+  {
+    "id": "56223c21-1970-49b4-bfd1-faa08680b587",
+    "name": "고양이",
+    "cardType": "WRESTLER",
+    "cost": 3,
+    "attack": 1,
+    "health": 5,
+    "text": "이 카드가 내 필드에 있을 때 내 필드에 '마피아' 태그가 있는 카드들이 생성 혹은 소환될 때 그 카드들에게 +1/+1을 부여합니다.",
+    "rarity": "EPIC",
+    "keywords": [],
+    "tags": [
+      "마피아",
+      "레이디"
+    ],
+    "isToken": false,
+    "isChampionToken": false,
+    "status": "PUBLISHED",
+    "version": 5,
+    "effectId": null,
+    "effectConfig": {}
+  },
+  {
+    "id": "cb226840-3d8d-4c2c-a596-acb886fdb2d5",
+    "name": "고통 수집가",
+    "cardType": "WRESTLER",
+    "cost": 3,
+    "attack": 0,
+    "health": 4,
+    "text": "이 카드가 필드에 있을 때 아군 선수 카드 혹은 챔피언이 데미지를 입을 때마다 이 카드의 공격력이 1 증가합니다.",
+    "rarity": "NORMAL",
+    "keywords": [],
+    "tags": [
+      "빌런"
+    ],
+    "isToken": false,
+    "isChampionToken": false,
+    "status": "PUBLISHED",
+    "version": 5,
+    "effectId": null,
+    "effectConfig": {}
+  },
+  {
+    "id": "862936b1-9a54-494e-88d1-b0ffbde83528",
+    "name": "나토마토(에스페란사)",
+    "cardType": "WRESTLER",
+    "cost": 6,
+    "attack": 4,
+    "health": 6,
+    "text": "이 카드가 필드에 있다면 아군의 업그레이드 효과가 발동할 때 비용이 들지 않습니다.\n이 카드가 '빌런' 태그를 가진 카드를 공격하면 필드에 있는 모든 '히어로' 태그를 가진 카드에게 +1/+1을 부여합니다.",
+    "rarity": "LEGENDARY",
+    "keywords": [
+      "SURPRISE"
+    ],
+    "tags": [
+      "히어로",
+      "슈퍼스타"
+    ],
+    "isToken": false,
+    "isChampionToken": false,
+    "status": "PUBLISHED",
+    "version": 15,
+    "effectId": null,
+    "effectConfig": {}
+  },
+  {
+    "id": "6dd8a678-e2fc-45a2-9bd6-831d7a990333",
+    "name": "드루이드",
+    "cardType": "WRESTLER",
+    "cost": 3,
+    "attack": 0,
+    "health": 3,
+    "text": "턴 종료:내 필드에 있는 선수 카드들의 체력을 1 증가시킵니다.",
+    "rarity": "NORMAL",
+    "keywords": [],
+    "tags": [],
+    "isToken": false,
+    "isChampionToken": false,
+    "status": "PUBLISHED",
+    "version": 4,
+    "effectId": null,
+    "effectConfig": {}
+  },
+  {
+    "id": "0ee31b68-9c4a-434f-a17b-01294e9cdf71",
+    "name": "마도카와",
+    "cardType": "WRESTLER",
+    "cost": 3,
+    "attack": 3,
+    "health": 4,
+    "text": "이 카드가 필드에 있을 때 아군 선수 카드가 주는 데미지가 1 증가하지만, 자신을 제외한 아군 전체가 받는 데미지가 1 증가합니다.",
+    "rarity": "EPIC",
+    "keywords": [],
+    "tags": [
+      "빌런",
+      "레이디",
+      "KO"
+    ],
+    "isToken": false,
+    "isChampionToken": false,
+    "status": "PUBLISHED",
+    "version": 16,
+    "effectId": null,
+    "effectConfig": {}
+  },
+  {
+    "id": "6cc900a9-b1b6-4b83-b777-353d5c985b8f",
+    "name": "마왕 벨모르트",
+    "cardType": "WRESTLER",
+    "cost": 7,
+    "attack": 3,
+    "health": 3,
+    "text": "등장:선수 카드 1장을 파괴합니다.\n이 카드가 필드에 있을 때 선수 카드가 파괴되면 +2/+2를 얻습니다.",
+    "rarity": "LEGENDARY",
+    "keywords": [
+      "DEFENSE"
+    ],
+    "tags": [
+      "군주",
+      "빌런",
+      "레이디"
+    ],
+    "isToken": false,
+    "isChampionToken": false,
+    "status": "PUBLISHED",
+    "version": 20,
+    "effectId": null,
+    "effectConfig": {}
+  },
+  {
+    "id": "34ba511c-0479-4fe2-bf7b-48ad1798859d",
+    "name": "마왕 벨모르트(강림)",
+    "cardType": "WRESTLER",
+    "cost": 7,
+    "attack": 6,
+    "health": 6,
+    "text": "이 카드가 필드에 있을 때 선수 카드가 리타이어될 시 리타이어시키지 않고 파괴시킵니다.\n이 카드가 필드에 있을 때 선수 카드가 파괴되면 상대 챔피언에게 1 데미지를 줍니다.",
+    "rarity": "CHAMPION",
+    "keywords": [
+      "IMMUNE"
+    ],
+    "tags": [
+      "군주",
+      "빌런"
+    ],
+    "isToken": true,
+    "isChampionToken": true,
+    "status": "PUBLISHED",
+    "version": 24,
+    "effectId": null,
+    "effectConfig": {
+      "effectText": "이 카드가 필드에 있을 때 선수 카드가 리타이어될 시 리타이어 시키지 않고 파괴시킵니다.\n이 카드가 필드에 있을 때 선수 카드가 파괴되면 상대 챔피언에게 2 데미지를 줍니다."
+    }
+  },
+  {
+    "id": "468d3f15-6535-4958-bf86-cd4ced77c272",
+    "name": "보안관 그레이브",
+    "cardType": "WRESTLER",
+    "cost": 3,
+    "attack": 2,
+    "health": 5,
+    "text": "이 카드가 필드에 있을 때 '수배'가 걸려있는 선수는 피격 당할 때 1 데미지를 추가로 입습니다.",
+    "rarity": "EPIC",
+    "keywords": [],
+    "tags": [
+      "레이디",
+      "헌터"
+    ],
+    "isToken": false,
+    "isChampionToken": false,
+    "status": "DISABLED",
+    "version": 27,
+    "effectId": null,
+    "effectConfig": {}
+  },
+  {
+    "id": "3fef0a3f-93c9-477c-a958-2f26af360104",
+    "name": "카르자엘, 파괴의 천사",
+    "cardType": "WRESTLER",
+    "cost": 6,
+    "attack": 3,
+    "health": 3,
+    "text": "등장:필드에 있는 아군 선수를 하나 선택해서 +2/+2를 부여하고 '파괴의 사자'로 임명합니다! 그 카드에게 다음과 같은 효과를 부여합니다.\n파괴의 사자:이 카드가 상대 선수 카드를 리타이어시킬 때 리타이어시키지 않고 파괴시킵니다. 이 카드가 있을 때 필드에서 선수 카드가 파괴될 때마다 이 카드는 +1/+1을 얻습니다.",
+    "rarity": "LEGENDARY",
+    "keywords": [
+      "IMMUNE"
+    ],
+    "tags": [
+      "천사",
+      "빌런"
+    ],
+    "isToken": false,
+    "isChampionToken": false,
+    "status": "PUBLISHED",
+    "version": 20,
+    "effectId": null,
+    "effectConfig": {}
+  },
+  {
+    "id": "latest-wrestler-7",
+    "name": "팬텀워커",
+    "cardType": "WRESTLER",
+    "cost": 3,
+    "attack": 3,
+    "health": 2,
+    "text": "등장:내 손과 필드에 있는 '스트리트' 태그가 달려있는 모든 아군 카드들에게 +1/+1을 부여합니다.",
+    "rarity": "EPIC",
+    "keywords": [
+      "RUSH"
+    ],
+    "tags": [
+      "스트리트",
+      "KO"
+    ],
+    "isToken": false,
+    "isChampionToken": false,
+    "status": "PUBLISHED",
+    "version": 14,
+    "effectId": null,
+    "effectConfig": {}
+  },
+  {
+    "id": "cb18bb12-107d-4eaa-8c43-5dce24a4cec7",
+    "name": "피 스타 세븐 & 만드릴쿤",
+    "cardType": "WRESTLER",
+    "cost": 3,
+    "attack": 3,
+    "health": 4,
+    "text": "등장:필드에 있는 'KO' 태그가 있는 선수 카드들의 공격력을 1 증가시킵니다.(L)/\n등장:내 손패에 있는 'KO' 태그가 있는 선수 카드들의 공격력을 1 증가시킵니다.(R)",
+    "rarity": "EPIC",
+    "keywords": [],
+    "tags": [
+      "KO"
+    ],
+    "isToken": false,
+    "isChampionToken": false,
+    "status": "DISABLED",
+    "version": 35,
+    "effectId": null,
+    "effectConfig": {}
+  },
+  {
+    "id": "43664a08-f13d-4b43-8f4a-ce70d4d1ec4b",
+    "name": "헌터 협회장",
+    "cardType": "WRESTLER",
+    "cost": 4,
+    "attack": 1,
+    "health": 5,
+    "text": "이 카드가 필드에 있을 때 '헌터' 태그가 있는 카드들을 내면 해당 카드에게 +1/+1을 부여합니다.",
+    "rarity": "EPIC",
+    "keywords": [
+      "DEFENSE"
+    ],
+    "tags": [
+      "헌터"
+    ],
+    "isToken": false,
+    "isChampionToken": false,
+    "status": "DISABLED",
+    "version": 24,
+    "effectId": null,
+    "effectConfig": {}
+  },
+  {
+    "id": "0710e9b3-a8ef-4f09-9e63-c0b872c18068",
+    "name": "헬뻑",
+    "cardType": "WRESTLER",
+    "cost": 3,
+    "attack": 3,
+    "health": 5,
+    "text": "이 카드가 필드에 있을 때 선수 카드가 소환되거나 등장하면 그 카드에게 1 데미지를 줍니다.",
+    "rarity": "EPIC",
+    "keywords": [
+      "DEFENSE"
+    ],
+    "tags": [
+      "빌런",
+      "레이디",
+      "KO"
+    ],
+    "isToken": false,
+    "isChampionToken": false,
+    "status": "PUBLISHED",
+    "version": 12,
+    "effectId": null,
+    "effectConfig": {}
+  }
+]
