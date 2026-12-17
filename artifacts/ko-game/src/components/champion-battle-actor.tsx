@@ -287,10 +287,19 @@ export function ChampionBattleActor({
       original,
     ],
   );
-  // A sprite that failed to load is retried a few times (slow phone networks drop images); it must not
-  // leave the champion on its portrait for the rest of the match.
+  // 통신 오류로 일러스트를 대신 보여 줘도 스프라이트 복구를 중단하지 않는다.
   const retries = useRef(new Map<string, number>());
-  useEffect(() => { retries.current.clear(); }, [state.gameId, identity]);
+  const retryTimers=useRef(new Set<ReturnType<typeof setTimeout>>());
+  useEffect(() => {
+    retries.current.clear();
+    return()=>{for(const timer of retryTimers.current)clearTimeout(timer);retryTimers.current.clear();};
+  }, [state.gameId, identity]);
+  // 네트워크가 돌아오거나 화면을 다시 열면, 재시도 횟수를 다 쓴 그림도 복구한다.
+  useEffect(()=>{
+    const retry=()=>{if(document.hidden||navigator.onLine===false)return;setFailed(old=>old.size?new Set():old);};
+    window.addEventListener('online',retry);window.addEventListener('focus',retry);document.addEventListener('visibilitychange',retry);
+    return()=>{window.removeEventListener('online',retry);window.removeEventListener('focus',retry);document.removeEventListener('visibilitychange',retry);};
+  },[state.gameId,identity]);
 
   const selectedRaw = candidates.find((c) => !failed.has(c.url));
   const [loaded, setLoaded] = useState({ id: "", url: "", sprite: false });
@@ -358,9 +367,15 @@ export function ChampionBattleActor({
         .catch(() => {
           if (cancelled) return;
           setFailed((old) => new Set([...old, url]));
-          const tries = (retries.current.get(url) ?? 0) + 1;
+          const tries = Math.min(8,(retries.current.get(url) ?? 0) + 1);
           retries.current.set(url, tries);
-          if (tries <= 4) window.setTimeout(() => setFailed((old) => { if (!old.has(url)) return old; const next = new Set(old); next.delete(url); return next; }), 800 * tries * tries);
+          // 영구히 일러스트에 머무르지 않게 간격을 늘려 재시도한다. 숨긴 탭·오프라인에서는 요청을 만들지 않는다.
+          const timer=setTimeout(()=>{
+            retryTimers.current.delete(timer);
+            if(document.hidden||navigator.onLine===false)return;
+            setFailed(old=>{if(!old.has(url))return old;const next=new Set(old);next.delete(url);return next;});
+          },Math.min(10000,800*tries*tries));
+          retryTimers.current.add(timer);
         });
     }
     return () => {
@@ -370,7 +385,11 @@ export function ChampionBattleActor({
   useEffect(() => {
     const frames=[...(appearance.config?spriteFrames({...appearance.config,finishers:undefined}):[]),...(appearance.portraitFrame?[appearance.portraitFrame]:[])];
     const originals=new Map(frames.map(frame=>[sizedImage(frame.url,spriteW.current),frame.url]));
-    return warmImagesInBackground([...originals.keys()],url=>decoded.current.add(originals.get(url)!),url=>decoded.current.has(originals.get(url)!));
+    return warmImagesInBackground([...originals.keys()],url=>{
+      const original=originals.get(url)!;decoded.current.add(original);
+      // 백그라운드에서 나중에 성공해도 실패 목록에 남아 있으면 계속 일러스트를 선택하던 문제.
+      setFailed(old=>{if(!old.has(original))return old;const next=new Set(old);next.delete(original);return next;});
+    },url=>decoded.current.has(originals.get(url)!));
   }, [state.gameId, identity, config ? JSON.stringify(config) : ""]);
   const fallbackDisplay =
     displayUrl && !displayFrame ? appearance.display(displayUrl) : undefined;
