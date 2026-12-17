@@ -657,6 +657,16 @@ function sourceInState(state: GameState, id: string): CardInstance | undefined {
     .find((card) => card.instanceId === id);
 }
 
+/** 소멸한 주문도 진행 중인 효과의 출처로는 남는다. 대상 선택 후보에는 넣지 않는다. */
+function techniqueInResolution(state: GameState, id: string): { playerId: string; card: CardInstance } | undefined {
+  for (let frame = state.targetingState; frame; frame = frame.continuation) {
+    if (frame.sourceCard?.instanceId === id && frame.sourceCard.cardType === 'TECHNIQUE') {
+      return { playerId: frame.playerId, card: frame.sourceCard };
+    }
+  }
+  return undefined;
+}
+
 function queuedEffectCardEffect(effect: QueuedStructuredEffect): Extract<CardEffect, { type: 'STRUCTURED' }> {
   return {
     type: 'STRUCTURED',
@@ -4112,7 +4122,7 @@ export function resolveQueuedEffectsForPlayedTechnique(
       (pending) => !consumed.has(pending),
     ),
   };
-  const sourceCard = sourceInState(next, cardInstanceId);
+  const sourceCard = sourceInState(next, cardInstanceId) ?? techniqueInResolution(next, cardInstanceId)?.card;
   if (!sourceCard) return next;
   for (const pending of queued) {
     next = applyEffect(next, playerId, sourceCard, {
@@ -4261,8 +4271,17 @@ export function resolveTriggeredAbilities(
         const event=index>=0?state.events[index]:undefined;
         const sourceId=event?.source?.type==='CARD'?event.source.cardInstanceId:undefined;
         const owner=state.players.find(p=>p.id===playerId);
-        const cause=owner&&[...owner.board,...owner.hand,...owner.deck,...owner.graveyard,...owner.removedFromGame].find(c=>c?.instanceId===sourceId);
-        if(!cause||cause.definitionId!==condition.definitionId)return false;
+        const resolving = sourceId ? techniqueInResolution(state, sourceId) : undefined;
+        const cause=owner&&([...owner.board,...owner.hand,...owner.deck,...owner.graveyard,...owner.removedFromGame].find(c=>c?.instanceId===sourceId)
+          ?? (resolving?.playerId===playerId ? resolving.card : undefined));
+        // 핀폴 보상까지 끝나 진행 프레임이 닫혀도 사용 기록은 실제 주문의 정체를 유지한다.
+        // 부모 효과의 sourceContext를 쓰면 다른 카드의 데미지를 사냥으로 오인할 수 있다.
+        let played: GameEvent | undefined;
+        if (sourceId && !cause) for (let i = index - 1; i >= 0; i--) {
+          const e = state.events[i]!;
+          if (e.type==='CARD_PLAYED' && e.cardType==='TECHNIQUE' && e.cardInstanceId===sourceId && e.playerId===playerId) { played=e; break; }
+        }
+        if((cause?.definitionId??played?.cardDefinitionId)!==condition.definitionId)return false;
       }
       if (condition.type === 'REMOVED_TARGET_KEYWORD' && (!options.removedTarget || !getActiveCardKeywords(options.removedTarget).includes(condition.keyword)))return false;
       if (condition.type === 'BASE_COST_GTE' && (options.baseCost ?? 0) < condition.amount) return false;
@@ -4406,10 +4425,12 @@ export function resolveCardRetiredListeners(
   if(retirementIndex>=0 && !isCounterattackRetirement(state,retirementIndex)){
     const event=state.events[retirementIndex]!;
     const sourceId=event.source?.type==='CARD'?event.source.cardInstanceId:undefined;
-    // Cast techniques are already in the graveyard while their damage resolves.
+    // 사용한 주문은 소멸하므로 직렬화된 진행 프레임에서 출처를 찾는다.
+    // 이전 버전에서 저장한 진행 중 경기는 묘지 출처도 계속 읽는다.
+    const resolving = sourceId ? techniqueInResolution(state, sourceId) : undefined;
     const sourceCards = (p: GameState['players'][number]) => [...p.board, ...p.graveyard.filter(c => c.cardType === 'TECHNIQUE')];
-    const killerOwner=state.players.find(p=>p.id!==playerId && sourceCards(p).some(c=>c?.instanceId===sourceId));
-    const killer=killerOwner && sourceCards(killerOwner).find(c=>c?.instanceId===sourceId);
+    const killerOwner=state.players.find(p=>p.id!==playerId && (sourceCards(p).some(c=>c?.instanceId===sourceId) || resolving?.playerId===p.id));
+    const killer=killerOwner && (sourceCards(killerOwner).find(c=>c?.instanceId===sourceId) ?? resolving?.card);
     const key=`causal-retire:${retirementIndex}:${sourceId}`;
     if(killerOwner&&killer && !state.consumedNewCardEventKeys?.includes(key)){
       state={...state,consumedNewCardEventKeys:[...(state.consumedNewCardEventKeys??[]),key]};

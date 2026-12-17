@@ -5,7 +5,6 @@ import {
   resolveQueuedEffectsForPlayedTechnique,
 } from "../effects/effect-engine";
 import { resolveCommittedTechnique } from "../engine/resolve-technique";
-import { resetCardForGraveyard } from "../cards/zone-state";
 import type { ChampionQuest, FinisherChoice, FinisherReward } from "./types";
 import type { GameState } from "../types/game-state";
 import { generateCardInstance } from "../cards/generation";
@@ -79,14 +78,7 @@ function resolvePreparedFinisherCasts(state: GameState): GameState {
     if (!owner || owner.health <= 0) continue;
     next = {
       ...next,
-      players: next.players.map((p) =>
-        p.id === owner.id
-          ? {
-              ...p,
-              graveyard: [...p.graveyard, resetCardForGraveyard(pending.card)],
-            }
-          : p,
-      ),
+      // 자동 사용한 피니셔 주문도 일반 주문과 같이 소멸한다.
       events: [
         ...next.events,
         {
@@ -126,12 +118,7 @@ function resolvePreparedFinisherCasts(state: GameState): GameState {
       owner.id,
       pending.card.instanceId,
     );
-    const source =
-      next.players
-        .find((p) => p.id === owner.id)
-        ?.graveyard.find((c) => c.instanceId === pending.card.instanceId) ??
-      pending.card;
-    next = resolveCommittedTechnique(next, owner.id, source, false);
+    next = resolveCommittedTechnique(next, owner.id, pending.card, false);
     if (next.targetingState?.finisherAutoCast)
       next = resolvePendingEffects(next);
   }

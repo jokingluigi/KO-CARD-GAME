@@ -152,7 +152,7 @@ test("instant mode casts without base gold or entering hand and preserves full h
   assert.equal(n.players[1].health, 16);
   assert.equal(
     n.players[0].graveyard.filter((c) => c.definitionId === spell.id).length,
-    1,
+    0,
   );
   assert.equal(n.targetingState, undefined);
   assert.equal(n.pendingFinisherCasts, undefined);
@@ -168,6 +168,20 @@ test("instant casts on the opponent turn and does not transfer turn ownership", 
   const n = complete(s);
   assert.equal(n.activePlayerId, "player-2");
   assert.equal(n.players[1].health, 16);
+});
+
+test("자동 피니셔가 소멸해도 다음 주문 예약 효과는 한 번 적용된다", () => {
+  const s = setup("CAST");
+  s.pendingCardEffects = [{
+    playerId: 'player-1', sourceInstanceId: 'reservation-source',
+    trigger: 'NEXT_TECHNIQUE_PLAYED', effect: { action: 'ADD_GOLD', values: { amount: 2 } },
+  }];
+  const n = complete(s);
+  assert.equal(n.players[0].currentGold, 2);
+  assert.equal(n.players[0].graveyard.length, 0);
+  assert.equal(n.players[1].health, 16);
+  assert.equal(n.pendingCardEffects?.length, 0);
+  assert.equal(complete(n).players[0].currentGold, 2);
 });
 test("targeted instant finisher uses mandatory selection; opponent and duplicate selections fail", () => {
   const s = setup("CAST");
@@ -256,7 +270,7 @@ test("no valid instant target does not leave an impossible selector", () => {
   };
   const n = complete(s);
   assert.equal(n.targetingState, undefined);
-  assert.equal(n.players[0].graveyard.length, 1);
+  assert.equal(n.players[0].graveyard.length, 0);
   assert.equal(n.players[0].currentGold, 0);
 });
 test("different prepared options keep independent card and delivery settings; selected instant locks the others", () => {

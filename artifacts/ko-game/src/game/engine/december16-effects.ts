@@ -104,7 +104,7 @@ export function applyDecember16Effect(
       return generate(destroyed, cost);
     }
     case "EMERGENCY_SUPPLIES": {
-      // 첫 생성으로 손패가 늘기 전에 조건을 확정한다. 주문 사용 비용·묘지 이동은 이미 확정된 시점이다.
+      // 첫 생성으로 손패가 늘기 전에 조건을 확정한다. 주문 사용 비용·손패에서의 소멸은 이미 확정된 시점이다.
       const count = owner.hand.length <= 3 || owner.deck.length <= 3 ? 3 : 1,
         candidates = pool(state);
       if (!candidates.length) return state;
@@ -167,7 +167,7 @@ export function applyDecember16Effect(
       return null;
   }
 }
-/** 첫 제거 이벤트를 한 번만 처리한다. 주문이 묘지에 있어도 유지되며 소멸·반환은 패배로 세지 않는다. */
+/** 첫 제거 이벤트를 한 번만 처리한다. 사용한 주문이 소멸해도 유지되며 표적의 소멸·반환은 패배로 세지 않는다. */
 export function resolveDuelWagers(
   state: GameState,
   run: (

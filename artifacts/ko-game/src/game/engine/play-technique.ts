@@ -6,7 +6,6 @@ import type { CardInstanceId } from '../cards/types';
 import { hasMandatoryPlayerChoice, resolveQueuedEffectsForPlayedTechnique } from '../effects/effect-engine';
 import type { GameState } from '../types/game-state';
 import { validateCurrentPlayer } from './turn-system';
-import { resetCardForGraveyard } from '../cards/zone-state';
 import { processChampionQuestEvents } from '../champions/quests';
 
 /** Plays a technique only when it is directly cast from the player's hand. */
@@ -48,7 +47,8 @@ export function playTechniqueFromHand(
     players: queuedState.players.map((candidate) => candidate.id !== playerId ? candidate : {
       ...candidate, currentGold: candidate.currentGold - queuedCard.currentCost,
       hand: candidate.hand.filter((entry) => entry.instanceId !== cardInstanceId),
-       graveyard: [...candidate.graveyard, resetCardForGraveyard(queuedCard)],
+      // 사용한 주문은 소멸한다. 효과 진행에 필요한 출처는 선택 프레임의
+      // sourceCard로 보존하며, 묘지나 제거 카드 보관 영역에는 넣지 않는다.
     }),
     events: [...queuedState.events, { type: 'GOLD_CHANGED', playerId, amount: -queuedCard.currentCost, reason: 'CARD_COST' }, { type: 'CARD_PLAYED', cardDefinitionId: card.definitionId, playerId, cardInstanceId, cardType: card.cardType,
       source: { type: 'PLAYER', playerId }, target: { type: 'CARD', cardInstanceId }, reason: 'PLAY_FROM_HAND',

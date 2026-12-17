@@ -1,4 +1,5 @@
 import {battlefieldDefinition} from '../game/engine/battlefield';
+import { generateCardInstance } from '../game/cards/generation';
 import {
   getCardDefinition,
   type CardInstance,
@@ -66,6 +67,27 @@ export function playerLabel(
   return playerId === viewerPlayerId ? "나" : "상대";
 }
 
+// 로그용 공개 기록일 뿐 실제 묘지·대상 선택에는 돌아가지 않는다.
+const disclosedHistoryCache = new WeakMap<GameState, Map<string, { definitionId: string; card?: CardInstance }>>();
+function disclosedHistoryCard(state: GameState, id: string): CardInstance | null {
+  let cards = disclosedHistoryCache.get(state);
+  if (!cards) {
+    cards = new Map();
+    for (const event of state.events) {
+      if (!['CARD_PLAYED', 'ENTER_FIELD', 'CARD_REVEALED'].includes(event.type) || !event.cardInstanceId) continue;
+      const definitionId = event.cardDefinitionId ?? event.revealedCard?.definitionId;
+      if (definitionId) cards.set(event.cardInstanceId, { definitionId });
+    }
+    disclosedHistoryCache.set(state, cards);
+  }
+  const record = cards.get(id);
+  if (record && !record.card) {
+    const definition = state.cardPool?.find(d => d.id === record.definitionId) ?? getCardDefinition(record.definitionId);
+    if (definition) record.card = generateCardInstance(definition, { instanceId: id });
+  }
+  return record?.card ?? null;
+}
+
 export function visibleHistoryCard(
   state: GameState,
   id: string | undefined,
@@ -81,7 +103,7 @@ export function visibleHistoryCard(
       ...p.removedFromGame,
     ].some((c) => c?.instanceId === id),
   );
-  if (!owner) return null;
+  if (!owner) return disclosedHistoryCard(state, id);
   const publicZone = [
     ...owner.board,
     ...owner.graveyard,

@@ -137,7 +137,7 @@ test('technique PRE_COMMIT probes a clone, cancel is canonical no-op, confirm co
   assert.equal(confirmed.success, true);
   assert.equal(confirmed.state.players[0].currentGold, 1);
   assert.equal(confirmed.state.players[0].hand.length, 0);
-  assert.equal(confirmed.state.players[0].graveyard.length, 1);
+  assert.equal(confirmed.state.players[0].graveyard.length, 0);
   assert.equal(confirmed.state.players[1].board[0]?.currentHealth, 1);
   assert.equal(confirmed.state.events.filter((event) => event.type === 'CARD_PLAYED').length, 1);
 });
@@ -185,7 +185,7 @@ test('optional PRE_COMMIT cancel abandons the action and empty optional choices 
   assert.equal(noTargetAction.state.targetingState, undefined);
   assert.equal(noTargetAction.state.players[0].currentGold, 2);
   assert.equal(noTargetAction.state.players[0].hand.length, 0);
-  assert.equal(noTargetAction.state.players[0].graveyard.length, 1);
+  assert.equal(noTargetAction.state.players[0].graveyard.length, 0);
   assert.equal(
     getLegalActions(noTargetAction.state, 'player-1').some((action) => action.type === 'CANCEL_EFFECT_TARGET'),
     false,

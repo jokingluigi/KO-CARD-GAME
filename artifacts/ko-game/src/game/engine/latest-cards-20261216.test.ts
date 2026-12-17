@@ -526,7 +526,7 @@ test("긴급 문자 조달의 감소 비용 최소값은 1이며 실제 주문 �
   );
 });
 
-test("실제 듀얼 주문 사용 후 묘지에 있는 출처로도 첫 리타이어 판정을 한 번 유지한다", () => {
+test("실제 듀얼 주문 사용 후 출처가 소멸해도 첫 리타이어 판정을 한 번 유지한다", () => {
   const { s, source } = setup("듀얼");
   s.players[0].board[0] = null;
   s.players[0].hand = [{ ...source, boardSlot: null }];
@@ -543,7 +543,7 @@ test("실제 듀얼 주문 사용 후 묘지에 있는 출처로도 첫 리타�
   assert.ok(played.success);
   assert.equal(played.state.players[0].currentGold, 18);
   assert.ok(
-    played.state.players[0].graveyard.some(
+    !played.state.players[0].graveyard.some(
       (c) => c.instanceId === source.instanceId,
     ),
   );

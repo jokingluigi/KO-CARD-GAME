@@ -2,7 +2,10 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createInitialGameState } from '../game/engine/create-initial-game-state';
 import { TEST_CARD_DEFINITIONS } from '../game/cards/test-cards';
-import { eventTitle, historyEvents } from './action-history-utils';
+import { eventTitle, historyEvents, visibleHistoryCard } from './action-history-utils';
+import { generateCardInstance } from '../game/cards/generation';
+import { executeAction } from '../game/actions/engine-actions';
+import type { CardDefinition } from '../game/cards/types';
 
 test('피해 기록은 공격자, 대상, 실제 피해량을 보여준다', () => {
   const state = createInitialGameState();
@@ -94,4 +97,35 @@ test('N: 사라진 토큰의 소환 기록도 실제 이름과 챔피언 능력 
   }, owner.id);
   assert.doesNotMatch(title, /알 수 없는 카드/);
   assert.match(title, new RegExp(`소환 \\(${champion.name} 고유 능력\\)`));
+});
+
+test('사용 후 소멸한 주문의 이름·썸네일·데미지 출처는 양쪽 로그에 그대로 남는다', () => {
+  const definition: CardDefinition = {
+    id: 'history-spell', name: '로그 검증 주문', cardType: 'TECHNIQUE', cost: 1,
+    attack: 0, health: 0, keywords: [], rulesText: '상대 챔피언에게 1 데미지',
+    abilities: [{ trigger: 'ACTIVE', effects: [{ type: 'STRUCTURED', action: 'DAMAGE', target: { zone: 'PLAYER', owner: 'ENEMY', selection: 'SELF', count: 1 }, values: { amount: 1 } }] }],
+  };
+  const s = createInitialGameState(undefined, [definition]);
+  s.status = 'IN_PROGRESS'; s.activePlayerId = 'player-1'; s.turn = 3;
+  s.players[0].currentGold = 5;
+  s.players[0].hand = [generateCardInstance(definition, { instanceId: 'consumed' })];
+  const result = executeAction(s, { type: 'PLAY_TECHNIQUE', playerId: 'player-1', cardInstanceId: 'consumed' });
+  assert.ok(result.success);
+  for (const viewer of ['player-1', 'player-2']) {
+    const card = visibleHistoryCard(result.state, 'consumed', viewer);
+    assert.equal(card?.definitionId, definition.id);
+    assert.equal(eventTitle(result.state, result.state.events.find(e => e.type === 'CARD_PLAYED')!, viewer), '로그 검증 주문 플레이');
+    assert.match(eventTitle(result.state, result.state.events.find(e => e.type === 'DAMAGE_DEALT')!, viewer), /^로그 검증 주문 →/);
+  }
+  assert.equal(result.state.players[0].graveyard.length, 0);
+});
+
+test('공개하지 않고 생성·드로우된 카드의 정의는 로그 복원으로 상대에게 드러나지 않는다', () => {
+  const s = createInitialGameState();
+  const definition = TEST_CARD_DEFINITIONS[0];
+  s.events = [
+    { type: 'CARD_GENERATED', playerId: 'player-2', cardInstanceId: 'hidden-generated', cardDefinitionId: definition.id },
+    { type: 'CARD_DRAWN', playerId: 'player-2', cardInstanceId: 'hidden-drawn', cardDefinitionId: definition.id },
+  ];
+  for (const id of ['hidden-generated', 'hidden-drawn']) assert.equal(visibleHistoryCard(s, id, 'player-1'), null);
 });

@@ -17,7 +17,7 @@ const target=(owner:'SELF'|'ENEMY')=>({zone:'BOARD' as const,owner,selection:'AL
 for(const trigger of ['ACTIVE','ENTER_FIELD'] as const) {
  test(`${trigger} spell deals damage once and pays/removes exactly one card`,()=>{
   const s=play(setup([{type:'STRUCTURED',action:'DAMAGE',target:target('ENEMY'),values:{amount:3}}],trigger));
-  assert.equal(s.players[1].board[0]!.currentHealth,3);assert.equal(s.players[0].currentGold,4);assert.equal(s.players[0].hand.length,0);assert.equal(s.players[0].graveyard.filter(c=>c.instanceId==='spell').length,1);assert.equal(executeAction(s,{type:'PLAY_TECHNIQUE',playerId:'player-1',cardInstanceId:'spell'}).success,false);
+  assert.equal(s.players[1].board[0]!.currentHealth,3);assert.equal(s.players[0].currentGold,4);assert.equal(s.players[0].hand.length,0);assert.equal(s.players[0].graveyard.filter(c=>c.instanceId==='spell').length,0);assert.equal(executeAction(s,{type:'PLAY_TECHNIQUE',playerId:'player-1',cardInstanceId:'spell'}).success,false);
  });
 }
 test('heal caps at max HP and buff applies only to intended side',()=>{
