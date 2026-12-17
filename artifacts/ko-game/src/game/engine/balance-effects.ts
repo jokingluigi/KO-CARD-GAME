@@ -1,3 +1,4 @@
+import {applyDecember16Effect} from './december16-effects';
 import {hasCardTag,matchesCardTagFilter} from '../cards/tags';
 import {hasVacantBoardSlot} from './board-capacity';
 import {applyDecember10Effect} from './december10-effects';
@@ -17,6 +18,7 @@ import { addCardsToHand } from "./hand-addition";
 import { createDeterministicRandom } from "../random/random";
 import { currentChampionAbility } from "../champions/types";
 export type BalanceOperation =
+  | "ERASE_OTHER_WRESTLERS" | "GENERATE_REMAINING_GOLD_COST" | "DESTROY_HAND_UPCOST" | "EMERGENCY_SUPPLIES" | "MARK_DUEL"
   | "BUFF_TAG_ATTACK_PAIR"
   | "DRAW_HIGHEST_RARITY"
   | "SHUFFLE_ENEMY_CARD"
@@ -196,6 +198,7 @@ export function applyBalanceEffect(
 ): GameState | null {
   const c = effect.values?.balance;
   if (!c) return null;
+  const december16=applyDecember16Effect(state,playerId,source,effect,ids,context,run);if(december16!==null)return december16;
   const latest=applyDecember10Effect(state,playerId,source,effect,ids,context,run);if(latest!==null)return latest;
   const owner = state.players.find((p) => p.id === playerId);
   if (!owner) return state;
@@ -565,7 +568,7 @@ export function applyBalanceEffect(
       });
       const grant: CardDefinition = {
         id: "granted-messenger:" + String(c.kind),
-        name: c.kind === "DARK" ? "어둠의 기사" : c.kind==='KNOWLEDGE'?'지식의 기사':'파괴의 기사',
+        name: c.kind === "DARK" ? "어둠의 기사" : String(c.kind).startsWith('KNOWLEDGE')?'지식의 기사':'파괴의 기사',
         cardType: "WRESTLER",
         isToken: true,
         isChampionToken: false,
@@ -596,7 +599,10 @@ export function applyBalanceEffect(
                   ],
                 },
               ]
-            : c.kind==='KNOWLEDGE' ? [
+            : c.kind==='KNOWLEDGE_GENERATE' ? [
+                {trigger:'SELF_ATTACK',effects:[fx('GENERATE',{zone:'HAND',owner:'SELF',selection:'RANDOM',randomScope:'STANDARD',count:1},{count:1,destination:'HAND',generatedModifiers:{cost:-1}})]},
+                {trigger:'SELF_ENTERED',effects:[],cardGainGrowth:{attack:1,health:1,generatedOnly:true}},
+              ] : c.kind==='KNOWLEDGE' ? [
                 {trigger:'SELF_ATTACK',effects:[fx('DRAW',undefined,{amount:1})]},
                 {trigger:'SELF_ENTERED',effects:[],cardGainGrowth:{attack:1,health:1}},
               ] : [

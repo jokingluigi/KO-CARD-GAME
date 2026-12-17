@@ -120,6 +120,7 @@ export interface GameState {
   events: GameEvent[];
   pendingCardEffects: PendingCardEffect[];
   pendingDelayedEffects: PendingDelayedEffect[];
+  pendingDuelWagers?: Array<{id:string;playerId:string;sourceCard:CardInstance;registeredEventIndex:number;targets:string[]}>;
   pendingRuleListeners: PendingRuleListener[];
   /** Durable per-player offsets prevent a replayed event suffix from granting quest progress twice. */
   championQuestEventCursorByPlayer?: Record<string, number>;

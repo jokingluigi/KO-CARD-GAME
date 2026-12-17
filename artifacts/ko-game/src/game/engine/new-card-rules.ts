@@ -1,4 +1,4 @@
-import {getActiveCardAbilities} from '../cards/granted-text';
+import {getActiveCardKeywords,getActiveCardAbilities} from '../cards/granted-text';
 import {presentationHealingAfter} from "./presentation-health";
 import type { CardInstance } from '../cards/types';
 import type { NewCardRule } from '../cards/new-card-effects';
@@ -49,7 +49,8 @@ export function healNewCardAware(state:GameState,playerId:string,amount:number,t
 
 /** Incoming vulnerability is a field aura, independent of temporary damage modifiers. */
 export function madokawaIncomingBonus(state:GameState,playerId:string,target?:CardInstance):number {
- return state.players.find(p=>p.id===playerId)?.board.reduce((sum,c)=>{
+ const wanted=target&&getActiveCardKeywords(target).includes('WANTED')?state.players.flatMap(p=>p.board).reduce((sum,c)=>sum+(!c||c.currentHealth<=0||c.isAbilityDisabled?0:getActiveCardAbilities(c).reduce((n,a)=>n+('incomingWantedDamageAura' in a?a.incomingWantedDamageAura??0:0),0)),0):0;
+ return wanted+(state.players.find(p=>p.id===playerId)?.board.reduce((sum,c)=>{
   if(!c || c.instanceId===target?.instanceId || c.isAbilityDisabled)return sum;
   const ability=getActiveCardAbilities(c).find(a=>'incomingDamageAura' in a);
   if(ability && 'incomingDamageAura' in ability && ability.incomingDamageAura){
@@ -58,5 +59,5 @@ export function madokawaIncomingBonus(state:GameState,playerId:string,target?:Ca
   // Old serialized matches retain the previous wrestler-only aura behavior.
   const text=c.grantedText?.rulesText ?? state.cardPool?.find(d=>d.id===c.definitionId)?.rulesText ?? '';
   return sum+(target && hasNewCardRule(c,'마도카와') && /받는\s*데미지가/u.test(text) ? Number(text.match(/받는\s*데미지가\s*(\d+)/u)?.[1] ?? 0):0);
- },0) ?? 0;
+ },0) ?? 0);
 }

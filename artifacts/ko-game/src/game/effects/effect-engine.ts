@@ -1,3 +1,4 @@
+import {resolveDuelWagers} from '../engine/december16-effects';
 import {isVariableTargetSelection} from './target-selection';
 import {activeBattlefieldEffect} from '../engine/battlefield';
 import {hasVacantBoardSlot, firstVacantBoardSlot} from '../engine/board-capacity';
@@ -1391,13 +1392,13 @@ function setLastTargetIds(state: GameState, ids: string[]): GameState {
 }
 
 /** Board grants react only to successful draws or newly generated hand arrivals. */
-export function resolveCardGainGrowth(state:GameState,playerId:string):GameState {
+export function resolveCardGainGrowth(state:GameState,playerId:string,kind:'DRAW'|'GENERATE'='DRAW'):GameState {
  let next=state;
  const ids=state.players.find(p=>p.id===playerId)?.board.flatMap(c=>c?[c.instanceId]:[])??[];
  for(const id of ids){
   const live=next.players.find(p=>p.id===playerId)?.board.find(c=>c?.instanceId===id);
   if(!live||live.isAbilityDisabled||live.currentHealth<=0)continue;
-  for(const ability of getActiveCardAbilities(live))if('cardGainGrowth' in ability&&ability.cardGainGrowth){
+  for(const ability of getActiveCardAbilities(live))if('cardGainGrowth' in ability&&ability.cardGainGrowth&&(!ability.cardGainGrowth.generatedOnly||kind==='GENERATE')){
    next=applyEffect(next,playerId,live,{type:'STRUCTURED',action:'BUFF',target:{zone:'BOARD',owner:'SELF',selection:'SELF',count:1},values:ability.cardGainGrowth});
   }
  }
@@ -1430,7 +1431,7 @@ export function resolveHandAdditionListeners(state:GameState,playerId:string,car
  let next=state;
  for(const arriving of cards){
   const generated=isNewGenerationArrival(next,arriving.instanceId);
-  if(generated)next=resolveCardGainGrowth(next,playerId);
+  if(generated)next=resolveCardGainGrowth(next,playerId,'GENERATE');
   if(arriving.cardType!=='WRESTLER'){
    // 손패에 새로 생성되는 즉시 발동하는 기술 카드 (예: 대망의 라스트 스테이지)
    const self=next.players.find(p=>p.id===playerId)?.hand.find(c=>c.instanceId===arriving.instanceId);
@@ -4155,6 +4156,7 @@ export function resolveTriggeredAbilities(
     leaveReason?: LeaveReason;
     chosenTargetInstanceIds?: string[];
     playedFromHand?: boolean;
+    entryCause?:EntryCause;
     causalSourceInstanceId?: string;
     eventPlayerId?: string;
     baseCost?: number;
@@ -4242,6 +4244,7 @@ export function resolveTriggeredAbilities(
       if(condition.type==='SOURCE_ATTACKED_CHAMPION_THIS_TURN' && !state.events.slice(turnStart+1).some(event=>event.type==='DAMAGE_DEALT'&&(event.amount??0)>0&&event.source?.type==='CARD'&&event.source.cardInstanceId===card.instanceId&&event.target?.type==='PLAYER'&&event.reason==='BASIC_ATTACK'))return false;
       if(condition.type==='WRESTLER_DESTROYED_THIS_TURN' && !state.events.slice(turnStart+1).some(event=>event.type==='CARD_DESTROYED'&&(event.cardType??event.targetSnapshot?.cardType)==='WRESTLER'))return false;
       if (condition.type === 'HAND_COUNT' && !compare(owner.hand.length, condition.compare, condition.amount)) return false;
+      if (condition.type === 'FIELD_ENTRY_CAUSE' && (!options.entryCause||!condition.causes.includes(options.entryCause)))return false;
       if (condition.type === 'PLAYED_FROM_HAND' && !options.playedFromHand) return false;
       if (condition.type === 'BOARD_COUNT' && !compare(owner.board.filter(entry=>entry && (!isPresenceComparison(condition.compare,condition.amount) || entry.instanceId!==card.instanceId)).length, condition.compare, condition.amount)) return false;
       // A field-presence prerequisite requires another instance, including another copy of the same definition.
@@ -4367,6 +4370,7 @@ export function resolveCardRetiredListeners(
   retiredCard: CardInstance,
   sourceContext?: EventAttribution,
 ): GameState {
+  state=resolveDuelWagers(state,applyEffect);
   const retirementIndex = removalEventIndex(state, 'CARD_RETIRED', retiredCard.instanceId);
   const growthKey = `zombie-growth:${retirementIndex}:${retiredCard.instanceId}`;
   if (retirementIndex >= 0 && retiredCard.cardType === 'WRESTLER' && !state.zombieGrowthEventKeys?.includes(growthKey)) {
@@ -4462,6 +4466,7 @@ function resolveCardDestroyedListeners(
   playerId: string,
   destroyedCard: CardInstance,
 ): GameState {
+  state=resolveDuelWagers(state,applyEffect);
   const eventIndex = removalEventIndex(
     state,
     'CARD_DESTROYED',
@@ -4521,7 +4526,7 @@ export function resolveCardEntryListeners(
     const live=next.players.find(player=>player.id===source.playerId)?.board.find(card=>card?.instanceId===source.instanceId);
     if(!live || live.currentHealth<=0)return next;
     return resolveTriggeredAbilities(next,source.playerId,live,'CARD_ENTERED',{
-      chosenTargetInstanceIds:[enteredCard.instanceId],eventPlayerId:playerId,sourceContext,playedFromHand:entryCause==='PLAY_FROM_HAND',
+      chosenTargetInstanceIds:[enteredCard.instanceId],eventPlayerId:playerId,sourceContext,entryCause,playedFromHand:entryCause==='PLAY_FROM_HAND',
     });
   },state);
 }

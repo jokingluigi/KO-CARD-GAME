@@ -83,6 +83,7 @@ export type CardAbility =
   | {
       trigger: 'ENTER_FIELD';
       incomingDamageAura?:{amount:number;includeChampion:boolean};
+      incomingWantedDamageAura?:number;
       effects: CardEffect[];
       oncePerTurn?: boolean;
       condition?: AbilityCondition;
@@ -124,9 +125,10 @@ export type CardAbility =
           silencedSourceDamageReduction?:number;
           silenceZeroAttackEnemies?:boolean;
           incomingDamageAura?:{amount:number;includeChampion:boolean};
+          incomingWantedDamageAura?:number;
           invulnerableWhileOtherAllyTag?:string;
           absorbDestroyedTargetStats?:boolean;
-          cardGainGrowth?:{attack:number;health:number};
+          cardGainGrowth?:{attack:number;health:number;generatedOnly?:boolean};
           /** 손패가 최대 장수에 도달한 순간 필드의 이 카드에게 적용한다. */
           handFullGrowth?:{attack:number;health:number};
           generatedCardTagBuff?:{tag:string;attack:number;health:number};
@@ -148,12 +150,14 @@ export type CardAbility =
       /** A reusable condition around any normal triggered ability. */
       trigger: 'ENTER_FIELD';
       incomingDamageAura?:{amount:number;includeChampion:boolean};
+      incomingWantedDamageAura?:number;
       effects: CardEffect[];
       oncePerTurn?: boolean;
       condition?: AbilityCondition;
     };
 
 export type AbilityCondition =
+  | {type:'FIELD_ENTRY_CAUSE';causes:import('../events/types').EntryCause[]}
   | {type:'PLAYED_FROM_HAND'}
   | {type:'COMBAT_HIT'}
   | {type:'REMOVED_TARGET_TAG';tag:string}

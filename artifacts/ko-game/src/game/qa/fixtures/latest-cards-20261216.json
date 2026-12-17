@@ -1,0 +1,308 @@
+[
+  {
+    "id": "4bf728eb-8e56-44d0-9511-00f550a5d153",
+    "name": "??? ?? ???",
+    "cardType": "WRESTLER",
+    "cost": 8,
+    "attack": 6,
+    "health": 6,
+    "text": "등장:이 카드를 제외한 필드에 있는 모든 선수를 소멸시킵니다.(모든 효과 무시)",
+    "rarity": "LEGENDARY",
+    "keywords": [
+      "IMMUNE"
+    ],
+    "tags": [
+      "빌런",
+      "천사",
+      "레이디"
+    ],
+    "isToken": false,
+    "isChampionToken": false,
+    "status": "DISABLED",
+    "version": 33,
+    "effectId": null,
+    "effectConfig": {}
+  },
+  {
+    "id": "56223c21-1970-49b4-bfd1-faa08680b587",
+    "name": "고양이",
+    "cardType": "WRESTLER",
+    "cost": 3,
+    "attack": 1,
+    "health": 5,
+    "text": "이 카드가 내 필드에 있을 때 필드에 '마피아' 태그가 있는 카드들이 생성 혹은 소환될 때 그 카드들에게 +1/+1을 부여합니다.",
+    "rarity": "EPIC",
+    "keywords": [],
+    "tags": [
+      "마피아",
+      "레이디"
+    ],
+    "isToken": false,
+    "isChampionToken": false,
+    "status": "PUBLISHED",
+    "version": 4,
+    "effectId": null,
+    "effectConfig": {}
+  },
+  {
+    "id": "595fe36e-03fb-4f31-aaa3-904c999030aa",
+    "name": "고통 연주자",
+    "cardType": "WRESTLER",
+    "cost": 3,
+    "attack": 0,
+    "health": 4,
+    "text": "턴 종료:내 챔피언에게 3 데미지를 주고 내 필드에 있는 무작위 선수 카드 1장에게 공격력을 2 증가시킵니다.",
+    "rarity": "NORMAL",
+    "keywords": [],
+    "tags": [
+      "빌런"
+    ],
+    "isToken": false,
+    "isChampionToken": false,
+    "status": "PUBLISHED",
+    "version": 7,
+    "effectId": null,
+    "effectConfig": {}
+  },
+  {
+    "id": "2519b37a-74ea-4b26-afe2-2227f40a03bc",
+    "name": "그레이트 챤",
+    "cardType": "WRESTLER",
+    "cost": 2,
+    "attack": 3,
+    "health": 4,
+    "text": "액티브:자신의 현재 공격력과 체력 수치를 서로 교환합니다.",
+    "rarity": "EPIC",
+    "keywords": [],
+    "tags": [
+      "KO"
+    ],
+    "isToken": false,
+    "isChampionToken": false,
+    "status": "PUBLISHED",
+    "version": 12,
+    "effectId": "STRUCTURED_EFFECTS_V1",
+    "effectConfig": {
+      "effects": [
+        {
+          "action": "SWAP_STATS",
+          "target": {
+            "zone": "BOARD",
+            "count": 1,
+            "owner": "SELF",
+            "selection": "SELF"
+          },
+          "values": {},
+          "trigger": "ACTIVE",
+          "conditions": []
+        }
+      ]
+    }
+  },
+  {
+    "id": "f78c73c7-9365-4b74-8e67-760b5c4cc2dc",
+    "name": "긴급 문자 조달",
+    "cardType": "TECHNIQUE",
+    "cost": 2,
+    "attack": 0,
+    "health": 0,
+    "text": "손에 비용이 1 감소한 무작위 카드를 생성합니다. 이때 만약 손 혹은 덱이 3장 이하라면 비용이 1 감소한 무작위 카드를 추가로 2장 더 생성합니다.(최소 감소 비용 1)",
+    "rarity": "EPIC",
+    "keywords": [],
+    "tags": [],
+    "isToken": false,
+    "isChampionToken": false,
+    "status": "DISABLED",
+    "version": 17,
+    "effectId": null,
+    "effectConfig": {}
+  },
+  {
+    "id": "9d31c63d-46db-449b-a992-2de20f8635fe",
+    "name": "듀얼",
+    "cardType": "TECHNIQUE",
+    "cost": 2,
+    "attack": 0,
+    "health": 0,
+    "text": "아군과 상대 필드의 무작위 선수에게 하나씩 '수배'를 겁니다. 해당 카드 중 먼저 리타이어 혹은 파괴당한쪽의 손패에 있는 무작위 선수 2장에게 '수배'를 겁니다.",
+    "rarity": "EPIC",
+    "keywords": [],
+    "tags": [],
+    "isToken": false,
+    "isChampionToken": false,
+    "status": "DISABLED",
+    "version": 30,
+    "effectId": null,
+    "effectConfig": {}
+  },
+  {
+    "id": "0b90ff19-2719-428d-9269-2f03e5d0be64",
+    "name": "로제타 마담",
+    "cardType": "WRESTLER",
+    "cost": 4,
+    "attack": 2,
+    "health": 3,
+    "text": "등장:덱에서 가장 희귀도가 높은 카드를 한 장 드로우합니다.(챔피언 등급 제외)",
+    "rarity": "EPIC",
+    "keywords": [],
+    "tags": [],
+    "isToken": false,
+    "isChampionToken": false,
+    "status": "DRAFT",
+    "version": 4,
+    "effectId": null,
+    "effectConfig": {
+      "effectText": "등장:덱에서 가장 희귀도가 높은 카드를 한장 드로우합니다.(챔피언 등급 제외)"
+    }
+  },
+  {
+    "id": "ce60cf39-068b-4a14-bb8e-2f2429dc5089",
+    "name": "루카",
+    "cardType": "WRESTLER",
+    "cost": 2,
+    "attack": 2,
+    "health": 3,
+    "text": "조건:'헌터' 태그가 있는 카드를 총 5장 냅니다.\n등장:'보물' 태그가 있는 카드들 중에서 무작위로 3장을 선발합니다. 그중 한 장을 골라서 가져옵니다.",
+    "rarity": "EPIC",
+    "keywords": [],
+    "tags": [],
+    "isToken": false,
+    "isChampionToken": false,
+    "status": "DISABLED",
+    "version": 18,
+    "effectId": null,
+    "effectConfig": {}
+  },
+  {
+    "id": "34016ea5-8a1e-431a-8e47-9c6c7bf8e572",
+    "name": "리브, 지식의 천사",
+    "cardType": "WRESTLER",
+    "cost": 6,
+    "attack": 1,
+    "health": 1,
+    "text": "등장:필드에 있는 아군 선수 카드 한 장에게 +1/+1을 부여하고 '지식의 사자'로 임명합니다! 해당 카드에게 다음 효과를 부여합니다.\n지식의 사자:이 카드가 공격을 할 때마다 손패에 비용을 1 감소시킨 무작위 카드를 생성합니다. 이 카드는 손패에 새로운 카드를 생성할 때마다 +1/+1을 얻습니다.",
+    "rarity": "LEGENDARY",
+    "keywords": [],
+    "tags": [
+      "천사"
+    ],
+    "isToken": false,
+    "isChampionToken": false,
+    "status": "DRAFT",
+    "version": 15,
+    "effectId": null,
+    "effectConfig": {
+      "effectText": "등장:필드에 있는 아군 선수 카드 한장에게 +1/+1을 부여하고 '지식의 사자'로 임명합니다! 해당 카드에게 다음 효과를 부여합니다.\n지식의 사자:이 카드가 공격을 할때마다 덱에서 카드 한장을 드로우를 합니다. 이 카드는 덱에서 카드를 드로우하거나 손패에 새로운 카드를 생성 할때마다 +1/+1을 얻습니다."
+    }
+  },
+  {
+    "id": "468d3f15-6535-4958-bf86-cd4ced77c272",
+    "name": "보안관 그레이브",
+    "cardType": "WRESTLER",
+    "cost": 3,
+    "attack": 2,
+    "health": 5,
+    "text": "이 카드가 필드에 있을 때 '수배'가 걸려있는 선수는 피격 당할 때 1 데미지를 추가로 입습니다.",
+    "rarity": "EPIC",
+    "keywords": [],
+    "tags": [
+      "레이디",
+      "헌터"
+    ],
+    "isToken": false,
+    "isChampionToken": false,
+    "status": "DISABLED",
+    "version": 27,
+    "effectId": null,
+    "effectConfig": {}
+  },
+  {
+    "id": "a3b1f2a0-3ea0-4ebd-aff6-4a9deb9a5d81",
+    "name": "사냥개 따까리",
+    "cardType": "WRESTLER",
+    "cost": 1,
+    "attack": 1,
+    "health": 1,
+    "text": "퇴장:'사냥'을 손패에 추가합니다.",
+    "rarity": "TOKEN",
+    "keywords": [
+      "SURPRISE"
+    ],
+    "tags": [
+      "헌터",
+      "용병",
+      "빌런"
+    ],
+    "isToken": true,
+    "isChampionToken": false,
+    "status": "DISABLED",
+    "version": 25,
+    "effectId": null,
+    "effectConfig": {}
+  },
+  {
+    "id": "d89eb1a2-6718-4b66-9043-041700599e07",
+    "name": "사냥개 수장 그나벨",
+    "cardType": "WRESTLER",
+    "cost": 4,
+    "attack": 3,
+    "health": 5,
+    "text": "등장:필드에 있는 상대 선수 카드 하나에게 '수배'를 겁니다.\n'수배'가 걸린 상대 선수 카드가 리타이어할 시, '사냥개 따까리'를 자신의 필드에 소환합니다.",
+    "rarity": "EPIC",
+    "keywords": [
+      "SURPRISE"
+    ],
+    "tags": [
+      "헌터",
+      "용병",
+      "빌런",
+      "아르겐튬 제국"
+    ],
+    "isToken": false,
+    "isChampionToken": false,
+    "status": "DISABLED",
+    "version": 25,
+    "effectId": null,
+    "effectConfig": {}
+  },
+  {
+    "id": "e173c659-de87-4620-beb7-78381a0ee14e",
+    "name": "알뜰한 트레져 헌터",
+    "cardType": "WRESTLER",
+    "cost": 2,
+    "attack": 2,
+    "health": 2,
+    "text": "등장:현재 자신이 보유한 골드의 수치와 동일한 비용의 카드를 손에 생성합니다.",
+    "rarity": "NORMAL",
+    "keywords": [],
+    "tags": [
+      "헌터"
+    ],
+    "isToken": false,
+    "isChampionToken": false,
+    "status": "DISABLED",
+    "version": 29,
+    "effectId": null,
+    "effectConfig": {}
+  },
+  {
+    "id": "28601d92-1260-45a6-a50a-96e7b44480d2",
+    "name": "위험한 트레져 헌터",
+    "cardType": "WRESTLER",
+    "cost": 3,
+    "attack": 3,
+    "health": 4,
+    "text": "등장:내 손의 카드 하나를 선택해 파괴시킵니다. 그리고 카드보다 비용이 1 높은 무작위 카드를 손패에 생성합니다.(최대 비용은 6)",
+    "rarity": "NORMAL",
+    "keywords": [],
+    "tags": [
+      "헌터"
+    ],
+    "isToken": false,
+    "isChampionToken": false,
+    "status": "DISABLED",
+    "version": 35,
+    "effectId": null,
+    "effectConfig": {}
+  }
+]
