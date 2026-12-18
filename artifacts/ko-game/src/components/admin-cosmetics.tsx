@@ -250,7 +250,7 @@ export function AdminCosmetics() {
             </Grid>
             {form.type === "IMAGE_EMOTE" && <Toggle checked={isDefaultEmote(form)} onChange={(on) => { const imageAssets = { ...form.imageAssets }; if (on) imageAssets.__defaultGrant = "true"; else delete imageAssets.__defaultGrant; setForm({ ...form, imageAssets }); }} label="모든 유저에게 기본으로 주기" hint="꺼도 이미 받은 유저는 그대로 가지고 있어요." />}
           </Panel>
-          <Panel title="그림" hint={form.type === "CHAMPION_SKIN" ? "일러스트 한 장이 기본 표시·전투 초상화·VS 화면에 같이 쓰여요. 각성 그림과 이 챔피언의 토큰 그림은 따로 올려요. 이 스킨을 받은 유저는 토큰 그림도 같이 받고, 장착하면 토큰에도 자동으로 적용돼요." : "PNG·WebP·JPEG, 5MB까지 올릴 수 있어요."}>
+          <Panel title="그림" hint={form.type === "CHAMPION_SKIN" ? "일러스트 한 장이 기본 표시·전투 초상화·VS 화면에 같이 쓰여요. 이 챔피언의 토큰 그림은 따로 올려요. 이 스킨을 받은 유저는 토큰 그림도 같이 받고, 장착하면 토큰에도 자동으로 적용돼요." : "PNG·WebP·JPEG, 5MB까지 올릴 수 있어요."}>
             {form.type === "CHAMPION_SKIN" && form.targetId && (
               <div className={`cosmetics-token-summary ${missingTokens.length ? "is-missing" : "is-done"}`}>
                 {skinTokens.length === 0
@@ -261,10 +261,10 @@ export function AdminCosmetics() {
               </div>
             )}
             <div className="cosmetics-assets">
-              {(form.type === "CHAMPION_SKIN" ? ["art", "awakened", ...skinTokens.map((id) => `token:${id}`)] : ["art"]).map((raw) => {
+              {(form.type === "CHAMPION_SKIN" ? ["art", ...skinTokens.map((id) => `token:${id}`)] : ["art"]).map((raw) => {
                 const key = raw as keyof CosmeticAssets;
                 const imageUrl = key === "art" && form.type === "CHAMPION_SKIN" ? championSkinArtwork(form.imageAssets) : form.imageAssets[key];
-                const title = ({ art: form.type === "CHAMPION_SKIN" ? "챔피언 일러스트" : "그림", portrait: "전투 초상화", intro: "VS 화면", awakened: "각성 그림 (선택)" } as Record<string, string>)[key] ?? `토큰 · ${tokenCard(String(key).slice(6))?.name ?? "알 수 없는 토큰"}${relatedTokens.includes(String(key).slice(6)) ? "" : " (지금은 관련 없음 · 빼 주세요)"}`;
+                const title = ({ art: form.type === "CHAMPION_SKIN" ? "챔피언 일러스트" : "그림", portrait: "전투 초상화", intro: "VS 화면" } as Record<string, string>)[key] ?? `토큰 · ${tokenCard(String(key).slice(6))?.name ?? "알 수 없는 토큰"}${relatedTokens.includes(String(key).slice(6)) ? "" : " (지금은 관련 없음 · 빼 주세요)"}`;
                 return (
                   <div key={key} className="ak-panel" style={{ background: "#0f1216" }}><div className="ak-panel-body">
                     <b style={{ fontSize: 13 }}>{title}</b>

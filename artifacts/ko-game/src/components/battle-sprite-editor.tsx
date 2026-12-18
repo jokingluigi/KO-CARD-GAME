@@ -19,7 +19,6 @@ import {
   SPRITE_EXPRESSIONS,
   spriteEventLabels,
   spriteDefaultTiming,
-  spriteAwakeningDelay,
   finalSpriteSet,
   withSpriteFrame,
   selectSpriteFrame,
@@ -35,7 +34,6 @@ export function BattleSpriteEditor({
   value,
   onChange: save,
   workspace = false,
-  awakeningOnly = false,
   onBusyChange,
   fallbackImage,
   inheritedMotion,
@@ -45,19 +43,16 @@ export function BattleSpriteEditor({
   fallbackImage?: string | null;
   inheritedMotion?: SpriteMotionSettings;
   workspace?: boolean;
-  awakeningOnly?:boolean;
   onBusyChange?: (busy: boolean) => void;
   value?: BattleSprite | null;
   onChange: (value: BattleSprite) => void;
 }) {
-  const root = finalSpriteSet(
+  const normalized = finalSpriteSet(
     value ?? { version: 1 as const, frames: {}, reactions: {} },
   );
-  const [editing, setEditing] = useState<"NORMAL" | "AWAKENED">("NORMAL");
-  const config =
-    editing === "AWAKENED"
-      ? (root.awakened ?? { version: 1 as const, frames: {}, reactions: {} })
-      : root;
+  // 편집하지 않는 예전 외형 자료는 일반 표정을 저장할 때도 그대로 보존한다.
+  const root = {...normalized, ...(value?.awakened ? {awakened: value.awakened} : {})};
+  const config = root;
   const onChange = (input: BattleSprite) => {
     const next = {
       ...input,
@@ -78,10 +73,7 @@ export function BattleSpriteEditor({
           ? input.selfDamage
           : undefined,
     };
-    const result = editing === "AWAKENED" ? { ...root, awakened: next } : next;
-    if (result.awakening === "REPLACE" && !result.awakened?.frames.default)
-      result.awakening = "KEEP";
-    save(result);
+    save(next);
   };
   const sequenceTimer = useRef<ReturnType<typeof setTimeout> | undefined>(
     undefined,
@@ -90,12 +82,11 @@ export function BattleSpriteEditor({
     () => () => {
       if (sequenceTimer.current) clearTimeout(sequenceTimer.current);
     },
-    [editing],
+    [],
   );
   const [showOrigin, setShowOrigin] = useState(false);
   const [frameViewport, setFrameViewport] = useState("MOBILE");
-  const [awake, setAwake] = useState(awakeningOnly),
-    [health, setHealth] = useState(10);
+  const [health, setHealth] = useState(10);
   const low = health >= 1 && health <= 5;
   const [reaction, setReaction] = useState<{
     event: import("@workspace/cosmetics").SpriteEvent;
@@ -108,9 +99,7 @@ export function BattleSpriteEditor({
     extra: Partial<ChampionMotionCue> = {},
   ) {
     setPreviewMode("REACTION");
-    if (event === "AWAKEN") setAwake(false);
-    const current =
-      awake && root.awakening === "REPLACE" ? root.awakened : root;
+    const current = root;
     if (
       kind === "EMOTE" &&
       current?.emotes?.[extra.emote as (typeof CHAMPION_EMOTES)[number]] ===
@@ -132,11 +121,6 @@ export function BattleSpriteEditor({
     });
   }
   useEffect(() => {
-    if (reaction.cue?.kind !== "AWAKEN") return;
-    const timer = setTimeout(() => setAwake(true), spriteAwakeningDelay(root));
-    return () => clearTimeout(timer);
-  }, [reaction.cue?.id]);
-  useEffect(() => {
     if (
       !reaction.until ||
       reaction.event === "VICTORY" ||
@@ -156,7 +140,7 @@ export function BattleSpriteEditor({
     [busy, setBusy] = useState(false),
     [uploadPhase,setUploadPhase]=useState("");
   const editableExpressions = Object.entries(SPRITE_EXPRESSIONS).filter(
-    ([key]) => (!awakeningOnly && editing === "NORMAL") || key !== "awaken",
+    ([key]) => key !== "awaken",
   );
   const [uploadNote,setUploadNote]=useState("");
   const uploadRef=useRef<AbortController|null>(null);
@@ -256,8 +240,7 @@ export function BattleSpriteEditor({
   }, []);
   const [previewMode, setPreviewMode] = useState<"FRAME" | "REACTION">("FRAME");
   useEffect(() => () => onBusyChange?.(false), [onBusyChange]);
-  const effectivePreviewSet =
-    awake && root.awakening === "REPLACE" ? root.awakened! : root;
+  const effectivePreviewSet = root;
   const previewMotion = {
     ...inheritedMotion,
     ...root.motion,
@@ -272,7 +255,7 @@ export function BattleSpriteEditor({
     workspace && previewMode === "FRAME"
       ? frame
       : selectSpriteFrame(root, {
-          awakened: awake,
+          awakened: false,
           low,
           outcome:
             reaction.event === "VICTORY" || reaction.event === "DEFEAT"
@@ -284,14 +267,9 @@ export function BattleSpriteEditor({
   const [failedPreview, setFailedPreview] = useState<Set<string>>(new Set());
   useEffect(
     () => setFailedPreview(new Set()),
-    [value, editing, awake, fallbackImage],
+    [value, fallbackImage],
   );
-  const previewSet =
-    workspace && previewMode === "FRAME"
-      ? config
-      : awake && root.awakening === "REPLACE"
-        ? (root.awakened ?? root)
-        : root;
+  const previewSet = config;
   const previewCandidates = [previewFrame, previewSet.frames.default].filter(
     (f): f is SpriteFrame => Boolean(f),
   );
@@ -378,17 +356,6 @@ export function BattleSpriteEditor({
       </label>
       <div className="flex flex-wrap gap-3 my-2">
         <label>
-          <input
-            type="checkbox"
-            checked={awake}
-            onChange={(e) => {
-              setAwake(e.target.checked);
-              if (workspace) setPreviewMode("REACTION");
-            }}
-          />
-          각성
-        </label>
-        <label>
           챔피언 체력
           <input
             aria-label="미리보기 체력"
@@ -437,7 +404,7 @@ export function BattleSpriteEditor({
           >
             <ChampionPortraitFrame
               name={championName}
-              awakened={awake}
+              awakened={false}
               health={health}
               maxHealth={20}
             />
@@ -447,12 +414,8 @@ export function BattleSpriteEditor({
                   preview
                   cue={reaction.cue}
                   motion={previewMotion}
-                  setIdentity={
-                    awake && root.awakening === "REPLACE"
-                      ? "awakened"
-                      : "normal"
-                  }
-                  identity={editing}
+                  setIdentity="normal"
+                  identity="normal"
                   self={side === "self"}
                   state={
                     reaction.event === "VICTORY" || reaction.event === "DEFEAT"
@@ -517,7 +480,7 @@ export function BattleSpriteEditor({
         </div>
       </div>
       <div className="ko-sprite-reaction-buttons">
-        {Object.entries(SPRITE_EXPRESSIONS).map(([key, label]) => (
+        {editableExpressions.map(([key, label]) => (
           <button
             className="border p-2"
             type="button"
@@ -539,13 +502,12 @@ export function BattleSpriteEditor({
                     victory: "VICTORY",
                     defeat: "DEFEAT",
                     relief: "HEAL",
-                    awaken: "AWAKEN",
                     entrance: "ENTRANCE",
                   } as const
                 )[
                   key as Exclude<
                     keyof typeof SPRITE_EXPRESSIONS,
-                    "default" | "low"
+                    "default" | "low" | "awaken"
                   >
                 ];
                 playMotion(
@@ -559,7 +521,6 @@ export function BattleSpriteEditor({
                       VICTORY: "VICTORY",
                       DEFEAT: "DEFEAT",
                       HEAL: "HEAL",
-                      AWAKEN: "AWAKEN",
                       ENTRANCE: "SUMMON",
                     } as const
                   )[event],
@@ -590,7 +551,6 @@ export function BattleSpriteEditor({
             ["고유능력", "ABILITY", "ATTACK"],
             ["일반 소환", "SUMMON", "SUMMON"],
             ["레전더리 소환", "LEGENDARY_SUMMON", "SUMMON"],
-            ["각성 전환", "AWAKEN", "AWAKEN"],
           ] as const
         ).map(([label, kind, event]) => (
           <button
@@ -629,54 +589,19 @@ export function BattleSpriteEditor({
       <legend>현재 외형 스킨의 대전 스프라이트 {busy&&<button type="button" onClick={()=>uploadRef.current?.abort()} className="ml-2 min-h-11 rounded border border-neutral-600 px-3 text-xs">업로드 취소</button>}</legend>
       <p className="text-xs">
         이 설정은 현재 편집 중인 스킨에만 저장됩니다. 챔피언 편집 화면은 기본
-        외형 스킨입니다. 다른 스킨의 표정이나 각성 세트를 가져오지 않습니다.
+        외형 스킨입니다. 다른 스킨의 표정을 가져오지 않습니다.
       </p>
       <p className="text-xs">
-        기존 10표정에 선택 등록하는 각성 표정이 추가됩니다. 피격 1~4 · 강한 피격 5 이상 · 저체력 1~5.
+        기본·공격·피격·승패 등 전투 상황별 표정을 등록합니다. 피격 1~4 · 강한 피격 5 이상 · 저체력 1~5.
         안도(회복)는 실제 체력이 증가했을 때입니다. 공격은 선수 공격·주문·고유능력 사용
         확정에 반응합니다. 놀람은 내 레전더리 선수의 리타이어·파괴·소멸, 상대의
         레전더리·챔피언 토큰 소환, 기본 6코스트 이상 선수 소환·주문 사용, 상대
-        퀘스트 완료에 반응합니다. 일반 세트의 각성 표정은 퀘스트 완료 후 기본 표정을 대체합니다. 전용 각성 세트를 사용하면 1~2초 표시 후 해당 세트로 전환합니다. 누락
+        퀘스트 완료에 반응합니다. 퀘스트를 완료해도 내 챔피언의 외형과 표정 세트는 바뀌지 않습니다. 누락
         표정은 현재 세트의 기본 이미지를 사용합니다.
       </p>
       <div className="ko-sprite-editor-layout">
         {workspace && reactionPreview}
         <div className="ko-sprite-editor-controls space-y-3">
-          {!awakeningOnly && <>
-          <label>
-            편집 세트
-            <select
-              aria-label="편집 세트"
-              value={editing}
-              onChange={(e) => {
-                setEditing(e.target.value as typeof editing);
-                setExpression("default");
-              }}
-            >
-              <option value="NORMAL">일반</option>
-              <option value="AWAKENED">각성</option>
-            </select>
-          </label>
-          <label>
-            각성 외형
-            <select
-              aria-label="각성 외형"
-              value={root.awakening ?? "KEEP"}
-              onChange={(e) =>
-                save({
-                  ...root,
-                  awakening: e.target.value as "KEEP" | "REPLACE",
-                })
-              }
-            >
-              <option value="KEEP">기존 세트 유지</option>
-              <option value="REPLACE" disabled={!root.awakened?.frames.default}>
-                전용 세트 교체 (각성 기본 등록 필요)
-              </option>
-            </select>
-          </label>
-          </>}
-          {awakeningOnly && <p className="text-amber-200">선택지 전용 각성 세트 · 기본 이미지를 등록하면 획득 후 이 세트로 전환합니다. 저체력이어도 각성 기본 표정을 유지합니다.</p>}
           <p className="text-xs text-neutral-400">
             기본(default)을 먼저 등록하세요. 표정이 없으면 같은 세트의 기본
             이미지로 표시됩니다. 내 위치는 원본 방향, 상대 위치는 좌우 반전으로
@@ -700,7 +625,7 @@ export function BattleSpriteEditor({
           <div
             className="grid grid-cols-2 gap-2 sm:grid-cols-5"
             role="group"
-            aria-label={!awakeningOnly && editing === "NORMAL" ? "등록할 표정 11개" : "등록할 표정 10개"}
+            aria-label="등록할 스프라이트 표정"
           >
             {editableExpressions.map(([key, label]) => (
               <button
@@ -779,7 +704,7 @@ export function BattleSpriteEditor({
               </div>
               <fieldset className="space-y-2 border border-amber-600/50 p-3">
                 <legend className="px-1 font-bold">
-                  이미지 크기 · {editing === "AWAKENED" ? "각성" : "일반"} /
+                  이미지 크기 ·
                   현재 표정
                 </legend>
                 <p className="text-xs text-neutral-300">
@@ -815,7 +740,7 @@ export function BattleSpriteEditor({
                       min={50}
                       max={300}
                       step={5}
-                      key={`${editing}:${expression}:${side}:${frame[side].scale}`}
+                      key={`${expression}:${side}:${frame[side].scale}`}
                       defaultValue={Math.round(frame[side].scale * 100)}
                       onKeyDown={(e) => {
                         if (e.key === "Enter") e.currentTarget.blur();
@@ -1168,7 +1093,7 @@ export function BattleSpriteEditor({
                   >
                     <option value="AUTO">기본 연결</option>
                     <option value="OFF">반응 사용 안 함</option>
-                    {Object.entries(SPRITE_EXPRESSIONS)
+                    {editableExpressions
                       .filter(([key]) => config.frames[key])
                       .map(([key, label]) => (
                         <option key={key} value={key}>
@@ -1206,7 +1131,7 @@ export function BattleSpriteEditor({
                   }}
                 >
                   <option value="">기본 이미지</option>
-                  {Object.keys(config.frames).map((key) => (
+                  {editableExpressions.filter(([key]) => config.frames[key]).map(([key]) => (
                     <option key={key} value={key}>
                       {SPRITE_EXPRESSIONS[
                         key as keyof typeof SPRITE_EXPRESSIONS
@@ -1217,7 +1142,7 @@ export function BattleSpriteEditor({
               </label>
             ))}
             {SPRITE_EVENTS.filter(
-              (e) => !["IDLE", "VICTORY", "DEFEAT"].includes(e),
+              (e) => !["IDLE", "VICTORY", "DEFEAT", "AWAKEN"].includes(e),
             ).map((event) => (
               <label className="block text-xs" key={event}>
                 <input
@@ -1232,11 +1157,11 @@ export function BattleSpriteEditor({
                     })
                   }
                 />
-                {event === "AWAKEN" ? "각성 표정·전환" : spriteEventLabels[event]} 사용 · 유지(ms)
+                {spriteEventLabels[event]} 사용 · 유지(ms)
                 <input
                   type="number"
-                  min={event === "AWAKEN" ? 1000 : 100}
-                  max={event === "AWAKEN" ? 2000 : 3000}
+                  min={100}
+                  max={3000}
                   value={
                     root.timing?.[event] ?? spriteDefaultTiming[event] ?? 800
                   }
@@ -1272,7 +1197,7 @@ export function BattleSpriteEditor({
                     }}
                   >
                     <option value="">기본 표정</option>
-                    {Object.keys(config.frames).map((key) => (
+                    {editableExpressions.filter(([key]) => config.frames[key]).map(([key]) => (
                       <option key={key} value={key}>
                         {SPRITE_EXPRESSIONS[
                           key as keyof typeof SPRITE_EXPRESSIONS

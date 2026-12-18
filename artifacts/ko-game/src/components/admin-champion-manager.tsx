@@ -132,11 +132,8 @@ export function AdminChampionManager({ onUnauthorized, editOnly = false, editId,
   const [publicationCards,setPublicationCards]=useState<FinisherPublicationCard[]|null>(null);
   const [tokenCards, setTokenCards] = useState<TokenCard[]>([]);
   const basicPortraitInputRef = useRef<HTMLInputElement>(null);
-  const portraitInputRef = useRef<HTMLInputElement>(null);
   const [basicPortraitLocalUrl, setBasicPortraitLocalUrl] = useState<string | null>(null);
-  const [portraitLocalUrl, setPortraitLocalUrl] = useState<string | null>(null);
   const [basicPortraitUploading, setBasicPortraitUploading] = useState(false);
-  const [portraitUploading, setPortraitUploading] = useState(false);
   const basicPortraitDisplay = basicPortraitUploading ? NEW_CHAMPION_PORTRAIT_DISPLAY : form;
   const [entranceMusicUploading, setEntranceMusicUploading] = useState(false);
   type IntroReference = { name: string | null; status: Status | null; state: "MISSING" | Status };
@@ -325,7 +322,7 @@ export function AdminChampionManager({ onUnauthorized, editOnly = false, editId,
    editorRef.current = (champion?: Champion) => editor(champion);
    function editor(champion?: Champion) {
        creationIdRef.current=crypto.randomUUID();
-       setEditing(champion ?? null);  setBasicPortraitLocalUrl(null); setPortraitLocalUrl(null); formRef.current = champion ? {
+       setEditing(champion ?? null);  setBasicPortraitLocalUrl(null); formRef.current = champion ? {
        name: champion.name, description: champion.description, imageUrl: champion.imageUrl,
        imageAssetId: champion.imageAssetId, imageUploadToken: null, imageFileName: null,
        imageDisplayMode: champion.imageDisplayMode ?? DEFAULT_IMAGE_DISPLAY_SETTINGS.imageDisplayMode,
@@ -377,19 +374,11 @@ export function AdminChampionManager({ onUnauthorized, editOnly = false, editId,
       await discardPendingImage(form.imageAssetId, form.imageUploadToken);
     }
 
-    async function discardPendingCompletedPortrait() {
-      await discardPendingImage(form.questCompletedPortraitAssetId, form.questCompletedPortraitUploadToken);
-    }
-
     function clearLocalUrl(setter: Dispatch<SetStateAction<string | null>>) {
       setter((current) => {
         if (current?.startsWith("blob:")) URL.revokeObjectURL(current);
         return null;
       });
-    }
-
-    function clearPortraitLocalUrl() {
-      clearLocalUrl(setPortraitLocalUrl);
     }
 
     function clearBasicPortraitLocalUrl() {
@@ -406,17 +395,7 @@ export function AdminChampionManager({ onUnauthorized, editOnly = false, editId,
       if (basicPortraitInputRef.current) basicPortraitInputRef.current.value = "";
     }
 
-    function removePortrait() {
-      void discardPendingCompletedPortrait();
-      clearPortraitLocalUrl();
-      update("questCompletedPortraitAssetId", null);
-      update("questCompletedPortraitUrl", null);
-      update("questCompletedPortraitUploadToken", null);
-      update("questCompletedPortraitFileName", null);
-      if (portraitInputRef.current) portraitInputRef.current.value = "";
-    }
-
-    async function uploadPortrait(file: File, kind: "basic" | "completed") {
+    async function uploadPortrait(file: File) {
       if (saveInFlightRef.current) return;
       const extension = file.name.toLowerCase().split(".").pop() ?? "";
       const allowed = (file.type === "image/png" && extension === "png") ||
@@ -427,9 +406,9 @@ export function AdminChampionManager({ onUnauthorized, editOnly = false, editId,
         return;
       }
       const operation = (async () => {
-      const setLocalUrl = kind === "basic" ? setBasicPortraitLocalUrl : setPortraitLocalUrl;
-      const setUploading = kind === "basic" ? setBasicPortraitUploading : setPortraitUploading;
-      const discardPending = kind === "basic" ? discardPendingBasicPortrait : discardPendingCompletedPortrait;
+      const setLocalUrl = setBasicPortraitLocalUrl;
+      const setUploading = setBasicPortraitUploading;
+      const discardPending = discardPendingBasicPortrait;
       await discardPending();
       clearLocalUrl(setLocalUrl);
       const localUrl = URL.createObjectURL(file);
@@ -457,19 +436,10 @@ export function AdminChampionManager({ onUnauthorized, editOnly = false, editId,
         const asset = await completeResponse.json() as {
           imageAssetId: string; imageUrl: string; imageUploadToken: string;
         };
-        if (kind === "basic") {
-          replaceForm({ ...formRef.current, ...NEW_CHAMPION_PORTRAIT_DISPLAY,
-            imageAssetId: asset.imageAssetId, imageUrl: asset.imageUrl,
-            imageUploadToken: asset.imageUploadToken, imageFileName: file.name });
-          setMessageText("기본 초상화를 업로드했습니다. 저장하면 적용됩니다.");
-        } else {
-          update("questCompletedPortraitAssetId", asset.imageAssetId);
-          update("questCompletedPortraitUrl", asset.imageUrl);
-          update("questCompletedPortraitUploadToken", asset.imageUploadToken);
-          update("questCompletedPortraitFileName", file.name);
-          update("questCompletedPortraitEnabled", true);
-          setMessageText("피니셔 준비 완료 초상화를 업로드했습니다. 저장하면 적용됩니다.");
-        }
+        replaceForm({ ...formRef.current, ...NEW_CHAMPION_PORTRAIT_DISPLAY,
+          imageAssetId: asset.imageAssetId, imageUrl: asset.imageUrl,
+          imageUploadToken: asset.imageUploadToken, imageFileName: file.name });
+        setMessageText("기본 초상화를 업로드했습니다. 저장하면 적용됩니다.");
       } catch (reason) {
         clearLocalUrl(setLocalUrl);
         setError(reason instanceof Error ? reason.message : "초상화를 업로드하지 못했습니다.");
@@ -488,9 +458,7 @@ export function AdminChampionManager({ onUnauthorized, editOnly = false, editId,
     async function closeEditor() {
       if(!(await confirmDiscardAdminDraft(adminDraftDirty)))return;
       void discardPendingBasicPortrait();
-      void discardPendingCompletedPortrait();
       clearBasicPortraitLocalUrl();
-      clearPortraitLocalUrl();
       setOpen(false);
       if (editOnly) { const doneId = editing?.id; window.setTimeout(() => onDone?.(doneId), 60); }
     }
@@ -559,7 +527,7 @@ export function AdminChampionManager({ onUnauthorized, editOnly = false, editId,
     </article>)}</div>
 <div className="admin-pagination"><button disabled={!listPage} onClick={()=>setListPage(p=>p-1)}>이전</button><span>{listPage+1} / {Math.max(1,Math.ceil(champions.length/20))} · {champions.length}명</span><button disabled={(listPage+1)*20>=champions.length} onClick={()=>setListPage(p=>p+1)}>다음</button></div>
     </>}
-    {open && <AdminEditorWorkspace title={editing ? `${form.name || '챔피언'} 편집` : '새 챔피언 만들기'} description={editing ? `현재 버전 v${editing.version} · 능력, 이미지, 대사를 한곳에서 편집합니다.` : '기본 정보와 능력을 설정하세요. 새 챔피언은 비활성으로 저장됩니다.'} dirty={adminDraftDirty} isNew={!editing} busy={busy} uploading={basicPortraitUploading||portraitUploading||entranceMusicUploading} error={error} onClose={closeEditor} onSave={()=>void save()}>
+    {open && <AdminEditorWorkspace title={editing ? `${form.name || '챔피언'} 편집` : '새 챔피언 만들기'} description={editing ? `현재 버전 v${editing.version} · 능력, 이미지, 대사를 한곳에서 편집합니다.` : '기본 정보와 능력을 설정하세요. 새 챔피언은 비활성으로 저장됩니다.'} dirty={adminDraftDirty} isNew={!editing} busy={busy} uploading={basicPortraitUploading||entranceMusicUploading} error={error} onClose={closeEditor} onSave={()=>void save()}>
       <div className="admin-workbench-columns"><div className="admin-workbench-fields">
         <details className="admin-champion-advanced"><summary>특수 인트로 관계</summary>
         {editing && <p className="mt-4 text-sm text-neutral-300">대전 시작·교대·감정표현·승패·상대별 대사는 챔피언 편집의 대사 탭에서 관리합니다. <button type="button" className="text-amber-200 underline" onClick={()=>void openDialogue(editing.id)}>대사 관리 열기</button></p>}
@@ -628,7 +596,7 @@ export function AdminChampionManager({ onUnauthorized, editOnly = false, editId,
 <><div className="md:col-span-2 grid gap-3 md:grid-cols-2">
             <div className="rounded border border-neutral-800 bg-neutral-900/40 p-3">
               <div className="text-xs font-bold text-neutral-300">기본 초상화</div>
-              <p className="mt-1 text-[10px] text-neutral-500">게임 시작부터 표시됩니다. 피니셔 준비 완료 초상화가 없으면 이 이미지를 계속 사용합니다.</p>
+              <p className="mt-1 text-[10px] text-neutral-500">게임 시작부터 표시됩니다. 퀘스트를 완료해도 초상화는 그대로 유지됩니다.</p>
               <div className="mt-3 grid gap-3 md:grid-cols-[auto_1fr]">
                 <CardArtwork
                   src={basicPortraitLocalUrl ?? form.imageUrl}
@@ -681,68 +649,7 @@ export function AdminChampionManager({ onUnauthorized, editOnly = false, editId,
                   event.preventDefault();
                   event.stopPropagation();
                   const file = event.target.files?.[0];
-                  if (file) void uploadPortrait(file, "basic");
-                }}
-              />
-            </div>
-            <div className="rounded border border-neutral-800 bg-neutral-900/40 p-3">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div>
-                  <div className="text-xs font-bold text-neutral-300">피니셔 준비 완료 후 초상화</div>
-                  <p className="mt-1 text-[10px] text-neutral-500">피니셔 준비 완료 후 표시할 이미지입니다. 업로드하지 않으면 기본 초상화가 표시됩니다.</p>
-                </div>
-                <label className="flex items-center gap-2 text-xs text-neutral-400">
-                  <input type="checkbox" checked={form.questCompletedPortraitEnabled} onChange={(event) => update("questCompletedPortraitEnabled", event.target.checked)} />
-                  사용
-                </label>
-              </div>
-              <div className="mt-3 flex flex-wrap items-center gap-3">
-                {portraitLocalUrl || form.questCompletedPortraitUrl ? (
-                  <CardArtwork
-                    src={portraitLocalUrl ?? form.questCompletedPortraitUrl}
-                    alt={form.name || "피니셔 준비 완료 초상화"}
-                    className="h-24 w-20 rounded border border-neutral-700"
-                    imageDisplayMode={form.imageDisplayMode}
-                    imageScale={form.imageScale}
-                    imagePositionX={form.imagePositionX}
-                    imagePositionY={form.imagePositionY}
-                  />
-                ) : (
-                  <div className="flex h-24 w-20 items-center justify-center rounded border border-dashed border-neutral-700 text-[10px] text-neutral-600">이미지 없음</div>
-                )}
-                <div className="flex flex-wrap gap-2">
-                  <button
-                    type="button"
-                    disabled={portraitUploading}
-                    onClick={(event) => {
-                      event.preventDefault();
-                      event.stopPropagation();
-                      portraitInputRef.current?.click();
-                    }}
-                    className="flex items-center gap-2 rounded border border-neutral-700 px-3 py-2 text-xs font-bold hover:border-primary hover:text-primary disabled:opacity-40"
-                  >
-                    <ImagePlus className="h-4 w-4" />
-                    {portraitUploading ? "업로드 중..." : portraitLocalUrl || form.questCompletedPortraitUrl ? "이미지 변경" : "이미지 파일 선택"}
-                  </button>
-                  {(portraitLocalUrl || form.questCompletedPortraitUrl) && (
-                    <button type="button" disabled={portraitUploading} onClick={removePortrait} className="flex items-center gap-2 rounded border border-red-900 px-3 py-2 text-xs font-bold text-red-400 hover:bg-red-950 disabled:opacity-40">
-                      <Trash2 className="h-4 w-4" /> 이미지 제거
-                    </button>
-                  )}
-                </div>
-              </div>
-              <p className="mt-2 text-[10px] text-neutral-600">PNG, JPG, JPEG, WEBP · 저장 전 미리보기</p>
-              <input
-                ref={portraitInputRef}
-                type="file"
-                accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp"
-                className="hidden"
-                onClick={(event) => event.stopPropagation()}
-                onChange={(event) => {
-                  event.preventDefault();
-                  event.stopPropagation();
-                  const file = event.target.files?.[0];
-                  if (file) void uploadPortrait(file, "completed");
+                  if (file) void uploadPortrait(file);
                 }}
               />
             </div>
@@ -771,11 +678,11 @@ export function AdminChampionManager({ onUnauthorized, editOnly = false, editId,
            </button>
          )}
          <button
-           disabled={busy || basicPortraitUploading || portraitUploading || entranceMusicUploading}
+           disabled={busy || basicPortraitUploading || entranceMusicUploading}
            onClick={()=>void save()}
            className="rounded bg-primary px-5 py-2.5 font-black text-black disabled:cursor-not-allowed disabled:opacity-50"
          >
-           {entranceMusicUploading ? "음악 업로드 중..." : basicPortraitUploading || portraitUploading ? "이미지 업로드 중..." : editing ? "수정 저장" : "미공개로 생성"}
+           {entranceMusicUploading ? "음악 업로드 중..." : basicPortraitUploading ? "이미지 업로드 중..." : editing ? "수정 저장" : "미공개로 생성"}
          </button>
        </div>
     </AdminEditorWorkspace>}
