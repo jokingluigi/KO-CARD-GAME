@@ -123,7 +123,6 @@ save('smoke-blood', grade(smoke, [(0, BLACK), (0.45, BLOOD_DEEP), (0.8, (64, 10,
 save('smoke-char', grade(smoke, [(0, (40, 34, 30)), (0.5, (92, 82, 72)), (1, (170, 158, 142))]), 8, 8, blend='normal')
 
 blast = load('unitylabs/x/Explosion02HD/Explosion02HD_5x5.tga')
-save('blast-violet', grade(blast, [(0, BLACK), (0.3, VIOLET_DEEP), (0.6, VIOLET), (0.88, VIOLET_HI), (1, (240, 214, 246))], gamma=1.2), 5, 5, blend='normal')
 save('blast-blood', grade(load('unitylabs/x/Explosion01-nofire/Explosion01-nofire_5x5.tga'), [(0, BLACK), (0.35, BLOOD_DEEP), (0.45, (58, 5, 10)), (0.8, (112, 12, 18)), (1, (168, 34, 30))], gamma=0.85), 5, 5, blend='normal')
 save('blast-ember', grade(blast, [(0, BLACK), (0.3, (40, 18, 10)), (0.6, EMBER), (0.85, EMBER_HI), (1, WARM_WHITE)], gamma=0.9), 5, 5, blend='normal')
 
@@ -138,9 +137,7 @@ save('shock-blood', additive_from_alpha(load(f'{E}/01_Pierre02/Texture/Shockwave
 save('shock-violet', additive_from_alpha(load(f'{E}/01_Pierre02/Texture/Shockwave.png'), [(0, (0, 0, 0)), (0.6, VIOLET), (1, VIOLET_HI)]), blend='add', max_side=256)
 save('speedlines', additive_from_alpha(load(f'{E}/01_Pierre02/Texture/IntensiveLine.png'), [(0, (0, 0, 0)), (0.7, (200, 190, 170)), (1, WARM_WHITE)]), blend='add', max_side=1024)
 save('thunder-blood', additive_from_alpha(load(f'{E}/01_Pierre02/Texture/Thunder_Thin.png'), [(0, (0, 0, 0)), (0.4, BLOOD), (0.8, BLOOD_HI), (1, (255, 200, 170))]), blend='add', max_side=512)
-save('thunder-violet', additive_from_alpha(load(f'{E}/01_Pierre02/Texture/Thunder_Bold.png'), [(0, (0, 0, 0)), (0.5, VIOLET), (0.85, VIOLET_HI), (1, WARM_WHITE)]), blend='add', max_side=256)
 save('star-gold', additive_from_alpha(load(f'{E}/01_Pierre02/Texture/Star.png'), [(0, (0, 0, 0)), (0.5, GOLD), (1, WARM_WHITE)]), blend='add', max_side=256)
-save('halo-gold', additive_from_alpha(load(f'{E}/01_Pierre02/Texture/Halo.png'), [(0, (0, 0, 0)), (0.6, GOLD), (1, GOLD_HI)]), blend='add', max_side=256)
 save('spark-gold', additive_from_alpha(load(f'{E}/01_NextSoft01/Texture/Spark001.png'), [(0, (0, 0, 0)), (0.5, GOLD), (1, WARM_WHITE)]), blend='add', max_side=128)
 
 # 깨진 파편: 흰 모양 → 흑요석(검보라) 면 + 금빛 테두리
@@ -164,31 +161,7 @@ save('flash-white', additive_from_alpha(load(f'{R}/03_Hanmado01/Texture/ef_commo
 O = 'oga/x/rpg_vfx_pack'
 chaos = load(f'{O}/16_frames/vfx_sequence_x16_chaos.png')  # 8x2
 save('burst-violet', grade(chaos, [(0, (0, 0, 0)), (0.3, VIOLET_DEEP), (0.65, VIOLET), (1, WARM_WHITE)]), 8, 2, blend='add')
-divine = load(f'{O}/16_frames/vfx_sequence_x16_impact_divine_1.png')  # 8x2
 save('burst-blood', grade(chaos, [(0, (0, 0, 0)), (0.3, BLOOD_DEEP), (0.7, (110, 14, 18)), (1, (190, 70, 54))]), 8, 2, blend='add')
-save('burst-gold', grade(divine, [(0, (0, 0, 0)), (0.4, (90, 64, 24)), (0.75, GOLD), (1, WARM_WHITE)]), 8, 2, blend='add')
-
-# ── 직접 그림: 왕관 낙인(뜨거운 낙인 자국처럼 금빛 선 + 번짐, 더하기 합성) ──
-def crown_brand(size=512):
-    from PIL import ImageDraw
-    S = size * 2
-    pts = [(0.10, 0.80), (0.16, 0.30), (0.34, 0.55), (0.50, 0.14), (0.66, 0.55), (0.84, 0.30), (0.90, 0.80)]
-    line = Image.new('L', (S, S), 0)
-    d = ImageDraw.Draw(line)
-    P = [(x * S, (y * 0.8 + 0.1) * S) for x, y in pts]
-    d.line(P + [P[0]], fill=255, width=int(S * 0.022), joint='curve')
-    d.line([(0.12 * S, 0.84 * S), (0.88 * S, 0.84 * S)], fill=255, width=int(S * 0.022))
-    for cx, cy in [(0.16, 0.30), (0.50, 0.14), (0.84, 0.30)]:
-        r = S * 0.022
-        d.ellipse((cx * S - r, (cy * 0.8 + 0.1) * S - r * 1.9, cx * S + r, (cy * 0.8 + 0.1) * S + r * 0.1), fill=255)
-    core = np.asarray(line.resize((size, size), Image.LANCZOS)).astype(np.float32) / 255
-    glow1 = np.asarray(line.resize((size, size), Image.LANCZOS).filter(ImageFilter.GaussianBlur(size * 0.012))).astype(np.float32) / 255
-    glow2 = np.asarray(line.resize((size, size), Image.LANCZOS).filter(ImageFilter.GaussianBlur(size * 0.04))).astype(np.float32) / 255
-    rgb = (core[..., None] * np.array(GOLD_HI) + glow1[..., None] * np.array(GOLD) * 0.8 + glow2[..., None] * np.array((110, 46, 150)) * 0.7)
-    return Image.fromarray(np.dstack([np.clip(rgb, 0, 255), np.full(core.shape, 255)]).astype(np.uint8), 'RGBA')
-
-
-save('crown-brand', crown_brand(), blend='add', max_side=512)
 
 # ── 벨모르트 등장용(검붉은) ──
 save('spike-blood', additive_from_alpha(load(f'{E}/01_Pierre02/Texture/Burst_1.png'), [(0, (0, 0, 0)), (0.5, BLOOD), (0.85, BLOOD_MID), (1, (226, 96, 72))]), blend='add', max_side=256)
@@ -199,6 +172,50 @@ save('aura-blood', grade(aura, [(0, (0, 0, 0)), (0.35, BLOOD_DEEP), (0.7, BLOOD)
 ring = load(f'{O}/32_frames/vfx_sequence_x32_chaos_2.png')  # 8x4
 save('ring-blood', grade(ring, [(0, (0, 0, 0)), (0.35, BLOOD_DEEP), (0.7, BLOOD_MID), (1, (236, 120, 96))]), 8, 4, blend='add')
 save('plume-blood', grade(dust8, [(0, BLACK), (0.45, BLOOD_DEEP), (0.8, (82, 12, 16)), (1, (150, 50, 44))]), dc, dr, dn, blend='normal')
+
+# ── 레전더리 2~8번 등장용 (2026-12-19) ──
+STEEL_DEEP = (8, 14, 18)
+STEEL = (64, 104, 122)
+STEEL_HI = (196, 228, 236)
+PALE = (236, 232, 222)
+tornado = load(f'{O}/64_frames/vfx_sequence_x64_tornado.png')  # 8x8
+save('tornado-violet', grade(tornado, [(0, (0, 0, 0)), (0.3, VIOLET_DEEP), (0.7, VIOLET), (1, VIOLET_HI)]), 8, 8, blend='add')
+save('aura-violet', grade(aura, [(0, (0, 0, 0)), (0.35, VIOLET_DEEP), (0.7, VIOLET), (1, VIOLET_HI)]), 8, 8, blend='add')
+save('ring-violet', grade(ring, [(0, (0, 0, 0)), (0.35, VIOLET_DEEP), (0.7, VIOLET), (1, VIOLET_HI)]), 8, 4, blend='add')
+save('plume-violet', grade(dust8, [(0, BLACK), (0.45, VIOLET_DEEP), (0.8, (58, 28, 80)), (1, (120, 86, 150))]), dc, dr, dn, blend='normal')
+halo_ring = load(f'{O}/32_frames/vfx_sequence_x32_divine.png')  # 8x4
+save('halo-ring-gold', grade(halo_ring, [(0, (0, 0, 0)), (0.35, (60, 30, 8)), (0.7, GOLD), (1, GOLD_HI)]), 8, 4, blend='add')
+divine64 = load(f'{O}/64_frames/vfx_sequence_x64_divine.png')  # 8x8
+save('aura-gold', grade(divine64, [(0, (0, 0, 0)), (0.35, (50, 26, 6)), (0.7, (176, 120, 46)), (1, GOLD_HI)]), 8, 8, blend='add')
+save('spike-gold', additive_from_alpha(load(f'{E}/01_Pierre02/Texture/Burst_1.png'), [(0, (0, 0, 0)), (0.5, (120, 70, 20)), (0.85, GOLD), (1, GOLD_HI)]), blend='add', max_side=256)
+save('airburst-ember', grade(air, [(0, (0, 0, 0)), (0.35, (40, 16, 4)), (0.7, EMBER), (1, EMBER_HI)]), 8, 2, blend='add')
+save('plume-ember', grade(dust8, [(0, BLACK), (0.45, (34, 20, 12)), (0.8, (96, 60, 34)), (1, (176, 136, 96))]), dc, dr, dn, blend='normal')
+save('pillar-gold', additive_from_alpha(load(f'{E}/01_NextSoft01/Texture/Line01.png'), [(0, (0, 0, 0)), (0.5, (120, 70, 20)), (0.85, GOLD), (1, WARM_WHITE)]), blend='add', max_side=256)
+save('smoke-ink', grade(smoke, [(0, (0, 0, 0)), (0.5, (8, 7, 8)), (0.85, (26, 22, 20)), (1, (60, 52, 44))]), 8, 8, blend='normal')
+save('spark-steel', additive_from_alpha(load(f'{E}/01_NextSoft01/Texture/Spark001.png'), [(0, (0, 0, 0)), (0.5, STEEL), (1, STEEL_HI)]), blend='add', max_side=128)
+
+save('shock-steel', additive_from_alpha(load(f'{E}/01_Pierre02/Texture/Shockwave.png'), [(0, (0, 0, 0)), (0.6, STEEL), (1, STEEL_HI)]), blend='add', max_side=256)
+save('thunder-steel', additive_from_alpha(load(f'{E}/01_Pierre02/Texture/Thunder_Thin.png'), [(0, (0, 0, 0)), (0.4, STEEL), (0.8, STEEL_HI), (1, WARM_WHITE)]), blend='add', max_side=512)
+save('smoke-steel', grade(smoke, [(0, BLACK), (0.45, STEEL_DEEP), (0.8, (30, 46, 54)), (1, (90, 116, 126))]), 8, 8, blend='normal')
+save('rain-violet', additive_from_alpha(load(f'{E}/01_NextSoft01/Texture/Line01.png'), [(0, (0, 0, 0)), (0.5, VIOLET), (1, VIOLET_HI)]), blend='add', max_side=256)
+water = load(f'{O}/16_frames/vfx_sequence_x16_impact_water_1.png')  # 8x2
+save('splash-violet', grade(water, [(0, (0, 0, 0)), (0.3, VIOLET_DEEP), (0.7, VIOLET), (1, VIOLET_HI)]), 8, 2, blend='add')
+save('fog-violet', grade(load(f'{E}/01_NextSoft01/Texture/Fog001.png'), [(0, (12, 4, 18)), (0.5, (52, 22, 74)), (1, (110, 70, 140))], use_alpha_as_lum=False), blend='normal', max_side=128)
+ring_air = load(f'{O}/32_frames/vfx_sequence_x32_air_3.png')  # 8x4
+save('ring-steel', grade(ring_air, [(0, (0, 0, 0)), (0.4, STEEL_DEEP), (0.8, STEEL), (1, STEEL_HI)]), 8, 4, blend='add')
+save('ring-pale', grade(ring_air, [(0, (0, 0, 0)), (0.4, (70, 66, 60)), (0.8, PALE), (1, WARM_WHITE)]), 8, 4, blend='add')
+save('dust-pale', grade(dust8, [(0, (30, 28, 26)), (0.5, (120, 114, 104)), (1, (226, 220, 206))]), dc, dr, dn, blend='normal')
+save('shock-pale', additive_from_alpha(load(f'{E}/01_Pierre02/Texture/Shockwave.png'), [(0, (0, 0, 0)), (0.6, (150, 144, 132)), (1, WARM_WHITE)]), blend='add', max_side=256)
+
+# 무지개 불티: 같은 불티 그림을 6색으로 칠해 한 줄(프레임 번호 = 색)
+spk = load(f'{E}/01_NextSoft01/Texture/Spark001.png')
+RAIN = [(224, 84, 74), (232, 145, 58), (233, 200, 74), (95, 180, 106), (74, 143, 214), (125, 91, 196)]
+tiles = [additive_from_alpha(spk, [(0, (0, 0, 0)), (0.55, col), (0.9, tuple(min(255, int(v * 1.35 + 30)) for v in col)), (1, (255, 240, 220))]) for col in RAIN]
+sw, sh = tiles[0].size
+strip = Image.new('RGBA', (sw * 6, sh), (0, 0, 0, 255))
+for i, t in enumerate(tiles):
+    strip.paste(t, (i * sw, 0))
+save('spark-rainbow', strip, 6, 1, blend='add', max_side=768)
 
 (OUT / 'manifest.json').write_text(json.dumps(manifest, indent=1, ensure_ascii=False))
 print('done', len(manifest))

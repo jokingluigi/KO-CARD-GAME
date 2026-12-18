@@ -6,7 +6,7 @@ import {spawnLandingDust,spawnImpactBurst} from './impact-burst';
 import {spawnSpellDissolve,spellBurnFrames} from './spell-dissolve';
 import {spawnArrivalBuildup,spawnArrivalBlast,arrivalAuraFrames,arrivalTremorFrames,ARRIVAL_SKIPPED} from './card-arrival';
 import {useCosmeticImage} from './cosmetic-battle';
-import {startSignature,type SignatureRun} from './signature-fx';
+import {hasSignature,signalSignatureHit,startSignature,type SignatureRun} from './signature-fx';
 import { useEffect, useRef, useState, useId } from "react";
 import type { CSSProperties } from "react";
 
@@ -161,7 +161,7 @@ export function CardPlayAnimation({
         shake:(amplitude,x,y)=>screenRef.current.request({id:`sig:${animation.card.instanceId}:${occurrenceId}:${Math.round(performance.now())}`,profile:{tier:amplitude>=9?'HEAVY':'MEDIUM',amplitude,duration:amplitude>=9?300:220,rotation:.1,aftershock:false,wave:2,rarity:'LEGENDARY'},x,y,direction:{x:0,y:1},nearby:amplitude>=10} as never),
         onSkip:()=>{if(sigRef.current)sigRef.current.skipped=true;land();finishNow();}});
       if(run)sigRef.current={run,landedAt:0,skipped:false};
-    }
+    }else if(animation.kind==='WRESTLER'&&hasSignature(animation.card.definitionId))signalSignatureHit(animation.card.instanceId);
     const signature=Boolean(sigRef.current);
     if(arrival&&!reduced&&!document.hidden&&!signature){
       const riserMs=arrival==='LEGENDARY'?980:1150;

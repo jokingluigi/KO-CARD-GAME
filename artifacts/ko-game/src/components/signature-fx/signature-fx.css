@@ -73,3 +73,7 @@
 .ko-sig-goonrow{overflow:hidden}
 .ko-sig-goonrow .ko-sig-goon{position:absolute}
 .ko-sig-flash{inset:0;opacity:0}
+
+/* 루나 등장: 카드를 위에서부터 그려 내려가는 강철빛 스캔선 */
+.ko-sig-scanline{opacity:0;border-radius:2px;background:linear-gradient(90deg,transparent,#9fe6ef 10%,#f2fdff 50%,#9fe6ef 90%,transparent)}
+.ko-sig-scanline::after{content:"";position:absolute;left:6%;right:6%;bottom:3px;height:14px;background:linear-gradient(0deg,rgba(159,230,239,.3),transparent)}

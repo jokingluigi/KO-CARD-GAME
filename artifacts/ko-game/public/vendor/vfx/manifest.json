@@ -20,13 +20,6 @@
   "frames": 64,
   "blend": "normal"
  },
- "blast-violet": {
-  "file": "blast-violet.webp",
-  "cols": 5,
-  "rows": 5,
-  "frames": 25,
-  "blend": "normal"
- },
  "blast-blood": {
   "file": "blast-blood.webp",
   "cols": 5,
@@ -83,22 +76,8 @@
   "frames": 1,
   "blend": "add"
  },
- "thunder-violet": {
-  "file": "thunder-violet.webp",
-  "cols": 1,
-  "rows": 1,
-  "frames": 1,
-  "blend": "add"
- },
  "star-gold": {
   "file": "star-gold.webp",
-  "cols": 1,
-  "rows": 1,
-  "frames": 1,
-  "blend": "add"
- },
- "halo-gold": {
-  "file": "halo-gold.webp",
   "cols": 1,
   "rows": 1,
   "frames": 1,
@@ -146,20 +125,6 @@
   "frames": 16,
   "blend": "add"
  },
- "burst-gold": {
-  "file": "burst-gold.webp",
-  "cols": 8,
-  "rows": 2,
-  "frames": 16,
-  "blend": "add"
- },
- "crown-brand": {
-  "file": "crown-brand.webp",
-  "cols": 1,
-  "rows": 1,
-  "frames": 1,
-  "blend": "add"
- },
  "spike-blood": {
   "file": "spike-blood.webp",
   "cols": 1,
@@ -194,5 +159,166 @@
   "rows": 1,
   "frames": 8,
   "blend": "normal"
+ },
+ "tornado-violet": {
+  "file": "tornado-violet.webp",
+  "cols": 8,
+  "rows": 8,
+  "frames": 64,
+  "blend": "add"
+ },
+ "aura-violet": {
+  "file": "aura-violet.webp",
+  "cols": 8,
+  "rows": 8,
+  "frames": 64,
+  "blend": "add"
+ },
+ "ring-violet": {
+  "file": "ring-violet.webp",
+  "cols": 8,
+  "rows": 4,
+  "frames": 32,
+  "blend": "add"
+ },
+ "plume-violet": {
+  "file": "plume-violet.webp",
+  "cols": 8,
+  "rows": 1,
+  "frames": 8,
+  "blend": "normal"
+ },
+ "halo-ring-gold": {
+  "file": "halo-ring-gold.webp",
+  "cols": 8,
+  "rows": 4,
+  "frames": 32,
+  "blend": "add"
+ },
+ "aura-gold": {
+  "file": "aura-gold.webp",
+  "cols": 8,
+  "rows": 8,
+  "frames": 64,
+  "blend": "add"
+ },
+ "spike-gold": {
+  "file": "spike-gold.webp",
+  "cols": 1,
+  "rows": 1,
+  "frames": 1,
+  "blend": "add"
+ },
+ "airburst-ember": {
+  "file": "airburst-ember.webp",
+  "cols": 8,
+  "rows": 2,
+  "frames": 16,
+  "blend": "add"
+ },
+ "plume-ember": {
+  "file": "plume-ember.webp",
+  "cols": 8,
+  "rows": 1,
+  "frames": 8,
+  "blend": "normal"
+ },
+ "pillar-gold": {
+  "file": "pillar-gold.webp",
+  "cols": 1,
+  "rows": 1,
+  "frames": 1,
+  "blend": "add"
+ },
+ "smoke-ink": {
+  "file": "smoke-ink.webp",
+  "cols": 8,
+  "rows": 8,
+  "frames": 64,
+  "blend": "normal"
+ },
+ "spark-steel": {
+  "file": "spark-steel.webp",
+  "cols": 1,
+  "rows": 1,
+  "frames": 1,
+  "blend": "add"
+ },
+ "shock-steel": {
+  "file": "shock-steel.webp",
+  "cols": 1,
+  "rows": 1,
+  "frames": 1,
+  "blend": "add"
+ },
+ "thunder-steel": {
+  "file": "thunder-steel.webp",
+  "cols": 1,
+  "rows": 1,
+  "frames": 1,
+  "blend": "add"
+ },
+ "smoke-steel": {
+  "file": "smoke-steel.webp",
+  "cols": 8,
+  "rows": 8,
+  "frames": 64,
+  "blend": "normal"
+ },
+ "rain-violet": {
+  "file": "rain-violet.webp",
+  "cols": 1,
+  "rows": 1,
+  "frames": 1,
+  "blend": "add"
+ },
+ "splash-violet": {
+  "file": "splash-violet.webp",
+  "cols": 8,
+  "rows": 2,
+  "frames": 16,
+  "blend": "add"
+ },
+ "fog-violet": {
+  "file": "fog-violet.webp",
+  "cols": 1,
+  "rows": 1,
+  "frames": 1,
+  "blend": "normal"
+ },
+ "ring-steel": {
+  "file": "ring-steel.webp",
+  "cols": 8,
+  "rows": 4,
+  "frames": 32,
+  "blend": "add"
+ },
+ "ring-pale": {
+  "file": "ring-pale.webp",
+  "cols": 8,
+  "rows": 4,
+  "frames": 32,
+  "blend": "add"
+ },
+ "dust-pale": {
+  "file": "dust-pale.webp",
+  "cols": 8,
+  "rows": 1,
+  "frames": 8,
+  "blend": "normal"
+ },
+ "shock-pale": {
+  "file": "shock-pale.webp",
+  "cols": 1,
+  "rows": 1,
+  "frames": 1,
+  "blend": "add"
+ },
+ "spark-rainbow": {
+  "file": "spark-rainbow.webp",
+  "cols": 6,
+  "rows": 1,
+  "frames": 6,
+  "blend": "add"
  }
 }

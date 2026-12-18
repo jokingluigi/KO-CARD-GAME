@@ -50,8 +50,11 @@ const pre = (ctx: SigCtx) => {
 
 /** 소환: 손에서 낸 카드가 칸에 닿으면 핏빛 웅덩이가 번지고, 벨모르트가 그 속에서 솟아올라 '쾅' 자리 잡는다 */
 const RISE_START = 140, RISE = 820, SETTLE = RISE_START + RISE;
+/** 효과로 소환된 짧은 판은 0.4초 남짓 */
+const settleOf = (ctx: SigCtx) => (ctx.short ? 420 : SETTLE);
 
 const land = (ctx: SigCtx) => {
+  const SETTLE = settleOf(ctx), RISE_START = ctx.short ? 40 : 140, RISE = SETTLE - RISE_START;
   const { scene, slot } = ctx;
   stopPre(scene);
   const c = center(slot), W = slot.width, H = slot.height, base = slot.top + H * .97;
@@ -128,12 +131,13 @@ const land = (ctx: SigCtx) => {
 
 /** ③→④ 착지한 벨모르트에서 고른 카드로 이어지는 처형 */
 const post = (ctx: SigCtx) => {
+  const SETTLE = ctx.late ? 0 : settleOf(ctx);
   const { scene, slot } = ctx;
   const box = victimBox(ctx);
   if (!box) { scene.closeVfx(SETTLE + 1400); return SETTLE + 100; }
   const S = center(slot), T = center(box), V = box.width;
   const stage = scene.vfx('link', around([slot, box], V * 1.3));
-  const CHARGE = (ctx.short ? 0 : SETTLE) + (ctx.short ? 120 : 200), TRAVEL = ctx.short ? 140 : 200, HIT = CHARGE + TRAVEL;
+  const CHARGE = SETTLE + (ctx.short ? 100 : 200), TRAVEL = ctx.short ? 140 : 200, HIT = CHARGE + TRAVEL;
   const dx = T.x - S.x, dy = T.y - S.y, dist = Math.hypot(dx, dy), ang = Math.atan2(dy, dx);
 
   // 모임: 자리 잡은 벨모르트 위로 검붉은 기운이 응축

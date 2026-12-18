@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import type { GameEvent } from '../../game/events/types';
-import { appendSignatureEffects, isEffectOf, markAwaitingLate, setLateSignatureHandler, signalSignatureHit, signatureEffects, stashSignatureEffects, whenSignatureHit } from './gate';
+import { appendSignatureEffects, heldStatShift, isEffectOf, markAwaitingLate, setLateSignatureHandler, signalSignatureHit, signatureEffects, stashSignatureEffects, whenSignatureHit } from './gate';
 
 const card = (id: string) => ({ type: 'CARD', cardInstanceId: id }) as never;
 const ev = (e: Record<string, unknown>) => e as unknown as GameEvent;
@@ -40,4 +40,17 @@ test('착지 뒤에 결과가 오면(아군을 나중에 고르는 카드) 효�
   const pending = appendSignatureEffects([ev({ type: 'STAT_CHANGED', cardInstanceId: 'ally', stat: 'attack', delta: 2, source: card('s3') })], []);
   assert.deepEqual(late, ['s3']);
   assert.equal(pending, 's3', '숫자·반짝임은 따로 튼 연출의 쾅까지 기다린다');
+});
+
+test('쾅 전에는 효과로 바뀐 공격력·체력 숫자를 바뀌기 전 값으로 보여 준다', () => {
+  stashSignatureEffects('s4', [
+    ev({ type: 'CARD_PLAYED', cardInstanceId: 's4' }),
+    ev({ type: 'STAT_CHANGED', cardInstanceId: 'foe', stat: 'attack', delta: -2, source: card('s4') }),
+    ev({ type: 'STAT_CHANGED', cardInstanceId: 'ally4', stat: 'health', delta: 2, source: card('s4') }),
+  ], []);
+  assert.deepEqual(heldStatShift('foe'), { attack: 2, health: 0, text: false });
+  assert.deepEqual(heldStatShift('ally4'), { attack: 0, health: -2, text: false });
+  signalSignatureHit('s4');
+  assert.equal(heldStatShift('foe'), null, '쾅이 오면 실제 숫자로');
+  assert.equal(heldStatShift('ally4'), null);
 });

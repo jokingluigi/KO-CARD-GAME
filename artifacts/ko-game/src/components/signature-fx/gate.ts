@@ -24,6 +24,7 @@ export function onSignatureEffects(instanceId: string, fn: (() => void) | null) 
 
 export function stashSignatureEffects(instanceId: string, events: GameEvent[], silenced: string[]) {
   stash.set(instanceId, { events, silenced, at: Date.now() });
+  holdStats(instanceId, events.filter((e) => isEffectOf(e, instanceId)));
   if (stash.size > 24) stash.delete(stash.keys().next().value!);
 }
 /**
@@ -43,10 +44,11 @@ export function appendSignatureEffects(events: GameEvent[], silenced: string[]):
     if (late) {
       // 카드 연출이 끝난 뒤에 결과가 왔다 → 효과 부분만 따로 틀고, 그 '쾅'까지 효과 반짝임을 기다리게 한다.
       awaitingLate.delete(id); hit.delete(id); pending = id;
+      holdStats(id, mine);
       lateHandler?.(id);
       continue;
     }
-    if (!hit.has(id)) pending = id;
+    if (!hit.has(id)) { pending = id; holdStats(id, mine); }
     listeners.get(id)?.();
   }
   return pending;
@@ -73,6 +75,7 @@ export function signatureEffects(instanceId: string): StashedEffects | null {
 /** 연출이 '효과가 터지는 순간'에 부른다(넘기기·움직임 줄이기·화면 숨김일 때도 꼭 부른다). */
 export function signalSignatureHit(instanceId: string) {
   hit.set(instanceId, Date.now());
+  releaseStats(instanceId);
   if (hit.size > 24) hit.delete(hit.keys().next().value!);
   const list = waiting.get(instanceId);
   waiting.delete(instanceId);
@@ -88,3 +91,46 @@ export function whenSignatureHit(instanceId: string, fn: () => void, maxMs = 420
   waiting.set(instanceId, [...(waiting.get(instanceId) ?? []), run]);
   setTimeout(run, maxMs);
 }
+
+/* ── 숫자 붙잡기: 연출의 '쾅' 전에는 효과로 바뀐 공격력·체력 숫자를 바뀌기 전 값으로 보여 준다(화면 표시 전용) ── */
+type Shift = { attack: number; health: number; text: boolean };
+const statShift = new Map<string, Map<string, Shift>>();
+let statVersion = 0;
+const bumpStats = () => { statVersion++; for (const fn of holdSubs) fn(); };
+function holdStats(signatureId: string, events: GameEvent[]) {
+  const shifts = statShift.get(signatureId) ?? new Map<string, Shift>();
+  let changed = false;
+  for (const e of events) {
+    // 받은 글(어둠의 기사 같은 임명)도 '쾅' 전에는 아직 안 붙은 것처럼
+    if (e.type === 'CARD_TEXT_GRANTED' && e.cardInstanceId) {
+      const cur = shifts.get(e.cardInstanceId) ?? { attack: 0, health: 0, text: false };
+      cur.text = true; shifts.set(e.cardInstanceId, cur); changed = true;
+      continue;
+    }
+    if (e.type !== 'STAT_CHANGED' || !e.cardInstanceId || !e.delta) continue;
+    const kind = e.stat === 'attack' ? 'attack' : e.stat === 'health' || e.stat === 'currentHealth' ? 'health' : null;
+    if (!kind) continue;
+    const cur = shifts.get(e.cardInstanceId) ?? { attack: 0, health: 0, text: false };
+    cur[kind] -= e.delta;
+    shifts.set(e.cardInstanceId, cur);
+    changed = true;
+  }
+  if (!changed) return;
+  statShift.set(signatureId, shifts);
+  bumpStats();
+  // 연출이 끝내 '쾅'을 못 부르는 경우에도 숫자가 묶여 있지 않게
+  setTimeout(() => releaseStats(signatureId), 4500);
+}
+function releaseStats(signatureId: string) {
+  if (statShift.delete(signatureId)) bumpStats();
+}
+/** 화면에 보여 줄 숫자 보정값(아직 '쾅' 전인 효과만큼 되돌림) */
+export function heldStatShift(cardInstanceId: string) {
+  let attack = 0, health = 0, text = false;
+  for (const shifts of statShift.values()) {
+    const s = shifts.get(cardInstanceId);
+    if (s) { attack += s.attack; health += s.health; text ||= s.text; }
+  }
+  return attack || health || text ? { attack, health, text } : null;
+}
+export function signatureStatVersion() { return statVersion; }

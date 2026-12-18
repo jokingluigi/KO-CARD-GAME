@@ -5,12 +5,13 @@ import { SIGNATURES, type SigCtx, type Signature } from './cards';
 import { holdSignature, isEffectOf, markAwaitingLate, onSignatureEffects, setLateSignatureHandler, signatureEffects, signalSignatureHit } from './gate';
 import { Scene, type Box } from './kit';
 import { BELMORT_SHEETS } from './belmort';
+import { LEGEND_SHEETS } from './legends';
 import { preloadSheets, type SheetKey } from './vfx';
 import './signature-fx.css';
 
-export { appendSignatureEffects, stashSignatureEffects, whenSignatureHit, signalSignatureHit, subscribeSignatureHold, signatureHoldActive } from './gate';
+export { appendSignatureEffects, stashSignatureEffects, whenSignatureHit, signalSignatureHit, subscribeSignatureHold, signatureHoldActive, heldStatShift, signatureStatVersion } from './gate';
 
-const SHEETS_BY_NAME: Record<string, readonly SheetKey[]> = { '마왕 벨모르트': BELMORT_SHEETS };
+const SHEETS_BY_NAME: Record<string, readonly SheetKey[]> = { '마왕 벨모르트': BELMORT_SHEETS, ...LEGEND_SHEETS };
 /** 고유 연출 카드가 손·필드에 보이면 그 카드의 이펙트 그림을 미리 받아 둔다(낼 때 바로 보이게). */
 export function preloadSignature(definitionId: string | undefined | null) {
   const name = definitionId ? getCardDefinition(definitionId)?.name : undefined;
@@ -92,7 +93,8 @@ export function startSignature(options: {
   const entrance = name ? SIGNATURES[name] : undefined;
   if (!entrance) return null;
   const scene = allowedScene();
-  if (!scene) return null;
+  // 연출을 못 트는 경우(움직임 줄이기 등): 붙잡아 둔 숫자·효과 반짝임을 바로 풀어 준다
+  if (!scene) { signalSignatureHit(options.instanceId); return null; }
   preloadSignature(options.definitionId);
   const id = options.instanceId;
   const remembered = rememberBoard();
@@ -148,7 +150,7 @@ function runLate(id: string) {
   const scene = info ? allowedScene() : null;
   const slot = boxOf(document.querySelector(`[data-card-instance-id="${CSS.escape(id)}"]`));
   if (!info || !scene || !slot) { signalSignatureHit(id); return; }
-  const ctx = makeCtx(scene, id, slot, slot, info.mine, false, 0, 0, info.shake, rememberBoard());
+  const ctx = { ...makeCtx(scene, id, slot, slot, info.mine, false, 0, 0, info.shake, rememberBoard()), late: true };
   holdSignature(true);
   let done = false;
   const off = () => window.removeEventListener('pointerdown', skip, true);
