@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from "react";
+import { battleSpriteFraming } from '../lib/battle-sprite-framing';
 import { ChampionPortraitFrame } from "./champion-portrait-frame";
 import {
   ChampionSpriteVisual,
@@ -306,6 +307,10 @@ export function BattleSpriteEditor({
     ...(visiblePreviewFrame?.[side] ?? defaultSpritePlacement),
     flip: side === "opponent",
   };
+  const referenceFrame = previewSet.frames[previewSet.reactions.IDLE ?? 'default'] ?? previewSet.frames.default;
+  const previewFraming = visiblePreviewFrame
+    ? battleSpriteFraming(referenceFrame?.url, previewURL, previewPlacement, side === 'self')
+    : undefined;
   const reactionPreview = (
     <section
       className="ko-sprite-reaction-preview border p-3"
@@ -475,20 +480,22 @@ export function BattleSpriteEditor({
                       transform: `scaleX(${previewPlacement.flip ? -1 : 1})`,
                     }}
                   >
-                    <img
-                      alt="상태·반응 미리보기"
-                      src={previewURL}
-                      onError={() =>
-                        setFailedPreview((old) => new Set([...old, previewURL]))
-                      }
-                      className="h-full w-full"
-                      style={{
-                        objectFit: previewPlacement.crop ? "cover" : "contain",
-                        objectPosition: `${previewPlacement.x}% ${previewPlacement.y}%`,
-                        transform: `scale(${normalizeImageDisplaySettings({ imageScale: previewPlacement.scale }, 3).imageScale})`,
-                        transformOrigin: `${previewPlacement.x}% ${previewPlacement.y}%`,
-                      }}
-                    />
+                    <div style={previewFraming ?? { width: '100%', height: '100%' }}>
+                      <img
+                        alt="상태·반응 미리보기"
+                        src={previewURL}
+                        onError={() =>
+                          setFailedPreview((old) => new Set([...old, previewURL]))
+                        }
+                        className="h-full w-full"
+                        style={{
+                          objectFit: previewFraming ? 'contain' : previewPlacement.crop ? "cover" : "contain",
+                          objectPosition: previewFraming ? '50% 50%' : `${previewPlacement.x}% ${previewPlacement.y}%`,
+                          transform: previewFraming ? undefined : `scale(${normalizeImageDisplaySettings({ imageScale: previewPlacement.scale }, 3).imageScale})`,
+                          transformOrigin: `${previewPlacement.x}% ${previewPlacement.y}%`,
+                        }}
+                      />
+                    </div>
                   </div>
                   {showOrigin && (
                     <span

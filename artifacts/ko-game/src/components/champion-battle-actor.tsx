@@ -1,4 +1,5 @@
 import {warmImagesInBackground} from '../lib/background-image-warmup';
+import {battleSpriteFraming} from '../lib/battle-sprite-framing';
 import { sizedImage, spriteImageWidth } from "../lib/sized-image";
 import { useEffect, useRef, useState } from "react";
 import {
@@ -341,6 +342,12 @@ export function ChampionBattleActor({
   // 대전 화면에서는 양쪽 모두 항상 크게(액자를 꽉 채우게) 그린다. 위치·확대 값은 관리자 설정을 따른다.
   const sharedCrop = Boolean(displayFrame);
   const placement = sidePlacement ? { ...sidePlacement, crop: sharedCrop } : sidePlacement;
+  // 표정마다 다시 맞추지 않고 기본 자세를 기준으로 한다. 원본 그림과 전투판 배치는 유지한다.
+  const referenceFrame = currentSet?.frames[currentSet.reactions.IDLE ?? 'default'] ?? currentSet?.frames.default;
+  const framing = framed && isSprite({frame: displayFrame})
+    ? battleSpriteFraming(referenceFrame?.url, displayUrl, sidePlacement, self)
+    : undefined;
+  const artworkPlacement = framing ? {scale: 1, x: 50, y: 50, crop: false} : placement;
   useEffect(() => {
     let cancelled = false;
     if (selected && decoded.current.has(selected.url)) {
@@ -397,6 +404,7 @@ export function ChampionBattleActor({
     <div
       className="ko-champion-portrait-art ko-battle-actor absolute inset-0"
       data-sprite-source={displayFrame ? "registered" : "illustration-fallback"}
+      data-sprite-framing={framing ? 'normalized' : 'authored'}
       data-reaction={outcome ?? reaction.event}
       data-sprite-state={
         outcome ??
@@ -448,7 +456,7 @@ export function ChampionBattleActor({
               {
                 transform: `scaleX(${self ? 1 : -1})`,
                 "--actor-fit": displayFrame
-                  ? placement?.crop
+                  ? artworkPlacement?.crop
                     ? "cover"
                     : "contain"
                   : framed || fallbackDisplay?.imageDisplayMode === "CONTAIN"
@@ -457,34 +465,36 @@ export function ChampionBattleActor({
               } as React.CSSProperties
             }
           >
-            <CardArtwork
-              key={loadIdentity} /* 그림만 바뀔 땐 다시 만들지 않는다(바뀌는 순간 빈칸 방지) */
-              src={shownUrl}
-              displayOverride={fallbackDisplay}
-              alt=""
-              imageDisplayMode={
-                displayFrame
-                  ? placement?.crop
-                    ? "COVER"
-                    : "CONTAIN"
-                  : framed
-                    ? "CONTAIN"
-                    : "COVER"
-              }
-              maxImageScale={displayFrame ? 3 : 2}
-              imageScale={placement?.scale ?? 1}
-              imagePositionX={placement?.x ?? 50}
-              imagePositionY={placement?.y ?? (displayFrame ? 50 : 0)}
-              className="h-full w-full"
-            />
-            {displayFrame && displayUrl && (() => {
-              // 12·13: 그림 모양 그대로 오려낸 명암·피격 실루엣 층
-              const fit = placement?.crop ? "cover" : "contain";
-              const x = placement?.x ?? 50, y = placement?.y ?? 50, scale = Math.min(3, Math.max(.1, placement?.scale ?? 1));
-              const mask = { WebkitMaskImage: `url("${shownUrl}")`, maskImage: `url("${shownUrl}")`, WebkitMaskSize: fit, maskSize: fit,
-                WebkitMaskPosition: `${x}% ${y}%`, maskPosition: `${x}% ${y}%`, transform: `scale(${scale})`, transformOrigin: `${x}% ${y}%` } as React.CSSProperties;
-              return <><i className="kj-sprite-shade" style={mask} /><i className="kj-sprite-flash" style={mask} /></>;
-            })()}
+            <div className="ko-battle-actor__framing" style={framing}>
+              <CardArtwork
+                key={loadIdentity} /* 그림만 바뀔 땐 다시 만들지 않는다(바뀌는 순간 빈칸 방지) */
+                src={shownUrl}
+                displayOverride={fallbackDisplay}
+                alt=""
+                imageDisplayMode={
+                  displayFrame
+                    ? artworkPlacement?.crop
+                      ? "COVER"
+                      : "CONTAIN"
+                    : framed
+                      ? "CONTAIN"
+                      : "COVER"
+                }
+                maxImageScale={displayFrame ? 3 : 2}
+                imageScale={artworkPlacement?.scale ?? 1}
+                imagePositionX={artworkPlacement?.x ?? 50}
+                imagePositionY={artworkPlacement?.y ?? (displayFrame ? 50 : 0)}
+                className="h-full w-full"
+              />
+              {displayFrame && displayUrl && (() => {
+                // 12·13: 그림 모양 그대로 오려낸 명암·피격 실루엣 층
+                const fit = artworkPlacement?.crop ? "cover" : "contain";
+                const x = artworkPlacement?.x ?? 50, y = artworkPlacement?.y ?? 50, scale = Math.min(3, Math.max(.1, artworkPlacement?.scale ?? 1));
+                const mask = { WebkitMaskImage: `url("${shownUrl}")`, maskImage: `url("${shownUrl}")`, WebkitMaskSize: fit, maskSize: fit,
+                  WebkitMaskPosition: `${x}% ${y}%`, maskPosition: `${x}% ${y}%`, transform: `scale(${scale})`, transformOrigin: `${x}% ${y}%` } as React.CSSProperties;
+                return <><i className="kj-sprite-shade" style={mask} /><i className="kj-sprite-flash" style={mask} /></>;
+              })()}
+            </div>
           </div>
         ) : (
           <span>{name}</span>

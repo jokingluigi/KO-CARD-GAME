@@ -11,6 +11,11 @@
   height: 100%;
   transform-origin: 50% 90%;
 }
+.ko-battle-actor__framing {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
 .ko-battle-actor[data-reaction="HIT"],
 .ko-battle-actor[data-reaction="HEAVY_HIT"] {
   animation: ko-actor-hit 260ms ease-out;

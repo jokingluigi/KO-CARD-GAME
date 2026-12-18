@@ -1,0 +1,3062 @@
+[
+  {
+    "name": "나토마토",
+    "reference": "/api/storage/objects/uploads/cosmetics/4914e6bd-66db-44a7-a7a7-aac46c8ebc22.png",
+    "frames": [
+      {
+        "name": "low",
+        "url": "/api/storage/objects/uploads/cosmetics/417bdbb6-be7b-4233-afc9-707c0ed3150e.png",
+        "self": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": false,
+          "scale": 1
+        },
+        "opponent": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": true,
+          "scale": 1
+        }
+      },
+      {
+        "name": "hurt",
+        "url": "/api/storage/objects/uploads/cosmetics/b6b5f08c-0bec-483e-9626-db236d67f466.png",
+        "self": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": false,
+          "scale": 1
+        },
+        "opponent": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": true,
+          "scale": 1
+        }
+      },
+      {
+        "name": "attack",
+        "url": "/api/storage/objects/uploads/cosmetics/acf1b15c-30ae-4efd-90b2-8351f574730e.png",
+        "self": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": false,
+          "scale": 1
+        },
+        "opponent": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": true,
+          "scale": 1
+        }
+      },
+      {
+        "name": "awaken",
+        "url": "/api/storage/objects/uploads/cosmetics/60c8bcbf-47c8-4ed3-b87f-c8d7d988e681.png",
+        "self": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": false,
+          "scale": 1
+        },
+        "opponent": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": true,
+          "scale": 1
+        }
+      },
+      {
+        "name": "defeat",
+        "url": "/api/storage/objects/uploads/cosmetics/245696dd-c2c6-4989-aab6-c9f8a8dc0ca6.png",
+        "self": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": false,
+          "scale": 1
+        },
+        "opponent": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": true,
+          "scale": 1
+        }
+      },
+      {
+        "name": "relief",
+        "url": "/api/storage/objects/uploads/cosmetics/5ea66893-4017-47a6-a055-8c6ea2f5b1a3.png",
+        "self": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": false,
+          "scale": 1
+        },
+        "opponent": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": true,
+          "scale": 1
+        }
+      },
+      {
+        "name": "summon",
+        "url": "/api/storage/objects/uploads/cosmetics/2b0799e9-10b1-4c0c-ae5c-02957c72919e.png",
+        "self": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": false,
+          "scale": 1
+        },
+        "opponent": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": true,
+          "scale": 1
+        }
+      },
+      {
+        "name": "default",
+        "url": "/api/storage/objects/uploads/cosmetics/4914e6bd-66db-44a7-a7a7-aac46c8ebc22.png",
+        "self": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": false,
+          "scale": 1
+        },
+        "opponent": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": true,
+          "scale": 1
+        }
+      },
+      {
+        "name": "victory",
+        "url": "/api/storage/objects/uploads/cosmetics/1aae23a2-9ff5-4516-841a-2efe141ca62f.png",
+        "self": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": false,
+          "scale": 1
+        },
+        "opponent": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": true,
+          "scale": 1
+        }
+      },
+      {
+        "name": "entrance",
+        "url": "/api/storage/objects/uploads/cosmetics/eed91c87-6882-454a-a3fc-d032723fbd90.png",
+        "self": {
+          "x": 50,
+          "y": 3,
+          "crop": false,
+          "flip": false,
+          "scale": 1
+        },
+        "opponent": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": true,
+          "scale": 1
+        }
+      },
+      {
+        "name": "surprised",
+        "url": "/api/storage/objects/uploads/cosmetics/7eeafe53-56fc-4189-a43d-06bdb5070ddd.png",
+        "self": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": false,
+          "scale": 1
+        },
+        "opponent": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": true,
+          "scale": 1
+        }
+      },
+      {
+        "name": "heavy_hurt",
+        "url": "/api/storage/objects/uploads/cosmetics/add91993-6e26-41ba-a048-9d3a0873f3bb.png",
+        "self": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": false,
+          "scale": 1
+        },
+        "opponent": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": true,
+          "scale": 1
+        }
+      }
+    ]
+  },
+  {
+    "name": "라 칼라베라",
+    "reference": "/api/storage/objects/uploads/cosmetics/578d4d63-46b9-4d27-be6b-b17606b76ee2.png",
+    "frames": [
+      {
+        "name": "low",
+        "url": "/api/storage/objects/uploads/cosmetics/7283b41d-33a4-437b-bfe6-2cb0b3015cd9.png",
+        "self": {
+          "x": 50,
+          "y": 35,
+          "crop": true,
+          "flip": false,
+          "scale": 1
+        },
+        "opponent": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": true,
+          "scale": 1
+        }
+      },
+      {
+        "name": "hurt",
+        "url": "/api/storage/objects/uploads/cosmetics/e04f5426-dcf3-41ba-96b0-dbebb08e802f.png",
+        "self": {
+          "x": 50,
+          "y": 35,
+          "crop": true,
+          "flip": false,
+          "scale": 1
+        },
+        "opponent": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": true,
+          "scale": 1
+        }
+      },
+      {
+        "name": "attack",
+        "url": "/api/storage/objects/uploads/cosmetics/91196924-2f2b-4769-9497-469d1ef1089d.png",
+        "self": {
+          "x": 50,
+          "y": 35,
+          "crop": true,
+          "flip": false,
+          "scale": 1
+        },
+        "opponent": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": true,
+          "scale": 1
+        }
+      },
+      {
+        "name": "awaken",
+        "url": "/api/storage/objects/uploads/cosmetics/682883ad-51d2-4848-97d6-e1a38b9bf9a4.png",
+        "self": {
+          "x": 28,
+          "y": 42,
+          "crop": false,
+          "flip": false,
+          "scale": 1
+        },
+        "opponent": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": true,
+          "scale": 1
+        }
+      },
+      {
+        "name": "defeat",
+        "url": "/api/storage/objects/uploads/cosmetics/dd1e23b5-f55d-4194-bc9a-4ba6ec0ac28c.png",
+        "self": {
+          "x": 50,
+          "y": 35,
+          "crop": true,
+          "flip": false,
+          "scale": 1
+        },
+        "opponent": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": true,
+          "scale": 1
+        }
+      },
+      {
+        "name": "relief",
+        "url": "/api/storage/objects/uploads/cosmetics/936e5fc7-eb77-4bd1-9583-804a057360bb.png",
+        "self": {
+          "x": 50,
+          "y": 35,
+          "crop": true,
+          "flip": false,
+          "scale": 1
+        },
+        "opponent": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": true,
+          "scale": 1
+        }
+      },
+      {
+        "name": "summon",
+        "url": "/api/storage/objects/uploads/cosmetics/ef3921e4-7309-4656-bf27-7bbdaa167e18.png",
+        "self": {
+          "x": 50,
+          "y": 35,
+          "crop": true,
+          "flip": false,
+          "scale": 1
+        },
+        "opponent": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": true,
+          "scale": 1
+        }
+      },
+      {
+        "name": "default",
+        "url": "/api/storage/objects/uploads/cosmetics/578d4d63-46b9-4d27-be6b-b17606b76ee2.png",
+        "self": {
+          "x": 50,
+          "y": 72,
+          "crop": true,
+          "flip": false,
+          "scale": 1
+        },
+        "opponent": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": true,
+          "scale": 1
+        }
+      },
+      {
+        "name": "victory",
+        "url": "/api/storage/objects/uploads/cosmetics/b736df5e-aa90-48fe-b8dd-9523c9d9cb66.png",
+        "self": {
+          "x": 50,
+          "y": 35,
+          "crop": true,
+          "flip": false,
+          "scale": 1
+        },
+        "opponent": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": true,
+          "scale": 1
+        }
+      },
+      {
+        "name": "surprised",
+        "url": "/api/storage/objects/uploads/cosmetics/3db1318b-a2d5-4bd8-adf8-7c24d59ecb14.png",
+        "self": {
+          "x": 50,
+          "y": 35,
+          "crop": true,
+          "flip": false,
+          "scale": 1
+        },
+        "opponent": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": true,
+          "scale": 1
+        }
+      },
+      {
+        "name": "heavy_hurt",
+        "url": "/api/storage/objects/uploads/cosmetics/452e70cb-5066-4f34-af7b-b7d59d62e22e.png",
+        "self": {
+          "x": 50,
+          "y": 35,
+          "crop": true,
+          "flip": false,
+          "scale": 1
+        },
+        "opponent": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": true,
+          "scale": 1
+        }
+      }
+    ]
+  },
+  {
+    "name": "로지양",
+    "reference": "/api/storage/objects/uploads/cosmetics/93bad247-a128-4275-8ce1-5fdc71509865.png",
+    "frames": [
+      {
+        "name": "low",
+        "url": "/api/storage/objects/uploads/cosmetics/cc03a933-34cc-43cc-a385-2dd1b34ef2b9.png",
+        "self": {
+          "x": 50,
+          "y": 35,
+          "crop": true,
+          "flip": false,
+          "scale": 1
+        },
+        "opponent": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": true,
+          "scale": 1
+        }
+      },
+      {
+        "name": "hurt",
+        "url": "/api/storage/objects/uploads/cosmetics/69cfaaab-a24c-47ae-8b2f-c3775be2cad0.png",
+        "self": {
+          "x": 50,
+          "y": 35,
+          "crop": true,
+          "flip": false,
+          "scale": 1
+        },
+        "opponent": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": true,
+          "scale": 1
+        }
+      },
+      {
+        "name": "attack",
+        "url": "/api/storage/objects/uploads/cosmetics/8892f6f7-b315-4984-9aca-7752f087eb51.png",
+        "self": {
+          "x": 50,
+          "y": 35,
+          "crop": true,
+          "flip": false,
+          "scale": 1
+        },
+        "opponent": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": true,
+          "scale": 1
+        }
+      },
+      {
+        "name": "awaken",
+        "url": "/api/storage/objects/uploads/cosmetics/576e4a82-e66f-4f45-b951-ac3a47478e6c.png",
+        "self": {
+          "x": 50,
+          "y": 35,
+          "crop": true,
+          "flip": false,
+          "scale": 1
+        },
+        "opponent": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": true,
+          "scale": 1
+        }
+      },
+      {
+        "name": "defeat",
+        "url": "/api/storage/objects/uploads/cosmetics/c622842e-e29c-4914-9968-2ba2e48a5c8d.png",
+        "self": {
+          "x": 50,
+          "y": 35,
+          "crop": true,
+          "flip": false,
+          "scale": 1
+        },
+        "opponent": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": true,
+          "scale": 1
+        }
+      },
+      {
+        "name": "relief",
+        "url": "/api/storage/objects/uploads/cosmetics/60b7e4ed-9467-4ee8-a24a-69cd41046609.png",
+        "self": {
+          "x": 50,
+          "y": 35,
+          "crop": true,
+          "flip": false,
+          "scale": 1
+        },
+        "opponent": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": true,
+          "scale": 1
+        }
+      },
+      {
+        "name": "summon",
+        "url": "/api/storage/objects/uploads/cosmetics/49d94552-0f31-4b1c-9d37-67e92f7c9b47.png",
+        "self": {
+          "x": 50,
+          "y": 35,
+          "crop": true,
+          "flip": false,
+          "scale": 1
+        },
+        "opponent": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": true,
+          "scale": 1
+        }
+      },
+      {
+        "name": "default",
+        "url": "/api/storage/objects/uploads/cosmetics/93bad247-a128-4275-8ce1-5fdc71509865.png",
+        "self": {
+          "x": 50,
+          "y": 35,
+          "crop": true,
+          "flip": false,
+          "scale": 1
+        },
+        "opponent": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": true,
+          "scale": 1
+        }
+      },
+      {
+        "name": "victory",
+        "url": "/api/storage/objects/uploads/cosmetics/9348c44a-2b16-4ea1-b6db-5eff3d256cdd.png",
+        "self": {
+          "x": 50,
+          "y": 35,
+          "crop": true,
+          "flip": false,
+          "scale": 1
+        },
+        "opponent": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": true,
+          "scale": 1
+        }
+      },
+      {
+        "name": "surprised",
+        "url": "/api/storage/objects/uploads/cosmetics/1f519184-ecfc-48d4-b884-6eae859e6c05.png",
+        "self": {
+          "x": 50,
+          "y": 35,
+          "crop": true,
+          "flip": false,
+          "scale": 1
+        },
+        "opponent": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": true,
+          "scale": 1
+        }
+      },
+      {
+        "name": "heavy_hurt",
+        "url": "/api/storage/objects/uploads/cosmetics/97a28275-9067-4f81-aff8-723202d060d1.png",
+        "self": {
+          "x": 50,
+          "y": 35,
+          "crop": true,
+          "flip": false,
+          "scale": 1
+        },
+        "opponent": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": true,
+          "scale": 1
+        }
+      }
+    ]
+  },
+  {
+    "name": "루나",
+    "reference": "/api/storage/objects/uploads/cosmetics/b80d456e-3605-4805-b618-e970c23cf0a4.png",
+    "frames": [
+      {
+        "name": "low",
+        "url": "/api/storage/objects/uploads/cosmetics/8d89e179-1edb-4188-b49e-20c02a49b212.png",
+        "self": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": false,
+          "scale": 1
+        },
+        "opponent": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": true,
+          "scale": 1
+        }
+      },
+      {
+        "name": "hurt",
+        "url": "/api/storage/objects/uploads/cosmetics/3a6e79b4-88d7-427b-9404-5fdbab887c02.png",
+        "self": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": false,
+          "scale": 1
+        },
+        "opponent": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": true,
+          "scale": 1
+        }
+      },
+      {
+        "name": "attack",
+        "url": "/api/storage/objects/uploads/cosmetics/d67593bf-f4ee-49a3-a36e-0f7b9ce2b864.png",
+        "self": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": false,
+          "scale": 1
+        },
+        "opponent": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": true,
+          "scale": 1
+        }
+      },
+      {
+        "name": "awaken",
+        "url": "/api/storage/objects/uploads/cosmetics/3ea60965-61ad-4d27-a0e2-5e9792e5df3f.png",
+        "self": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": false,
+          "scale": 1
+        },
+        "opponent": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": true,
+          "scale": 1
+        }
+      },
+      {
+        "name": "defeat",
+        "url": "/api/storage/objects/uploads/cosmetics/6e202e89-b03a-45ae-abad-cf5e3237f9cc.png",
+        "self": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": false,
+          "scale": 1
+        },
+        "opponent": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": true,
+          "scale": 1
+        }
+      },
+      {
+        "name": "relief",
+        "url": "/api/storage/objects/uploads/cosmetics/d0131991-527d-4447-8402-099ea1f07778.png",
+        "self": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": false,
+          "scale": 1
+        },
+        "opponent": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": true,
+          "scale": 1
+        }
+      },
+      {
+        "name": "summon",
+        "url": "/api/storage/objects/uploads/cosmetics/7cb85402-0e95-40c0-802d-f57c18a7e7f2.png",
+        "self": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": false,
+          "scale": 1
+        },
+        "opponent": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": true,
+          "scale": 1
+        }
+      },
+      {
+        "name": "default",
+        "url": "/api/storage/objects/uploads/cosmetics/b80d456e-3605-4805-b618-e970c23cf0a4.png",
+        "self": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": false,
+          "scale": 1
+        },
+        "opponent": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": true,
+          "scale": 1
+        }
+      },
+      {
+        "name": "victory",
+        "url": "/api/storage/objects/uploads/cosmetics/c04754bb-b091-49f5-804a-291e12fb1df1.png",
+        "self": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": false,
+          "scale": 1
+        },
+        "opponent": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": true,
+          "scale": 1
+        }
+      },
+      {
+        "name": "surprised",
+        "url": "/api/storage/objects/uploads/cosmetics/2f749208-802c-4dcc-a462-622d3259cb80.png",
+        "self": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": false,
+          "scale": 1
+        },
+        "opponent": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": true,
+          "scale": 1
+        }
+      },
+      {
+        "name": "heavy_hurt",
+        "url": "/api/storage/objects/uploads/cosmetics/735d3c71-70a1-4713-a875-2972891bed07.png",
+        "self": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": false,
+          "scale": 1
+        },
+        "opponent": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": true,
+          "scale": 1
+        }
+      }
+    ]
+  },
+  {
+    "name": "마왕 벨모르트",
+    "reference": "/api/storage/objects/uploads/cosmetics/eb064307-1fd1-42a1-b92c-ad13b01c8cc4.png",
+    "frames": [
+      {
+        "name": "low",
+        "url": "/api/storage/objects/uploads/cosmetics/00ef82a9-11c2-4da9-b5b2-b8a61a7939b5.png",
+        "self": {
+          "x": 50,
+          "y": 35,
+          "crop": true,
+          "flip": false,
+          "scale": 1
+        },
+        "opponent": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": true,
+          "scale": 1
+        }
+      },
+      {
+        "name": "hurt",
+        "url": "/api/storage/objects/uploads/cosmetics/7da4164b-54be-47b0-9147-91fd9d88f568.png",
+        "self": {
+          "x": 50,
+          "y": 35,
+          "crop": true,
+          "flip": false,
+          "scale": 1
+        },
+        "opponent": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": true,
+          "scale": 1
+        }
+      },
+      {
+        "name": "attack",
+        "url": "/api/storage/objects/uploads/cosmetics/a6c361b2-7f79-4f6f-bdc6-17f2ebb434b3.png",
+        "self": {
+          "x": 50,
+          "y": 35,
+          "crop": true,
+          "flip": false,
+          "scale": 1
+        },
+        "opponent": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": true,
+          "scale": 1
+        }
+      },
+      {
+        "name": "awaken",
+        "url": "/api/storage/objects/uploads/cosmetics/9d96e44b-a09b-4f5f-b3b0-6464e2ef5346.png",
+        "self": {
+          "x": 50,
+          "y": 35,
+          "crop": true,
+          "flip": false,
+          "scale": 1
+        },
+        "opponent": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": true,
+          "scale": 1
+        }
+      },
+      {
+        "name": "defeat",
+        "url": "/api/storage/objects/uploads/cosmetics/b6bef552-095c-4b3e-a3e6-c781614d5e36.png",
+        "self": {
+          "x": 50,
+          "y": 35,
+          "crop": true,
+          "flip": false,
+          "scale": 1
+        },
+        "opponent": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": true,
+          "scale": 1
+        }
+      },
+      {
+        "name": "relief",
+        "url": "/api/storage/objects/uploads/cosmetics/4ea1bca9-2e3f-4c55-9741-83d7248cd4ae.png",
+        "self": {
+          "x": 50,
+          "y": 35,
+          "crop": true,
+          "flip": false,
+          "scale": 1
+        },
+        "opponent": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": true,
+          "scale": 1
+        }
+      },
+      {
+        "name": "summon",
+        "url": "/api/storage/objects/uploads/cosmetics/108c4ea3-6743-4995-b93f-5b53b381a8a3.png",
+        "self": {
+          "x": 50,
+          "y": 35,
+          "crop": true,
+          "flip": false,
+          "scale": 1
+        },
+        "opponent": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": true,
+          "scale": 1
+        }
+      },
+      {
+        "name": "default",
+        "url": "/api/storage/objects/uploads/cosmetics/eb064307-1fd1-42a1-b92c-ad13b01c8cc4.png",
+        "self": {
+          "x": 50,
+          "y": 35,
+          "crop": true,
+          "flip": false,
+          "scale": 1
+        },
+        "opponent": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": true,
+          "scale": 1
+        }
+      },
+      {
+        "name": "victory",
+        "url": "/api/storage/objects/uploads/cosmetics/0e0fe96a-b050-4933-89c8-005b7d4558aa.png",
+        "self": {
+          "x": 50,
+          "y": 35,
+          "crop": true,
+          "flip": false,
+          "scale": 1
+        },
+        "opponent": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": true,
+          "scale": 1
+        }
+      },
+      {
+        "name": "surprised",
+        "url": "/api/storage/objects/uploads/cosmetics/819ee084-a222-4b38-8574-4e35958d96b7.png",
+        "self": {
+          "x": 50,
+          "y": 35,
+          "crop": true,
+          "flip": false,
+          "scale": 1
+        },
+        "opponent": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": true,
+          "scale": 1
+        }
+      },
+      {
+        "name": "heavy_hurt",
+        "url": "/api/storage/objects/uploads/cosmetics/27f41974-a368-4d1a-8525-2c9ab5055cbe.png",
+        "self": {
+          "x": 50,
+          "y": 35,
+          "crop": true,
+          "flip": false,
+          "scale": 1
+        },
+        "opponent": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": true,
+          "scale": 1
+        }
+      }
+    ]
+  },
+  {
+    "name": "블랙마카롱",
+    "reference": "/api/storage/objects/uploads/cosmetics/bacc2cb7-50c0-4201-b5ea-b0fe35b63414.png",
+    "frames": [
+      {
+        "name": "low",
+        "url": "/api/storage/objects/uploads/cosmetics/52d27214-55b0-4750-8eb2-e3f0fe78b5ee.png",
+        "self": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": false,
+          "scale": 1
+        },
+        "opponent": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": true,
+          "scale": 1
+        }
+      },
+      {
+        "name": "hurt",
+        "url": "/api/storage/objects/uploads/cosmetics/743c7634-eb1d-4b2c-8c96-3b93a21192d8.png",
+        "self": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": false,
+          "scale": 1
+        },
+        "opponent": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": true,
+          "scale": 1
+        }
+      },
+      {
+        "name": "attack",
+        "url": "/api/storage/objects/uploads/cosmetics/f10bbf33-88f5-42ed-9933-5fb1ce04d8c2.png",
+        "self": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": false,
+          "scale": 1
+        },
+        "opponent": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": true,
+          "scale": 1
+        }
+      },
+      {
+        "name": "awaken",
+        "url": "/api/storage/objects/uploads/cosmetics/5423d644-d6ac-4d54-8e73-05235a185de8.png",
+        "self": {
+          "x": 56,
+          "y": 35,
+          "crop": false,
+          "flip": false,
+          "scale": 1
+        },
+        "opponent": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": true,
+          "scale": 1
+        }
+      },
+      {
+        "name": "defeat",
+        "url": "/api/storage/objects/uploads/cosmetics/1c67e0a1-9aab-47c0-8a1b-5b45567d0eb9.png",
+        "self": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": false,
+          "scale": 1
+        },
+        "opponent": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": true,
+          "scale": 1
+        }
+      },
+      {
+        "name": "relief",
+        "url": "/api/storage/objects/uploads/cosmetics/7b796817-0696-48e7-b298-16549befd9f8.png",
+        "self": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": false,
+          "scale": 1
+        },
+        "opponent": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": true,
+          "scale": 1
+        }
+      },
+      {
+        "name": "summon",
+        "url": "/api/storage/objects/uploads/cosmetics/4be904b1-2734-4a98-9a64-971a79a95b1e.png",
+        "self": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": false,
+          "scale": 1
+        },
+        "opponent": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": true,
+          "scale": 1
+        }
+      },
+      {
+        "name": "default",
+        "url": "/api/storage/objects/uploads/cosmetics/bacc2cb7-50c0-4201-b5ea-b0fe35b63414.png",
+        "self": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": false,
+          "scale": 1
+        },
+        "opponent": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": true,
+          "scale": 1
+        }
+      },
+      {
+        "name": "victory",
+        "url": "/api/storage/objects/uploads/cosmetics/fb7eacaa-0272-4417-bcbd-60fe954aef1a.png",
+        "self": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": false,
+          "scale": 1
+        },
+        "opponent": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": true,
+          "scale": 1
+        }
+      },
+      {
+        "name": "surprised",
+        "url": "/api/storage/objects/uploads/cosmetics/82a2cdb2-269d-4038-88b7-defc640102dc.png",
+        "self": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": false,
+          "scale": 1
+        },
+        "opponent": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": true,
+          "scale": 1
+        }
+      },
+      {
+        "name": "heavy_hurt",
+        "url": "/api/storage/objects/uploads/cosmetics/74603598-659b-42a1-bbb3-9183666e6fd9.png",
+        "self": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": false,
+          "scale": 1
+        },
+        "opponent": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": true,
+          "scale": 1
+        }
+      }
+    ]
+  },
+  {
+    "name": "에델바이스",
+    "reference": "/api/storage/objects/uploads/cosmetics/4ae7494c-6753-4fba-8dd0-10aaac76865e.png",
+    "frames": [
+      {
+        "name": "low",
+        "url": "/api/storage/objects/uploads/cosmetics/3e71c06d-b53b-46d4-bf6c-b075663b311c.png",
+        "self": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": false,
+          "scale": 1
+        },
+        "opponent": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": true,
+          "scale": 1
+        }
+      },
+      {
+        "name": "hurt",
+        "url": "/api/storage/objects/uploads/cosmetics/21749f3e-a9ca-4ae8-ab14-f631517650e3.png",
+        "self": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": false,
+          "scale": 1
+        },
+        "opponent": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": true,
+          "scale": 1
+        }
+      },
+      {
+        "name": "attack",
+        "url": "/api/storage/objects/uploads/cosmetics/3d3044a8-d88e-4159-bea9-2848f1cc23da.png",
+        "self": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": false,
+          "scale": 1
+        },
+        "opponent": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": true,
+          "scale": 1
+        }
+      },
+      {
+        "name": "awaken",
+        "url": "/api/storage/objects/uploads/cosmetics/599c30bc-be78-4ae5-8fc2-4edb9f5e7258.png",
+        "self": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": false,
+          "scale": 1
+        },
+        "opponent": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": true,
+          "scale": 1
+        }
+      },
+      {
+        "name": "defeat",
+        "url": "/api/storage/objects/uploads/cosmetics/76931688-20f2-45eb-8679-579f660583b2.png",
+        "self": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": false,
+          "scale": 1
+        },
+        "opponent": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": true,
+          "scale": 1
+        }
+      },
+      {
+        "name": "relief",
+        "url": "/api/storage/objects/uploads/cosmetics/e63addf0-04ef-4e6e-a4dd-064f0b53fda3.png",
+        "self": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": false,
+          "scale": 1
+        },
+        "opponent": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": true,
+          "scale": 1
+        }
+      },
+      {
+        "name": "summon",
+        "url": "/api/storage/objects/uploads/cosmetics/a494d630-4ef7-4bf4-a450-80b7fd981962.png",
+        "self": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": false,
+          "scale": 1
+        },
+        "opponent": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": true,
+          "scale": 1
+        }
+      },
+      {
+        "name": "default",
+        "url": "/api/storage/objects/uploads/cosmetics/4ae7494c-6753-4fba-8dd0-10aaac76865e.png",
+        "self": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": false,
+          "scale": 1
+        },
+        "opponent": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": true,
+          "scale": 1
+        }
+      },
+      {
+        "name": "victory",
+        "url": "/api/storage/objects/uploads/cosmetics/b27e8bd9-dd5a-47df-bcc2-22d829e44465.png",
+        "self": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": false,
+          "scale": 1
+        },
+        "opponent": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": true,
+          "scale": 1
+        }
+      },
+      {
+        "name": "entrance",
+        "url": "/api/storage/objects/uploads/cosmetics/6972c640-931e-4a4c-a56d-22b6d2da1512.png",
+        "self": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": false,
+          "scale": 1
+        },
+        "opponent": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": true,
+          "scale": 1
+        }
+      },
+      {
+        "name": "surprised",
+        "url": "/api/storage/objects/uploads/cosmetics/393854e7-7049-465e-a1f8-498ddb79e097.png",
+        "self": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": false,
+          "scale": 1
+        },
+        "opponent": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": true,
+          "scale": 1
+        }
+      },
+      {
+        "name": "heavy_hurt",
+        "url": "/api/storage/objects/uploads/cosmetics/bdea542c-e1b8-487a-a856-9400f9901132.png",
+        "self": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": false,
+          "scale": 1
+        },
+        "opponent": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": true,
+          "scale": 1
+        }
+      }
+    ]
+  },
+  {
+    "name": "여울",
+    "reference": "/api/storage/objects/uploads/cosmetics/ac189b4c-3fd9-48ed-82a3-1c69cb833a0f.png",
+    "frames": [
+      {
+        "name": "low",
+        "url": "/api/storage/objects/uploads/cosmetics/5e69372f-cf6e-44a1-9c98-d9ee94b64947.png",
+        "self": {
+          "x": 50,
+          "y": 35,
+          "crop": true,
+          "flip": false,
+          "scale": 1
+        },
+        "opponent": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": true,
+          "scale": 1
+        }
+      },
+      {
+        "name": "hurt",
+        "url": "/api/storage/objects/uploads/cosmetics/048f5a24-e392-4230-be23-ecbcfec5bd98.png",
+        "self": {
+          "x": 50,
+          "y": 35,
+          "crop": true,
+          "flip": false,
+          "scale": 1
+        },
+        "opponent": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": true,
+          "scale": 1
+        }
+      },
+      {
+        "name": "attack",
+        "url": "/api/storage/objects/uploads/cosmetics/02effd4a-697d-4ed1-85b1-f7186716a26d.png",
+        "self": {
+          "x": 50,
+          "y": 35,
+          "crop": true,
+          "flip": false,
+          "scale": 1
+        },
+        "opponent": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": true,
+          "scale": 1
+        }
+      },
+      {
+        "name": "awaken",
+        "url": "/api/storage/objects/uploads/cosmetics/640e6cec-b8d4-4da7-b61d-34b750fbe615.png",
+        "self": {
+          "x": 50,
+          "y": 35,
+          "crop": true,
+          "flip": false,
+          "scale": 1
+        },
+        "opponent": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": true,
+          "scale": 1
+        }
+      },
+      {
+        "name": "defeat",
+        "url": "/api/storage/objects/uploads/cosmetics/48ca2ee1-81dd-4833-b164-fbc26b9d4042.png",
+        "self": {
+          "x": 50,
+          "y": 35,
+          "crop": true,
+          "flip": false,
+          "scale": 1
+        },
+        "opponent": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": true,
+          "scale": 1
+        }
+      },
+      {
+        "name": "relief",
+        "url": "/api/storage/objects/uploads/cosmetics/dfd5db00-6cc0-47ba-806d-5610ace204c0.png",
+        "self": {
+          "x": 50,
+          "y": 35,
+          "crop": true,
+          "flip": false,
+          "scale": 1
+        },
+        "opponent": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": true,
+          "scale": 1
+        }
+      },
+      {
+        "name": "summon",
+        "url": "/api/storage/objects/uploads/cosmetics/5d1abefd-8be0-4a96-9b1b-7bdc3214d49c.png",
+        "self": {
+          "x": 50,
+          "y": 35,
+          "crop": true,
+          "flip": false,
+          "scale": 1
+        },
+        "opponent": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": true,
+          "scale": 1
+        }
+      },
+      {
+        "name": "default",
+        "url": "/api/storage/objects/uploads/cosmetics/ac189b4c-3fd9-48ed-82a3-1c69cb833a0f.png",
+        "self": {
+          "x": 50,
+          "y": 35,
+          "crop": true,
+          "flip": false,
+          "scale": 1
+        },
+        "opponent": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": true,
+          "scale": 1
+        }
+      },
+      {
+        "name": "victory",
+        "url": "/api/storage/objects/uploads/cosmetics/ac948b64-4d26-43bd-b1f0-3a2e223a9f72.png",
+        "self": {
+          "x": 50,
+          "y": 35,
+          "crop": true,
+          "flip": false,
+          "scale": 1
+        },
+        "opponent": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": true,
+          "scale": 1
+        }
+      },
+      {
+        "name": "surprised",
+        "url": "/api/storage/objects/uploads/cosmetics/b01cc74c-522e-4292-9dfc-caab3aa019ba.png",
+        "self": {
+          "x": 50,
+          "y": 35,
+          "crop": true,
+          "flip": false,
+          "scale": 1
+        },
+        "opponent": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": true,
+          "scale": 1
+        }
+      },
+      {
+        "name": "heavy_hurt",
+        "url": "/api/storage/objects/uploads/cosmetics/60d1cedc-52cc-4d62-84e4-898406054c1d.png",
+        "self": {
+          "x": 50,
+          "y": 35,
+          "crop": true,
+          "flip": false,
+          "scale": 1
+        },
+        "opponent": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": true,
+          "scale": 1
+        }
+      }
+    ]
+  },
+  {
+    "name": "예거",
+    "reference": "/api/storage/objects/uploads/cosmetics/0e749e2b-9e85-4ac5-a3ac-553f41f96c04.png",
+    "frames": [
+      {
+        "name": "low",
+        "url": "/api/storage/objects/uploads/cosmetics/4d253c11-ce03-47cc-860d-d37ecae75ab6.png",
+        "self": {
+          "x": 50,
+          "y": 35,
+          "crop": true,
+          "flip": false,
+          "scale": 1
+        },
+        "opponent": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": true,
+          "scale": 1
+        }
+      },
+      {
+        "name": "hurt",
+        "url": "/api/storage/objects/uploads/cosmetics/83488a02-f6e0-47c8-aa1e-97de18c17248.png",
+        "self": {
+          "x": 50,
+          "y": 35,
+          "crop": true,
+          "flip": false,
+          "scale": 1
+        },
+        "opponent": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": true,
+          "scale": 1
+        }
+      },
+      {
+        "name": "attack",
+        "url": "/api/storage/objects/uploads/cosmetics/d0c6de53-2735-4851-9324-83187afb75ba.png",
+        "self": {
+          "x": 50,
+          "y": 35,
+          "crop": true,
+          "flip": false,
+          "scale": 1
+        },
+        "opponent": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": true,
+          "scale": 1
+        }
+      },
+      {
+        "name": "awaken",
+        "url": "/api/storage/objects/uploads/cosmetics/cc028bdc-9095-42c0-8f3b-49cfbb47957f.png",
+        "self": {
+          "x": 50,
+          "y": 35,
+          "crop": true,
+          "flip": false,
+          "scale": 0.9
+        },
+        "opponent": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": true,
+          "scale": 0.9
+        }
+      },
+      {
+        "name": "defeat",
+        "url": "/api/storage/objects/uploads/cosmetics/60f0ef86-07fe-456d-afb3-e915fc39f7bc.png",
+        "self": {
+          "x": 50,
+          "y": 35,
+          "crop": true,
+          "flip": false,
+          "scale": 1
+        },
+        "opponent": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": true,
+          "scale": 1
+        }
+      },
+      {
+        "name": "relief",
+        "url": "/api/storage/objects/uploads/cosmetics/9f5892f1-0c41-4234-804b-e5a51d227848.png",
+        "self": {
+          "x": 50,
+          "y": 50,
+          "crop": true,
+          "flip": false,
+          "scale": 1
+        },
+        "opponent": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": true,
+          "scale": 1
+        }
+      },
+      {
+        "name": "summon",
+        "url": "/api/storage/objects/uploads/cosmetics/42f29a75-60df-4fe4-8956-edfbea0e4a1c.png",
+        "self": {
+          "x": 50,
+          "y": 35,
+          "crop": true,
+          "flip": false,
+          "scale": 1
+        },
+        "opponent": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": true,
+          "scale": 1
+        }
+      },
+      {
+        "name": "default",
+        "url": "/api/storage/objects/uploads/cosmetics/0e749e2b-9e85-4ac5-a3ac-553f41f96c04.png",
+        "self": {
+          "x": 50,
+          "y": 35,
+          "crop": true,
+          "flip": false,
+          "scale": 1
+        },
+        "opponent": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": true,
+          "scale": 1
+        }
+      },
+      {
+        "name": "victory",
+        "url": "/api/storage/objects/uploads/cosmetics/11934029-8020-40d7-b96e-9ca2d3987c0e.png",
+        "self": {
+          "x": 50,
+          "y": 35,
+          "crop": true,
+          "flip": false,
+          "scale": 1
+        },
+        "opponent": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": true,
+          "scale": 1
+        }
+      },
+      {
+        "name": "surprised",
+        "url": "/api/storage/objects/uploads/cosmetics/bfee883c-5417-4c8d-b5d8-12d8948bb83b.png",
+        "self": {
+          "x": 50,
+          "y": 35,
+          "crop": true,
+          "flip": false,
+          "scale": 1
+        },
+        "opponent": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": true,
+          "scale": 1
+        }
+      },
+      {
+        "name": "heavy_hurt",
+        "url": "/api/storage/objects/uploads/cosmetics/e4233707-a951-419e-8641-06eff1645e4a.png",
+        "self": {
+          "x": 50,
+          "y": 35,
+          "crop": true,
+          "flip": false,
+          "scale": 1
+        },
+        "opponent": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": true,
+          "scale": 1
+        }
+      }
+    ]
+  },
+  {
+    "name": "크루세이더즈",
+    "reference": "/api/storage/objects/uploads/cosmetics/f640587b-aef9-42ca-9ee4-e729ef5666fe.png",
+    "frames": [
+      {
+        "name": "low",
+        "url": "/api/storage/objects/uploads/cosmetics/fa90d005-3d17-498b-af4f-5e410571879d.png",
+        "self": {
+          "x": 50,
+          "y": 35,
+          "crop": true,
+          "flip": false,
+          "scale": 1
+        },
+        "opponent": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": true,
+          "scale": 1
+        }
+      },
+      {
+        "name": "hurt",
+        "url": "/api/storage/objects/uploads/cosmetics/1690feda-0d78-49f1-9505-22a33fd9aa85.png",
+        "self": {
+          "x": 50,
+          "y": 35,
+          "crop": true,
+          "flip": false,
+          "scale": 1
+        },
+        "opponent": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": true,
+          "scale": 1
+        }
+      },
+      {
+        "name": "attack",
+        "url": "/api/storage/objects/uploads/cosmetics/15bf880a-302e-4c3e-a482-02db19501f63.png",
+        "self": {
+          "x": 50,
+          "y": 35,
+          "crop": true,
+          "flip": false,
+          "scale": 1
+        },
+        "opponent": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": true,
+          "scale": 1
+        }
+      },
+      {
+        "name": "awaken",
+        "url": "/api/storage/objects/uploads/cosmetics/b001bf8f-8592-4cb2-92ca-3dd460d00416.png",
+        "self": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": false,
+          "scale": 1
+        },
+        "opponent": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": true,
+          "scale": 1
+        }
+      },
+      {
+        "name": "defeat",
+        "url": "/api/storage/objects/uploads/cosmetics/afd6b206-520d-40a3-ac74-4ca1b040fc86.png",
+        "self": {
+          "x": 50,
+          "y": 35,
+          "crop": true,
+          "flip": false,
+          "scale": 1
+        },
+        "opponent": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": true,
+          "scale": 1
+        }
+      },
+      {
+        "name": "relief",
+        "url": "/api/storage/objects/uploads/cosmetics/c480912a-349a-47ea-9031-aae30c90e143.png",
+        "self": {
+          "x": 50,
+          "y": 35,
+          "crop": true,
+          "flip": false,
+          "scale": 1
+        },
+        "opponent": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": true,
+          "scale": 1
+        }
+      },
+      {
+        "name": "summon",
+        "url": "/api/storage/objects/uploads/cosmetics/aacb08e1-84e7-49d6-9a01-88faad89534d.png",
+        "self": {
+          "x": 50,
+          "y": 35,
+          "crop": true,
+          "flip": false,
+          "scale": 1
+        },
+        "opponent": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": true,
+          "scale": 1
+        }
+      },
+      {
+        "name": "default",
+        "url": "/api/storage/objects/uploads/cosmetics/f640587b-aef9-42ca-9ee4-e729ef5666fe.png",
+        "self": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": false,
+          "scale": 1
+        },
+        "opponent": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": true,
+          "scale": 1
+        }
+      },
+      {
+        "name": "victory",
+        "url": "/api/storage/objects/uploads/cosmetics/2f542ea1-b51f-4591-8b86-ae068b1b8386.png",
+        "self": {
+          "x": 50,
+          "y": 35,
+          "crop": true,
+          "flip": false,
+          "scale": 1
+        },
+        "opponent": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": true,
+          "scale": 1
+        }
+      },
+      {
+        "name": "surprised",
+        "url": "/api/storage/objects/uploads/cosmetics/9b7d35cd-56ac-440b-9e73-5ce3de5f1127.png",
+        "self": {
+          "x": 50,
+          "y": 35,
+          "crop": true,
+          "flip": false,
+          "scale": 1
+        },
+        "opponent": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": true,
+          "scale": 1
+        }
+      },
+      {
+        "name": "heavy_hurt",
+        "url": "/api/storage/objects/uploads/cosmetics/0f2d2c63-7fc9-476c-b467-b7ff26f9c319.png",
+        "self": {
+          "x": 50,
+          "y": 35,
+          "crop": true,
+          "flip": false,
+          "scale": 1
+        },
+        "opponent": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": true,
+          "scale": 1
+        }
+      }
+    ]
+  },
+  {
+    "name": "판도라",
+    "reference": "/api/storage/objects/uploads/cosmetics/5195a3eb-25e4-435f-b692-703b4e68a922.png",
+    "frames": [
+      {
+        "name": "low",
+        "url": "/api/storage/objects/uploads/cosmetics/b1b9b376-2eb8-410e-9eac-943dabd0e09c.png",
+        "self": {
+          "x": 50,
+          "y": 35,
+          "crop": true,
+          "flip": false,
+          "scale": 1
+        },
+        "opponent": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": true,
+          "scale": 1
+        }
+      },
+      {
+        "name": "hurt",
+        "url": "/api/storage/objects/uploads/cosmetics/e952c7fc-f033-4bd6-9ccb-55dfe44b64fd.png",
+        "self": {
+          "x": 50,
+          "y": 35,
+          "crop": true,
+          "flip": false,
+          "scale": 1
+        },
+        "opponent": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": true,
+          "scale": 1
+        }
+      },
+      {
+        "name": "attack",
+        "url": "/api/storage/objects/uploads/cosmetics/9039931e-a6dd-4cf9-b150-74108aec3c9a.png",
+        "self": {
+          "x": 50,
+          "y": 35,
+          "crop": true,
+          "flip": false,
+          "scale": 1
+        },
+        "opponent": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": true,
+          "scale": 1
+        }
+      },
+      {
+        "name": "awaken",
+        "url": "/api/storage/objects/uploads/cosmetics/01d65383-93c4-4801-bbc3-6a12dad00fc1.png",
+        "self": {
+          "x": 50,
+          "y": 35,
+          "crop": true,
+          "flip": false,
+          "scale": 1
+        },
+        "opponent": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": true,
+          "scale": 1
+        }
+      },
+      {
+        "name": "defeat",
+        "url": "/api/storage/objects/uploads/cosmetics/e4a6952e-736f-4ab2-acf0-84df30d033d0.png",
+        "self": {
+          "x": 50,
+          "y": 35,
+          "crop": true,
+          "flip": false,
+          "scale": 1
+        },
+        "opponent": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": true,
+          "scale": 1
+        }
+      },
+      {
+        "name": "relief",
+        "url": "/api/storage/objects/uploads/cosmetics/9a8919f4-c540-42cb-80f1-9cba33464001.png",
+        "self": {
+          "x": 50,
+          "y": 35,
+          "crop": true,
+          "flip": false,
+          "scale": 1
+        },
+        "opponent": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": true,
+          "scale": 1
+        }
+      },
+      {
+        "name": "summon",
+        "url": "/api/storage/objects/uploads/cosmetics/dc50f3ee-fda9-4c53-ac3c-bba277b3ff4b.png",
+        "self": {
+          "x": 50,
+          "y": 35,
+          "crop": true,
+          "flip": false,
+          "scale": 1
+        },
+        "opponent": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": true,
+          "scale": 1
+        }
+      },
+      {
+        "name": "default",
+        "url": "/api/storage/objects/uploads/cosmetics/5195a3eb-25e4-435f-b692-703b4e68a922.png",
+        "self": {
+          "x": 50,
+          "y": 35,
+          "crop": true,
+          "flip": false,
+          "scale": 1
+        },
+        "opponent": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": true,
+          "scale": 1
+        }
+      },
+      {
+        "name": "victory",
+        "url": "/api/storage/objects/uploads/cosmetics/a2c4ca3c-44b0-4328-942b-eced0c463c7e.png",
+        "self": {
+          "x": 50,
+          "y": 35,
+          "crop": true,
+          "flip": false,
+          "scale": 1
+        },
+        "opponent": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": true,
+          "scale": 1
+        }
+      },
+      {
+        "name": "surprised",
+        "url": "/api/storage/objects/uploads/cosmetics/b21fd240-e009-42d0-bf24-d58132a7fbe0.png",
+        "self": {
+          "x": 50,
+          "y": 35,
+          "crop": true,
+          "flip": false,
+          "scale": 1
+        },
+        "opponent": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": true,
+          "scale": 1
+        }
+      },
+      {
+        "name": "heavy_hurt",
+        "url": "/api/storage/objects/uploads/cosmetics/8c305043-2bcb-4f6b-87be-3617eeaaa21f.png",
+        "self": {
+          "x": 50,
+          "y": 35,
+          "crop": true,
+          "flip": false,
+          "scale": 1
+        },
+        "opponent": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": true,
+          "scale": 1
+        }
+      }
+    ]
+  },
+  {
+    "name": "판도라(폭주)",
+    "reference": "/api/storage/objects/uploads/cosmetics/1f441eab-d2e2-4fb1-83b6-cbd54e544e6b.png",
+    "frames": [
+      {
+        "name": "low",
+        "url": "/api/storage/objects/uploads/cosmetics/884e067f-2950-4ca8-8096-c763afb5a4db.png",
+        "self": {
+          "x": 50,
+          "y": 35,
+          "crop": true,
+          "flip": false,
+          "scale": 1
+        },
+        "opponent": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": true,
+          "scale": 1
+        }
+      },
+      {
+        "name": "hurt",
+        "url": "/api/storage/objects/uploads/cosmetics/c8c83fd4-64ca-4776-83c0-02ad231884e2.png",
+        "self": {
+          "x": 50,
+          "y": 35,
+          "crop": true,
+          "flip": false,
+          "scale": 1
+        },
+        "opponent": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": true,
+          "scale": 1
+        }
+      },
+      {
+        "name": "attack",
+        "url": "/api/storage/objects/uploads/cosmetics/09d9e37b-65e3-4a77-96ab-0f10a917aa2c.png",
+        "self": {
+          "x": 50,
+          "y": 35,
+          "crop": true,
+          "flip": false,
+          "scale": 1
+        },
+        "opponent": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": true,
+          "scale": 1
+        }
+      },
+      {
+        "name": "defeat",
+        "url": "/api/storage/objects/uploads/cosmetics/68e90844-0d99-46d0-897e-01238b19be23.png",
+        "self": {
+          "x": 50,
+          "y": 35,
+          "crop": true,
+          "flip": false,
+          "scale": 1
+        },
+        "opponent": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": true,
+          "scale": 1
+        }
+      },
+      {
+        "name": "relief",
+        "url": "/api/storage/objects/uploads/cosmetics/216fd50d-a9a8-4c89-8204-ad58f4fab01d.png",
+        "self": {
+          "x": 50,
+          "y": 35,
+          "crop": true,
+          "flip": false,
+          "scale": 1
+        },
+        "opponent": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": true,
+          "scale": 1
+        }
+      },
+      {
+        "name": "summon",
+        "url": "/api/storage/objects/uploads/cosmetics/59ca5489-cbff-48df-8d40-b855dfd2e583.png",
+        "self": {
+          "x": 50,
+          "y": 35,
+          "crop": true,
+          "flip": false,
+          "scale": 1
+        },
+        "opponent": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": true,
+          "scale": 1
+        }
+      },
+      {
+        "name": "default",
+        "url": "/api/storage/objects/uploads/cosmetics/1f441eab-d2e2-4fb1-83b6-cbd54e544e6b.png",
+        "self": {
+          "x": 50,
+          "y": 35,
+          "crop": true,
+          "flip": false,
+          "scale": 1
+        },
+        "opponent": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": true,
+          "scale": 1
+        }
+      },
+      {
+        "name": "victory",
+        "url": "/api/storage/objects/uploads/cosmetics/8b50c462-57b9-4803-924b-736300f98d41.png",
+        "self": {
+          "x": 50,
+          "y": 35,
+          "crop": true,
+          "flip": false,
+          "scale": 1
+        },
+        "opponent": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": true,
+          "scale": 1
+        }
+      },
+      {
+        "name": "surprised",
+        "url": "/api/storage/objects/uploads/cosmetics/dc7dfd35-c495-4afd-9110-4257599ce3cd.png",
+        "self": {
+          "x": 50,
+          "y": 35,
+          "crop": true,
+          "flip": false,
+          "scale": 1
+        },
+        "opponent": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": true,
+          "scale": 1
+        }
+      },
+      {
+        "name": "heavy_hurt",
+        "url": "/api/storage/objects/uploads/cosmetics/af68fe3d-7c97-4f76-a184-645e3d8fc10d.png",
+        "self": {
+          "x": 50,
+          "y": 35,
+          "crop": true,
+          "flip": false,
+          "scale": 1
+        },
+        "opponent": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": true,
+          "scale": 1
+        }
+      }
+    ]
+  },
+  {
+    "name": "퍼플레인",
+    "reference": "/api/storage/objects/uploads/cosmetics/ed6254c5-4c3f-403c-87de-03aadac203a3.png",
+    "frames": [
+      {
+        "name": "low",
+        "url": "/api/storage/objects/uploads/cosmetics/aed007b6-a010-482a-9157-c6cfd1120d6d.png",
+        "self": {
+          "x": 50,
+          "y": 35,
+          "crop": true,
+          "flip": false,
+          "scale": 1
+        },
+        "opponent": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": true,
+          "scale": 1
+        }
+      },
+      {
+        "name": "hurt",
+        "url": "/api/storage/objects/uploads/cosmetics/8588b6d4-ce01-4a55-b2f7-a12a7cb64eaf.png",
+        "self": {
+          "x": 50,
+          "y": 35,
+          "crop": true,
+          "flip": false,
+          "scale": 1
+        },
+        "opponent": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": true,
+          "scale": 1
+        }
+      },
+      {
+        "name": "attack",
+        "url": "/api/storage/objects/uploads/cosmetics/4ee2be07-00a2-48a4-aaaa-951b05c84926.png",
+        "self": {
+          "x": 50,
+          "y": 35,
+          "crop": true,
+          "flip": false,
+          "scale": 1
+        },
+        "opponent": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": true,
+          "scale": 1
+        }
+      },
+      {
+        "name": "awaken",
+        "url": "/api/storage/objects/uploads/cosmetics/4b67e97b-3553-4d2e-af2c-bab9f7645565.png",
+        "self": {
+          "x": 50,
+          "y": 35,
+          "crop": true,
+          "flip": false,
+          "scale": 1
+        },
+        "opponent": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": true,
+          "scale": 1
+        }
+      },
+      {
+        "name": "defeat",
+        "url": "/api/storage/objects/uploads/cosmetics/2458f1b7-e40e-4322-a112-b91e97cf73ec.png",
+        "self": {
+          "x": 50,
+          "y": 35,
+          "crop": true,
+          "flip": false,
+          "scale": 1
+        },
+        "opponent": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": true,
+          "scale": 1
+        }
+      },
+      {
+        "name": "relief",
+        "url": "/api/storage/objects/uploads/cosmetics/d4d36ffa-2e6a-4f8b-a0c1-ea7a3bcc1361.png",
+        "self": {
+          "x": 50,
+          "y": 35,
+          "crop": true,
+          "flip": false,
+          "scale": 1
+        },
+        "opponent": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": true,
+          "scale": 1
+        }
+      },
+      {
+        "name": "summon",
+        "url": "/api/storage/objects/uploads/cosmetics/110eb1e7-3918-437e-8ec9-92cc1b343ce9.png",
+        "self": {
+          "x": 50,
+          "y": 35,
+          "crop": true,
+          "flip": false,
+          "scale": 1
+        },
+        "opponent": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": true,
+          "scale": 1
+        }
+      },
+      {
+        "name": "default",
+        "url": "/api/storage/objects/uploads/cosmetics/ed6254c5-4c3f-403c-87de-03aadac203a3.png",
+        "self": {
+          "x": 50,
+          "y": 35,
+          "crop": true,
+          "flip": false,
+          "scale": 1
+        },
+        "opponent": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": true,
+          "scale": 1
+        }
+      },
+      {
+        "name": "victory",
+        "url": "/api/storage/objects/uploads/cosmetics/470f2309-991b-4054-a075-f4a4f63327d1.png",
+        "self": {
+          "x": 50,
+          "y": 35,
+          "crop": true,
+          "flip": false,
+          "scale": 1
+        },
+        "opponent": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": true,
+          "scale": 1
+        }
+      },
+      {
+        "name": "surprised",
+        "url": "/api/storage/objects/uploads/cosmetics/2501ef70-83bd-4ace-8bb9-eeacd1abb80f.png",
+        "self": {
+          "x": 50,
+          "y": 35,
+          "crop": true,
+          "flip": false,
+          "scale": 1
+        },
+        "opponent": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": true,
+          "scale": 1
+        }
+      },
+      {
+        "name": "heavy_hurt",
+        "url": "/api/storage/objects/uploads/cosmetics/d52e2524-0404-4ca7-b5d2-04b90dfa2d95.png",
+        "self": {
+          "x": 50,
+          "y": 35,
+          "crop": true,
+          "flip": false,
+          "scale": 1
+        },
+        "opponent": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": true,
+          "scale": 1
+        }
+      }
+    ]
+  },
+  {
+    "name": "피 스타 세븐",
+    "reference": "/api/storage/objects/uploads/cosmetics/f465800e-f0ea-4fad-900c-dea9dae8bd36.png",
+    "frames": [
+      {
+        "name": "low",
+        "url": "/api/storage/objects/uploads/cosmetics/5c1e9c58-94d8-4a84-b39f-0e32f9f6f570.png",
+        "self": {
+          "x": 50,
+          "y": 35,
+          "crop": true,
+          "flip": false,
+          "scale": 1
+        },
+        "opponent": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": true,
+          "scale": 1
+        }
+      },
+      {
+        "name": "hurt",
+        "url": "/api/storage/objects/uploads/cosmetics/6413ebdb-96f2-4e13-bb33-12934182516c.png",
+        "self": {
+          "x": 50,
+          "y": 35,
+          "crop": true,
+          "flip": false,
+          "scale": 1
+        },
+        "opponent": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": true,
+          "scale": 1
+        }
+      },
+      {
+        "name": "attack",
+        "url": "/api/storage/objects/uploads/cosmetics/7c70806c-69d0-4358-b868-7033c48afe95.png",
+        "self": {
+          "x": 50,
+          "y": 35,
+          "crop": true,
+          "flip": false,
+          "scale": 1
+        },
+        "opponent": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": true,
+          "scale": 1
+        }
+      },
+      {
+        "name": "awaken",
+        "url": "/api/storage/objects/uploads/cosmetics/eabfa8a6-3c3e-4c9a-af2e-11c7ee18a40a.png",
+        "self": {
+          "x": 50,
+          "y": 35,
+          "crop": true,
+          "flip": false,
+          "scale": 1
+        },
+        "opponent": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": true,
+          "scale": 1
+        }
+      },
+      {
+        "name": "defeat",
+        "url": "/api/storage/objects/uploads/cosmetics/c85443d9-965c-4dfa-aa69-e38bb4e4f97b.png",
+        "self": {
+          "x": 50,
+          "y": 35,
+          "crop": true,
+          "flip": false,
+          "scale": 1
+        },
+        "opponent": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": true,
+          "scale": 1
+        }
+      },
+      {
+        "name": "relief",
+        "url": "/api/storage/objects/uploads/cosmetics/6e625bc8-c364-424c-8734-85d3ce996aab.png",
+        "self": {
+          "x": 50,
+          "y": 35,
+          "crop": true,
+          "flip": false,
+          "scale": 1
+        },
+        "opponent": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": true,
+          "scale": 1
+        }
+      },
+      {
+        "name": "summon",
+        "url": "/api/storage/objects/uploads/cosmetics/83c3dc25-d21c-4654-b6d8-ca520624deff.png",
+        "self": {
+          "x": 50,
+          "y": 35,
+          "crop": true,
+          "flip": false,
+          "scale": 1
+        },
+        "opponent": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": true,
+          "scale": 1
+        }
+      },
+      {
+        "name": "default",
+        "url": "/api/storage/objects/uploads/cosmetics/f465800e-f0ea-4fad-900c-dea9dae8bd36.png",
+        "self": {
+          "x": 50,
+          "y": 35,
+          "crop": true,
+          "flip": false,
+          "scale": 1
+        },
+        "opponent": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": true,
+          "scale": 1
+        }
+      },
+      {
+        "name": "victory",
+        "url": "/api/storage/objects/uploads/cosmetics/f4c8f36f-1734-4b24-a9ec-eff8dd5cc6e9.png",
+        "self": {
+          "x": 50,
+          "y": 35,
+          "crop": true,
+          "flip": false,
+          "scale": 1
+        },
+        "opponent": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": true,
+          "scale": 1
+        }
+      },
+      {
+        "name": "surprised",
+        "url": "/api/storage/objects/uploads/cosmetics/c03b57f9-1ae2-47ea-bbfb-1ea72264fbeb.png",
+        "self": {
+          "x": 50,
+          "y": 35,
+          "crop": true,
+          "flip": false,
+          "scale": 1
+        },
+        "opponent": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": true,
+          "scale": 1
+        }
+      },
+      {
+        "name": "heavy_hurt",
+        "url": "/api/storage/objects/uploads/cosmetics/38af595b-6fa8-47a0-bccd-ca07d01a39a3.png",
+        "self": {
+          "x": 50,
+          "y": 35,
+          "crop": true,
+          "flip": false,
+          "scale": 1
+        },
+        "opponent": {
+          "x": 50,
+          "y": 35,
+          "crop": false,
+          "flip": true,
+          "scale": 1
+        }
+      }
+    ]
+  },
+  {
+    "name": "여고생쟝 판도라",
+    "reference": "/api/storage/objects/uploads/cosmetics/2c1af6f2-bee1-4c5a-ac03-08b1ce08f88e.png",
+    "frames": [
+      {
+        "name": "default",
+        "url": "/api/storage/objects/uploads/cosmetics/2c1af6f2-bee1-4c5a-ac03-08b1ce08f88e.png",
+        "self": {
+          "scale": 1,
+          "x": 50,
+          "y": 35,
+          "flip": false,
+          "crop": true
+        },
+        "opponent": {
+          "scale": 1,
+          "x": 50,
+          "y": 35,
+          "flip": true,
+          "crop": false
+        }
+      },
+      {
+        "name": "attack",
+        "url": "/api/storage/objects/uploads/cosmetics/ce11b1b4-d2cd-4fa4-ace5-07699b1f3b2d.png",
+        "self": {
+          "scale": 1,
+          "x": 50,
+          "y": 35,
+          "flip": false,
+          "crop": true
+        },
+        "opponent": {
+          "scale": 1,
+          "x": 50,
+          "y": 35,
+          "flip": true,
+          "crop": false
+        }
+      },
+      {
+        "name": "hurt",
+        "url": "/api/storage/objects/uploads/cosmetics/e81d40d4-f159-49ce-8b9f-b0cf85c1031e.png",
+        "self": {
+          "scale": 1,
+          "x": 50,
+          "y": 35,
+          "flip": false,
+          "crop": true
+        },
+        "opponent": {
+          "scale": 1,
+          "x": 50,
+          "y": 35,
+          "flip": true,
+          "crop": false
+        }
+      },
+      {
+        "name": "heavy_hurt",
+        "url": "/api/storage/objects/uploads/cosmetics/59994d75-a64e-469f-a6f7-be64f401840a.png",
+        "self": {
+          "scale": 1,
+          "x": 50,
+          "y": 35,
+          "flip": false,
+          "crop": true
+        },
+        "opponent": {
+          "scale": 1,
+          "x": 50,
+          "y": 35,
+          "flip": true,
+          "crop": false
+        }
+      },
+      {
+        "name": "low",
+        "url": "/api/storage/objects/uploads/cosmetics/e66e8eb4-6fb5-42f1-bbf1-06b248d3a2b3.png",
+        "self": {
+          "scale": 1,
+          "x": 50,
+          "y": 35,
+          "flip": false,
+          "crop": true
+        },
+        "opponent": {
+          "scale": 1,
+          "x": 50,
+          "y": 35,
+          "flip": true,
+          "crop": false
+        }
+      },
+      {
+        "name": "summon",
+        "url": "/api/storage/objects/uploads/cosmetics/8c4e5edd-7080-4045-9460-29969033ba73.png",
+        "self": {
+          "scale": 1,
+          "x": 50,
+          "y": 35,
+          "flip": false,
+          "crop": true
+        },
+        "opponent": {
+          "scale": 1,
+          "x": 50,
+          "y": 35,
+          "flip": true,
+          "crop": false
+        }
+      },
+      {
+        "name": "surprised",
+        "url": "/api/storage/objects/uploads/cosmetics/dfe3539c-03da-4598-a8ec-a22c157941fc.png",
+        "self": {
+          "scale": 1,
+          "x": 50,
+          "y": 35,
+          "flip": false,
+          "crop": true
+        },
+        "opponent": {
+          "scale": 1,
+          "x": 50,
+          "y": 35,
+          "flip": true,
+          "crop": false
+        }
+      },
+      {
+        "name": "victory",
+        "url": "/api/storage/objects/uploads/cosmetics/e7276786-0d2f-4f14-86b2-3d87310f22bd.png",
+        "self": {
+          "scale": 1,
+          "x": 50,
+          "y": 35,
+          "flip": false,
+          "crop": true
+        },
+        "opponent": {
+          "scale": 1,
+          "x": 50,
+          "y": 35,
+          "flip": true,
+          "crop": false
+        }
+      },
+      {
+        "name": "defeat",
+        "url": "/api/storage/objects/uploads/cosmetics/20e574f0-d7d5-46cb-9927-74a555e6ba04.png",
+        "self": {
+          "scale": 1,
+          "x": 50,
+          "y": 35,
+          "flip": false,
+          "crop": true
+        },
+        "opponent": {
+          "scale": 1,
+          "x": 50,
+          "y": 35,
+          "flip": true,
+          "crop": false
+        }
+      },
+      {
+        "name": "relief",
+        "url": "/api/storage/objects/uploads/cosmetics/c73dc687-0579-4f44-9995-79bd8fc7c77a.png",
+        "self": {
+          "scale": 1,
+          "x": 50,
+          "y": 35,
+          "flip": false,
+          "crop": true
+        },
+        "opponent": {
+          "scale": 1,
+          "x": 50,
+          "y": 35,
+          "flip": true,
+          "crop": false
+        }
+      }
+    ]
+  }
+]
