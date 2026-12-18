@@ -1,0 +1,128 @@
+{
+ "smoke-violet": {
+  "file": "smoke-violet.webp",
+  "cols": 8,
+  "rows": 8,
+  "frames": 64,
+  "blend": "normal"
+ },
+ "smoke-char": {
+  "file": "smoke-char.webp",
+  "cols": 8,
+  "rows": 8,
+  "frames": 64,
+  "blend": "normal"
+ },
+ "blast-violet": {
+  "file": "blast-violet.webp",
+  "cols": 5,
+  "rows": 5,
+  "frames": 25,
+  "blend": "normal"
+ },
+ "blast-ember": {
+  "file": "blast-ember.webp",
+  "cols": 5,
+  "rows": 5,
+  "frames": 25,
+  "blend": "normal"
+ },
+ "dust-ring": {
+  "file": "dust-ring.webp",
+  "cols": 8,
+  "rows": 1,
+  "frames": 8,
+  "blend": "normal"
+ },
+ "shock-gold": {
+  "file": "shock-gold.webp",
+  "cols": 1,
+  "rows": 1,
+  "frames": 1,
+  "blend": "add"
+ },
+ "shock-violet": {
+  "file": "shock-violet.webp",
+  "cols": 1,
+  "rows": 1,
+  "frames": 1,
+  "blend": "add"
+ },
+ "speedlines": {
+  "file": "speedlines.webp",
+  "cols": 1,
+  "rows": 1,
+  "frames": 1,
+  "blend": "add"
+ },
+ "thunder-violet": {
+  "file": "thunder-violet.webp",
+  "cols": 1,
+  "rows": 1,
+  "frames": 1,
+  "blend": "add"
+ },
+ "star-gold": {
+  "file": "star-gold.webp",
+  "cols": 1,
+  "rows": 1,
+  "frames": 1,
+  "blend": "add"
+ },
+ "halo-gold": {
+  "file": "halo-gold.webp",
+  "cols": 1,
+  "rows": 1,
+  "frames": 1,
+  "blend": "add"
+ },
+ "spark-gold": {
+  "file": "spark-gold.webp",
+  "cols": 1,
+  "rows": 1,
+  "frames": 1,
+  "blend": "add"
+ },
+ "shards-obsidian": {
+  "file": "shards-obsidian.webp",
+  "cols": 2,
+  "rows": 2,
+  "frames": 4,
+  "blend": "normal"
+ },
+ "feather-dark": {
+  "file": "feather-dark.webp",
+  "cols": 2,
+  "rows": 2,
+  "frames": 4,
+  "blend": "normal"
+ },
+ "flash-white": {
+  "file": "flash-white.webp",
+  "cols": 1,
+  "rows": 1,
+  "frames": 1,
+  "blend": "add"
+ },
+ "burst-violet": {
+  "file": "burst-violet.webp",
+  "cols": 8,
+  "rows": 2,
+  "frames": 16,
+  "blend": "add"
+ },
+ "burst-gold": {
+  "file": "burst-gold.webp",
+  "cols": 8,
+  "rows": 2,
+  "frames": 16,
+  "blend": "add"
+ },
+ "crown-brand": {
+  "file": "crown-brand.webp",
+  "cols": 1,
+  "rows": 1,
+  "frames": 1,
+  "blend": "add"
+ }
+}

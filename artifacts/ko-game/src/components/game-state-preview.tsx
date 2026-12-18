@@ -106,7 +106,7 @@ import { AttackAnimation } from './attack-animation';
 import { hasCommittedFusion } from '../game/engine/fusion';
 import { CardLeaveAnimation, type CardLeaveAnimationState } from './card-leave-animation';
 import { landingImpactLevel, rectSnapshot, type CardAnimationRect, type CardPlayAnimationState } from './card-play-animation-utils';
-import { appendSignatureEffects, hasSignature, signatureHoldActive, stashSignatureEffects, subscribeSignatureHold, whenSignatureHit } from './signature-fx';
+import { appendSignatureEffects, hasSignature, preloadSignature, signatureHoldActive, stashSignatureEffects, subscribeSignatureHold, whenSignatureHit } from './signature-fx';
 import type {
   AttackAnimationState,
   AttackDamageImpactLevel,
@@ -608,6 +608,9 @@ export function GameStatePreview({
   const presentationBatchNow = React.useMemo(() => impactGroup ? presentationBatchThrough(presentationQueue, impactGroup) : presentationBatch(presentationQueue), [presentationQueue, impactGroup]);
   // 2026-12-18 레전더리 고유 연출이 효과 부분을 트는 동안(착지 뒤 결과가 온 경우)엔 숫자·파괴 연출을 '쾅'까지 기다린다.
   const signatureHold = React.useSyncExternalStore(subscribeSignatureHold, signatureHoldActive, () => false);
+  // 고유 연출 카드가 손·필드에 보이면 그 이펙트 그림을 미리 받아 둔다.
+  const signatureDefs = state.players.flatMap((p) => [...p.hand, ...p.board]).map((c) => c?.definitionId).filter(Boolean).join('|');
+  React.useEffect(() => { for (const id of new Set(signatureDefs.split('|'))) preloadSignature(id); }, [signatureDefs]);
   const activePresentationCues = React.useMemo(() => (cueResting || cutin || signatureHold) && !impactGroup ? [] as typeof presentationBatchNow : presentationBatchNow, [cueResting, cutin, signatureHold, impactGroup, presentationBatchNow]);
   const presentationQueueRef = React.useRef(presentationQueue);
   presentationQueueRef.current = presentationQueue;

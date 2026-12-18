@@ -1,5 +1,6 @@
 import { audioManager } from '../../audio/audio-manager';
 import { sprinkleFx, fxDensity, type FxSpec } from '../fx-particles';
+import { Stage } from './vfx';
 
 /**
  * 고유 연출 도구 상자 (화면 표시 전용 — 경기 상태를 읽거나 바꾸지 않는다).
@@ -25,7 +26,21 @@ export class Scene {
   /** 날아오는 카드 연출 층(이 안 맨 아래에 넣으면 '카드 뒤'가 된다) */
   host: HTMLElement | null = null;
   private underNodes = new Set<HTMLElement>();
+  private stages = new Map<'over' | 'under', Stage>();
   constructor(readonly low: boolean) {}
+
+  /** 이펙트 그리기 판: over = 화면 맨 위(보드 위), under = 날아오는 카드 뒤 */
+  vfx(layer: 'over' | 'under' = 'over'): Stage {
+    let stage = this.stages.get(layer);
+    if (!stage || stage.destroyed) {
+      stage = layer === 'under' && this.host?.isConnected ? new Stage({ parent: this.host, low: this.low }) : new Stage({ z: layer === 'under' ? 237 : 300, low: this.low });
+      if (this.cleared) stage.destroy();
+      this.stages.set(layer, stage);
+    }
+    return stage;
+  }
+  /** 더 뿌릴 게 없을 때: 남은 입자가 다 사라지면 판을 치운다 */
+  closeVfx(after = 0) { window.setTimeout(() => { for (const stage of this.stages.values()) stage.close(); }, after); }
 
   /** 카드 뒤에 깔 층: 날아오는 카드 연출 층 맨 아래에 넣는다(없으면 보통 층). */
   under(className: string, style: Partial<Record<string, string>> = {}, html = '') {
@@ -36,6 +51,9 @@ export class Scene {
   }
   /** 카드 연출이 끝나 그 층이 사라지기 직전: 카드 뒤에 깔았던 층을 화면 맨 위로 옮겨 남은 움직임(사라지기)을 마저 보인다. */
   rescue() {
+    // 카드 뒤 그림은 착지하면 카드를 가리지 않게 0.3초 만에 걷어 낸다
+    const under = this.stages.get('under');
+    if (under) { under.moveToBody(237); under.fadeAll(300); }
     for (const node of this.underNodes) if (node.isConnected) { node.style.zIndex = '236'; document.body.appendChild(node); }
     this.underNodes.clear();
   }
@@ -91,6 +109,7 @@ export class Scene {
     for (const id of this.timers) window.clearTimeout(id);
     for (const a of this.anims) { try { a.cancel(); } catch { /* 이미 끝남 */ } }
     for (const node of this.nodes) node.remove();
+    for (const stage of this.stages.values()) stage.destroy();
     this.timers.clear(); this.anims.clear(); this.nodes.clear();
   }
 }
@@ -133,5 +152,28 @@ export function rankStamp(scene: Scene, x: number, y: number, text: string, at: 
       { transform: 'scale(1)', opacity: 1, offset: .8 },
       { transform: 'translateY(-10px) scale(1)', opacity: 0 },
     ], 1100, 0, 'cubic-bezier(.3,1.3,.5,1)');
+  }, at);
+}
+
+/** 화면 전체 번쩍임(한 박자). 투명도만 움직인다. */
+export function screenFlash(scene: Scene, at: number, color = '255,246,228', peak = .75, ms = 110) {
+  scene.later(() => {
+    const node = scene.el('ko-sig-flash', { background: `rgb(${color})` }, '', 305);
+    scene.play(node, [{ opacity: 0 }, { opacity: peak, offset: .15 }, { opacity: 0 }], ms, 0, 'ease-out');
+  }, at);
+}
+
+/** 카드 자체를 한 번 '쿵' 눌렀다 튕기게(위치·크기만) */
+export function punchCard(scene: Scene, node: Element | null, at: number, power = 1) {
+  if (!node) return;
+  scene.later(() => {
+    try {
+      (node as HTMLElement).animate([
+        { transform: 'translateY(0) scale(1)' },
+        { transform: `translateY(${4 * power}px) scale(${1 + .06 * power}, ${1 - .07 * power})`, offset: .18 },
+        { transform: `translateY(${-3 * power}px) scale(${1 - .02 * power}, ${1 + .03 * power})`, offset: .45 },
+        { transform: 'translateY(0) scale(1)' },
+      ], { duration: 320, easing: 'cubic-bezier(.2,.8,.2,1)' });
+    } catch { /* 화면 표시 전용 */ }
   }, at);
 }

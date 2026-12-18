@@ -4,9 +4,19 @@ import { prefersReducedMotion } from '../presentation-config';
 import { SIGNATURES, type SigCtx, type Signature } from './cards';
 import { holdSignature, isEffectOf, markAwaitingLate, onSignatureEffects, setLateSignatureHandler, signatureEffects, signalSignatureHit } from './gate';
 import { Scene, type Box } from './kit';
+import { BELMORT_SHEETS } from './belmort';
+import { preloadSheets, type SheetKey } from './vfx';
 import './signature-fx.css';
 
 export { appendSignatureEffects, stashSignatureEffects, whenSignatureHit, signalSignatureHit, subscribeSignatureHold, signatureHoldActive } from './gate';
+
+const SHEETS_BY_NAME: Record<string, readonly SheetKey[]> = { '마왕 벨모르트': BELMORT_SHEETS };
+/** 고유 연출 카드가 손·필드에 보이면 그 카드의 이펙트 그림을 미리 받아 둔다(낼 때 바로 보이게). */
+export function preloadSignature(definitionId: string | undefined | null) {
+  const name = definitionId ? getCardDefinition(definitionId)?.name : undefined;
+  const keys = name ? SHEETS_BY_NAME[name] : undefined;
+  if (keys) preloadSheets(keys);
+}
 
 /** 이 카드(정의 id)에 고유 연출이 있는가 */
 export function hasSignature(definitionId: string | undefined | null) {
@@ -83,6 +93,7 @@ export function startSignature(options: {
   if (!entrance) return null;
   const scene = allowedScene();
   if (!scene) return null;
+  preloadSignature(options.definitionId);
   const id = options.instanceId;
   const remembered = rememberBoard();
   const mine = options.viewerPlayerId ? options.playerId === options.viewerPlayerId : options.slot.top + options.slot.height / 2 > window.innerHeight / 2;

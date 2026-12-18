@@ -1,4 +1,5 @@
 import { audioManager } from '../../audio/audio-manager';
+import { BELMORT } from './belmort';
 import type { StashedEffects } from './gate';
 import { center, dim, popNumber, rand, rankStamp, Scene, SFX, SYN, VENDOR, type Box } from './kit';
 
@@ -57,77 +58,6 @@ function landThud(ctx: SigCtx, weight: number, dust: string) {
     return { tex: i % 3 ? 'smoke' as const : 'smoke2' as const, color: dust, blend: 'source-over' as const, x: c.x + side * rand(.2, .5) * ctx.slot.width, y: c.y + ctx.slot.height * .42, life: rand(620, 900), size0: ctx.slot.width * .35, size1: ctx.slot.width * rand(.8, 1.2), alpha0: .55, vx: side * rand(.08, .2), vy: rand(-.05, -.01), drag: .003, peak: .15 };
   }), ctx.landing);
 }
-
-// ─────────────────────────────────────────── 1. 마왕 벨모르트: 왕좌 강림 + 왕관 도장
-const crownSvg = `<svg viewBox="0 0 120 90" width="100%" height="100%"><path d="M8 78 L14 26 L38 50 L60 10 L82 50 L106 26 L112 78 Z" fill="#0c0710" stroke="#c9a24a" stroke-width="5" stroke-linejoin="round"/><rect x="8" y="72" width="104" height="12" rx="2" fill="#0c0710" stroke="#c9a24a" stroke-width="5"/><circle cx="60" cy="56" r="7" fill="#6c2fa0" stroke="#c9a24a" stroke-width="3"/><circle cx="14" cy="24" r="5" fill="#c9a24a"/><circle cx="60" cy="8" r="5" fill="#c9a24a"/><circle cx="106" cy="24" r="5" fill="#c9a24a"/></svg>`;
-function crackSvg(seed: number) {
-  // 갈라진 바닥: 짧고 들쭉날쭉한 금 몇 갈래 + 잔금 (밝은 선 없이 어두운 틈만)
-  let main = '', twig = '';
-  const n = 6;
-  for (let i = 0; i < n; i++) {
-    const a = (i / n) * Math.PI * 2 + seed + Math.sin(i * 2.3 + seed) * .35;
-    let x = 100, y = 100; main += `M${x} ${y}`;
-    const steps = 3 + (i % 2);
-    for (let k = 1; k <= steps; k++) {
-      const j = Math.sin(seed * 3 + i * 7 + k * 11) * .55;
-      x += Math.cos(a + j) * (16 - k * 2.2); y += Math.sin(a + j) * (11 - k * 1.6);
-      main += ` L${x.toFixed(1)} ${y.toFixed(1)}`;
-      if (k === 2) { const b = a + (i % 2 ? .9 : -.9); twig += `M${x.toFixed(1)} ${y.toFixed(1)} L${(x + Math.cos(b) * 9).toFixed(1)} ${(y + Math.sin(b) * 6).toFixed(1)}`; }
-    }
-  }
-  return `<svg viewBox="0 0 200 200" width="100%" height="100%"><path d="${main}" fill="none" stroke="#0d0709" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round" opacity=".85"/><path d="${twig}" fill="none" stroke="#0d0709" stroke-width="2.2" stroke-linecap="round" opacity=".7"/><path d="${main}" fill="none" stroke="#5a3a6e" stroke-width="1" stroke-linecap="round" opacity=".55" transform="translate(.8 -1)"/></svg>`;
-}
-const belmortPre: SigPre = (ctx) => {
-  const { scene, slot, hover } = ctx;
-  const c = center(slot), h = center(hover);
-  const victim = targets(ctx, (e) => (e.type === 'CARD_DESTROYED' && sourceIsMe(ctx, e) ? e.cardInstanceId : undefined))[0];
-  if (!ctx.short) {
-    const pre = Math.max(300, ctx.landing - ctx.hangStart + 200);
-    dim(scene, Math.max(0, ctx.landing - pre), pre + 900, .62, '8,3,14');
-    // 보라-검은 연기가 떠 있는 카드 아래에서 피어오른다
-    const puffs = scene.low ? 6 : 12;
-    scene.particles(Array.from({ length: puffs }, (_, i) => ({ tex: i % 2 ? 'smoke' as const : 'smoke2' as const, color: i % 3 ? '#241032' : '#3d1d55', blend: 'source-over' as const, x: h.x + rand(-.6, .6) * hover.width, y: h.y + hover.height * .45, life: rand(900, 1300), delay: rand(0, pre * .6), size0: hover.width * .3, size1: hover.width * rand(.9, 1.3), alpha0: .7, vy: rand(-.12, -.05), vx: rand(-.04, .04), peak: .25 })), Math.max(0, ctx.landing - pre));
-    scene.sound(SFX('legendary-riser.wav'), 50, Math.max(0, ctx.landing - 980), 7);
-  }
-};
-const belmortPost: SigEntrance = (ctx) => {
-  const { scene, slot, hover } = ctx;
-  const c = center(slot), h = center(hover);
-  const victim = targets(ctx, (e) => (e.type === 'CARD_DESTROYED' && sourceIsMe(ctx, e) ? e.cardInstanceId : undefined))[0];
-  if (!victim) return 260;
-  // 왕관이 고른 카드 위로 떠올랐다가 '쾅' 내려찍힌다 → 그 순간 카드 파괴
-  const drop = ctx.short ? 260 : 420, hit = ctx.short ? 520 : 820;
-  scene.later(() => {
-    const v = ctx.rectOf(victim);
-    if (!v) return;
-    const t = center(v), w = v.width * 1.25, hh = w * .75;
-    const crown = scene.at('ko-sig-crown', t.x, t.y + v.height * .05, w, hh, crownSvg, 305);
-    const travel = hit - drop;
-    scene.play(crown, [
-      { transform: `translate(0, ${-v.height * .3}px) scale(.5)`, opacity: 0 },
-      { transform: `translate(0, ${-v.height * .42}px) scale(1.1) rotate(-6deg)`, opacity: 1, offset: .38 },
-      { transform: `translate(0, ${-v.height * .5}px) scale(1.16) rotate(4deg)`, opacity: 1, offset: .7 },
-      { transform: 'translate(0, 0) scale(1) rotate(0deg)', opacity: 1, offset: .86 },
-      { transform: 'translate(0, 2px) scale(1.06, .92)', opacity: 1, offset: .9 },
-      { transform: 'translate(0, 0) scale(1)', opacity: 0 },
-    ], travel / .86 + 220, 0, 'linear');
-    scene.sound(SYN('dodge-whoosh.mp3'), 34, travel * .55);
-    // 쾅
-    scene.later(() => {
-      const ring = scene.at('ko-sig-ring ko-sig-ring--violet', t.x, t.y, v.width * 1.4, v.width * 1.4, '', 304);
-      scene.play(ring, [{ transform: 'scale(.3)', opacity: 1 }, { transform: 'scale(1.6)', opacity: 0 }], 520, 0, D);
-      scene.particles([
-        { tex: 'burst', color: '#8a4cc8', x: t.x, y: t.y, life: 460, size0: v.width * .6, size1: v.width * 2, alpha0: .9 },
-        { tex: 'glow', color: '#e9d7ff', x: t.x, y: t.y, life: 220, size0: v.width * .5, size1: v.width * 1.5, alpha0: .8 },
-        ...Array.from({ length: scene.low ? 6 : 12 }, () => { const a = rand(0, Math.PI * 2), s = rand(.3, .8); return { tex: 'spark' as const, color: '#d4b0ff', x: t.x, y: t.y, life: rand(400, 700), size0: 12, size1: 3, vx: Math.cos(a) * s, vy: Math.sin(a) * s - .1, gy: .001, drag: .003 }; }),
-      ]);
-      ctx.shake(11, t.x, t.y, 0);
-    }, travel);
-  }, drop);
-  scene.sound(SFX('impact-finisher.wav'), 72, ctx.landing + hit, 8);
-  scene.sound(SFX('summon-bass-massive.wav'), 64, ctx.landing + hit, 8);
-  return hit;
-};
 
 // ─────────────────────────────────────────── 2·3. 천사: 깃털 폭풍 / 가시 고리
 const feather = (fill: string, edge: string) => `<svg viewBox="0 0 20 60" width="100%" height="100%"><path d="M10 0 C18 14 18 38 10 60 C2 38 2 14 10 0 Z" fill="${fill}" stroke="${edge}" stroke-width="1.4"/><path d="M10 6 L10 58" stroke="${edge}" stroke-width="1"/></svg>`;
@@ -515,16 +445,6 @@ const karzaelLand: SigPre = (ctx) => landThud(ctx, 2, '#2b1a12');
 const macaronLand: SigPre = (ctx) => landThud(ctx, 2, '#1a1612');
 const lunaLand: SigPre = (ctx) => landThud(ctx, 2, '#141a1c');
 const purplerainLand: SigPre = (ctx) => landThud(ctx, 2, '#2a1636');
-const belmortLand: SigPre = (ctx) => {
-  const { scene, slot } = ctx;
-  const c = center(slot);
-  landThud(ctx, 3, '#2a1838');
-  // 바닥 금
-  scene.later(() => {
-    const cr = scene.at('ko-sig-crack', c.x, c.y + slot.height * .25, slot.width * 2.6, slot.width * 2.6, crackSvg(Math.random() * 6), 296);
-    scene.play(cr, [{ transform: 'scale(.4)', opacity: 0 }, { transform: 'scale(1)', opacity: 1, offset: .12 }, { transform: 'scale(1.02)', opacity: 1, offset: .75 }, { transform: 'scale(1.02)', opacity: 0 }], 1500, 0, D);
-  }, ctx.landing);
-};
 const riderLand: SigPre = (ctx) => {
   const { scene, slot } = ctx;
   const c = center(slot);
@@ -556,7 +476,7 @@ const platinumLand: SigPre = (ctx) => {
 
 /** 카드 이름 → 고유 연출 */
 export const SIGNATURES: Record<string, Signature> = {
-  '마왕 벨모르트': { pre: belmortPre, land: belmortLand, post: belmortPost },
+  '마왕 벨모르트': BELMORT,
   '네브라, 어둠의 천사': { pre: nebraPre, land: nebraLand, post: nebraPost },
   '카르자엘, 파괴의 천사': { pre: karzaelPre, land: karzaelLand, post: karzaelPost },
   '블랙 마카롱(로마니 마피아)': { pre: macaronPre, land: macaronLand, post: macaronPost },
