@@ -7,8 +7,8 @@ import { parseBattleSprite, splitAwakenedSprite } from "@workspace/cosmetics";
 import { championRecordToDefinition, type PublishedChampionRecord } from "../game/champions/published-champions";
 import { CardArtwork } from "./card-artwork";
 import "./admin-card-studio.css";
-import { ChampionIntroInteractions } from "./admin-champion-intros";
-import { CHAMPION_EMOTES, CHAMPION_EMOTE_LABELS, type ChampionPresentationLines } from "../game/champions/types";
+import { ChampionDialogueEditor } from "./champion-dialogue-editor";
+import { type ChampionPresentationLines } from "../game/champions/types";
 import { checkCardText } from "@/lib/card-text-spelling";
 import { autoFixedText, SpellingHelper, useSpellingAuto } from "./spelling-helper";
 import { AdminEmbedContext, useEmbeddedEditor } from "./admin-editor-sections";
@@ -28,12 +28,13 @@ const TEXT_FIELDS = ["name", "abilityText", "questText", "upgradedAbilityText", 
 
 /** 챔피언 편집 — 카드 편집처럼 고치면 바로 저장돼요. 글을 바꿔 능력이 달라지면 먼저 물어봐요. */
 /** Sections of the full champion editor, shown as tabs next to "기본". */
-const CHAMPION_SECTIONS = ["고유 · 시작 능력", "피니셔 준비", "피니셔 연결", "대사 · 등장 음악", "이미지"] as const;
+const CHAMPION_SECTIONS = ["고유 · 시작 능력", "피니셔 준비", "피니셔 연결", "대사", "등장 음악", "이미지"] as const;
 /** Opens the battle sprite / finisher presentation editor for this champion. */
 const PRESENTATION_TAB = "연출 · 스프라이트";
+const DIALOGUE_TAB = "대사";
 
 export function AdminChampionStudio({ onUnauthorized, advancedEditor, presentationEditor, onTestGame }: { onUnauthorized: () => void; /** The full editor, opened on this same screen. */ advancedEditor: (props: { id: string; onDone: (id?: string) => void }) => ReactNode; /** Sprites, entrance pose and finisher presentation for one champion. */ presentationEditor?: (props: { championId: string; onClose: () => void }) => ReactNode; onTestGame: (id: string) => void }) {
-  const embedded = useEmbeddedEditor([PRESENTATION_TAB]);
+  const embedded = useEmbeddedEditor([PRESENTATION_TAB, DIALOGUE_TAB]);
   const advanced = embedded.section;
   const [list, setList] = useState<Champion[] | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -46,11 +47,11 @@ export function AdminChampionStudio({ onUnauthorized, advancedEditor, presentati
   const [uploading, setUploading] = useState(false);
   const saved = useRef<Champion | null>(null);
   const timer = useRef<number | null>(null);
+  const saving = useRef<Promise<boolean> | null>(null);
+  const sectionRequest = useRef(0);
   const mobile = useMobileEditing();
   const [spellAuto, setSpellAuto] = useSpellingAuto();
   const [spellUndo, setSpellUndo] = useState<{ field: string; label: string; onUndo: () => void } | null>(null);
-  const [linePhase, setLinePhase] = useState<"BEFORE_QUEST" | "AFTER_QUEST">("BEFORE_QUEST");
-  const [rival, setRival] = useState("");
   const spellNames = useMemo(() => (list ?? []).map((c) => c.name), [list]);
   useEffect(() => {
     const c = draft;
@@ -94,15 +95,16 @@ export function AdminChampionStudio({ onUnauthorized, advancedEditor, presentati
   }
   useEffect(() => {
     void load().then((all) => {
-      const wanted = new URLSearchParams(window.location.search).get("champion");
+      const params = new URLSearchParams(window.location.search);
+      const wanted = params.get("champion");
       const c = wanted ? all.find((x) => x.id === wanted) : undefined;
-      if (c) { select(c); history.replaceState(history.state, "", window.location.pathname); }
+      if (c) { select(c); if(params.get("section")==="dialogue")void embedded.go(DIALOGUE_TAB); history.replaceState(history.state, "", window.location.pathname); }
     });
     adminFetch<{ excludedChampionIds: string[] }>("/draft/champion-selection", { cache: "no-store" }).then((b) => setDraftHidden(b.excludedChampionIds)).catch(() => setDraftHidden(null));
   }, []);
 
   function flush() { if (timer.current) { window.clearTimeout(timer.current); timer.current = null; } }
-  function select(c: Champion) { flushNow(); setSelectedId(c.id); setDraft(c); saved.current = c; setDecision(false); setSave({ kind: "idle" }); mobile.open(); autoFixOnOpen.current = c.id; }
+  function select(c: Champion) { flushNow(); saving.current = null; sectionRequest.current++; setSelectedId(c.id); setDraft(c); saved.current = c; setDecision(false); setSave({ kind: "idle" }); mobile.open(); autoFixOnOpen.current = c.id; }
   /** 챔피언을 열면(자동 고치기 켜짐) 저장된 능력·조건 글의 맞춤법을 고친다. 능력이 달라지면 평소처럼 확인을 묻는다. */
   const autoFixOnOpen = useRef<string | null>(null);
 
@@ -110,8 +112,10 @@ export function AdminChampionStudio({ onUnauthorized, advancedEditor, presentati
     setSave({ kind: "saving" });
     try {
       const { status: _s, createdAt: _c, updatedAt: _u, ...body } = next as Champion & { createdAt?: string };
-      const res = await adminFetch<{ champion: Champion }>(`/champions/${encodeURIComponent(next.id)}`, { method: "PATCH", json: { ...body, version: saved.current?.version ?? next.version } }, onUnauthorized);
-      saved.current = res.champion;
+      const task = adminFetch<{ champion: Champion }>(`/champions/${encodeURIComponent(next.id)}`, { method: "PATCH", json: { ...body, version: saved.current?.version ?? next.version } }, onUnauthorized);
+      saving.current = task.then(()=>true,()=>false);
+      const res = await task;
+      if(saved.current?.id===res.champion.id)saved.current = res.champion;
       setList((l) => l?.map((c) => (c.id === res.champion.id ? res.champion : c)) ?? l);
       setDraft((d) => (d && d.id === res.champion.id ? { ...d, version: res.champion.version } : d));
       setSave({ kind: "saved", message: label });
@@ -128,6 +132,16 @@ export function AdminChampionStudio({ onUnauthorized, advancedEditor, presentati
   }
   const pending = useRef<Champion | null>(null);
   function flushNow() { if (timer.current && pending.current) { flush(); check(pending.current); } }
+  async function openSection(label: string | null) {
+    const request = ++sectionRequest.current;
+    let task: Promise<boolean> | null;
+    do {
+      flushNow(); task = saving.current;
+      if (task && !(await task)) return;
+      if (request !== sectionRequest.current) return;
+    } while (timer.current || task !== saving.current);
+    await embedded.go(label);
+  }
   const flushNowRef = useRef(flushNow); flushNowRef.current = flushNow;
   useEffect(() => () => flushNowRef.current(), []);
   useAdminSaveGuards(decision ? "check" : save.kind, () => { if (timer.current) flushNow(); else if (save.kind === "error" && draft) check(draft); }, !!draft);
@@ -224,9 +238,11 @@ export function AdminChampionStudio({ onUnauthorized, advancedEditor, presentati
         editor={<EditorPane onBack={() => { flushNow(); mobile.back(); }} status={<SaveLine state={save} />}
           right={d && <div style={{ display: "flex", gap: 4 }}>{(["DRAFT", "PUBLISHED", "DISABLED"] as const).map((s) => <Chip key={s} on={d.status === s} onClick={() => void setStatus(s)}>{STATUS_KO[s]}</Chip>)}</div>}
           empty='왼쪽에서 챔피언을 고르거나 "+ 새 챔피언"으로 만들어 보세요. 고친 내용은 바로 저장돼요.'>
-          {d && <EditorSectionTabs sections={presentationEditor ? [...CHAMPION_SECTIONS, PRESENTATION_TAB] : CHAMPION_SECTIONS} active={advanced} onOpen={(label) => { flushNow(); void embedded.go(label); }} />}
-          {d && advanced && <AdminEmbedContext.Provider value={embedded.embed}><div key={`${d.id}:${embedded.key}:${advanced === PRESENTATION_TAB ? "sprite" : "main"}`} className="ak-embedded-editor">
-            {advanced === PRESENTATION_TAB
+          {d && <EditorSectionTabs sections={presentationEditor ? [...CHAMPION_SECTIONS, PRESENTATION_TAB] : CHAMPION_SECTIONS} active={advanced} sectionHints={{[DIALOGUE_TAB]:"고치면 자동 저장"}} onOpen={(label) => { void openSection(label); }} />}
+          {d && advanced && <AdminEmbedContext.Provider value={embedded.embed}><div key={`${d.id}:${embedded.key}:${advanced === PRESENTATION_TAB ? "sprite" : advanced === DIALOGUE_TAB ? "dialogue" : "main"}`} className="ak-embedded-editor">
+            {advanced === DIALOGUE_TAB
+              ? <ChampionDialogueEditor key={d.id} champion={{id:d.id,name:d.name,status:d.status}} champions={(list??[]).map(c=>({id:c.id,name:c.name,status:c.status}))} value={d} onChange={patch=>change(patch as Partial<Champion>)} onUnauthorized={onUnauthorized}/>
+              : advanced === PRESENTATION_TAB
               ? presentationEditor?.({ championId: d.id, onClose: () => embedded.done(d.id, reloadSelect, true) })
               : advancedEditor({ id: d.id, onDone: (id) => embedded.done(id, reloadSelect) })}
           </div></AdminEmbedContext.Provider>}
@@ -288,53 +304,9 @@ export function AdminChampionStudio({ onUnauthorized, advancedEditor, presentati
                 </Grid>
                 {TextBox({ field: "upgradedAbilityText", label: "글", rows: 2 })}
               </Panel>}
-              <Panel title="대전 시작 대사 (기본)" hint="특수 대사가 없는 상대를 만나면 이 대사가 나와요.">
-                <Grid>
-                  <Field label="첫 줄"><input value={d.introLineOne ?? ""} maxLength={80} onChange={(e) => change({ introLineOne: e.target.value })} /></Field>
-                  <Field label="둘째 줄"><input value={d.introLineTwo ?? ""} maxLength={80} onChange={(e) => change({ introLineTwo: e.target.value })} /></Field>
-                </Grid>
+              <Panel title="챔피언 대사" hint="시작·교대·감정표현·승패·상대별 대사는 대사 탭에서 한 번에 관리합니다.">
+                <Button onClick={()=>void openSection(DIALOGUE_TAB)}>대사 관리 열기</Button>
               </Panel>
-              <ChampionIntroInteractions key={d.id} champion={{ id: d.id, name: d.name, status: d.status }} champions={list.map((c) => ({ id: c.id, name: c.name, status: c.status }))} onUnauthorized={onUnauthorized} />
-              {(() => {
-                const lines = (d.presentationLines ?? {}) as ChampionPresentationLines;
-                const setLines = (next: ChampionPresentationLines) => change({ presentationLines: next } as Partial<Champion>);
-                const phase = d.hasQuest ? linePhase : "BEFORE_QUEST";
-                const rivals = list.filter((c) => c.id !== d.id);
-                return <>
-                  <Panel title="교대 등장 대사" hint="게임 도중 이 챔피언으로 교대해 들어온 뒤 나오는 말이에요. 경기 시작에는 쓰지 않아요. 빈칸이면 말하지 않아요.">
-                    <Field label="교대 등장 대사"><textarea aria-label="교대 등장 대사" maxLength={120} value={lines.SWAP_IN ?? ''} onChange={e => setLines({...lines, SWAP_IN: e.target.value})} placeholder="선택 사항 · 최대 120자" /></Field>
-                  </Panel>
-                  <Panel title="감정표현 · 승패 대사" hint="게임 중 감정표현을 누르거나 이기고 질 때 나오는 말이에요. 빈칸이면 말하지 않아요.">
-                    {d.hasQuest && <Tabs<"BEFORE_QUEST" | "AFTER_QUEST"> value={linePhase} onChange={setLinePhase} tabs={[["BEFORE_QUEST", "피니셔 준비 전"], ["AFTER_QUEST", "피니셔 준비 후"]] as const} />}
-                    {d.hasQuest && phase === "AFTER_QUEST" && <p className="ak-hint" style={{ margin: 0 }}>‘준비 후’ 칸이 비어 있으면 ‘준비 전’ 대사를 써요.</p>}
-                    <Grid>
-                      {[...CHAMPION_EMOTES, "VICTORY", "DEFEAT"].map((key) => (
-                        <Field key={phase + key} label={key === "VICTORY" ? "이겼을 때" : key === "DEFEAT" ? "졌을 때" : CHAMPION_EMOTE_LABELS[key as (typeof CHAMPION_EMOTES)[number]]}>
-                          <input maxLength={120} value={(lines[phase] as Record<string, string> | undefined)?.[key] ?? ""} onChange={(e) => setLines({ ...lines, [phase]: { ...lines[phase], [key]: e.target.value } })} />
-                        </Field>
-                      ))}
-                    </Grid>
-                    {d.hasQuest && <Field label="피니셔 준비가 끝나는 순간 대사"><input maxLength={120} value={lines.QUEST_COMPLETE ?? ""} onChange={(e) => setLines({ ...lines, QUEST_COMPLETE: e.target.value })} /></Field>}
-                  </Panel>
-                  <Panel title="상대별 승리 · 패배 대사" hint="특정 상대에게 이기거나 졌을 때만 다르게 말하게 해요. 빈칸이면 위의 기본 승패 대사를 써요.">
-                    <div className="ak-row-actions">
-                      <select className="ak-search" style={{ flex: 1, minWidth: 160 }} value={rival} onChange={(e) => setRival(e.target.value)}>
-                        <option value="">상대 챔피언 고르기</option>
-                        {rivals.map((c) => { const set = lines.MATCHUPS?.[c.id]; const used = set && Object.values(set).some((v) => v && Object.values(v).some(Boolean)); return <option key={c.id} value={c.id}>{c.name}{used ? " ✓" : ""}</option>; })}
-                      </select>
-                    </div>
-                    {rival && (d.hasQuest ? (["BEFORE_QUEST", "AFTER_QUEST"] as const) : (["BEFORE_QUEST"] as const)).map((ph) => (
-                      <Grid key={ph}>
-                        {(["VICTORY", "DEFEAT"] as const).map((kind) => (
-                          <Field key={kind} label={`${d.hasQuest ? (ph === "BEFORE_QUEST" ? "준비 전 · " : "준비 후 · ") : ""}${kind === "VICTORY" ? "이겼을 때" : "졌을 때"}`}>
-                            <input maxLength={120} value={lines.MATCHUPS?.[rival]?.[ph]?.[kind] ?? ""} onChange={(e) => setLines({ ...lines, MATCHUPS: { ...lines.MATCHUPS, [rival]: { ...lines.MATCHUPS?.[rival], [ph]: { ...lines.MATCHUPS?.[rival]?.[ph], [kind]: e.target.value } } } })} />
-                          </Field>
-                        ))}
-                      </Grid>
-                    ))}
-                  </Panel>
-                </>;
-              })()}
             </div>
             <div className="ak-frame-preview" style={{ display: "flex", flexDirection: "column", gap: 8 }}>
               {d.imageUrl ? <CardArtwork src={d.imageUrl} alt="" className="aspect-[3/4] w-full rounded-lg" imageDisplayMode={d.imageDisplayMode} imageScale={d.imageScale} imagePositionX={d.imagePositionX} imagePositionY={d.imagePositionY} /> : <div className="ak-empty" style={{ padding: 30, border: "1px dashed #333944", borderRadius: 8 }}>초상화 없음</div>}

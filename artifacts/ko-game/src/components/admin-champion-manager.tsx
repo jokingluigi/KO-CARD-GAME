@@ -22,7 +22,7 @@ import {
   type ImageDisplaySettings,
 } from "../game/cards/types";
 import { ROUTES } from "@/lib/routes";
-import { CHAMPION_EMOTES, CHAMPION_EMOTE_LABELS, type ChampionPresentationLines, type ChampionVoiceLines } from "../game/champions/types";
+import { type ChampionPresentationLines } from "../game/champions/types";
 
 const adminApiBase = `${import.meta.env.BASE_URL.replace(/\/$/, "")}/api/admin`;
 type Status = "DRAFT" | "PUBLISHED" | "DISABLED";
@@ -152,10 +152,8 @@ export function AdminChampionManager({ onUnauthorized, editOnly = false, editId,
     championTwoReference: IntroReference;
   };
   const [introInteractions, setIntroInteractions] = useState<IntroInteraction[]>([]);
-  const [introDraft, setIntroDraft] = useState<Partial<IntroInteraction> | null>(null);
   const [introBusy, setIntroBusy] = useState(false);
   const [introError, setIntroError] = useState("");
-  const [rivalChampionId, setRivalChampionId] = useState('');
   const loadIntroInteractions = useCallback(async () => {
     const response = await fetch(`${adminApiBase}/champion-intro-interactions`, { credentials: "include" });
     if (response.status === 401) { onUnauthorized(); return; }
@@ -163,24 +161,6 @@ export function AdminChampionManager({ onUnauthorized, editOnly = false, editId,
     setIntroInteractions(((await response.json()) as { interactions: IntroInteraction[] }).interactions);
   }, [onUnauthorized]);
   useEffect(() => { void loadIntroInteractions(); }, [loadIntroInteractions]);
-  async function saveIntroInteraction() {
-    if (!introDraft?.championOneId || !introDraft.championTwoId || introDraft.championOneId === introDraft.championTwoId) {
-      setIntroError("서로 다른 챔피언 두 명을 선택해 주세요."); return;
-    }
-    setIntroBusy(true); setIntroError("");
-    try {
-      const editingInteraction = introDraft.id;
-      const response = await fetch(`${adminApiBase}/champion-intro-interactions${editingInteraction ? `/${editingInteraction}` : ""}`, {
-        method: editingInteraction ? "PATCH" : "POST", credentials: "include",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(introDraft),
-      });
-      if (!response.ok) throw new Error(await message(response));
-      setIntroDraft(null); setMessageText(editingInteraction ? "특수 대사를 수정했습니다." : "특수 대사를 등록했습니다.");
-      await loadIntroInteractions();
-    } catch (reason) { setIntroError(reason instanceof Error ? reason.message : "특수 대사를 저장하지 못했습니다."); }
-    finally { setIntroBusy(false); }
-  }
   async function deleteIntroInteraction(id: string) {
     if (!(await adminConfirm("특수 대사를 삭제하시겠습니까?"))) return;
     setIntroBusy(true); setIntroError("");
@@ -530,6 +510,9 @@ export function AdminChampionManager({ onUnauthorized, editOnly = false, editId,
   useEffect(()=>setListPage(0),[search,status]);
   useEffect(()=>setListPage(p=>Math.min(p,Math.max(0,Math.ceil(champions.length/20)-1))),[champions.length]);
   const adminDraftDirty=useAdminDraftGuard(open,form);
+  async function openDialogue(id: string) {
+    if (await confirmDiscardAdminDraft(adminDraftDirty)) navigate(`/admin/champions?champion=${encodeURIComponent(id)}&section=dialogue`);
+  }
   const brokenIntroInteractions = introInteractions.filter(hasBrokenIntroReference);
   const input = "w-full rounded border border-neutral-700 bg-neutral-900 px-3 py-2 text-sm";
   return <div>
@@ -544,6 +527,7 @@ export function AdminChampionManager({ onUnauthorized, editOnly = false, editId,
     {messageText && <div className="mb-4 rounded border border-emerald-900 bg-emerald-950/30 p-3 text-sm text-emerald-300">{messageText}</div>}
     {brokenIntroInteractions.length > 0 && (
       <section className="mb-4 rounded border border-amber-800 bg-amber-950/20 p-3" data-testid="broken-champion-intro-references">
+        {introError && <p className="mb-2 text-xs text-red-300">{introError}</p>}
         <h3 className="text-sm font-bold text-amber-200">삭제되었거나 비활성화된 Champion을 참조하는 특수 Intro</h3>
         <p className="mt-1 text-xs text-amber-100/70">이 관계는 온라인 매치에서 사용되지 않습니다. 기본 대사 또는 대사 없음으로 진행됩니다.</p>
         <ul className="mt-2 space-y-2">
@@ -578,27 +562,10 @@ export function AdminChampionManager({ onUnauthorized, editOnly = false, editId,
     {open && <AdminEditorWorkspace title={editing ? `${form.name || '챔피언'} 편집` : '새 챔피언 만들기'} description={editing ? `현재 버전 v${editing.version} · 능력, 이미지, 대사를 한곳에서 편집합니다.` : '기본 정보와 능력을 설정하세요. 새 챔피언은 비활성으로 저장됩니다.'} dirty={adminDraftDirty} isNew={!editing} busy={busy} uploading={basicPortraitUploading||portraitUploading||entranceMusicUploading} error={error} onClose={closeEditor} onSave={()=>void save()}>
       <div className="admin-workbench-columns"><div className="admin-workbench-fields">
         <details className="admin-champion-advanced"><summary>특수 인트로 관계</summary>
-        {editing && <section className="mb-4 rounded border border-neutral-800 bg-neutral-900/50 p-3">
-          <div className="mb-2 flex items-center justify-between"><h4 className="text-sm font-black">이 챔피언의 특수 인트로 관계</h4><button type="button" disabled={introBusy} onClick={() => setIntroDraft({ championOneId: editing.id, championTwoId: champions.find(c => c.id !== editing.id)?.id, lineOne: "", lineTwo: "", firstSpeaker: "ONE", status: "DRAFT" })} className="rounded bg-primary px-2 py-1 text-[11px] font-bold text-black">새 관계</button></div>
-          {introError && <p className="mb-2 text-xs text-red-300">{introError}</p>}
-          {introInteractions.filter(item => item.championOneId === editing.id || item.championTwoId === editing.id).map(item => {
-            const currentIsOne = item.championOneId === editing.id;
-            const opponentId = currentIsOne ? item.championTwoId : item.championOneId;
-            const opponentReference = currentIsOne ? item.championTwoReference : item.championOneReference;
-            const missingReference = hasMissingIntroReference(item);
-            return <div key={item.id} className="mb-2 flex items-center justify-between gap-2 rounded border border-neutral-800 p-2 text-xs"><span><b>현재: {editing.name}</b> ↔ <b>상대: {introReferenceLabel(opponentId, opponentReference)}</b><br/>현재 대사: {currentIsOne ? item.lineOne || "(없음)" : item.lineTwo || "(없음)"} · 상대 대사: {currentIsOne ? item.lineTwo || "(없음)" : item.lineOne || "(없음)"} · {item.status}</span><span className="flex gap-2"><button type="button" disabled={missingReference} title={missingReference ? "삭제된 Champion 참조는 편집할 수 없습니다. 관계를 삭제한 뒤 새로 등록해 주세요." : undefined} onClick={() => setIntroDraft(item)} className="text-primary disabled:opacity-40">편집</button><button type="button" onClick={() => void deleteIntroInteraction(item.id)} className="text-red-300">삭제</button></span></div>;
-          })}
-          {introDraft && <div className="grid gap-2 border-t border-neutral-800 pt-2 md:grid-cols-2">
-            <label className="text-xs">Champion 1<select className={input} value={introDraft.championOneId ?? ""} onChange={e => setIntroDraft({ ...introDraft, championOneId: e.target.value })}>{champions.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
-            <label className="text-xs">Champion 2<select className={input} value={introDraft.championTwoId ?? ""} onChange={e => setIntroDraft({ ...introDraft, championTwoId: e.target.value })}>{champions.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
-            <input className={input} maxLength={80} placeholder="Champion 1 대사" value={introDraft.lineOne ?? ""} onChange={e => setIntroDraft({ ...introDraft, lineOne: e.target.value })}/><input className={input} maxLength={80} placeholder="Champion 2 대사" value={introDraft.lineTwo ?? ""} onChange={e => setIntroDraft({ ...introDraft, lineTwo: e.target.value })}/>
-            <select className={input} value={introDraft.firstSpeaker ?? "ONE"} onChange={e => setIntroDraft({ ...introDraft, firstSpeaker: e.target.value as "ONE" | "TWO" })}><option value="ONE">첫 화자: Champion 1</option><option value="TWO">첫 화자: Champion 2</option></select><select className={input} value={introDraft.status ?? "DRAFT"} onChange={e => setIntroDraft({ ...introDraft, status: e.target.value as IntroInteraction["status"] })}><option value="DRAFT">DRAFT</option><option value="PUBLISHED">PUBLISHED</option><option value="DISABLED">DISABLED</option></select>
-            <div className="flex gap-2 md:col-span-2"><button type="button" disabled={introBusy} onClick={() => void saveIntroInteraction()} className="rounded bg-emerald-700 px-3 py-1 text-xs">저장</button><button type="button" onClick={() => setIntroDraft(null)} className="rounded border px-3 py-1 text-xs">취소</button></div>
-          </div>}
-        </section>}
+        {editing && <p className="mt-4 text-sm text-neutral-300">대전 시작·교대·감정표현·승패·상대별 대사는 챔피언 편집의 대사 탭에서 관리합니다. <button type="button" className="text-amber-200 underline" onClick={()=>void openDialogue(editing.id)}>대사 관리 열기</button></p>}
       </details>
       <div className="grid gap-4 md:grid-cols-2">
-        <AdminEditorSections panels={[{"id":"admin-champion-manager-0","label":"기본 정보"},{"id":"admin-champion-manager-1","label":"고유 · 시작 능력"},{"id":"admin-champion-manager-2","label":"피니셔 준비"},{"id":"admin-champion-manager-3","label":"피니셔 연결"},{"id":"admin-champion-manager-4","label":"대사 · 등장 음악"},{"id":"admin-champion-manager-5","label":"이미지"}]}>{[<><label>이름<input name="championName" className={input} value={form.name} onChange={e=>update("name",e.target.value)}/></label>
+        <AdminEditorSections panels={[{"id":"admin-champion-manager-0","label":"기본 정보"},{"id":"admin-champion-manager-1","label":"고유 · 시작 능력"},{"id":"admin-champion-manager-2","label":"피니셔 준비"},{"id":"admin-champion-manager-3","label":"피니셔 연결"},{"id":"admin-champion-manager-4","label":"등장 음악"},{"id":"admin-champion-manager-5","label":"이미지"}]}>{[<><label>이름<input name="championName" className={input} value={form.name} onChange={e=>update("name",e.target.value)}/></label>
 <ChampionUsageSelect value={form.usageType} onChange={value=>update("usageType",value)} className={input}/>
 <label>최대 HP<input type="number" className={input} value={form.maxHealth} onChange={e=>update("maxHealth",Number(e.target.value))}/></label>
 <label className="md:col-span-2">설명<textarea className={input} value={form.description} onChange={e=>update("description",e.target.value)}/></label>
@@ -650,65 +617,14 @@ export function AdminChampionManager({ onUnauthorized, editOnly = false, editId,
 
  /></>,
 <FinisherLinkEditor publishedChampion={editing?.status==='PUBLISHED'} condition={form.questCondition} cards={tokenCards} hasQuest={form.hasQuest} legacyId={form.championTokenDefinitionId} onChange={value=>update('questCondition',value)}/>,
-<><label>기본 Intro 대사 1 (최대 80자)<input maxLength={80} className={input} value={form.introLineOne ?? ""} onChange={e=>update("introLineOne",e.target.value || null)}/></label>
-<label>기본 Intro 대사 2 (최대 80자)<input maxLength={80} className={input} value={form.introLineTwo ?? ""} onChange={e=>update("introLineTwo",e.target.value || null)}/></label>
-<div className="md:col-span-2 grid gap-2">
+<><div className="md:col-span-2 grid gap-2">
   <MusicTrackEditor label="등장 음악 (선택)" value={form.presentationLines?.ENTRANCE_MUSIC}
     onChange={track=>{const next={...form.presentationLines};if(track)next.ENTRANCE_MUSIC=track;else delete next.ENTRANCE_MUSIC;update("presentationLines",next);}}
     onUploadingChange={setEntranceMusicUploading}/>
   <p className="text-xs text-neutral-400">경기 중 이 챔피언으로 교체되어 들어올 때 "챔피언 교체" 연출과 함께 재생되고, 이후 경기 배경음악으로 이어집니다. 비워 두면 기존 배경음악을 그대로 둡니다. 피니셔 준비 완료 음악이 나중에 울리면 그 음악이 우선합니다.</p>
 </div>
 <div className="md:col-span-2 border border-neutral-700 p-4"><strong>대전 스프라이트</strong><p className="my-2 text-sm text-neutral-400">등록·배치·표정 반응은 큰 전용 작업 화면에서 관리합니다.</p>{editing?<a className="inline-flex min-h-11 items-center border border-amber-700 px-3 text-amber-200" href={`/admin/battle-sprites?champion=${encodeURIComponent(editing.id)}`}>스프라이트 전용 관리 열기</a>:<p>챔피언을 먼저 저장해 주세요.</p>}</div>
-<label className="md:col-span-2">교대 등장 대사
-  <textarea aria-label="교대 등장 대사" className={input} maxLength={120} value={form.presentationLines?.SWAP_IN ?? ''} onChange={event => update('presentationLines', {...form.presentationLines, SWAP_IN: event.target.value})} placeholder="선택 사항 · 최대 120자" />
-  <span className="mt-1 block text-xs text-neutral-400">게임 도중 이 챔피언으로 교대해 들어온 뒤 표시합니다. 경기 시작에는 쓰지 않으며, 빈칸이면 말하지 않습니다.</span>
-</label>
-<label className="md:col-span-2">피니셔 준비 완료 대사
-  <input aria-label="피니셔 준비 완료 대사" data-testid="champion-quest-complete-line" className={input} maxLength={120} value={form.presentationLines?.QUEST_COMPLETE ?? ""} onChange={event => update("presentationLines", { ...form.presentationLines, QUEST_COMPLETE: event.target.value })} placeholder="선택 사항 · 최대 120자" />
-  <span className="mt-1 block text-xs text-neutral-400">피니셔 준비를 완료하는 순간 표시됩니다. 빈칸이면 표시하지 않으며, 완료 후 감정표현 대사와 별도로 설정합니다.</span>
-</label>
-<div className="md:col-span-2 grid gap-3 lg:grid-cols-2">
-          {(["BEFORE_QUEST", "AFTER_QUEST"] as const).map((phase) => (
-            <section key={phase} className="rounded-lg border border-amber-800/60 bg-neutral-900/70 p-3">
-              <h4 className="mb-2 font-black text-amber-200">{phase === "BEFORE_QUEST" ? "피니셔 준비 완료 전 대사" : "피니셔 준비 완료 후 대사"}</h4>
-              <p className="mb-3 text-xs text-neutral-400">빈칸은 대사를 재생하지 않습니다. 완료 후 대사가 비어 있으면 완료 전 대사를 사용합니다.</p>
-              {[...CHAMPION_EMOTES, "VICTORY", "DEFEAT"].map((key) => (
-                <label key={key} className="mb-2 block text-xs text-neutral-300">
-                  {key === "VICTORY" ? "승리" : key === "DEFEAT" ? "패배" : CHAMPION_EMOTE_LABELS[key as typeof CHAMPION_EMOTES[number]]}
-                  <input className={input} maxLength={120} value={form.presentationLines?.[phase]?.[key as keyof ChampionVoiceLines] ?? ""}
-                    onChange={(event) => update("presentationLines", {
-                      ...form.presentationLines,
-                      [phase]: { ...form.presentationLines?.[phase], [key]: event.target.value },
-                    })} placeholder="선택 사항 · 최대 120자" />
-                </label>
-              ))}
-            </section>
-          ))}
-          <section className="md:col-span-2 rounded-lg border border-amber-800/60 bg-neutral-900/70 p-3">
-            <h4 className="mb-2 font-black text-amber-200">특정 상대 챔피언 대사</h4>
-            <p className="mb-2 text-xs text-neutral-400">상대 챔피언을 고르면 이 조합의 승리·패배 대사를 따로 설정할 수 있습니다. 비어 있으면 일반 대사를 사용합니다.</p>
-            <select className={input} value={rivalChampionId} onChange={(event) => setRivalChampionId(event.target.value)} aria-label="상대 챔피언 선택">
-              <option value="">상대 챔피언 선택</option>
-              {champions.filter((champion) => champion.id !== editing?.id).map((champion) => <option key={champion.id} value={champion.id}>{champion.name}</option>)}
-            </select>
-            {rivalChampionId && <div className="mt-3 grid gap-3 md:grid-cols-2">
-              {(['BEFORE_QUEST', 'AFTER_QUEST'] as const).map((phase) => <div key={phase}>
-                <p className="text-xs font-bold text-amber-300">{phase === 'BEFORE_QUEST' ? '피니셔 준비 완료 전' : '피니셔 준비 완료 후'}</p>
-                {(['VICTORY', 'DEFEAT'] as const).map((kind) => <label key={kind} className="mt-2 block text-xs text-neutral-300">
-                  {kind === 'VICTORY' ? '승리' : '패배'}
-                  <input className={input} maxLength={120} value={form.presentationLines?.MATCHUPS?.[rivalChampionId]?.[phase]?.[kind] ?? ''}
-                    onChange={(event) => update('presentationLines', {
-                      ...form.presentationLines,
-                      MATCHUPS: { ...form.presentationLines?.MATCHUPS, [rivalChampionId]: {
-                        ...form.presentationLines?.MATCHUPS?.[rivalChampionId],
-                        [phase]: { ...form.presentationLines?.MATCHUPS?.[rivalChampionId]?.[phase], [kind]: event.target.value },
-                      } },
-                    })} placeholder="선택 사항 · 최대 120자" />
-                </label>)}
-              </div>)}
-            </div>}
-          </section>
-        </div></>,
+<div className="md:col-span-2 rounded border border-neutral-700 p-4"><strong>챔피언 대사는 한곳에서 관리합니다.</strong><p className="my-2 text-sm text-neutral-400">기존 대사 내용은 그대로 보관합니다. 챔피언 편집의 대사 탭에서 시작·교대·감정표현·승패와 상대별 대사를 고칠 수 있습니다.</p>{editing?<button type="button" className="min-h-11 border border-amber-700 px-3 text-amber-200" onClick={()=>void openDialogue(editing.id)}>대사 관리 열기</button>:<p>챔피언을 먼저 저장해 주세요.</p>}</div></>,
 <><div className="md:col-span-2 grid gap-3 md:grid-cols-2">
             <div className="rounded border border-neutral-800 bg-neutral-900/40 p-3">
               <div className="text-xs font-bold text-neutral-300">기본 초상화</div>
