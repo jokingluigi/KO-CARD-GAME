@@ -80,14 +80,26 @@ export class Stage {
   get busy() { return this.list.length > 0 || this.emitters.size > 0; }
 
   /** parent가 있으면 그 안 맨 아래(날아오는 카드 뒤), 없으면 화면 맨 위 층 z */
-  constructor(opts: { z?: number; parent?: HTMLElement | null; low?: boolean }) {
-    this.dpr = Math.min(window.devicePixelRatio || 1, opts.low ? 1 : 1.5);
+  private ox = 0;
+  private oy = 0;
+
+  /**
+   * parent가 있으면 그 안 맨 아래(날아오는 카드 뒤), 없으면 화면 맨 위 층 z.
+   * box: 이펙트가 닿는 상자만큼만 캔버스를 만든다(렉 방지 — 화면 전체를 매번 다시 그리지 않게).
+   * 해상도는 1배(연기·빛은 부드러워서 2배가 필요 없다).
+   */
+  constructor(opts: { z?: number; parent?: HTMLElement | null; low?: boolean; box?: { left: number; top: number; width: number; height: number } }) {
+    this.dpr = 1;
+    const vw = window.innerWidth, vh = window.innerHeight;
+    const left = Math.max(0, Math.floor(opts.box?.left ?? 0)), top = Math.max(0, Math.floor(opts.box?.top ?? 0));
+    const right = Math.min(vw, Math.ceil(opts.box ? opts.box.left + opts.box.width : vw)), bottom = Math.min(vh, Math.ceil(opts.box ? opts.box.top + opts.box.height : vh));
+    this.ox = left; this.oy = top;
     const c = document.createElement('canvas');
     c.className = 'ko-sig-vfx';
     c.setAttribute('aria-hidden', 'true');
-    Object.assign(c.style, { position: 'fixed', left: '0', top: '0', width: '100vw', height: '100vh', pointerEvents: 'none', zIndex: String(opts.z ?? 300) });
-    c.width = Math.round(window.innerWidth * this.dpr);
-    c.height = Math.round(window.innerHeight * this.dpr);
+    Object.assign(c.style, { position: 'fixed', left: `${left}px`, top: `${top}px`, width: `${right - left}px`, height: `${bottom - top}px`, pointerEvents: 'none', zIndex: String(opts.z ?? 300) });
+    c.width = Math.max(1, right - left);
+    c.height = Math.max(1, bottom - top);
     if (opts.parent?.isConnected) opts.parent.prepend(c); else document.body.appendChild(c);
     this.canvas = c;
     this.ctx = c.getContext('2d');
@@ -176,7 +188,7 @@ export class Stage {
       }
       g.globalCompositeOperation = info.blend === 'add' ? 'lighter' : 'source-over';
       g.globalAlpha = Math.min(1, a);
-      g.setTransform(k, 0, 0, k, p.x * k, p.y * k);
+      g.setTransform(k, 0, 0, k, (p.x - this.ox) * k, (p.y - this.oy) * k);
       if (rot) g.rotate(rot);
       g.drawImage(image, sxp, syp, fw, fh, -dw / 2, -dh / 2, dw, dh);
     }

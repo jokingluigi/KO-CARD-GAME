@@ -110,15 +110,21 @@ VIOLET_DEEP = (34, 12, 46)
 VIOLET = (110, 52, 160)
 VIOLET_HI = (206, 160, 240)
 EMBER = (232, 120, 44)
+BLOOD_DEEP = (22, 3, 6)
+BLOOD = (92, 8, 14)
+BLOOD_MID = (150, 20, 24)
+BLOOD_HI = (214, 74, 58)
 EMBER_HI = (255, 196, 120)
 
 # ── 연기·폭발 (Unity Labs) ─────────────────────────────────
 smoke = load('unitylabs/x/WispySmoke01/WispySmoke01_8x8.tga')
 save('smoke-violet', grade(smoke, [(0, BLACK), (0.45, VIOLET_DEEP), (0.8, (70, 34, 92)), (1, (120, 86, 150))]), 8, 8, blend='normal')
+save('smoke-blood', grade(smoke, [(0, BLACK), (0.45, BLOOD_DEEP), (0.8, (64, 10, 14)), (1, (120, 40, 36))]), 8, 8, blend='normal')
 save('smoke-char', grade(smoke, [(0, (40, 34, 30)), (0.5, (92, 82, 72)), (1, (170, 158, 142))]), 8, 8, blend='normal')
 
 blast = load('unitylabs/x/Explosion02HD/Explosion02HD_5x5.tga')
 save('blast-violet', grade(blast, [(0, BLACK), (0.3, VIOLET_DEEP), (0.6, VIOLET), (0.88, VIOLET_HI), (1, (240, 214, 246))], gamma=1.2), 5, 5, blend='normal')
+save('blast-blood', grade(load('unitylabs/x/Explosion01-nofire/Explosion01-nofire_5x5.tga'), [(0, BLACK), (0.35, BLOOD_DEEP), (0.45, (58, 5, 10)), (0.8, (112, 12, 18)), (1, (168, 34, 30))], gamma=0.85), 5, 5, blend='normal')
 save('blast-ember', grade(blast, [(0, BLACK), (0.3, (40, 18, 10)), (0.6, EMBER), (0.85, EMBER_HI), (1, WARM_WHITE)], gamma=0.9), 5, 5, blend='normal')
 
 dust = load('unitylabs/x/DiscSmoke01/DiscSmoke01_16x4.tga')
@@ -128,8 +134,10 @@ save('dust-ring', grade(dust8, [(0, BLACK), (0.5, (52, 44, 38)), (1, (150, 136, 
 # ── Effekseer 그림 (모두 흰 알파 그림 → 우리 색으로) ─────────
 E = 'effekseer-sample-tex'
 save('shock-gold', additive_from_alpha(load(f'{E}/01_Pierre02/Texture/Shockwave.png'), [(0, (0, 0, 0)), (0.6, GOLD), (1, GOLD_HI)]), blend='add', max_side=256)
+save('shock-blood', additive_from_alpha(load(f'{E}/01_Pierre02/Texture/Shockwave.png'), [(0, (0, 0, 0)), (0.6, BLOOD_MID), (1, BLOOD_HI)]), blend='add', max_side=256)
 save('shock-violet', additive_from_alpha(load(f'{E}/01_Pierre02/Texture/Shockwave.png'), [(0, (0, 0, 0)), (0.6, VIOLET), (1, VIOLET_HI)]), blend='add', max_side=256)
 save('speedlines', additive_from_alpha(load(f'{E}/01_Pierre02/Texture/IntensiveLine.png'), [(0, (0, 0, 0)), (0.7, (200, 190, 170)), (1, WARM_WHITE)]), blend='add', max_side=1024)
+save('thunder-blood', additive_from_alpha(load(f'{E}/01_Pierre02/Texture/Thunder_Thin.png'), [(0, (0, 0, 0)), (0.4, BLOOD), (0.8, BLOOD_HI), (1, (255, 200, 170))]), blend='add', max_side=512)
 save('thunder-violet', additive_from_alpha(load(f'{E}/01_Pierre02/Texture/Thunder_Bold.png'), [(0, (0, 0, 0)), (0.5, VIOLET), (0.85, VIOLET_HI), (1, WARM_WHITE)]), blend='add', max_side=256)
 save('star-gold', additive_from_alpha(load(f'{E}/01_Pierre02/Texture/Star.png'), [(0, (0, 0, 0)), (0.5, GOLD), (1, WARM_WHITE)]), blend='add', max_side=256)
 save('halo-gold', additive_from_alpha(load(f'{E}/01_Pierre02/Texture/Halo.png'), [(0, (0, 0, 0)), (0.6, GOLD), (1, GOLD_HI)]), blend='add', max_side=256)
@@ -157,6 +165,7 @@ O = 'oga/x/rpg_vfx_pack'
 chaos = load(f'{O}/16_frames/vfx_sequence_x16_chaos.png')  # 8x2
 save('burst-violet', grade(chaos, [(0, (0, 0, 0)), (0.3, VIOLET_DEEP), (0.65, VIOLET), (1, WARM_WHITE)]), 8, 2, blend='add')
 divine = load(f'{O}/16_frames/vfx_sequence_x16_impact_divine_1.png')  # 8x2
+save('burst-blood', grade(chaos, [(0, (0, 0, 0)), (0.3, BLOOD_DEEP), (0.7, (110, 14, 18)), (1, (190, 70, 54))]), 8, 2, blend='add')
 save('burst-gold', grade(divine, [(0, (0, 0, 0)), (0.4, (90, 64, 24)), (0.75, GOLD), (1, WARM_WHITE)]), 8, 2, blend='add')
 
 # ── 직접 그림: 왕관 낙인(뜨거운 낙인 자국처럼 금빛 선 + 번짐, 더하기 합성) ──

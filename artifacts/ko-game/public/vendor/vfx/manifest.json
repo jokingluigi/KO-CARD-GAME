@@ -6,6 +6,13 @@
   "frames": 64,
   "blend": "normal"
  },
+ "smoke-blood": {
+  "file": "smoke-blood.webp",
+  "cols": 8,
+  "rows": 8,
+  "frames": 64,
+  "blend": "normal"
+ },
  "smoke-char": {
   "file": "smoke-char.webp",
   "cols": 8,
@@ -15,6 +22,13 @@
  },
  "blast-violet": {
   "file": "blast-violet.webp",
+  "cols": 5,
+  "rows": 5,
+  "frames": 25,
+  "blend": "normal"
+ },
+ "blast-blood": {
+  "file": "blast-blood.webp",
   "cols": 5,
   "rows": 5,
   "frames": 25,
@@ -41,6 +55,13 @@
   "frames": 1,
   "blend": "add"
  },
+ "shock-blood": {
+  "file": "shock-blood.webp",
+  "cols": 1,
+  "rows": 1,
+  "frames": 1,
+  "blend": "add"
+ },
  "shock-violet": {
   "file": "shock-violet.webp",
   "cols": 1,
@@ -50,6 +71,13 @@
  },
  "speedlines": {
   "file": "speedlines.webp",
+  "cols": 1,
+  "rows": 1,
+  "frames": 1,
+  "blend": "add"
+ },
+ "thunder-blood": {
+  "file": "thunder-blood.webp",
   "cols": 1,
   "rows": 1,
   "frames": 1,
@@ -106,6 +134,13 @@
  },
  "burst-violet": {
   "file": "burst-violet.webp",
+  "cols": 8,
+  "rows": 2,
+  "frames": 16,
+  "blend": "add"
+ },
+ "burst-blood": {
+  "file": "burst-blood.webp",
   "cols": 8,
   "rows": 2,
   "frames": 16,

@@ -26,14 +26,14 @@ export class Scene {
   /** 날아오는 카드 연출 층(이 안 맨 아래에 넣으면 '카드 뒤'가 된다) */
   host: HTMLElement | null = null;
   private underNodes = new Set<HTMLElement>();
-  private stages = new Map<'over' | 'under', Stage>();
+  private stages = new Map<string, Stage>();
   constructor(readonly low: boolean) {}
 
   /** 이펙트 그리기 판: over = 화면 맨 위(보드 위), under = 날아오는 카드 뒤 */
-  vfx(layer: 'over' | 'under' = 'over'): Stage {
+  vfx(layer: string = 'over', box?: Box): Stage {
     let stage = this.stages.get(layer);
     if (!stage || stage.destroyed) {
-      stage = layer === 'under' && this.host?.isConnected ? new Stage({ parent: this.host, low: this.low }) : new Stage({ z: layer === 'under' ? 237 : 300, low: this.low });
+      stage = layer === 'under' && this.host?.isConnected ? new Stage({ parent: this.host, low: this.low, box }) : new Stage({ z: layer === 'under' ? 237 : 300, low: this.low, box });
       if (this.cleared) stage.destroy();
       this.stages.set(layer, stage);
     }
@@ -176,4 +176,12 @@ export function punchCard(scene: Scene, node: Element | null, at: number, power 
       ], { duration: 320, easing: 'cubic-bezier(.2,.8,.2,1)' });
     } catch { /* 화면 표시 전용 */ }
   }, at);
+}
+
+/** 여러 상자를 감싸는 상자 + 여유(이펙트 캔버스 크기) */
+export function around(boxes: Array<Box | null | undefined>, margin: number): Box {
+  const list = boxes.filter((b): b is Box => Boolean(b));
+  const l = Math.min(...list.map((b) => b.left)) - margin, t = Math.min(...list.map((b) => b.top)) - margin;
+  const r = Math.max(...list.map((b) => b.left + b.width)) + margin, btm = Math.max(...list.map((b) => b.top + b.height)) + margin;
+  return { left: l, top: t, width: r - l, height: btm - t };
 }
