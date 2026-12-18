@@ -147,7 +147,7 @@ test("고양이 범위는 플레이어 번호가 아니라 카드 소유자를 �
       );
     }
 });
-test("나토마토 에스페란사의 빌런 공격 보상은 현재 양쪽 히어로를 강화한다", () => {
+test("나토마토 에스페란사의 빌런 공격 보상은 아군 히어로만 강화한다", () => {
   const { s, source } = setup("나토마토(에스페란사)");
   const ally = add(s, 0, 1, "ally", { tags: ["히어로"] }),
     enemy = add(s, 1, 0, "enemy", { tags: ["히어로"] }),
@@ -162,7 +162,7 @@ test("나토마토 에스페란사의 빌런 공격 보상은 현재 양쪽 히�
   assert.equal(next.players[0].board[1]?.currentAttack, ally.currentAttack + 1);
   assert.equal(
     next.players[1].board[0]?.currentAttack,
-    enemy.currentAttack + 1,
+    enemy.currentAttack,
   );
   assert.equal(next.players[1].board[1]?.currentAttack, villain.currentAttack);
 });

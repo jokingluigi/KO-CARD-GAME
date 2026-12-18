@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {cardRecordToDefinition,type PublishedCardRecord} from '../cards/published-cards';
 import {CARD_TEXT_REVISIONS_20261217,CARD_LINE_REVISIONS_20261217} from '../cards/card-text-revisions-20261217';
+import {NATOMATO_ALLY_TEXT} from '../cards/reviewed-admin-content-20261218';
 // 2026-12-17 운영 공개 카드 182장 (공개 API 그대로)
 const records:PublishedCardRecord[]=JSON.parse(readFileSync('docs/qa/snapshots/20261217-public/cards.json','utf8')).cards;
 const strip=(d:unknown)=>JSON.stringify(d,(k,v)=>k==='rulesText'||k==='text'?undefined:v);
@@ -20,9 +21,11 @@ test('12-17 글 통일: 공개 카드 전부, 새 글로 바꿔도 효과·키�
  }
  assert.equal(n,45);
 });
-test('12-17 글 통일: 정리표에 없는 카드는 그대로 계산된다',()=>{
+test('12-17 글 통일: 후속 승인 개정 외에 정리표에 없는 카드 글은 유지된다',()=>{
  for(const record of records.filter(r=>!CARD_TEXT_REVISIONS_20261217[r.id])){
-  assert.equal(cardRecordToDefinition(record).rulesText??record.text,record.text,record.name);
+  // 12-18 대표님 요청: 나토마토(에스페란사)는 아군 전용 범위와 설명을 함께 변경한다.
+  const expected=record.id==='862936b1-9a54-494e-88d1-b0ffbde83528'?NATOMATO_ALLY_TEXT:record.text;
+  assert.equal(cardRecordToDefinition(record).rulesText??record.text,expected,record.name);
  }
 });
 test('12-17 글 통일: 관리자가 그 뒤에 다르게 고친 글은 되돌려 해석하지 않는다',()=>{

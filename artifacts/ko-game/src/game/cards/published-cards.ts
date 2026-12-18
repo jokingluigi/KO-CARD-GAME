@@ -1,5 +1,6 @@
 import {cardPlayConditionFromText} from '../../../../../lib/game-engine/src/card-play-condition';
 import {validChampionQuestCondition} from '../../../../../lib/game-engine/src/champion-quest-conditions';
+import {reviewedDecember18Wording} from './reviewed-admin-content-20261218';
 import {reviewedDecember2Abilities} from './reviewed-admin-content-20261202';
 import { CARD_TEXT_REVISIONS_20261120 } from './card-text-revisions-20261120';
 import { CARD_TEXT_REVISIONS_20261209 } from './card-text-revisions-20261209';
@@ -254,6 +255,9 @@ function normalizeAnywhereTargets<T>(value: T): T {
 }
 
 export function cardRecordToDefinition(card: PublishedCardRecord): CardDefinition {
+  // 아군 전용으로 확정한 범위와 게임 내 설명을 함께 바꾼다. 운영 원본의 새 효과는 보존한다.
+  const latestWording = reviewedDecember18Wording(card);
+  if (latestWording !== undefined && latestWording !== card.text) return cardRecordToDefinition({ ...card, text: latestWording });
   // 2026-12-17 글 통일: DB 글이 정리된 글이면, 정리 전 글로 '예전과 똑같은 길'(관리자 효과 글·검토 구현 등)을
   // 그대로 거쳐 효과를 만들고, 화면 글만 새 글로 바꾼다 → 효과는 한 글자도 안 바뀐다.
   const tidied = CARD_TEXT_REVISIONS_20261217[card.id];

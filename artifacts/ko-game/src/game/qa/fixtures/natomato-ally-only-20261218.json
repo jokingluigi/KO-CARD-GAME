@@ -1,0 +1,23 @@
+{
+  "id": "862936b1-9a54-494e-88d1-b0ffbde83528",
+  "name": "나토마토(에스페란사)",
+  "cardType": "WRESTLER",
+  "cost": 6,
+  "attack": 4,
+  "health": 6,
+  "text": "이 카드가 필드에 있다면 아군의 업그레이드 효과가 발동할 때 비용이 들지 않습니다.\n이 카드가 '빌런' 태그를 가진 카드를 공격하면 필드에 있는 모든 '히어로' 태그를 가진 카드에게 +1/+1을 부여합니다.",
+  "rarity": "LEGENDARY",
+  "keywords": [
+    "SURPRISE"
+  ],
+  "tags": [
+    "히어로",
+    "슈퍼스타"
+  ],
+  "isToken": false,
+  "isChampionToken": false,
+  "effectId": null,
+  "effectConfig": {},
+  "status": "PUBLISHED",
+  "version": 15
+}
