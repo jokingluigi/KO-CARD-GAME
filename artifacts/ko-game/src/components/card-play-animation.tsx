@@ -158,7 +158,7 @@ export function CardPlayAnimation({
         slot:{left:targetLeft,top:targetTop,width:tw,height:th},
         hover:{left:targetLeft+(pose.dx??0)-(tw*pose.boost-tw)/2,top:targetTop-pose.lift,width:tw*pose.boost,height:th*pose.boost},
         landing:timing.landing,hangStart,short:Boolean(animation.batchId),
-        shake:(amplitude,x,y)=>screenRef.current.request({id:`sig:${animation.card.instanceId}:${occurrenceId}:${Math.round(performance.now())}`,profile:{tier:amplitude>=9?'HEAVY':'MEDIUM',amplitude,duration:amplitude>=9?300:220,rotation:.1,aftershock:false,wave:2,rarity:'LEGENDARY'},x,y,direction:{x:0,y:1}} as never),
+        shake:(amplitude,x,y)=>screenRef.current.request({id:`sig:${animation.card.instanceId}:${occurrenceId}:${Math.round(performance.now())}`,profile:{tier:amplitude>=9?'HEAVY':'MEDIUM',amplitude,duration:amplitude>=9?300:220,rotation:.1,aftershock:false,wave:2,rarity:'LEGENDARY'},x,y,direction:{x:0,y:1},nearby:amplitude>=10} as never),
         onSkip:()=>{if(sigRef.current)sigRef.current.skipped=true;land();finishNow();}});
       if(run)sigRef.current={run,landedAt:0,skipped:false};
     }
@@ -203,6 +203,8 @@ export function CardPlayAnimation({
         // A champion hits hard enough to crack the floor around its slot. (같은 순간 두 번째 카드부터는 생략: 렉 방지)
         if(arrival==='CHAMPION'&&blasted)spawnImpactBurst({x,y:y+h*.35,dx:0,dy:1,damage:12,finisher:true,crackAt:{x,y}});
       }
+      // 고유 연출 카드는 소환 연출이 끝나 자리 잡는 순간에 직접 흔들고 먼지를 낸다
+      if(signature)return;
       if(animation.kind==='WRESTLER'&&!reduced)spawnLandingDust({left:targetLeft,top:targetTop,width:source.width*targetScale,height:source.height*targetScale,weight:profile.rarity==='CHAMPION'||profile.rarity==='LEGENDARY'?5:impactRank(profile)+(impactCost>=3?.5:0)});
       const accepted=screenRef.current.request({id:'landing:'+occurrenceId+':'+animation.card.instanceId,profile,x,y,direction:{x:0,y:1},nearby:impactRank(profile)>=3});
       if(!accepted&&screenRef.current.isActive())return;

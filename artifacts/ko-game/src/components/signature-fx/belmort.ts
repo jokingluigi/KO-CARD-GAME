@@ -48,63 +48,99 @@ const pre = (ctx: SigCtx) => {
   }, start);
 };
 
-/** ② 등장의 정점: 착지 */
+/** 소환: 손에서 낸 카드가 칸에 닿으면 핏빛 웅덩이가 번지고, 벨모르트가 그 속에서 솟아올라 '쾅' 자리 잡는다 */
+const RISE_START = 140, RISE = 820, SETTLE = RISE_START + RISE;
+
 const land = (ctx: SigCtx) => {
   const { scene, slot } = ctx;
   stopPre(scene);
-  const c = center(slot), W = slot.width, base = slot.top + slot.height * .92;
-  const stage = scene.vfx('land', around([slot], W * 2.4));
-  scene.sound(SFX('impact-very-heavy.wav'), 78, 0, 8);
-  scene.sound(SFX('summon-bass-massive.wav'), 72, 0, 8);
-  scene.sound(SFX('impact-finisher.wav'), 52, 10, 7, .8);
-  stage.hitStop(50);
-  // 가시처럼 솟는 검붉은 폭발(카드 뒤쪽 바닥에서)
-  stage.spawn({ sheet: 'spike-blood', x: c.x, y: base - W * .35, size: W * 1.3, size1: W * 3, sy: 1.15, life: 400, alpha: .7, fadeIn: .01, fadeOut: .35 });
-  stage.spawn({ sheet: 'airburst-blood', x: c.x, y: c.y, size: W * 2.4, size1: W * 3.2, life: 420, alpha: .75, frame: 'life' });
-  stage.spawn({ sheet: 'flash-white', x: c.x, y: c.y, size: W * 1.2, size1: W * 2.2, life: 130, alpha: .7, fadeIn: .01, fadeOut: .2 });
-  // 바닥 충격파(납작한 고리 두 겹)
-  stage.spawn({ sheet: 'shock-blood', x: c.x, y: base, size: W * .8, size1: W * 3.8, sy: .34, life: 420, alpha: .4, fadeIn: .01, fadeOut: .3 });
-  stage.spawn({ sheet: 'ring-blood', x: c.x, y: base, size: W * 2.4, size1: W * 3.2, sy: .4, life: 500, delay: 40, alpha: .7, frame: 'life' });
-  // 옆으로 밀려나는 먼지
-  radial(stage, scene.low ? 5 : 9, (a) => {
-    const dir = Math.cos(a) >= 0 ? 1 : -1, sp = rand(.25, .5);
-    return { sheet: 'smoke-char', x: c.x + Math.cos(a) * W * .25, y: base + rand(-4, 4), size: W * rand(.4, .55), size1: W * rand(1, 1.3), vx: dir * sp * (.6 + Math.abs(Math.cos(a)) * .6), vy: -rand(.01, .05), drag: .005, rot: rand(0, 6.28), life: rand(650, 900), alpha: .5, fadeIn: .05, fadeOut: .3 };
+  const c = center(slot), W = slot.width, H = slot.height, base = slot.top + H * .97;
+  const stage = scene.vfx('land', around([slot], W * 2.2));
+  const card = document.querySelector<HTMLElement>(`[data-card-instance-id="${CSS.escape(ctx.instanceId)}"]`);
+
+  // ① 카드는 땅속에 숨겨 둔다 → 핏빛 웅덩이 속에서 아래부터 솟아오른다(땅 아래 부분은 잘려 안 보임)
+  if (card) {
+    const at = (k: number) => k / SETTLE;
+    scene.play(card, [
+      { transform: `translateY(${H}px)`, clipPath: `inset(0 0 ${H}px 0)`, offset: 0 },
+      { transform: `translateY(${H}px)`, clipPath: `inset(0 0 ${H}px 0)`, offset: at(RISE_START), easing: 'cubic-bezier(.3,0,.7,1)' },
+      { transform: `translateY(${H * .55}px)`, clipPath: `inset(0 0 ${H * .55}px 0)`, offset: at(RISE_START + RISE * .3), easing: 'linear' },
+      { transform: `translateY(${H * .3}px)`, clipPath: `inset(0 0 ${H * .3}px 0)`, offset: at(RISE_START + RISE * .65), easing: 'cubic-bezier(.2,.8,.3,1)' },
+      { transform: `translateY(${-H * .07}px)`, clipPath: 'inset(0 0 0px 0)', offset: at(RISE_START + RISE * .92), easing: 'cubic-bezier(.7,0,1,.6)' },
+      { transform: 'translateY(0px)', clipPath: 'inset(0 0 0px 0)' },
+    ], SETTLE, 0, 'linear', false);
+  }
+
+  // ② 칸 바닥에 검붉은 피 웅덩이가 번진다(납작한 타원 하나 — 크기·투명도만 움직여 가볍다)
+  const pool = scene.at('ko-sig-pool', c.x, base, W * 2, W * .56, '', 297, {
+    background: 'radial-gradient(closest-side, rgba(52,0,6,.95) 0%, rgba(74,4,10,.9) 42%, rgba(30,0,4,.75) 68%, rgba(30,0,4,0) 100%)',
+    borderRadius: '50%', pointerEvents: 'none', position: 'fixed',
   });
-  // 카드 양옆에서 치솟는 검붉은 연기 기둥
+  scene.play(pool, [
+    { transform: 'scale(.08,.05)', opacity: 0 },
+    { transform: 'scale(.7,.6)', opacity: 1, offset: .14, easing: 'cubic-bezier(.2,.8,.3,1)' },
+    { transform: 'scale(1,1)', opacity: 1, offset: .5 },
+    { transform: 'scale(1.05,1)', opacity: 1, offset: .74 },
+    { transform: 'scale(1.25,1.1)', opacity: 0 },
+  ], SETTLE + 700, 0, 'linear');
+  scene.sound(SFX('summon-bass-heavy.wav'), 56, 0, 7, .8);
+  scene.sound(SYN('aim-tension.wav'), 30, RISE_START);
+  stage.spawn({ sheet: 'aura-blood', x: c.x, y: base, size: W * .8, size1: W * 2.2, sy: .3, life: SETTLE + 500, alpha: 1, fadeIn: .08, fadeOut: .75, frame: 'life', vrot: .0006 });
+  stage.spawn({ sheet: 'ring-blood', x: c.x, y: base, size: W * 1.2, size1: W * 2.4, sy: .32, life: SETTLE, alpha: .8, frame: 'life' });
+  for (let i = 0; i < (scene.low ? 4 : 7); i++) {
+    const a = (i / 7) * Math.PI * 2;
+    stage.spawn({ sheet: 'smoke-blood', x: c.x + Math.cos(a) * W * .55, y: base + Math.sin(a) * W * .12, size: W * .5, size1: W * .95, sy: .5, rot: rand(0, 6.28), life: SETTLE + 300, delay: i * 30, alpha: .95, fadeIn: .1, fadeOut: .7, ease: 'linear' });
+  }
+  // ③ 솟아오르는 동안: 땅에서 핏빛 연기가 끓어오르고 불티가 튄다, 양옆으로 연기 기둥
+  const boil = stage.emit(scene.low ? 110 : 60, () => stage.spawn({ sheet: 'smoke-blood', x: c.x + rand(-.55, .55) * W, y: base - rand(0, 6), size: W * rand(.35, .5), size1: W * rand(.8, 1.1), vy: -rand(.05, .1), vx: rand(-.02, .02), rot: rand(0, 6.28), life: rand(600, 800), alpha: .9, fadeIn: .1, fadeOut: .45, ease: 'linear' }), SETTLE - 60);
+  const embers = stage.emit(scene.low ? 160 : 90, () => stage.spawn({ sheet: 'spark-gold', x: c.x + rand(-.5, .5) * W, y: base - rand(0, 10), size: rand(7, 11), vy: -rand(.1, .2), vx: rand(-.04, .04), life: rand(500, 800), alpha: .9, fadeIn: .1, fadeOut: .5, stretch: 1.4 }), SETTLE);
+  emitters.set(scene, [boil, embers]);
   for (const side of [-1, 1]) {
-    stage.spawn({ sheet: 'plume-blood', x: c.x + side * W * .62, y: base - W * .55, size: W * .9, size1: W * 1.2, vy: -.03, life: 1000, delay: 30, alpha: .85, fadeIn: .08, fadeOut: .5, frame: 'life', ease: 'linear' });
+    stage.spawn({ sheet: 'plume-blood', x: c.x + side * W * .7, y: base - H * .45, size: W * .8, size1: W * 1.1, vy: -.025, life: 1100, delay: RISE_START + 160, alpha: .8, fadeIn: .1, fadeOut: .5, frame: 'life', ease: 'linear' });
   }
-  // 파편과 불티
-  for (let i = 0; i < (scene.low ? 3 : 6); i++) {
-    stage.spawn({ sheet: 'shards-obsidian', frame: i % 4, x: c.x + rand(-.4, .4) * W, y: base - 6, size: W * rand(.13, .22), vx: rand(-.35, .35), vy: -rand(.4, .65), ay: .002, vrot: rand(-.014, .014), rot: rand(0, 6.28), life: rand(620, 820), alpha: 1, fadeIn: .01, fadeOut: .75, ease: 'linear' });
-  }
-  radial(stage, scene.low ? 6 : 12, (a) => {
-    const sp = rand(.35, .8);
-    return { sheet: 'spark-gold', x: c.x, y: base - W * .2, size: rand(8, 13), vx: Math.cos(a) * sp, vy: -Math.abs(Math.sin(a)) * sp - .1, ay: .0009, drag: .003, stretch: 1.6, life: rand(420, 650), alpha: 1, fadeIn: .01, fadeOut: .5 };
-  });
-  screenFlash(scene, 0, '255,210,196', .2, 90);
-  punchCard(scene, document.querySelector(`[data-card-instance-id="${CSS.escape(ctx.instanceId)}"]`), 0, 1.4);
-  // 착지 후 카드 둘레에서 검붉은 기운이 잠깐 피어오름(다음 단계로 이어지는 여운)
-  const aura = stage.emit(scene.low ? 160 : 90, () => stage.spawn({ sheet: 'smoke-blood', x: c.x + rand(-.5, .5) * W, y: slot.top + slot.height * rand(.2, .95), size: W * .5, size1: W * .95, vy: -rand(.04, .07), rot: rand(0, 6.28), life: 700, alpha: .7, fadeIn: .15, fadeOut: .45, ease: 'linear' }), 700);
-  emitters.set(scene, [aura]);
+
+  // ④ 다 솟아오르면 '쾅' 자리 잡음 — 등장의 정점
+  scene.later(() => {
+    stage.hitStop(50);
+    stage.spawn({ sheet: 'spike-blood', x: c.x, y: base - H * .4, size: W * 1.2, size1: W * 2.8, sy: 1.2, life: 380, alpha: .45, fadeIn: .01, fadeOut: .35 });
+    stage.spawn({ sheet: 'airburst-blood', x: c.x, y: c.y, size: W * 2.1, size1: W * 2.8, life: 400, alpha: .38, frame: 'life' });
+    stage.spawn({ sheet: 'flash-white', x: c.x, y: c.y, size: W * 1, size1: W * 1.7, life: 120, alpha: .35, fadeIn: .01, fadeOut: .2 });
+    stage.spawn({ sheet: 'shock-blood', x: c.x, y: base, size: W * .8, size1: W * 3.4, sy: .34, life: 420, alpha: .28, fadeIn: .01, fadeOut: .3 });
+    radial(stage, scene.low ? 5 : 9, (a) => {
+      const dir = Math.cos(a) >= 0 ? 1 : -1, sp = rand(.25, .5);
+      return { sheet: 'smoke-char', x: c.x + Math.cos(a) * W * .25, y: base + rand(-4, 4), size: W * rand(.4, .55), size1: W * rand(1, 1.3), vx: dir * sp * (.6 + Math.abs(Math.cos(a)) * .6), vy: -rand(.01, .05), drag: .005, rot: rand(0, 6.28), life: rand(650, 900), alpha: .5, fadeIn: .05, fadeOut: .3 };
+    });
+    for (let i = 0; i < (scene.low ? 3 : 6); i++) {
+      stage.spawn({ sheet: 'shards-obsidian', frame: i % 4, x: c.x + rand(-.4, .4) * W, y: base - 6, size: W * rand(.13, .22), vx: rand(-.35, .35), vy: -rand(.4, .65), ay: .002, vrot: rand(-.014, .014), rot: rand(0, 6.28), life: rand(620, 820), alpha: 1, fadeIn: .01, fadeOut: .75, ease: 'linear' });
+    }
+    radial(stage, scene.low ? 6 : 12, (a) => {
+      const sp = rand(.35, .8);
+      return { sheet: 'spark-gold', x: c.x, y: base - W * .2, size: rand(8, 13), vx: Math.cos(a) * sp, vy: -Math.abs(Math.sin(a)) * sp - .1, ay: .0009, drag: .003, stretch: 1.6, life: rand(420, 650), alpha: 1, fadeIn: .01, fadeOut: .5 };
+    });
+    ctx.shake(12, c.x, c.y, 0);
+  }, SETTLE);
+  scene.sound(SFX('impact-very-heavy.wav'), 80, SETTLE, 8);
+  scene.sound(SFX('summon-bass-massive.wav'), 74, SETTLE, 8);
+  scene.sound(SFX('legendary-slam.wav'), 56, SETTLE, 7);
+  screenFlash(scene, SETTLE, '255,200,190', .1, 90);
+  punchCard(scene, card, SETTLE + 10, 1.2);
 };
 
 /** ③→④ 착지한 벨모르트에서 고른 카드로 이어지는 처형 */
 const post = (ctx: SigCtx) => {
   const { scene, slot } = ctx;
   const box = victimBox(ctx);
-  if (!box) { scene.closeVfx(1400); return 300; }
+  if (!box) { scene.closeVfx(SETTLE + 1400); return SETTLE + 100; }
   const S = center(slot), T = center(box), V = box.width;
   const stage = scene.vfx('link', around([slot, box], V * 1.3));
-  const CHARGE = ctx.short ? 120 : 220, TRAVEL = ctx.short ? 140 : 200, HIT = CHARGE + TRAVEL;
+  const CHARGE = (ctx.short ? 0 : SETTLE) + (ctx.short ? 120 : 200), TRAVEL = ctx.short ? 140 : 200, HIT = CHARGE + TRAVEL;
   const dx = T.x - S.x, dy = T.y - S.y, dist = Math.hypot(dx, dy), ang = Math.atan2(dy, dx);
 
-  // 모임: 벨모르트 카드 위로 검붉은 기운이 응축
+  // 모임: 자리 잡은 벨모르트 위로 검붉은 기운이 응축
   scene.later(() => {
-    stage.spawn({ sheet: 'aura-blood', x: S.x, y: S.y, size: slot.width * 1.6, size1: slot.width * .7, life: CHARGE - 40, alpha: 1, frame: 'life', ease: 'in' });
-    stage.spawn({ sheet: 'spike-blood', x: S.x, y: S.y, size: slot.width * .6, size1: slot.width * 1.3, life: 160, delay: CHARGE - 120, alpha: .8, fadeIn: .05, fadeOut: .4 });
-  }, 60);
-  scene.sound(SYN('aim-tension.wav'), 34, 60);
+    stage.spawn({ sheet: 'aura-blood', x: S.x, y: S.y, size: slot.width * 1.5, size1: slot.width * .7, life: 220, alpha: 1, frame: 'life', ease: 'in' });
+    stage.spawn({ sheet: 'spike-blood', x: S.x, y: S.y, size: slot.width * .6, size1: slot.width * 1.3, life: 160, delay: 100, alpha: .7, fadeIn: .05, fadeOut: .4 });
+  }, CHARGE - 220);
 
   // 날아감: 기운 덩어리 + 연기 꼬리 + 벨모르트~대상 사이 번개
   scene.later(() => {
