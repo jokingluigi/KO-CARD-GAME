@@ -19,9 +19,10 @@ test('another spell with identical damage cannot impersonate Dragon Breath; sile
  let r=executeAction(s,{type:'PLAY_TECHNIQUE',playerId:'player-1',cardInstanceId:'spell'});assert.ok(r.success);r=executeAction(r.state,{type:'SELECT_EFFECT_TARGET',playerId:'player-1',targetId:'victim'});assert.ok(r.success);assert.equal(r.state.players[1].health,30);assert.equal(r.state.players[0].health,30);
  }
 });
+// 대표님 확정: 사용한 주문은 소멸하며 묘지에 남지 않는다.
 for(const count of [0,3])test(`Legendary Dragon returns exactly ${count} remaining cards, generates matching breaths and summons the full-name hunter`,()=>{
  const s=setup();const spell=d('전설의 드래곤');const originals=Array.from({length:count},(_,i)=>generateCardInstance(unit,{instanceId:`hand-${i}`}));s.players[0].hand=[generateCardInstance(spell,{instanceId:'dragon'}),...originals];
- const r=executeAction(JSON.parse(JSON.stringify(s)),{type:'PLAY_TECHNIQUE',playerId:'player-1',cardInstanceId:'dragon'});assert.ok(r.success);const p=r.state.players[0];assert.equal(p.hand.length,count);assert.ok(p.hand.every(c=>c.definitionId===d('드래곤 브레스').id));assert.deepEqual(new Set(p.deck.map(c=>c.instanceId)),new Set(originals.map(c=>c.instanceId)));assert.equal(p.board[0]?.definitionId,d('헌터 에델바이스(본모습)').id);assert.equal(p.graveyard.filter(c=>c.instanceId==='dragon').length,1);assert.equal(p.currentGold,16);
+ const r=executeAction(JSON.parse(JSON.stringify(s)),{type:'PLAY_TECHNIQUE',playerId:'player-1',cardInstanceId:'dragon'});assert.ok(r.success);const p=r.state.players[0];assert.equal(p.hand.length,count);assert.ok(p.hand.every(c=>c.definitionId===d('드래곤 브레스').id));assert.deepEqual(new Set(p.deck.map(c=>c.instanceId)),new Set(originals.map(c=>c.instanceId)));assert.equal(p.board[0]?.definitionId,d('헌터 에델바이스(본모습)').id);assert.equal(p.graveyard.filter(c=>c.instanceId==='dragon').length,0);assert.equal(p.currentGold,16);
 });
 test('latest definitions preserve metadata and later explicit edits take precedence',()=>{
  for(const record of records){const before=structuredClone(record),def=cardRecordToDefinition(record as PublishedCardRecord);assert.deepEqual(record,before);assert.deepEqual([def.cost,def.attack,def.health,def.keywords],[record.cost,record.attack,record.health,record.keywords]);}

@@ -4389,6 +4389,14 @@ export function resolveCardRetiredListeners(
   retiredCard: CardInstance,
   sourceContext?: EventAttribution,
 ): GameState {
+  const snapshotIndex = removalEventIndex(state, 'CARD_RETIRED', retiredCard.instanceId);
+  if (snapshotIndex >= 0 && !state.events[snapshotIndex]!.targetSnapshot?.keywords) {
+    const event = state.events[snapshotIndex]!;
+    state = {...state, events:state.events.map((e,index) => index !== snapshotIndex ? e : {...e,targetSnapshot:{
+      playerId,cardInstanceId:retiredCard.instanceId,cardType:retiredCard.cardType ?? 'WRESTLER',boardSlot:retiredCard.boardSlot,
+      ...event.targetSnapshot,keywords:[...getActiveCardKeywords(retiredCard)],
+    }})};
+  }
   state=resolveWantedRetirementPenalties(state,playerId,retiredCard,applyEffect);
   state=resolveDuelWagers(state,applyEffect);
   const retirementIndex = removalEventIndex(state, 'CARD_RETIRED', retiredCard.instanceId);

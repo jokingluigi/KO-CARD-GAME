@@ -75,8 +75,14 @@ export function applyDecember16Effect(
         );
       return targets.reduce((n, card) => vanishCard(n, card.instanceId), state);
     }
-    case "GENERATE_REMAINING_GOLD_COST":
-      return generate(state, owner.currentGold);
+    case "GENERATE_REMAINING_GOLD_COST": {
+      // 새 글의 최소 비용·등급 제한만 적용하고 예전 글의 생성 규칙은 보존한다.
+      if (!Array.isArray(c.rarities)) return generate(state, owner.currentGold);
+      const cost = Math.max(Number(c.minimumCost ?? 0), owner.currentGold);
+      const candidates = pool(state).filter(d => d.cost === cost && (c.rarities as unknown[]).includes(d.rarity ?? 'NORMAL'));
+      const definition = shuffle(candidates, random(state, 'remaining-gold'))[0];
+      return definition ? apply(state, fx('GENERATE', undefined, {definitionRef:{id:definition.id},count:1,destination:'HAND'})) : state;
+    }
     case "DESTROY_HAND_UPCOST": {
       const target = owner.hand.find((card) => card.instanceId === ids?.[0]);
       if (!target) return state;

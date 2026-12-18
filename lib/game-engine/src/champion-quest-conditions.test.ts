@@ -23,3 +23,17 @@ test('condition validation bounds depth, counts and fields, rejects unknown even
  for(const c of [{type:'TURN',turn:0},{type:'HEALTH',owner:'SELF',op:'BAD',value:10},{type:'ALL',conditions:[]},{type:'EVENT',event:'fake',owner:'SELF',required:1},{type:'TURN',turn:3,unexpected:1}])assert.equal(validChampionQuestCondition(c),false);
  assert.equal(validChampionQuestCondition({type:'HEALTH',owner:'SELF',op:'LT',value:10}),true);
 });
+
+test('수배 리타이어 조건은 제거 직전 기록만 사용하고 잘못된 키워드나 다른 이벤트는 거절한다',()=>{
+ const condition={type:'EVENT' as const,event:'CARD_RETIRED',owner:'ENEMY' as const,cardType:'WRESTLER' as const,keyword:'WANTED' as const,required:2};
+ assert.equal(validChampionQuestCondition(condition),true);
+ assert.equal(validChampionQuestCondition({...condition,keyword:'UNKNOWN'}),false);
+ assert.equal(validChampionQuestCondition({...condition,event:'CARD_PLAYED'}),false);
+ const s=state(),id=s.players[0]!.id,enemy=s.players[1]!.id;
+ const event={type:'CARD_RETIRED' as const,playerId:enemy,cardType:'WRESTLER' as const,targetSnapshot:{playerId:enemy,cardInstanceId:'retired',cardType:'WRESTLER' as const,boardSlot:0 as const,keywords:['WANTED' as const]}};
+ const first=evaluateChampionQuestCondition(condition,s,id,[event,{...event,targetSnapshot:{...event.targetSnapshot,keywords:[]}}]);
+ assert.equal(first.counts.root,1);assert.equal(first.completed,false);
+ const restored=JSON.parse(JSON.stringify(first.counts));
+ assert.equal(evaluateChampionQuestCondition(condition,s,id,[event],restored).completed,true);
+ assert.equal(evaluateChampionQuestCondition(condition,s,id,[{...event,targetSnapshot:undefined}]).counts.root,0);
+});

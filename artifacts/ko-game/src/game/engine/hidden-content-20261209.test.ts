@@ -141,9 +141,10 @@ test('극한 조킹루이지: 상대 선수 전원 1 피해, 처치 1장당 체�
  assert.equal(r.state.players[1].board.filter(Boolean).length,1);assert.equal(r.state.players[0].health,12);
 });
 
-test('조킹루이지(로마니 마피아): 내 챔피언 1 피해 + 마피아 잡졸 소환(카드가 있을 때)',()=>{
+// 대표님 확정: 예전 '마피아 잡졸' 설명도 실제 '로마니 마피아 신입'을 소환한다.
+test('조킹루이지(로마니 마피아): 내 챔피언 1 데미지 + 로마니 마피아 신입 소환(카드가 있을 때)',()=>{
  const s=setup();s.players[0].champion=createChampionState('4744a1c0-8b1b-4ec3-8f59-ffec2ee306c0',champions as never);
- s.cardPool!.push(unit('mafia-grunt',{name:'마피아 잡졸'}));const before=s.players[0].health;
+ s.cardPool!.push(unit('mafia-grunt',{name:'로마니 마피아 신입'}));const before=s.players[0].health;
  const r=executeAction(s,{type:'USE_CHAMPION_ABILITY',playerId:'player-1'});assert.ok(r.success,JSON.stringify(r));
  assert.equal(r.state.players[0].health,before-1);assert.ok(r.state.players[0].board.some(c=>c?.definitionId==='mafia-grunt'));
 });

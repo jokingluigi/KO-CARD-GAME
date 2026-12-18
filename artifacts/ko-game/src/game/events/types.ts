@@ -1,4 +1,4 @@
-import type { CardInstanceId } from '../cards/types';
+import type { CardInstanceId, CardKeyword } from '../cards/types';
 
 export type LeaveReason = 'RETIRE' | 'DESTROY' | 'REMOVE_FROM_GAME';
 export type EntryCause = 'PLAY_FROM_HAND' | 'SUMMON' | 'REVIVE' | 'CHAMPION_DEPLOY';
@@ -94,6 +94,8 @@ export interface GameEvent {
 }
 
 export interface EventCardSnapshot {
+  /** 제거 직전 키워드. 묘지 초기화나 퇴장 후 재소환과 무관하게 당시 상태를 보존한다. */
+  keywords?: CardKeyword[];
   playerId: string;
   cardInstanceId: CardInstanceId;
   cardType: 'WRESTLER' | 'TECHNIQUE';

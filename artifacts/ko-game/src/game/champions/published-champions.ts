@@ -1,3 +1,4 @@
+import {reviewedDecember18Champion} from './balance-content-20261218';
 import {championUsageType, type ChampionUsageType} from '../../../../../lib/game-engine/src/champion-usage';
 import {reviewedNovember18Champion} from './reviewed-admin-content-20261118';
 import {reviewedNovember11Champion} from './balance-content-20261111';
@@ -76,7 +77,7 @@ function ability(id: string, name: string, cost: number, description: string, co
 }
 
 export function championRecordToDefinition(record: PublishedChampionRecord): ChampionDefinition {
-  record=reviewedDecember9Champion(reviewedNovember11Champion(record));
+  record=reviewedDecember18Champion(reviewedDecember9Champion(reviewedNovember11Champion(record)));
   const configuredFinisher=record.hasQuest&&validFinisherReward(record.questCondition?.finisher)?record.questCondition.finisher:undefined;
   const configuredChoices = record.hasQuest && validFinisherChoices(record.questCondition?.finisherChoices) ? record.questCondition.finisherChoices : undefined;
   record = reviewedNovember18Champion(reviewedOctober24Champion(record));

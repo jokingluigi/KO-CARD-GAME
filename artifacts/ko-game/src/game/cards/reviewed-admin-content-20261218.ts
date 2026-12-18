@@ -18,6 +18,11 @@ export function reviewedDecember18Wording(card: PublishedCardRecord): string | u
 }
 
 export function reviewedDecember18Abilities(card: PublishedCardRecord): CardAbility[] | null {
+  if (card.id === 'e173c659-de87-4620-beb7-78381a0ee14e' && !card.effectId &&
+      compact(card.text) === compact('등장:이 카드를 내고 남은 골드의 수치와 동일한 기본 비용의 무작위 카드를 손에 생성합니다.(생성한 카드는 최대 에픽 등급 이하이며, 생성한 카드의 최저 비용은 1 코스트)') &&
+      Object.keys(card.effectConfig).every(key => key === 'effectText')) {
+    return [{trigger:'ENTER_FIELD',effects:[{type:'STRUCTURED',action:'BUFF',values:{balance:{operation:'GENERATE_REMAINING_GOLD_COST',minimumCost:1,rarities:['NORMAL','EPIC']}}}]}];
+  }
   if (!reviewedDecember18Wording(card)) return null;
   return [
     { trigger: 'SELF_ENTERED', effects: [], waiveUpgradeCost: true },
