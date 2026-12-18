@@ -6,17 +6,18 @@ import {useScreenImpact} from './screen-impact';
 import {announceChampionEntrance} from './champion-entrance';
 import './champion-swap-slam.css';
 
-export type ChampionSwap = {id:string;playerId:string;oldSrc:string|null;oldName:string;newName:string};
+export type ChampionSwap = {id:string;gameId:string;championId:string;playerId:string;oldSrc:string|null;oldName:string;newName:string};
 
 /** Remembers each player's champion and reports a swap only when it changes mid-match (never on load or reconnect). */
 export function useChampionSwaps(gameId:string,players:{id:string;champion?:{id:string;name?:string}|null}[],portraitFor:(playerId:string)=>string|null|undefined){
   const last=useRef(new Map<string,{gameId:string;championId:string;src:string|null;name:string}>());
   const [swaps,setSwaps]=useState<Record<string,ChampionSwap>>({});
+  const sequence=useRef(0);
   const found:ChampionSwap[]=[];
   for(const p of players){
     const championId=p.champion?.id;if(!championId)continue;
     const prev=last.current.get(p.id),src=portraitFor(p.id)??null;
-    if(prev&&prev.gameId===gameId&&prev.championId!==championId)found.push({id:`${gameId}:${p.id}:${prev.championId}>${championId}:${Date.now()}`,playerId:p.id,oldSrc:prev.src,oldName:prev.name,newName:p.champion?.name??''});
+    if(prev&&prev.gameId===gameId&&prev.championId!==championId)found.push({id:`${gameId}:${p.id}:${prev.championId}>${championId}:${++sequence.current}`,gameId,championId,playerId:p.id,oldSrc:prev.src,oldName:prev.name,newName:p.champion?.name??''});
     last.current.set(p.id,{gameId,championId,src,name:p.champion?.name??''});
   }
   // A swap is recorded during render so the old portrait is captured before the new actor replaces it.

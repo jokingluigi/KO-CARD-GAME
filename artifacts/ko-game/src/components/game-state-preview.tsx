@@ -1437,10 +1437,16 @@ export function GameStatePreview({
   const opponentChampionPortrait=questPortraitForSkin(opp.champion,cosmetics[opp.id]);
   const playerChampionPortrait=questPortraitForSkin(me.champion,cosmetics[me.id]);
   const championSwaps=useChampionSwaps(state.gameId,[me,opp],id=>id===me.id?playerChampionPortrait:opponentChampionPortrait);
+  const completeChampionSwap=(playerId:string,id:string)=>{
+    const swap=championSwaps.swaps[playerId];
+    if(!swap || swap.id!==id)return;
+    championCaptions.speakSwap(swap.gameId,playerId,swap.championId,swap.id);
+    championSwaps.done(playerId,id);
+  };
 
   const visibleCaption=(playerId:string)=>{
     const line=championCaptions.lines[playerId];
-    return line && line.gameId===state.gameId && state.status!=='FINISHED' && !koSpeechActive && !activePresentationCues.some(c=>c.kind==='TURN'||c.kind==='QUEST_COMPLETE') && !introActive && !effectTargeting && !selectedCardId && !selectedAttackerId && !settingsOpen && !historyOpen && !emoteOpen && !openGraveyardPlayerId && (line.kind!=='QUEST_COMPLETE'||questPresentationAllowed) ? line : undefined;
+    return line && line.gameId===state.gameId && state.status!=='FINISHED' && !championSwaps.swaps[playerId] && !koSpeechActive && !activePresentationCues.some(c=>c.kind==='TURN'||c.kind==='QUEST_COMPLETE') && !introActive && !effectTargeting && !selectedCardId && !selectedAttackerId && !settingsOpen && !historyOpen && !emoteOpen && !openGraveyardPlayerId && (line.kind!=='QUEST_COMPLETE'||questPresentationAllowed) ? line : undefined;
   };
   // 대사 표시(J): 일반 선수 대사는 말한 카드 위 작은 말풍선이라 가운데 안내를 가리지 않으므로,
   // 선택·대상 지정 중에도 보인다. 레전더리 스포트라이트는 기존 조건 그대로.
@@ -1759,7 +1765,7 @@ export function GameStatePreview({
                )}
             </div>
 
-            <ChampionCaptionDock playerId={opp.id} self={false} line={compactSpeech?undefined:visibleCaption(opp.id)} onHold={championCaptions.hold} onDismiss={championCaptions.dismiss}/>
+            <ChampionCaptionDock playerId={opp.id} self={false} line={compactSpeech||visibleCaption(opp.id)?.kind==='SWAP_IN'?undefined:visibleCaption(opp.id)} onHold={championCaptions.hold} onDismiss={championCaptions.dismiss}/>
             {/* Mirrored opponent HUD */}
             <div className="ko-opponent-hud ml-auto flex w-[180px] flex-col items-end gap-1 md:w-48 md:gap-2">
                   {blackGold && opponentZones}
@@ -1798,7 +1804,7 @@ export function GameStatePreview({
                        }}
                  >
                    {blackGold && <ChampionPortraitFrame awakened={false} name={opponentChampionName || opp.champion?.name || "챔피언"} health={opponentSurvivalHealth} maxHealth={opp.champion?.maxHealth ?? 20}/>}
-                   <CosmeticEmoteOverlay anchor={championRef} playerId={opp.id} event={imageEmotes[opp.id]} hide={hideImageEmotes}/><div className="ko-portrait-window"><ChampionBattleActor key={state.gameId+opp.id+opp.champion?.id} attackActive={Boolean(attackAnimation)} hitContact={attackImpactTriggered} state={state} playerId={opp.id} self={false} framed={blackGold} loadout={cosmetics[opp.id]} portrait={opponentChampionPortrait} original={originalOpponentPortrait} name={opp.champion?.name??"챔피언"}/>{opponentChampionProtected && <ChampionProtection/>}</div>{championSwaps.swaps[opp.id]&&<ChampionSwapSlam key={championSwaps.swaps[opp.id]!.id} swap={championSwaps.swaps[opp.id]!} anchor={championRef} self={false} onComplete={()=>championSwaps.done(opp.id,championSwaps.swaps[opp.id]!.id)}/>}
+                   <CosmeticEmoteOverlay anchor={championRef} playerId={opp.id} event={imageEmotes[opp.id]} hide={hideImageEmotes}/><div className="ko-portrait-window"><ChampionBattleActor key={state.gameId+opp.id+opp.champion?.id} attackActive={Boolean(attackAnimation)} hitContact={attackImpactTriggered} state={state} playerId={opp.id} self={false} framed={blackGold} loadout={cosmetics[opp.id]} portrait={opponentChampionPortrait} original={originalOpponentPortrait} name={opp.champion?.name??"챔피언"}/>{opponentChampionProtected && <ChampionProtection/>}</div>{championSwaps.swaps[opp.id]&&<ChampionSwapSlam key={championSwaps.swaps[opp.id]!.id} swap={championSwaps.swaps[opp.id]!} anchor={championRef} self={false} onComplete={()=>completeChampionSwap(opp.id,championSwaps.swaps[opp.id]!.id)}/>}
 
                   {selectedAttackerId && (
                     <div className="pointer-events-none absolute inset-0 z-10 bg-black/15" />
@@ -2287,7 +2293,7 @@ export function GameStatePreview({
            <div className="ko-player-footer relative z-[90] flex min-h-[160px] shrink-0 items-end justify-start px-2 pb-2 md:min-h-[220px] md:px-4 md:pb-4">
 
             {/* Player Stats & Champion */}
-             <ChampionCaptionDock playerId={me.id} self line={compactSpeech?undefined:visibleCaption(me.id)} onHold={championCaptions.hold} onDismiss={championCaptions.dismiss}/>
+             <ChampionCaptionDock playerId={me.id} self line={compactSpeech||visibleCaption(me.id)?.kind==='SWAP_IN'?undefined:visibleCaption(me.id)} onHold={championCaptions.hold} onDismiss={championCaptions.dismiss}/>
              <div className="ko-player-info z-[95] flex w-[180px] shrink-0 flex-col gap-1 md:w-48 md:gap-2">
                {blackGold && playerZones}
                <span className="ko-champion-heading !flex min-w-0 items-center gap-1 text-[11px] font-black text-white md:text-sm"><span className="min-w-0 flex-1 truncate" data-testid="text-online-player-nickname">{blackGold ? (playerNickname || "나") : `${playerNickname || "나"} · ${playerChampionName || me.champion?.name || "챔피언"}`}</span><CosmeticEmoteTools onSend={onImageEmote} hide={hideImageEmotes} onHide={setHideImageEmotes} onChampionEmote={onEmote}/></span>
@@ -2313,7 +2319,7 @@ export function GameStatePreview({
                     className={`ko-player-champion relative flex h-28 w-20 shrink-0 cursor-pointer flex-col items-center justify-center overflow-hidden rounded-sm border-2 bg-neutral-900 md:h-40 md:w-28 ${effectTargeting && validEffectTargetIds.has(me.id) ? 'cursor-crosshair border-amber-400 shadow-[0_0_15px_rgba(251,191,36,0.5)]' : 'border-blue-600 shadow-[0_0_15px_rgba(37,99,235,0.2)]'} ${activePresentationChampionId === me.champion?.id || activePresentationCue?.playerId === me.id ? 'presentation-card-pulse' : ''}`}
                   >
                     {blackGold && <ChampionPortraitFrame awakened={false} name={playerChampionName || me.champion?.name || "챔피언"} health={mySurvivalHealth} maxHealth={me.champion?.maxHealth ?? 20}/>}
-                    <CosmeticEmoteOverlay self anchor={playerChampionRef} playerId={me.id} event={imageEmotes[me.id]}/><div className="ko-portrait-window"><ChampionBattleActor key={state.gameId+me.id+me.champion?.id} attackActive={Boolean(attackAnimation)} hitContact={attackImpactTriggered} state={state} playerId={me.id} self={true} framed={blackGold} loadout={cosmetics[me.id]} portrait={playerChampionPortrait} original={originalPlayerPortrait} name={me.champion?.name??"챔피언"}/>{playerChampionProtected && <ChampionProtection/>}</div>{championSwaps.swaps[me.id]&&<ChampionSwapSlam key={championSwaps.swaps[me.id]!.id} swap={championSwaps.swaps[me.id]!} anchor={playerChampionRef} self onComplete={()=>championSwaps.done(me.id,championSwaps.swaps[me.id]!.id)}/>}
+                    <CosmeticEmoteOverlay self anchor={playerChampionRef} playerId={me.id} event={imageEmotes[me.id]}/><div className="ko-portrait-window"><ChampionBattleActor key={state.gameId+me.id+me.champion?.id} attackActive={Boolean(attackAnimation)} hitContact={attackImpactTriggered} state={state} playerId={me.id} self={true} framed={blackGold} loadout={cosmetics[me.id]} portrait={playerChampionPortrait} original={originalPlayerPortrait} name={me.champion?.name??"챔피언"}/>{playerChampionProtected && <ChampionProtection/>}</div>{championSwaps.swaps[me.id]&&<ChampionSwapSlam key={championSwaps.swaps[me.id]!.id} swap={championSwaps.swaps[me.id]!} anchor={playerChampionRef} self onComplete={()=>completeChampionSwap(me.id,championSwaps.swaps[me.id]!.id)}/>}
 
                </div>
 
@@ -2509,17 +2515,17 @@ export function GameStatePreview({
           <WrestlerBubble speech={bubbleWrestlerSpeech} definition={getCardDefinition(bubbleWrestlerSpeech.definitionId)} selfId={me.id}/>
         </FloatingSpeech>
       )}
-      {/* 휴대폰: 챔피언 대사를 초상화 옆 떠 있는 말풍선으로(필드·손패·조작 줄을 피해 자리 선택) */}
-      {compactSpeech && [opp, me].map((player) => {
+      {/* 휴대폰 일반 대사와 교대 대사: 화자의 초상화 옆에서 표시하고 기존 판 배치는 유지한다. */}
+      {[opp, me].map((player) => {
         const line = visibleCaption(player.id);
-        if (!line) return null;
+        if (!line || (!compactSpeech && line.kind !== 'SWAP_IN')) return null;
         const self = player.id === me.id;
         return (
           <FloatingSpeech key={line.id} kind="champion" side={self?'self':'opponent'} align={self?'start':'end'}
             order={self?['above','right','below','left','inside']:['below','left','above','right','inside']}
             getAnchor={()=>{const element=document.querySelector<HTMLElement>(`[data-champion-owner="${CSS.escape(player.id)}"]`);const r=element?.getBoundingClientRect();if(r&&r.width>0)return r;return {left:viewportWidth()/2,top:self?viewportHeight()*.7:viewportHeight()*.2,width:1,height:1};}}>
             <ChampionSpeechBubble playerId={player.id} speaker={line.speaker} text={line.text}
-              label={line.kind==='QUEST_COMPLETE'?'피니셔 준비 완료':self?'나':'상대'} quest={line.kind==='QUEST_COMPLETE'}
+              label={line.kind==='QUEST_COMPLETE'?'피니셔 준비 완료':line.kind==='SWAP_IN'?'교대':self?'나':'상대'} quest={line.kind==='QUEST_COMPLETE'}
               onHold={(held)=>championCaptions.hold(player.id,held)} onDismiss={()=>championCaptions.dismiss(player.id)}/>
             <button type="button" className="ko-caption-dismiss" onClick={()=>championCaptions.dismiss(player.id)} aria-label={`${self?'내':'상대'} 챔피언 대사 닫기`}>×</button>
           </FloatingSpeech>

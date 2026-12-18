@@ -1,10 +1,11 @@
 /** Presentation-only arbitration. Never creates events, mutates combat, or queues reactions. */
 export type ChampionCaptionKind =
-  "START_ABILITY" | "EMOTE" | "REACTION" | "QUEST_COMPLETE";
+  "START_ABILITY" | "EMOTE" | "REACTION" | "SWAP_IN" | "QUEST_COMPLETE";
 export type ChampionCaption = {
   id: string;
   gameId: string;
   playerId: string;
+  championId?: string;
   speaker: string;
   text: string;
   kind: ChampionCaptionKind;
@@ -15,6 +16,7 @@ const priority: Record<ChampionCaptionKind, number> = {
   REACTION: 10,
   EMOTE: 30,
   START_ABILITY: 50,
+  SWAP_IN: 60,
   QUEST_COMPLETE: 100,
 };
 /** Korean reading budget: ~7 glyphs/second, plus identification time. Reading can be paused. */
@@ -77,7 +79,12 @@ export function captionFromEvent(
   if (!owner?.champion) return null;
   let text: string | null = null,
     kind: ChampionCaptionKind = "REACTION";
-  if (
+  if (event.type === 'CHAMPION_CHANGED') {
+    if (state.status !== 'IN_PROGRESS' || event.championId !== owner.champion.id) return null;
+    const swapLine = owner.champion.presentationLines?.SWAP_IN;
+    text = typeof swapLine === 'string' ? swapLine : null;
+    kind = 'SWAP_IN';
+  } else if (
     event.type === "CHAMPION_EMOTE" &&
     CHAMPION_EMOTES.includes(event.reason as ChampionEmote)
   ) {
@@ -103,6 +110,7 @@ export function captionFromEvent(
     id: state.gameId + ":" + id,
     gameId: state.gameId,
     playerId: owner.id,
+    championId: owner.champion.id,
     speaker,
     text: text.trim(),
     kind,

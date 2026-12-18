@@ -301,6 +301,9 @@ export function AdminChampionStudio({ onUnauthorized, advancedEditor, presentati
                 const phase = d.hasQuest ? linePhase : "BEFORE_QUEST";
                 const rivals = list.filter((c) => c.id !== d.id);
                 return <>
+                  <Panel title="교대 등장 대사" hint="게임 도중 이 챔피언으로 교대해 들어온 뒤 나오는 말이에요. 경기 시작에는 쓰지 않아요. 빈칸이면 말하지 않아요.">
+                    <Field label="교대 등장 대사"><textarea aria-label="교대 등장 대사" maxLength={120} value={lines.SWAP_IN ?? ''} onChange={e => setLines({...lines, SWAP_IN: e.target.value})} placeholder="선택 사항 · 최대 120자" /></Field>
+                  </Panel>
                   <Panel title="감정표현 · 승패 대사" hint="게임 중 감정표현을 누르거나 이기고 질 때 나오는 말이에요. 빈칸이면 말하지 않아요.">
                     {d.hasQuest && <Tabs<"BEFORE_QUEST" | "AFTER_QUEST"> value={linePhase} onChange={setLinePhase} tabs={[["BEFORE_QUEST", "피니셔 준비 전"], ["AFTER_QUEST", "피니셔 준비 후"]] as const} />}
                     {d.hasQuest && phase === "AFTER_QUEST" && <p className="ak-hint" style={{ margin: 0 }}>‘준비 후’ 칸이 비어 있으면 ‘준비 전’ 대사를 써요.</p>}

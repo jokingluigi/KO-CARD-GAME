@@ -659,6 +659,10 @@ export function AdminChampionManager({ onUnauthorized, editOnly = false, editId,
   <p className="text-xs text-neutral-400">경기 중 이 챔피언으로 교체되어 들어올 때 "챔피언 교체" 연출과 함께 재생되고, 이후 경기 배경음악으로 이어집니다. 비워 두면 기존 배경음악을 그대로 둡니다. 피니셔 준비 완료 음악이 나중에 울리면 그 음악이 우선합니다.</p>
 </div>
 <div className="md:col-span-2 border border-neutral-700 p-4"><strong>대전 스프라이트</strong><p className="my-2 text-sm text-neutral-400">등록·배치·표정 반응은 큰 전용 작업 화면에서 관리합니다.</p>{editing?<a className="inline-flex min-h-11 items-center border border-amber-700 px-3 text-amber-200" href={`/admin/battle-sprites?champion=${encodeURIComponent(editing.id)}`}>스프라이트 전용 관리 열기</a>:<p>챔피언을 먼저 저장해 주세요.</p>}</div>
+<label className="md:col-span-2">교대 등장 대사
+  <textarea aria-label="교대 등장 대사" className={input} maxLength={120} value={form.presentationLines?.SWAP_IN ?? ''} onChange={event => update('presentationLines', {...form.presentationLines, SWAP_IN: event.target.value})} placeholder="선택 사항 · 최대 120자" />
+  <span className="mt-1 block text-xs text-neutral-400">게임 도중 이 챔피언으로 교대해 들어온 뒤 표시합니다. 경기 시작에는 쓰지 않으며, 빈칸이면 말하지 않습니다.</span>
+</label>
 <label className="md:col-span-2">피니셔 준비 완료 대사
   <input aria-label="피니셔 준비 완료 대사" data-testid="champion-quest-complete-line" className={input} maxLength={120} value={form.presentationLines?.QUEST_COMPLETE ?? ""} onChange={event => update("presentationLines", { ...form.presentationLines, QUEST_COMPLETE: event.target.value })} placeholder="선택 사항 · 최대 120자" />
   <span className="mt-1 block text-xs text-neutral-400">피니셔 준비를 완료하는 순간 표시됩니다. 빈칸이면 표시하지 않으며, 완료 후 감정표현 대사와 별도로 설정합니다.</span>

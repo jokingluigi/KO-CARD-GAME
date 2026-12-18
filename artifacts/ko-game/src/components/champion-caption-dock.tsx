@@ -29,6 +29,8 @@ export function ChampionCaptionDock({
             label={
               line.kind === "QUEST_COMPLETE"
                 ? "피니셔 준비 완료"
+                : line.kind === 'SWAP_IN'
+                  ? '교대'
                 : self
                   ? "나"
                   : "상대"

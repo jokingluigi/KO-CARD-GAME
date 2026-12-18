@@ -1,3 +1,4 @@
+import {validChampionSwapLine} from '@workspace/game-engine';
 import {cardPlayConditionFromText} from '@workspace/game-engine/card-play-condition';
 import {removeObserverImage} from '../lib/observer-media';
 import {validChampionUsageType, type ChampionUsageType} from '@workspace/game-engine';
@@ -223,6 +224,7 @@ function parseChampionInput(value: unknown, existing: Record<string, unknown> = 
   const sprite=(result.presentationLines as Record<string,unknown>|null)?.BATTLE_SPRITE;
   if(sprite!==undefined&&!parseBattleSprite(sprite))return null;
   const completionLine = (result.presentationLines as Record<string, unknown> | null)?.QUEST_COMPLETE;
+  if (!validChampionSwapLine((result.presentationLines as Record<string, unknown> | null)?.SWAP_IN)) return null;
   if (completionLine !== undefined && (typeof completionLine !== 'string' || completionLine.length > 120 || /<[^>]*>/.test(completionLine))) return null;
   const entranceMusic = (result.presentationLines as Record<string, unknown> | null)?.ENTRANCE_MUSIC as Record<string, unknown> | undefined;
   if (entranceMusic !== undefined && (!entranceMusic || typeof entranceMusic !== 'object' || Array.isArray(entranceMusic)
@@ -242,7 +244,12 @@ function parseChampionInput(value: unknown, existing: Record<string, unknown> = 
   return result as ChampionInput;
 }
 
-function championInputError(_value: unknown): string { return '챔피언 등장 용도(일반·퀘스트 변신 전용·NPC 전용)와 설정을 확인하세요. 피니셔 선택지는 서로 다른 ID의 2~8개 항목과 유효한 조건·카드 참조가 필요합니다.'; }
+function championInputError(value: unknown): string {
+  if (value && typeof value === 'object') {
+    const lines = (value as Record<string,unknown>).presentationLines;
+    if (lines && typeof lines === 'object' && !validChampionSwapLine((lines as Record<string,unknown>).SWAP_IN)) return '교대 등장 대사는 120자 이내의 일반 텍스트로 입력해 주세요.';
+  }
+  return '챔피언 등장 용도(일반·퀘스트 변신 전용·NPC 전용)와 설정을 확인하세요. 피니셔 선택지는 서로 다른 ID의 2~8개 항목과 유효한 조건·카드 참조가 필요합니다.'; }
 
 async function validatePublishedChampionToken(
   championTokenDefinitionId: string | null,

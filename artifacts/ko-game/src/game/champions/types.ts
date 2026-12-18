@@ -154,6 +154,8 @@ export const CHAMPION_EMOTE_LABELS: Record<ChampionEmote, string> = {
 };
 export type ChampionVoiceLines = Partial<Record<ChampionEmote | 'VICTORY' | 'DEFEAT', string>>;
 export type ChampionPresentationLines = {
+  /** 경기 도중 이 챔피언으로 교대해 들어올 때만 사용하는 대사. */
+  SWAP_IN?: string;
   BATTLE_SPRITE?: import("@workspace/cosmetics").BattleSprite;
   /** Spoken once at the quest completion event, distinct from post-quest emotes. */
   QUEST_COMPLETE?: string;
