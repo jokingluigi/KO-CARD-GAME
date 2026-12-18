@@ -103,8 +103,10 @@
 .ko-swap-intro__oldname{font-family:var(--font-display);font-size:clamp(12px,3.4vw,18px);color:#8b8170;opacity:0;animation:ko-swap-oldname 900ms ease-out 200ms both}
 @keyframes ko-swap-oldname{0%{opacity:0;transform:translateX(-12px)}25%{opacity:1;transform:none}70%{opacity:.8}100%{opacity:.35}}
 .ko-swap-intro__newname{display:flex;flex-wrap:wrap;margin-top:4px;font-family:var(--font-display);font-size:clamp(24px,6.6vw,56px);line-height:1.05;color:#f4ead2;-webkit-text-stroke:1px #000;text-shadow:0 3px 0 #000}
-.ko-swap-intro__newname span{display:inline-block;opacity:0;animation:ko-swap-letter 220ms cubic-bezier(.2,1.4,.4,1) both}
-.ko-swap-intro__gap{width:.35em}
+.ko-swap-intro__newname{column-gap:.3em}
+.ko-swap-intro__newname[data-long]{font-size:clamp(20px,5.2vw,44px)}
+.ko-swap-intro__word{display:inline-flex;white-space:nowrap}
+.ko-swap-intro__word span{display:inline-block;opacity:0;animation:ko-swap-letter 220ms cubic-bezier(.2,1.4,.4,1) both}
 @keyframes ko-swap-letter{0%{opacity:0;transform:scale(2.2) rotate(-8deg)}60%{opacity:1}100%{opacity:1;transform:none}}
 
 @media(prefers-reduced-motion:reduce){

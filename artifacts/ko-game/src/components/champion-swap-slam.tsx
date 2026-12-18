@@ -125,7 +125,8 @@ export function ChampionSwapSlam({swap,anchor,self,onComplete}:{swap:ChampionSwa
       <div className="ko-swap-intro__tag"><i className="ko-swap-intro__tagring"/><span>교대!</span></div>
       <div className="ko-swap-intro__names">
         {swap.oldName&&<div className="ko-swap-intro__oldname">{swap.oldName}</div>}
-        <div className="ko-swap-intro__newname">{Array.from(swap.newName).map((ch,i)=>ch===' '?<span key={i} className="ko-swap-intro__gap"/>:<span key={i} style={{animationDelay:`${640+i*40}ms`}}>{ch}</span>)}</div>
+        {/* 낱말 단위로만 줄을 바꾼다('연습 상대 나 / 토마토'처럼 낱말이 잘리지 않게). 긴 이름은 글자를 조금 줄인다. */}
+        <div className="ko-swap-intro__newname" data-long={Array.from(swap.newName).length>6||undefined}>{(()=>{let n=0;return swap.newName.split(' ').map((word,w)=><span key={w} className="ko-swap-intro__word">{Array.from(word).map((ch)=><span key={n} style={{animationDelay:`${640+(n++)*40}ms`}}>{ch}</span>)}</span>);})()}</div>
       </div>
       <div className="ko-swap-intro__new"><img alt=""/><i className="ko-swap-intro__rim"/></div>
     </div>
