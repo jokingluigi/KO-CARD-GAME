@@ -1,3 +1,4 @@
+import {prepareAdminCardTextSave,cardDraftStorage,readLocalCardDraft,writeLocalCardDraft,cardDraftMatches,clearLocalCardDraft,type LocalCardDraft} from '../lib/admin-card-autosave';
 import {compareCreation} from '../lib/admin-creation-sort';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { AdminCardTextTidy } from "./admin-card-text-tidy";
@@ -5,20 +6,15 @@ import { adminConfirm } from "./admin-confirm";
 import { EditorSectionTabs, useAdminSaveGuards } from "./admin-kit";
 import { AdminEmbedContext, useEmbeddedEditor } from "./admin-editor-sections";
 import { CardRenderer } from "./card-renderer";
+import {summarizeCardEffects} from '../lib/card-effect-summary';
 import { cardRecordToDefinition, type PublishedCardRecord } from "../game/cards/published-cards";
 import { allowedCardRarities, CARD_RARITY_LABELS, isTokenCard } from "../game/cards/types";
-import { sameCardEffects, summarizeCardEffects } from "../lib/card-effect-summary";
 import { useTagLabels } from "../lib/tag-labels";
 import "./admin-card-studio.css";
 import { autoFixedText, SpellingHelper, useSpellingAuto } from "./spelling-helper";
 import { checkCardText } from "@/lib/card-text-spelling";
 
-/**
- * 카드 빠른 편집 — one screen to make and tidy cards. Every change saves by itself a moment after
- * you stop typing. A text change that would change what the card does in a match is held back
- * until the administrator picks "효과도 바꾸기" or "글만 바꾸기 (효과 그대로)"; the latter keeps
- * the old wording as the card's effect source (effectConfig.effectText).
- */
+/** 카드 글은 먼저 자동 저장하고, 실제 효과 변경은 별도로 확인한다. */
 
 const base = `${import.meta.env.BASE_URL.replace(/\/$/, "")}/api/admin`;
 type Status = "DRAFT" | "PUBLISHED" | "DISABLED";
@@ -57,7 +53,8 @@ export function AdminCardStudio({ onUnauthorized, advancedEditor, onTestGame }: 
   const [statusFilter, setStatusFilter] = useState<"ALL" | Status>("ALL");
   const [rarityFilter, setRarityFilter] = useState("");
   const [tagFilter, setTagFilter] = useState("");
-  const [sort, setSort] = useState<"updated" | "name" | "cost" | "created" | "oldest">("updated");
+  const [sort, setSort] = useState<"updated" | "name" | "cost" | "created" | "oldest">(()=>{try{const value=localStorage.getItem('ko-admin-card-sort');return ['updated','name','cost','created','oldest'].includes(value??'')?value as 'updated'|'name'|'cost'|'created'|'oldest':'updated';}catch{return 'updated';}});
+  useEffect(()=>{try{localStorage.setItem('ko-admin-card-sort',sort);}catch{}},[sort]);
   const [moreFilters, setMoreFilters] = useState(false);
   const [spellAuto, setSpellAuto] = useSpellingAuto();
   const [spellUndo, setSpellUndo] = useState<{ label: string; onUndo: () => void } | null>(null);
@@ -68,6 +65,11 @@ export function AdminCardStudio({ onUnauthorized, advancedEditor, onTestGame }: 
   const tagLabels = useTagLabels();
   const timer = useRef<number | null>(null);
   const saved = useRef<CardRow | null>(null);
+  const activeId = useRef<string|null>(null);
+  const draftRef = useRef<CardRow|null>(null); draftRef.current=draft;
+  const saveTail = useRef<Promise<boolean>>(Promise.resolve(true));
+  const confirmed = useRef(new Map<string,CardRow>());
+  const [recovery,setRecovery]=useState<LocalCardDraft|null>(null);
   const textRef = useRef<HTMLTextAreaElement>(null);
 
   const load = useCallback(async () => {
@@ -76,6 +78,7 @@ export function AdminCardStudio({ onUnauthorized, advancedEditor, onTestGame }: 
     if (!response.ok) { setSave({ kind: "error", message: "카드 목록을 불러오지 못했어요." }); return; }
     const list = ((await response.json()) as { cards: CardRow[] }).cards;
     setCards(list);
+    for(const card of list)confirmed.current.set(card.id,card);
     return list;
   }, [onUnauthorized]);
   useEffect(() => {
@@ -91,35 +94,46 @@ export function AdminCardStudio({ onUnauthorized, advancedEditor, onTestGame }: 
       .catch(() => setDraftHidden(null));
   }, [load]);
 
-  const select = (card: CardRow) => {
-    flushNow(); // save what was just typed before switching (it used to be dropped)
-    setSelectedId(card.id); setDraft(card); saved.current = card; setDecision(null);
-    setSave({ kind: "idle" }); setMobileEditing(true);
-    autoFixOnOpen.current = card.id;
+  const select = async (card: CardRow) => {
+    if(!(await flushNow()))return;
+    activeId.current=card.id;
+    const latest=confirmed.current.get(card.id)??card;
+    const local=readLocalCardDraft(cardDraftStorage(),card.id);
+    const restore=local&&!cardDraftMatches(local,latest)&&local.baseVersion===latest.version;
+    if(local&&cardDraftMatches(local,latest))clearLocalCardDraft(cardDraftStorage(),card.id,local.editId);
+    const next=restore?{...latest,...local.values} as CardRow:latest;
+    setSelectedId(card.id);setDraft(next);draftRef.current=next;saved.current=latest;setDecision(null);
+    setRecovery(local&&!restore&&!cardDraftMatches(local,latest)?local:null);
+    setSave(restore?{kind:'error',message:'저장하지 못했던 입력을 복구했어요. 다시 저장해 주세요.'}:{kind:'idle'});setMobileEditing(true);
+    autoFixOnOpen.current=local?null:card.id;
   };
   /** 카드를 열면(자동 고치기 켜짐) 저장된 글의 맞춤법을 고쳐 '글만 바꾸기(효과 그대로)'로 저장한다. */
   const autoFixOnOpen = useRef<string | null>(null);
 
-  /** Sends the whole card, exactly as the full editor does; the server replaces it and bumps its version. */
-  const persist = useCallback(async (next: CardRow, label = "저장됨") => {
-    setSave({ kind: "saving" });
-    const { status: _s, version: _v, updatedAt: _u, createdAt: _c, ...body } = next as CardRow & { createdAt?: string };
-    const response = await fetch(`${base}/cards/${encodeURIComponent(next.id)}`, {
-      method: "PATCH", credentials: "include", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body),
+  /** 같은 화면의 저장 요청을 순서대로 보내 늦은 응답이 최신 입력을 덮지 않게 한다. */
+  const persist = useCallback((next: CardRow, label = "저장됨") => {
+    const local=readLocalCardDraft(cardDraftStorage(),next.id);
+    const editId=local&&cardDraftMatches(local,next)?local.editId:undefined;
+    const task=saveTail.current.catch(()=>false).then(async()=>{
+      if(activeId.current===next.id)setSave({kind:'saving'});
+      try {
+        const {status:_s,version:_v,updatedAt:_u,createdAt:_c,...body}=next as CardRow&{createdAt?:string};
+        const response=await fetch(`${base}/cards/${encodeURIComponent(next.id)}`,{method:'PATCH',credentials:'include',keepalive:true,headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+        if(response.status===401){onUnauthorized();throw Error('로그인이 만료됐어요. 다시 로그인한 뒤 저장해 주세요.');}
+        if(!response.ok){const b=await response.json().catch(()=>({}));throw Error(b.message??'저장하지 못했어요. 값을 확인해 주세요.');}
+        const card=((await response.json())as{card:CardRow}).card;
+        confirmed.current.set(card.id,card);
+        if(saved.current?.id===card.id)saved.current=card;
+        setCards(list=>list?.map(c=>c.id===card.id?card:c)??list);
+        setDraft(d=>d&&d.id===card.id?{...card,...pendingChanges(d,next)}:d);
+        if(editId)clearLocalCardDraft(cardDraftStorage(),card.id,editId);
+        if(activeId.current===card.id)setSave(readLocalCardDraft(cardDraftStorage(),card.id)?{kind:'idle',message:'추가 입력 저장 대기 중…'}:{kind:'saved',message:label});
+        return true;
+      }catch(error){if(activeId.current===next.id)setSave({kind:'error',message:error instanceof Error?error.message:'저장하지 못했어요. 다시 저장해 주세요.'});return false;}
     });
-    if (response.status === 401) { onUnauthorized(); return false; }
-    if (!response.ok) {
-      const message = await response.json().then((b: { message?: string }) => b.message).catch(() => undefined);
-      setSave({ kind: "error", message: message ?? "저장하지 못했어요. 값을 확인해 주세요." });
-      return false;
-    }
-    const card = ((await response.json()) as { card: CardRow }).card;
-    saved.current = card;
-    setCards((list) => list?.map((c) => (c.id === card.id ? card : c)) ?? list);
-    setDraft((d) => (d && d.id === card.id ? { ...card, ...pendingChanges(d, next) } : d));
-    setSave({ kind: "saved", message: label });
-    return true;
-  }, [onUnauthorized]);
+    saveTail.current=task;
+    return task;
+  },[onUnauthorized]);
 
   /** Fields typed while a save was in flight stay in the draft. */
   function pendingChanges(current: CardRow, sent: CardRow) {
@@ -129,30 +143,32 @@ export function AdminCardStudio({ onUnauthorized, advancedEditor, onTestGame }: 
   }
 
   const check = useCallback((next: CardRow) => {
-    const before = saved.current;
-    if (!before || before.id !== next.id) return;
-    if (next.text === before.text) { void persist(next); return; }
-    // Text changed: does it change what the card does?
-    const { effectText: _keep, ...configWithoutSource } = (next.effectConfig ?? {}) as Record<string, unknown>;
-    const followText = { ...next, effectConfig: configWithoutSource } as CardRow;
-    const current = definitionOf(before), proposed = definitionOf(followText);
-    if (current && proposed && sameCardEffects(current, proposed)) { void persist(followText); return; }
-    setDecision({ before: current ? summarizeCardEffects(current) : [], after: proposed ? summarizeCardEffects(proposed) : ["효과를 읽지 못했어요"], text: next.text });
-    setSave({ kind: "check", message: "효과가 달라져요 — 아래에서 골라 주세요" });
-  }, [persist]);
+    const before=confirmed.current.get(next.id)??saved.current;
+    if(!before||before.id!==next.id)return Promise.resolve(false);
+    const prepared=prepareAdminCardTextSave(before,next);
+    if(activeId.current===next.id){setDecision(prepared.decision);setDraft(d=>d?.id===next.id&&d.text===next.text?{...d,effectConfig:prepared.card.effectConfig}:d);}
+    return persist(prepared.card,prepared.decision?'글을 저장했어요 (기존 효과 기준 유지)':'저장됨');
+  },[persist]);
 
   function flush() { if (timer.current) { window.clearTimeout(timer.current); timer.current = null; } }
   /** The draft waiting for the autosave timer. */
   const pending = useRef<CardRow | null>(null);
   /** Save the waiting draft right away (switching cards, leaving the screen, Ctrl+S). */
-  function flushNow() { if (timer.current && pending.current) { flush(); check(pending.current); } }
+  function flushNow():Promise<boolean> { if(timer.current&&pending.current){const next=pending.current;flush();pending.current=null;return check(next);}return saveTail.current; }
+  async function openSection(label:string|null){if(await flushNow())await embedded.go(label);}
+  function restoreLocalDraft(){if(!draft||!recovery)return;const next={...draft,...recovery.values}as CardRow;setRecovery(null);setDraft(next);draftRef.current=next;writeLocalCardDraft(cardDraftStorage(),next,saved.current??draft);void check(next);}
   const flushNowRef = useRef(flushNow); flushNowRef.current = flushNow;
-  useEffect(() => () => flushNowRef.current(), []);
-  useAdminSaveGuards(save.kind === "idle" && save.message ? "dirty" : save.kind, () => { if (timer.current) flushNow(); else if (save.kind === "error" && draft) check(draft); }, !!draft);
+  useEffect(() => {
+    const leaving=()=>{void flushNowRef.current();};
+    window.addEventListener('pagehide',leaving);
+    return ()=>{window.removeEventListener('pagehide',leaving);leaving();};
+  }, []);
+  useAdminSaveGuards(save.kind === "idle" && save.message ? "dirty" : save.kind, () => { if (timer.current) void flushNow(); else if (save.kind === "error" && draft) void check(draft); }, !!draft);
   function change(patch: Partial<CardRow>, delay = 800) {
     setDraft((d) => {
       if (!d) return d;
       const next = { ...d, ...patch } as CardRow;
+      writeLocalCardDraft(cardDraftStorage(),next,saved.current??d);draftRef.current=next;
       flush(); setDecision(null); setSave({ kind: "idle", message: "입력 중… (Ctrl+S로 바로 저장)" }); pending.current = next;
       timer.current = window.setTimeout(() => { timer.current = null; pending.current = null; check(next); }, delay);
       return next;
@@ -160,16 +176,24 @@ export function AdminCardStudio({ onUnauthorized, advancedEditor, onTestGame }: 
   }
 
   async function decide(mode: "follow" | "keep") {
-    if (!draft || !saved.current) return;
-    const config = { ...(draft.effectConfig ?? {}) } as Record<string, unknown>;
-    if (mode === "follow") delete config.effectText;
-    else config.effectText = typeof config.effectText === "string" && config.effectText ? config.effectText : saved.current.text;
-    const ok = await persist({ ...draft, effectConfig: config } as CardRow, mode === "keep" ? "글만 바꿨어요 (효과 그대로)" : "효과도 새 글대로 바꿨어요");
+    if (!draft || !(await flushNow()) || activeId.current!==draft.id) return;
+    if(mode==='keep'){setDecision(null);return;}
+    const current=draftRef.current??draft;
+    const config={...current.effectConfig};delete config.effectText;
+    const next={...current,effectConfig:config}as CardRow;
+    writeLocalCardDraft(cardDraftStorage(),next,saved.current??current);
+    const ok=await persist(next,'효과도 새 글대로 바꿨어요');
     if (ok) setDecision(null);
+  }
+  function reviewEffects(){
+    if(!draft)return;
+    const {effectText:_old,...config}=draft.effectConfig;
+    const current=definitionOf(draft),proposed=definitionOf({...draft,effectConfig:config});
+    setDecision({before:current?summarizeCardEffects(current):[],after:proposed?summarizeCardEffects(proposed):['효과를 읽지 못했어요'],text:draft.text});
   }
 
   async function setStatus(status: Status) {
-    if (!draft) return;
+    if (!draft || !(await flushNow())) return;
     setSave({ kind: "saving" });
     const response = await fetch(`${base}/cards/${encodeURIComponent(draft.id)}/status`, {
       method: "POST", credentials: "include", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ status }),
@@ -182,13 +206,14 @@ export function AdminCardStudio({ onUnauthorized, advancedEditor, onTestGame }: 
     }
     const card = ((await response.json()) as { card?: CardRow }).card ?? { ...draft, status };
     saved.current = { ...saved.current!, status: card.status, version: card.version };
+    confirmed.current.set(card.id,{...(confirmed.current.get(card.id)??draft),status:card.status,version:card.version});
     setDraft((d) => (d ? { ...d, status: card.status, version: card.version } : d));
     setCards((list) => list?.map((c) => (c.id === card.id ? { ...c, status: card.status, version: card.version } : c)) ?? list);
     setSave({ kind: "saved", message: `${STATUS_LABEL[card.status]}로 바꿨어요` });
   }
 
   async function createCard(cardType: "WRESTLER" | "TECHNIQUE") {
-    flush();
+    if(!(await flushNow()))return;
     const response = await fetch(`${base}/cards`, {
       method: "POST", credentials: "include", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ name: cardType === "WRESTLER" ? "새 선수" : "새 기술", cardType, rarity: "NORMAL", cost: 1, attack: cardType === "WRESTLER" ? 1 : 0, health: cardType === "WRESTLER" ? 1 : 0, text: "", lore: "", keywords: [], tags: [], isToken: false, isChampionToken: false, effectId: null, effectConfig: {}, imageAssetId: null, imageUrl: null, entranceAudioAssetId: null, entranceAudioUrl: null, entranceAudioVolume: 100, entranceAudioEnabled: false }),
@@ -216,15 +241,16 @@ export function AdminCardStudio({ onUnauthorized, advancedEditor, onTestGame }: 
       if (!done.ok) throw new Error();
       const asset = (await done.json()) as { imageAssetId: string; imageUrl: string; imageUploadToken: string };
       flush();
-      const next = { ...draft, imageAssetId: asset.imageAssetId, imageUrl: asset.imageUrl, imageUploadToken: asset.imageUploadToken } as CardRow;
-      setDraft(next);
-      await persist(next, "그림을 바꿨어요");
+      const current=draftRef.current?.id===draft.id?draftRef.current:confirmed.current.get(draft.id)??draft;
+      const next = { ...current, imageAssetId: asset.imageAssetId, imageUrl: asset.imageUrl, imageUploadToken: asset.imageUploadToken } as CardRow;
+      if(activeId.current===next.id)setDraft(next);
+      await check(next);
     } catch { setSave({ kind: "error", message: "그림을 올리지 못했어요." }); }
   }
 
   async function duplicateCard() {
     if (!draft || busy) return;
-    flush(); setBusy(true); setSave({ kind: "saving", message: "복제하는 중…" });
+    if(!(await flushNow()))return;setBusy(true); setSave({ kind: "saving", message: "복제하는 중…" });
     try {
       const response = await fetch(`${base}/cards/${encodeURIComponent(draft.id)}/duplicate`, { method: "POST", credentials: "include" });
       if (response.status === 401) { onUnauthorized(); return; }
@@ -255,7 +281,7 @@ export function AdminCardStudio({ onUnauthorized, advancedEditor, onTestGame }: 
   async function deleteCard() {
     if (!draft || busy) return;
     if (!(await adminConfirm(`"${draft.name}" 카드를 지울까요?\n지운 카드는 되살릴 수 없어요. 잠깐 숨기려면 "미공개"나 "비활성"을 쓰세요.`))) return;
-    flush(); setBusy(true);
+    flush(); setBusy(true);await saveTail.current;
     try {
       const response = await fetch(`${base}/cards/${encodeURIComponent(draft.id)}`, { method: "DELETE", credentials: "include" });
       if (response.status === 401) { onUnauthorized(); return; }
@@ -264,6 +290,7 @@ export function AdminCardStudio({ onUnauthorized, advancedEditor, onTestGame }: 
         throw new Error(message);
       }
       const goneId = draft.id;
+      clearLocalCardDraft(cardDraftStorage(),goneId);confirmed.current.delete(goneId);activeId.current=null;
       setCards((list) => list?.filter((c) => c.id !== goneId) ?? list);
       setDraft(null); setSelectedId(null); saved.current = null; setMobileEditing(false);
       setSave({ kind: "saved", message: "카드를 지웠어요" });
@@ -294,7 +321,7 @@ export function AdminCardStudio({ onUnauthorized, advancedEditor, onTestGame }: 
     .filter((c) => !query.trim() || c.name.includes(query.trim()) || (c.text ?? "").includes(query.trim()))
     .sort((a, b) => sort === "created" || sort === "oldest" ? compareCreation(a,b,sort==="oldest") : sort === "name" ? a.name.localeCompare(b.name, "ko") : sort === "cost" ? Number(a.cost) - Number(b.cost) || a.name.localeCompare(b.name, "ko") : String(b.updatedAt).localeCompare(String(a.updatedAt))),
     [cards, query, typeFilter, statusFilter, rarityFilter, tagFilter, sort, tagLabels, audit, auditFilter]);
-  const extraFilters = (rarityFilter ? 1 : 0) + (tagFilter ? 1 : 0) + (sort !== "updated" ? 1 : 0) + (auditFilter ? 1 : 0);
+  const extraFilters = (rarityFilter ? 1 : 0) + (tagFilter ? 1 : 0) + (auditFilter ? 1 : 0);
   const auditCount = (status: string) => Object.values(audit ?? {}).filter((r) => r.status === status).length;
 
   const spellNames = useMemo(() => [...names, ...Object.values(tagLabels)], [names, tagLabels]);
@@ -349,10 +376,10 @@ export function AdminCardStudio({ onUnauthorized, advancedEditor, onTestGame }: 
           {(["ALL", "PUBLISHED", "DRAFT", "DISABLED"] as const).map((t) => <button key={t} type="button" aria-pressed={statusFilter === t} onClick={() => setStatusFilter(t)}>{t === "ALL" ? "모든 상태" : STATUS_LABEL[t]}</button>)}
           <button type="button" className="kst-more" aria-expanded={moreFilters} onClick={() => setMoreFilters((v) => !v)}>{moreFilters ? "필터 접기" : `필터 더보기${extraFilters ? ` (${extraFilters})` : ""}`}</button>
         </div>
+          <label className="kst-sort">정렬<select aria-label="카드 정렬" value={sort} onChange={(e) => setSort(e.target.value as typeof sort)}><option value="updated">최근 고친 순</option><option value="created">최근 추가한 순</option><option value="oldest">먼저 추가한 순</option><option value="name">이름 순</option><option value="cost">비용 순</option></select></label>
         {moreFilters && <div className="kst-more-filters">
           <label>등급<select value={rarityFilter} onChange={(e) => setRarityFilter(e.target.value)}><option value="">전체</option>{RARITIES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}<option value="CHAMPION">챔피언</option><option value="TOKEN">토큰만</option></select></label>
           <label>태그<select value={tagFilter} onChange={(e) => setTagFilter(e.target.value)}><option value="">전체</option>{Object.entries(tagLabels).map(([id, label]) => <option key={id} value={id}>{label}</option>)}</select></label>
-          <label>정렬<select value={sort} onChange={(e) => setSort(e.target.value as typeof sort)}><option value="updated">최근 고친 순</option><option value="created">최근 추가한 순</option><option value="oldest">먼저 추가한 순</option><option value="name">이름 순</option><option value="cost">비용 순</option></select></label>
           {audit ? <label>효과 점검<select value={auditFilter} onChange={(e) => setAuditFilter(e.target.value)}><option value="">전체</option><option value="missing">⚠ 설정이 빠진 듯 ({auditCount("missing")})</option><option value="review">? 직접 확인 필요 ({auditCount("review")})</option><option value="aligned">✓ 글과 설정 맞음 ({auditCount("aligned")})</option></select></label>
             : <button type="button" className="kst-audit-run" disabled={auditing} onClick={() => void runAudit()}>{auditing ? "점검 중…" : "모든 카드 효과 점검하기"}</button>}
           {extraFilters > 0 && <button type="button" onClick={() => { setRarityFilter(""); setTagFilter(""); setSort("updated"); setAuditFilter(""); }}>초기화</button>}
@@ -375,13 +402,14 @@ export function AdminCardStudio({ onUnauthorized, advancedEditor, onTestGame }: 
       <section className="kst-edit">
         {!draft ? <div className="kst-empty">왼쪽에서 카드를 고르거나 "+ 새 선수"로 만들어 보세요. 고친 내용은 손을 멈추면 바로 저장돼요.</div> : <>
           <header className="kst-head">
-            <button type="button" className="kst-back" onClick={() => { flush(); if (draft) check(draft); setMobileEditing(false); }}>← 목록</button>
+            <button type="button" className="kst-back" onClick={async()=>{if(await flushNow())setMobileEditing(false);}}>← 목록</button>
             <div className="kst-save ak-save" data-kind={save.kind} role="status" aria-live="polite">{save.kind === "saving" ? (save.message ?? "저장 중…") : save.kind === "saved" ? `✓ ${save.message ?? "저장됨"}` : save.kind === "error" ? `⚠ ${save.message}` : save.kind === "check" ? `● ${save.message}` : (save.message ?? "고치면 바로 저장돼요")}{save.kind === "error" && draft && !/그림|이미지/.test(save.message ?? "") && <button type="button" className="ak-save-retry" onClick={() => check(draft)}>다시 저장</button>}</div>
             <div className="kst-status-switch">
               {(["DRAFT", "PUBLISHED", "DISABLED"] as const).map((s) => <button key={s} type="button" aria-pressed={draft.status === s} title={s === "DRAFT" ? "게이머에게 안 보여요" : s === "PUBLISHED" ? "게임에 나와요" : "게임에서 아예 못 써요"} onClick={() => void setStatus(s)}>{STATUS_LABEL[s]}</button>)}
             </div>
           </header>
-          {advancedEditor && <EditorSectionTabs sections={CARD_SECTIONS} sectionHints={{이미지:'그림 파일 자동 저장'}} active={advanced} onOpen={(label) => { flushNow(); void embedded.go(label); }} />}
+          {recovery&&<div className="kst-hint" role="status"><span>이 브라우저에 저장하지 못한 입력이 있어요. 다른 곳에서 저장된 내용과 확인한 뒤 불러오세요.</span><button type="button" onClick={restoreLocalDraft}>보관한 입력 불러오기</button><button type="button" onClick={()=>{clearLocalCardDraft(cardDraftStorage(),draft.id);setRecovery(null);}}>보관한 입력 지우기</button></div>}
+          {advancedEditor && <EditorSectionTabs sections={CARD_SECTIONS} sectionHints={{이미지:'그림 파일 자동 저장'}} active={advanced} onOpen={(label) => { void openSection(label); }} />}
           {advancedEditor && advanced && <AdminEmbedContext.Provider value={embedded.embed}><div key={`${draft.id}:${embedded.key}`} className="ak-embedded-editor">{advancedEditor({ id: draft.id, onDone: (id) => embedded.done(id, (target) => { void load().then((list) => { const c = list?.find((x) => x.id === (target ?? draft.id)); if (c) select(c); }); }) })}</div></AdminEmbedContext.Provider>}
           {!advanced && audit?.[draft.id] && audit[draft.id]!.status !== "none" && <p className="kst-audit-line" data-audit={audit[draft.id]!.status}>효과 점검: {audit[draft.id]!.status === "missing" ? "⚠ 설정이 빠진 듯해요" : audit[draft.id]!.status === "review" ? "? 직접 확인이 필요해요" : "✓ 글과 설정이 맞아요 (실제 경기 확인 권장)"} · {audit[draft.id]!.reason}</p>}
           {!advanced && <div className="kst-body">
@@ -390,7 +418,7 @@ export function AdminCardStudio({ onUnauthorized, advancedEditor, onTestGame }: 
                 rulesText={draft.text || "효과 없음"} imageUrl={draft.imageUrl} rarity={draft.rarity as never} size="detail" className="w-full" imageDisplaySettings={draft as never} />
               <label className="kst-image">그림 바꾸기<input type="file" accept="image/png,image/jpeg,image/webp" onChange={(e) => { const f = e.target.files?.[0]; if (f) void uploadImage(f); e.target.value = ""; }} /></label>
               <div className="kst-tools">
-                {onTestGame && <button type="button" onClick={() => { flushNow(); onTestGame(draft.id); }}>테스트 게임</button>}
+                {onTestGame && <button type="button" onClick={async()=>{if(await flushNow())onTestGame(draft.id);}}>테스트 게임</button>}
                 <button type="button" disabled={busy} onClick={() => void duplicateCard()}>복제</button>
                 {draftHidden !== null && <button type="button" disabled={busy} aria-pressed={draftHidden.includes(draft.id)} onClick={() => void toggleDraftHidden()}>{draftHidden.includes(draft.id) ? "드래프트에 다시 보이기" : "드래프트에서 숨기기"}</button>}
                 <button type="button" className="is-danger" disabled={busy} onClick={() => void deleteCard()}>지우기</button>
@@ -445,19 +473,19 @@ export function AdminCardStudio({ onUnauthorized, advancedEditor, onTestGame }: 
               <div className="kst-snippets">{SNIPPETS.map((s) => <button key={s} type="button" onClick={() => insert(s)}>{s}</button>)}</div>
               <SpellingHelper text={draft.text ?? ""} names={spellNames} onApply={(text) => { setSpellUndo(null); change({ text }, 300); }} auto={spellAuto} onAutoChange={setSpellAuto} undo={spellUndo} />
               {unknownRefs.length > 0 && <div className="kst-hint" data-tone="warn"><span>이런 이름의 카드나 태그가 없어요: {unknownRefs.map((r) => `'${r}'`).join(", ")}</span></div>}
-              {effectSource && <div className="kst-hint" data-tone="info"><span>이 카드는 글만 바꾼 상태예요. 효과는 예전 글 기준으로 작동해요.</span><button type="button" onClick={() => { const { effectText: _e, ...rest } = draft.effectConfig as Record<string, unknown>; const followed = { ...draft, effectConfig: rest } as CardRow; setDraft(followed); check({ ...followed, text: draft.text }); }}>지금 글 기준으로 효과 맞추기</button></div>}
+              {effectSource && <div className="kst-hint" data-tone="info"><span>이 카드는 글만 바꾼 상태예요. 효과는 예전 글 기준으로 작동해요.</span><button type="button" onClick={reviewEffects}>지금 글 기준으로 효과 맞추기</button></div>}
 
               {decision && <div className="kst-decision">
-                <b>이 글로 바꾸면 카드가 하는 일이 달라져요</b>
+                <b>글은 자동 저장됩니다. 실제 효과 변경은 따로 선택해 주세요.</b>
                 <div className="kst-diff">
                   <div><small>지금 효과</small>{decision.before.length ? decision.before.map((l, i) => <p key={i}>{l}</p>) : <p>효과 없음</p>}</div>
                   <div><small>새 글대로 하면</small>{decision.after.length ? decision.after.map((l, i) => <p key={i}>{l}</p>) : <p>효과 없음</p>}</div>
                 </div>
                 <div className="kst-decide">
-                  <button type="button" onClick={() => void decide("keep")}>글만 바꾸기 (효과 그대로)</button>
+                  <button type="button" onClick={() => void decide("keep")}>기존 효과 유지</button>
                   <button type="button" onClick={() => void decide("follow")}>효과도 새 글대로</button>
                 </div>
-                <p className="kst-note">잘 모르겠으면 "글만 바꾸기"를 고르세요. 게임은 지금과 똑같이 작동해요.</p>
+                <p className="kst-note">이 화면을 나가도 입력한 글은 저장됩니다. 새 글의 효과 구현이 필요하면 개발 작업으로 반영해 주세요.</p>
               </div>}
 
               <div className="kst-field"><span>키워드</span>

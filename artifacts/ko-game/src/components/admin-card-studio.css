@@ -84,6 +84,8 @@
 
 /* 2026-11 정리: 필터 더보기 · 카드 도구 */
 .kst .kst-more { margin-left: auto; }
+.kst-sort{display:flex;align-items:center;gap:10px;font-size:13px;color:#aeb4bd}
+.kst-sort select{flex:1;min-width:0;min-height:44px;border:1px solid #333944;border-radius:8px;background:#11151a;color:#ece9e2;padding:0 10px}
 .kst .kst-more-filters { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; align-items: end; }
 .kst .kst-more-filters label { display: grid; gap: 4px; font-size: 12px; color: #9aa3b5; }
 .kst .kst-more-filters select { min-height: 38px; border-radius: 8px; border: 1px solid #ffffff1c; background: #0d1220; color: #e8ebf2; padding: 0 8px; font-size: 13px; }

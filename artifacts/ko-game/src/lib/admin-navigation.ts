@@ -22,7 +22,7 @@ type AdminPageEntry = {
 export const ADMIN_PAGES = [
   { id: "dashboard", group: "home", path: "/admin", label: "홈", description: "자주 하는 일과 최근에 고친 카드·챔피언을 한눈에 봐요.", keywords: "대시보드 운영 개요 현황 최근" },
 
-  { id: "cards", group: "cards", path: "/admin/cards", label: "카드 편집", description: "카드를 만들고 고치면 바로 저장돼요. 효과가 바뀌는 글 수정은 먼저 물어봐요.", keywords: "카드 선수 기술 주문 만들기 수정 효과 글 텍스트 자동 저장 복제 삭제 공개 테스트 키워드 일러스트 토큰" },
+  { id: "cards", group: "cards", path: "/admin/cards", label: "카드 편집", description: "카드를 만들고 고치면 바로 저장돼요. 글은 자동 저장하고 실제 효과 변경은 따로 선택해요.", keywords: "카드 선수 기술 주문 만들기 수정 효과 글 텍스트 자동 저장 복제 삭제 공개 테스트 키워드 일러스트 토큰" },
   { id: "card-edit", group: "cards", path: "/admin/card-edit", label: "카드 자세히 편집", description: "대사·음악·특수 효과처럼 자세한 설정을 고쳐요. 다 고치면 저장을 눌러 주세요.", keywords: "고급 상세 편집", hidden: true },
   { id: "tags", group: "cards", path: "/admin/tags", label: "태그", description: "태그 이름을 바꾸고, 여러 선수에게 한 번에 붙이거나 떼요.", keywords: "분류 연결 일괄" },
   { id: "frames", group: "cards", path: "/admin/card-frames", label: "카드 프레임", description: "카드 종류와 등급별 테두리 그림을 바꿔요.", keywords: "희귀도 이미지 테두리" },
