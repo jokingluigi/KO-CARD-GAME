@@ -346,7 +346,7 @@ export function AdminCardStudio({ onUnauthorized, advancedEditor, onTestGame }: 
   }, [draft, cards, spellAuto, spellNames, persist]);
   const unknownRefs = draft
     ? [...(draft.text ?? "").matchAll(/['‘]([^'’\n]{2,24})['’]/g)].map((m) => m[1]!.trim())
-      .filter((x) => !names.has(x) && !Object.values(tagLabels).includes(x) && !Object.keys(tagLabels).includes(x) && !QUICK_KEYWORDS.some(([, l]) => l === x) && !/^(어둠|파괴|지식)의 사자$|^무적$|^회피\(\d+\)$|^아머\(\d+\)$/.test(x))
+      .filter((x) => !names.has(x) && !Object.values(tagLabels).includes(x) && !Object.keys(tagLabels).includes(x) && !QUICK_KEYWORDS.some(([, l]) => l === x) && !/^(어둠|파괴|지식)의 (사자|기사)$|^무적$|^회피\(\d+\)$|^아머\(\d+\)$/.test(x))
     : [];
   const effectSource = draft && typeof (draft.effectConfig as Record<string, unknown> | undefined)?.effectText === "string" ? String((draft.effectConfig as Record<string, unknown>).effectText) : null;
 

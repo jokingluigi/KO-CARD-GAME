@@ -1,0 +1,103 @@
+{
+  "cards": [
+    {
+      "id": "3fef0a3f-93c9-477c-a958-2f26af360104",
+      "name": "카르자엘, 파괴의 천사",
+      "cardType": "WRESTLER",
+      "cost": 6,
+      "attack": 3,
+      "health": 3,
+      "text": "등장:필드에 있는 아군 선수를 하나 선택해서 +2/+2를 부여하고 '파괴의 기사'로 임명합니다! 그 카드에게 다음과 같은 효과를 부여합니다.\n파괴의 기사:이 카드가 상대 선수 카드를 리타이어시킬 때 리타이어시키지 않고 파괴시킵니다. 이 카드가 있을 때 필드에서 선수 카드가 파괴될 때마다 이 카드는 +1/+1을 얻습니다.",
+      "rarity": "LEGENDARY",
+      "isStarterGrant": false,
+      "keywords": [
+        "IMMUNE"
+      ],
+      "tags": [
+        "천사",
+        "빌런"
+      ],
+      "isToken": false,
+      "isChampionToken": false,
+      "effectId": null,
+      "effectConfig": {},
+      "imageDisplayMode": "COVER",
+      "imageScale": 0.8,
+      "imagePositionX": 52.8133,
+      "imagePositionY": 51.8579,
+      "entranceAudioVolume": 100,
+      "entranceAudioEnabled": true,
+      "status": "PUBLISHED",
+      "version": 21,
+      "createdAt": "2026-10-14T12:51:04.863Z",
+      "updatedAt": "2026-12-17T02:40:56.705Z"
+    },
+    {
+      "id": "bba1d3a2-57e8-4ca7-8a68-391589cd3ae5",
+      "name": "네브라, 어둠의 천사",
+      "cardType": "WRESTLER",
+      "cost": 6,
+      "attack": 2,
+      "health": 2,
+      "text": "등장:아군 선수를 하나 선택해서 +2/+2를 부여하고 '어둠의 기사'로 임명합니다! '어둠의 기사'는 다음과 같은 효과를 갖고 있습니다!\n어둠의 기사:이 카드는 상대 선수 카드를 공격하거나 받을 때 해당 상대 선수 카드의 공격력을 절반으로 내리고, 내린 만큼의 공격력을 얻습니다.",
+      "rarity": "LEGENDARY",
+      "isStarterGrant": false,
+      "keywords": [
+        "IMMUNE",
+        "LIFESTEAL"
+      ],
+      "tags": [
+        "천사",
+        "레이디",
+        "빌런"
+      ],
+      "isToken": false,
+      "isChampionToken": false,
+      "effectId": null,
+      "effectConfig": {},
+      "imageDisplayMode": "COVER",
+      "imageScale": 0.85,
+      "imagePositionX": 33.29,
+      "imagePositionY": 53.1469,
+      "entranceAudioVolume": 100,
+      "entranceAudioEnabled": true,
+      "status": "PUBLISHED",
+      "version": 20,
+      "createdAt": "2026-10-10T16:32:40.178Z",
+      "updatedAt": "2026-12-17T02:40:52.189Z"
+    },
+    {
+      "id": "34016ea5-8a1e-431a-8e47-9c6c7bf8e572",
+      "name": "리브, 지식의 천사",
+      "cardType": "WRESTLER",
+      "cost": 6,
+      "attack": 1,
+      "health": 1,
+      "text": "등장:필드에 있는 아군 선수 카드 한 장에게 +1/+1을 부여하고 '지식의 사자'로 임명합니다! 해당 카드에게 다음 효과를 부여합니다.\n지식의 사자:이 카드가 공격을 할 때마다 손패에 비용을 1 감소시킨 무작위 카드를 생성합니다. 이 카드는 손패에 새로운 카드를 생성할 때마다 +1/+1을 얻습니다.",
+      "rarity": "LEGENDARY",
+      "isStarterGrant": false,
+      "keywords": [
+        "IMMUNE"
+      ],
+      "tags": [
+        "천사"
+      ],
+      "isToken": false,
+      "isChampionToken": false,
+      "effectId": null,
+      "effectConfig": {
+        "effectText": "등장:필드에 있는 아군 선수 카드 한장에게 +1/+1을 부여하고 '지식의 사자'로 임명합니다! 해당 카드에게 다음 효과를 부여합니다.\n지식의 사자:이 카드가 공격을 할때마다 덱에서 카드 한장을 드로우를 합니다. 이 카드는 덱에서 카드를 드로우하거나 손패에 새로운 카드를 생성 할때마다 +1/+1을 얻습니다."
+      },
+      "imageDisplayMode": "COVER",
+      "imageScale": 1,
+      "imagePositionX": 55.6763,
+      "imagePositionY": 0,
+      "entranceAudioVolume": 100,
+      "entranceAudioEnabled": true,
+      "status": "DRAFT",
+      "version": 18,
+      "createdAt": "2026-11-18T17:02:20.187Z",
+      "updatedAt": "2026-12-18T17:22:25.735Z"
+    }
+  ]
+}
