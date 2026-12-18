@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import type { GameState } from "@/game";
 import "./messenger-revelation.css";
+import { hasSignature } from "./signature-fx";
 
 const FEATHER = "data:image/svg+xml," + encodeURIComponent(
   "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 60'><path d='M10 0 C17 14 18 32 12 48 L10 60 L8 48 C2 32 3 14 10 0 Z' fill='white'/><path d='M10 6 L10 56' stroke='rgba(200,190,160,.8)' stroke-width='1'/></svg>",
@@ -42,7 +43,10 @@ export function MessengerRevelation({ state }: { state: GameState }) {
   useEffect(() => {
     const prev = seen.current;
     if (prev.gameId !== state.gameId || state.events.length < prev.length) { seen.current = { gameId: state.gameId, length: state.events.length }; return; }
-    const fresh = state.events.slice(prev.length).filter(isMessengerGrant);
+    // 2026-12-18: 고유 연출이 있는 천사(네브라·카르자엘)는 자기 연출(깃털 폭풍·가시 고리)로 임명하므로 하늘빛 기둥을 겹쳐 띄우지 않는다.
+    const definitionOf = (id?: string) => state.players.flatMap((p) => [...p.board, ...p.hand]).find((c) => c?.instanceId === id)?.definitionId;
+    const fresh = state.events.slice(prev.length).filter(isMessengerGrant)
+      .filter((event) => !(event.source?.type === "CARD" && hasSignature(definitionOf(event.source.cardInstanceId))));
     seen.current = { gameId: state.gameId, length: state.events.length };
     if (!fresh.length || document.hidden) return;
     fresh.forEach((event, index) => {

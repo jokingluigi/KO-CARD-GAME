@@ -272,3 +272,16 @@ function tick(now: number) {
   if (particles.length || missiles.length) frame = window.requestAnimationFrame(tick);
   else if (canvas) canvas.remove();
 }
+
+/** 2026-12-18 고유 연출용: 입자를 직접 뿌린다 (그래픽 품질·움직임 줄이기 설정을 그대로 따른다). */
+export type FxTex = Tex;
+export type FxSpec = Partial<Particle> & Pick<Particle, 'tex' | 'color' | 'x' | 'y' | 'life' | 'size0'>;
+export function sprinkleFx(list: FxSpec[]): void {
+  if (typeof document === 'undefined' || document.hidden) return;
+  if (settings().reduced) return;
+  preloadFx();
+  for (const p of list) add(p);
+  start();
+}
+/** 품질 낮음 0.45 · 보통 0.75 · 높음 1 */
+export function fxDensity(): number { return settings().density; }

@@ -1,4 +1,5 @@
 import {fetchBattlefieldPool} from '@/lib/battlefield-client';
+import { hasSignature } from '@/components/signature-fx';
 import { withPresentationWindow } from '@workspace/game-engine';
 import { GameNavigation } from "@/components/game-navigation";
 import { dispatchLocalGameAction } from "@/game/actions/local-game-action";
@@ -992,7 +993,8 @@ export default function Home({ initialAuthUser }: { initialAuthUser?: AuthUser }
 
   function handlePlayAnimationComplete() {
     const completing=playAnimation;
-    window.setTimeout(() => setPlayAnimation(current=>current===completing?null:current), ENTRANCE_EFFECT_DELAY_MS);
+    // 레전더리 고유 연출은 '쾅' 순간에 끝나도록 이미 맞춰져 있다 → 기다리지 않는다(파괴·숫자가 그 순간 바로 나오게).
+    window.setTimeout(() => setPlayAnimation(current=>current===completing?null:current), completing&&hasSignature(completing.card.definitionId)?0:ENTRANCE_EFFECT_DELAY_MS);
   }
 
   useEffect(() => {

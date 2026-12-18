@@ -1,0 +1,74 @@
+/* 레전더리 고유 연출 (2026-12-18). transform·opacity만 움직인다 — filter·blend·drop-shadow 금지. */
+.ko-sig{position:fixed;pointer-events:none;will-change:transform,opacity;contain:layout style}
+.ko-sig svg{display:block;overflow:visible}
+
+/* 화면 어둡게: 가운데는 조금, 가장자리는 많이 */
+.ko-sig-dim{inset:0;opacity:0;background:radial-gradient(ellipse 70% 60% at 50% 55%,rgba(var(--tint,0,0,0),.55),rgba(var(--tint,0,0,0),.95))}
+
+/* 퍼지는 고리 */
+.ko-sig-ring{border-radius:50%;border:3px solid currentColor;opacity:0}
+.ko-sig-ring--violet{color:#9b6ad6}
+.ko-sig-ring--pale{color:rgba(238,234,226,.8);border-width:4px}
+
+/* 작은 확인 숫자 */
+.ko-sig-pop{display:flex;align-items:center;justify-content:center;font:900 22px/1 var(--ko-display-font,inherit);letter-spacing:-.02em;opacity:0;
+  -webkit-text-stroke:3px #0b0907;paint-order:stroke fill}
+.ko-sig-pop--gold{color:#f0c66e}
+.ko-sig-pop--violet{color:#c9a8f2}
+.ko-sig-pop--down{color:#b9a6d8}
+
+/* 직위 도장 */
+.ko-sig-rank{display:flex;align-items:center;justify-content:center;opacity:0}
+.ko-sig-rank span{padding:5px 12px 6px;border-radius:4px;background:#0b0809;border:2px solid #c9a24a;color:#f1e3c2;font:900 15px/1 var(--ko-display-font,inherit);letter-spacing:.02em;white-space:nowrap;
+  box-shadow:0 3px 0 rgba(0,0,0,.55)}
+.ko-sig-rank--violet span{border-color:#9b6ad6;color:#e7dbff}
+.ko-sig-rank--crimson span{border-color:#d0692a;color:#ffe2c6}
+
+/* 벨모르트 */
+.ko-sig-crown{opacity:0}
+.ko-sig-crack{opacity:0}
+
+/* 네브라 깃털 */
+.ko-sig-feather{opacity:0;transform-origin:50% 50%}
+
+/* 카르자엘 가시 고리: 납작하게(원근) 보이도록 세로를 눌러 그린다 */
+.ko-sig-halo{opacity:0;display:flex;align-items:center;justify-content:center}
+.ko-sig-halo__spin{width:100%;aspect-ratio:1;transform:scaleY(.5)}
+.ko-sig-halo__spin svg{animation:ko-sig-spin 2.4s linear infinite}
+.ko-sig-halo__spin--fast svg{animation-duration:1.1s}
+@keyframes ko-sig-spin{to{transform:rotate(360deg)}}
+
+/* 블랙 마카롱 부하 */
+.ko-sig-goon{opacity:0;transform-origin:50% 100%}
+
+/* 루나 조준선 */
+.ko-sig-scan{height:2px;opacity:0}
+.ko-sig-scan i{position:absolute;inset:0;background:linear-gradient(90deg,transparent,#9fe6ef 12%,#e8fbff 50%,#9fe6ef 88%,transparent)}
+.ko-sig-scan::after{content:"";position:absolute;left:0;right:0;top:-10px;height:10px;background:linear-gradient(0deg,rgba(159,230,239,.28),transparent)}
+.ko-sig-reticle{opacity:0}
+.ko-sig-reticle b{position:absolute;width:24%;height:18%;border:0 solid #bdf1f7}
+.ko-sig-reticle b:nth-child(1){left:0;top:0;border-left-width:3px;border-top-width:3px}
+.ko-sig-reticle b:nth-child(2){right:0;top:0;border-right-width:3px;border-top-width:3px}
+.ko-sig-reticle b:nth-child(3){left:0;bottom:0;border-left-width:3px;border-bottom-width:3px}
+.ko-sig-reticle b:nth-child(4){right:0;bottom:0;border-right-width:3px;border-bottom-width:3px}
+.ko-sig-mute{opacity:0;border-radius:6px;background:repeating-linear-gradient(0deg,rgba(20,24,26,.82) 0 3px,rgba(140,150,152,.35) 3px 5px)}
+.ko-sig-flatline{opacity:0;background:#e8fbff;border-radius:2px}
+
+/* 퍼플레인 */
+.ko-sig-veil{opacity:0;border-radius:6px;background:radial-gradient(ellipse at 50% 60%,rgba(120,62,170,.75),rgba(48,18,72,.55) 70%,transparent)}
+
+/* 레인보우 라이더 */
+.ko-sig-skid{opacity:0;border-radius:3px;background:linear-gradient(90deg,rgba(18,14,12,.85),rgba(18,14,12,.4) 70%,transparent)}
+.ko-sig-skid[style*="right center"]{background:linear-gradient(270deg,rgba(18,14,12,.85),rgba(18,14,12,.4) 70%,transparent)}
+.ko-sig-rainbow{opacity:0;border-radius:3px}
+
+/* 플래티넘 */
+.ko-sig-cape{opacity:0}
+.ko-sig-coin{opacity:0;border-radius:50%;background:radial-gradient(circle at 38% 34%,#f6dc96,#c9962f 60%,#7a5518);box-shadow:inset 0 0 0 2px #5c3f10}
+
+@media (max-width:700px){
+  .ko-sig-pop{font-size:18px}
+  .ko-sig-rank span{font-size:12px;padding:4px 8px 5px}
+}
+.ko-sig-goonrow{overflow:hidden}
+.ko-sig-goonrow .ko-sig-goon{position:absolute}

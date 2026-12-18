@@ -106,6 +106,7 @@ import { AttackAnimation } from './attack-animation';
 import { hasCommittedFusion } from '../game/engine/fusion';
 import { CardLeaveAnimation, type CardLeaveAnimationState } from './card-leave-animation';
 import { landingImpactLevel, rectSnapshot, type CardAnimationRect, type CardPlayAnimationState } from './card-play-animation-utils';
+import { appendSignatureEffects, hasSignature, signatureHoldActive, stashSignatureEffects, subscribeSignatureHold, whenSignatureHit } from './signature-fx';
 import type {
   AttackAnimationState,
   AttackDamageImpactLevel,
@@ -500,7 +501,9 @@ export function GameStatePreview({
     setLandedPlayIds(current=>{if(![...current].some(id=>!flying.has(id)))return current;return new Set([...current].filter(id=>flying.has(id)));});
   },[playAnimation,generatedPlayAnimations]);
   const [readableSpells,setReadableSpells]=React.useState<Set<CardPlayAnimationState>>(()=>new Set());
-  const activeGeneratedPlays = React.useMemo(() => [...generatedPlayAnimations.filter(a=>readableSpells.has(a)),...generatedPlayBatch(generatedPlayAnimations.filter(a=>!readableSpells.has(a)))], [generatedPlayAnimations,readableSpells]);
+  // 2026-12-18: 고유 연출 카드가 효과로 다른 카드를 소환하면(레인보우 라이더 → 덱의 히어로) 그 카드는 '쾅' 뒤에 날아온다.
+  const signatureSummonHold = Boolean(playAnimation && playAnimation.kind === 'WRESTLER' && hasSignature(playAnimation.card.definitionId) && !playAnimation.batchId);
+  const activeGeneratedPlays = React.useMemo(() => signatureSummonHold ? [] : [...generatedPlayAnimations.filter(a=>readableSpells.has(a)),...generatedPlayBatch(generatedPlayAnimations.filter(a=>!readableSpells.has(a)))], [generatedPlayAnimations,readableSpells,signatureSummonHold]);
   const playBlocksInput=!!playAnimation&&!readableSpells.has(playAnimation);
   const generatedBlocksInput=generatedPlayAnimations.some(a=>!readableSpells.has(a));
   React.useEffect(()=>setReadableSpells(current=>{const valid=new Set([...generatedPlayAnimations,...playAnimation?[playAnimation]:[]]);const next=new Set([...current].filter(a=>valid.has(a)));return next.size===current.size?current:next;}),[playAnimation,generatedPlayAnimations]);
@@ -603,7 +606,9 @@ export function GameStatePreview({
   // 공격이 맞는 순간엔 그 공격 피해(와 앞에 밀린 연출)를 기다리지 않고 바로 재생
   const impactGroup = attackAnimation && attackImpactTriggered ? presentationQueue.find(cue => cue.combat)?.group : undefined;
   const presentationBatchNow = React.useMemo(() => impactGroup ? presentationBatchThrough(presentationQueue, impactGroup) : presentationBatch(presentationQueue), [presentationQueue, impactGroup]);
-  const activePresentationCues = React.useMemo(() => (cueResting || cutin) && !impactGroup ? [] as typeof presentationBatchNow : presentationBatchNow, [cueResting, cutin, impactGroup, presentationBatchNow]);
+  // 2026-12-18 레전더리 고유 연출이 효과 부분을 트는 동안(착지 뒤 결과가 온 경우)엔 숫자·파괴 연출을 '쾅'까지 기다린다.
+  const signatureHold = React.useSyncExternalStore(subscribeSignatureHold, signatureHoldActive, () => false);
+  const activePresentationCues = React.useMemo(() => (cueResting || cutin || signatureHold) && !impactGroup ? [] as typeof presentationBatchNow : presentationBatchNow, [cueResting, cutin, signatureHold, impactGroup, presentationBatchNow]);
   const presentationQueueRef = React.useRef(presentationQueue);
   presentationQueueRef.current = presentationQueue;
   const activeBatchIdsRef = React.useRef<string[]>([]);
@@ -874,10 +879,22 @@ export function GameStatePreview({
       const beforeZoneCards = previousZoneCardsRef.current ?? nextZoneCards;
       previousZoneCardsRef.current = nextZoneCards;
       const plan = planEventFx(newEvents, beforeZoneCards, nextZoneCards, state.players[0]?.id);
+      // 2026-12-18 레전더리 고유 연출: 이 카드가 일으킨 사건을 연출에 맡기고, 효과 반짝임은 연출의 '쾅'에 맞춰 낸다.
+      const signatureIds: string[] = [];
+      newEvents.forEach((event, index) => {
+        if ((event.type !== 'CARD_PLAYED' && !(event.type === 'ENTER_FIELD' && 'entryCause' in event && event.entryCause === 'SUMMON')) || !event.cardInstanceId) return;
+        const definitionId = event.cardDefinitionId ?? currentCardSnapshot.get(event.cardInstanceId)?.definitionId;
+        if (!hasSignature(definitionId)) return;
+        const next = newEvents.findIndex((e, i) => i > index && e.type === 'CARD_PLAYED');
+        const slice = newEvents.slice(index, next < 0 ? undefined : next);
+        stashSignatureEffects(event.cardInstanceId, slice, plan.flatMap(fx => fx.kind === 'silence' ? [fx.cardId] : []));
+        if (event.type === 'CARD_PLAYED') signatureIds.push(event.cardInstanceId);
+      });
+      if (!signatureIds.length) { const pending = appendSignatureEffects(newEvents, plan.flatMap(fx => fx.kind === 'silence' ? [fx.cardId] : [])); if (pending) signatureIds.push(pending); }
       if (plan.length) {
         const rectOf = (node: Element | null | undefined) => { if (!node) return null; const r = node.getBoundingClientRect(); return r.width > 0 ? { left: r.left, top: r.top, width: r.width, height: r.height } : null; };
         const meId = state.players[0]?.id;
-        runEventFx(plan, {
+        const runPlan = () => runEventFx(plan, {
           card: id => rectOf(boardCardRefs.current.get(id)) ?? lastCardPositionsRef.current.get(id) ?? null,
           cardElement: id => boardCardRefs.current.get(id) ?? null,
           handCard: id => rectOf(handCardRefs.current.get(id)) ?? lastHandPositionsRef.current.get(id) ?? null,
@@ -890,6 +907,7 @@ export function GameStatePreview({
           grave: pid => document.querySelector<HTMLElement>(`[data-zone-grave="${pid === meId ? 'player' : 'opponent'}"]`),
           handCardElement: id => handCardRefs.current.get(id) ?? null,
         });
+        if (signatureIds.length) whenSignatureHit(signatureIds[0]!, runPlan); else runPlan();
       }
     }
     const incomingSpeech:WrestlerSpeech[]=[];
@@ -1886,7 +1904,7 @@ export function GameStatePreview({
                      )}
                       animating={
                         (!!card && !!playAnimation && playAnimation.card.instanceId === card.instanceId && !landedPlayIds.has(playAnimation.card.instanceId)) ||
-                        activeGeneratedPlays.some((animation) => animation.card.instanceId === card?.instanceId && !landedPlayIds.has(animation.card.instanceId)) ||
+                        activeGeneratedPlays.some((animation) => animation.card.instanceId === card?.instanceId && !landedPlayIds.has(animation.card.instanceId)) || (signatureSummonHold && generatedPlayAnimations.some((animation) => animation.card.instanceId === card?.instanceId)) ||
                         attackAnimation?.attacker.instanceId === card?.instanceId ||
                         attackAnimation?.target?.instanceId === card?.instanceId
                       }
@@ -2034,7 +2052,7 @@ export function GameStatePreview({
                     animating={
                       (playAnimation?.kind === "WRESTLER" &&
                         playAnimation.card.instanceId === card?.instanceId && !landedPlayIds.has(playAnimation.card.instanceId)) ||
-                      activeGeneratedPlays.some((animation) => animation.card.instanceId === card?.instanceId && !landedPlayIds.has(animation.card.instanceId)) ||
+                      activeGeneratedPlays.some((animation) => animation.card.instanceId === card?.instanceId && !landedPlayIds.has(animation.card.instanceId)) || (signatureSummonHold && generatedPlayAnimations.some((animation) => animation.card.instanceId === card?.instanceId)) ||
                          attackAnimation?.attacker.instanceId === card?.instanceId ||
                          attackAnimation?.target?.instanceId === card?.instanceId
                     }
@@ -2468,7 +2486,7 @@ export function GameStatePreview({
           animation={animation}
           // 2026-11-26: 예전엔 맞기 전·카드 내는 연출 중에 아예 숨겨서 카드가 잠깐 사라졌다 다시 나타났다.
           // 이제 차례가 올 때까지 제자리에 가만히 서 있다가(held) 그때 쓰러진다.
-          held={Boolean((attackAnimation && !attackImpactTriggered) || playBlocksInput || generatedBlocksInput ||
+          held={Boolean((attackAnimation && !attackImpactTriggered) || playBlocksInput || generatedBlocksInput || signatureHold ||
             (animation.card && presentationQueue.some(cue =>
               cue.cardInstanceId === animation.card!.instanceId && !activePresentationCues.some(active => active.id === cue.id))))}
           onComplete={() => {

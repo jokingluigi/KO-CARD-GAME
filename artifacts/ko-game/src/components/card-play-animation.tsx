@@ -6,6 +6,7 @@ import {spawnLandingDust,spawnImpactBurst} from './impact-burst';
 import {spawnSpellDissolve,spellBurnFrames} from './spell-dissolve';
 import {spawnArrivalBuildup,spawnArrivalBlast,arrivalAuraFrames,arrivalTremorFrames,ARRIVAL_SKIPPED} from './card-arrival';
 import {useCosmeticImage} from './cosmetic-battle';
+import {startSignature,type SignatureRun} from './signature-fx';
 import { useEffect, useRef, useState, useId } from "react";
 import type { CSSProperties } from "react";
 
@@ -55,6 +56,8 @@ export function CardPlayAnimation({
 }) {
   const occurrenceId = useId();
   const completedRef = useRef(false);
+  // 2026-12-18 레전더리 고유 연출: 효과가 터지는 순간(hit)까지 이 카드 연출을 붙잡아 둔다 → 게임의 파괴·숫자 연출이 그 순간에 나온다.
+  const sigRef=useRef<{run:SignatureRun;landedAt:number;skipped:boolean}|null>(null);
   const shadowRef=useRef<HTMLDivElement>(null);
   const cardRef=useRef<HTMLDivElement>(null),landedRef=useRef(false);
   const [landed,setLanded]=useState(false);
@@ -145,7 +148,22 @@ export function CardPlayAnimation({
     }
     const hangStart=Math.max(0,timing.landing-pose.slam-pose.hang);
     let clearBuildup=()=>{},aura:Animation|undefined,tremor:Animation|undefined,riser:number|null=null;
-    if(arrival&&!reduced&&!document.hidden){
+    sigRef.current=null;
+    const finishNow=()=>{
+      if(completedRef.current)return;completedRef.current=true;sigRef.current?.run.release();onCompleteRef.current();
+    };
+    if(animation.kind==='WRESTLER'&&!reduced&&!document.hidden){
+      const tw=source.width*targetScale,th=source.height*targetScale;
+      const run=startSignature({definitionId:animation.card.definitionId,instanceId:animation.card.instanceId,playerId:animation.playerId??"",viewerPlayerId,
+        slot:{left:targetLeft,top:targetTop,width:tw,height:th},
+        hover:{left:targetLeft+(pose.dx??0)-(tw*pose.boost-tw)/2,top:targetTop-pose.lift,width:tw*pose.boost,height:th*pose.boost},
+        landing:timing.landing,hangStart,short:Boolean(animation.batchId),
+        shake:(amplitude,x,y)=>screenRef.current.request({id:`sig:${animation.card.instanceId}:${occurrenceId}:${Math.round(performance.now())}`,profile:{tier:amplitude>=9?'HEAVY':'MEDIUM',amplitude,duration:amplitude>=9?300:220,rotation:.1,aftershock:false,wave:2,rarity:'LEGENDARY'},x,y,direction:{x:0,y:1}} as never),
+        onSkip:()=>{if(sigRef.current)sigRef.current.skipped=true;land();finishNow();}});
+      if(run)sigRef.current={run,landedAt:0,skipped:false};
+    }
+    const signature=Boolean(sigRef.current);
+    if(arrival&&!reduced&&!document.hidden&&!signature){
       const riserMs=arrival==='LEGENDARY'?980:1150;
       riser=window.setTimeout(()=>audioManager.playImpactOverlay(`${import.meta.env.BASE_URL}sfx/${arrival.toLowerCase()}-riser.wav`,arrival==='CHAMPION'?60:56,7),Math.max(0,timing.landing-riserMs));
       audioManager.preloadAttackSounds([`${import.meta.env.BASE_URL}sfx/${arrival.toLowerCase()}-slam.wav`]);
@@ -155,15 +173,31 @@ export function CardPlayAnimation({
       try{aura=cardRef.current?.animate(arrivalAuraFrames(arrival,hangStart-120,timing.landing,duration),{duration,easing:'linear',fill:'both'});}catch{}
       if(arrival==='CHAMPION')try{tremor=cardRef.current?.animate(arrivalTremorFrames(hangStart,timing.landing,duration),{duration,easing:'linear',fill:'both'});}catch{}
     }
+    let hold:number|null=null,armTimer:number|null=null;
     const finish=()=>{
-      if(completedRef.current)return;completedRef.current=true;onCompleteRef.current();
+      if(completedRef.current||hold!==null)return;
+      const sig=sigRef.current;
+      // 고유 연출: 착지 + 효과 시각(hit)까지 기다렸다가 끝낸다.
+      if(sig&&!sig.skipped&&sig.landedAt){
+        const at=sig.run.hitAt();
+        // 결과를 기다리는 중이면 잠깐 뒤 다시 본다(최대 대기는 연출 쪽이 0.45초로 묶어 둠)
+        const wait=at===null?50:at-performance.now();
+        if(wait>16){hold=window.setTimeout(()=>{hold=null;finish();},wait);return;}
+      }
+      finishNow();
     };
     const land=()=>{
       if(landedRef.current||document.hidden)return;
       landedRef.current=true;setLanded(true);onLandRef.current?.(animation.card.instanceId);
+      if(sigRef.current){
+        sigRef.current.landedAt=performance.now();sigRef.current.run.land();
+        // 효과 시각이 정해지면 그 순간 정확히 끝낸다(카드의 남은 움직임을 기다리지 않는다) → 파괴·숫자가 '쾅'과 같이 나온다.
+        const arm=()=>{const at=sigRef.current?.run.hitAt();if(at===undefined)return;if(at===null){armTimer=window.setTimeout(arm,30);return;}armTimer=window.setTimeout(finishNow,Math.max(0,at-performance.now()));};
+        arm();
+      }
       const x=targetLeft+source.width*targetScale/2,y=targetTop+source.height*targetScale/2;
       // Dust rolls out from under the card; heavier cards throw more of it.
-      if(arrival&&!reduced){
+      if(arrival&&!reduced&&!signature){
         const w=source.width*targetScale,h=source.height*targetScale;
         const blasted=spawnArrivalBlast({x,y,width:w,height:h,kind:arrival})!==ARRIVAL_SKIPPED;
         // A champion hits hard enough to crack the floor around its slot. (같은 순간 두 번째 카드부터는 생략: 렉 방지)
@@ -174,7 +208,8 @@ export function CardPlayAnimation({
       if(!accepted&&screenRef.current.isActive())return;
       const file=impactRank(profile)>=4?'very-heavy':impactRank(profile)>=3?'heavy':impactRank(profile)>=2?'normal':'light';
       const priority=profile.rarity==='CHAMPION'?8:profile.rarity==='LEGENDARY'?7:impactRank(profile)>=3?6:4;
-      if(arrival){
+      if(signature){/* 고유 연출이 착지 소리를 낸다 */}
+      else if(arrival){
         audioManager.playImpactOverlay(`${import.meta.env.BASE_URL}sfx/${arrival.toLowerCase()}-slam.wav`,arrival==='CHAMPION'?82:78,priority);
         audioManager.duckForPresentation(.45,1400);
       }else audioManager.playImpactOverlay(`${import.meta.env.BASE_URL}sfx/impact-${file}.wav`,impactRank(profile)>=3?65:36,priority);
@@ -225,10 +260,12 @@ export function CardPlayAnimation({
     setReading(false);
     const readTimer=animation.kind==='TECHNIQUE'?window.setTimeout(()=>{setReading(true);readableRef.current?.();},Math.min(360,duration)):null;
     const fallback=window.setTimeout(finish,animation.kind==='TECHNIQUE'?duration:duration+120);
-    const resized=()=>{if(animation.kind==='WRESTLER')finish();};
-    const hidden=()=>{if(document.hidden)finish();};
+    // 고유 연출이 어떤 이유로든 멈추면 4.5초 뒤 강제로 끝낸다(입력이 막힌 채 남지 않게).
+    const sigSafety=signature?window.setTimeout(finishNow,duration+4500):null;
+    const resized=()=>{if(animation.kind==='WRESTLER')finishNow();};
+    const hidden=()=>{if(document.hidden)finishNow();};
     window.addEventListener('resize',resized);document.addEventListener('visibilitychange',hidden);
-    return()=>{clearTimeout(fallback);if(burnTimer!==null)clearTimeout(burnTimer);if(finisherRiser!==null)clearTimeout(finisherRiser);finisherTremor?.cancel();clearFinisher();burn?.cancel();cardRef.current?.classList.remove('ko-spell-burning');if(riser!==null)clearTimeout(riser);aura?.cancel();tremor?.cancel();clearBuildup();if(readTimer!==null)clearTimeout(readTimer);if(spellImpact!==null)clearTimeout(spellImpact);cancelAnimationFrame(frame);shadow?.cancel();if(motion){motion.onfinish=null;motion.cancel();}window.removeEventListener('resize',resized);document.removeEventListener('visibilitychange',hidden);};
+    return()=>{clearTimeout(fallback);if(sigSafety!==null)clearTimeout(sigSafety);if(hold!==null)clearTimeout(hold);if(armTimer!==null)clearTimeout(armTimer);sigRef.current?.run.release();if(burnTimer!==null)clearTimeout(burnTimer);if(finisherRiser!==null)clearTimeout(finisherRiser);finisherTremor?.cancel();clearFinisher();burn?.cancel();cardRef.current?.classList.remove('ko-spell-burning');if(riser!==null)clearTimeout(riser);aura?.cancel();tremor?.cancel();clearBuildup();if(readTimer!==null)clearTimeout(readTimer);if(spellImpact!==null)clearTimeout(spellImpact);cancelAnimationFrame(frame);shadow?.cancel();if(motion){motion.onfinish=null;motion.cancel();}window.removeEventListener('resize',resized);document.removeEventListener('visibilitychange',hidden);};
   },[animation.card.instanceId,occurrenceId,animation.kind,duration,targetLeft,targetTop,targetScale]);
 
   function complete(event: React.AnimationEvent<HTMLDivElement>) {
@@ -236,6 +273,7 @@ export function CardPlayAnimation({
     if (event.target !== event.currentTarget ||
         !['ko-card-play-wrestler','ko-cinematic-card-reduced'].includes(event.animationName)) return;
     if (completedRef.current) return;
+    if (sigRef.current) return; // 고유 연출은 효과 시각까지 기다린 뒤 끝난다
     completedRef.current = true;
     onCompleteRef.current();
   }
