@@ -680,11 +680,6 @@ const entries = {
             }
           }
         ]
-      },
-      {
-        "trigger": "SELF_ENTERED",
-        "effects": [],
-        "silenceZeroAttackEnemies": true
       }
     ],
     "effectId": "STRUCTURED_EFFECTS_V1",

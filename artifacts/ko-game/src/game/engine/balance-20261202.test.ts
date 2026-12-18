@@ -112,10 +112,11 @@ test('Madokawa adds incoming champion damage in enemy and self effect paths',()=
  // Allied wrestler damage gains +1 outgoing as well as +1 incoming.
  assert.equal(self.players[0].health,hp-4);
 });
-test('Purple Rain field listener silences an enemy whose attack falls to zero later',()=>{
+// 대표님 확정: 퍼플레인의 침묵은 등장 효과이며 지속 판정이 아니다.
+test('Purple Rain does not silence an enemy whose attack falls to zero after entry',()=>{
  const {s,source}=setup('퍼플레인');s.players[1].board[0]={...generateCardInstance(unit,{instanceId:'later'}),boardSlot:0};
  const n=applyEffect(s,'player-1',source,{type:'STRUCTURED',action:'BUFF',target:{zone:'BOARD',owner:'ENEMY',selection:'ALL',count:4},values:{attack:-3}});
- assert.equal(n.players[1].board[0]!.isSilenced,true);assert.equal(n.players[1].board[0]!.isStunned,false);
+ assert.equal(n.players[1].board[0]!.currentAttack,0);assert.notEqual(n.players[1].board[0]!.isSilenced,true);assert.equal(n.players[1].board[0]!.isStunned,false);
 });
 test('Lord leaves the slot empty when only the returned instance qualifies after a cost reset',()=>{
  const {s,source}=setup('로드');s.players[0].board[1]={...generateCardInstance(unit,{instanceId:'return'}),currentCost:5,boardSlot:1};

@@ -123,7 +123,6 @@ export type CardAbility =
           maximumDamagePerHit?:number;
           waiveUpgradeCost?:boolean;
           silencedSourceDamageReduction?:number;
-          silenceZeroAttackEnemies?:boolean;
           incomingDamageAura?:{amount:number;includeChampion:boolean};
           incomingWantedDamageAura?:number;
           invulnerableWhileOtherAllyTag?:string;
