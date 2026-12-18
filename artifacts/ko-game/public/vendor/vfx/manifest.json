@@ -159,5 +159,40 @@
   "rows": 1,
   "frames": 1,
   "blend": "add"
+ },
+ "spike-blood": {
+  "file": "spike-blood.webp",
+  "cols": 1,
+  "rows": 1,
+  "frames": 1,
+  "blend": "add"
+ },
+ "airburst-blood": {
+  "file": "airburst-blood.webp",
+  "cols": 8,
+  "rows": 2,
+  "frames": 16,
+  "blend": "add"
+ },
+ "aura-blood": {
+  "file": "aura-blood.webp",
+  "cols": 8,
+  "rows": 8,
+  "frames": 64,
+  "blend": "add"
+ },
+ "ring-blood": {
+  "file": "ring-blood.webp",
+  "cols": 8,
+  "rows": 4,
+  "frames": 32,
+  "blend": "add"
+ },
+ "plume-blood": {
+  "file": "plume-blood.webp",
+  "cols": 8,
+  "rows": 1,
+  "frames": 8,
+  "blend": "normal"
  }
 }

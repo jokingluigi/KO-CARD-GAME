@@ -190,5 +190,15 @@ def crown_brand(size=512):
 
 save('crown-brand', crown_brand(), blend='add', max_side=512)
 
+# ── 벨모르트 등장용(검붉은) ──
+save('spike-blood', additive_from_alpha(load(f'{E}/01_Pierre02/Texture/Burst_1.png'), [(0, (0, 0, 0)), (0.5, BLOOD), (0.85, BLOOD_MID), (1, (226, 96, 72))]), blend='add', max_side=256)
+air = load(f'{O}/16_frames/vfx_sequence_x16_impact_air_1.png')  # 8x2
+save('airburst-blood', grade(air, [(0, (0, 0, 0)), (0.35, BLOOD_DEEP), (0.7, BLOOD_MID), (1, (240, 170, 140))]), 8, 2, blend='add')
+aura = load(f'{O}/64_frames/vfx_sequence_x64_chaos.png')  # 8x8
+save('aura-blood', grade(aura, [(0, (0, 0, 0)), (0.35, BLOOD_DEEP), (0.7, BLOOD), (1, BLOOD_HI)]), 8, 8, blend='add')
+ring = load(f'{O}/32_frames/vfx_sequence_x32_chaos_2.png')  # 8x4
+save('ring-blood', grade(ring, [(0, (0, 0, 0)), (0.35, BLOOD_DEEP), (0.7, BLOOD_MID), (1, (236, 120, 96))]), 8, 4, blend='add')
+save('plume-blood', grade(dust8, [(0, BLACK), (0.45, BLOOD_DEEP), (0.8, (82, 12, 16)), (1, (150, 50, 44))]), dc, dr, dn, blend='normal')
+
 (OUT / 'manifest.json').write_text(json.dumps(manifest, indent=1, ensure_ascii=False))
 print('done', len(manifest))
