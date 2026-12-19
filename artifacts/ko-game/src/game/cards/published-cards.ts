@@ -5,6 +5,7 @@ import {reviewedDecember2Abilities} from './reviewed-admin-content-20261202';
 import { CARD_TEXT_REVISIONS_20261120 } from './card-text-revisions-20261120';
 import { CARD_TEXT_REVISIONS_20261209 } from './card-text-revisions-20261209';
 import { CARD_TEXT_REVISIONS_20261217 } from './card-text-revisions-20261217';
+import { CARD_TEXT_REVISIONS_20261219 } from './card-text-revisions-20261219';
 
 // 표시용 글 정리 묶음(최신 먼저). 글이 정리된 문장이면, 효과는 정리 전에 검토된 문장으로 푼다.
 const CARD_TEXT_REVISION_SETS: readonly Readonly<Record<string, { from: string; to: string }>>[] = [CARD_TEXT_REVISIONS_20261209, CARD_TEXT_REVISIONS_20261120];
@@ -255,6 +256,13 @@ function normalizeAnywhereTargets<T>(value: T): T {
 }
 
 export function cardRecordToDefinition(card: PublishedCardRecord): CardDefinition {
+  // ‘지속:’은 새 판정이 아니라 필드 조건의 줄임말이다. 정확히 변환한 글만 원래 경로로 해석한다.
+  // 특히 기사 능력은 천사가 아니라 임명받은 선수에게 속하며, 기존 효과·저장 설정을 유지한다.
+  const sustained = CARD_TEXT_REVISIONS_20261219[card.id];
+  if (sustained && card.text === sustained.to) {
+    const definition = cardRecordToDefinition({ ...card, text: sustained.from });
+    return { ...definition, rulesText: card.text, ...('text' in definition ? { text: card.text } : {}) } as CardDefinition;
+  }
   // 아군 전용으로 확정한 범위와 게임 내 설명을 함께 바꾼다. 운영 원본의 새 효과는 보존한다.
   const latestWording = reviewedDecember18Wording(card);
   if (latestWording !== undefined && latestWording !== card.text) return cardRecordToDefinition({ ...card, text: latestWording });
