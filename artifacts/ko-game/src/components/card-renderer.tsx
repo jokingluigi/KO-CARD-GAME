@@ -4,7 +4,7 @@ import { CARD_RARITY_LABELS } from "@/game/cards/types";
 import "./card-foil.css";
 import {FittedCardName} from "./fitted-card-name";
 import {frameWindowsFromImage,type DetectedFrameWindows} from "@/lib/card-frame-windows";
-import {cardFrameSource} from "@/lib/card-frame-source";
+import {cardFrameSource,cardFrameRetrySource} from "@/lib/card-frame-source";
 import {cardSilenceProtection} from '../lib/card-protection-display';
 import {SILENCE_IMMUNITY_DESCRIPTION} from './silence-immunity-notice';
 import {getCardDefinition,getCardDefinitionByName} from '../game/cards/test-cards';
@@ -38,14 +38,6 @@ import {
   type CardFrameCardType,
   type CardFrameDefinition,
 } from "../lib/card-frames-client";
-
-const frameAssetNames: Partial<Record<CardRarity, string>> = {
-  NORMAL: "card-frame-normal.webp",
-  // Temporary base artwork; the rarity badge distinguishes EPIC.
-  EPIC: "card-frame-normal.webp",
-  LEGENDARY: "card-frame-legendary.webp",
-  CHAMPION: "card-frame-champion.webp",
-};
 
 const rarityBadgeColors: Record<CardRarity, string> = {
   NORMAL: "bg-neutral-900 text-neutral-200",
@@ -86,58 +78,16 @@ type FrameLayout = {
   };
 };
 
-// These coordinates are percentages of the 1060x1484 source frames. The
-// values are based on the actual transparent openings in each PNG, not on
-// the card's rendered pixel size.
-const frameLayouts: Record<CardRarity, FrameLayout> = {
-  NORMAL: {
-    scale: 1.1,
-    name: { left: 26, right: 12, top: 7.2, height: 5.6 },
-    cost: { centerX: 13.68, centerY: 10.04, size: 14 },
-    rules: { left: 20, right: 20, top: 70.5, bottom: 13.5 },
-    attack: { centerX: 12.26, centerY: 86.52, size: 14 },
-    health: { centerX: 87.66, centerY: 86.52, size: 14 },
-  },
-  EPIC: {
-    scale: 1.1, name: { left: 26, right: 12, top: 7.2, height: 5.6 },
-    cost: { centerX: 13.68, centerY: 10.04, size: 14 },
-    rules: { left: 20, right: 20, top: 70.5, bottom: 13.5 },
-    attack: { centerX: 12.26, centerY: 86.52, size: 14 },
-    health: { centerX: 87.66, centerY: 86.52, size: 14 },
-  },
-  LEGENDARY: {
-    scale: 1.1,
-    name: { left: 26, right: 13, top: 8.5, height: 5.2 },
-    cost: { centerX: 12.74, centerY: 10.85, size: 14 },
-    rules: { left: 21, right: 21, top: 64, bottom: 14 },
-    attack: { centerX: 12.64, centerY: 85.45, size: 14 },
-    health: { centerX: 85.75, centerY: 85.45, size: 14 },
-  },
-  // Crown and lower description plate have different bounds on the champion frame.
-  CHAMPION: {
-    scale: 1.1,
-    name: { left: 26, right: 18, top: 10.5, height: 4.4 },
-    cost: { centerX: 13.2, centerY: 11.51, size: 14 },
-    rules: { left: 21, right: 21, top: 69, bottom: 15 },
-    attack: { centerX: 13.1, centerY: 84.13, size: 14 },
-    health: { centerX: 86.58, centerY: 84.12, size: 14 },
-  },
-  TOKEN: {
-    scale: 1.1,
-    name: { left: 26, right: 12, top: 7.2, height: 5.6 },
-    cost: { centerX: 13.68, centerY: 10.04, size: 14 },
-    rules: { left: 20, right: 20, top: 70.5, bottom: 13.5 },
-    attack: { centerX: 12.26, centerY: 86.52, size: 14 },
-    health: { centerX: 87.66, centerY: 86.52, size: 14 },
-  },
+// 등록 이미지의 좌표를 아직 읽지 못했을 때 카드 정보를 배치하는 안전 영역이다.
+// 다른 프레임 그림을 선택하는 용도로 쓰지 않는다.
+const UNMEASURED_FRAME_LAYOUT: FrameLayout = {
+  scale: 1.1,
+  name: { left: 26, right: 12, top: 7.5, height: 4.8 },
+  cost: { centerX: 15, centerY: 10.2, size: 14 },
+  rules: { left: 20, right: 20, top: 74, bottom: 12 },
+  attack: { centerX: 12, centerY: 89, size: 13 },
+  health: { centerX: 88, centerY: 89, size: 13 },
 };
-
-function frameAssetUrl(rarity: CardRarity) {
-  const fileName = frameAssetNames[rarity];
-  return fileName
-    ? `${import.meta.env.BASE_URL.replace(/\/$/, "")}/assets/${fileName}`
-    : null;
-}
 
 function scalePercent(value: number, scale: number, offset = 0): number {
   return 50 + (value - 50) * scale + offset;
@@ -282,29 +232,33 @@ export function CardRenderer({
     ? "CHAMPION"
     : normalizeCardRarityForType(cardType, rarity, { isChampionToken });
   const normalizedCardType = cardType ?? "WRESTLER";
-  // Every rarity uses the coordinates of its own bundled artwork.
-  const layoutRarity = normalizedRarity === "TOKEN" ? "NORMAL" : normalizedRarity;
   const remoteFrame = useCardFrameDefinition(normalizedCardType, normalizedRarity);
   const frameSettings = frameOverride?.enabled === false
     ? null
     : frameOverride
       ? { ...remoteFrame, ...frameOverride }
       : remoteFrame;
-  const baseFrameLayout = frameLayouts[layoutRarity];
-  const [detectedFrame,setDetectedFrame]=useState<{src:string;windows:DetectedFrameWindows}|null>(null);
+  const baseFrameLayout = UNMEASURED_FRAME_LAYOUT;
+  const [detectedFrame,setDetectedFrame]=useState<{src:string;windows:DetectedFrameWindows|null}|null>(null);
   const frameScale = frameSettings?.frameScale ?? baseFrameLayout.scale;
   const frameOffsetX = frameSettings?.frameOffsetX ?? 0;
   const frameOffsetY = frameSettings?.frameOffsetY ?? 0;
-  const bundledFrameUrl = frameAssetUrl(layoutRarity);
-  const [frameFailed, setFrameFailed] = useState(false);
+  const [frameError,setFrameError] = useState(false);
+  const [frameAttempt,setFrameAttempt] = useState(0);
   useEffect(() => {
-    setFrameFailed(false);
+    setFrameError(false);setFrameAttempt(0);
   }, [frameSettings?.frameUrl, normalizedCardType, normalizedRarity]);
-  const registeredFrameUrl = cardFrameSource(frameSettings?.frameUrl, import.meta.env.BASE_URL);
-  const frameUrl = frameFailed ? bundledFrameUrl : registeredFrameUrl ?? bundledFrameUrl;
-  const windows=registeredFrameUrl && detectedFrame?.src===frameUrl ? detectedFrame.windows : null;
-  const customFrame = Boolean(registeredFrameUrl && !frameFailed);
-  const framePending = customFrame && !windows;
+  const frameUrl = cardFrameSource(frameSettings?.frameUrl, import.meta.env.BASE_URL);
+  const renderedFrameUrl = frameUrl ? cardFrameRetrySource(frameUrl,frameAttempt) : null;
+  const measuredFrame = detectedFrame?.src===frameUrl ? detectedFrame : null;
+  const windows=measuredFrame?.windows??null;
+  const framePending = Boolean(frameUrl && !frameError && !measuredFrame);
+  const frameInfoNeedsBacking = !windows || frameError;
+  useEffect(()=>{
+    if(!frameUrl||!frameError||frameAttempt>=2)return;
+    const timer=window.setTimeout(()=>setFrameAttempt(attempt=>attempt+1),500*(frameAttempt+1));
+    return()=>window.clearTimeout(timer);
+  },[frameUrl,frameError,frameAttempt]);
   const frameLayout=windows?{...baseFrameLayout,...windows}:baseFrameLayout;
   const artCutout=windows?.opaqueArtWindow;
   const cutout=artCutout?`polygon(evenodd,0% 0%,100% 0%,100% 100%,0% 100%,0% 0%,${artCutout.left}% ${artCutout.top}%,${100-artCutout.right}% ${artCutout.top}%,${100-artCutout.right}% ${100-artCutout.bottom}%,${artCutout.left}% ${100-artCutout.bottom}%,${artCutout.left}% ${artCutout.top}%)`:undefined;
@@ -433,7 +387,8 @@ export function CardRenderer({
       className={`ko-card-depth relative aspect-[1060/1484] overflow-visible select-none ${className}`}
       data-rarity={normalizedRarity}
       data-card-type={cardType}
-      data-frame-layout={framePending?"pending":windows?"registered":"default"}
+      data-frame-layout={framePending?"pending":!frameUrl||frameError?"unframed":windows?"registered":"unmeasured"}
+      data-frame-retries={frameAttempt}
       data-card-definition={cardId}
       data-kfx={fieldFx ? ([...keywordBadges, ...(messenger ? [`MSG_${messenger}`] : [])].join(" ") || " ") : undefined}
       onPointerDownCapture={event=>rememberCardOrigin(event.currentTarget)}
@@ -466,20 +421,15 @@ export function CardRenderer({
           onPositionChange={onImagePositionChange}
         />
 
-        {!frameUrl && (
-          <div className="pointer-events-none absolute inset-0 z-10" />
-        )}
-        {frameUrl && (
+        {renderedFrameUrl && (
           <img
-            src={frameUrl}
+            key={renderedFrameUrl}
+            src={renderedFrameUrl}
             onLoad={e=>{
-              if(e.currentTarget.currentSrc&&e.currentTarget.currentSrc!==new URL(frameUrl,document.baseURI).href)return;
-              if(registeredFrameUrl&&!frameFailed){
-                const windows=frameWindowsFromImage(e.currentTarget);
-                if(windows?.rules)setDetectedFrame({src:frameUrl,windows});
-                // 위치를 읽지 못한 등록 이미지에 다른 프레임의 좌표를 겹치지 않는다.
-                else setFrameFailed(true);
-              }
+              if(e.currentTarget.currentSrc&&e.currentTarget.currentSrc!==new URL(renderedFrameUrl,document.baseURI).href)return;
+              const measured=frameWindowsFromImage(e.currentTarget);
+              setDetectedFrame({src:frameUrl??renderedFrameUrl,windows:measured?.rules?measured:null});
+              setFrameError(false);
             }}
             alt=""
             aria-hidden="true"
@@ -488,6 +438,7 @@ export function CardRenderer({
               transform: `translate(${frameOffsetX}%, ${frameOffsetY}%) scale(${frameScale})`,
               clipPath:cutout,
               transformOrigin: "center",
+              visibility: frameError ? "hidden" : undefined,
               filter:
                 highlight === "selected"
                   ? "drop-shadow(0 0 5px rgba(250, 204, 21, 0.95)) drop-shadow(0 0 12px rgba(250, 204, 21, 0.65))"
@@ -497,7 +448,7 @@ export function CardRenderer({
                       ? "drop-shadow(0 0 5px rgba(96, 165, 250, 0.95)) drop-shadow(0 0 12px rgba(59, 130, 246, 0.65))"
                       : undefined,
             }}
-            onError={() => setFrameFailed(true)}
+            onError={() => setFrameError(true)}
             draggable={false}
           />
         )}
@@ -513,7 +464,8 @@ export function CardRenderer({
               right: `${scaleInset(frameLayout.name.right, frameScale, frameOffsetX)}%`,
               top: `${scalePercent(frameLayout.name.top, frameScale, frameOffsetY)}%`,
               height: `${scaleSize(frameLayout.name.height, frameScale)}%`,
-              color: !customFrame && layoutRarity === "LEGENDARY" ? "#21180a" : "#ffffff",
+              color: "#ffffff",
+              backgroundColor: frameInfoNeedsBacking ? "#0a0a0a" : undefined,
             }}
           >
             <FittedCardName text={name || "카드 이름"} className={`font-black leading-tight drop-shadow-[0_1px_2px_rgba(0,0,0,0.95)] ${nameClass}`}/>
@@ -529,14 +481,14 @@ export function CardRenderer({
               width: `${scaleSize(frameLayout.cost.size, frameScale)}%`,
             }}
           >
-            <span data-card-stat="cost" data-tone={statTones?.cost}><MotionNumber className={statClass} value={cost} /></span>
+            <span data-card-stat="cost" data-tone={statTones?.cost} style={{backgroundColor:frameInfoNeedsBacking?'#0a0a0a':undefined}}><MotionNumber className={statClass} value={cost} /></span>
           </div>
         )}
 
         {showRules && (
           <div data-card-rules data-card-rules-window
             className={`ko-card-rules-window absolute z-20 flex justify-center px-[5%] text-center text-neutral-100 ${fullRules ? "pointer-events-auto items-start overflow-y-auto overflow-x-hidden" : "pointer-events-none items-center overflow-hidden"} ${fitRules ? "py-0" : "py-[1%]"}`}
-            tabIndex={fullRules && !framePending ? 0 : undefined}
+            tabIndex={fullRules ? 0 : undefined}
             role={fullRules ? "region" : undefined}
             aria-label={fullRules ? `${name} 카드 효과, 긴 설명은 스크롤해서 읽을 수 있습니다` : undefined}
             onPointerDown={fullRules ? e=>e.stopPropagation() : undefined}
@@ -557,8 +509,7 @@ export function CardRenderer({
               right: `${scaleInset(frameLayout.rules.right, frameScale, frameOffsetX)}%`,
               top: `${scalePercent(frameLayout.rules.top, frameScale, frameOffsetY)}%`,
               bottom: `${scaleInset(frameLayout.rules.bottom, frameScale, frameOffsetY)}%`,
-              color: !customFrame && layoutRarity === "LEGENDARY" ? "#21180a" : undefined,
-              visibility: framePending ? "hidden" : undefined,
+              backgroundColor: frameInfoNeedsBacking ? "#0a0a0a" : undefined,
             }}
           >
             {size === "hand" && <span className="ko-hand-rules-tags" aria-hidden="true">{(() => { const line = handTagLine(displayRulesText); return line ? <i>{line}</i> : <i data-plain>{displayRulesText.trim() ? (cardType === "TECHNIQUE" ? "기술" : "효과") : "효과 없음"}</i>; })()}</span>}
@@ -584,7 +535,7 @@ export function CardRenderer({
                 width: `${scaleSize(frameLayout.attack.size, frameScale)}%`,
               }}
             >
-            <span data-card-stat="attack" data-tone={statTones?.attack}><MotionNumber className={`${statClass} text-amber-300`} value={attack} /></span>
+            <span data-card-stat="attack" data-tone={statTones?.attack} style={{backgroundColor:frameInfoNeedsBacking?'#0a0a0a':undefined}}><MotionNumber className={`${statClass} text-amber-300`} value={attack} /></span>
             </div>
             <div
               className="pointer-events-none absolute z-20 flex aspect-square -translate-x-1/2 -translate-y-1/2 items-center justify-center font-display font-black text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.95)]"
@@ -594,7 +545,7 @@ export function CardRenderer({
                 width: `${scaleSize(frameLayout.health.size, frameScale)}%`,
               }}
             >
-              <span data-card-stat="health" data-tone={statTones?.health}><MotionNumber className={`${statClass} text-red-400`} value={health} /></span>
+              <span data-card-stat="health" data-tone={statTones?.health} style={{backgroundColor:frameInfoNeedsBacking?'#0a0a0a':undefined}}><MotionNumber className={`${statClass} text-red-400`} value={health} /></span>
             </div>
           </>
         )}

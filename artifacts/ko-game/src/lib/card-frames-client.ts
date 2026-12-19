@@ -42,7 +42,7 @@ async function loadCardFrames() {
       notify();
     }
   } catch {
-    // The bundled frame is the intentional offline and server-error fallback.
+    // 마지막으로 읽은 등록 설정을 유지한다. 다른 디자인의 예비 이미지는 사용하지 않는다.
   } finally {
     loading = null;
   }

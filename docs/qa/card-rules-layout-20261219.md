@@ -69,6 +69,10 @@ node --import ./docs/qa/checkpoints/20261006/qa-loader.mjs \
 - 최종 화면과 결과 JSON은 `final-relative`, `final-absolute`, `final-unreadable`, `final-offline` 하위 폴더에 저장한다.
 - [수정 후 모바일](</workspace/outputs/card-rules-layout-20261219/final-absolute/after-도적왕 브리간다-390.png>) · [수정 후 PC](</workspace/outputs/card-rules-layout-20261219/final-relative/after-카르자엘, 파괴의 천사-1440.png>)
 
+## 후속 변경
+
+아래와 본문의 기본 프레임 복귀 동작은 이후 사용자 요청으로 제거했다. 현재는 등록 이미지만 사용하며, 예비 파일도 삭제했다. 최신 동작과 검증은 [예비 카드 프레임 제거](remove-frame-backup-20261219.md)를 따른다. 본문의 32개 사례는 당시 구현에 대한 기록이다.
+
 ## 미검증·배포
 
 실제 Safari/Firefox·휴대폰 단말 및 모든 사용자 등록 프레임은 검사하지 않았다. UI 조작은 Chromium과 모바일 에뮬레이션 기준이다. 등록 이미지의 픽셀 판독이 불가능한 경우에는 기본 디자인이 표시되는 제한이 있다.
