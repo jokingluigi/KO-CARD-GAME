@@ -47,13 +47,17 @@ export function TutorialRewardsPanel({accountId,proof}:{accountId?:string;proof?
   const run=async()=>{
    try{
     let next=checkedStatus(await requestJson<Status>(root+'/status',{}, {label:'튜토리얼 보상 확인'}));
+    // 조회 중 화면·계정이 바뀌면 이전 기록으로 새 로그인 계정에 청구하지 않는다.
+    if(!active)return;
     rememberClaims(accountId,next);
     const proofs=proof?[proof]:recover?pendingProofs(accountId):[];
     for(const p of proofs){
+     if(!active)return;
      if(!next.lessons.some(l=>l.id===p.lessonId&&l.claimed)){
       const result=await settleProof(accountId,p,attempt>0);
       next=checkedStatus(result.status);
      }
+     if(!active)return;
      try{localStorage.removeItem(key(accountId,p.lessonId));}catch{}
     }
     // Known server receipts supersede a lost browser response after reopening.
