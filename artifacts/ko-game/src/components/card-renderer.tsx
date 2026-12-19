@@ -4,6 +4,7 @@ import { CARD_RARITY_LABELS } from "@/game/cards/types";
 import "./card-foil.css";
 import {FittedCardName} from "./fitted-card-name";
 import {frameWindowsFromImage,type DetectedFrameWindows} from "@/lib/card-frame-windows";
+import {cardFrameSource} from "@/lib/card-frame-source";
 import {cardSilenceProtection} from '../lib/card-protection-display';
 import {SILENCE_IMMUNITY_DESCRIPTION} from './silence-immunity-notice';
 import {getCardDefinition,getCardDefinitionByName} from '../game/cards/test-cards';
@@ -299,8 +300,11 @@ export function CardRenderer({
   useEffect(() => {
     setFrameFailed(false);
   }, [frameSettings?.frameUrl, normalizedCardType, normalizedRarity]);
-  const frameUrl = frameFailed ? bundledFrameUrl : frameSettings?.frameUrl ?? bundledFrameUrl;
-  const windows=frameSettings?.frameUrl && detectedFrame?.src===frameUrl ? detectedFrame.windows : null;
+  const registeredFrameUrl = cardFrameSource(frameSettings?.frameUrl, import.meta.env.BASE_URL);
+  const frameUrl = frameFailed ? bundledFrameUrl : registeredFrameUrl ?? bundledFrameUrl;
+  const windows=registeredFrameUrl && detectedFrame?.src===frameUrl ? detectedFrame.windows : null;
+  const customFrame = Boolean(registeredFrameUrl && !frameFailed);
+  const framePending = customFrame && !windows;
   const frameLayout=windows?{...baseFrameLayout,...windows}:baseFrameLayout;
   const artCutout=windows?.opaqueArtWindow;
   const cutout=artCutout?`polygon(evenodd,0% 0%,100% 0%,100% 100%,0% 100%,0% 0%,${artCutout.left}% ${artCutout.top}%,${100-artCutout.right}% ${artCutout.top}%,${100-artCutout.right}% ${100-artCutout.bottom}%,${artCutout.left}% ${100-artCutout.bottom}%,${artCutout.left}% ${artCutout.top}%)`:undefined;
@@ -429,7 +433,7 @@ export function CardRenderer({
       className={`ko-card-depth relative aspect-[1060/1484] overflow-visible select-none ${className}`}
       data-rarity={normalizedRarity}
       data-card-type={cardType}
-      data-frame-layout={windows?"registered":"default"}
+      data-frame-layout={framePending?"pending":windows?"registered":"default"}
       data-card-definition={cardId}
       data-kfx={fieldFx ? ([...keywordBadges, ...(messenger ? [`MSG_${messenger}`] : [])].join(" ") || " ") : undefined}
       onPointerDownCapture={event=>rememberCardOrigin(event.currentTarget)}
@@ -468,7 +472,15 @@ export function CardRenderer({
         {frameUrl && (
           <img
             src={frameUrl}
-            onLoad={e=>{if(e.currentTarget.currentSrc&&e.currentTarget.currentSrc!==new URL(frameUrl,document.baseURI).href)return;if(frameSettings?.frameUrl&&!frameFailed){const windows=frameWindowsFromImage(e.currentTarget);if(windows)setDetectedFrame({src:frameUrl,windows});}}}
+            onLoad={e=>{
+              if(e.currentTarget.currentSrc&&e.currentTarget.currentSrc!==new URL(frameUrl,document.baseURI).href)return;
+              if(registeredFrameUrl&&!frameFailed){
+                const windows=frameWindowsFromImage(e.currentTarget);
+                if(windows?.rules)setDetectedFrame({src:frameUrl,windows});
+                // 위치를 읽지 못한 등록 이미지에 다른 프레임의 좌표를 겹치지 않는다.
+                else setFrameFailed(true);
+              }
+            }}
             alt=""
             aria-hidden="true"
             className="ko-card-frame pointer-events-none absolute inset-0 z-10 h-full w-full"
@@ -501,7 +513,7 @@ export function CardRenderer({
               right: `${scaleInset(frameLayout.name.right, frameScale, frameOffsetX)}%`,
               top: `${scalePercent(frameLayout.name.top, frameScale, frameOffsetY)}%`,
               height: `${scaleSize(frameLayout.name.height, frameScale)}%`,
-              color: !frameSettings?.frameUrl && layoutRarity === "LEGENDARY" ? "#21180a" : "#ffffff",
+              color: !customFrame && layoutRarity === "LEGENDARY" ? "#21180a" : "#ffffff",
             }}
           >
             <FittedCardName text={name || "카드 이름"} className={`font-black leading-tight drop-shadow-[0_1px_2px_rgba(0,0,0,0.95)] ${nameClass}`}/>
@@ -522,16 +534,31 @@ export function CardRenderer({
         )}
 
         {showRules && (
-          <div data-card-rules
-            className={`absolute z-20 flex justify-center px-[5%] text-center text-neutral-100 ${fullRules ? "pointer-events-auto items-start overflow-y-auto" : "pointer-events-none items-center overflow-hidden"} ${fitRules ? "py-0" : "py-[1%]"}`}
+          <div data-card-rules data-card-rules-window
+            className={`ko-card-rules-window absolute z-20 flex justify-center px-[5%] text-center text-neutral-100 ${fullRules ? "pointer-events-auto items-start overflow-y-auto overflow-x-hidden" : "pointer-events-none items-center overflow-hidden"} ${fitRules ? "py-0" : "py-[1%]"}`}
+            tabIndex={fullRules && !framePending ? 0 : undefined}
+            role={fullRules ? "region" : undefined}
+            aria-label={fullRules ? `${name} 카드 효과, 긴 설명은 스크롤해서 읽을 수 있습니다` : undefined}
             onPointerDown={fullRules ? e=>e.stopPropagation() : undefined}
             onClick={fullRules ? e=>e.stopPropagation() : undefined}
+            onKeyDown={fullRules ? e=>{
+              if(!['ArrowUp','ArrowDown','PageUp','PageDown','Home','End',' '].includes(e.key))return;
+              e.stopPropagation();
+              const box=e.currentTarget;
+              if(box.scrollHeight<=box.clientHeight)return;
+              // End·PageDown이 카드 설명과 바깥 상세창을 동시에 이동시키지 않게 한다.
+              e.preventDefault();
+              if(e.key==='Home')box.scrollTop=0;
+              else if(e.key==='End')box.scrollTop=box.scrollHeight;
+              else box.scrollTop+=(e.key==='ArrowUp'?-32:e.key==='ArrowDown'?32:e.key==='PageUp'||(e.key===' '&&e.shiftKey)?-box.clientHeight:box.clientHeight);
+            } : undefined}
             style={{
               left: `${scalePercent(frameLayout.rules.left, frameScale, frameOffsetX)}%`,
               right: `${scaleInset(frameLayout.rules.right, frameScale, frameOffsetX)}%`,
               top: `${scalePercent(frameLayout.rules.top, frameScale, frameOffsetY)}%`,
               bottom: `${scaleInset(frameLayout.rules.bottom, frameScale, frameOffsetY)}%`,
-              color: !frameSettings?.frameUrl && layoutRarity === "LEGENDARY" ? "#21180a" : undefined,
+              color: !customFrame && layoutRarity === "LEGENDARY" ? "#21180a" : undefined,
+              visibility: framePending ? "hidden" : undefined,
             }}
           >
             {size === "hand" && <span className="ko-hand-rules-tags" aria-hidden="true">{(() => { const line = handTagLine(displayRulesText); return line ? <i>{line}</i> : <i data-plain>{displayRulesText.trim() ? (cardType === "TECHNIQUE" ? "기술" : "효과") : "효과 없음"}</i>; })()}</span>}

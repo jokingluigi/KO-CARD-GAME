@@ -85,6 +85,7 @@ function FittedCardRulesView({
       candidate = 0,
       chosen = 0,
       resolved = false,
+      scrollable = false,
       cacheKey = "";
     let properties: string[] = [];
     let probe: HTMLSpanElement | null = null;
@@ -133,7 +134,7 @@ function FittedCardRulesView({
         floor = summary
           ? base
           : fitFull
-            ? Math.min(base, 8)
+            ? Math.min(base, 12)
             : Math.min(base, Math.max(11, base * 0.7));
         cacheKey = JSON.stringify([
           text,
@@ -211,8 +212,15 @@ function FittedCardRulesView({
       },
       () => {
         if (changed && !disposed) {
-          lastBox = boxKey;
+          scrollable = fitFull && element.scrollHeight > height + 0.5;
           setNativeClip(!fitFull && element.scrollHeight > height + 0.5);
+        }
+      },
+      () => {
+        if (changed && !disposed) {
+          box.dataset.rulesScrollable = String(scrollable);
+          // 중간에 새 측정으로 취소되면 완료 표시도 확정하지 않는다.
+          lastBox = boxKey;
         }
       },
     );
@@ -234,6 +242,7 @@ function FittedCardRulesView({
       cancelLayoutJob(job);
       observer.disconnect();
       probe?.remove();
+      delete box.dataset.rulesScrollable;
       document.fonts.removeEventListener("loadingdone", fontChanged);
     };
   }, [text, className, fitFull, fitThenClip]);

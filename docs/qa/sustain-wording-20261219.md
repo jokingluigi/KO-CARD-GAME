@@ -42,6 +42,7 @@ node --import ./docs/qa/checkpoints/20261006/qa-loader.mjs \
 - 라이브러리·화면·서버 타입 검사와 양쪽 빌드 통과. 화면 빌드의 기존 큰 청크 경고는 남는다.
 - 화면 검사: 고양이, 나토마토(에스페란사), 도적왕 브리간다, 카르자엘을 390×844(DPR 2·터치)와 1440×900에서 변환 전후 확인한 **16개 사례 통과**. 상세창/페이지 가로 넘침·새 설명 표시·브라우저 예외를 검사했다. 일러스트 디코딩을 기다린 뒤 캡처했다.
 - 긴 카드의 본문이 카드 그림 쪽으로 올라오는 기존 표시 문제는 전후에 모두 존재한다. 이번 글 정리에서 배치·글자 크기를 변경하지 않았다. 상세창의 별도 설명은 스크롤로 읽을 수 있다.
+- **후속 조사 정정:** 위 겹침 화면은 로컬 자료의 절대 프레임 주소 때문에 픽셀 판독이 막혀 잘못된 기본 좌표를 사용한 경우였다. 운영 API와 같은 상대 주소에서는 정상 좌표가 검출됐다. 운영에도 같은 겹침이 있다고 단정한 표현을 정정하며, [후속 원인 조사와 수정](card-rules-layout-20261219.md)에 상세히 기록했다.
 - 자료: `/workspace/outputs/sustain-text-conversion-20261219/`의 `conversion-plan.json`, `definition-comparison.json`, `tests-final.tap`, `browser-results.json`, `frontend-build.log`, `api-build.log`, 전후 PNG.
 - 화면 예시: [모바일 고양이 변환 후](/workspace/outputs/sustain-text-conversion-20261219/after-고양이-390.png), [모바일 기사 상세 설명](</workspace/outputs/sustain-text-conversion-20261219/mobile-text/after-카르자엘, 파괴의 천사-390-text.png>), [PC 기사 변환 후](</workspace/outputs/sustain-text-conversion-20261219/after-카르자엘, 파괴의 천사-1440.png>). 모바일 4개 카드에서는 별도 설명 부분까지 스크롤해 추가 확인했다.
 

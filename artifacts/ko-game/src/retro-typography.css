@@ -74,3 +74,27 @@ html .ko-main-menu__tagline {
   word-break: keep-all;
   overflow-wrap: anywhere;
 }
+.ko-card-rules-window {
+  scrollbar-width: thin;
+  scrollbar-color: #b99a58 #18150f;
+}
+.ko-card-rules-window[role="region"] {
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+}
+.ko-card-rules-window:focus-visible {
+  outline: 2px solid #d8b96b;
+  outline-offset: -2px;
+}
+.ko-card-rules-window[data-rules-scrollable="true"]::after {
+  content: "↕";
+  position: sticky;
+  top: 0;
+  align-self: flex-start;
+  flex: none;
+  width: 12px;
+  margin-right: -12px;
+  color: currentColor;
+  font: bold 12px/1.4 sans-serif;
+  pointer-events: none;
+}
