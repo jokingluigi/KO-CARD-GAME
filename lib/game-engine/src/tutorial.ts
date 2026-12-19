@@ -288,9 +288,9 @@ export function tutorialGoal(id: LessonId, s: GameState, _c: TutorialCatalog, ca
     case "spell": {
       const played = events.some((e) => e.type === "CARD_PLAYED" && e.cardType === "TECHNIQUE");
       return steps([
-        { key: "cancel", title: "대상 고르다 취소하기", focus: "HAND", done: cancelled,
+        { key: "cancel", title: "대상 고르다 취소하기", focus: s.targetingState?.active ? "CANCEL_ACTION" : "HAND", done: cancelled,
           say: "기술 카드는 대상을 고른 뒤에 확정해요. 먼저 고르다가 취소하는 연습을 해 봐요.",
-          hint: "손패의 밀쳐내기를 사용한 뒤, 대상을 누르지 말고 '선택 취소'를 누르세요. 카드와 골드는 그대로예요." },
+          hint: "손패의 밀쳐내기를 사용한 뒤, 대상을 누르지 말고 '사용 취소'를 누르세요. 카드와 골드는 그대로예요." },
         { key: "spell", title: "대상 확정하기", focus: "ENEMY_BOARD", done: played,
           say: "좋아요! 이번엔 끝까지 해 봐요. 상대 선수를 골라 기절시켜요.",
           hint: "다시 밀쳐내기를 사용하고 밝게 표시된 상대 선수를 누르세요." },

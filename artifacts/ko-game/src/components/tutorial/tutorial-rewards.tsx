@@ -71,7 +71,7 @@ export function TutorialRewardsPanel({accountId,proof}:{accountId?:string;proof?
   {!eligible?<p>보상은 로그인한 계정에 한 번씩 지급돼요. 비회원 연습은 보상을 지급하지 않아요.</p>:<>
    {busy&&<p role="status">완료 기록과 팩 지급을 확인하고 있어요…</p>}
    {status&&<>
-    <p role="status">노멀팩 보상 {status.lessons.filter(l=>l.claimed).length}/6 수령 · {status.allClaimed?'확정 챔피언팩 지급 완료':'전체 완료 보상 대기'}</p>
+    <p role="status">노멀팩 보상 {status.lessons.filter(l=>l.claimed).length}/{LESSONS.length} 수령 · {status.allClaimed?'확정 챔피언팩 지급 완료':'전체 완료 보상 대기'}</p>
     <details><summary>항목별 지급 기록</summary><ul>{status.lessons.map(l=><li key={l.id}>{l.title}<span>{l.claimed?'노멀팩 3개 지급 완료':'미수령'}</span></li>)}</ul></details>
     {!status.ready&&<p role="alert">{status.message}</p>}
     {status.lessons.some(l=>l.claimed)&&<Link href="/packs">받은 팩 확인 →</Link>}

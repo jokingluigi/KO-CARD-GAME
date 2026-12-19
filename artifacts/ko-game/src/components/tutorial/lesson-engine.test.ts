@@ -123,6 +123,17 @@ test("⑤ 기술 카드: 취소하면 카드·골드 그대로, 확정하면 기
   assert.equal(s.players[1].board[0]!.isStunned, true);
 });
 
+test("⑤ 대상 선택 중에는 실제 '사용 취소' 버튼을 안내한다", () => {
+  const s = createTutorialLesson(catalog, "spell", "tutorial:cancel-guide");
+  const r = executeAction(s, { type: "BEGIN_TARGETED_ACTION", playerId: self, action: { type: "PLAY_TECHNIQUE", cardInstanceId: hand(s) } });
+  assert.equal(r.success, true);
+  assert.equal(r.state.targetingState?.phase, "PRE_COMMIT");
+  const goal = tutorialGoal("spell", r.state, catalog, false);
+  assert.equal(goal.key, "cancel");
+  assert.equal(goal.focus, "CANCEL_ACTION");
+  assert.match(goal.hint, /사용 취소/);
+});
+
 test("⑥ 액티브: 실제로 써야 완료, 3/4 → 4/3", () => {
   const { s, goal } = play("active", (s) => ({ type: "USE_ACTIVE", playerId: self, cardInstanceId: board(s, 0, 0) }));
   assert.equal(goal.complete, true);

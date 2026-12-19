@@ -149,6 +149,7 @@ const FOCUS_TARGETS: Record<string, string> = {
   OPPONENT: ".ko-opponent-champion",
   ABILITY: ".ko-champion-ability",
   END_TURN: ".ko-turn-end",
+  CANCEL_ACTION: '[data-testid="button-cancel-effect-target"]',
 };
 function focusRect(focus: string): DOMRect | null {
   if (focus === "SLOT_RIGHT") {

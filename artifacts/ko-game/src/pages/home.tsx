@@ -398,11 +398,13 @@ export default function Home({ initialAuthUser }: { initialAuthUser?: AuthUser }
       setPracticeCompleted(readTutorialProgress(authUser!.id));
       const controller=new AbortController();
       const timeout=window.setTimeout(()=>{cancelled=true;controller.abort();setPlayError('연습 데이터를 불러오는 시간이 길어졌어요. 다시 시도해 주세요.');},12000);
-      Promise.all([fetchTutorialCatalog(controller.signal),fetchGameMedia().catch(()=>emptyGameMediaCatalog)]).then(([catalog,media])=>{
+      // 실습 카드는 고정 구성이다. 선택적인 배경·음악을 기다리느라 시작을 막지 않는다.
+      fetchTutorialCatalog(controller.signal).then(catalog=>{
         if(cancelled)return;
         clearTimeout(timeout);
-        setRuntimeCardDefinitions(catalog.cards);setMediaCatalog(media);setPracticeCatalog(catalog);
-      }).catch(()=>{if(!cancelled){clearTimeout(timeout);setPlayError('공개 카드와 챔피언을 불러오지 못했어요. 다시 시도해 주세요.');}});
+        setRuntimeCardDefinitions(catalog.cards);setPracticeCatalog(catalog);
+      }).catch(()=>{if(!cancelled){clearTimeout(timeout);setPlayError('실습 구성을 준비하지 못했어요. 다시 시도해 주세요.');}});
+      void fetchGameMedia({signal:controller.signal}).then(media=>{if(!cancelled)setMediaCatalog(media);}).catch(()=>{});
       return ()=>{cancelled=true;controller.abort();clearTimeout(timeout);};
     }
     if (isAiMatch && !quickMatchId) {

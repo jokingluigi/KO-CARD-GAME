@@ -2027,7 +2027,7 @@ export function GameStatePreview({
                   {attackHint}
                 </div>
               )}
-            {blackGold && state.status !== "FINISHED" && <div className="ko-battle-command" data-testid="battle-command-strip" data-quiet={(!tutorialGuide && !playError && !interactionStatus && !attackHint && !confirmEndTurn && !effectTargeting && !otherEffectTargeting && !selectedUpgradeHint && !contextGuide.text && !selectedAttackerId && !selectedHandCard && (controlsSeen || !isMyTurn)) || undefined}>
+            {blackGold && (state.status !== "FINISHED" || tutorialGuide) && <div className="ko-battle-command" data-testid="battle-command-strip" data-quiet={(!tutorialGuide && !playError && !interactionStatus && !attackHint && !confirmEndTurn && !effectTargeting && !otherEffectTargeting && !selectedUpgradeHint && !contextGuide.text && !selectedAttackerId && !selectedHandCard && (controlsSeen || !isMyTurn)) || undefined}>
               {tutorialGuide || (<p role="status" aria-live="polite" className={playError ? 'text-red-200' : ''} title={selectedUpgradeDetail || undefined}>
                 {playError || interactionStatus || (selectedUpgradeHint && !effectTargeting && !otherEffectTargeting ? selectedUpgradeHint : null) || attackHint || (confirmEndTurn ? '아직 공격이나 능력 사용이 남아 있어요.'
                   : effectTargeting ? state.targetingState?.fusion?.stage === 'CHOOSE' ? '합체할 다른 아군 선수를 선택하세요.'
@@ -2049,7 +2049,7 @@ export function GameStatePreview({
               <div className="ko-battle-command-actions">
               {effectTargeting && effectExplanation && <button type="button" onClick={() => setEffectDetails(true)}>효과 설명</button>}
               {confirmEndTurn ? <button type="button" onClick={() => setConfirmEndTurn(false)}>계속 플레이</button>
-                : effectTargeting ? (!(state.targetingState?.catalogChoice || state.targetingState?.championChoice) && !((isVariableTargetSelection(state.targetingState))) && !hasPendingProgram(state) && (!hasPendingFinisherCast(state) || state.targetingState?.cancelable)) && !state.targetingState!.finisherChoice&&!state.targetingState!.handAddition && !state.targetingState!.championRewardReplacement && (!hasCommittedFusion(state.targetingState) || state.targetingState!.cancelable) && <button type="button" onClick={onCancelEffectTargeting}>{choiceProgress?.cancelLabel??'선택 취소'}</button>
+                : effectTargeting ? (!(state.targetingState?.catalogChoice || state.targetingState?.championChoice) && !((isVariableTargetSelection(state.targetingState))) && !hasPendingProgram(state) && (!hasPendingFinisherCast(state) || state.targetingState?.cancelable)) && !state.targetingState!.finisherChoice&&!state.targetingState!.handAddition && !state.targetingState!.championRewardReplacement && (!hasCommittedFusion(state.targetingState) || state.targetingState!.cancelable) && <button type="button" data-testid="button-cancel-effect-target" onClick={onCancelEffectTargeting}>{choiceProgress?.cancelLabel??'선택 취소'}</button>
                 : selectedCardId ? <button type="button" onClick={() => {contextGuide.dismiss();onSelectCard(selectedCardId);}}>선택 취소</button>
                 : selectedAttackerId ? <button type="button" onClick={() => {contextGuide.dismiss();onSelectAttacker(selectedAttackerId);}}>선택 취소</button> : !tutorialGuide&&!controlsSeen&&isMyTurn&&!wrestlerDialogue ? <button type="button" onClick={()=>{setControlsSeen(true);try{localStorage.setItem('ko-controls-hint-v1','done');}catch{}}}>확인</button> : null}
               </div>
