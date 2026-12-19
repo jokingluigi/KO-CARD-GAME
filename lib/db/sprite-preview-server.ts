@@ -4,9 +4,11 @@ import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import { readFile, mkdir, access, cp } from "node:fs/promises";
 import { resolve } from "node:path";
 import { createServer } from "node:http";
+import { Readable } from "node:stream";
 import { drizzle } from "drizzle-orm/pglite";
 import { eq } from "drizzle-orm";
 import * as schema from "./src/schema";
+import { localPreviewDatabaseUrl, openPreviewPostgres } from "./preview-database";
 
 if (process.env.KO_ISOLATED_SPRITE_PREVIEW !== "1")
   throw Error("Preview must be explicitly enabled");
@@ -24,7 +26,9 @@ for (const key of [
 ])
   if (process.env[key])
     throw Error("Preview refuses inherited storage configuration");
-process.env.DATABASE_URL = "postgresql://unused@127.0.0.1:1/preview-disabled";
+const postgresUrl = process.env.KO_PREVIEW_DATABASE_URL
+  ? localPreviewDatabaseUrl(process.env.KO_PREVIEW_DATABASE_URL) : null;
+process.env.DATABASE_URL = postgresUrl ?? "postgresql://unused@127.0.0.1:1/preview-disabled";
 process.env.NODE_ENV = "production";
 process.env.ENABLE_TEST_AUTH = "false";
 const port = Number(process.env.PORT || 10000);
@@ -34,7 +38,7 @@ const origin =
   `http://127.0.0.1:${port}`;
 const root = resolve(process.env.PREVIEW_DATA_DIR || "/tmp/ko-sprite-preview");
 await mkdir(root, { recursive: true });
-try {
+if (!postgresUrl) try {
   await access(resolve(root, "database/PG_VERSION"));
 } catch {
   await cp(
@@ -46,7 +50,8 @@ try {
 
 const dbRequire = createRequire(resolve("lib/db/package.json"));
 const { PGlite } = dbRequire("@electric-sql/pglite");
-const pg = new PGlite(resolve(root, "database"), {
+const localPostgres = postgresUrl ? await openPreviewPostgres(postgresUrl) : null;
+const pg = localPostgres?.pg ?? new PGlite(resolve(root, "database"), {
   initialMemory: 128 * 1024 * 1024,
   postgresqlconf: [
     "shared_buffers=16MB",
@@ -54,8 +59,8 @@ const pg = new PGlite(resolve(root, "database"), {
     "maintenance_work_mem=16MB",
   ],
 });
-await pg.waitReady;
-const database = drizzle(pg, { schema });
+if (!localPostgres) await (pg as InstanceType<typeof PGlite>).waitReady;
+const database = localPostgres?.database ?? drizzle(pg as InstanceType<typeof PGlite>, { schema });
 await pg.exec(
   "CREATE TABLE IF NOT EXISTS preview_objects (key text PRIMARY KEY, bytes bytea NOT NULL, mime text NOT NULL)",
 );
@@ -69,16 +74,29 @@ for (const method of [
   "execute",
 ] as const)
   Object.assign(db, { [method]: database[method].bind(database) });
+if (postgresUrl) {
+  const { ensureApplicationStorage } = await import("../../artifacts/api-server/src/lib/startup-schema");
+  await ensureApplicationStorage();
+}
 // 운영 콘텐츠 사본(카드·챔피언·전장·AI 덱·팩·상점 등)으로 덮어써서 운영과 똑같이 맞춘다(설정돼 있을 때만)
 const { loadMirror, applyMirror } = await import("./preview-mirror");
 // 사본을 못 받아도(열쇠 틀림·운영 서버 잠듦) 테스트 서버는 켜지고, 위쪽 띠에 '운영 사본 못 받음'이 보인다
-const mirror = await loadMirror().catch((error: Error) => {
+let mirrorCounts: Record<string, number> = {};
+const mirror = await (async () => {
+  const loaded = await loadMirror();
+  if (!loaded) {
+    if (process.env.KO_PREVIEW_REQUIRE_MIRROR === "1") throw new Error("최신 운영 사본이 필요합니다. 읽기 전용 사본 연결을 설정해 주세요.");
+    return null;
+  }
+  mirrorCounts = await applyMirror(pg, database, loaded, { unlockHidden: process.env.KO_PREVIEW_UNLOCK_HIDDEN !== "0" });
+  return loaded;
+})().catch((error: Error) => {
+  if (process.env.KO_PREVIEW_REQUIRE_MIRROR === "1") throw error;
   console.error("PREVIEW_MIRROR_FAILED " + error.message);
   return "failed" as const;
 });
 if (mirror && mirror !== "failed") {
-  const counts = await applyMirror(pg, database, mirror, { unlockHidden: process.env.KO_PREVIEW_UNLOCK_HIDDEN !== "0" });
-  console.log(`PREVIEW_MIRROR ${mirror.generatedAt} rev=${mirror.revision ?? "?"} cards=${counts.cards ?? 0} champions=${counts.champions ?? 0}`);
+  console.log(`PREVIEW_MIRROR ${mirror.generatedAt} rev=${mirror.revision ?? "?"} cards=${mirrorCounts.cards ?? 0} champions=${mirrorCounts.champions ?? 0}`);
 }
 if (
   !process.env.ADMIN_EMAIL ||
@@ -255,8 +273,8 @@ app.delete(
     res.json([]);
   },
 );
-// Original public artwork can be read from the existing site. No account/session,
-// API data, upload or database requests are ever proxied to production.
+// 원본 공개 미디어만 GET/HEAD로 읽는다. 같은 출처로 보내야 프레임 좌표 판독도 운영과 같다.
+// 계정·세션·API 쓰기·업로드·DB 요청은 운영으로 전달하지 않는다.
 app.get("/api/storage/objects/*key", async (req: any, res: any, next: any) => {
   const path = key(req);
   const r = await pg.query(
@@ -267,20 +285,52 @@ app.get("/api/storage/objects/*key", async (req: any, res: any, next: any) => {
     res.type(r.rows[0].mime).send(Buffer.from(r.rows[0].bytes));
     return;
   }
-  if (/^uploads\/[a-z-]+\/[a-zA-Z0-9_.-]+$/.test(path))
-    return res.redirect(
-      302,
-      "https://ko-card-game.onrender.com/api/storage/objects/" + path,
-    );
+  if (/^uploads\/[a-z-]+\/[a-zA-Z0-9_.-]+$/.test(path)) {
+    const cancelled = new AbortController();
+    res.once("close", () => { if (!res.writableEnded) cancelled.abort(); });
+    try {
+      const url = new URL("https://ko-card-game.onrender.com/api/storage/objects/" + path);
+      url.search = new URL(req.originalUrl, origin).search;
+      const upstream = await fetch(url, {
+        method: req.method === "HEAD" ? "HEAD" : "GET",
+        headers: typeof req.headers.range === "string" ? { range: req.headers.range } : {},
+        signal: AbortSignal.any([AbortSignal.timeout(45_000), cancelled.signal]),
+      });
+      res.status(upstream.status);
+      for (const header of ["content-type", "cache-control", "etag", "accept-ranges", "content-range"])
+        if (upstream.headers.has(header)) res.setHeader(header, upstream.headers.get(header)!);
+      if (!upstream.body || req.method === "HEAD") return res.end();
+      Readable.fromWeb(upstream.body as any).on("error", error => { if (!res.destroyed) next(error); }).pipe(res);
+      return;
+    } catch (error) { if (!res.destroyed) return next(error); return; }
+  }
   next();
 });
 const { default: api } = await import("../../artifacts/api-server/src/app");
+const { getAuthenticatedUser } = await import("../../artifacts/api-server/src/lib/auth");
+// 테스트 서버에만 존재하는 상태 창구. 운영 app.ts에는 등록하지 않는다.
+app.get("/api/preview/status", async (req: any, res: any) => {
+  const user = await getAuthenticatedUser(req);
+  if (user?.role !== "ADMIN") return res.sendStatus(401);
+  res.setHeader("Cache-Control", "no-store");
+  res.json({
+    codeRevision: process.env.VITE_BUILD_REVISION ?? process.env.RENDER_GIT_COMMIT ?? "local",
+    workingTreeChanged: process.env.KO_PREVIEW_SOURCE_CHANGED === "1",
+    codeMatchesSource: !!mirror && mirror !== "failed" && mirror.revision === (process.env.VITE_BUILD_REVISION ?? process.env.RENDER_GIT_COMMIT) && process.env.KO_PREVIEW_SOURCE_CHANGED !== "1",
+    nodeVersion: process.versions.node, database: postgresUrl ? "postgresql" : "pglite",
+    mirrorStatus: mirror === "failed" ? "failed" : mirror ? "ready" : "not-configured",
+    sourceRevision: mirror && mirror !== "failed" ? mirror.revision : null,
+    generatedAt: mirror && mirror !== "failed" ? mirror.generatedAt : null,
+    mirrorSource: process.env.KO_PREVIEW_MIRROR_FILE ? "file" : mirror && mirror !== "failed" ? "live" : "none",
+    counts: mirrorCounts, unlockHidden: process.env.KO_PREVIEW_UNLOCK_HIDDEN !== "0",
+  });
+});
 app.use(api);
 const web = resolve("artifacts/ko-game/dist/public");
 app.use(express.static(web, { index: false }));
 const html = (await readFile(resolve(web, "index.html"), "utf8")).replace(
   "</body>",
-  `<aside style="position:fixed;top:0;left:50%;transform:translateX(-50%);z-index:9999;pointer-events:none;background:rgba(0,0,0,.72);color:#d8c79a;font:9px sans-serif;padding:1px 6px;border-radius:0 0 4px 4px;white-space:nowrap">테스트 서버${mirror === "failed" ? " · 운영 사본 못 받음(열쇠 확인)" : mirror ? ` · 운영 사본 ${mirror.generatedAt.slice(5, 16).replace("T", " ")} UTC` : ""}</aside></body>`,
+  `<aside aria-label="테스트 환경" style="position:fixed;top:0;left:50%;transform:translateX(-50%);z-index:9999;pointer-events:none;background:rgba(0,0,0,.72);color:#d8c79a;font:10px sans-serif;padding:1px 6px;border-radius:0 0 4px 4px;max-width:100%;text-align:center">테스트 서버${mirror === "failed" ? " · 운영 사본 못 받음" : mirror ? ` · 운영 사본 ${mirror.generatedAt.slice(5, 16).replace("T", " ")} UTC` : " · 운영 사본 미설정"}${process.env.KO_PREVIEW_UNLOCK_HIDDEN !== "0" ? " · 비활성 테스트 허용" : ""}</aside></body>`,
 );
 app.get("/{*path}", (req: any, res: any) =>
   req.path.startsWith("/api/")
@@ -299,6 +349,14 @@ attachOnlineMatchWebSocket(server);
 server.listen(port, "0.0.0.0", () =>
   console.log("SPRITE_PREVIEW_READY " + origin),
 );
+
+// PostgreSQL 개발 환경에서는 실제 운영과 같은 진행 처리 작업도 실행한다.
+if (postgresUrl) {
+  const { startDraftWorker } = await import("../../artifacts/api-server/src/lib/draft-service");
+  const { startQuestProgressWorker } = await import("../../artifacts/api-server/src/lib/quest-progress-outbox");
+  const { startUsageStatisticsWorker } = await import("../../artifacts/api-server/src/lib/usage-statistics-store");
+  startDraftWorker(); startQuestProgressWorker(); startUsageStatisticsWorker();
+}
 
 process.on("SIGTERM", () => {
   server.close(async () => {

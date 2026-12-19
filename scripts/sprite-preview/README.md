@@ -1,5 +1,7 @@
 # 테스트 서버 (Isolated sprite preview deployment)
 
+Codex·Claude의 일상 개발·실제 화면 검수는 [공통 개발 환경](../../docs/development/SHARED_DEV_ENVIRONMENT_20261219.md)의 `scripts/dev/preview.sh`를 사용한다. 이 경로는 운영 콘텐츠 사본을 필수로 받고 운영과 같은 PostgreSQL 드라이버를 쓴다. 아래 PGlite 서버는 무료 호스팅용이다.
+
 ## 운영과 똑같이 맞추기 (2026-12-19)
 - 테스트 서버는 Render의 `ko-sprite-preview` 서비스다. 코드는 운영과 같은 커밋을 쓴다(운영 배포 때 같이 올린다, AGENTS.md §5).
 - 시작할 때마다 운영 서버의 읽기 전용 창구 `GET /api/dev/mirror`에서 **게임 내용 표**(카드·챔피언 비공개/비활성 포함, 전장, AI 덱, 팩, 상점, 보상 설정, 꾸미기 정의 등 — 목록은 `artifacts/api-server/src/lib/content-mirror.ts`)를 받아 테스트 DB에 그대로 덮어쓴다.
@@ -12,7 +14,7 @@
 - 화면 위쪽 가운데 작은 띠에 "테스트 서버 · 운영 사본 (시각)"이 보인다.
 
 
-This is a separate disposable Render web service, not the production entry point. It serves the built game frontend and the real API/WebSocket routes with an independent on-disk PGlite database and an authenticated local upload store. No production database URL, Supabase secret, account, or inventory is copied. Startup refuses inherited database/storage configuration. Only original public image/audio object GETs may redirect to the existing public asset server.
+This is a separate disposable Render web service, not the production entry point. It serves the built game frontend and the real API/WebSocket routes with an independent on-disk PGlite database and an authenticated local upload store. No production database URL, Supabase secret, account, or inventory is copied. Startup refuses inherited database/storage configuration. Original public media GET/HEAD requests are read through the preview origin so frame pixel measurement works on the same origin; resize queries and audio ranges are preserved. Account requests and writes are never forwarded to production.
 
 Build (Node 24):
 

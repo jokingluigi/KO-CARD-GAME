@@ -49,8 +49,12 @@ router.get("/dev/mirror", async (request, response): Promise<void> => {
     response.status(404).json({ message: "Not found" });
     return;
   }
-  const tables: Record<string, unknown[]> = {};
-  for (const [name, table] of mirroredTables()) tables[name] = await db.select().from(table as never);
+  // 관리자 저장이 겹쳐도 카드·참조 데이터가 서로 다른 시점으로 복사되지 않게 한다.
+  const tables = await db.transaction(async tx => {
+    const snapshot: Record<string, unknown[]> = {};
+    for (const [name, table] of mirroredTables()) snapshot[name] = await tx.select().from(table as never);
+    return snapshot;
+  }, { isolationLevel: "repeatable read", accessMode: "read only" });
   response.json({ generatedAt: new Date().toISOString(), revision: process.env.RENDER_GIT_COMMIT ?? null, tables });
 });
 
