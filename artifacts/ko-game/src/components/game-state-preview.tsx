@@ -106,7 +106,9 @@ import { AttackAnimation } from './attack-animation';
 import { hasCommittedFusion } from '../game/engine/fusion';
 import { CardLeaveAnimation, type CardLeaveAnimationState } from './card-leave-animation';
 import { landingImpactLevel, rectSnapshot, type CardAnimationRect, type CardPlayAnimationState } from './card-play-animation-utils';
-import { appendSignatureEffects, hasSignature, heldStatShift, preloadSignature, signatureHoldActive, signatureStatVersion, stashSignatureEffects, subscribeSignatureHold, whenSignatureHit } from './signature-fx';
+import { SignatureShakeBridge } from './signature-fx/shake-bridge';
+import { noteSignatureBoard, setSignatureCutinActive } from './signature-fx';
+import { appendSignatureEffects, hasSignature, hasSignatureTrigger, isTriggerEvent, signatureShake, startSignatureTrigger, heldStatShift, preloadSignature, signatureHoldActive, signatureStatVersion, stashSignatureEffects, subscribeSignatureHold, whenSignatureHit } from './signature-fx';
 import type {
   AttackAnimationState,
   AttackDamageImpactLevel,
@@ -532,6 +534,7 @@ export function GameStatePreview({
   const [presentationQueue, setPresentationQueue] = React.useState<PresentationCue[]>([]);
   // 고유 능력 컷인·피니셔 스플래시: 나오는 동안 다른 효과 표시는 잠깐 기다린다
   const [cutin, setCutin] = React.useState<CutinRequest | null>(null);
+  React.useEffect(() => { setSignatureCutinActive(Boolean(cutin)); }, [cutin]);
   useCutinPreload(state);
   // 개발 서버 전용: 화면 확인용으로 컷인을 직접 띄우는 스위치 (배포판에는 없음)
   React.useEffect(() => {
@@ -886,6 +889,7 @@ export function GameStatePreview({
       const plan = planEventFx(newEvents, beforeZoneCards, nextZoneCards, state.players[0]?.id);
       // 2026-12-18 레전더리 고유 연출: 이 카드가 일으킨 사건을 연출에 맡기고, 효과 반짝임은 연출의 '쾅'에 맞춰 낸다.
       const signatureIds: string[] = [];
+      noteSignatureBoard(lastCardPositionsRef.current);
       newEvents.forEach((event, index) => {
         if ((event.type !== 'CARD_PLAYED' && !(event.type === 'ENTER_FIELD' && 'entryCause' in event && event.entryCause === 'SUMMON')) || !event.cardInstanceId) return;
         const definitionId = event.cardDefinitionId ?? currentCardSnapshot.get(event.cardInstanceId)?.definitionId;
@@ -896,6 +900,20 @@ export function GameStatePreview({
         if (event.type === 'CARD_PLAYED') signatureIds.push(event.cardInstanceId);
       });
       if (!signatureIds.length) { const pending = appendSignatureEffects(newEvents, plan.flatMap(fx => fx.kind === 'silence' ? [fx.cardId] : [])); if (pending) signatureIds.push(pending); }
+      // 2026-12-19: 판 위 레전더리가 등장이 아닌 때(턴 종료·콤보·변신·퇴장 등) 효과를 일으키면 그 카드다운 연출로 잇고, '쾅'에 반짝임·숫자를 푼다.
+      {
+        const playedNow = new Set(newEvents.flatMap((e) => (e.type === 'CARD_PLAYED' || e.type === 'ENTER_FIELD') && e.cardInstanceId ? [e.cardInstanceId] : []));
+        const sources = [...new Set(newEvents.flatMap((e) => e.source?.type === 'CARD' ? [e.source.cardInstanceId] : []))].filter((id) => !playedNow.has(id) && !signatureIds.includes(id));
+        for (const sourceId of sources) {
+          const before = previousCardsRef.current.get(sourceId), now = currentCardSnapshot.get(sourceId);
+          const definitionId = [before?.definitionId, now?.definitionId].find((d) => hasSignatureTrigger(d));
+          if (!definitionId) continue;
+          const events = newEvents.filter((e) => isTriggerEvent(e, sourceId));
+          if (!events.length) continue;
+          const owner = (now ?? before) as { ownerId?: string } | undefined;
+          if (startSignatureTrigger({ definitionId, instanceId: sourceId, mine: owner?.ownerId ? owner.ownerId === state.players[0]?.id : true, events, lastBox: lastCardPositionsRef.current.get(sourceId) ?? null, shake: signatureShake })) signatureIds.push(sourceId);
+        }
+      }
       if (plan.length) {
         const rectOf = (node: Element | null | undefined) => { if (!node) return null; const r = node.getBoundingClientRect(); return r.width > 0 ? { left: r.left, top: r.top, width: r.width, height: r.height } : null; };
         const meId = state.players[0]?.id;
@@ -1707,7 +1725,7 @@ export function GameStatePreview({
                  />);
 
   return (
-    <BattleCosmeticsContext.Provider value={cosmetics}><RenderCardCatalog.Provider value={getCardDefinition}><CinematicProvider key={state.gameId} allowQuestCompletion={questPresentationAllowed}><AltInspectProvider>
+    <BattleCosmeticsContext.Provider value={cosmetics}><RenderCardCatalog.Provider value={getCardDefinition}><CinematicProvider key={state.gameId} allowQuestCompletion={questPresentationAllowed}><SignatureShakeBridge /><AltInspectProvider>
      <div ref={shellRef} data-final-blow={finalCamera} data-tutorial-focus={tutorialFocus} data-quiet-board={combatPreferences.quietBoard} className={`ko-game-shell ko-caption-layout ${blackGold ? `ko-board-preview${backgroundAssetUrl || selectedBackground ? " ko-board-preview--scenic" : " ko-has-table"}` : ""} flex min-h-[100dvh] w-full flex-col overflow-x-hidden overflow-y-auto bg-neutral-950 font-sans text-neutral-100 selection:bg-primary selection:text-black md:overflow-hidden`}>
       <Dialog open={effectDetails && effectTargeting} onOpenChange={setEffectDetails}>
         <DialogContent className="ko-action-explanation-dialog" overlayClassName="ko-action-explanation-overlay">

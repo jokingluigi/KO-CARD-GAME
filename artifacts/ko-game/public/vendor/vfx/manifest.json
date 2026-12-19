@@ -516,5 +516,201 @@
   "rows": 1,
   "frames": 1,
   "blend": "add"
+ },
+ "burst-gold": {
+  "file": "burst-gold.webp",
+  "cols": 8,
+  "rows": 2,
+  "frames": 16,
+  "blend": "add"
+ },
+ "airburst-gold": {
+  "file": "airburst-gold.webp",
+  "cols": 8,
+  "rows": 2,
+  "frames": 16,
+  "blend": "add"
+ },
+ "boom-gold": {
+  "file": "boom-gold.webp",
+  "cols": 8,
+  "rows": 4,
+  "frames": 32,
+  "blend": "add"
+ },
+ "aura-chaos-gold": {
+  "file": "aura-chaos-gold.webp",
+  "cols": 8,
+  "rows": 8,
+  "frames": 64,
+  "blend": "add"
+ },
+ "burst-green": {
+  "file": "burst-green.webp",
+  "cols": 8,
+  "rows": 2,
+  "frames": 16,
+  "blend": "add"
+ },
+ "airburst-green": {
+  "file": "airburst-green.webp",
+  "cols": 8,
+  "rows": 2,
+  "frames": 16,
+  "blend": "add"
+ },
+ "boom-green": {
+  "file": "boom-green.webp",
+  "cols": 8,
+  "rows": 4,
+  "frames": 32,
+  "blend": "add"
+ },
+ "aura-green": {
+  "file": "aura-green.webp",
+  "cols": 8,
+  "rows": 8,
+  "frames": 64,
+  "blend": "add"
+ },
+ "burst-neon": {
+  "file": "burst-neon.webp",
+  "cols": 8,
+  "rows": 2,
+  "frames": 16,
+  "blend": "add"
+ },
+ "airburst-neon": {
+  "file": "airburst-neon.webp",
+  "cols": 8,
+  "rows": 2,
+  "frames": 16,
+  "blend": "add"
+ },
+ "boom-neon": {
+  "file": "boom-neon.webp",
+  "cols": 8,
+  "rows": 4,
+  "frames": 32,
+  "blend": "add"
+ },
+ "aura-neon": {
+  "file": "aura-neon.webp",
+  "cols": 8,
+  "rows": 8,
+  "frames": 64,
+  "blend": "add"
+ },
+ "burst-steel": {
+  "file": "burst-steel.webp",
+  "cols": 8,
+  "rows": 2,
+  "frames": 16,
+  "blend": "add"
+ },
+ "airburst-steel": {
+  "file": "airburst-steel.webp",
+  "cols": 8,
+  "rows": 2,
+  "frames": 16,
+  "blend": "add"
+ },
+ "boom-steel": {
+  "file": "boom-steel.webp",
+  "cols": 8,
+  "rows": 4,
+  "frames": 32,
+  "blend": "add"
+ },
+ "aura-steel": {
+  "file": "aura-steel.webp",
+  "cols": 8,
+  "rows": 8,
+  "frames": 64,
+  "blend": "add"
+ },
+ "burst-pale": {
+  "file": "burst-pale.webp",
+  "cols": 8,
+  "rows": 2,
+  "frames": 16,
+  "blend": "add"
+ },
+ "airburst-pale": {
+  "file": "airburst-pale.webp",
+  "cols": 8,
+  "rows": 2,
+  "frames": 16,
+  "blend": "add"
+ },
+ "boom-pale": {
+  "file": "boom-pale.webp",
+  "cols": 8,
+  "rows": 4,
+  "frames": 32,
+  "blend": "add"
+ },
+ "aura-pale": {
+  "file": "aura-pale.webp",
+  "cols": 8,
+  "rows": 8,
+  "frames": 64,
+  "blend": "add"
+ },
+ "burst-mint": {
+  "file": "burst-mint.webp",
+  "cols": 8,
+  "rows": 2,
+  "frames": 16,
+  "blend": "add"
+ },
+ "airburst-mint": {
+  "file": "airburst-mint.webp",
+  "cols": 8,
+  "rows": 2,
+  "frames": 16,
+  "blend": "add"
+ },
+ "boom-mint": {
+  "file": "boom-mint.webp",
+  "cols": 8,
+  "rows": 4,
+  "frames": 32,
+  "blend": "add"
+ },
+ "aura-mint": {
+  "file": "aura-mint.webp",
+  "cols": 8,
+  "rows": 8,
+  "frames": 64,
+  "blend": "add"
+ },
+ "burst-ember": {
+  "file": "burst-ember.webp",
+  "cols": 8,
+  "rows": 2,
+  "frames": 16,
+  "blend": "add"
+ },
+ "aura-ember": {
+  "file": "aura-ember.webp",
+  "cols": 8,
+  "rows": 8,
+  "frames": 64,
+  "blend": "add"
+ },
+ "airburst-violet": {
+  "file": "airburst-violet.webp",
+  "cols": 8,
+  "rows": 2,
+  "frames": 16,
+  "blend": "add"
+ },
+ "boom-violet": {
+  "file": "boom-violet.webp",
+  "cols": 8,
+  "rows": 4,
+  "frames": 32,
+  "blend": "add"
  }
 }

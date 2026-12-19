@@ -12,9 +12,24 @@ import type { SheetKey, Spec, Stage } from './vfx';
 
 type P = { x: number; y: number };
 type Geo = { c: P; W: number; H: number; base: number; slot: Box };
-type Pal = { glow: SheetKey; spark: SheetKey; smoke: SheetKey; shock: SheetKey; burst?: SheetKey; aura?: SheetKey; flash?: string; stamp?: 'violet' | 'crimson' };
+export type Pal = { glow: SheetKey; spark: SheetKey; smoke: SheetKey; shock: SheetKey; burst?: SheetKey; aura?: SheetKey; air?: SheetKey; boom?: SheetKey; flash?: string; stamp?: 'violet' | 'crimson' };
+/** 빛 색(glow-○○)으로 그 색의 폭발 고리·연기 폭발·바람 터짐·기운을 채운다(화려함 보강, 12-19) */
+const FAMILY: Record<string, { burst: SheetKey; air: SheetKey; boom: SheetKey; aura: SheetKey; flash: string }> = {
+  'glow-gold': { burst: 'burst-gold', air: 'airburst-gold', boom: 'boom-gold', aura: 'aura-chaos-gold', flash: '255,226,170' },
+  'glow-green': { burst: 'burst-green', air: 'airburst-green', boom: 'boom-green', aura: 'aura-green', flash: '200,250,170' },
+  'glow-neon': { burst: 'burst-neon', air: 'airburst-neon', boom: 'boom-neon', aura: 'aura-neon', flash: '255,180,236' },
+  'glow-cyan': { burst: 'burst-steel', air: 'airburst-steel', boom: 'boom-steel', aura: 'aura-steel', flash: '200,240,250' },
+  'glow-pale': { burst: 'burst-pale', air: 'airburst-pale', boom: 'boom-pale', aura: 'aura-pale', flash: '246,242,232' },
+  'glow-mint': { burst: 'burst-mint', air: 'airburst-mint', boom: 'boom-mint', aura: 'aura-mint', flash: '210,255,236' },
+  'glow-ember': { burst: 'burst-ember', air: 'airburst-ember', boom: 'boom-ember', aura: 'aura-ember', flash: '255,190,120' },
+  'glow-crimson': { burst: 'burst-blood', air: 'airburst-blood', boom: 'blast-blood', aura: 'aura-blood', flash: '255,190,180' },
+};
+function full(pal: Pal): Required<Omit<Pal, 'stamp'>> & Pal {
+  const f = FAMILY[pal.glow] ?? FAMILY['glow-gold'];
+  return { ...pal, burst: pal.burst ?? f.burst, air: pal.air ?? f.air, boom: pal.boom ?? f.boom, aura: pal.aura ?? f.aura, flash: pal.flash ?? f.flash };
+}
 
-const geoOf = (slot: Box): Geo => ({ c: center(slot), W: slot.width, H: slot.height, base: slot.top + slot.height * .95, slot });
+export const geoOf = (slot: Box): Geo => ({ c: center(slot), W: slot.width, H: slot.height, base: slot.top + slot.height * .95, slot });
 
 // ─────────────────────────────────────────── 카드 자체의 소환 동작(위치·크기·투명도·잘라 보이기만)
 type Motion = (g: Geo, S: number, ctx: SigCtx) => Keyframe[];
@@ -129,50 +144,69 @@ const MOTION: Record<string, Motion> = {
 
 // ─────────────────────────────────────────── 공통 도구
 /** 포물선으로 A → B. h = 곧은 길보다 위로 휘는 높이(px, 음수 = 위) */
-function fly(stage: Stage, A: P, B: P, ms: number, spec: Partial<Spec> & { sheet: SheetKey; size: number }, h = -40, delay = 0) {
+export function fly(stage: Stage, A: P, B: P, ms: number, spec: Partial<Spec> & { sheet: SheetKey; size: number }, h = -40, delay = 0) {
   const dx = B.x - A.x, dy = B.y - A.y, ay = -8 * h / (ms * ms), vy = (dy - .5 * ay * ms * ms) / ms;
   stage.spawn({ x: A.x, y: A.y, vx: dx / ms, vy, ay, life: ms, delay, alpha: 1, fadeIn: .05, fadeOut: 1, ease: 'linear', ...spec });
 }
 /** 포물선을 따라 꼬리 불티 */
-function trail(scene: Scene, stage: Stage, A: P, B: P, ms: number, sheet: SheetKey, n: number, h = -40, start = 0, size = 10) {
+export function trail(scene: Scene, stage: Stage, A: P, B: P, ms: number, sheet: SheetKey, n: number, h = -40, start = 0, size = 10) {
   for (let i = 1; i < n; i++) {
     const p = i / n, x = A.x + (B.x - A.x) * p, y = A.y + (B.y - A.y) * p + h * 4 * p * (1 - p);
     scene.later(() => stage.spawn({ sheet, x, y, size, vy: .03, life: 380, alpha: .9, fadeIn: .05, fadeOut: .5 }), start + ms * p);
   }
 }
-/** 자리 잡는 '쾅'(공통). power: 1 가벼움 · 2 보통 · 3 무거움 */
-function settleImpact(ctx: SigCtx, stage: Stage, g: Geo, pal: Pal, S: number, power: 1 | 2 | 3, card: Element | null) {
-  const { scene } = ctx, { c, W, base } = g;
+/** 자리 잡는 '쾅'(공통). power: 1 가벼움 · 2 보통 · 3 무거움 — 겹겹이: 바닥 빛 웅덩이 + 폭발 고리 + 연기 폭발 + 바람 터짐 + 충격파 + 불티·파편 + 연기 기둥 */
+function settleImpact(ctx: SigCtx, stage: Stage, g: Geo, pal0: Pal, S: number, power: 1 | 2 | 3, card: Element | null) {
+  const { scene } = ctx, { c, W, H, base } = g, pal = full(pal0), k = power;
   scene.later(() => {
-    if (power > 1) stage.hitStop(power === 3 ? 70 : 40);
-    stage.spawn({ sheet: pal.shock, x: c.x, y: base, size: W * .8, size1: W * (2.4 + power * .5), sy: .34, life: 400, alpha: .3 + power * .08, fadeIn: .01, fadeOut: .3 });
-    if (pal.burst) stage.spawn({ sheet: pal.burst, x: c.x, y: c.y, size: W * 1.5, size1: W * 2, life: 460, alpha: .45 + power * .08, frame: 'life' });
-    stage.spawn({ sheet: 'dust-ring', x: c.x, y: base, size: W * 1.2, size1: W * (1.8 + power * .4), sy: .4, life: 600, alpha: .35 + power * .12, frame: 'life', ease: 'out' });
-    radial(stage, (scene.low ? 4 : 7) + power * 2, (a) => {
-      const sp = rand(.3, .55 + power * .12);
-      return { sheet: pal.spark, x: c.x, y: base - g.H * .2, size: rand(8, 13), vx: Math.cos(a) * sp, vy: -Math.abs(Math.sin(a)) * sp - .05, ay: .001, drag: .003, stretch: 1.7, life: rand(380, 600), alpha: 1, fadeIn: .01, fadeOut: .5 };
+    stage.hitStop(power === 3 ? 90 : power === 2 ? 60 : 30);
+    stage.spawn({ sheet: pal.glow, x: c.x, y: base, size: W * 1.4, size1: W * (2.6 + k * .4), sy: .32, life: 620, alpha: .7, fadeIn: .01, fadeOut: .4 });
+    stage.spawn({ sheet: pal.boom, x: c.x, y: base - H * .08, size: W * 1.4, size1: W * (2.4 + k * .55), sy: .62, life: 640, alpha: .78, frame: 'life' });
+    stage.spawn({ sheet: pal.burst, x: c.x, y: c.y, size: W * 1.6, size1: W * (2.3 + k * .35), life: 560, alpha: .8, frame: 'life' });
+    stage.spawn({ sheet: pal.air, x: c.x, y: c.y, size: W * 2, size1: W * (2.8 + k * .4), life: 440, alpha: .6, frame: 'life' });
+    stage.spawn({ sheet: pal.shock, x: c.x, y: base, size: W * .8, size1: W * (3.2 + k * .6), sy: .34, life: 460, alpha: .6, fadeIn: .01, fadeOut: .3 });
+    stage.spawn({ sheet: pal.shock, x: c.x, y: c.y, size: W * .5, size1: W * (2 + k * .4), life: 320, alpha: .45, fadeIn: .01, fadeOut: .2 });
+    stage.spawn({ sheet: 'dust-ring', x: c.x, y: base, size: W * 1.3, size1: W * (2.2 + k * .5), sy: .4, life: 700, alpha: .7, frame: 'life', ease: 'out' });
+    radial(stage, (scene.low ? 8 : 14) + k * 6, (a) => {
+      const sp = rand(.45, .8 + k * .18);
+      return { sheet: pal.spark, x: c.x, y: base - H * .2, size: rand(10, 16), vx: Math.cos(a) * sp, vy: -Math.abs(Math.sin(a)) * sp - .08, ay: .0012, drag: .003, stretch: 2, life: rand(450, 760), alpha: 1, fadeIn: .01, fadeOut: .5 };
     });
-    if (power === 3) {
-      for (const side of [-1, 1]) stage.spawn({ sheet: 'smoke-char', x: c.x + side * W * .6, y: base - g.H * .25, size: W * .9, size1: W * 1.5, vx: side * .05, vy: -.03, rot: rand(0, 6.28), life: 1000, alpha: .55, fadeIn: .05, fadeOut: .5, ease: 'linear' });
+    if (power >= 2) {
+      radial(stage, (scene.low ? 3 : 5) + k * 2, (a) => ({ sheet: 'shards-obsidian', frame: Math.floor(rand(0, 4)), x: c.x, y: base - 8, size: W * rand(.12, .22), vx: Math.cos(a) * rand(.3, .6), vy: -Math.abs(Math.sin(a)) * .5 - .3, ay: .0024, vrot: rand(-.02, .02), rot: rand(0, 6.28), life: rand(620, 850), alpha: 1, fadeIn: .01, fadeOut: .75, ease: 'linear' }));
+      for (const side of [-1, 1]) stage.spawn({ sheet: pal.smoke, x: c.x + side * W * .65, y: base - H * .3, size: W * .9, size1: W * 1.7, vx: side * .05, vy: -.04, rot: rand(0, 6.28), life: 1100, alpha: .7, fadeIn: .05, fadeOut: .5, ease: 'linear' });
     }
-    ctx.shake(power === 3 ? 13 : power === 2 ? 8 : 4, c.x, c.y, 0);
+    // 자리 잡은 뒤 잠깐 남는 기운
+    stage.spawn({ sheet: pal.aura, x: c.x, y: c.y, size: W * 1.5, size1: W * 1.9, life: 900, delay: 80, alpha: .55, frame: 'life', fadeIn: .1, fadeOut: .6 });
+    ctx.shake(power === 3 ? 15 : power === 2 ? 10 : 6, c.x, c.y, 0);
   }, S);
-  if (power === 3) { scene.sound(SFX('impact-very-heavy.wav'), 80, S, 8); scene.sound(SFX('summon-bass-massive.wav'), 66, S, 8); }
-  else if (power === 2) { scene.sound(SFX('impact-heavy.wav'), 66, S, 8); scene.sound(SFX('summon-bass-heavy.wav'), 56, S, 8); }
-  else scene.sound(SFX('impact-normal.wav'), 54, S, 7);
-  if (pal.flash) screenFlash(scene, S, pal.flash, power === 3 ? .12 : .07, 90);
-  punchCard(scene, card, S + 10, power === 3 ? 1.3 : power === 2 ? 1 : .7);
+  if (power === 3) { scene.sound(SFX('impact-very-heavy.wav'), 84, S, 8); scene.sound(SFX('summon-bass-massive.wav'), 70, S, 8); scene.sound(SFX('legendary-slam.wav'), 52, S, 7); }
+  else if (power === 2) { scene.sound(SFX('impact-heavy.wav'), 74, S, 8); scene.sound(SFX('summon-bass-heavy.wav'), 62, S, 8); scene.sound(SFX('legendary-slam.wav'), 40, S, 7); }
+  else { scene.sound(SFX('impact-heavy.wav'), 60, S, 7); scene.sound(SFX('summon-bass-heavy.wav'), 46, S, 7); }
+  screenFlash(scene, S, pal.flash, .1 + k * .04, 100);
+  punchCard(scene, card, S + 10, power === 3 ? 1.5 : power === 2 ? 1.2 : .9);
+}
+
+/** 한 점에서 그 색으로 크게 터짐(폭발 고리 + 연기 폭발 + 충격파 + 불티). 맞춤 연결·피니셔가 '쾅'에 쓴다 */
+export function burstAt(stage: Stage, pal0: Pal, P: { x: number; y: number }, V: number, scale = 1, low = false) {
+  const pal = full(pal0), k = scale;
+  stage.spawn({ sheet: pal.boom, x: P.x, y: P.y, size: V * 1.3 * k, size1: V * 2.4 * k, life: 560, alpha: .6, frame: 'life' });
+  stage.spawn({ sheet: pal.burst, x: P.x, y: P.y, size: V * 1.5 * k, size1: V * 2.1 * k, life: 520, alpha: .8, frame: 'life' });
+  stage.spawn({ sheet: pal.air, x: P.x, y: P.y, size: V * 1.6 * k, size1: V * 2.5 * k, life: 400, alpha: .55, frame: 'life' });
+  stage.spawn({ sheet: pal.shock, x: P.x, y: P.y, size: V * .5 * k, size1: V * 2.8 * k, life: 360, alpha: .6, fadeIn: .01, fadeOut: .25 });
+  radial(stage, low ? 8 : 14, (a) => ({ sheet: pal.spark, x: P.x, y: P.y, size: rand(10, 15), vx: Math.cos(a) * rand(.45, .8) * k, vy: Math.sin(a) * rand(.45, .8) * k - .1, ay: .0008, drag: .003, stretch: 1.9, life: rand(420, 620), alpha: 1, fadeIn: .01, fadeOut: .5 }));
 }
 
 /** 이 카드가 일으킨 효과를 종류별로 */
-function readEffects(ctx: SigCtx) {
+export function readEffects(ctx: SigCtx) {
   const ev = ctx.effects()?.events ?? [];
   const me = ctx.instanceId;
   const buff = new Set<string>(), debuff = new Set<string>(), damage = new Set<string>(), gone = new Set<string>(), entered = new Set<string>(), granted = new Set<string>();
-  let selfAttack = 0, selfHealth = 0, toHand = 0, gold = 0;
+  let selfAttack = 0, selfHealth = 0, toHand = 0, gold = 0, champHeal = 0, champHit = 0;
   for (const e of ev) {
     const mine = sourceIsMe(ctx, e);
-    if (e.type === 'STAT_CHANGED' && e.cardInstanceId) {
+    if (e.type === 'STAT_CHANGED' && !e.cardInstanceId && e.target?.type === 'PLAYER' && mine && (e.delta ?? 0) > 0 && e.stat !== 'maxHealth') champHeal += e.delta ?? 0;
+    else if (e.type === 'DAMAGE_DEALT' && mine && (e.target?.type === 'PLAYER' || e.target?.type === 'CHAMPION')) champHit += e.amount ?? 1;
+    else if (e.type === 'STAT_CHANGED' && e.cardInstanceId) {
       if (e.cardInstanceId === me) { if (e.stat === 'attack') selfAttack += e.delta ?? 0; else if (e.stat === 'health' || e.stat === 'currentHealth') selfHealth += e.delta ?? 0; }
       else if (mine && e.stat !== 'cost') ((e.delta ?? 0) >= 0 ? buff : debuff).add(e.cardInstanceId);
     } else if (e.type === 'DAMAGE_DEALT' && mine && e.target?.type === 'CARD') damage.add(e.target.cardInstanceId);
@@ -183,10 +217,10 @@ function readEffects(ctx: SigCtx) {
     else if (e.type === 'GOLD_CHANGED' && mine && (e.delta ?? e.amount ?? 0) > 0) gold += e.delta ?? e.amount ?? 0;
   }
   for (const id of entered) { buff.delete(id); granted.delete(id); }
-  return { buff, debuff, damage, gone, entered, granted, selfAttack, selfHealth, toHand, gold };
+  return { buff, debuff, damage, gone, entered, granted, selfAttack, selfHealth, toHand, gold, champHeal, champHit };
 }
 
-type LinkOpt = {
+export type LinkOpt = {
   /** 날아가는 것(기본: pal.glow) */
   proj?: SheetKey; projSize?: number; arc?: number;
   /** 대상에 닿을 때 추가 연출 */
@@ -196,13 +230,15 @@ type LinkOpt = {
   /** 손패·골드로 가는 것 */
   handProj?: SheetKey;
   stamp?: string;
+  /** 판에 없는 강화 대상이 있는 곳(기본: 손패) */
+  offBoard?: 'hand' | 'deck';
 };
 /**
  * 등장 효과 연결(공통): 자리 잡은 뒤 → 대상마다 날아가 닿는 순간 = 효과. 자기 강화만 있으면 자기 몸에서 터짐.
  * 돌려주는 값 = '쾅' 시각(착지 기준 ms).
  */
-function linkPost(ctx: SigCtx, S: number, pal: Pal, opt: LinkOpt = {}): number {
-  const { scene, slot } = ctx;
+export function linkPost(ctx: SigCtx, S: number, pal0: Pal, opt: LinkOpt = {}): number {
+  const { scene, slot } = ctx, pal = full(pal0);
   const fx = readEffects(ctx);
   const A = center(slot), W = slot.width;
   const kinds: Array<[string, 'buff' | 'debuff' | 'damage' | 'gone' | 'enter']> = [
@@ -212,7 +248,7 @@ function linkPost(ctx: SigCtx, S: number, pal: Pal, opt: LinkOpt = {}): number {
   ];
   const seen = new Set<string>();
   // 손패에 있는 카드(판에 없음)는 손패 가운데 한 곳으로 모아 카드 한 장 크기로 다룬다
-  const handAt = ctx.handBox();
+  const handAt = opt.offBoard === 'deck' ? ctx.deckBox() : ctx.handBox();
   const handSpot: Box | null = handAt ? { left: handAt.left + handAt.width / 2 - W / 2, top: handAt.top + handAt.height * .15, width: W, height: slot.height } : null;
   let handUsed = false;
   const hits = kinds.filter(([id]) => (seen.has(id) ? false : (seen.add(id), true))).map(([id, kind]) => {
@@ -222,22 +258,33 @@ function linkPost(ctx: SigCtx, S: number, pal: Pal, opt: LinkOpt = {}): number {
     handUsed = true;
     return { id, kind, box: handSpot };
   }).filter((h): h is { id: string; kind: typeof h.kind; box: Box } => Boolean(h.box)).slice(0, 8);
+  const champ = fx.champHeal > 0 ? ctx.championBox() : null, foeChamp = fx.champHit > 0 ? ctx.enemyChampionBox() : null;
+  if (champ) hits.push({ id: '', kind: 'buff', box: { left: center(champ).x - W / 2, top: center(champ).y - slot.height / 2, width: W, height: slot.height } });
+  if (foeChamp) hits.push({ id: '', kind: 'damage', box: { left: center(foeChamp).x - W / 2, top: center(foeChamp).y - slot.height / 2, width: W, height: slot.height } });
   const hand = fx.toHand > 0 ? ctx.handBox() : null;
   const gold = fx.gold > 0 ? ctx.goldBox() : null;
   const selfUp = fx.selfAttack > 0 || fx.selfHealth > 0;
   if (!hits.length && !hand && !gold && !selfUp) return onlyEntrance(ctx, S);
-  const stage = scene.vfx('link', around([slot, ...hits.map((h) => h.box), hand, gold], W * .8));
-  const GO = S + T(ctx, 150, 60), FLY = T(ctx, 380, 280);
+  const stage = scene.vfx('link', around([slot, ...hits.map((h) => h.box), hand, gold], W * 1.3));
+  const GO = S + T(ctx, 200, 80), FLY = T(ctx, 420, 300);
   let HIT = GO + (hits.length || hand || gold ? FLY : 160);
   // 자기 몸에서 한 번 모였다가 출발
-  scene.later(() => stage.spawn({ sheet: pal.aura ?? pal.glow, x: A.x, y: A.y, size: W * 1.4, size1: W * .6, life: 180, alpha: .9, frame: pal.aura ? 'life' : undefined, fadeIn: .2, fadeOut: .4, ease: 'in' }), GO - 180);
+  // 자기 몸으로 기운이 확 빨려 들었다가 → 출발 순간 바람이 터짐
+  scene.later(() => {
+    stage.spawn({ sheet: pal.aura, x: A.x, y: A.y, size: W * 2.2, size1: W * .8, life: 220, alpha: .9, frame: 'life', fadeIn: .2, fadeOut: .5, ease: 'in' });
+    radial(stage, scene.low ? 6 : 12, (a) => ({ sheet: pal.spark, x: A.x + Math.cos(a) * W * 1.1, y: A.y + Math.sin(a) * W * .9, size: rand(9, 13), vx: -Math.cos(a) * .45, vy: -Math.sin(a) * .38, stretch: 1.6, life: 220, alpha: 1, fadeIn: .1, fadeOut: .5 }));
+  }, GO - 220);
+  scene.later(() => { stage.spawn({ sheet: pal.air, x: A.x, y: A.y, size: W * 1.4, size1: W * 2.2, life: 360, alpha: .6, frame: 'life' }); stage.spawn({ sheet: pal.shock, x: A.x, y: A.y, size: W * .5, size1: W * 1.8, life: 260, alpha: .45, fadeIn: .01, fadeOut: .3 }); }, GO);
   const proj = opt.proj ?? pal.glow;
   hits.forEach((h, i) => {
     const B = center(h.box), arc = opt.arc ?? -Math.max(30, Math.abs(B.x - A.x) * .25), d = i * 26;
     scene.later(() => {
-      fly(stage, A, B, FLY - d, { sheet: proj, size: W * (opt.projSize ?? .4), size1: W * (opt.projSize ?? .4) * .8, alpha: .9 }, arc);
-      fly(stage, A, B, FLY - d, { sheet: pal.spark, size: 14, stretch: 1.6, alpha: 1 }, arc);
-      trail(scene, stage, A, B, FLY - d, pal.spark, scene.low ? 3 : 6, arc, 0, 9);
+      const sz = W * Math.max(.5, (opt.projSize ?? .4) * 1.6);
+      fly(stage, A, B, FLY - d, { sheet: proj, size: sz, size1: sz * .85, alpha: .95 }, arc);
+      fly(stage, A, B, FLY - d, { sheet: pal.burst, size: sz * 1.3, size1: sz, alpha: .75, frame: 'life', vrot: .02 }, arc);
+      fly(stage, A, B, FLY - d, { sheet: pal.spark, size: 18, stretch: 2, alpha: 1 }, arc);
+      trail(scene, stage, A, B, FLY - d, pal.spark, scene.low ? 6 : 12, arc, 0, 12);
+      trail(scene, stage, A, B, FLY - d, pal.glow, scene.low ? 3 : 6, arc, 0, W * .22);
     }, GO + d);
   });
   if (hand || gold) {
@@ -248,23 +295,28 @@ function linkPost(ctx: SigCtx, S: number, pal: Pal, opt: LinkOpt = {}): number {
   if (hits.length || hand || gold) scene.sound(VENDOR('fx-sfx/magic-launch.mp3'), 44, GO, 7);
   // 쾅
   scene.later(() => {
-    stage.hitStop(40);
+    stage.hitStop(60);
     for (const h of hits) {
       const B = center(h.box), V = h.box.width;
-      stage.spawn({ sheet: pal.shock, x: B.x, y: B.y, size: V * .5, size1: V * 2, life: 300, alpha: .45, fadeIn: .01, fadeOut: .2 });
-      stage.spawn({ sheet: pal.glow, x: B.x, y: B.y, size: V * 1, size1: V * 1.4, life: 340, alpha: .42, fadeIn: .01, fadeOut: .4 });
-      if (pal.burst) stage.spawn({ sheet: pal.burst, x: B.x, y: B.y, size: V * 1.1, size1: V * 1.5, life: 420, alpha: .45, frame: 'life' });
-      radial(stage, scene.low ? 4 : 8, (a) => ({ sheet: pal.spark, x: B.x, y: B.y, size: rand(8, 12), vx: Math.cos(a) * .45, vy: Math.sin(a) * .45 - .1, drag: .004, stretch: 1.6, life: rand(340, 500), alpha: 1, fadeIn: .01, fadeOut: .5 }));
+      stage.spawn({ sheet: pal.boom, x: B.x, y: B.y, size: V * 1.3, size1: V * 2.4, life: 560, alpha: .7, frame: 'life' });
+      stage.spawn({ sheet: pal.burst, x: B.x, y: B.y, size: V * 1.5, size1: V * 2.1, life: 520, alpha: .8, frame: 'life' });
+      stage.spawn({ sheet: pal.air, x: B.x, y: B.y, size: V * 1.6, size1: V * 2.5, life: 400, alpha: .55, frame: 'life' });
+      stage.spawn({ sheet: pal.shock, x: B.x, y: B.y, size: V * .5, size1: V * 2.8, life: 360, alpha: .6, fadeIn: .01, fadeOut: .25 });
+      stage.spawn({ sheet: pal.glow, x: B.x, y: B.y, size: V * .9, size1: V * 1.5, life: 380, alpha: .55, fadeIn: .01, fadeOut: .4 });
+      stage.spawn({ sheet: pal.aura, x: B.x, y: B.y, size: V * 1.4, size1: V * 1.8, life: 800, delay: 60, alpha: .5, frame: 'life', fadeIn: .1, fadeOut: .6 });
+      radial(stage, scene.low ? 8 : 14, (a) => ({ sheet: pal.spark, x: B.x, y: B.y, size: rand(10, 15), vx: Math.cos(a) * rand(.45, .8), vy: Math.sin(a) * rand(.45, .8) - .1, ay: .0008, drag: .003, stretch: 1.9, life: rand(420, 620), alpha: 1, fadeIn: .01, fadeOut: .5 }));
       opt.onHit?.(stage, h.box, h.kind);
-      punchCard(scene, cardNode(h.id), 0, .8);
+      if (h.id) punchCard(scene, cardNode(h.id), 0, .8);
     }
     if (!hits.length && selfUp) {
-      stage.spawn({ sheet: pal.aura ?? pal.glow, x: A.x, y: A.y, size: W * 1.2, size1: W * 2, life: 520, alpha: .6, frame: pal.aura ? 'life' : undefined, fadeIn: .01, fadeOut: .5 });
-      stage.spawn({ sheet: pal.shock, x: A.x, y: A.y, size: W * .6, size1: W * 2.4, life: 320, alpha: .45, fadeIn: .01, fadeOut: .2 });
-      radial(stage, scene.low ? 6 : 12, (a) => ({ sheet: pal.spark, x: A.x, y: A.y, size: rand(9, 13), vx: Math.cos(a) * .5, vy: Math.sin(a) * .5, drag: .004, stretch: 1.6, life: rand(360, 520), alpha: 1, fadeIn: .01, fadeOut: .5 }));
+      stage.spawn({ sheet: pal.aura, x: A.x, y: A.y, size: W * 1.4, size1: W * 2.3, life: 640, alpha: .85, frame: 'life', fadeIn: .01, fadeOut: .5 });
+      stage.spawn({ sheet: pal.boom, x: A.x, y: A.y, size: W * 1.3, size1: W * 2.4, life: 560, alpha: .85, frame: 'life' });
+      stage.spawn({ sheet: pal.burst, x: A.x, y: A.y, size: W * 1.5, size1: W * 2.1, life: 520, alpha: .75, frame: 'life' });
+      stage.spawn({ sheet: pal.shock, x: A.x, y: A.y, size: W * .6, size1: W * 3, life: 360, alpha: .6, fadeIn: .01, fadeOut: .2 });
+      radial(stage, scene.low ? 10 : 18, (a) => ({ sheet: pal.spark, x: A.x, y: A.y, size: rand(10, 15), vx: Math.cos(a) * rand(.5, .85), vy: Math.sin(a) * rand(.5, .85), drag: .003, stretch: 1.9, life: rand(420, 620), alpha: 1, fadeIn: .01, fadeOut: .5 }));
       punchCard(scene, cardNode(ctx.instanceId), 0, 1);
     }
-    if (hits.length) ctx.shake(5, A.x, A.y, 0);
+    ctx.shake(hits.length ? 9 : 7, A.x, A.y, 0);
   }, HIT);
   // 흡수형: 대상에서 힘이 빠져나와 나에게 돌아옴(같은 '쾅'에 숫자가 바뀌고, 줄기는 그 여운)
   if (opt.returnFlow && selfUp) {
@@ -275,7 +327,9 @@ function linkPost(ctx: SigCtx, S: number, pal: Pal, opt: LinkOpt = {}): number {
     scene.later(() => { stage.spawn({ sheet: pal.glow, x: A.x, y: A.y, size: W * 1, size1: W * 1.6, life: 360, alpha: .8, fadeIn: .01, fadeOut: .4 }); punchCard(scene, cardNode(ctx.instanceId), 0, .7); }, HIT + 400);
   }
   if (opt.stamp) for (const h of hits) popNumber(scene, center(h.box).x, h.box.top - 4, opt.stamp, HIT + 40, h.kind === 'debuff' || h.kind === 'damage' ? 'down' : 'gold');
-  scene.sound(hits.some((h) => h.kind === 'debuff' || h.kind === 'damage' || h.kind === 'gone') ? SFX('impact-heavy.wav') : SYN('stat-up.mp3'), 52, HIT, 7);
+  scene.sound(SFX('impact-heavy.wav'), 64, HIT, 8);
+  scene.sound(hits.some((h) => h.kind === 'debuff' || h.kind === 'damage' || h.kind === 'gone') ? VENDOR('fx-sfx/fire-impact.mp3') : SYN('stat-up.mp3'), 54, HIT, 7);
+  screenFlash(scene, HIT, pal.flash, .1, 90);
   scene.closeVfx(HIT + (opt.returnFlow ? 1700 : 1300));
   return HIT;
 }
@@ -296,11 +350,18 @@ type Legend = {
   boom?: (ctx: SigCtx, stage: Stage, g: Geo) => void;
   link?: (ctx: SigCtx, S: number, pal: Pal) => number;
   stageMargin?: number;
+  /** 등장이 아닌 때 효과(턴 종료·콤보 등): true = 공통 연결, 함수 = 직접 */
+  trigger?: true | LinkOpt | ((ctx: SigCtx, pal: Pal) => number);
 };
 function make(L: Legend): Signature {
   const settle = (ctx: SigCtx) => T(ctx, L.settle[0], L.settle[1]);
   return {
-    pre: (ctx) => hoverAura(ctx, L.tint, L.depth ?? .6, (u, h, W, box) => L.hover(u, h, W, box, ctx.scene)),
+    pre: (ctx) => hoverAura(ctx, L.tint, L.depth ?? .64, (u, h, W, box) => {
+      const p = full(L.pal);
+      u.spawn({ sheet: p.aura, x: h.x, y: h.y, size: W * 1.7, size1: W * 1.9, life: 6000, alpha: .85, fadeIn: .03, fadeOut: .97, frame: 'life', vrot: .0004, ease: 'linear' });
+      u.spawn({ sheet: p.glow, x: h.x, y: h.y, size: W * 1.6, size1: W * 1.8, life: 6000, alpha: .35, fadeIn: .05, fadeOut: .97, ease: 'linear' });
+      return [...L.hover(u, h, W, box, ctx.scene), u.emit(ctx.scene.low ? 140 : 70, () => { const a = rand(0, Math.PI * 2), r = W * rand(.7, 1); u.spawn({ sheet: p.spark, x: h.x + Math.cos(a) * r, y: h.y + Math.sin(a) * r * 1.2, size: rand(9, 13), vx: -Math.cos(a) * .1, vy: -Math.sin(a) * .1 - .05, stretch: 1.5, life: rand(500, 800), alpha: 1, fadeIn: .1, fadeOut: .5 }); })];
+    }),
     land: (ctx) => {
       const { scene, slot } = ctx;
       stopEmit(scene);
@@ -317,6 +378,7 @@ function make(L: Legend): Signature {
       const S = settled(ctx, settle);
       return L.link ? L.link(ctx, S, L.pal) : linkPost(ctx, S, L.pal);
     },
+    ...(L.trigger ? { trigger: (ctx: SigCtx) => (typeof L.trigger === 'function' ? L.trigger(ctx, L.pal) : linkPost(ctx, 0, L.pal, L.trigger === true ? {} : L.trigger)) } : {}),
   };
 }
 
@@ -335,7 +397,7 @@ function moonRise(stage: Stage, g: Geo, S: number, bright = .7) {
   stage.spawn({ sheet: 'moon-pale', x: g.c.x, y, size: g.W * 1.05, size1: g.W * 1.15, vy, life: S + 900, alpha: bright, fadeIn: .3, fadeOut: .7, ease: 'linear' });
 }
 /** 발톱 세 줄(clockHand 그림을 비스듬히 세 번) */
-function claws(scene: Scene, stage: Stage, b: Box, sheet: SheetKey, at0: number, dir = 1) {
+export function claws(scene: Scene, stage: Stage, b: Box, sheet: SheetKey, at0: number, dir = 1) {
   const c = center(b), L = Math.hypot(b.width, b.height) * .95;
   for (let i = 0; i < 3; i++) {
     scene.later(() => stage.spawn({ sheet, x: c.x + (i - 1) * b.width * .22, y: c.y + (i - 1) * b.height * .04, size: L, sy: 1.3, rot: dir * -.95, life: 300, alpha: 1, fadeIn: .02, fadeOut: .5 }), at0 + i * 45);
@@ -344,12 +406,12 @@ function claws(scene: Scene, stage: Stage, b: Box, sheet: SheetKey, at0: number,
   scene.sound(VENDOR('kenney/rpg/knife_slice.ogg'), 52, at0 + 90, 6, 1.1);
 }
 /** 고리 울림(포효·함성) */
-function roarRings(scene: Scene, stage: Stage, p: P, W: number, at0: number, n = 3, sheet: SheetKey = 'ring-pale') {
+export function roarRings(scene: Scene, stage: Stage, p: P, W: number, at0: number, n = 3, sheet: SheetKey = 'ring-pale') {
   for (let i = 0; i < n; i++) scene.later(() => stage.spawn({ sheet, x: p.x, y: p.y, size: W * (1.2 + i * .3), size1: W * (2.6 + i * .5), life: 560, alpha: .26 - i * .06, frame: 'life' }), at0 + i * 110);
   scene.sound(SFX('summon-bass-champion.wav'), 60, at0, 7);
 }
 /** 마법진(바닥에 납작하게 돌며 나타남) */
-function circle(stage: Stage, g: Geo, sheet: SheetKey, S: number, size = 1.9) {
+export function circle(stage: Stage, g: Geo, sheet: SheetKey, S: number, size = 1.9) {
   stage.spawn({ sheet, x: g.c.x, y: g.base, size: g.W * .4, size1: g.W * size, flat: .34, vrot: .0025, life: S + 500, alpha: .9, fadeIn: .25, fadeOut: .75, ease: 'out' });
 }
 
@@ -442,6 +504,7 @@ L['RM우디르'] = {
     scene.later(() => {
       stage.hitStop(60);
       stage.spawn({ sheet: 'radial-gold', x: A.x, y: A.y, size: W * 1.2, size1: W * 2.6, life: 380, alpha: .7, fadeIn: .01, fadeOut: .4 });
+      burstAt(stage, pal, A, W, 1.2, scene.low);
       stage.spawn({ sheet: 'aura-gold', x: A.x, y: A.y, size: W * 1.3, size1: W * 2.1, life: 520, alpha: .5, frame: 'life' });
       roarRings(scene, stage, A, W, 0, 3);
       ctx.shake(9, A.x, A.y, 0);
@@ -483,12 +546,12 @@ L['디 오리진'] = {
       scene.later(() => {
         fly(stage, G, A, FLY, { sheet: 'shards-obsidian', frame: i % 4, size: W * .24, vrot: .02, alpha: 1 }, -60);
         fly(stage, G, A, FLY, { sheet: 'spark-steel', size: 14, stretch: 1.6, alpha: 1 }, -60);
-        scene.later(() => { stage.spawn({ sheet: 'shock-steel', x: A.x, y: A.y, size: W * .4, size1: W * 1.4, life: 240, alpha: .5, fadeIn: .01, fadeOut: .2 }); popNumber(scene, A.x + rand(-8, 8), slot.top + slot.height * .2, '+1', 0, 'gold'); }, FLY);
+        scene.later(() => { burstAt(stage, pal, A, W, .6, true); popNumber(scene, A.x + rand(-8, 8), slot.top + slot.height * .2, '+1', 0, 'gold'); }, FLY);
       }, start + i * step);
       scene.sound(VENDOR('kenney/impact/impact_metal_medium_000.ogg'), 40, start + i * step + FLY, 6, 1 + i * .05);
     }
     const HIT = start + (n - 1) * step + FLY + 30;
-    scene.later(() => { stage.spawn({ sheet: 'ring-steel', x: A.x, y: A.y, size: W * 1.2, size1: W * 2.2, life: 480, alpha: .8, frame: 'life' }); ctx.shake(5, A.x, A.y, 0); }, HIT);
+    scene.later(() => { stage.spawn({ sheet: 'ring-steel', x: A.x, y: A.y, size: W * 1.2, size1: W * 2.2, life: 480, alpha: .8, frame: 'life' }); burstAt(stage, pal, A, W, 1.2, scene.low); ctx.shake(9, A.x, A.y, 0); }, HIT);
     punchCard(scene, cardNode(ctx.instanceId), HIT, 1);
     scene.sound(SYN('stat-up.mp3'), 48, HIT, 7);
     scene.closeVfx(HIT + 1200);
@@ -529,7 +592,7 @@ L['로지양'] = {
       fly(stage, D, P1, FLY, { sheet: 'star-gold', size: W * .26, vrot: .03, alpha: 1 }, -90);
     }, IN + i * 30);
     const HIT = IN + FLY + (n - 1) * 30;
-    scene.later(() => { stage.spawn({ sheet: 'radial-gold', x: Hc.x, y: Hc.y, size: hand.width * .4, size1: hand.width * .8, life: 360, alpha: .6, fadeIn: .01, fadeOut: .4 }); }, HIT);
+    scene.later(() => { stage.spawn({ sheet: 'radial-gold', x: Hc.x, y: Hc.y, size: hand.width * .4, size1: hand.width * .8, life: 360, alpha: .6, fadeIn: .01, fadeOut: .4 }); burstAt(stage, pal, Hc, W, 1, scene.low); }, HIT);
     scene.sound(SFX('card-draw.wav'), 54, OUT, 7);
     scene.sound(SFX('card-draw.wav'), 54, IN, 7, 1.1);
     scene.closeVfx(HIT + 1000);
@@ -597,14 +660,15 @@ L['무지개 구슬마스터'] = {
     for (let i = 0; i < n; i++) {
       const a = -Math.PI / 2 + (i - (n - 1) / 2) * .6, P0 = { x: A.x + Math.cos(a) * W * 1.5, y: A.y + Math.sin(a) * W * 1.2 };
       scene.later(() => {
-        fly(stage, P0, A, FLY, { sheet: cols[i % 6], size: W * .42, size1: W * .3, alpha: 1 }, -20);
+        fly(stage, P0, A, FLY, { sheet: cols[i % 6], size: W * .65, size1: W * .45, alpha: 1 }, -20);
+        trail(scene, stage, P0, A, FLY, 'spark-rainbow' as SheetKey, 8, -20, 0, 13);
         fly(stage, P0, A, FLY, { sheet: 'spark-rainbow', frame: i % 6, size: 16, stretch: 1.6, alpha: 1 }, -20);
-        scene.later(() => { stage.spawn({ sheet: cols[i % 6], x: A.x, y: A.y, size: W * .8, size1: W * 1.2, life: 300, alpha: .45, fadeIn: .01, fadeOut: .4 }); popNumber(scene, A.x + rand(-8, 8), slot.top + slot.height * .2, '+2', 0, 'gold'); }, FLY);
+        scene.later(() => { stage.spawn({ sheet: cols[i % 6], x: A.x, y: A.y, size: W * .8, size1: W * 1.2, life: 300, alpha: .45, fadeIn: .01, fadeOut: .4 }); burstAt(stage, { ...pal, glow: cols[i % 6] }, A, W, .6, true); popNumber(scene, A.x + rand(-8, 8), slot.top + slot.height * .2, '+2', 0, 'gold'); }, FLY);
       }, start + i * step);
       scene.sound(SYN('coin-tick.mp3'), 44, start + i * step + FLY, 6, 1 + i * .06);
     }
     const HIT = start + (n - 1) * step + FLY + 30;
-    scene.later(() => { stage.spawn({ sheet: 'circle-gold', x: A.x, y: A.y, size: W * 1.2, size1: W * 2, life: 600, alpha: .8, fadeIn: .01, fadeOut: .5, vrot: .004 }); ctx.shake(5, A.x, A.y, 0); }, HIT);
+    scene.later(() => { stage.spawn({ sheet: 'circle-gold', x: A.x, y: A.y, size: W * 1.2, size1: W * 2, life: 600, alpha: .8, fadeIn: .01, fadeOut: .5, vrot: .004 }); burstAt(stage, pal, A, W, 1.3, scene.low); ctx.shake(10, A.x, A.y, 0); }, HIT);
     punchCard(scene, cardNode(ctx.instanceId), HIT, 1);
     scene.sound(SYN('stat-up.mp3'), 50, HIT, 7);
     scene.closeVfx(HIT + 1300);
@@ -849,7 +913,7 @@ L['리온(각성)'] = {
     scene.later(() => stage.spawn({ sheet: 'aura-gold', x: G.x, y: G.y, size: grave.width * 1.4, size1: grave.width * 2.2, life: 420, alpha: .55, frame: 'life' }), GO - 120);
     for (let i = 0; i < n; i++) scene.later(() => fly(stage, G, A, FLY, { sheet: 'glow-gold', size: W * .3, size1: W * .16, alpha: 1 }, -50 - i * 8), GO + i * 25);
     const HIT = GO + FLY + (n - 1) * 25;
-    scene.later(() => { stage.spawn({ sheet: 'aura-gold', x: A.x, y: A.y, size: W * 1.2, size1: W * 2, life: 520, alpha: .55, frame: 'life' }); stage.spawn({ sheet: 'shock-gold', x: A.x, y: A.y, size: W * .6, size1: W * 2.4, life: 300, alpha: .45, fadeIn: .01, fadeOut: .2 }); ctx.shake(6, A.x, A.y, 0); }, HIT);
+    scene.later(() => { stage.spawn({ sheet: 'aura-gold', x: A.x, y: A.y, size: W * 1.2, size1: W * 2, life: 520, alpha: .55, frame: 'life' }); burstAt(stage, pal, A, W, 1.2, scene.low); ctx.shake(10, A.x, A.y, 0); }, HIT);
     punchCard(scene, cardNode(ctx.instanceId), HIT, 1.1);
     scene.sound(SYN('stat-up.mp3'), 50, HIT, 7);
     scene.closeVfx(HIT + 1200);
@@ -890,5 +954,44 @@ L['여울의 보디가드'] = {
   },
 };
 
+// ─────────────────────────────────────────── 등장이 아닌 때의 효과(턴 종료·콤보·변신·퇴장 등)
+// 하녀 판도라 핀폴 변신: 칸 위로 보름달이 차오르며 커지고, 달빛이 '번쩍' 하는 순간 늑대인간으로
+L['하녀 판도라'].trigger = (ctx) => {
+  const { scene, slot } = ctx, g = geoOf(slot);
+  const stage = scene.vfx('link', around([slot], g.W * 1.4));
+  const HIT = T(ctx, 620, 420);
+  stage.spawn({ sheet: 'glow-pale', x: g.c.x, y: g.slot.top - g.H * .1, size: g.W * .8, size1: g.W * 2.4, life: HIT + 300, alpha: .35, fadeIn: .3, fadeOut: .7, ease: 'in' });
+  stage.spawn({ sheet: 'moon-pale', x: g.c.x, y: g.slot.top - g.H * .1, size: g.W * .3, size1: g.W * 1.3, life: HIT + 300, alpha: .8, fadeIn: .2, fadeOut: .75, ease: 'in' });
+  scene.sound(SFX('heartbeat.wav'), 56, 60, 7);
+  scene.sound(SFX('heartbeat.wav'), 60, HIT * .55, 7);
+  scene.later(() => {
+    stage.hitStop(60);
+    claws(scene, stage, g.slot, 'claw-ember', 0, ctx.mine ? 1 : -1);
+    roarRings(scene, stage, { x: g.c.x, y: g.slot.top + g.H * .3 }, g.W, 40, 2);
+    radial(stage, scene.low ? 6 : 12, (a) => ({ sheet: 'smoke-char', x: g.c.x, y: g.c.y, size: g.W * .5, size1: g.W * 1, vx: Math.cos(a) * .3, vy: Math.sin(a) * .2, drag: .004, rot: rand(0, 6.28), life: 700, alpha: .6, fadeIn: .02, fadeOut: .5, ease: 'out' }));
+    ctx.shake(9, g.c.x, g.c.y, 0);
+  }, HIT);
+  scene.sound(SFX('impact-heavy.wav'), 66, HIT, 8);
+  screenFlash(scene, HIT, '236,232,214', .12, 100);
+  scene.closeVfx(HIT + 1200);
+  return HIT;
+};
+L['늑대인간 판도라'].trigger = { proj: 'glow-pale', projSize: .3, returnFlow: 'glow-pale' };
+L['리온'].trigger = { proj: 'glow-gold', projSize: .3, offBoard: 'deck' };
+L['도적왕 브리간다'].trigger = { handProj: 'star-gold' };
+L['소버린'].trigger = true;
+L['위마리'].trigger = { proj: 'glow-gold', projSize: .3 };
+L['조킹루이지'].trigger = { proj: 'glow-neon', projSize: .22 };
+L['조킹루이지(로마니 마피아)'].trigger = { proj: 'glow-gold', projSize: .25 };
+L['헬퍼'].trigger = { handProj: 'glow-mint' };
+L['하늘을 떨구는 자'].trigger = { proj: 'glow-gold', projSize: .3 };
+L['나토마토(에스페란사)'].trigger = { proj: 'star-gold', projSize: .3, stamp: '+1/+1' };
+L['판도라(폭주)'].trigger = { proj: 'glow-crimson', projSize: .3, returnFlow: 'glow-crimson' };
+L['마왕 벨모르트(강림)'].trigger = { proj: 'glow-crimson', projSize: .3 };
+L['오메가 좀비'].trigger = { proj: 'glow-green', projSize: .3, returnFlow: 'glow-green' };
+L['위마리(각성)'].trigger = { proj: 'glow-gold', projSize: .28 };
+L['하늘을 떨구는 자(각성)'].trigger = { proj: 'glow-gold', projSize: .3 };
+L['리온(각성)'].trigger = { proj: 'glow-gold', projSize: .3 };
+
 export const LEGENDS2: Record<string, Signature> = Object.fromEntries(Object.entries(L).map(([name, legend]) => [name, make(legend)]));
-export const LEGEND2_SHEETS: Record<string, readonly SheetKey[]> = Object.fromEntries(Object.entries(L).map(([name, legend]) => [name, [...new Set([...legend.sheets, legend.pal.glow, legend.pal.spark, legend.pal.smoke, legend.pal.shock, ...(legend.pal.burst ? [legend.pal.burst] : []), ...(legend.pal.aura ? [legend.pal.aura] : []), 'dust-ring', 'smoke-char'] as SheetKey[])]]));
+export const LEGEND2_SHEETS: Record<string, readonly SheetKey[]> = Object.fromEntries(Object.entries(L).map(([name, legend]) => { const p = full(legend.pal); return [name, [...new Set([...legend.sheets, p.glow, p.spark, p.smoke, p.shock, p.burst, p.aura, p.air, p.boom, 'dust-ring', 'smoke-char', 'shards-obsidian'] as SheetKey[])]]; }));

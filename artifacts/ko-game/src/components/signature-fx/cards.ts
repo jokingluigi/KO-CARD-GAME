@@ -27,6 +27,8 @@ export type SigCtx = {
   short: boolean;
   /** 카드가 이미 자리 잡은 뒤 결과가 와서 효과 부분만 따로 트는 중(소환 연출 시간을 기다리지 않는다) */
   late?: boolean;
+  /** 등장이 아닌 때(턴 종료·콤보 등)의 효과 연출 */
+  trigger?: boolean;
   effects: () => StashedEffects | null;
   rectOf: (instanceId: string) => Box | null;
   /** 이 카드 주인의 상대 필드에 있는 카드들 */
@@ -37,11 +39,14 @@ export type SigCtx = {
   handBox: () => Box | null;
   graveBox: () => Box | null;
   championBox: () => Box | null;
+  enemyChampionBox: () => Box | null;
   shake: (amplitude: number, x: number, y: number, at: number) => void;
 };
 export type SigEntrance = (ctx: SigCtx) => number;
 export type SigPre = (ctx: SigCtx) => void;
-export type Signature = { pre?: SigPre; land?: SigPre; post: SigEntrance };
+export type Signature = { pre?: SigPre; land?: SigPre; post: SigEntrance;
+  /** 등장이 아닌 때 이 카드의 효과가 터질 때(턴 종료·콤보·변신·퇴장 등). 돌려주는 값 = '쾅' 시각(ms) */
+  trigger?: SigEntrance };
 
 /** 카드 이름 → 고유 연출 */
 export const SIGNATURES: Record<string, Signature> = {

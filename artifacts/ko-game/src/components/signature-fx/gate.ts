@@ -75,6 +75,8 @@ export function signatureEffects(instanceId: string): StashedEffects | null {
 /** 연출이 '효과가 터지는 순간'에 부른다(넘기기·움직임 줄이기·화면 숨김일 때도 꼭 부른다). */
 export function signalSignatureHit(instanceId: string) {
   hit.set(instanceId, Date.now());
+  coveredUntil.set(instanceId, Date.now() + 2500);
+  if (coveredUntil.size > 24) coveredUntil.delete(coveredUntil.keys().next().value!);
   releaseStats(instanceId);
   if (hit.size > 24) hit.delete(hit.keys().next().value!);
   const list = waiting.get(instanceId);
@@ -134,3 +136,24 @@ export function heldStatShift(cardInstanceId: string) {
   return attack || health || text ? { attack, health, text } : null;
 }
 export function signatureStatVersion() { return statVersion; }
+
+/* ── 고유 연출이 이미 '출처 → 대상'을 날아가 보여 준 효과: 게임의 기본 투사체를 다시 날리지 않고 바로 숫자를 띄운다 ── */
+const coveredUntil = new Map<string, number>();
+export function signatureCovered(sourceInstanceId: string | undefined) {
+  return Boolean(sourceInstanceId && (coveredUntil.get(sourceInstanceId) ?? 0) > Date.now());
+}
+
+/** 등장이 아닌 때(턴 종료·콤보·변신·퇴장 등) 이 카드가 일으킨 효과를 고유 연출에 맡긴다: '쾅'까지 숫자·반짝임을 붙잡아 둔다. */
+export function beginSignatureTrigger(instanceId: string, events: GameEvent[]) {
+  stash.set(instanceId, { events, silenced: [], at: Date.now() });
+  hit.delete(instanceId);
+  awaitingLate.delete(instanceId);
+  holdStats(instanceId, events);
+}
+/** 등장이 아닌 때의 효과로 칠 사건(카드끼리 맞붙는 기본 전투 데미지는 빼고) */
+export function isTriggerEvent(e: GameEvent, id: string) {
+  if (!isEffectOf(e, id)) return false;
+  if (e.type === 'DAMAGE_DEALT' && e.sourceContext?.combatRole) return false;
+  if (e.type === 'ATTACK_DECLARED' || e.type === 'CHAMPION_QUEST_PROGRESS') return false;
+  return true;
+}

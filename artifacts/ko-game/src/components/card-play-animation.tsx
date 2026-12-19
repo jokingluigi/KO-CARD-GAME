@@ -6,7 +6,7 @@ import {spawnLandingDust,spawnImpactBurst} from './impact-burst';
 import {spawnSpellDissolve,spellBurnFrames} from './spell-dissolve';
 import {spawnArrivalBuildup,spawnArrivalBlast,arrivalAuraFrames,arrivalTremorFrames,ARRIVAL_SKIPPED} from './card-arrival';
 import {useCosmeticImage} from './cosmetic-battle';
-import {hasSignature,signalSignatureHit,startSignature,type SignatureRun} from './signature-fx';
+import {hasFinisherSignature,hasSignature,signalSignatureHit,startFinisherSignature,startSignature,type SignatureRun} from './signature-fx';
 import { useEffect, useRef, useState, useId } from "react";
 import type { CSSProperties } from "react";
 
@@ -245,13 +245,18 @@ export function CardPlayAnimation({
       finisherRiser=window.setTimeout(()=>audioManager.playImpactOverlay(import.meta.env.BASE_URL+'sfx/champion-riser.wav',60,8),Math.max(0,burnAt-1150));
       audioManager.duckForPresentation(.45,burnAt+900);
     }
+    if(animation.kind==='TECHNIQUE'&&reduced&&hasFinisherSignature(animation.card.definitionId))signalSignatureHit(animation.card.instanceId);
     const burnTimer=animation.kind==='TECHNIQUE'&&!reduced?window.setTimeout(()=>{
-      const node=cardRef.current;if(!node||document.hidden)return;
+      const node=cardRef.current;if(!node||document.hidden){if(hasFinisherSignature(animation.card.definitionId))signalSignatureHit(animation.card.instanceId);return;}
       const r=node.getBoundingClientRect();
       spawnSpellDissolve({left:r.left,top:r.top,width:r.width,height:r.height,finisher:finisherSpell});
       node.classList.add('ko-spell-burning');
       try{burn=node.animate(spellBurnFrames(finisherSpell),{duration:Math.max(200,duration-burnAt-40),easing:'cubic-bezier(.4,0,.8,.6)',fill:'forwards'});}catch{}
       audioManager.playImpactOverlay(import.meta.env.BASE_URL+'sfx/spell-dissolve.wav',finisherSpell?36:28,5);
+      // 2026-12-19 피니셔 고유 연출: 카드가 터지는 이 순간부터 대상까지 잇는다
+      if(finisherSpell&&hasFinisherSignature(animation.card.definitionId))startFinisherSignature({definitionId:animation.card.definitionId,instanceId:animation.card.instanceId,origin:{left:r.left,top:r.top,width:r.width,height:r.height},
+        mine:viewerPlayerId?animation.playerId===viewerPlayerId:r.top+r.height/2>window.innerHeight/2,
+        shake:(amplitude,x,y)=>screenRef.current.request({id:`fin:${animation.card.instanceId}:${occurrenceId}:${Math.round(performance.now())}`,profile:{tier:amplitude>=9?'HEAVY':'MEDIUM',amplitude,duration:amplitude>=9?300:220,rotation:.1,aftershock:false,wave:2,rarity:'LEGENDARY'},x,y,direction:{x:0,y:1},nearby:amplitude>=10} as never)});
       if(finisherSpell){
         const cx=r.left+r.width/2,cy=r.top+r.height/2;
         spawnArrivalBlast({x:cx,y:cy,width:r.width*.8,height:r.height*.8,kind:'CHAMPION'});

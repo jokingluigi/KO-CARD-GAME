@@ -6,6 +6,7 @@ import {damageImpact} from './screen-impact-policy';
 import {spawnHealGlow,spawnTurnBanner} from './battle-moments';
 import {spawnImpactBurst} from './impact-burst';
 import {missileTravelMs,spawnEffectMissile} from './effect-missile';
+import {signatureCovered} from './signature-fx/gate';
 import {impactFx} from './fx-particles';
 import {prefersReducedMotion} from './presentation-config';
 import {juiceForCue} from './battle-juice-cues';
@@ -66,7 +67,8 @@ export function PresentationFeedback({
   delay?:number;
 }) {
   // 효과 데미지: 먼저 투사체가 날아가고, 닿는 순간 숫자·타격이 터진다(12-09).
-  const travel=missileTravelMs(cue,prefersReducedMotion());
+  // 레전더리 고유 연출이 이미 출처→대상을 날아가 보여 줬으면 기본 투사체는 생략하고 바로 터진다
+  const travel=signatureCovered((cue as {sourceCardInstanceId?:string}).sourceCardInstanceId)?0:missileTravelMs(cue,prefersReducedMotion());
   const [ready,setReady]=useState(delay<=0&&travel<=0);
   useEffect(()=>{
     if(delay<=0&&travel<=0){setReady(true);return;}

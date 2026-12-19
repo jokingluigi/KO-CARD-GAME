@@ -2,17 +2,20 @@ import { getCardDefinition } from '../../game';
 import { readCombatPreferences } from '../combat-preferences';
 import { prefersReducedMotion } from '../presentation-config';
 import { SIGNATURES, type SigCtx, type Signature } from './cards';
-import { holdSignature, isEffectOf, markAwaitingLate, onSignatureEffects, setLateSignatureHandler, signatureEffects, signalSignatureHit } from './gate';
+import { beginSignatureTrigger, holdSignature, isEffectOf, markAwaitingLate, onSignatureEffects, setLateSignatureHandler, signatureEffects, signalSignatureHit } from './gate';
+import type { GameEvent } from '../../game/events/types';
 import { Scene, type Box } from './kit';
 import { BELMORT_SHEETS } from './belmort';
 import { LEGEND_SHEETS } from './legends';
 import { LEGEND2_SHEETS } from './legends2';
+import { finisherBooms, FINISHERS } from './finishers';
 import { preloadSheets, type SheetKey } from './vfx';
 import './signature-fx.css';
 
+export { isTriggerEvent, signatureCovered } from './gate';
 export { appendSignatureEffects, stashSignatureEffects, whenSignatureHit, signalSignatureHit, subscribeSignatureHold, signatureHoldActive, heldStatShift, signatureStatVersion } from './gate';
 
-const SHEETS_BY_NAME: Record<string, readonly SheetKey[]> = { '마왕 벨모르트': BELMORT_SHEETS, ...LEGEND_SHEETS, ...LEGEND2_SHEETS };
+const SHEETS_BY_NAME: Record<string, readonly SheetKey[]> = { '마왕 벨모르트': BELMORT_SHEETS, ...LEGEND_SHEETS, ...LEGEND2_SHEETS, ...Object.fromEntries(Object.entries(FINISHERS).map(([n, f]) => [n, [...f.sheets, ...finisherBooms(n)]])) };
 /** 고유 연출 카드가 손·필드에 보이면 그 카드의 이펙트 그림을 미리 받아 둔다(낼 때 바로 보이게). */
 export function preloadSignature(definitionId: string | undefined | null) {
   const name = definitionId ? getCardDefinition(definitionId)?.name : undefined;
@@ -23,7 +26,7 @@ export function preloadSignature(definitionId: string | undefined | null) {
 /** 이 카드(정의 id)에 고유 연출이 있는가 */
 export function hasSignature(definitionId: string | undefined | null) {
   const name = definitionId ? getCardDefinition(definitionId)?.name : undefined;
-  return Boolean(name && SIGNATURES[name]);
+  return Boolean(name && (SIGNATURES[name] || FINISHERS[name]));
 }
 
 const boxOf = (node: Element | null | undefined): Box | null => {
@@ -57,13 +60,14 @@ function makeCtx(scene: Scene, instanceId: string, slot: Box, hover: Box, mine: 
   return {
     scene, instanceId, slot, hover, landing, hangStart, mine, short,
     effects: () => signatureEffects(instanceId),
-    rectOf: (id) => boxOf(document.querySelector(`[data-card-instance-id="${CSS.escape(id)}"]`)) ?? remembered.get(id) ?? null,
+    rectOf: (id) => boxOf(document.querySelector(`[data-card-instance-id="${CSS.escape(id)}"]`)) ?? remembered.get(id) ?? noted.get(id) ?? null,
     enemyCards: () => Array.from(document.querySelectorAll(`${mine ? '.ko-opponent-board-row' : '.ko-player-board-row'} [data-card-instance-id]`)).map(boxOf).filter((b): b is Box => Boolean(b)),
     goldBox: () => boxOf(document.querySelector(mine ? '.ko-player-stats [data-resource="gold"]' : '.ko-opponent-stats [data-resource="gold"]')),
     deckBox: () => boxOf(document.querySelector(`[data-zone-deck="${mine ? 'player' : 'opponent'}"]`)),
     handBox: () => boxOf(document.querySelector(mine ? '[role="region"][aria-label="손패"]' : '.ko-opponent-hand')),
     graveBox: () => boxOf(document.querySelector(`[data-zone-grave="${mine ? 'player' : 'opponent'}"]`)),
     championBox: () => boxOf(document.querySelector(`[data-sig-champion="${mine ? 'player' : 'opponent'}"]`)),
+    enemyChampionBox: () => boxOf(document.querySelector(`[data-sig-champion="${mine ? 'opponent' : 'player'}"]`)),
     shake: (amplitude, x, y, at) => scene.later(() => shake(amplitude, x, y), at),
   };
 }
@@ -170,3 +174,93 @@ function runLate(id: string) {
   window.setTimeout(finish, 4000);
 }
 setLateSignatureHandler(runLate);
+
+/** 등장이 아닌 때의 효과 연출이 있는 카드인가 */
+export function hasSignatureTrigger(definitionId: string | null | undefined) {
+  const name = definitionId ? getCardDefinition(definitionId)?.name : undefined;
+  return Boolean(name && SIGNATURES[name]?.trigger);
+}
+/**
+ * 판 위 카드가 등장이 아닌 때 효과를 일으켰다(턴 종료·콤보·변신·퇴장 등): 카드 자리에서 그 카드다운 연출로 대상까지 잇고,
+ * '쾅'에 게임의 숫자·반짝임을 푼다. 연출을 못 트는 경우 false(게임이 평소대로 보여 준다).
+ */
+export function startSignatureTrigger(options: { definitionId: string; instanceId: string; mine: boolean; events: GameEvent[]; lastBox?: Box | null;
+  shake: (amplitude: number, x: number, y: number) => void }): boolean {
+  const name = getCardDefinition(options.definitionId)?.name;
+  const sig = name ? SIGNATURES[name] : undefined;
+  if (!sig?.trigger) return false;
+  const scene = allowedScene();
+  const id = options.instanceId;
+  const slot = boxOf(document.querySelector(`[data-card-instance-id="${CSS.escape(id)}"]`)) ?? options.lastBox ?? null;
+  if (!scene || !slot) return false;
+  preloadSignature(options.definitionId);
+  beginSignatureTrigger(id, options.events);
+  const ctx = { ...makeCtx(scene, id, slot, slot, options.mine, false, 0, 0, options.shake, rememberBoard()), late: true, trigger: true };
+  holdSignature(true);
+  let done = false;
+  const off = () => window.removeEventListener('pointerdown', skip, true);
+  const finish = () => { if (done) return; done = true; off(); holdSignature(false); signalSignatureHit(id); };
+  const skip = () => { scene.clear(); finish(); };
+  window.addEventListener('pointerdown', skip, true);
+  const after = Math.max(60, sig.trigger(ctx) - HANDOFF_LEAD);
+  window.setTimeout(finish, after);
+  window.setTimeout(finish, 3500);
+  return true;
+}
+
+/** 화면 흔들기(게임 화면 안쪽 컴포넌트가 등록) — 등장이 아닌 때의 연출이 쓴다 */
+let shaker: ((amplitude: number, x: number, y: number) => void) | null = null;
+export function setSignatureShaker(fn: typeof shaker) { shaker = fn; }
+export function signatureShake(amplitude: number, x: number, y: number) { shaker?.(amplitude, x, y); }
+
+/**
+ * 피니셔 카드가 화면 가운데서 터지는 순간 부른다: 그 자리에서 대상까지 피니셔 고유 연출을 잇고, '쾅'에 숫자·반짝임을 푼다.
+ * 연출을 못 트면 false(바로 풀어 준다).
+ */
+export function startFinisherSignature(options: { definitionId: string; instanceId: string; origin: Box; mine: boolean; shake: (amplitude: number, x: number, y: number) => void }): boolean {
+  const name = getCardDefinition(options.definitionId)?.name;
+  const fin = name ? FINISHERS[name] : undefined;
+  const scene = fin ? allowedScene() : null;
+  const id = options.instanceId;
+  if (!fin || !scene) { signalSignatureHit(id); return false; }
+  preloadSignature(options.definitionId);
+  holdSignature(true);
+  // 대상 카드가 컷인 도중에 사라질 수 있어서, 터지는 이 순간의 판 위치를 기억해 둔다
+  const remembered = rememberBoard();
+  let done = false, started = false;
+  const off = () => window.removeEventListener('pointerdown', skip, true);
+  const finish = () => { if (done) return; done = true; off(); holdSignature(false); signalSignatureHit(id); };
+  const skip = () => { if (!started) return; scene.clear(); finish(); };
+  // 피니셔 전용 컷인(챔피언 그림 화면)이 끝나 판이 다시 보일 때 시작한다 — 판 위에서 '쾅'이 보이게
+  const t0 = performance.now();
+  const go = () => {
+    if (done) return;
+    const overlay = cutinActive || Boolean(document.querySelector('.kpc-fin, .kpc-ability, [class^="kpc-fin"]'));
+    if (overlay && performance.now() - t0 < 4500) { window.setTimeout(go, 50); return; }
+    started = true;
+    window.addEventListener('pointerdown', skip, true);
+    const now = rememberBoard();
+    for (const [k, b] of remembered) if (!now.has(k)) now.set(k, b);
+    const ctx = { ...makeCtx(scene, id, options.origin, options.origin, options.mine, false, 0, 0, options.shake, now), late: true, trigger: true };
+    const after = Math.max(60, fin.run(ctx) - HANDOFF_LEAD);
+    window.setTimeout(finish, after);
+    window.setTimeout(finish, 3800);
+  };
+  window.setTimeout(go, 80);
+  window.setTimeout(finish, 9000);
+  return true;
+}
+/** 피니셔 컷인(챔피언 그림 화면)이 떠 있는지 — 게임 화면이 알려 준다 */
+let cutinActive = false;
+export function setSignatureCutinActive(on: boolean) { cutinActive = on; }
+export function hasFinisherSignature(definitionId: string | undefined | null) {
+  const name = definitionId ? getCardDefinition(definitionId)?.name : undefined;
+  return Boolean(name && FINISHERS[name]);
+}
+
+/** 게임 화면이 알려 주는 '마지막으로 보인 카드 자리'(효과로 이미 사라진 카드도 그 자리에서 터지게) */
+const noted = new Map<string, Box>();
+export function noteSignatureBoard(positions: Map<string, { left: number; top: number; width: number; height: number }>) {
+  for (const [id, b] of positions) noted.set(id, { left: b.left, top: b.top, width: b.width, height: b.height });
+  if (noted.size > 80) for (const k of [...noted.keys()].slice(0, noted.size - 80)) noted.delete(k);
+}

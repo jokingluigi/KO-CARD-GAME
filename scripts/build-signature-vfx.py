@@ -276,5 +276,26 @@ _tone = (0.72 + 0.28 * np.clip((_n - 0.25) * 1.6, 0, 1)) * (1 - 0.9 * _r ** 2)
 _rgb = np.dstack([_tone * 236, _tone * 230, _tone * 210]) * _mask[..., None]
 save('moon-pale', Image.fromarray(np.dstack([_rgb, np.full(_mask.shape, 255.0)]).astype(np.uint8), 'RGBA'), blend='add', max_side=256)
 
+# ── 화려함 보강(2026-12-19 대표님: '심심하고 작다'): 색마다 폭발 고리·연기 폭발·바람 터짐·기운 플립북을 갖춘다 ──
+FAM = {
+    'gold': [(0, (0, 0, 0)), (0.3, (60, 34, 8)), (0.65, GOLD), (1, (255, 240, 200))],
+    'green': [(0, (0, 0, 0)), (0.3, NECRO_DEEP), (0.65, NECRO), (1, NECRO_HI)],
+    'neon': [(0, (0, 0, 0)), (0.3, (50, 8, 40)), (0.6, NEON), (0.85, (150, 120, 230)), (1, NEON_HI)],
+    'steel': [(0, (0, 0, 0)), (0.3, STEEL_DEEP), (0.65, STEEL), (1, STEEL_HI)],
+    'pale': [(0, (0, 0, 0)), (0.3, (40, 38, 34)), (0.65, (180, 176, 166)), (1, (255, 250, 240))],
+    'mint': [(0, (0, 0, 0)), (0.3, (8, 40, 30)), (0.65, MINT), (1, (230, 255, 245))],
+    'ember': [(0, (0, 0, 0)), (0.3, EMBER_DEEP), (0.65, EMBER), (1, EMBER_HI)],
+    'violet': [(0, (0, 0, 0)), (0.3, VIOLET_DEEP), (0.65, VIOLET), (1, VIOLET_HI)],
+}
+for fam, stops in FAM.items():
+    if fam not in ('violet',):
+        save(f'burst-{fam}', grade(chaos, stops), 8, 2, blend='add')
+    if fam not in ('ember',):
+        save(f'airburst-{fam}', grade(air, stops), 8, 2, blend='add')
+    if fam not in ('ember',):
+        save(f'boom-{fam}', grade(boom, stops), 8, 4, blend='add')
+    if fam not in ('violet',):
+        save(f'aura-{fam}' if fam != 'gold' else 'aura-chaos-gold', grade(aura, stops), 8, 8, blend='add')
+
 (OUT / 'manifest.json').write_text(json.dumps(manifest, indent=1, ensure_ascii=False))
 print('done', len(manifest))
