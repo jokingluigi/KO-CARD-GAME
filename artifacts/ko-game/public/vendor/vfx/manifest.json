@@ -712,5 +712,264 @@
   "rows": 4,
   "frames": 32,
   "blend": "add"
+ },
+ "swing-gold": {
+  "file": "swing-gold.webp",
+  "cols": 8,
+  "rows": 2,
+  "frames": 16,
+  "blend": "add"
+ },
+ "swing-ember": {
+  "file": "swing-ember.webp",
+  "cols": 8,
+  "rows": 2,
+  "frames": 16,
+  "blend": "add"
+ },
+ "swing-neon": {
+  "file": "swing-neon.webp",
+  "cols": 8,
+  "rows": 2,
+  "frames": 16,
+  "blend": "add"
+ },
+ "swing-steel": {
+  "file": "swing-steel.webp",
+  "cols": 8,
+  "rows": 2,
+  "frames": 16,
+  "blend": "add"
+ },
+ "swing-crimson": {
+  "file": "swing-crimson.webp",
+  "cols": 8,
+  "rows": 2,
+  "frames": 16,
+  "blend": "add"
+ },
+ "swing-pale": {
+  "file": "swing-pale.webp",
+  "cols": 8,
+  "rows": 2,
+  "frames": 16,
+  "blend": "add"
+ },
+ "flare-gold": {
+  "file": "flare-gold.webp",
+  "cols": 1,
+  "rows": 1,
+  "frames": 1,
+  "blend": "add"
+ },
+ "flare-pale": {
+  "file": "flare-pale.webp",
+  "cols": 1,
+  "rows": 1,
+  "frames": 1,
+  "blend": "add"
+ },
+ "flare-neon": {
+  "file": "flare-neon.webp",
+  "cols": 1,
+  "rows": 1,
+  "frames": 1,
+  "blend": "add"
+ },
+ "flare-cyan": {
+  "file": "flare-cyan.webp",
+  "cols": 1,
+  "rows": 1,
+  "frames": 1,
+  "blend": "add"
+ },
+ "flare-green": {
+  "file": "flare-green.webp",
+  "cols": 1,
+  "rows": 1,
+  "frames": 1,
+  "blend": "add"
+ },
+ "flare-crimson": {
+  "file": "flare-crimson.webp",
+  "cols": 1,
+  "rows": 1,
+  "frames": 1,
+  "blend": "add"
+ },
+ "flare-mint": {
+  "file": "flare-mint.webp",
+  "cols": 1,
+  "rows": 1,
+  "frames": 1,
+  "blend": "add"
+ },
+ "twinkle-gold": {
+  "file": "twinkle-gold.webp",
+  "cols": 1,
+  "rows": 1,
+  "frames": 1,
+  "blend": "add"
+ },
+ "twinkle-mint": {
+  "file": "twinkle-mint.webp",
+  "cols": 1,
+  "rows": 1,
+  "frames": 1,
+  "blend": "add"
+ },
+ "twinkle-neon": {
+  "file": "twinkle-neon.webp",
+  "cols": 1,
+  "rows": 1,
+  "frames": 1,
+  "blend": "add"
+ },
+ "twinkle-pale": {
+  "file": "twinkle-pale.webp",
+  "cols": 1,
+  "rows": 1,
+  "frames": 1,
+  "blend": "add"
+ },
+ "sword-gold": {
+  "file": "sword-gold.webp",
+  "cols": 1,
+  "rows": 1,
+  "frames": 1,
+  "blend": "normal"
+ },
+ "skull-green": {
+  "file": "skull-green.webp",
+  "cols": 1,
+  "rows": 1,
+  "frames": 1,
+  "blend": "add"
+ },
+ "swirl-green": {
+  "file": "swirl-green.webp",
+  "cols": 1,
+  "rows": 1,
+  "frames": 1,
+  "blend": "add"
+ },
+ "swirl-gold": {
+  "file": "swirl-gold.webp",
+  "cols": 1,
+  "rows": 1,
+  "frames": 1,
+  "blend": "add"
+ },
+ "swirl-neon": {
+  "file": "swirl-neon.webp",
+  "cols": 1,
+  "rows": 1,
+  "frames": 1,
+  "blend": "add"
+ },
+ "swirl-crimson": {
+  "file": "swirl-crimson.webp",
+  "cols": 1,
+  "rows": 1,
+  "frames": 1,
+  "blend": "add"
+ },
+ "bubble-gold": {
+  "file": "bubble-gold.webp",
+  "cols": 1,
+  "rows": 1,
+  "frames": 1,
+  "blend": "add"
+ },
+ "bubble-mint": {
+  "file": "bubble-mint.webp",
+  "cols": 1,
+  "rows": 1,
+  "frames": 1,
+  "blend": "add"
+ },
+ "ink-splat": {
+  "file": "ink-splat.webp",
+  "cols": 2,
+  "rows": 2,
+  "frames": 4,
+  "blend": "normal"
+ },
+ "bolt-pale": {
+  "file": "bolt-pale.webp",
+  "cols": 1,
+  "rows": 1,
+  "frames": 1,
+  "blend": "add"
+ },
+ "bolt-gold": {
+  "file": "bolt-gold.webp",
+  "cols": 1,
+  "rows": 1,
+  "frames": 1,
+  "blend": "add"
+ },
+ "orb-ember": {
+  "file": "orb-ember.webp",
+  "cols": 8,
+  "rows": 1,
+  "frames": 8,
+  "blend": "normal"
+ },
+ "orb-violet": {
+  "file": "orb-violet.webp",
+  "cols": 8,
+  "rows": 1,
+  "frames": 8,
+  "blend": "normal"
+ },
+ "puff-violet": {
+  "file": "puff-violet.webp",
+  "cols": 8,
+  "rows": 1,
+  "frames": 8,
+  "blend": "normal"
+ },
+ "halo-rays-gold": {
+  "file": "halo-rays-gold.webp",
+  "cols": 1,
+  "rows": 1,
+  "frames": 1,
+  "blend": "add"
+ },
+ "crescent-pale": {
+  "file": "crescent-pale.webp",
+  "cols": 1,
+  "rows": 1,
+  "frames": 1,
+  "blend": "normal"
+ },
+ "coin-gold": {
+  "file": "coin-gold.webp",
+  "cols": 8,
+  "rows": 1,
+  "frames": 8,
+  "blend": "normal"
+ },
+ "card-gold": {
+  "file": "card-gold.webp",
+  "cols": 5,
+  "rows": 1,
+  "frames": 5,
+  "blend": "normal"
+ },
+ "gear-steel": {
+  "file": "gear-steel.webp",
+  "cols": 1,
+  "rows": 1,
+  "frames": 1,
+  "blend": "normal"
+ },
+ "paw-mint": {
+  "file": "paw-mint.webp",
+  "cols": 1,
+  "rows": 1,
+  "frames": 1,
+  "blend": "add"
  }
 }

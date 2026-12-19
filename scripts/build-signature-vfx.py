@@ -297,5 +297,188 @@ for fam, stops in FAM.items():
     if fam not in ('violet',):
         save(f'aura-{fam}' if fam != 'gold' else 'aura-chaos-gold', grade(aura, stops), 8, 8, blend='add')
 
+
+# ── 카드마다 다른 모양(2026-12-19 대표님: '빛 이펙트를 똑같이 계속 써먹는다') ──
+# 같은 빛 덩어리를 색만 바꿔 쓰지 않도록, 카드 상징 모양 그림을 따로 갖춘다.
+from PIL import ImageDraw
+
+
+def boost(im: Image.Image, gain=2.2) -> Image.Image:
+    a = np.asarray(im).astype(np.float32)
+    a[..., 3] = np.clip(a[..., 3] * gain, 0, 255)
+    return Image.fromarray(a.astype(np.uint8), 'RGBA')
+
+
+def ss(draw_fn, size, k=4, mode='RGBA'):
+    big = Image.new(mode, (size * k, size * k), (0, 0, 0, 0))
+    draw_fn(ImageDraw.Draw(big), size * k)
+    return big.resize((size, size), Image.LANCZOS)
+
+
+# 베기 궤적(16칸): 원본이 아주 흐려서 밝기를 올린다
+sw = load(f'{O}/8_frames/vfx_sequence_x8_swing_set_1.png').crop((0, 0, 1024, 256))
+swl = np.asarray(sw).astype(np.float32)
+lum = (swl[..., :3].max(axis=2) / 255) * (swl[..., 3] / 255)
+lum = np.clip(lum / max(lum.max(), 1e-3), 0, 1) ** 0.7
+sw_white = Image.fromarray(np.dstack([np.full(lum.shape + (3,), 255, np.float32), lum * 255]).astype(np.uint8), 'RGBA')
+for key, col, hi in [('swing-gold', GOLD, WARM_WHITE), ('swing-ember', EMBER, EMBER_HI), ('swing-neon', NEON, (220, 250, 255)),
+                     ('swing-steel', STEEL, STEEL_HI), ('swing-crimson', BLOOD_MID, BLOOD_HI), ('swing-pale', (170, 166, 156), WARM_WHITE)]:
+    save(key, additive_from_alpha(sw_white, [(0, (0, 0, 0)), (0.45, col), (0.85, hi), (1, (255, 255, 255))]), 8, 2, blend='add', max_side=1024)
+
+# 날카로운 빛살 섬광(총구·폭죽·별 계급장)
+hitim = load('resdata/03_Hanmado01/Texture/hit.png')
+for key, col, hi in [('flare-gold', GOLD, WARM_WHITE), ('flare-pale', (190, 186, 176), WARM_WHITE), ('flare-neon', NEON, NEON_HI), ('flare-cyan', CYAN, (230, 255, 255)),
+                     ('flare-green', NECRO, NECRO_HI), ('flare-crimson', BLOOD_MID, BLOOD_HI), ('flare-mint', MINT, (235, 255, 248))]:
+    hk = np.asarray(hitim).astype(np.float32)
+    lumh = hk[..., :3].max(axis=2) * (hk[..., 3] / 255)
+    white = Image.fromarray(np.dstack([np.full(lumh.shape + (3,), 255, np.float32), lumh]).astype(np.uint8), 'RGBA')
+    save(key, additive_from_alpha(white, [(0, (0, 0, 0)), (0.5, col), (0.9, hi), (1, (255, 255, 255))]), blend='add', max_side=256)
+
+# 반짝(네 갈래 빛)
+kira = load(f'{E}/01_Pierre02/Texture/Star.png')
+for key, col, hi in [('twinkle-gold', GOLD, WARM_WHITE), ('twinkle-mint', MINT, (240, 255, 250)), ('twinkle-neon', NEON, NEON_HI), ('twinkle-pale', (200, 196, 186), WARM_WHITE)]:
+    save(key, additive_from_alpha(kira, [(0, (0, 0, 0)), (0.5, col), (1, hi)]), blend='add', max_side=128)
+
+# 검(리온): 칼날은 금빛, 손잡이는 검정
+def blade(d, S):
+    # 가로로 긴 칼: 칼끝(오른쪽) → 칼날 → 코등이 → 손잡이
+    H = S / 4
+    cy = H / 2
+    d.polygon([(S * .30, cy - H * .16), (S * .93, cy - H * .10), (S * .995, cy), (S * .93, cy + H * .10), (S * .30, cy + H * .16)], fill=(240, 214, 150, 255))
+    d.polygon([(S * .30, cy - H * .05), (S * .95, cy - H * .02), (S * .95, cy + H * .02), (S * .30, cy + H * .05)], fill=(255, 250, 236, 255))
+    d.rounded_rectangle((S * .26, cy - H * .42, S * .30, cy + H * .42), radius=H * .05, fill=(201, 162, 74, 255))
+    d.rounded_rectangle((S * .06, cy - H * .09, S * .26, cy + H * .09), radius=H * .05, fill=(30, 20, 12, 255))
+    d.ellipse((S * .02, cy - H * .14, S * .08, cy + H * .14), fill=(201, 162, 74, 255))
+big = Image.new('RGBA', (2048, 512), (0, 0, 0, 0))
+blade(ImageDraw.Draw(big), 2048)
+bl_ = big.resize((512, 128), Image.LANCZOS)
+gl_ = bl_.filter(ImageFilter.GaussianBlur(5))
+ga_ = np.asarray(gl_).astype(np.float32); ga_[..., :3] = np.array(GOLD_HI, np.float32); ga_[..., 3] *= .9
+save('sword-gold', Image.alpha_composite(Image.fromarray(ga_.astype(np.uint8), 'RGBA'), bl_), blend='normal', max_side=512)
+
+# 해골(좀비)
+skull = load(f'{E}/01_NextSoft01/Texture/t0007.png').resize((128, 128), Image.LANCZOS)
+save('skull-green', additive_from_alpha(skull, [(0, (0, 0, 0)), (0.5, NECRO), (1, NECRO_HI)]), blend='add', max_side=128)
+
+# 소용돌이
+wind = load(f'{E}/01_AndrewFM01/Texture/Wind01.png')
+wa = np.asarray(wind).astype(np.float32)
+wind_white = Image.fromarray(np.dstack([np.full(wa.shape[:2] + (3,), 255, np.float32), wa[..., :3].max(axis=2)]).astype(np.uint8), 'RGBA')
+for key, col, hi in [('swirl-green', NECRO, NECRO_HI), ('swirl-gold', GOLD, WARM_WHITE), ('swirl-neon', NEON, NEON_HI), ('swirl-crimson', BLOOD_MID, BLOOD_HI)]:
+    save(key, additive_from_alpha(wind_white, [(0, (0, 0, 0)), (0.5, col), (1, hi)]), blend='add', max_side=256)
+
+# 거품 방울(술 거품·민트 방울)
+foam = load(f'{E}/01_NextSoft01/Texture/Foam001.png').resize((128, 128), Image.LANCZOS)
+save('bubble-gold', additive_from_alpha(foam, [(0, (0, 0, 0)), (0.5, GOLD), (1, WARM_WHITE)]), blend='add', max_side=128)
+save('bubble-mint', additive_from_alpha(foam, [(0, (0, 0, 0)), (0.5, MINT), (1, (240, 255, 250))]), blend='add', max_side=128)
+
+# 먹물 튐(마피아): 검은 먹 + 금빛 가장자리, 2x2
+spl = load(f'{E}/01_Pierre02/Texture/Splash.png')
+sa = np.asarray(spl)[..., 3]
+sin_ = np.asarray(Image.fromarray(sa).filter(ImageFilter.MinFilter(7)))
+sedge = np.clip(sa.astype(int) - sin_.astype(int), 0, 255).astype(np.float32) / 255
+ink = np.zeros((*sa.shape, 4), np.float32)
+ink[..., 0:3] = np.array((6, 5, 6), np.float32) + sedge[..., None] * (np.array(GOLD, np.float32) - 6)
+ink[..., 3] = np.clip(sa.astype(np.float32) * 1.7, 0, 255)
+save('ink-splat', Image.fromarray(ink.astype(np.uint8), 'RGBA'), 2, 2, blend='normal', max_side=512)
+
+# 번개 줄기(하늘을 떨구는 자)
+bolt = load(f'{E}/01_NextSoft01/Texture/Thunder10.png')
+ba = np.asarray(bolt).astype(np.float32)
+bl = ba[..., :3].max(axis=2) * (ba[..., 3] / 255)
+bolt_white = Image.fromarray(np.dstack([np.full(bl.shape + (3,), 255, np.float32), bl]).astype(np.uint8), 'RGBA')
+save('bolt-pale', additive_from_alpha(bolt_white, [(0, (0, 0, 0)), (0.4, (90, 110, 150)), (0.8, (210, 226, 255)), (1, (255, 255, 255))]), blend='add', max_side=512)
+save('bolt-gold', additive_from_alpha(bolt_white, [(0, (0, 0, 0)), (0.4, (120, 70, 20)), (0.8, GOLD_HI), (1, (255, 255, 255))]), blend='add', max_side=512)
+
+# 불덩이·보라 구슬(OGA ball set: 1줄 불덩이, 2줄 불 퍼짐, 3줄 보라 구슬, 4줄 보라 퍼짐)
+balls = load(f'{O}/8_frames/vfx_sequence_x8_ball_set_1.png')
+save('orb-ember', balls.crop((0, 0, 1024, 128)), 8, 1, blend='normal', max_side=1024)
+save('orb-violet', balls.crop((0, 256, 1024, 384)), 8, 1, blend='normal', max_side=1024)
+save('puff-violet', balls.crop((0, 384, 1024, 512)), 8, 1, blend='normal', max_side=1024)
+
+# 빛살 고리(각성 후광)
+halo = load(f'{E}/01_Pierre02/Texture/Halo.png')
+save('halo-rays-gold', additive_from_alpha(halo, [(0, (0, 0, 0)), (0.5, GOLD), (1, WARM_WHITE)]), blend='add', max_side=256)
+
+# ── 직접 그린 상징(초승달·금화·트럼프·톱니·발바닥) ──
+def crescent(d, S):
+    d.ellipse((S * .08, S * .08, S * .92, S * .92), fill=(246, 242, 228, 255))
+    d.ellipse((S * .30, S * .02, S * 1.10, S * .82), fill=(0, 0, 0, 0))
+cres = ss(crescent, 256)
+cres = Image.composite(cres, Image.new('RGBA', cres.size, (0, 0, 0, 0)), cres.split()[3])
+glowc = cres.filter(ImageFilter.GaussianBlur(10))
+outc = Image.alpha_composite(glowc, cres)
+save('crescent-pale', outc, blend='normal', max_side=256)
+
+coins = []
+for f in range(8):
+    sx = abs(math.cos(f / 8 * math.pi))
+    def coin(d, S, sx=sx):
+        w = max(S * .06, S * .84 * sx)
+        x0, x1 = S / 2 - w / 2, S / 2 + w / 2
+        d.ellipse((x0, S * .08, x1, S * .92), fill=(120, 80, 22, 255))
+        d.ellipse((x0 + w * .07, S * .14, x1 - w * .07, S * .86), fill=(214, 172, 78, 255))
+        d.ellipse((x0 + w * .2, S * .26, x1 - w * .2, S * .74), outline=(150, 104, 30, 255), width=max(1, int(S * .03)))
+        d.ellipse((x0 + w * .18, S * .18, x0 + w * .42, S * .36), fill=(255, 240, 200, 210))
+    coins.append(ss(coin, 96))
+strip = Image.new('RGBA', (96 * 8, 96), (0, 0, 0, 0))
+for i, c in enumerate(coins):
+    strip.paste(c, (i * 96, 0))
+save('coin-gold', strip, 8, 1, blend='normal', max_side=768)
+
+SUITS = ['spade', 'heart', 'diamond', 'club']
+def card_face(suit, back=False):
+    def draw(d, S):
+        w, h = S * .62, S * .9
+        x0, y0 = S / 2 - w / 2, S / 2 - h / 2
+        d.rounded_rectangle((x0, y0, x0 + w, y0 + h), radius=S * .06, fill=(12, 10, 12, 255) if back else (240, 232, 214, 255), outline=(201, 162, 74, 255), width=int(S * .025))
+        cx, cy, r = S / 2, S / 2, S * .14
+        col = (150, 20, 24, 255) if suit in ('heart', 'diamond') else (20, 16, 18, 255)
+        if back:
+            col = (201, 162, 74, 255)
+            d.rounded_rectangle((x0 + w * .12, y0 + h * .08, x0 + w * .88, y0 + h * .92), radius=S * .04, outline=col, width=int(S * .015))
+        if suit == 'diamond' or back:
+            d.polygon([(cx, cy - r * 1.4), (cx + r, cy), (cx, cy + r * 1.4), (cx - r, cy)], fill=col)
+        elif suit == 'heart':
+            d.ellipse((cx - r, cy - r * .9, cx, cy + r * .1), fill=col); d.ellipse((cx, cy - r * .9, cx + r, cy + r * .1), fill=col)
+            d.polygon([(cx - r * .98, cy - r * .3), (cx + r * .98, cy - r * .3), (cx, cy + r * 1.2)], fill=col)
+        elif suit == 'spade':
+            d.ellipse((cx - r, cy - r * .2, cx, cy + r * .8), fill=col); d.ellipse((cx, cy - r * .2, cx + r, cy + r * .8), fill=col)
+            d.polygon([(cx - r * .98, cy + r * .3), (cx + r * .98, cy + r * .3), (cx, cy - r * 1.2)], fill=col)
+            d.polygon([(cx, cy + r * .3), (cx - r * .4, cy + r * 1.2), (cx + r * .4, cy + r * 1.2)], fill=col)
+        else:
+            for dx, dy in [(0, -r * .55), (-r * .55, r * .15), (r * .55, r * .15)]:
+                d.ellipse((cx + dx - r * .5, cy + dy - r * .5, cx + dx + r * .5, cy + dy + r * .5), fill=col)
+            d.polygon([(cx, cy), (cx - r * .4, cy + r * 1.2), (cx + r * .4, cy + r * 1.2)], fill=col)
+    return ss(draw, 128)
+cards = [card_face('', back=True)] + [card_face(s) for s in SUITS]
+strip = Image.new('RGBA', (128 * 5, 128), (0, 0, 0, 0))
+for i, c in enumerate(cards):
+    strip.paste(c, (i * 128, 0))
+save('card-gold', strip, 5, 1, blend='normal', max_side=640)
+
+def gear(d, S):
+    cx = cy = S / 2
+    teeth, R, r0 = 10, S * .46, S * .36
+    pts = []
+    for i in range(teeth * 4):
+        a = i / (teeth * 4) * 2 * math.pi
+        rr = R if (i % 4) in (1, 2) else r0
+        pts.append((cx + math.cos(a) * rr, cy + math.sin(a) * rr))
+    d.polygon(pts, fill=(78, 104, 116, 255))
+    d.ellipse((cx - S * .3, cy - S * .3, cx + S * .3, cy + S * .3), fill=(120, 150, 160, 255))
+    d.ellipse((cx - S * .26, cy - S * .26, cx + S * .26, cy + S * .26), outline=(196, 228, 236, 255), width=int(S * .02))
+    d.ellipse((cx - S * .1, cy - S * .1, cx + S * .1, cy + S * .1), fill=(0, 0, 0, 0))
+save('gear-steel', ss(gear, 128), blend='normal', max_side=128)
+
+def paw(d, S):
+    c = (255, 255, 255, 255)
+    d.ellipse((S * .28, S * .45, S * .72, S * .85), fill=c)
+    for x, y in [(.2, .3), (.38, .16), (.62, .16), (.8, .3)]:
+        d.ellipse((S * (x - .1), S * (y - .11), S * (x + .1), S * (y + .11)), fill=c)
+pw = ss(paw, 128)
+pw = Image.alpha_composite(pw.filter(ImageFilter.GaussianBlur(6)), pw)
+save('paw-mint', additive_from_alpha(pw, [(0, (0, 0, 0)), (0.5, MINT), (1, (240, 255, 250))]), blend='add', max_side=128)
+
 (OUT / 'manifest.json').write_text(json.dumps(manifest, indent=1, ensure_ascii=False))
 print('done', len(manifest))

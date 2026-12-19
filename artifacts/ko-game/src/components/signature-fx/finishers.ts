@@ -1,9 +1,10 @@
 import { spawnImpactBurst } from '../impact-burst';
 import type { SigCtx } from './cards';
 import { cardNode, groundCrack, radial, T } from './legends';
-import { burstAt, fly, readEffects, roarRings, trail, type Pal } from './legends2';
+import { hitAt, fly, readEffects, roarRings, trail, type Pal } from './legends2';
 import { around, center, popNumber, punchCard, rand, rankStamp, screenFlash, SFX, SYN, VENDOR, type Box } from './kit';
 import type { SheetKey } from './vfx';
+import { styleSheets, type StyleName } from './styles';
 
 /**
  * 챔피언 등급 피니셔 12장의 '사용하는 순간' 고유 연출 (2026-12-19, docs/fx/signature-fx-plan.md 29~40)
@@ -12,14 +13,10 @@ import type { SheetKey } from './vfx';
  * ctx.slot = 터지는 피니셔 카드 자리.
  */
 export type Finisher = { sheets: SheetKey[]; run: (ctx: SigCtx) => number };
-/** 피니셔마다 '쾅'에 쓰는 색의 폭발 그림도 미리 받는다 */
-const FAM_SHEETS: Record<string, SheetKey[]> = {
-  crimson: ['burst-blood', 'airburst-blood', 'blast-blood'], ember: ['burst-ember', 'airburst-ember', 'boom-ember'], gold: ['burst-gold', 'airburst-gold', 'boom-gold'],
-  green: ['burst-green', 'airburst-green', 'boom-green'], steel: ['burst-steel', 'airburst-steel', 'boom-steel'], neon: ['burst-neon', 'airburst-neon', 'boom-neon'], pale: ['burst-pale', 'airburst-pale', 'boom-pale'],
-};
-const FIN_FAM: Record<string, string> = { '대폭주': 'crimson', '파괴의 강림': 'crimson', '뇌진탕 펀치': 'ember', '라 토마티나': 'gold', '라스트 서퍼': 'pale', '세븐 스타 래리어트': 'gold', '어셈블!!!': 'gold', '엘리트 호출': 'steel', '궁극의 언데드': 'green', '마지막 희망': 'gold', '보디가드 호출': 'gold', '흉내내기': 'neon' };
-/** 피니셔 이름 → '쾅'에 쓰는 색 폭발 그림 */
-export const finisherBooms = (name: string): SheetKey[] => FAM_SHEETS[FIN_FAM[name] ?? 'gold'] ?? [];
+/** 피니셔마다 '쾅' 모양(styles.ts) — 같은 빛 덩어리를 색만 바꿔 쓰지 않는다 */
+const FIN_STYLE: Record<string, StyleName> = { '대폭주': 'blood', '파괴의 강림': 'wings', '뇌진탕 펀치': 'punch', '라 토마티나': 'tomato', '라스트 서퍼': 'wave', '세븐 스타 래리어트': 'star', '어셈블!!!': 'lucha', '엘리트 호출': 'gear', '궁극의 언데드': 'souls', '마지막 희망': 'holy', '보디가드 호출': 'shades', '흉내내기': 'joker' };
+/** 피니셔 이름 → '쾅'에 쓰는 그림(미리 받기) */
+export const finisherBooms = (name: string): SheetKey[] => styleSheets(FIN_STYLE[name] ?? 'star');
 type P = { x: number; y: number };
 
 const ids = (s: Set<string>) => [...s];
@@ -62,11 +59,11 @@ export const FINISHERS: Record<string, Finisher> = {
           const a = (i / 12) * Math.PI * 2, r = v.width * 1.4;
           scene.later(() => fly(stage, { x: B.x + Math.cos(a) * r, y: B.y + Math.sin(a) * r * .7 }, B, HIT * .6, { sheet: 'smoke-blood', size: v.width * .7, size1: v.width * .3, rot: rand(0, 6.28), vrot: .01, alpha: .9 }, 0), i * 25);
         }
-        for (let i = 0; i < 6; i++) scene.later(() => fly(stage, O, B, 360, { sheet: 'glow-crimson', size: U * .5, size1: U * .3, alpha: .9 }, -40 + i * 16), i * 40);
+        for (let i = 0; i < 6; i++) scene.later(() => fly(stage, O, B, 360, { sheet: 'spike-blood', vrot: .02, size: U * .5, size1: U * .3, alpha: .9 }, -40 + i * 16), i * 40);
         scene.later(() => {
           stage.hitStop(70);
           stage.spawn({ sheet: 'blast-blood', x: B.x, y: B.y, size: v.width * 1.6, size1: v.width * 2.4, life: 640, alpha: .85, frame: 'life' });
-          burstAt(stage, PAL.crimson, B, v.width, 1.4, scene.low);
+          hitAt(stage, scene, 'blood', B, v.width, 1.4, true);
           stage.spawn({ sheet: 'shock-blood', x: B.x, y: B.y, size: v.width * .6, size1: v.width * 2.8, life: 360, alpha: .5, fadeIn: .01, fadeOut: .2 });
           radial(stage, scene.low ? 8 : 16, (a) => ({ sheet: 'spark-crimson', x: B.x, y: B.y, size: rand(9, 13), vx: Math.cos(a) * .6, vy: Math.sin(a) * .6, drag: .004, stretch: 1.8, life: rand(400, 600), alpha: 1, fadeIn: .01, fadeOut: .5 }));
           ctx.shake(12, B.x, B.y, 0);
@@ -108,7 +105,7 @@ export const FINISHERS: Record<string, Finisher> = {
       });
       scene.later(() => {
         stage.hitStop(80);
-        for (const v of all) { stage.spawn({ sheet: 'rubble', x: center(v).x, y: v.top + v.height * .85, size: v.width * 1.3, size1: v.width * 1.7, life: 600, alpha: 1, frame: 'life' }); burstAt(stage, PAL.crimson, { x: center(v).x, y: v.top + v.height * .7 }, v.width, 1.1, true); }
+        for (const v of all) { stage.spawn({ sheet: 'rubble', x: center(v).x, y: v.top + v.height * .85, size: v.width * 1.3, size1: v.width * 1.7, life: 600, alpha: 1, frame: 'life' }); hitAt(stage, scene, 'wings', { x: center(v).x, y: v.top + v.height * .7 }, v.width, 1.1, true); }
         ctx.shake(16, center(slot).x, center(slot).y, 0);
       }, HIT);
       scene.sound(SYN('tension-drums.wav'), 40, 0, 7);
@@ -131,7 +128,7 @@ export const FINISHERS: Record<string, Finisher> = {
       const stage = scene.vfx('fin', around([slot, v, { left: B.x - 10, top: window.innerHeight - 20, width: 20, height: 20 }], U));
       const HIT = T(ctx, 420, 300);
       // 아래(화면 앞)에서 크게 다가오는 주먹 기운: 커졌다가 대상에서 작아지며 꽂힘
-      fly(stage, O, B, HIT, { sheet: 'glow-ember', size: U * 1.6, size1: U * .6, alpha: .55 }, 0);
+      fly(stage, O, B, HIT, { sheet: 'flare-pale', vrot: .02, size: U * 1.6, size1: U * .6, alpha: .55 }, 0);
       fly(stage, O, B, HIT, { sheet: 'airburst-ember', size: U * 2.4, size1: U, alpha: .5, frame: 'life' }, 0);
       trail(scene, stage, O, B, HIT, 'spark-ember', scene.low ? 5 : 10, 0, 0, 12);
       scene.sound(SYN('dodge-whoosh.mp3'), 60, 0, 7, .6);
@@ -140,7 +137,7 @@ export const FINISHERS: Record<string, Finisher> = {
         stage.spawn({ sheet: 'boom-ember', x: B.x, y: B.y, size: v.width * 1.6, size1: v.width * 2.6, life: 560, alpha: .75, frame: 'life' });
         stage.spawn({ sheet: 'shock-gold', x: B.x, y: B.y, size: v.width * .6, size1: v.width * 3.2, life: 380, alpha: .55, fadeIn: .01, fadeOut: .2 });
         spawnImpactBurst({ x: B.x, y: B.y, dx: 0, dy: -1, damage: 12, finisher: true, crackAt: B });
-        burstAt(stage, PAL.ember, B, v.width, 1.5, scene.low);
+        hitAt(stage, scene, 'punch', B, v.width, 1.5, true);
         ctx.shake(16, B.x, B.y, 0);
       }, HIT);
       punchCard(scene, cardNode(ids(fx.damage)[0] ?? ''), HIT, 1.6);
@@ -176,7 +173,7 @@ export const FINISHERS: Record<string, Finisher> = {
           stage.hitStop(80);
           stage.spawn({ sheet: 'boom-ember', x: B.x, y: v.top + v.height * .8, size: v.width * 1.4, size1: v.width * 2.2, sy: .7, life: 520, alpha: .6, frame: 'life' });
           stage.spawn({ sheet: 'dust-ring', x: B.x, y: v.top + v.height * .95, size: v.width * 1.3, size1: v.width * 2.6, sy: .4, life: 640, alpha: .8, frame: 'life', ease: 'out' });
-          burstAt(stage, PAL.gold, { x: B.x, y: v.top + v.height * .8 }, v.width, 1.4, scene.low);
+          hitAt(stage, scene, 'tomato', { x: B.x, y: v.top + v.height * .8 }, v.width, 1.4, true);
           stage.spawn({ sheet: 'shock-gold', x: B.x, y: v.top + v.height * .95, size: v.width * .8, size1: v.width * 3, sy: .34, life: 380, alpha: .5, fadeIn: .01, fadeOut: .3 });
           ctx.shake(14, B.x, B.y, 0);
         }, HIT);
@@ -211,7 +208,7 @@ export const FINISHERS: Record<string, Finisher> = {
         }
         scene.later(() => {
           stage.spawn({ sheet: 'smoke-violet', x: B.x, y: B.y, size: v.width, size1: v.width * 1.8, rot: rand(0, 6.28), life: 900, alpha: .85, fadeIn: .05, fadeOut: .5, ease: 'out' });
-          burstAt(stage, PAL.pale, B, v.width, 1.1, scene.low);
+          hitAt(stage, scene, 'wave', B, v.width, 1.1, true);
           ctx.shake(6, B.x, B.y, 0);
           if (champ) {
             const C = center(champ);
@@ -243,9 +240,9 @@ export const FINISHERS: Record<string, Finisher> = {
         scene.sound(SYN('dodge-whoosh.mp3'), 58, HIT * .4, 7, .7);
         scene.later(() => {
           stage.hitStop(80);
-          stage.spawn({ sheet: 'radial-gold', x: B.x, y: B.y, size: v.width, size1: v.width * 2.6, life: 380, alpha: .8, fadeIn: .01, fadeOut: .4 });
+          stage.spawn({ sheet: 'flare-gold', x: B.x, y: B.y, size: v.width, size1: v.width * 2.6, life: 380, alpha: .8, fadeIn: .01, fadeOut: .4 });
           stage.spawn({ sheet: 'boom-ember', x: B.x, y: B.y, size: v.width * 1.3, size1: v.width * 2, life: 480, alpha: .55, frame: 'life' });
-          burstAt(stage, PAL.gold, B, v.width, 1.4, scene.low);
+          hitAt(stage, scene, 'star', B, v.width, 1.4, true);
           radial(stage, scene.low ? 7 : 7, (a) => ({ sheet: 'star-gold', x: B.x, y: B.y, size: v.width * .2, vx: Math.cos(a) * .5, vy: Math.sin(a) * .5, drag: .004, vrot: .02, life: 600, alpha: 1, fadeIn: .01, fadeOut: .5 }));
           ctx.shake(14, B.x, B.y, 0);
         }, HIT);
@@ -269,7 +266,7 @@ export const FINISHERS: Record<string, Finisher> = {
       roarRings(scene, stage, O, U * 1.4, 0, 3);
       scene.sound(SYN('crowd-roar.mp3'), 50, 0, 7);
       const HIT = T(ctx, 520, 360);
-      spots.forEach((b, i) => { const B = center(b); scene.later(() => { fly(stage, O, B, 300, { sheet: 'glow-gold', size: U * .4, size1: U * .25, alpha: 1 }, -60); trail(scene, stage, O, B, 300, 'spark-gold', 5, -60, 0, 10); }, HIT - 300 + i * 40); scene.later(() => { stage.spawn({ sheet: 'dust-ring', x: B.x, y: b.top + b.height * .95, size: b.width, size1: b.width * 2, sy: .4, life: 500, alpha: .7, frame: 'life' }); burstAt(stage, PAL.gold, B, b.width, .9, true); }, HIT + i * 40); });
+      spots.forEach((b, i) => { const B = center(b); scene.later(() => { fly(stage, O, B, 300, { sheet: 'star-gold', vrot: .02, size: U * .4, size1: U * .25, alpha: 1 }, -60); trail(scene, stage, O, B, 300, 'spark-gold', 5, -60, 0, 10); }, HIT - 300 + i * 40); scene.later(() => { stage.spawn({ sheet: 'dust-ring', x: B.x, y: b.top + b.height * .95, size: b.width, size1: b.width * 2, sy: .4, life: 500, alpha: .7, frame: 'life' }); hitAt(stage, scene, 'lucha', B, b.width, .9, true); }, HIT + i * 40); });
       scene.closeVfx(HIT + 1200);
       return HIT;
     },
@@ -290,7 +287,7 @@ export const FINISHERS: Record<string, Finisher> = {
       spots.forEach((b, i) => {
         const B = center(b), t = PASS * .35 + i * (PASS * .5 / Math.max(1, spots.length));
         scene.later(() => stage.spawn({ sheet: 'thunder-steel', x: B.x, y: b.top - b.height * .2, size: 10, sy: b.height * 1.4 / (10 * 8), life: HIT - t + 200, alpha: .7, fadeIn: .2, fadeOut: .8, ease: 'linear' }), t);
-        scene.later(() => { stage.spawn({ sheet: 'dust-ring', x: B.x, y: b.top + b.height * .95, size: b.width, size1: b.width * 2, sy: .4, life: 520, alpha: .7, frame: 'life' }); burstAt(stage, PAL.steel, B, b.width, .9, true); }, HIT + i * 30);
+        scene.later(() => { stage.spawn({ sheet: 'dust-ring', x: B.x, y: b.top + b.height * .95, size: b.width, size1: b.width * 2, sy: .4, life: 520, alpha: .7, frame: 'life' }); hitAt(stage, scene, 'gear', B, b.width, .9, true); }, HIT + i * 30);
       });
       scene.later(() => ctx.shake(6, center(row).x, center(row).y, 0), HIT);
       scene.closeVfx(HIT + 1200);
@@ -308,8 +305,8 @@ export const FINISHERS: Record<string, Finisher> = {
       if (spot) {
         const B = { x: center(spot).x, y: spot.top + spot.height * .95 };
         stage.spawn({ sheet: 'circle-green', x: B.x, y: B.y, size: spot.width * .5, size1: spot.width * 2, flat: .34, vrot: .003, life: HIT + 600, alpha: .9, fadeIn: .25, fadeOut: .75, ease: 'out' });
-        for (let i = 0; i < 6; i++) scene.later(() => fly(stage, O, { x: B.x, y: B.y - spot.height * .2 }, 420, { sheet: 'glow-green', size: U * .35, size1: U * .2, alpha: .95 }, -60 + i * 20), i * 40);
-        scene.later(() => { stage.spawn({ sheet: 'rubble', x: B.x, y: B.y - spot.height * .1, size: spot.width * 1.3, size1: spot.width * 1.7, life: 560, alpha: 1, frame: 'life' }); burstAt(stage, PAL.green, { x: B.x, y: B.y - spot.height * .4 }, spot.width, 1.3, scene.low); ctx.shake(12, B.x, B.y, 0); }, HIT);
+        for (let i = 0; i < 6; i++) scene.later(() => fly(stage, O, { x: B.x, y: B.y - spot.height * .2 }, 420, { sheet: 'skull-green', size: U * .35, size1: U * .25, alpha: .95 }, -60 + i * 20), i * 40);
+        scene.later(() => { stage.spawn({ sheet: 'rubble', x: B.x, y: B.y - spot.height * .1, size: spot.width * 1.3, size1: spot.width * 1.7, life: 560, alpha: 1, frame: 'life' }); hitAt(stage, scene, 'souls', { x: B.x, y: B.y - spot.height * .4 }, spot.width, 1.3, true); ctx.shake(12, B.x, B.y, 0); }, HIT);
       }
       scene.sound(SYN('crowd-murmur.wav'), 30, 0, 6, .6);
       scene.sound(SFX('impact-heavy.wav'), 66, HIT, 8);
@@ -330,7 +327,7 @@ export const FINISHERS: Record<string, Finisher> = {
         const ms = HIT * rand(.55, .8);
         scene.later(() => { fly(stage, P0, B, ms, { sheet: 'shards-obsidian', frame: i % 4, size: U * rand(.25, .4), vrot: .02, rot: rand(0, 6.28), alpha: 1 }, rand(-60, 20)); fly(stage, P0, B, ms, { sheet: 'spark-gold', size: 12, stretch: 1.5, alpha: 1 }, rand(-60, 20)); }, HIT - ms);
       }
-      scene.later(() => { stage.spawn({ sheet: 'radial-gold', x: B.x, y: B.y, size: spot.width, size1: spot.width * 2.4, life: 420, alpha: .8, fadeIn: .01, fadeOut: .4 }); burstAt(stage, PAL.gold, B, spot.width, 1.4, scene.low); stage.spawn({ sheet: 'shock-gold', x: B.x, y: B.y, size: spot.width * .6, size1: spot.width * 2.6, life: 340, alpha: .5, fadeIn: .01, fadeOut: .2 }); ctx.shake(10, B.x, B.y, 0); }, HIT);
+      scene.later(() => { stage.spawn({ sheet: 'flare-gold', x: B.x, y: B.y, size: spot.width, size1: spot.width * 2.4, life: 420, alpha: .8, fadeIn: .01, fadeOut: .4 }); hitAt(stage, scene, 'holy', B, spot.width, 1.4, true); stage.spawn({ sheet: 'shock-gold', x: B.x, y: B.y, size: spot.width * .6, size1: spot.width * 2.6, life: 340, alpha: .5, fadeIn: .01, fadeOut: .2 }); ctx.shake(10, B.x, B.y, 0); }, HIT);
       scene.sound(VENDOR('kenney/impact/impact_metal_medium_000.ogg'), 50, HIT * .6, 6);
       scene.sound(SFX('impact-very-heavy.wav'), 70, HIT, 8);
       scene.closeVfx(HIT + 1200);
@@ -347,7 +344,7 @@ export const FINISHERS: Record<string, Finisher> = {
       const HIT = T(ctx, 560, 380);
       for (const t of [0, 220]) { scene.later(() => stage.spawn({ sheet: 'ring-pale', x: O.x, y: O.y, size: U, size1: U * 2.2, life: 360, alpha: .35, frame: 'life' }), t); scene.sound(VENDOR('kenney/interface/bong_001.wav'), 50, t, 6, 1.3); }
       if (gold) scene.later(() => fly(stage, O, center(gold), 360, { sheet: 'star-gold', size: U * .4, size1: U * .3, vrot: .03, alpha: 1 }, -80), HIT - 360);
-      if (spot) scene.later(() => { stage.spawn({ sheet: 'dust-ring', x: center(spot).x, y: spot.top + spot.height * .95, size: spot.width, size1: spot.width * 2, sy: .4, life: 500, alpha: .7, frame: 'life' }); burstAt(stage, PAL.gold, center(spot), spot.width, 1, scene.low); }, HIT);
+      if (spot) scene.later(() => { stage.spawn({ sheet: 'dust-ring', x: center(spot).x, y: spot.top + spot.height * .95, size: spot.width, size1: spot.width * 2, sy: .4, life: 500, alpha: .7, frame: 'life' }); hitAt(stage, scene, 'shades', center(spot), spot.width, 1, true); }, HIT);
       scene.sound(SYN('coin-tick.mp3'), 50, HIT, 7);
       if (gold) popNumber(scene, center(gold).x, gold.top - 6, '+1', HIT, 'gold');
       scene.closeVfx(HIT + 1000);
@@ -371,7 +368,7 @@ export const FINISHERS: Record<string, Finisher> = {
       }
       scene.sound(SFX('card-draw.wav'), 40, 0, 6, 1.4);
       scene.sound(SFX('card-draw.wav'), 40, SHUF * .5, 6, 1.5);
-      scene.later(() => { stage.spawn({ sheet: 'radial-gold', x: O.x, y: O.y, size: U, size1: U * 2.6, life: 360, alpha: .7, fadeIn: .01, fadeOut: .4 }); burstAt(stage, PAL.neon, O, U, 1.2, scene.low); radial(stage, 10, (a, i) => ({ sheet: 'spark-rainbow', frame: i % 6, x: O.x, y: O.y, size: 13, vx: Math.cos(a) * .4, vy: Math.sin(a) * .4, drag: .004, stretch: 1.5, life: 420, alpha: 1, fadeIn: .01, fadeOut: .5 })); if (hand) fly(stage, O, center(hand), HIT - SHUF, { sheet: 'glow-gold', size: U * .5, size1: U * .3, alpha: 1 }, -60); }, SHUF);
+      scene.later(() => { stage.spawn({ sheet: 'flare-gold', x: O.x, y: O.y, size: U, size1: U * 2.6, life: 360, alpha: .7, fadeIn: .01, fadeOut: .4 }); hitAt(stage, scene, 'joker', O, U, 1.2, true); radial(stage, 10, (a, i) => ({ sheet: 'spark-rainbow', frame: i % 6, x: O.x, y: O.y, size: 13, vx: Math.cos(a) * .4, vy: Math.sin(a) * .4, drag: .004, stretch: 1.5, life: 420, alpha: 1, fadeIn: .01, fadeOut: .5 })); if (hand) fly(stage, O, center(hand), HIT - SHUF, { sheet: 'card-gold', vrot: .02, size: U * .5, size1: U * .3, alpha: 1 }, -60); }, SHUF);
       scene.closeVfx(HIT + 1000);
       return HIT;
     },
