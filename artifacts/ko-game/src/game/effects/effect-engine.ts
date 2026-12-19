@@ -1409,7 +1409,8 @@ export function resolveCardGainGrowth(state:GameState,playerId:string,kind:'DRAW
   const live=next.players.find(p=>p.id===playerId)?.board.find(c=>c?.instanceId===id);
   if(!live||live.isAbilityDisabled||live.currentHealth<=0)continue;
   for(const ability of getActiveCardAbilities(live))if('cardGainGrowth' in ability&&ability.cardGainGrowth&&(!ability.cardGainGrowth.generatedOnly||kind==='GENERATE')){
-   next=applyEffect(next,playerId,live,{type:'STRUCTURED',action:'BUFF',target:{zone:'BOARD',owner:'SELF',selection:'SELF',count:1},values:ability.cardGainGrowth});
+   const {target={zone:'BOARD',owner:'SELF',selection:'SELF',count:1},generatedOnly:_generatedOnly,...values}=ability.cardGainGrowth;
+   next=applyEffect(next,playerId,live,{type:'STRUCTURED',action:'BUFF',target,values});
   }
  }
  return next;

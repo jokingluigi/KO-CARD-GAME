@@ -127,7 +127,8 @@ export type CardAbility =
           incomingWantedDamageAura?:number;
           invulnerableWhileOtherAllyTag?:string;
           absorbDestroyedTargetStats?:boolean;
-          cardGainGrowth?:{attack:number;health:number;generatedOnly?:boolean};
+          /** 대상을 생략하면 기존처럼 자신을 강화한다. 카드 획득 반응의 강화 대상을 지정할 수 있다. */
+          cardGainGrowth?:{attack:number;health:number;generatedOnly?:boolean;target?:StructuredTarget};
           /** 손패가 최대 장수에 도달한 순간 필드의 이 카드에게 적용한다. */
           handFullGrowth?:{attack:number;health:number};
           generatedCardTagBuff?:{tag:string;attack:number;health:number};

@@ -1,0 +1,35 @@
+{
+  "cards": [
+    {
+      "id": "34016ea5-8a1e-431a-8e47-9c6c7bf8e572",
+      "name": "리브, 지식의 천사",
+      "cardType": "WRESTLER",
+      "cost": 6,
+      "attack": 1,
+      "health": 1,
+      "text": "등장:필드에 있는 아군 선수 카드 한 장에게 +1/+1을 부여하고 '지식의 기사'로 임명합니다! 해당 카드에게 다음 효과를 부여합니다.\n지식의 기사:이 카드가 공격을 할 때마다 손패에 비용을 1 감소시킨 무작위 카드를 생성합니다. 이 카드는 손패에 새로운 카드를 생성할 때마다 이 카드를 제외한 필드에 있는 무작위 아군 선수 한 장에게 +1/+1을 부여합니다.",
+      "rarity": "LEGENDARY",
+      "isStarterGrant": false,
+      "keywords": [
+        "IMMUNE"
+      ],
+      "tags": [
+        "천사"
+      ],
+      "isToken": false,
+      "isChampionToken": false,
+      "effectId": null,
+      "effectConfig": {},
+      "imageDisplayMode": "COVER",
+      "imageScale": 1,
+      "imagePositionX": 55.6763,
+      "imagePositionY": 0,
+      "entranceAudioVolume": 100,
+      "entranceAudioEnabled": true,
+      "status": "DRAFT",
+      "version": 27,
+      "createdAt": "2026-11-18T17:02:20.187Z",
+      "updatedAt": "2026-12-18T17:38:12.756Z"
+    }
+  ]
+}

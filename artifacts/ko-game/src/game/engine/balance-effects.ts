@@ -603,9 +603,11 @@ export function applyBalanceEffect(
                   ],
                 },
               ]
-            : c.kind==='KNOWLEDGE_GENERATE' ? [
+            : c.kind==='KNOWLEDGE_GENERATE'||c.kind==='KNOWLEDGE_GENERATE_ALLY' ? [
                 {trigger:'SELF_ATTACK',effects:[fx('GENERATE',{zone:'HAND',owner:'SELF',selection:'RANDOM',randomScope:'STANDARD',count:1},{count:1,destination:'HAND',generatedModifiers:{cost:-1}})]},
-                {trigger:'SELF_ENTERED',effects:[],cardGainGrowth:{attack:1,health:1,generatedOnly:true}},
+                {trigger:'SELF_ENTERED',effects:[],cardGainGrowth:{attack:1,health:1,generatedOnly:true,
+                  ...(c.kind==='KNOWLEDGE_GENERATE_ALLY'?{target:{zone:'BOARD',owner:'SELF',cardType:'WRESTLER',selection:'RANDOM',count:1,filter:{excludeSource:true}}}:{}),
+                }},
               ] : c.kind==='KNOWLEDGE' ? [
                 {trigger:'SELF_ATTACK',effects:[fx('DRAW',undefined,{amount:1})]},
                 {trigger:'SELF_ENTERED',effects:[],cardGainGrowth:{attack:1,health:1}},
