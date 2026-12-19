@@ -26,6 +26,7 @@ for(const [id,revision]of Object.entries(revisions))test(`지속 글 변환: ${r
 test('지속 글 변환: 54개 정확한 개정만 포함하고 기존 타이밍·수치·횟수 제한은 보존한다',()=>{
  assert.equal(Object.keys(revisions).length,54);
  for(const rev of Object.values(revisions)){
+  assert.equal(rev.to.split('지속:').length-1,1,rev.name+' 지속 표기는 한 번만 사용');
   for(const marker of ['등장:','등장 & 턴 시작:','턴 종료:','턴 시작:','업그레이드:','퇴장:','콤보:','액티브:','카운트다운(']){
    const count=(text:string)=>text.split(marker).length-1;
    assert.equal(count(rev.to),count(rev.from),rev.name+': '+marker);
