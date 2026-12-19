@@ -124,6 +124,8 @@ node --import ./docs/qa/checkpoints/20261006/qa-loader.mjs --test --test-reporte
 7. 새 정적 파일이 실제로 나오는지 확인(예: 새 이미지/소리는 `curl -sI`로 content-type이 image/audio인지. 200이어도 index.html일 수 있음).
    Render가 만든 JS/CSS 파일 이름은 로컬 빌드와 다르다 → 사이트 index에서 실제 파일명을 찾아 확인.
 8. **배포 후 스냅샷**을 받아 `cmp before-cards.json after-cards.json`, 챔피언도 동일 → **둘 다 같아야 한다.** 다르면 즉시 보고.
+9. **테스트 서버도 같은 커밋으로 맞춘다**: Render `ko-sprite-preview`(`srv-dbgc9lgu01pc73anufm0`, 무료). 이 서비스가 보는 브랜치(`fix/champion-arena-composition`)에 운영 커밋을 **빨리감기로만** push(`git push github HEAD:fix/champion-arena-composition`, force 금지)하고 배포를 건다.
+   시작하면 운영 콘텐츠 사본을 자동으로 받아 운영과 같은 카드·챔피언·전장·AI 덱이 된다(`scripts/sprite-preview/README.md`).
 
 ---
 
@@ -198,6 +200,8 @@ node --import ./docs/qa/checkpoints/20261006/qa-loader.mjs --test --test-reporte
   - 열쇠 값은 Render API 서비스(`srv-daml9kqd0e5s73fsnjs0`)의 환경변수 `DEV_CATALOG_READ_TOKEN`에만 있다.
   - 열쇠는 Render에서 그때그때 꺼내 쓰고, **파일·로그·커밋·채팅 어디에도 적지 않는다.** 쓰고 나면 임시 파일 삭제.
   - 이미지·음성 주소·대사 같은 큰 값은 빠져 있다. 대사(`presentationLines`)가 필요하면 사용자가 로그인한 관리자 화면/관리자 API로 읽는다.
+- **운영 콘텐츠 사본: `GET /api/dev/mirror`** — 같은 열쇠로 열리는 읽기 전용 창구. 게임 내용 표 전체(그림 주소·대사 포함, 비공개·비활성 포함)를 그대로 준다. 계정·보유·재화·경기·통계는 절대 안 준다(`content-mirror.ts`, 새 표를 만들면 여기서 '복사/제외'를 정해야 검사가 통과).
+- **테스트 서버**(`ko-sprite-preview`)는 시작할 때 이 사본을 받아 운영과 똑같이 맞춘다. 비활성 카드·챔피언은 테스트 DB 안에서만 미공개로 바꿔 관리자 계정으로 써 볼 수 있다. 연출·효과 확인은 여기서 하고, 운영 서버에는 쓰지 않는다.
 - 운영 데이터 **쓰기**는 사용자가 그 건을 명시적으로 요청했을 때만, 관리자 API(`PATCH /api/admin/...`, `version` 포함, 바꿀 필드만 보냄)로 한다. 저장 후 다시 읽어 다른 값이 안 바뀌었는지 확인한다.
 
 ---

@@ -69,6 +69,13 @@ for (const method of [
   "execute",
 ] as const)
   Object.assign(db, { [method]: database[method].bind(database) });
+// 운영 콘텐츠 사본(카드·챔피언·전장·AI 덱·팩·상점 등)으로 덮어써서 운영과 똑같이 맞춘다(설정돼 있을 때만)
+const { loadMirror, applyMirror } = await import("./preview-mirror");
+const mirror = await loadMirror();
+if (mirror) {
+  const counts = await applyMirror(pg, database, mirror, { unlockHidden: process.env.KO_PREVIEW_UNLOCK_HIDDEN !== "0" });
+  console.log(`PREVIEW_MIRROR ${mirror.generatedAt} rev=${mirror.revision ?? "?"} cards=${counts.cards ?? 0} champions=${counts.champions ?? 0}`);
+}
 if (
   !process.env.ADMIN_EMAIL ||
   !process.env.ADMIN_PASSWORD ||
@@ -89,58 +96,58 @@ const [admin] = await database
   .from(schema.usersTable)
   .where(eq(schema.usersTable.email, process.env.ADMIN_EMAIL));
 if (!admin) throw Error("Preview administrator missing");
-if (firstStart) {
+{
+  // 개발자 계정에 모든 카드·챔피언을 준다(사본이 바뀌어도 매번 시작할 때 새 카드까지)
   const cards = await database.select().from(schema.cardsTable),
     champions = await database.select().from(schema.championsTable);
-  await database
-    .insert(schema.userCardCollectionsTable)
-    .values(
-      cards.map((c) => ({
-        userId: admin.id,
-        cardDefinitionId: c.id,
-        quantity: 3,
-      })),
-    )
-    .onConflictDoNothing();
+  for (let i = 0; i < cards.length; i += 200)
+    await database
+      .insert(schema.userCardCollectionsTable)
+      .values(cards.slice(i, i + 200).map((c) => ({ userId: admin.id, cardDefinitionId: c.id, quantity: 3 })))
+      .onConflictDoNothing();
   await database
     .insert(schema.userChampionCollectionsTable)
-    .values(
-      champions.map((c) => ({
-        userId: admin.id,
-        championDefinitionId: c.id,
-        owned: true,
-      })),
-    )
+    .values(champions.map((c) => ({ userId: admin.id, championDefinitionId: c.id, owned: true })))
     .onConflictDoNothing();
-  const pool = cards.filter(
-    (c) =>
-      c.status === "PUBLISHED" &&
-      c.cardType === "WRESTLER" &&
-      c.rarity === "NORMAL" &&
-      !c.isToken &&
-      !c.isChampionToken,
-  );
-  const deck = pool.flatMap((c) => [c.id, c.id, c.id]).slice(0, 25);
-  if (deck.length !== 25) throw Error("Cannot seed a valid preview deck");
-  for (const [i, champion] of champions
-    .filter((c) => c.status === "PUBLISHED")
-    .entries()) {
-    await database.insert(schema.aiDecksTable).values({
-      id: `preview-ai-${i}`,
-      name: champion.name + " 테스트 덱",
-      championDefinitionId: champion.id,
-      cardDefinitionIds: deck,
-      enabled: true,
-    });
-    if (i < 2)
-      await database.insert(schema.decksTable).values({
-        id: `preview-deck-${i}`,
-        userId: admin.id,
+  if (mirror) {
+    // 운영 AI 덱을 그대로 쓰고, 개발자 덱이 없으면 운영 AI 덱 두 개를 복사해 준다
+    const mine = await database.select({ id: schema.decksTable.id }).from(schema.decksTable).where(eq(schema.decksTable.userId, admin.id));
+    if (!mine.length) {
+      const aiDecks = (await database.select().from(schema.aiDecksTable)).filter((d) => d.enabled).slice(0, 2);
+      for (const [i, d] of aiDecks.entries())
+        await database.insert(schema.decksTable).values({ id: `preview-deck-${i}`, userId: admin.id, name: d.name, championDefinitionId: d.championDefinitionId, cardDefinitionIds: d.cardDefinitionIds, isSelected: i === 0 });
+    }
+  } else if (firstStart) {
+    const pool = cards.filter(
+      (c) =>
+        c.status === "PUBLISHED" &&
+        c.cardType === "WRESTLER" &&
+        c.rarity === "NORMAL" &&
+        !c.isToken &&
+        !c.isChampionToken,
+    );
+    const deck = pool.flatMap((c) => [c.id, c.id, c.id]).slice(0, 25);
+    if (deck.length !== 25) throw Error("Cannot seed a valid preview deck");
+    for (const [i, champion] of champions
+      .filter((c) => c.status === "PUBLISHED")
+      .entries()) {
+      await database.insert(schema.aiDecksTable).values({
+        id: `preview-ai-${i}`,
         name: champion.name + " 테스트 덱",
         championDefinitionId: champion.id,
         cardDefinitionIds: deck,
-        isSelected: i === 0,
+        enabled: true,
       });
+      if (i < 2)
+        await database.insert(schema.decksTable).values({
+          id: `preview-deck-${i}`,
+          userId: admin.id,
+          name: champion.name + " 테스트 덱",
+          championDefinitionId: champion.id,
+          cardDefinitionIds: deck,
+          isSelected: i === 0,
+        });
+    }
   }
 }
 const secret = randomBytes(32).toString("hex");
@@ -269,7 +276,7 @@ const web = resolve("artifacts/ko-game/dist/public");
 app.use(express.static(web, { index: false }));
 const html = (await readFile(resolve(web, "index.html"), "utf8")).replace(
   "</body>",
-  `<aside style="position:fixed;bottom:0;left:0;z-index:9999;pointer-events:none;background:#111;color:#ddd;font:10px sans-serif;padding:3px 6px">스프라이트 테스트 서버 · 운영과 분리 · 초기화 시 테스트 데이터 삭제</aside></body>`,
+  `<aside style="position:fixed;top:0;left:50%;transform:translateX(-50%);z-index:9999;pointer-events:none;background:rgba(0,0,0,.72);color:#d8c79a;font:9px sans-serif;padding:1px 6px;border-radius:0 0 4px 4px;white-space:nowrap">테스트 서버${mirror ? ` · 운영 사본 ${mirror.generatedAt.slice(5, 16).replace("T", " ")} UTC` : ""}</aside></body>`,
 );
 app.get("/{*path}", (req: any, res: any) =>
   req.path.startsWith("/api/")

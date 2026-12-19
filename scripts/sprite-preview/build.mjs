@@ -16,6 +16,7 @@ const template = resolve(
   "artifacts/api-server/dist-sprite-preview/database-template",
 );
 await rm(template, { recursive: true, force: true });
+await mkdir(resolve(template, ".."), { recursive: true });
 const { PGlite } = dbRequire("@electric-sql/pglite");
 const { drizzle } = dbRequire("drizzle-orm/pglite");
 const { getTableColumns } = dbRequire("drizzle-orm");

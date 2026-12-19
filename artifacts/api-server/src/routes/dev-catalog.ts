@@ -1,6 +1,7 @@
 import { Router, type IRouter } from "express";
 import { devCatalogAuthorized } from "../lib/dev-catalog-auth";
 import { cardsTable, championsTable, db } from "@workspace/db";
+import { mirroredTables } from "../lib/content-mirror";
 
 /**
  * 개발 작업용 "카드·챔피언 전체 목록 읽기" (비공개·비활성화 포함).
@@ -35,6 +36,22 @@ router.get("/dev/catalog", async (request, response): Promise<void> => {
     cards: cards.map((row) => slim(row as Record<string, unknown>)),
     champions: champions.map((row) => slim(row as Record<string, unknown>)),
   });
+});
+
+/**
+ * 테스트 서버용 "운영 콘텐츠 사본" 읽기 (2026-12-19).
+ * 카드·챔피언(비공개·비활성 포함)·전장·AI 덱·팩·상점·보상 설정 등 게임 내용 표만 그대로 보낸다.
+ * 계정·보유 카드·재화·경기·통계는 절대 보내지 않는다(content-mirror.ts). 읽기 전용, 같은 비밀값이 있어야 열린다.
+ */
+router.get("/dev/mirror", async (request, response): Promise<void> => {
+  response.setHeader("Cache-Control", "no-store");
+  if (!devCatalogAuthorized(request)) {
+    response.status(404).json({ message: "Not found" });
+    return;
+  }
+  const tables: Record<string, unknown[]> = {};
+  for (const [name, table] of mirroredTables()) tables[name] = await db.select().from(table as never);
+  response.json({ generatedAt: new Date().toISOString(), revision: process.env.RENDER_GIT_COMMIT ?? null, tables });
 });
 
 export default router;

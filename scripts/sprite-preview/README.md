@@ -1,4 +1,15 @@
-# Isolated sprite preview deployment
+# 테스트 서버 (Isolated sprite preview deployment)
+
+## 운영과 똑같이 맞추기 (2026-12-19)
+- 테스트 서버는 Render의 `ko-sprite-preview` 서비스다. 코드는 운영과 같은 커밋을 쓴다(운영 배포 때 같이 올린다, AGENTS.md §5).
+- 시작할 때마다 운영 서버의 읽기 전용 창구 `GET /api/dev/mirror`에서 **게임 내용 표**(카드·챔피언 비공개/비활성 포함, 전장, AI 덱, 팩, 상점, 보상 설정, 꾸미기 정의 등 — 목록은 `artifacts/api-server/src/lib/content-mirror.ts`)를 받아 테스트 DB에 그대로 덮어쓴다.
+  계정·보유 카드·재화·경기·통계는 받지 않는다.
+- 필요한 환경변수(테스트 서버 쪽): `KO_PREVIEW_MIRROR_URL=https://ko-card-game-vr69.onrender.com/api/dev/mirror`, `KO_PREVIEW_MIRROR_TOKEN`(운영 API의 `DEV_CATALOG_READ_TOKEN`과 같은 값, Render에만 저장).
+  로컬에서는 `KO_PREVIEW_MIRROR_FILE=<사본 JSON 경로>`로도 된다.
+- 테스트 전용: 비활성(DISABLED) 카드·챔피언은 테스트 DB 안에서만 미공개(DRAFT)로 바꿔 개발자(관리자) 계정이 컬렉션·덱·대전에서 써 볼 수 있다. 끄려면 `KO_PREVIEW_UNLOCK_HIDDEN=0`. 운영 데이터는 바뀌지 않는다.
+- 관리자 계정에는 시작할 때마다 모든 카드 3장·모든 챔피언을 준다. 덱이 없으면 운영 AI 덱 두 개를 복사해 준다.
+- 화면 위쪽 가운데 작은 띠에 "테스트 서버 · 운영 사본 (시각)"이 보인다.
+
 
 This is a separate disposable Render web service, not the production entry point. It serves the built game frontend and the real API/WebSocket routes with an independent on-disk PGlite database and an authenticated local upload store. No production database URL, Supabase secret, account, or inventory is copied. Startup refuses inherited database/storage configuration. Only original public image/audio object GETs may redirect to the existing public asset server.
 
