@@ -121,6 +121,150 @@
   .kpc-fin__name{font-size:clamp(28px,9vw,54px)}
   .kpc-fin__card{width:30vw;right:5%;top:auto;bottom:24%;z-index:2}
 }
+
+/* ── 피니셔: 초상화 대신 피니셔 카드를 주문 카드처럼 (2026-12-19) ──
+   불 꺼짐 → 카드가 돌며 날아와 가운데에 '쾅' 꽂힘(충격파·불티·빛살·마법진) → 둥둥 뜬 채 번개·불티가 감돌고
+   → 기운이 빨려 들며 카드가 하얗게 달아오름 → 카드 자리에서 화면째 금 가고 깨짐.
+   움직이는 건 transform·opacity만(휴대폰 렉 방지). */
+.kf{--ch:min(46vh,100vw,440px);--cw:calc(var(--ch) / 1.4);--gold:#e2c27a;--hot:#fff4d8;--ember:#ff8a3c}
+.kf .kpc-fin__core,.kf .kpc-fin__wave{left:var(--fx);top:var(--fy)}
+.kf .kpc-fin__burst-flash{background:radial-gradient(circle at var(--fx) var(--fy),#fffdf3 0%,#f3d78c 25%,rgba(214,184,103,0) 70%)}
+.kf.kpc-fin--crack .kpc-fin__cracks{animation-name:kf-crackgrow}
+@keyframes kf-crackgrow{from{clip-path:circle(0% at 50% 44%)}to{clip-path:circle(75% at 50% 44%)}}
+.kf-whole{animation:kf-slamshake .34s var(--slam) linear both}
+@keyframes kf-slamshake{0%{translate:0 0}12%{translate:-14px 10px}26%{translate:12px -9px}42%{translate:-8px 6px}60%{translate:5px -3px}100%{translate:0 0}}
+
+.kf-bg{position:absolute;inset:0;background:radial-gradient(ellipse 70% 60% at var(--fx) var(--fy),#3a2412 0%,#1a110a 38%,#070504 72%,#000 100%);animation:kf-fade .16s ease-out both}
+@keyframes kf-fade{from{opacity:0}}
+.kf-open{position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at var(--fx) var(--fy),rgba(255,244,216,.9),rgba(226,194,122,.25) 55%,transparent 80%);opacity:0;animation:kf-pop .22s ease-out both}
+@keyframes kf-pop{0%{opacity:1}100%{opacity:0}}
+
+/* 빛살: 카드 뒤에서 천천히 돌고, 꽂히는 순간 켜지고, 달아오를 때 더 밝아짐 */
+.kf-rays{position:absolute;left:var(--fx);top:var(--fy);width:220vmax;height:220vmax;margin:-110vmax 0 0 -110vmax;pointer-events:none;opacity:0;
+  background:repeating-conic-gradient(from 0deg,rgba(226,194,122,.42) 0 4deg,transparent 4deg 15deg);
+  -webkit-mask-image:radial-gradient(circle,#000 2%,rgba(0,0,0,.55) 14%,transparent 34%);mask-image:radial-gradient(circle,#000 2%,rgba(0,0,0,.55) 14%,transparent 34%);
+  animation:kf-rays-in .3s var(--slam) ease-out forwards,kf-spin 9s linear infinite}
+.kf-rays--b{background:repeating-conic-gradient(from 7deg,rgba(255,138,60,.28) 0 2deg,transparent 2deg 23deg);animation:kf-rays-in .3s var(--charge) ease-out forwards,kf-spin-r 5s linear infinite}
+@keyframes kf-rays-in{to{opacity:1}}
+@keyframes kf-spin{to{rotate:360deg}}
+@keyframes kf-spin-r{to{rotate:-360deg}}
+
+/* 바닥 마법진(눕혀서 도는 금빛 고리) */
+.kf-floor{position:absolute;left:var(--fx);top:calc(var(--fy) + var(--ch) * .46);width:calc(var(--cw) * 2.6);height:calc(var(--cw) * 2.6);margin:calc(var(--cw) * -1.3) 0 0 calc(var(--cw) * -1.3);transform:rotateX(74deg);pointer-events:none}
+.kf-floor__ring{position:absolute;inset:0;border-radius:50%;border:3px solid rgba(226,194,122,.85);box-shadow:0 0 18px rgba(226,194,122,.55),inset 0 0 18px rgba(226,194,122,.45);
+  background:repeating-conic-gradient(rgba(226,194,122,.55) 0 1.5deg,transparent 1.5deg 10deg);
+  -webkit-mask-image:radial-gradient(circle,transparent 58%,#000 60%,#000 70%,transparent 72%,transparent 84%,#000 86%);mask-image:radial-gradient(circle,transparent 58%,#000 60%,#000 70%,transparent 72%,transparent 84%,#000 86%);
+  opacity:0;scale:.2;animation:kf-ring-in .45s var(--slam) cubic-bezier(.2,1.4,.4,1) forwards,kf-spin 6s linear infinite}
+.kf-floor__ring--in{inset:22%;border-style:dashed;animation:kf-ring-in .45s calc(var(--slam) + 80ms) cubic-bezier(.2,1.4,.4,1) forwards,kf-spin-r 4s linear infinite}
+@keyframes kf-ring-in{to{opacity:1;scale:1}}
+
+/* 카드 뒤 세로 고리 두 겹 */
+.kf-halo{position:absolute;left:var(--fx);top:var(--fy);width:calc(var(--ch) * 1.25);height:calc(var(--ch) * 1.25);margin:calc(var(--ch) * -.625) 0 0 calc(var(--ch) * -.625);pointer-events:none}
+.kf-halo__ring{position:absolute;inset:0;border-radius:50%;border:2px solid rgba(226,194,122,.75);box-shadow:0 0 24px rgba(226,194,122,.35);
+  background:repeating-conic-gradient(rgba(226,194,122,.7) 0 .8deg,transparent .8deg 6deg);
+  -webkit-mask-image:radial-gradient(circle,transparent 86%,#000 88%,#000 94%,transparent 96%);mask-image:radial-gradient(circle,transparent 86%,#000 88%,#000 94%,transparent 96%);
+  opacity:0;scale:.3;animation:kf-ring-in .5s var(--slam) cubic-bezier(.2,1.5,.4,1) forwards,kf-spin 12s linear infinite}
+.kf-halo__ring--b{inset:9%;border:1px dashed rgba(255,138,60,.7);animation:kf-ring-in .5s calc(var(--slam) + 60ms) cubic-bezier(.2,1.5,.4,1) forwards,kf-spin-r 7s linear infinite}
+
+/* 카드 뒤 기운: 꽂힐 때 켜지고 숨 쉬듯 뛰다가, 달아오를 때 크게 */
+.kf-aura{position:absolute;left:var(--fx);top:var(--fy);width:calc(var(--ch) * 1.5);height:calc(var(--ch) * 1.5);margin:calc(var(--ch) * -.75) 0 0 calc(var(--ch) * -.75);border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle,rgba(255,244,216,.55) 0%,rgba(226,194,122,.38) 22%,rgba(255,120,40,.18) 42%,transparent 66%);opacity:0;
+  animation:kf-aura-in .3s var(--slam) ease-out forwards,kf-breathe .5s calc(var(--slam) + 300ms) ease-in-out 2 alternate,kf-aura-charge .4s var(--charge) ease-in forwards}
+@keyframes kf-aura-in{from{opacity:0;scale:.4}to{opacity:1;scale:1}}
+@keyframes kf-breathe{to{scale:1.12}}
+@keyframes kf-aura-charge{from{opacity:1;scale:1}to{opacity:1;scale:1.6}}
+
+/* 피어오르는 불티 */
+.kf-embers{position:absolute;left:var(--fx);top:var(--fy);width:0;height:0;pointer-events:none}
+.kf-embers i{position:absolute;left:var(--x);top:var(--y);width:var(--s);height:var(--s);margin:calc(var(--s) / -2);border-radius:50%;
+  background:radial-gradient(circle,#fff6dc 0 25%,#ffb35a 45%,rgba(255,120,40,0) 70%);opacity:0;
+  animation:kf-ember var(--dur) calc(var(--slam) + var(--delay)) ease-out 2}
+@keyframes kf-ember{0%{opacity:0;transform:translate(0,0)}15%{opacity:1}100%{opacity:0;transform:translate(var(--drift),-46vmin)}}
+
+/* 달아오를 때 사방에서 빨려 드는 빛줄 */
+.kf-inward{position:absolute;left:var(--fx);top:var(--fy);width:0;height:0;pointer-events:none}
+.kf-inward i{position:absolute;left:0;top:-1px;width:16vmin;height:2px;transform-origin:0 50%;border-radius:2px;
+  background:linear-gradient(90deg,rgba(255,244,216,0),#fff4d8 60%,rgba(226,194,122,0));opacity:0;
+  animation:kf-in .36s calc(var(--charge) + var(--delay)) cubic-bezier(.5,0,1,1) 2}
+@keyframes kf-in{0%{opacity:0;transform:rotate(var(--a)) translateX(var(--d)) scaleX(.6)}30%{opacity:1}100%{opacity:0;transform:rotate(var(--a)) translateX(2vmin) scaleX(.2)}}
+
+/* 카드 */
+.kf-cardwrap{position:absolute;left:var(--fx);top:var(--fy);width:var(--cw);height:var(--ch);margin:calc(var(--ch) / -2) 0 0 calc(var(--cw) / -2);perspective:1100px}
+.kf-card{position:absolute;inset:0;transform-style:preserve-3d;will-change:transform;
+  animation:kf-enter var(--slam) cubic-bezier(.55,0,.85,.4) both,kf-float 1.1s var(--slam) ease-in-out infinite alternate,kf-charge .4s var(--charge) ease-in forwards}
+@keyframes kf-enter{
+  0%{transform:translate3d(-30vw,-46vh,0) rotateZ(-38deg) rotateY(-540deg) scale(.18);opacity:0}
+  20%{opacity:1}
+  86%{transform:translate3d(0,0,0) rotateZ(0) rotateY(0) scale(1.28)}
+  100%{transform:none;opacity:1}}
+@keyframes kf-float{from{translate:0 0;rotate:y -6deg}to{translate:0 -1.6vmin;rotate:y 6deg}}
+@keyframes kf-charge{to{scale:1.08}}
+.kf-card__face{position:absolute;inset:0;border-radius:4.5% / 3.2%;overflow:hidden;box-shadow:0 0 0 2px rgba(226,194,122,.85),0 0 40px rgba(226,194,122,.45),0 24px 50px rgba(0,0,0,.8);
+  animation:kf-jitter .06s var(--charge) steps(2) infinite}
+.kf-card__face>*{width:100%;height:100%}
+.kf-card__art{background-size:cover;background-position:center}
+@keyframes kf-jitter{0%{translate:-2px 1px}50%{translate:2px -2px}100%{translate:-1px -1px}}
+.kf-card__shine{position:absolute;inset:0;border-radius:4.5% / 3.2%;overflow:hidden;pointer-events:none}
+.kf-card__shine::before{content:"";position:absolute;top:-20%;bottom:-20%;left:0;width:45%;
+  background:linear-gradient(100deg,transparent 0%,rgba(255,250,236,.0) 20%,rgba(255,250,236,.75) 50%,rgba(255,250,236,0) 80%,transparent 100%);
+  transform:translateX(-160%) skewX(-12deg);animation:kf-shine .5s calc(var(--slam) + 120ms) ease-in-out 1,kf-shine .45s calc(var(--slam) + 650ms) ease-in-out 1}
+@keyframes kf-shine{from{transform:translateX(-160%) skewX(-12deg)}to{transform:translateX(330%) skewX(-12deg)}}
+.kf-card__hot{position:absolute;inset:-1%;border-radius:5% / 3.6%;pointer-events:none;opacity:0;
+  background:radial-gradient(ellipse at 50% 50%,#fffdf6 0%,#fff1cc 40%,rgba(255,190,90,.9) 100%);
+  animation:kf-hot calc(var(--crack) - var(--charge)) var(--charge) cubic-bezier(.6,0,1,.6) forwards}
+@keyframes kf-hot{to{opacity:.92}}
+
+/* 카드 둘레 번개 */
+.kf-bolts{position:absolute;left:-55%;top:-30%;width:210%;height:160%;pointer-events:none;overflow:visible}
+.kf-bolts path{fill:none;stroke:#fff1c6;stroke-width:3;vector-effect:non-scaling-stroke;stroke-linejoin:round;opacity:0;
+  animation:kf-bolt var(--dur) var(--delay) steps(1) 3}
+.kf-bolts path.glow{stroke-width:9;stroke:rgba(255,150,60,.45)}
+.kf-bolts path.glow{animation-name:kf-bolt-glow}
+@keyframes kf-bolt-glow{0%{opacity:1}35%{opacity:.2}55%{opacity:.9}100%{opacity:0}}
+@keyframes kf-bolt{0%{opacity:1;stroke:#fff1c6}35%{opacity:.25}55%{opacity:1;stroke:#ffb35a}100%{opacity:0}}
+
+/* 꽂히는 '쾅': 충격파 두 겹 + 번쩍 + 사방으로 튀는 불꽃줄 */
+.kf-slam{position:absolute;left:var(--fx);top:var(--fy);width:0;height:0;pointer-events:none}
+.kf-slam__ring{position:absolute;left:calc(var(--ch) * -.5);top:calc(var(--ch) * -.5);width:var(--ch);height:var(--ch);border-radius:50%;
+  border:6px solid rgba(255,244,216,.95);box-shadow:0 0 30px rgba(226,194,122,.8),inset 0 0 30px rgba(226,194,122,.6);opacity:0;
+  animation:kf-ring .5s var(--slam) cubic-bezier(.1,.7,.3,1) forwards}
+.kf-slam__ring--b{border-width:3px;border-color:rgba(255,138,60,.9);animation-delay:calc(var(--slam) + 70ms);animation-duration:.65s}
+@keyframes kf-ring{0%{opacity:1;transform:scale(.25)}100%{opacity:0;transform:scale(2.6)}}
+.kf-slam__flash{position:absolute;left:-60vmax;top:-60vmax;width:120vmax;height:120vmax;border-radius:50%;
+  background:radial-gradient(circle,#fffdf3 0%,rgba(255,236,190,.85) 12%,rgba(226,194,122,.3) 30%,transparent 55%);opacity:0;
+  animation:kf-pop .28s var(--slam) ease-out forwards}
+.kf-sparks{position:absolute;left:var(--fx);top:var(--fy);width:0;height:0;pointer-events:none}
+.kf-sparks i{position:absolute;left:0;top:calc(var(--w) / -2);width:var(--l);height:var(--w);transform-origin:0 50%;border-radius:var(--w);
+  background:linear-gradient(90deg,rgba(255,244,216,0),#fff4d8 40%,#ffb35a);opacity:0;
+  animation:kf-spark .5s calc(var(--slam) + var(--delay)) cubic-bezier(.1,.8,.3,1) forwards}
+@keyframes kf-spark{0%{opacity:1;transform:rotate(var(--a)) translateX(6vmin) scaleX(1.6)}100%{opacity:0;transform:rotate(var(--a)) translateX(var(--d)) scaleX(.4)}}
+
+/* 날아오는 동안 화면 가장자리에서 가운데로 몰리는 집중선 */
+.kf-speed{position:absolute;left:var(--fx);top:var(--fy);width:240vmax;height:240vmax;margin:-120vmax 0 0 -120vmax;pointer-events:none;opacity:0;
+  background:repeating-conic-gradient(from 3deg,rgba(255,244,216,.55) 0 .7deg,transparent .7deg 6.5deg);
+  -webkit-mask-image:radial-gradient(circle,transparent 16%,rgba(0,0,0,.9) 30%,#000 50%);mask-image:radial-gradient(circle,transparent 16%,rgba(0,0,0,.9) 30%,#000 50%);
+  animation:kf-speed var(--slam) ease-in both,kf-speed2 .5s calc(var(--charge) - 100ms) ease-in forwards}
+@keyframes kf-speed{0%{opacity:0;scale:1.5}30%{opacity:.85}100%{opacity:.3;scale:1}}
+@keyframes kf-speed2{0%{opacity:.3;scale:1.4}100%{opacity:.9;scale:.9}}
+
+/* 영화처럼 위아래 검은 띠 */
+.kf-bars i{position:absolute;left:0;right:0;height:9vh;background:#000;pointer-events:none;animation:kf-bar .26s cubic-bezier(.2,.8,.3,1) both}
+.kf-bars i:first-child{top:0;border-bottom:1px solid rgba(226,194,122,.55);--from:-100%}
+.kf-bars i:last-child{bottom:0;border-top:1px solid rgba(226,194,122,.55);--from:100%}
+@keyframes kf-bar{from{transform:translateY(var(--from))}}
+
+/* 글씨: 카드 아래 가운데 */
+.kf-copy{position:absolute;left:0;right:0;top:calc(var(--fy) + var(--ch) / 2 + 2.2vh);display:flex;flex-direction:column;align-items:center;gap:8px;padding:0 4vw;text-align:center}
+.kf-copy .kpc-fin__who{border-right:1px solid var(--kpc-deep);border-left:6px solid var(--kpc);animation:kpc-tag .2s var(--slam) both}
+.kf-copy .kpc-fin__name{justify-content:center;font-size:clamp(28px,5.6vw,76px)}
+@media (max-aspect-ratio:3/4){.kf-copy .kpc-fin__name{font-size:clamp(26px,8.4vw,50px)}}
+
+/* 깨질 때 조각에 들어가는 정지 화면: 달아오른 카드 */
+.kf-still .kf-rays{opacity:1;-webkit-mask-image:radial-gradient(circle,#000 2%,rgba(0,0,0,.55) 14%,transparent 34%);mask-image:radial-gradient(circle,#000 2%,rgba(0,0,0,.55) 14%,transparent 34%)}
+.kf-still .kf-aura{opacity:1;scale:1.6}
+.kf-still .kf-card{transform:none;scale:1.08}
+.kf-still .kf-card__hot{opacity:.92}
+
 @media (prefers-reduced-motion:reduce){
   .kpc-ability *,.kpc-fin *{animation-duration:1ms!important;animation-delay:0ms!important}
 }

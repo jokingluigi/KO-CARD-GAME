@@ -231,38 +231,24 @@ export function CardPlayAnimation({
       frame=requestAnimationFrame(tick);
       if(motion)motion.onfinish=()=>{land();finish();};
     }
-    const spellImpact=animation.kind==='TECHNIQUE'&&(finisherSpell||hasBoardWideImpact(definition?.abilities))?window.setTimeout(()=>{if(!finisherSpell)audioManager.playImpactOverlay(import.meta.env.BASE_URL+'sfx/spell-impact.wav',40,6);screenRef.current.request({id:'spell-impact:'+occurrenceId,profile:finisherSpell?summonImpact(6,'CHAMPION'):summonImpact(Math.max(5,impactCost)),x:viewportWidth()/2,y:viewportHeight()*.45,radial:true,nearby:true});},finisherSpell?Math.round(duration*.78):Math.min(360,Math.round(duration*.28))):null;
+    // 피니셔는 화면 가득 피니셔 카드 연출(persona-cutin FinisherSplash)이 흔들림·번쩍·소리를 다 맡는다(2026-12-19) → 여기서는 겹치지 않게 뺀다
+    const spellImpact=animation.kind==='TECHNIQUE'&&!finisherSpell&&hasBoardWideImpact(definition?.abilities)?window.setTimeout(()=>{audioManager.playImpactOverlay(import.meta.env.BASE_URL+'sfx/spell-impact.wav',40,6);screenRef.current.request({id:'spell-impact:'+occurrenceId,profile:summonImpact(Math.max(5,impactCost)),x:viewportWidth()/2,y:viewportHeight()*.45,radial:true,nearby:true});},Math.min(360,Math.round(duration*.28))):null;
     // Spells burn away into arcane dust once they have been read.
     let burn:Animation|undefined;
     const burnAt=Math.round(duration*.78);
-    // Finisher spell: the lights go out, FINISHER cinema bars, red lightning and a trembling card,
-    // then the card bursts with a champion-class slam as it burns away.
-    let clearFinisher=()=>{},finisherTremor:Animation|undefined,finisherRiser:number|null=null;
-    if(finisherSpell&&!reduced&&!document.hidden){
-      const w=source.width*targetScale,h=source.height*targetScale;
-      clearFinisher=spawnArrivalBuildup({x:targetLeft+w/2,y:targetTop+h/2,size:Math.max(w,h)*.8,kind:'CHAMPION',start:120,landing:burnAt,title:definition?.name,tag:'FINISHER'});
-      try{finisherTremor=cardRef.current?.animate(arrivalTremorFrames(Math.round(duration*.3),burnAt,duration),{duration,easing:'linear',fill:'both'});}catch{}
-      finisherRiser=window.setTimeout(()=>audioManager.playImpactOverlay(import.meta.env.BASE_URL+'sfx/champion-riser.wav',60,8),Math.max(0,burnAt-1150));
-      audioManager.duckForPresentation(.45,burnAt+900);
-    }
+    // 피니셔 예열(불 꺼짐·FINISHER 띠·붉은 번개·떨림)은 화면 가득 피니셔 카드 연출이 대신한다(2026-12-19)
     if(animation.kind==='TECHNIQUE'&&reduced&&hasFinisherSignature(animation.card.definitionId))signalSignatureHit(animation.card.instanceId);
     const burnTimer=animation.kind==='TECHNIQUE'&&!reduced?window.setTimeout(()=>{
       const node=cardRef.current;if(!node||document.hidden){if(hasFinisherSignature(animation.card.definitionId))signalSignatureHit(animation.card.instanceId);return;}
       const r=node.getBoundingClientRect();
-      spawnSpellDissolve({left:r.left,top:r.top,width:r.width,height:r.height,finisher:finisherSpell});
+      if(!finisherSpell)spawnSpellDissolve({left:r.left,top:r.top,width:r.width,height:r.height,finisher:false});
       node.classList.add('ko-spell-burning');
       try{burn=node.animate(spellBurnFrames(finisherSpell),{duration:Math.max(200,duration-burnAt-40),easing:'cubic-bezier(.4,0,.8,.6)',fill:'forwards'});}catch{}
-      audioManager.playImpactOverlay(import.meta.env.BASE_URL+'sfx/spell-dissolve.wav',finisherSpell?36:28,5);
+      if(!finisherSpell)audioManager.playImpactOverlay(import.meta.env.BASE_URL+'sfx/spell-dissolve.wav',28,5);
       // 2026-12-19 피니셔 고유 연출: 카드가 터지는 이 순간부터 대상까지 잇는다
       if(finisherSpell&&hasFinisherSignature(animation.card.definitionId))startFinisherSignature({definitionId:animation.card.definitionId,instanceId:animation.card.instanceId,origin:{left:r.left,top:r.top,width:r.width,height:r.height},
         mine:viewerPlayerId?animation.playerId===viewerPlayerId:r.top+r.height/2>window.innerHeight/2,
         shake:(amplitude,x,y)=>screenRef.current.request({id:`fin:${animation.card.instanceId}:${occurrenceId}:${Math.round(performance.now())}`,profile:{tier:amplitude>=9?'HEAVY':'MEDIUM',amplitude,duration:amplitude>=9?300:220,rotation:.1,aftershock:false,wave:2,rarity:'LEGENDARY'},x,y,direction:{x:0,y:1},nearby:amplitude>=10} as never)});
-      if(finisherSpell){
-        const cx=r.left+r.width/2,cy=r.top+r.height/2;
-        spawnArrivalBlast({x:cx,y:cy,width:r.width*.8,height:r.height*.8,kind:'CHAMPION'});
-        spawnImpactBurst({x:cx,y:cy+r.height*.3,dx:0,dy:1,damage:15,finisher:true,crackAt:{x:cx,y:cy+r.height*.3}});
-        audioManager.playImpactOverlay(import.meta.env.BASE_URL+'sfx/champion-slam.wav',82,9);
-      }
     },burnAt):null;
     setReading(false);
     const readTimer=animation.kind==='TECHNIQUE'?window.setTimeout(()=>{setReading(true);readableRef.current?.();},Math.min(360,duration)):null;
@@ -272,7 +258,7 @@ export function CardPlayAnimation({
     const resized=()=>{if(animation.kind==='WRESTLER')finishNow();};
     const hidden=()=>{if(document.hidden)finishNow();};
     window.addEventListener('resize',resized);document.addEventListener('visibilitychange',hidden);
-    return()=>{clearTimeout(fallback);if(sigSafety!==null)clearTimeout(sigSafety);if(hold!==null)clearTimeout(hold);if(armTimer!==null)clearTimeout(armTimer);sigRef.current?.run.release();if(burnTimer!==null)clearTimeout(burnTimer);if(finisherRiser!==null)clearTimeout(finisherRiser);finisherTremor?.cancel();clearFinisher();burn?.cancel();cardRef.current?.classList.remove('ko-spell-burning');if(riser!==null)clearTimeout(riser);aura?.cancel();tremor?.cancel();clearBuildup();if(readTimer!==null)clearTimeout(readTimer);if(spellImpact!==null)clearTimeout(spellImpact);cancelAnimationFrame(frame);shadow?.cancel();if(motion){motion.onfinish=null;motion.cancel();}window.removeEventListener('resize',resized);document.removeEventListener('visibilitychange',hidden);};
+    return()=>{clearTimeout(fallback);if(sigSafety!==null)clearTimeout(sigSafety);if(hold!==null)clearTimeout(hold);if(armTimer!==null)clearTimeout(armTimer);sigRef.current?.run.release();if(burnTimer!==null)clearTimeout(burnTimer);burn?.cancel();cardRef.current?.classList.remove('ko-spell-burning');if(riser!==null)clearTimeout(riser);aura?.cancel();tremor?.cancel();clearBuildup();if(readTimer!==null)clearTimeout(readTimer);if(spellImpact!==null)clearTimeout(spellImpact);cancelAnimationFrame(frame);shadow?.cancel();if(motion){motion.onfinish=null;motion.cancel();}window.removeEventListener('resize',resized);document.removeEventListener('visibilitychange',hidden);};
   },[animation.card.instanceId,occurrenceId,animation.kind,duration,targetLeft,targetTop,targetScale]);
 
   function complete(event: React.AnimationEvent<HTMLDivElement>) {

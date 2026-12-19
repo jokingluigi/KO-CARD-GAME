@@ -2,9 +2,10 @@
 import { useEffect, useState } from "react";
 import { AbilityCutin, FinisherSplash, preloadCutinArt } from "@/components/persona-cutin";
 import { preloadCutinSfx } from "@/audio/cutin-sfx";
+import { CardRenderer } from "@/components/card-renderer";
 
 type Champ = { id: string; name: string; imageUrl?: string; imagePositionX?: number; imagePositionY?: number; abilityName?: string; questCondition?: { finisher?: { cardDefinitionId?: string } } };
-type Card = { id: string; name: string; imageUrl?: string };
+type Card = { id: string; name: string; imageUrl?: string; cost?: number; rulesText?: string; rarity?: string };
 
 export default function CutinPreview() {
   const params = new URLSearchParams(location.search);
@@ -33,7 +34,9 @@ export default function CutinPreview() {
         <button onClick={() => setPlay({ kind: "finisher", side: "player", key: Date.now() })} style={{ padding: 10, background: "#333" }}>피니셔</button>
       </div>
       {play && champ && art && play.kind === "ability" && <AbilityCutin key={play.key} art={art} side={play.side} onDone={() => setPlay(null)} />}
-      {play && champ && art && play.kind === "finisher" && <FinisherSplash key={play.key} art={art} championName={champ.name} finisherName={finisher?.name ?? "피니셔"} cardArt={finisher?.imageUrl} onDone={() => setPlay(null)} />}
+      {play && champ && art && play.kind === "finisher" && <FinisherSplash key={play.key} art={art} championName={champ.name} finisherName={finisher?.name ?? "피니셔"} cardArt={finisher?.imageUrl}
+        card={finisher ? <CardRenderer cardId={finisher.id} name={finisher.name} cardType="TECHNIQUE" cost={finisher.cost ?? 0} attack={0} health={0} rulesText={finisher.rulesText ?? ""} imageUrl={finisher.imageUrl} size="detail" className="h-full w-full" /> : undefined}
+        onDone={() => setPlay(null)} />}
     </main>
   );
 }

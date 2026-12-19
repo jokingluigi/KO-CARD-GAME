@@ -10,6 +10,7 @@ import { useCosmeticImage } from "./cosmetic-battle";
 import { questPortrait } from "./quest-media";
 import { AbilityCutin, FinisherSplash, preloadCutinArt } from "./persona-cutin";
 import { preloadCutinSfx } from "@/audio/cutin-sfx";
+import { CardRenderer } from "./card-renderer";
 
 import { definitionOf, type CutinRequest } from "./battle-cutin-pick";
 export { pickCutin, isFinisherDefinition, type CutinRequest } from "./battle-cutin-pick";
@@ -40,8 +41,15 @@ export function BattleCutinLayer({ request, state, meId, onDone }: { request: Cu
   const cardArt = useCosmeticImage(owner?.id, definition?.id, "CARD_SKIN", definition?.imageUrl);
   if (!request || !champion) return null;
   const art = { src: championArt.src ?? questPortrait(champion) ?? "", positionX: 50, positionY: request.kind === "FINISHER" ? 30 : 50 };
-  if (!art.src) return null;
+  if (request.kind === "ABILITY" && !art.src) return null;
   if (request.kind === "ABILITY")
     return <AbilityCutin key={request.id} art={art} side={request.playerId === meId ? "player" : "opponent"} onDone={onDone} />;
-  return <FinisherSplash key={request.id} art={art} championName={champion.name} finisherName={definition?.name ?? "피니셔"} cardArt={cardArt.src ?? definition?.imageUrl ?? undefined} onDone={onDone} />;
+  // 피니셔: 챔피언 초상화 대신 피니셔 카드를 주문 카드처럼 가운데에 크게 (2026-12-19 대표님)
+  const card = definition ? (
+    <CardRenderer cardId={definition.id} cosmeticOwnerId={owner?.id} name={definition.name} cardType="TECHNIQUE"
+      cost={definition.cost ?? 0} attack={definition.attack ?? 0} health={definition.health ?? 0}
+      rulesText={definition.rulesText ?? ""} imageUrl={definition.imageUrl} rarity={definition.rarity}
+      size="detail" imageDisplaySettings={definition} className="h-full w-full" />
+  ) : undefined;
+  return <FinisherSplash key={request.id} championName={champion.name} finisherName={definition?.name ?? "피니셔"} cardArt={cardArt.src ?? definition?.imageUrl ?? undefined} card={card} onDone={onDone} />;
 }

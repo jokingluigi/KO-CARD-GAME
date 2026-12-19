@@ -1,9 +1,10 @@
 /**
  * 고유 능력 컷인 / 피니셔 스플래시 (시안).
- * KO 카드게임 색(먹색·금·크림)으로 빠르고 강한 연출: 사선 빛줄기 컷인(능력), 화면 가득 일러스트 + 카드 + 갈라지며 퇴장(피니셔). 고유 능력에는 글자를 넣지 않고, 피니셔에만 카드 이름을 찍는다.
+ * KO 카드게임 색(먹색·금·크림)으로 빠르고 강한 연출: 사선 빛줄기 컷인(능력), 피니셔 카드가 화면 가운데로 내리꽂히고 기운이 차올라 화면째 깨지며 퇴장(피니셔).
+ * (2026-12-19 대표님: 피니셔 때 챔피언 초상화 대신 피니셔 카드를 주문 카드처럼 보여 주고 더 화려하게) 고유 능력에는 글자를 넣지 않고, 피니셔에만 카드 이름을 찍는다.
  * 화면을 누르면 바로 끝난다.
  */
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import "./persona-cutin.css";
 import { haptic, stopHaptics } from "@/lib/haptics";
 import { playAbilityCutinSfx, playFinisherSplashSfx } from "@/audio/cutin-sfx";
@@ -159,12 +160,47 @@ export function AbilityCutin({ art, side = "player", onDone }: {
   );
 }
 
-export function FinisherSplash({ art, championName, finisherName, cardArt, onDone }: {
-  art: CutinArt; championName: string; finisherName: string; cardArt?: string; onDone: () => void;
+/** 피니셔 카드가 내리꽂히는 순간(ms) — 효과음 '카드 꽂힘'(0.47초)과 맞춘다 */
+export const FINISHER_SLAM_MS = 470;
+/** 카드가 하얗게 달아오르기 시작하는 순간(ms) */
+const FINISHER_CHARGE_MS = 1300;
+/** 화면에서 카드 가운데 자리(%) — 금·충격파·조각이 여기서 퍼진다 */
+const FX = 50, FY = 44;
+
+/** 불티·파편·번개 자리를 미리 정해 둔다(매번 같은 모양, 화면 그리기는 transform·opacity만) */
+function finisherBits() {
+  let seed = 7;
+  const r = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+  const sparks = Array.from({ length: 26 }, (_, i) => ({ a: (i / 26) * 360 + r() * 10, d: 26 + r() * 30, w: 2 + r() * 3, l: 18 + r() * 40, delay: r() * 60 }));
+  const embers = Array.from({ length: 22 }, () => ({ x: (r() - .5) * 90, y: 10 + r() * 40, s: 3 + r() * 6, dur: 900 + r() * 900, delay: r() * 1600, drift: (r() - .5) * 18 }));
+  const inward = Array.from({ length: 18 }, (_, i) => ({ a: (i / 18) * 360 + r() * 14, d: 40 + r() * 22, delay: r() * 260 }));
+  const bolt = (cx: number, cy: number, ang: number, len: number) => {
+    const pts: [number, number][] = [];
+    for (let k = 0; k <= 6; k++) {
+      const t = k / 6, off = k === 0 || k === 6 ? 0 : (r() - .5) * 7;
+      pts.push([cx + Math.cos(ang) * len * t - Math.sin(ang) * off, cy + Math.sin(ang) * len * t + Math.cos(ang) * off]);
+    }
+    return "M" + pts.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join("L");
+  };
+  const bolts = Array.from({ length: 10 }, (_, i) => {
+    const ang = (i / 10) * Math.PI * 2 + r() * .5;
+    return { d: bolt(50 + Math.cos(ang) * 20, 50 + Math.sin(ang) * 26, ang, 18 + r() * 14), delay: 560 + r() * 1100, dur: 140 + r() * 160 };
+  });
+  return { sparks, embers, inward, bolts };
+}
+
+export function FinisherSplash({ championName, finisherName, cardArt, card, onDone }: {
+  /** 예전 초상화 그림(더 이상 보여 주지 않음, 호출 호환용) */
+  art?: CutinArt;
+  championName: string; finisherName: string; cardArt?: string;
+  /** 실제 카드 모양(주문 카드처럼) — 없으면 카드 그림만 */
+  card?: ReactNode;
+  onDone: () => void;
 }) {
-  const ready = useLifetime(FINISHER_SPLASH_MS, onDone, [art.src, cardArt]);
+  const ready = useLifetime(FINISHER_SPLASH_MS, onDone, [cardArt]);
   const [phase, setPhase] = useState<"show" | "crack" | "burst">("show");
-  const SHATTER = useMemo(() => makeShards(typeof window === "undefined" ? 1.6 : window.innerWidth / Math.max(1, window.innerHeight)), []);
+  const SHATTER = useMemo(() => makeShards(typeof window === "undefined" ? 1.6 : window.innerWidth / Math.max(1, window.innerHeight), FX, FY), []);
+  const BITS = useMemo(finisherBits, []);
   useEffect(() => {
     if (!ready) return;
     haptic("finisher");
@@ -173,38 +209,59 @@ export function FinisherSplash({ art, championName, finisherName, cardArt, onDon
     const timers = [window.setTimeout(() => setPhase("crack"), FINISHER_CRACK_MS), window.setTimeout(() => setPhase("burst"), FINISHER_BURST_MS)];
     return () => { stopSfx(); timers.forEach(t => window.clearTimeout(t)); };
   }, [ready]);
+  const vars = { "--slam": `${FINISHER_SLAM_MS}ms`, "--charge": `${FINISHER_CHARGE_MS}ms`, "--crack": `${FINISHER_CRACK_MS}ms`, "--fx": `${FX}%`, "--fy": `${FY}%` } as CSSProperties;
+  const plainCard = cardArt ? <div className="kf-card__art" style={{ backgroundImage: `url("${cardArt}")` }} /> : null;
   const scene = (
     <>
-      <div className="kpc-fin__bg" />
-      <div className="kpc-fin__rays" />
-      <div className="kpc-fin__dots" />
-      {cardArt && <div className="kpc-fin__card" style={{ backgroundImage: `url("${cardArt}")` }} />}
-      <div className="kpc-fin__hero" style={{ backgroundImage: `url("${art.src}")`, backgroundPosition: `${art.positionX ?? 50}% ${art.positionY ?? 30}%` }} />
-      <div className="kpc-fin__copy">
+      <div className="kf-bg" />
+      <div className="kf-rays" />
+      <div className="kf-rays kf-rays--b" />
+      <div className="kf-speed" />
+      <div className="kf-floor"><div className="kf-floor__ring" /><div className="kf-floor__ring kf-floor__ring--in" /></div>
+      <div className="kf-halo"><div className="kf-halo__ring" /><div className="kf-halo__ring kf-halo__ring--b" /></div>
+      <div className="kf-aura" />
+      <div className="kf-embers">{BITS.embers.map((e, i) => <i key={i} style={{ "--x": `${e.x}vmin`, "--y": `${e.y}vmin`, "--s": `${e.s}px`, "--dur": `${e.dur}ms`, "--delay": `${e.delay}ms`, "--drift": `${e.drift}vmin` } as CSSProperties} />)}</div>
+      <div className="kf-inward">{BITS.inward.map((p, i) => <i key={i} style={{ "--a": `${p.a}deg`, "--d": `${p.d}vmin`, "--delay": `${p.delay}ms` } as CSSProperties} />)}</div>
+      <div className="kf-cardwrap">
+        <div className="kf-card">
+          <div className="kf-card__face">{card ?? plainCard}</div>
+          <div className="kf-card__shine" />
+          <div className="kf-card__hot" />
+        </div>
+        <svg className="kf-bolts" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+          {BITS.bolts.map((b, i) => <path key={"g" + i} className="glow" d={b.d} style={{ "--delay": `${b.delay}ms`, "--dur": `${b.dur}ms` } as CSSProperties} />)}
+          {BITS.bolts.map((b, i) => <path key={i} d={b.d} style={{ "--delay": `${b.delay}ms`, "--dur": `${b.dur}ms` } as CSSProperties} />)}
+        </svg>
+      </div>
+      <div className="kf-slam"><div className="kf-slam__ring" /><div className="kf-slam__ring kf-slam__ring--b" /><div className="kf-slam__flash" /></div>
+      <div className="kf-sparks">{BITS.sparks.map((sp, i) => <i key={i} style={{ "--a": `${sp.a}deg`, "--d": `${sp.d}vmin`, "--w": `${sp.w}px`, "--l": `${sp.l}px`, "--delay": `${sp.delay}ms` } as CSSProperties} />)}</div>
+      <div className="kf-bars"><i /><i /></div>
+      <div className="kf-copy">
         <span className="kpc-fin__who">{championName}의 피니셔</span>
-        <StampText text={finisherName} delay={520} step={55} className="kpc-fin__name" />
+        <StampText text={finisherName} delay={FINISHER_SLAM_MS + 160} step={55} className="kpc-fin__name" />
       </div>
     </>
   );
-  // 조각용 정지 화면: 움직임·그림자 효과 없이 가볍게 (조각 수만큼 복사되므로)
+  // 조각용 정지 화면: 깨지는 순간의 모습(카드는 하얗게 달아오른 상태)을 가볍게 (조각 수만큼 복사되므로 실제 카드 대신 그림 한 장)
   const still = (
-    <div className="kpc-fin__still">
-      <div className="kpc-fin__bg" />
-      <div className="kpc-fin__rays" />
-      {cardArt && <div className="kpc-fin__card" style={{ backgroundImage: `url("${cardArt}")` }} />}
-      <div className="kpc-fin__hero" style={{ backgroundImage: `url("${art.src}")`, backgroundPosition: `${art.positionX ?? 50}% ${art.positionY ?? 30}%` }} />
+    <div className="kpc-fin__still kf-still">
+      <div className="kf-bg" />
+      <div className="kf-rays" />
+      <div className="kf-aura" />
+      <div className="kf-cardwrap"><div className="kf-card"><div className="kf-card__face">{plainCard}</div><div className="kf-card__hot" /></div></div>
+      <div className="kf-bars"><i /><i /></div>
     </div>
   );
   if (!ready) return null;
   return (
-    <div className={`kpc-fin kpc-fin--${phase}`} onPointerDown={() => { stopHaptics(); onDone(); }} role="presentation">
+    <div className={`kpc-fin kpc-fin--${phase} kf`} style={vars} onPointerDown={() => { stopHaptics(); onDone(); }} role="presentation">
       <div className="kpc-fin__shake">
-        <div className="kpc-fin__whole">{scene}</div>
+        <div className="kpc-fin__whole kf-whole">{scene}</div>
         {phase !== "show" && SHATTER.shards.map((shard, i) => (
           <div key={i} className="kpc-fin__shard" style={{ clipPath: shard.clip, "--dx": `${shard.dx}vw`, "--dy": `${shard.dy}vh`, "--rot": `${shard.rot}deg`, "--delay": `${shard.delay}ms` } as CSSProperties}>{still}</div>
         ))}
         {phase === "crack" && (
-          <div className="kpc-fin__copy kpc-fin__copy--held">
+          <div className="kf-copy kpc-fin__copy--held">
             <span className="kpc-fin__who">{championName}의 피니셔</span>
             <StampText text={finisherName} className="kpc-fin__name" />
           </div>
@@ -216,7 +273,7 @@ export function FinisherSplash({ art, championName, finisherName, cardArt, onDon
         <div className="kpc-fin__core" />
       </div>
       <div className="kpc-fin__wave" />
-      <div className="kpc-fin__flash" />
+      <div className="kf-open" />
       <div className="kpc-fin__burst-flash" />
     </div>
   );

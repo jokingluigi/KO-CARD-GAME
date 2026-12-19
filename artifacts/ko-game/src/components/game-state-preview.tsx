@@ -1306,8 +1306,9 @@ export function GameStatePreview({
   const effectExplanation = effectChoiceExplanation(state, me.id);
   const abilityExplanation = championAbilityExplanation(me.champion);
   // Modal card choices own their backdrop; the board spotlight must not cover them.
+  // 피니셔 카드 연출(cutin)이 끝난 뒤에 고르기 창을 띄운다(흉내내기처럼 쓰자마자 고르는 피니셔가 연출을 가리지 않게)
   const cardChoiceDialogOpen = Boolean(
-    state.status === "IN_PROGRESS" && effectTargeting &&
+    state.status === "IN_PROGRESS" && effectTargeting && !cutin &&
     state.targetingState?.playerId === me.id &&
     ((state.targetingState.catalogChoice || state.targetingState.championChoice) ||
       (isVariableTargetSelection(state.targetingState))),
