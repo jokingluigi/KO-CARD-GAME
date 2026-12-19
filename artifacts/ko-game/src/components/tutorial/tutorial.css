@@ -248,8 +248,37 @@ html:root body .ko-game-shell.ko-board-preview[data-tutorial-focus] .ko-game-sta
    버튼이 없을 때는 칸을 없애고, 안내 줄이 남은 폭을 다 쓴다. */
 .ko-battle-command .ko-battle-command-actions:empty{display:none !important}
 .ko-game-shell .ko-battle-command .ko-tutorial-command.kt-coach{flex:1 1 auto}
+.ko-tutorial-command .kt-dots{display:inline-flex;flex:none;overflow:visible;-webkit-line-clamp:unset}
+.ko-tutorial-command .kt-dots i{display:block;flex:none}
 /* 2026-12-12: '안내' 버튼 아래가 안내 칸 테두리에 잘렸다 → 보이는 높이는 38px로, 누르는 범위는 그대로 44px 이상 */
 .ko-game-shell .ko-tutorial-command.kt-coach > button{position:relative;min-height:36px !important;height:36px !important;align-self:center}
 .ko-game-shell .ko-tutorial-command.kt-coach > button::after{content:"";position:absolute;inset:-4px -2px}
 /* '안내' 딱지를 숨겼으니 그 자리(위 14px 여백)도 없애서 여울 안내 줄이 칸 안에 딱 맞게 */
 html:root body .ko-game-shell.ko-board-preview[data-tutorial-focus] .ko-game-stage.ko-champion-arena .ko-battle-command { padding-top: 2px !important; padding-bottom: 2px !important; }
+
+/* 가로 실습: 초상화·문장·버튼을 오른쪽 150px 안내 칸에 함께 넣으면 문장이 세로로 찢어진다.
+   실습에서만 중앙 조작부의 두 번째 줄을 쓰고, 손패 여백을 줄여 필드 공간을 보존한다. */
+@media (max-width: 999px) and (orientation: landscape) and (max-height: 600px) {
+  html:root body .ko-game-shell.ko-board-preview[data-tutorial-focus][data-quiet-board] {
+    --fit-controls-h: 100px;
+    --fit-hand-h: 96px;
+  }
+  html:root body .ko-game-shell.ko-board-preview[data-tutorial-focus] .ko-game-stage.ko-champion-arena .ko-game-controls {
+    height: var(--fit-controls-h);
+    grid-template-rows: 44px minmax(0, 1fr);
+  }
+  html:root body .ko-game-shell.ko-board-preview[data-tutorial-focus] .ko-game-stage.ko-champion-arena .ko-battle-command {
+    position: static;
+    inset: auto;
+    width: auto;
+    height: 100%;
+    grid-column: 1 / -1;
+    grid-row: 2;
+    display: flex;
+    flex-direction: row;
+    gap: 6px;
+    border: 0;
+    border-top: 1px solid #74613a;
+  }
+  .ko-game-shell.ko-board-preview[data-tutorial-focus] .kt-coach__say { -webkit-line-clamp: 2; }
+}

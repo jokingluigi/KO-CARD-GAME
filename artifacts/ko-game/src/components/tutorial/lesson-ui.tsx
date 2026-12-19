@@ -297,7 +297,7 @@ export function TutorialCoach({
       </Dialog>
 
       {/* 완료 카드 */}
-      <Dialog open={goal.complete && settled} onOpenChange={() => {}}>
+      <Dialog open={goal.complete && settled} onOpenChange={(open) => { if (!open) onCourses(); }}>
         <DialogContent className="kt-card kt-card--win !z-[221]" overlayClassName="!z-[220]">
           <div className="kt-card__head">
             <GuidePortrait size="lg" />

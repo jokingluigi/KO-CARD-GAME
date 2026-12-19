@@ -45,3 +45,25 @@ test('서버 보상 확인: 끝까지 하지 않은 기록은 거절한다',()=>
  const actions=record('basics').slice(0,2);
  assert.throws(()=>replayTutorial({lessonId:'basics',gameId:'tutorial:basics',actions},rewardTutorialCatalog));
 });
+
+for(const lesson of LESSONS)test(`서버 보상 확인: '${lesson.title}' JSON 왕복 후에도 완료 기록이 일치한다`,()=>{
+ const proof={lessonId:lesson.id,gameId:`tutorial:${lesson.id}`,actions:record(lesson.id)};
+ assert.deepEqual(replayTutorial(JSON.parse(JSON.stringify(proof)),rewardTutorialCatalog),proof);
+});
+
+const invalidProofs: Array<[string,(proof:{lessonId:string;gameId:string;actions:GameAction[]})=>unknown]>=[
+ ['없는 실습',p=>({...p,lessonId:'missing'})],
+ ['잘못된 경기 식별자',p=>({...p,gameId:'match:basics'})],
+ ['너무 긴 경기 식별자',p=>({...p,gameId:'tutorial:'+ 'x'.repeat(101)})],
+ ['다른 경기의 행동 목록',p=>({...p,gameId:'tutorial:different'})],
+ ['빈 행동 목록',p=>({...p,actions:[]})],
+ ['허용 길이를 넘는 행동 목록',p=>({...p,actions:Array.from({length:81},()=>p.actions[0])})],
+ ['배열이 아닌 행동 목록',p=>({...p,actions:{}})],
+ ['상대가 실행한 행동',p=>({...p,actions:p.actions.map(a=>({...a,playerId:'player-2'}))})],
+ ['빈 행동 항목',p=>({...p,actions:[null,...p.actions]})],
+ ['완료 뒤 반복된 마지막 행동',p=>({...p,actions:[...p.actions,p.actions.at(-1)]})],
+];
+for(const [name,change]of invalidProofs)test(`서버 보상 확인: ${name}는 완료로 인정하지 않는다`,()=>{
+ const proof={lessonId:'basics',gameId:'tutorial:basics',actions:record('basics')};
+ assert.throws(()=>replayTutorial(change(proof),rewardTutorialCatalog));
+});
