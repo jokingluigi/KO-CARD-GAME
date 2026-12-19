@@ -3,6 +3,7 @@ import {sql} from 'drizzle-orm';
 import type {Request,Response,NextFunction} from 'express';
 import {getAuthenticatedUser} from './auth';
 import {shortLivedRead} from './short-lived-read';
+import {devCatalogAuthorized} from './dev-catalog-auth';
 export const MAINTENANCE_MESSAGE='서버 점검 중입니다. 점검이 끝나면 다시 접속해 주세요.';
 export async function readMaintenance(){
  const result=await db.execute(sql`SELECT maintenance_enabled, maintenance_message FROM ko_server_settings WHERE id='server'`);
@@ -15,6 +16,9 @@ export function createMaintenanceGate(read=readMaintenance,authenticate=getAuthe
  try{
   const publicCardImage = (req.method === 'GET' || req.method === 'HEAD') && /^\/storage\/objects\/uploads\/(?:card-images|cosmetics)\/[a-zA-Z0-9_-]+\.(?:png|jpe?g|webp)$/i.test(req.path);
   if(publicCardImage)return next();
+  // 점검 중에도 인증된 읽기 전용 콘텐츠 사본은 개발 환경에서 받을 수 있어야 한다.
+  // 주소만 예외로 두지 않고, GET·정확한 경로·기존 읽기 열쇠를 모두 확인한다.
+  if(req.method==='GET'&&['/dev/catalog','/dev/mirror'].includes(req.path)&&devCatalogAuthorized(req))return next();
   if(['/healthz','/server-status','/auth/me','/auth/login','/auth/logout'].includes(req.path))return next();
   const settings=await read();if(!settings.enabled)return next();
   const user=await authenticate(req);

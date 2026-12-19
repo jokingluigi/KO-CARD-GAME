@@ -79,6 +79,8 @@ Claude가 실제로 일해 온 방식(품질 기준·절차·금지사항)을 �
 
 ## 4. 개발 환경·명령
 
+운영과 같은 콘텐츠로 실제 화면·흐름을 검수할 때는 `docs/development/SHARED_DEV_ENVIRONMENT_20261219.md`의 공통 환경을 쓴다. 각자 체크아웃에서 `bash scripts/dev/preview.sh start --operator codex` 또는 `--operator claude`를 실행한다. 비공개·비활성은 테스트 전용 해제로 확인하고, 상태 제한·무작위 풀 회귀 검사는 `KO_PREVIEW_UNLOCK_HIDDEN=0`으로 한다. 모의 데이터 검사는 보조 수단이며 운영과 같은 화면이라고 보고하지 않는다.
+
 ```sh
 pnpm install --frozen-lockfile
 pnpm exec tsc --build                                   # 라이브러리/엔진 타입 검사(필수)

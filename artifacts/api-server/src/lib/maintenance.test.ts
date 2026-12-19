@@ -38,3 +38,24 @@ test('maintenance keeps public card image reads available without opening writes
   ['GET','/cards',false],['GET','/online-matches',false],
  ] as const){let next=false,status=0;await gate({method,path} as never,{setHeader(){},status(n:number){status=n;return this;},json(){}} as never,()=>{next=true;});assert.equal(next,allowed,method+' '+path);if(!allowed)assert.equal(status,503);}
 });
+
+test('점검 중 콘텐츠 사본은 유효한 읽기 열쇠와 정확한 GET 요청만 허용한다',async()=>{
+ const before=process.env.DEV_CATALOG_READ_TOKEN;
+ const token='maintenance-mirror-fixture-token-0000000000';
+ process.env.DEV_CATALOG_READ_TOKEN=token;
+ try{
+  const gate=createMaintenanceGate(async()=>({enabled:true,message:'maintenance'}),async()=>null);
+  for(const [method,path,key,allowed] of [
+   ['GET','/dev/mirror',token,true],['GET','/dev/catalog',token,true],
+   ['GET','/dev/mirror','wrong',false],['GET','/dev/mirror','',false],
+   ['POST','/dev/mirror',token,false],['PATCH','/admin/cards',token,false],
+   ['GET','/dev/mirror/extra',token,false],['GET','/cards',token,false],
+  ] as const){
+   let next=false,status=0;
+   const request={method,path,header:()=>key?`Bearer ${key}`:undefined};
+   await gate(request as never,{setHeader(){},status(code:number){status=code;return this;},json(){}} as never,()=>{next=true;});
+   assert.equal(next,allowed,`${method} ${path} ${key===token?'valid':'invalid'}`);
+   if(!allowed)assert.equal(status,503);
+  }
+ }finally{if(before===undefined)delete process.env.DEV_CATALOG_READ_TOKEN;else process.env.DEV_CATALOG_READ_TOKEN=before;}
+});

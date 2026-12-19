@@ -10,6 +10,7 @@ const ddl = await generateMigration(
   generateDrizzleJson(schema),
 );
 await writeFile("scripts/sprite-preview/schema.sql", ddl.join("\n"));
+if (process.env.KO_PREVIEW_DATABASE_KIND !== "postgresql") {
 // Build a public-data-only database template while the build worker has enough RAM.
 // Runtime starts from this closed template instead of running memory-heavy initdb.
 const template = resolve(
@@ -58,6 +59,7 @@ for (const [kind, table] of [
   await database.insert(table).values(values);
 }
 await pg.close();
+}
 const { build } = apiRequire("esbuild");
 await mkdir("artifacts/api-server/dist-sprite-preview", { recursive: true });
 await build({
