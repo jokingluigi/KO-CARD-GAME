@@ -71,8 +71,12 @@ for (const method of [
   Object.assign(db, { [method]: database[method].bind(database) });
 // 운영 콘텐츠 사본(카드·챔피언·전장·AI 덱·팩·상점 등)으로 덮어써서 운영과 똑같이 맞춘다(설정돼 있을 때만)
 const { loadMirror, applyMirror } = await import("./preview-mirror");
-const mirror = await loadMirror();
-if (mirror) {
+// 사본을 못 받아도(열쇠 틀림·운영 서버 잠듦) 테스트 서버는 켜지고, 위쪽 띠에 '운영 사본 못 받음'이 보인다
+const mirror = await loadMirror().catch((error: Error) => {
+  console.error("PREVIEW_MIRROR_FAILED " + error.message);
+  return "failed" as const;
+});
+if (mirror && mirror !== "failed") {
   const counts = await applyMirror(pg, database, mirror, { unlockHidden: process.env.KO_PREVIEW_UNLOCK_HIDDEN !== "0" });
   console.log(`PREVIEW_MIRROR ${mirror.generatedAt} rev=${mirror.revision ?? "?"} cards=${counts.cards ?? 0} champions=${counts.champions ?? 0}`);
 }
@@ -109,7 +113,7 @@ if (!admin) throw Error("Preview administrator missing");
     .insert(schema.userChampionCollectionsTable)
     .values(champions.map((c) => ({ userId: admin.id, championDefinitionId: c.id, owned: true })))
     .onConflictDoNothing();
-  if (mirror) {
+  if (mirror && mirror !== "failed") {
     // 운영 AI 덱을 그대로 쓰고, 개발자 덱이 없으면 운영 AI 덱 두 개를 복사해 준다
     const mine = await database.select({ id: schema.decksTable.id }).from(schema.decksTable).where(eq(schema.decksTable.userId, admin.id));
     if (!mine.length) {
@@ -276,7 +280,7 @@ const web = resolve("artifacts/ko-game/dist/public");
 app.use(express.static(web, { index: false }));
 const html = (await readFile(resolve(web, "index.html"), "utf8")).replace(
   "</body>",
-  `<aside style="position:fixed;top:0;left:50%;transform:translateX(-50%);z-index:9999;pointer-events:none;background:rgba(0,0,0,.72);color:#d8c79a;font:9px sans-serif;padding:1px 6px;border-radius:0 0 4px 4px;white-space:nowrap">테스트 서버${mirror ? ` · 운영 사본 ${mirror.generatedAt.slice(5, 16).replace("T", " ")} UTC` : ""}</aside></body>`,
+  `<aside style="position:fixed;top:0;left:50%;transform:translateX(-50%);z-index:9999;pointer-events:none;background:rgba(0,0,0,.72);color:#d8c79a;font:9px sans-serif;padding:1px 6px;border-radius:0 0 4px 4px;white-space:nowrap">테스트 서버${mirror === "failed" ? " · 운영 사본 못 받음(열쇠 확인)" : mirror ? ` · 운영 사본 ${mirror.generatedAt.slice(5, 16).replace("T", " ")} UTC` : ""}</aside></body>`,
 );
 app.get("/{*path}", (req: any, res: any) =>
   req.path.startsWith("/api/")
