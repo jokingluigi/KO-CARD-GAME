@@ -320,5 +320,201 @@
   "rows": 1,
   "frames": 6,
   "blend": "add"
+ },
+ "fire-ember": {
+  "file": "fire-ember.webp",
+  "cols": 8,
+  "rows": 8,
+  "frames": 64,
+  "blend": "add"
+ },
+ "boom-ember": {
+  "file": "boom-ember.webp",
+  "cols": 8,
+  "rows": 4,
+  "frames": 32,
+  "blend": "add"
+ },
+ "thunder-ember": {
+  "file": "thunder-ember.webp",
+  "cols": 1,
+  "rows": 1,
+  "frames": 1,
+  "blend": "add"
+ },
+ "rubble": {
+  "file": "rubble.webp",
+  "cols": 8,
+  "rows": 2,
+  "frames": 16,
+  "blend": "normal"
+ },
+ "glow-pale": {
+  "file": "glow-pale.webp",
+  "cols": 1,
+  "rows": 1,
+  "frames": 1,
+  "blend": "add"
+ },
+ "glow-gold": {
+  "file": "glow-gold.webp",
+  "cols": 1,
+  "rows": 1,
+  "frames": 1,
+  "blend": "add"
+ },
+ "glow-crimson": {
+  "file": "glow-crimson.webp",
+  "cols": 1,
+  "rows": 1,
+  "frames": 1,
+  "blend": "add"
+ },
+ "glow-green": {
+  "file": "glow-green.webp",
+  "cols": 1,
+  "rows": 1,
+  "frames": 1,
+  "blend": "add"
+ },
+ "glow-neon": {
+  "file": "glow-neon.webp",
+  "cols": 1,
+  "rows": 1,
+  "frames": 1,
+  "blend": "add"
+ },
+ "glow-cyan": {
+  "file": "glow-cyan.webp",
+  "cols": 1,
+  "rows": 1,
+  "frames": 1,
+  "blend": "add"
+ },
+ "glow-ember": {
+  "file": "glow-ember.webp",
+  "cols": 1,
+  "rows": 1,
+  "frames": 1,
+  "blend": "add"
+ },
+ "glow-mint": {
+  "file": "glow-mint.webp",
+  "cols": 1,
+  "rows": 1,
+  "frames": 1,
+  "blend": "add"
+ },
+ "claw-ember": {
+  "file": "claw-ember.webp",
+  "cols": 1,
+  "rows": 1,
+  "frames": 1,
+  "blend": "add"
+ },
+ "claw-neon": {
+  "file": "claw-neon.webp",
+  "cols": 1,
+  "rows": 1,
+  "frames": 1,
+  "blend": "add"
+ },
+ "circle-gold": {
+  "file": "circle-gold.webp",
+  "cols": 1,
+  "rows": 1,
+  "frames": 1,
+  "blend": "add"
+ },
+ "circle-crimson": {
+  "file": "circle-crimson.webp",
+  "cols": 1,
+  "rows": 1,
+  "frames": 1,
+  "blend": "add"
+ },
+ "circle-green": {
+  "file": "circle-green.webp",
+  "cols": 1,
+  "rows": 1,
+  "frames": 1,
+  "blend": "add"
+ },
+ "circle-violet": {
+  "file": "circle-violet.webp",
+  "cols": 1,
+  "rows": 1,
+  "frames": 1,
+  "blend": "add"
+ },
+ "radial-gold": {
+  "file": "radial-gold.webp",
+  "cols": 1,
+  "rows": 1,
+  "frames": 1,
+  "blend": "add"
+ },
+ "smoke-green": {
+  "file": "smoke-green.webp",
+  "cols": 8,
+  "rows": 8,
+  "frames": 64,
+  "blend": "normal"
+ },
+ "spark-crimson": {
+  "file": "spark-crimson.webp",
+  "cols": 1,
+  "rows": 1,
+  "frames": 1,
+  "blend": "add"
+ },
+ "spark-green": {
+  "file": "spark-green.webp",
+  "cols": 1,
+  "rows": 1,
+  "frames": 1,
+  "blend": "add"
+ },
+ "spark-neon": {
+  "file": "spark-neon.webp",
+  "cols": 1,
+  "rows": 1,
+  "frames": 1,
+  "blend": "add"
+ },
+ "spark-ember": {
+  "file": "spark-ember.webp",
+  "cols": 1,
+  "rows": 1,
+  "frames": 1,
+  "blend": "add"
+ },
+ "spark-mint": {
+  "file": "spark-mint.webp",
+  "cols": 1,
+  "rows": 1,
+  "frames": 1,
+  "blend": "add"
+ },
+ "foam-gold": {
+  "file": "foam-gold.webp",
+  "cols": 2,
+  "rows": 2,
+  "frames": 4,
+  "blend": "add"
+ },
+ "feather-pale": {
+  "file": "feather-pale.webp",
+  "cols": 2,
+  "rows": 2,
+  "frames": 4,
+  "blend": "normal"
+ },
+ "moon-pale": {
+  "file": "moon-pale.webp",
+  "cols": 1,
+  "rows": 1,
+  "frames": 1,
+  "blend": "add"
  }
 }

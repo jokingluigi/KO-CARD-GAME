@@ -6,12 +6,13 @@ import { holdSignature, isEffectOf, markAwaitingLate, onSignatureEffects, setLat
 import { Scene, type Box } from './kit';
 import { BELMORT_SHEETS } from './belmort';
 import { LEGEND_SHEETS } from './legends';
+import { LEGEND2_SHEETS } from './legends2';
 import { preloadSheets, type SheetKey } from './vfx';
 import './signature-fx.css';
 
 export { appendSignatureEffects, stashSignatureEffects, whenSignatureHit, signalSignatureHit, subscribeSignatureHold, signatureHoldActive, heldStatShift, signatureStatVersion } from './gate';
 
-const SHEETS_BY_NAME: Record<string, readonly SheetKey[]> = { '마왕 벨모르트': BELMORT_SHEETS, ...LEGEND_SHEETS };
+const SHEETS_BY_NAME: Record<string, readonly SheetKey[]> = { '마왕 벨모르트': BELMORT_SHEETS, ...LEGEND_SHEETS, ...LEGEND2_SHEETS };
 /** 고유 연출 카드가 손·필드에 보이면 그 카드의 이펙트 그림을 미리 받아 둔다(낼 때 바로 보이게). */
 export function preloadSignature(definitionId: string | undefined | null) {
   const name = definitionId ? getCardDefinition(definitionId)?.name : undefined;
@@ -60,6 +61,9 @@ function makeCtx(scene: Scene, instanceId: string, slot: Box, hover: Box, mine: 
     enemyCards: () => Array.from(document.querySelectorAll(`${mine ? '.ko-opponent-board-row' : '.ko-player-board-row'} [data-card-instance-id]`)).map(boxOf).filter((b): b is Box => Boolean(b)),
     goldBox: () => boxOf(document.querySelector(mine ? '.ko-player-stats [data-resource="gold"]' : '.ko-opponent-stats [data-resource="gold"]')),
     deckBox: () => boxOf(document.querySelector(`[data-zone-deck="${mine ? 'player' : 'opponent'}"]`)),
+    handBox: () => boxOf(document.querySelector(mine ? '[role="region"][aria-label="손패"]' : '.ko-opponent-hand')),
+    graveBox: () => boxOf(document.querySelector(`[data-zone-grave="${mine ? 'player' : 'opponent'}"]`)),
+    championBox: () => boxOf(document.querySelector(`[data-sig-champion="${mine ? 'player' : 'opponent'}"]`)),
     shake: (amplitude, x, y, at) => scene.later(() => shake(amplitude, x, y), at),
   };
 }
@@ -138,7 +142,11 @@ export function startSignature(options: {
       if (released) return;
       released = true; off(); posted = true; scene.rescue();
       // 결과 없이 끝났다면(대상을 아직 안 고름) 결과가 오는 순간 효과 부분만 따로 튼다.
-      if (!withEffects) markAwaitingLate(id);
+      if (!withEffects) {
+        // 착지 뒤 0.45초가 지나 효과 부분을 건너뛴 다음, 카드 연출이 끝나기 전에 결과가 와 있으면(대상을 그 사이에 고름) 효과 부분만 바로 튼다.
+        if (sourced()) { runLate(id); return; }
+        markAwaitingLate(id);
+      }
       signalSignatureHit(id);
     },
   };

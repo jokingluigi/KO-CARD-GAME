@@ -10,7 +10,7 @@ import type { GameEvent } from '../../game/events/types';
 export function isEffectOf(e: GameEvent, id: string) {
   if (e.source?.type !== 'CARD' || e.source.cardInstanceId !== id) return false;
   if (e.type === 'CARD_PLAYED' || (e.type === 'ENTER_FIELD' && e.cardInstanceId === id)) return false;
-  if (e.type === 'GOLD_CHANGED' && e.reason === 'CARD_COST') return false;
+  if (e.type === 'GOLD_CHANGED' && (e.reason === 'CARD_COST' || e.reason === 'CARD_EFFECT_COST')) return false;
   return true;
 }
 

@@ -1799,7 +1799,7 @@ export function GameStatePreview({
                  </span>
                 <div className="ko-champion-core flex items-start gap-2 md:gap-3">
                  <div
-                    ref={championRef}
+                    ref={championRef} data-sig-champion="opponent"
                     data-lethal={lethalOnBoard || undefined}
                     data-champion-owner={opp.id}
                     data-champion-protected={opponentChampionProtected}
@@ -2325,7 +2325,7 @@ export function GameStatePreview({
               <div className="ko-champion-core flex items-start gap-2 md:gap-3">
                 <div className="relative shrink-0">
                   <div
-                    ref={playerChampionRef} data-champion-protected={playerChampionProtected}
+                    ref={playerChampionRef} data-sig-champion="player" data-champion-protected={playerChampionProtected}
                     data-defeated={state.status === "FINISHED" && state.loserId === me.id}
                     role="button"
                     tabIndex={0}

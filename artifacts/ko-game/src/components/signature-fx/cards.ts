@@ -1,5 +1,6 @@
 import { BELMORT } from './belmort';
 import { LEGENDS } from './legends';
+import { LEGENDS2 } from './legends2';
 import type { StashedEffects } from './gate';
 import type { Box, Scene } from './kit';
 
@@ -32,6 +33,10 @@ export type SigCtx = {
   enemyCards: () => Box[];
   goldBox: () => Box | null;
   deckBox: () => Box | null;
+  /** 이 카드 주인의 손패·묘지·챔피언 */
+  handBox: () => Box | null;
+  graveBox: () => Box | null;
+  championBox: () => Box | null;
   shake: (amplitude: number, x: number, y: number, at: number) => void;
 };
 export type SigEntrance = (ctx: SigCtx) => number;
@@ -42,4 +47,5 @@ export type Signature = { pre?: SigPre; land?: SigPre; post: SigEntrance };
 export const SIGNATURES: Record<string, Signature> = {
   '마왕 벨모르트': BELMORT,
   ...LEGENDS,
+  ...LEGENDS2,
 };

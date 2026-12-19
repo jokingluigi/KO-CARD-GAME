@@ -34,6 +34,8 @@ export type Spec = {
   size: number; size1?: number;
   /** 가로·세로 비율(납작한 바닥 고리 등) */
   sx?: number; sy?: number;
+  /** 바닥에 눕힌 것처럼: 돌린 다음 세로로 납작하게(마법진이 돌아도 납작하게 유지) */
+  flat?: number;
   vx?: number; vy?: number; ax?: number; ay?: number; drag?: number;
   rot?: number; vrot?: number;
   life: number; delay?: number;
@@ -189,6 +191,7 @@ export class Stage {
       g.globalCompositeOperation = info.blend === 'add' ? 'lighter' : 'source-over';
       g.globalAlpha = Math.min(1, a);
       g.setTransform(k, 0, 0, k, (p.x - this.ox) * k, (p.y - this.oy) * k);
+      if (p.flat) g.scale(1, p.flat);
       if (rot) g.rotate(rot);
       g.drawImage(image, sxp, syp, fw, fh, -dw / 2, -dh / 2, dw, dh);
     }

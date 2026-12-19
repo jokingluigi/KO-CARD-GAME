@@ -17,6 +17,7 @@
 """
 import json
 import math
+import os
 import sys
 from pathlib import Path
 
@@ -27,6 +28,10 @@ SRC = Path(sys.argv[1])
 OUT = Path(sys.argv[2])
 OUT.mkdir(parents=True, exist_ok=True)
 manifest: dict[str, dict] = {}
+# ONLY=키1,키2 … 로 주면 그 그림만 다시 만들고 나머지는 기존 목록을 그대로 둔다(전부 다시 만들면 몇 분 걸림)
+ONLY = {k for k in os.environ.get('ONLY', '').split(',') if k}
+if ONLY and (OUT / 'manifest.json').exists():
+    manifest.update(json.loads((OUT / 'manifest.json').read_text()))
 
 
 def load(path: str) -> Image.Image:
@@ -68,6 +73,8 @@ def additive_from_alpha(im: Image.Image, stops, gamma=1.0) -> Image.Image:
 
 
 def save(key: str, im: Image.Image, cols=1, rows=1, frames=None, blend='normal', max_side=1024, quality=84):
+    if ONLY and key not in ONLY:
+        return
     w, h = im.size
     s = min(1.0, max_side / max(w, h))
     if s < 1:
@@ -216,6 +223,58 @@ strip = Image.new('RGBA', (sw * 6, sh), (0, 0, 0, 255))
 for i, t in enumerate(tiles):
     strip.paste(t, (i * sw, 0))
 save('spark-rainbow', strip, 6, 1, blend='add', max_side=768)
+
+# ── 나머지 레전더리·챔피언 등급 (2026-12-19 3차) ──
+EMBER_DEEP = (60, 18, 6)
+NEON = (232, 70, 176)
+NEON_HI = (255, 196, 236)
+CYAN = (70, 210, 226)
+NECRO_DEEP = (10, 22, 10)
+NECRO = (96, 170, 70)
+NECRO_HI = (206, 250, 166)
+MINT = (110, 220, 180)
+fire1 = load(f'{O}/64_frames/vfx_sequence_x64_fire_1.png')  # 8x8 옆으로 날리는 불꽃
+save('fire-ember', grade(fire1, [(0, (0, 0, 0)), (0.3, EMBER_DEEP), (0.65, EMBER), (1, EMBER_HI)]), 8, 8, blend='add')
+boom = load(f'{O}/32_frames/vfx_sequence_x32_explosion_1.png')  # 8x4 폭발 고리
+save('boom-ember', grade(boom, [(0, (0, 0, 0)), (0.3, EMBER_DEEP), (0.65, EMBER), (1, EMBER_HI)]), 8, 4, blend='add')
+save('thunder-ember', additive_from_alpha(load(f'{E}/01_Pierre02/Texture/Thunder_Thin.png'), [(0, (0, 0, 0)), (0.4, (120, 40, 10)), (0.8, EMBER), (1, EMBER_HI)]), blend='add', max_side=512)
+save('rubble', grade(load(f'{O}/16_frames/vfx_sequence_x16_impact_earth_1.png'), [(0, (10, 8, 6)), (0.5, (60, 44, 32)), (1, (132, 104, 78))]), 8, 2, blend='normal')
+soft = load(f'{E}/01_Pierre02/Texture/Particle_Soft.png')
+for key, col, hi in [('glow-pale', (200, 196, 180), (255, 252, 240)), ('glow-gold', GOLD, GOLD_HI), ('glow-crimson', BLOOD_MID, BLOOD_HI),
+                     ('glow-green', NECRO, NECRO_HI), ('glow-neon', NEON, NEON_HI), ('glow-cyan', CYAN, (210, 250, 255)), ('glow-ember', EMBER, EMBER_HI), ('glow-mint', MINT, (220, 255, 240))]:
+    save(key, additive_from_alpha(soft, [(0, (0, 0, 0)), (0.6, col), (1, hi)]), blend='add', max_side=128)
+claw = load(f'{E}/01_AndrewFM01/Texture/clockHand.png')
+save('claw-ember', additive_from_alpha(claw, [(0, (0, 0, 0)), (0.5, EMBER), (1, EMBER_HI)]), blend='add', max_side=512)
+save('claw-neon', additive_from_alpha(claw, [(0, (0, 0, 0)), (0.5, NEON), (0.85, CYAN), (1, (230, 255, 255))]), blend='add', max_side=512)
+for key, path, col, hi in [('circle-gold', 'MagicCircle3', GOLD, GOLD_HI), ('circle-crimson', 'MagicCircle5', BLOOD_MID, BLOOD_HI), ('circle-green', 'MagicCircle1', NECRO, NECRO_HI), ('circle-violet', 'MagicCircle4', VIOLET, VIOLET_HI)]:
+    save(key, additive_from_alpha(load(f'{E}/01_NextSoft01/Texture/{path}.png'), [(0, (0, 0, 0)), (0.55, col), (1, hi)]), blend='add', max_side=256)
+def vignette(im: Image.Image, inner=0.25, outer=0.5) -> Image.Image:
+    """네모 그림의 가장자리를 둥글게 지운다(네모난 빛 판이 보이지 않게)."""
+    a = np.asarray(im).astype(np.float32)
+    h, w = a.shape[:2]
+    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+    r = np.hypot((xx - (w - 1) / 2) / w, (yy - (h - 1) / 2) / h)
+    k = np.clip((outer - r) / (outer - inner), 0, 1) ** 1.5
+    a[..., 3] *= k
+    return Image.fromarray(a.astype(np.uint8), 'RGBA')
+
+
+save('radial-gold', additive_from_alpha(vignette(load(f'{E}/01_NextSoft01/Texture/StanBlade.png')), [(0, (0, 0, 0)), (0.5, (120, 80, 30)), (0.85, GOLD), (1, GOLD_HI)]), blend='add', max_side=256)
+save('smoke-green', grade(smoke, [(0, BLACK), (0.45, NECRO_DEEP), (0.8, (40, 70, 34)), (1, (110, 150, 90))]), 8, 8, blend='normal')
+spk3 = load(f'{E}/01_NextSoft01/Texture/Spark001.png')
+for key, col, hi in [('spark-crimson', BLOOD_MID, BLOOD_HI), ('spark-green', NECRO, NECRO_HI), ('spark-neon', NEON, NEON_HI), ('spark-ember', EMBER, EMBER_HI), ('spark-mint', MINT, (230, 255, 245))]:
+    save(key, additive_from_alpha(spk3, [(0, (0, 0, 0)), (0.5, col), (1, hi)]), blend='add', max_side=128)
+save('foam-gold', additive_from_alpha(load(f'{E}/01_Pierre02/Texture/Splash.png'), [(0, (0, 0, 0)), (0.5, (150, 100, 30)), (0.85, GOLD), (1, WARM_WHITE)]), 2, 2, blend='add', max_side=512)
+save('feather-pale', grade(feather, [(0, (10, 10, 10)), (0.5, (90, 86, 80)), (0.85, (180, 176, 166)), (1, (250, 246, 236))], gamma=1.4), 2, 2, blend='normal', max_side=512)
+
+# 보름달: 가장자리가 또렷한 원반 + 바다 무늬(Effekseer 프랙탈 잡음 그림) + 가장자리 살짝 어둡게. 더하기 합성.
+_n = np.asarray(load(f'{E}/01_Pierre02/Texture/FractalNoise_2.png').convert('L').resize((256, 256), Image.LANCZOS)).astype(np.float32) / 255
+_y, _x = np.mgrid[0:256, 0:256].astype(np.float32)
+_r = np.hypot(_x - 127.5, _y - 127.5) / 256
+_mask = np.clip((0.47 - _r) / 0.018, 0, 1)
+_tone = (0.72 + 0.28 * np.clip((_n - 0.25) * 1.6, 0, 1)) * (1 - 0.9 * _r ** 2)
+_rgb = np.dstack([_tone * 236, _tone * 230, _tone * 210]) * _mask[..., None]
+save('moon-pale', Image.fromarray(np.dstack([_rgb, np.full(_mask.shape, 255.0)]).astype(np.uint8), 'RGBA'), blend='add', max_side=256)
 
 (OUT / 'manifest.json').write_text(json.dumps(manifest, indent=1, ensure_ascii=False))
 print('done', len(manifest))
