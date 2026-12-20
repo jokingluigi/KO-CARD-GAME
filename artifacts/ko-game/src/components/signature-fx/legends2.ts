@@ -1,6 +1,6 @@
 import type { SigCtx, Signature } from './cards';
 import { cardNode, hoverAura, keepEmit, onlyEntrance, radial, settled, sourceIsMe, stopEmit, summonCard, T, groundCrack } from './legends';
-import { around, center, popNumber, punchCard, rand, rankStamp, Scene, screenFlash, SFX, SYN, VENDOR, type Box } from './kit';
+import { around, center, dim, popNumber, punchCard, rand, rankStamp, Scene, screenFlash, SFX, SYN, VENDOR, type Box } from './kit';
 import type { SheetKey, Spec, Stage } from './vfx';
 import { STYLES, styleSheets, type StyleName } from './styles';
 
@@ -118,6 +118,16 @@ const MOTION: Record<string, Motion> = {
     { clipPath: 'inset(0 50% 0 50%)', transform: 'scale(1.04)', offset: .45 },
     { clipPath: 'inset(0 3% 0 3%)', transform: 'scale(1.02)', offset: .8, easing: 'cubic-bezier(.2,.8,.3,1)' },
     { clipPath: 'inset(0 0% 0 0%)', transform: 'scale(1)', offset: 1 },
+  ],
+  /** 어둠 속에서 형체만 어렴풋이 보이다가, 마지막에 확 덮쳐 옴(공포의 추적자) */
+  stalk: ({ H }, S) => [
+    { transform: `translateY(${H * .04}px) scale(.9)`, opacity: 0, offset: 0 },
+    { transform: `translateY(${H * .04}px) scale(.9)`, opacity: 0, offset: .3 },
+    { transform: `translateY(${H * .03}px) scale(.92)`, opacity: .16, offset: .52 },
+    { transform: `translateY(${H * .02}px) scale(.93)`, opacity: .06, offset: .6 },
+    { transform: `translateY(${H * .02}px) scale(.94)`, opacity: .3, offset: .8, easing: 'cubic-bezier(.7,0,1,.5)' },
+    { transform: `translateY(${-H * .04}px) scale(1.16)`, opacity: 1, offset: .9, easing: 'cubic-bezier(.2,.8,.3,1)' },
+    { transform: 'translateY(0px) scale(1)', opacity: 1, offset: 1 },
   ],
   /** 살짝만(자주 나오는 카드) */
   quick: ({ H }, S) => [
@@ -979,11 +989,64 @@ L['리브, 지식의 천사'] = {
 };
 // 스타킬러 — 상대 필드에 사슬을 끌며 내려꽂힘(수배된 카드들은 별 표식과 함께 처형)
 L['스타킬러'] = {
-  style: 'starkiller', sheets: ['chain-steel', 'star-gold', 'reticle-crimson'], pal: PALS.crimson,
-  tint: '10,2,3', depth: .7, hover: hoverSmoke('smoke-char', 'spark-crimson'), motion: 'drop', settle: [820, 460], power: 3, stageMargin: 1.6,
+  // 2026-12-20 대표님 요청: '공포의 추적자'가 다가오는 느낌.
+  // 불이 꺼지듯 깜빡이며 판이 어두워짐 → 심장 소리·무거운 발소리가 다가옴 → 어둠 속에 붉은 두 눈이 뜨고 깜빡임 → 눈이 가늘어지며 사라졌다가
+  // 카드가 확 덮쳐 나타나며 검붉은 발톱 자국·사슬. 그다음 수배된 카드 처형(공통 연결: 조준 → 사슬).
+  style: 'starkiller', sheets: ['chain-steel', 'star-gold', 'reticle-crimson', 'eyes-crimson', 'claw-crimson', 'glow-crimson', 'smoke-blood', 'smoke-char', 'spark-crimson'], pal: PALS.crimson,
+  tint: '10,0,2', depth: .82, hover: hoverSmoke('smoke-char', 'spark-crimson'), motion: 'stalk', settle: [1900, 1800], power: 3, stageMargin: 1.8,
   motif: (ctx, stage, g, S) => {
-    for (let i = 0; i < 4; i++) { const a = -Math.PI / 2 + (i - 1.5) * .5, L = g.H * 1.4; ctx.scene.later(() => stage.spawn({ sheet: 'chain-steel', x: g.c.x + Math.cos(a) * L / 2, y: g.c.y + Math.sin(a) * L / 2, size: L * .3, size1: L, rot: a, life: 240, alpha: 1, fadeIn: .02, fadeOut: .4, ease: 'out' }), S * .2 + i * 50); }
-    ctx.scene.sound(VENDOR('kenney/impact/impact_metal_medium_000.ogg'), 46, S * .2, 6, 1.4);
+    const { scene } = ctx, low = scene.low, { c, W, H } = g;
+    const dir = ctx.mine ? -1 : 1;
+    // 판 전체가 피처럼 검붉은 어둠에 잠김(판 위 전체 — 판 카드까지 어둠 속으로)
+    const dark = scene.el('ko-sig-dim', { background: 'radial-gradient(ellipse 80% 55% at 50% 42%, rgba(10,0,2,.86), rgba(3,0,1,.98))' }, '', 297);
+    const total = S + 900;
+    scene.play(dark, [{ opacity: 0 }, { opacity: 1, offset: 300 / total }, { opacity: 1, offset: (S + 150) / total }, { opacity: 0 }], total);
+    // 고장 난 전등처럼 두세 번 '툭툭' 꺼짐(화면 맨 위 검은 막 — 투명도만)
+    for (const [t, peak, ms] of [[60, .85, 150], [250, .7, 90], [330, .9, 220], [S * .62, .95, 160]] as const) screenFlash(scene, t, '0,0,0', peak, ms);
+    // 바닥을 기는 검붉은 안개
+    for (let i = 0; i < (low ? 4 : 8); i++) {
+      const x0 = c.x + dir * W * rand(1.6, 2.4), y0 = g.base - H * rand(0, .25);
+      scene.later(() => stage.spawn({ sheet: i % 2 ? 'smoke-blood' : 'smoke-char', x: x0, y: y0, size: W * .8, size1: W * 1.6, vx: -dir * W * 1.6 / S, vy: -.01, rot: rand(0, 6.28), vrot: rand(-.0006, .0006), life: S * .9, alpha: .55, fadeIn: .25, fadeOut: .45, ease: 'linear' }), i * S * .07);
+    }
+    // 심장 소리(점점 빨라짐) + 낮게 깔리는 울림
+    scene.sound(VENDOR('kenney/scifi/low_frequency_explosion_000.ogg'), 72, 0, 7, .42);
+    scene.sound(VENDOR('hs-mixes/heartbeat.wav'), 88, 80, 8, .8);
+    scene.sound(VENDOR('hs-mixes/heartbeat.wav'), 92, S * .42, 8, .95);
+    scene.sound(VENDOR('hs-mixes/heartbeat.wav'), 96, S * .7, 8, 1.15);
+    // 다가오는 무거운 발소리 셋(점점 크게, 화면이 미세하게 울림) — 발자국 먼지가 칸 쪽으로 다가옴
+    for (let i = 0; i < 3; i++) {
+      const t = S * (.16 + i * .19), px = c.x + dir * W * (1.5 - i * .55);
+      scene.sound(VENDOR('kenney/impact/impact_wood_heavy_000.ogg'), 70 + i * 10, t, 7, .5);
+      scene.sound(VENDOR('kenney/impact/impact_metal_medium_000.ogg'), 18 + i * 6, t + 40, 5, .45);
+      ctx.shake(2 + i * 2, c.x, c.y, t);
+      scene.later(() => stage.spawn({ sheet: 'dust-ring', x: px, y: g.base, size: W * .35, size1: W * (.8 + i * .2), sy: .35, life: 600, alpha: .35 + i * .1, frame: 'life', ease: 'out' }), t);
+    }
+    // 어둠 속 화면 한가운데에 붉은 두 눈: 뜨고 → 한 번 깜빡 → 노려봄 → 가늘어지며 사라짐 → 그 자리로 덮침
+    const vw = window.innerWidth, vh = window.innerHeight, ew = Math.min(vw * .78, W * 3.2), ex = vw / 2, ey = vh * .4;
+    const eyeStage = scene.vfx('horror-eyes', { left: ex - ew * .7, top: ey - ew * .45, width: ew * 1.4, height: ew * .9 });
+    const eye = (t: number, life: number, a: number, sy: number, grow = 1.04) => scene.later(() => {
+      eyeStage.spawn({ sheet: 'glow-crimson', x: ex - ew * .23, y: ey, size: ew * .7, size1: ew * .78, sy: .55, life, alpha: a * .6, fadeIn: .25, fadeOut: .3 });
+      eyeStage.spawn({ sheet: 'glow-crimson', x: ex + ew * .23, y: ey, size: ew * .7, size1: ew * .78, sy: .55, life, alpha: a * .6, fadeIn: .25, fadeOut: .3 });
+      eyeStage.spawn({ sheet: 'eyes-crimson', x: ex, y: ey, size: ew, size1: ew * grow, sy, life, alpha: a, fadeIn: .14, fadeOut: .25 });
+    }, t);
+    eye(S * .34, S * .16, .9, 1);
+    eye(S * .52, S * .22, 1, 1, 1.08);
+    eye(S * .74, S * .08, 1, .5, 1.1);
+    // 마지막: 눈이 화면 쪽으로 확 달려듦(커지며 사라짐) → 곧바로 덮침
+    scene.later(() => eyeStage.spawn({ sheet: 'eyes-crimson', x: ex, y: ey, size: ew * 1.05, size1: ew * 1.7, sy: .7, life: 150, alpha: 1, fadeIn: .05, fadeOut: .6, ease: 'in' }), S * .84);
+    scene.sound(VENDOR('ko-synth/aim-tension.wav'), 70, S * .34, 7, .7);
+    scene.sound(VENDOR('ko-synth/silence-smear.mp3'), 44, S * .74, 6, .6);
+    // 덮치는 순간: 사슬이 사방으로 튀고 '촤악' 소리
+    for (let i = 0; i < 4; i++) { const a = -Math.PI / 2 + (i - 1.5) * .5, L = H * 1.4; scene.later(() => stage.spawn({ sheet: 'chain-steel', x: c.x + Math.cos(a) * L / 2, y: c.y + Math.sin(a) * L / 2, size: L * .3, size1: L, rot: a, life: 240, alpha: 1, fadeIn: .02, fadeOut: .4, ease: 'out' }), S * .86 + i * 40); }
+    scene.sound(VENDOR('kenney/impact/impact_metal_medium_000.ogg'), 52, S * .86, 6, .8);
+  },
+  boom: (ctx, stage, g) => {
+    // 착지 순간: 검붉은 발톱 자국 세 줄 + 핏빛 번쩍임 + 낮은 굉음
+    const { scene } = ctx;
+    claws(scene, stage, g.slot, 'claw-crimson', 0, ctx.mine ? 1 : -1);
+    screenFlash(scene, 0, '120,0,10', .35, 160);
+    scene.sound(VENDOR('kenney/scifi/low_frequency_explosion_000.ogg'), 60, 0, 8, .7);
+    stage.spawn({ sheet: 'eyes-crimson', x: g.c.x, y: g.c.y - g.H * .14, size: g.W * .95, size1: g.W * 1.4, sy: .4, life: 360, alpha: .9, fadeIn: .02, fadeOut: .7, ease: 'out' });
   },
 };
 // 엄청난 현상수배서 — 바람에 날려 온 WANTED 종이가 판에 '탁' 박힘 → 퇴장 때 종이가 상대 모두에게 붙음

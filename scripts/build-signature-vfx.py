@@ -634,6 +634,25 @@ def eye(d, S):
 ey = ss(eye, 256); ey = Image.alpha_composite(ey.filter(ImageFilter.GaussianBlur(5)), ey)
 save('eye-gold', tinted_alpha(ey, GOLD, WARM_WHITE), blend='add', max_side=256)
 
+# 6차(2026-12-20) 스타킬러 공포 등장: 어둠 속 붉은 두 눈(안쪽으로 치켜 올라간 맹수 눈) + 검붉은 발톱 자국
+def stalker_eyes(d, S):
+    c = S / 2
+    for side in (-1, 1):
+        x0 = c + side * S * .07; x1 = c + side * S * .40
+        # 안쪽 끝이 아래로 처지고 바깥 끝이 올라간 아몬드(노려보는 눈)
+        d.polygon([(x0, c + S * .025), (x0 + side * S * .11, c - S * .028), (x1, c - S * .075), (x1 - side * S * .08, c - S * .012), (x0 + side * S * .09, c + S * .036)], fill=(255, 255, 255, 255))
+eyes = ss(stalker_eyes, 512)
+_m = np.asarray(eyes.getchannel('A')).astype(np.float32) / 255
+def _blur(r):
+    b = np.asarray(eyes.getchannel('A').filter(ImageFilter.GaussianBlur(r))).astype(np.float32) / 255
+    return b / max(b.max(), 1e-6)
+_g1, _g2 = _blur(30) * 1.25, _blur(8) * 1.1
+_core = np.asarray(eyes.getchannel('A').filter(ImageFilter.GaussianBlur(1.5))).astype(np.float32) / 255
+_rgb = (np.array([120, 6, 12], np.float32) * _g1[..., None] + np.array([235, 34, 26], np.float32) * (_g2 * (1 - _core))[..., None] + np.array([255, 228, 210], np.float32) * _core[..., None])
+eyes = Image.fromarray(np.dstack([np.clip(_rgb, 0, 255), np.full(_m.shape, 255, np.float32)]).astype(np.uint8), 'RGBA')
+save('eyes-crimson', eyes, blend='add', max_side=256)
+save('claw-crimson', additive_from_alpha(claw, [(0, (0, 0, 0)), (0.5, BLOOD_MID), (1, BLOOD_HI)]), blend='add', max_side=512)
+
 # 무대(스타라): 하트·조명 빛기둥·색종이
 def heart(d, S):
     c = S / 2; r = S * .2
