@@ -39,3 +39,9 @@
 - 영향 범위: 관리자가 올린 틀(frameUrl)을 쓰는 모든 카드 표시(손패·판·컬렉션 등). 바깥이 원래 투명한 틀은 변화 없음.
 - 검증: 휴대폰·PC에서 전설의 드래곤·대폭주 확인, tsc 통과, components·signature-fx·lib 테스트 590개 통과.
 - 컬렉션 화면(휴대폰) 눈으로 확인: 이상 없음. 덱 편집 화면은 확인 못 함.
+
+## 추가 수정 3: 등장 음악 끊김
+- `pages/home.tsx`: 배경음악이 없는 경기(gameState.bgmId가 목록에 없음)에서 카드를 낼 때마다 `audioManager.stopBgm()`이 불려 레전더리 등장 음악이 약 1초 만에 끊겼다. `stopMatchBgm()`(바탕 음악만 끔)으로 바꿈.
+- `audio/audio-manager.ts`: `stopMatchBgm()` 추가. 테스트 1개 추가(audio-manager 35개 통과).
+- 확인: 실험실에서 소리까지 녹음(게임 안 Web Audio·<audio> 출력을 한 곳으로 모아 녹음)해 등장 음악이 10초 이어지는 것 확인.
+- 확인 못 함: 운영 경기에서 실제로 배경음악이 비는 경우가 얼마나 있는지.
