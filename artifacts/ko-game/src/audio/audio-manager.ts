@@ -586,6 +586,14 @@ class AudioManager {
     this.stopAttack();
   }
 
+  /**
+   * 경기 배경음악(바탕 음악)만 끈다. 레전더리 등장 음악 같은 잠깐 나오는 음악은 그대로 둔다(2026-12-20).
+   * 예전엔 배경음악이 없는 경기에서 카드를 낼 때마다 stopBgm()이 불려 등장 음악이 1초 만에 끊겼다.
+   */
+  stopMatchBgm() {
+    this.stopBaseMusic();
+  }
+
   /** Match preparation must never discard the menu track or its autoplay retry. */
   stopBattleAudio() {
     this.setMusicLayer(null);

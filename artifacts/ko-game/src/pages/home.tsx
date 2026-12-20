@@ -916,7 +916,8 @@ export default function Home({ initialAuthUser }: { initialAuthUser?: AuthUser }
       if (bgm) {
       audioManager.playMatchBgm(bgm.assetUrl, bgm.volume);
       } else {
-        audioManager.stopBgm();
+        // 배경음악이 없는 경기: 바탕 음악만 끈다(이 효과는 카드를 낼 때마다 다시 돌므로 등장 음악까지 끄면 안 됨)
+        audioManager.stopMatchBgm();
       }
     }
   }, [gameState.status, gameState.bgmId, gameState.latestQuestCompletedChampionId, gameState.players, mediaCatalog.bgms, isAiMatch, aiMatchStarted, matchReady, aiCosmetics]);
