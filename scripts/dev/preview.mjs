@@ -45,7 +45,7 @@ async function renderEnv(service) {
 async function runtimeEnv() {
   const env={...process.env};
   // 비밀값은 현재 실행의 메모리로만 전달하며 파일·명령 인수·로그에는 쓰지 않는다.
-  if(!env.KO_PREVIEW_MIRROR_FILE && !env.KO_PREVIEW_MIRROR_TOKEN && env.RENDER_API_KEY) {
+  if(!env.KO_PREVIEW_MIRROR_TOKEN && env.RENDER_API_KEY) {
     const production=await renderEnv('srv-daml9kqd0e5s73fsnjs0');
     env.KO_PREVIEW_MIRROR_TOKEN=production.DEV_CATALOG_READ_TOKEN;
   }

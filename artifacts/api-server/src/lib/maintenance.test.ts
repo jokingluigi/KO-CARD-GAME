@@ -59,3 +59,24 @@ test('점검 중 콘텐츠 사본은 유효한 읽기 열쇠와 정확한 GET �
   }
  }finally{if(before===undefined)delete process.env.DEV_CATALOG_READ_TOKEN;else process.env.DEV_CATALOG_READ_TOKEN=before;}
 });
+
+test('점검 중 사본의 음악·효과음·배경은 인증된 읽기 요청만 허용한다',async()=>{
+ const before=process.env.DEV_CATALOG_READ_TOKEN,token='maintenance-media-fixture-token-0000000000';process.env.DEV_CATALOG_READ_TOKEN=token;
+ try{
+  const gate=createMaintenanceGate(async()=>({enabled:true,message:'maintenance'}),async()=>null);
+  for(const [method,path,key,allowed] of [
+   ['GET','/storage/objects/uploads/audio/abc.mp3',token,true],
+   ['HEAD','/storage/objects/uploads/game-bgm/abc.mp3',token,true],
+   ['GET','/storage/objects/uploads/game-attack/abc.wav',token,true],
+   ['GET','/storage/objects/uploads/game-backgrounds/abc.webp',token,true],
+   ['GET','/storage/objects/uploads/game-bgm/abc.mp3','wrong',false],
+   ['GET','/storage/objects/uploads/game-backgrounds/abc.webp','',false],
+   ['PUT','/storage/objects/uploads/audio/abc.mp3',token,false],
+   ['GET','/storage/objects/uploads/private/abc.mp3',token,false],
+   ['GET','/storage/objects/uploads/audio/../abc.mp3',token,false],
+  ] as const){
+   let next=false,status=0;await gate({method,path,header:()=>key?`Bearer ${key}`:undefined} as never,{setHeader(){},status(code:number){status=code;return this;},json(){}} as never,()=>{next=true;});
+   assert.equal(next,allowed,method+' '+path);if(!allowed)assert.equal(status,503);
+  }
+ }finally{if(before===undefined)delete process.env.DEV_CATALOG_READ_TOKEN;else process.env.DEV_CATALOG_READ_TOKEN=before;}
+});

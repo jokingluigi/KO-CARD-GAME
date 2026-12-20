@@ -28,6 +28,7 @@ bash scripts/dev/preview.sh start --operator claude
 - 환경변수 `RENDER_API_KEY`가 있으면 기존 운영 API의 읽기 전용 사본 열쇠와 **별도 테스트 서버의 관리자 설정**을 읽어 현재 실행에만 전달한다. 운영 관리자 설정은 개발 계정으로 사용하거나 개발 프로세스에 전달하지 않는다.
 - Render 읽기 권한을 공유하지 않는 환경은 `KO_PREVIEW_MIRROR_TOKEN`, `ADMIN_EMAIL`, `ADMIN_USERNAME`, `ADMIN_PASSWORD`를 비밀 환경변수로 주입한다. 사본 기본 주소는 `https://ko-card-game-vr69.onrender.com/api/dev/mirror`다.
 - 비밀값은 커밋·로그·명령 인수·일반 설정 파일에 적지 않는다. 도구는 사본 JSON이나 비밀값을 디스크 파일로 저장하지 않는다.
+- 점검 중 배경·음악·효과음을 읽을 때도 같은 열쇠를 서버에서만 전달한다. 파일 사본 모드에서도 미디어를 읽으려면 읽기 열쇠가 필요하다. 열쇠는 브라우저나 URL로 보내지 않는다.
 - 웹 로그인은 테스트 전용 관리자 계정을 사용한다. 로그인 없이 관리자로 들어가는 우회 경로는 켜지 않는다.
 
 ## 비공개·비활성 확인

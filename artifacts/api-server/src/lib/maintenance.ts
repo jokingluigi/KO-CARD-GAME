@@ -19,6 +19,9 @@ export function createMaintenanceGate(read=readMaintenance,authenticate=getAuthe
   // 점검 중에도 인증된 읽기 전용 콘텐츠 사본은 개발 환경에서 받을 수 있어야 한다.
   // 주소만 예외로 두지 않고, GET·정확한 경로·기존 읽기 열쇠를 모두 확인한다.
   if(req.method==='GET'&&['/dev/catalog','/dev/mirror'].includes(req.path)&&devCatalogAuthorized(req))return next();
+  // 사본이 참조하는 공개 미디어도 같은 읽기 열쇠로 제공한다. 계정·업로드·쓰기 경로는 포함하지 않는다.
+  const devMediaRead = (req.method==='GET'||req.method==='HEAD') && /^\/storage\/objects\/uploads\/(?:card-images|cosmetics|audio|game-bgm|game-attack|game-backgrounds)\/[a-zA-Z0-9_-]+\.(?:png|jpe?g|webp|avif|gif|mp3|m4a|wav|ogg|opus|aac|mp4|webm)$/i.test(req.path);
+  if(devMediaRead&&devCatalogAuthorized(req))return next();
   if(['/healthz','/server-status','/auth/me','/auth/login','/auth/logout'].includes(req.path))return next();
   const settings=await read();if(!settings.enabled)return next();
   const user=await authenticate(req);

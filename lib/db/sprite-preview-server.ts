@@ -291,9 +291,12 @@ app.get("/api/storage/objects/*key", async (req: any, res: any, next: any) => {
     try {
       const url = new URL("https://ko-card-game.onrender.com/api/storage/objects/" + path);
       url.search = new URL(req.originalUrl, origin).search;
+      const readHeaders: Record<string,string> = {};
+      if (typeof req.headers.range === "string") readHeaders.range=req.headers.range;
+      if (process.env.KO_PREVIEW_MIRROR_TOKEN) readHeaders.authorization=`Bearer ${process.env.KO_PREVIEW_MIRROR_TOKEN}`;
       const upstream = await fetch(url, {
         method: req.method === "HEAD" ? "HEAD" : "GET",
-        headers: typeof req.headers.range === "string" ? { range: req.headers.range } : {},
+        headers: readHeaders,
         signal: AbortSignal.any([AbortSignal.timeout(45_000), cancelled.signal]),
       });
       res.status(upstream.status);
