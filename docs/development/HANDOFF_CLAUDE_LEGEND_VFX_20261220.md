@@ -45,3 +45,10 @@
 - `audio/audio-manager.ts`: `stopMatchBgm()` 추가. 테스트 1개 추가(audio-manager 35개 통과).
 - 확인: 실험실에서 소리까지 녹음(게임 안 Web Audio·<audio> 출력을 한 곳으로 모아 녹음)해 등장 음악이 10초 이어지는 것 확인.
 - 확인 못 함: 운영 경기에서 실제로 배경음악이 비는 경우가 얼마나 있는지.
+
+## 운영 배포 (2026-12-20 22:47 KST, 대표님 "배포해")
+- 운영 `production` = `e9052f15`(5896a2c8에서 빨리감기). API·정적 사이트 승인 잠금 값 갱신, 둘 다 live, healthz revision 확인.
+- 운영은 점검 모드라 공개 `/api/cards`·`/api/champions`가 503 → 대신 `/api/dev/mirror`·`/api/dev/catalog`로 배포 전후 비교: cards 240·champions 17·태그·틀·스킨·AI 덱·전장 모두 같음.
+- 새 그림(image/webp)·manifest·효과음(audio/x-wav)·새 JS(stopMatchBgm 등) 실제 응답 확인.
+- 테스트 서버 `ko-sprite-preview`: `fix/champion-arena-composition`을 `e9052f15`로 빨리감기 후 배포, live.
+- Codex 브랜치 `codex/dev-sync-release-20261219`는 건드리지 않음(아직 5896a2c8).
