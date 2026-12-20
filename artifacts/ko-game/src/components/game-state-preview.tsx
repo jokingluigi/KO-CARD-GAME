@@ -895,11 +895,13 @@ export function GameStatePreview({
         const definitionId = event.cardDefinitionId ?? currentCardSnapshot.get(event.cardInstanceId)?.definitionId;
         if (!hasSignature(definitionId)) return;
         const next = newEvents.findIndex((e, i) => i > index && e.type === 'CARD_PLAYED');
-        const slice = newEvents.slice(index, next < 0 ? undefined : next);
-        stashSignatureEffects(event.cardInstanceId, slice, plan.flatMap(fx => fx.kind === 'silence' ? [fx.cardId] : []));
+        // 스타킬러처럼 손패에서 공개된 뒤 효과(수배 처형)를 먼저 일으키고 소환되는 카드: 공개 순간부터의 효과를 이 연출에 맡긴다
+        const revealAt = newEvents.findIndex((e, i) => i < index && e.type === 'CARD_REVEALED' && e.cardInstanceId === event.cardInstanceId);
+        const slice = newEvents.slice(revealAt >= 0 ? revealAt : index, next < 0 ? undefined : next);
+        stashSignatureEffects(event.cardInstanceId, slice, plan.flatMap(fx => fx.kind === 'silence' || fx.kind === 'stun' || fx.kind === 'keyword-gain' ? [fx.cardId] : []));
         if (event.type === 'CARD_PLAYED') signatureIds.push(event.cardInstanceId);
       });
-      if (!signatureIds.length) { const pending = appendSignatureEffects(newEvents, plan.flatMap(fx => fx.kind === 'silence' ? [fx.cardId] : [])); if (pending) signatureIds.push(pending); }
+      if (!signatureIds.length) { const pending = appendSignatureEffects(newEvents, plan.flatMap(fx => fx.kind === 'silence' || fx.kind === 'stun' || fx.kind === 'keyword-gain' ? [fx.cardId] : [])); if (pending) signatureIds.push(pending); }
       // 2026-12-19: 판 위 레전더리가 등장이 아닌 때(턴 종료·콤보·변신·퇴장 등) 효과를 일으키면 그 카드다운 연출로 잇고, '쾅'에 반짝임·숫자를 푼다.
       {
         const playedNow = new Set(newEvents.flatMap((e) => (e.type === 'CARD_PLAYED' || e.type === 'ENTER_FIELD') && e.cardInstanceId ? [e.cardInstanceId] : []));
@@ -1538,6 +1540,20 @@ export function GameStatePreview({
     });
   };
   React.useEffect(() => () => cancelAnimationFrame(positionReadFrame.current), []);
+  // 2026-12-20: 붙을 때 한 번만 재면 그 뒤 판 배치가 자리 잡기 전 위치를 기억한다(소멸·파괴 연출이 엉뚱한 칸에서 터짐).
+  // 화면이 그려지고 잠잠해지면(0.5초 뒤) 판 위 카드 자리를 한 번에 다시 잰다(최대 8장, 계속 그려지는 동안엔 미룬다).
+  const boardRemeasureTimer = React.useRef(0);
+  React.useEffect(() => {
+    window.clearTimeout(boardRemeasureTimer.current);
+    boardRemeasureTimer.current = window.setTimeout(() => queuePositionRead('board:*', () => {
+      for (const [cardId, node] of boardCardRefs.current) {
+        if (!node.isConnected) continue;
+        const rect = node.getBoundingClientRect();
+        if (rect.width > 0) lastCardPositionsRef.current.set(cardId, { left: rect.left, top: rect.top, width: rect.width, height: rect.height });
+      }
+    }), 500);
+  });
+  React.useEffect(() => () => window.clearTimeout(boardRemeasureTimer.current), []);
   function setHandCardRef(cardId: string, element: HTMLDivElement | null) {
     if (element) { handCardRefs.current.set(cardId, element); queuePositionRead('hand:' + cardId, () => { if (element.isConnected) lastHandPositionsRef.current.set(cardId, element.getBoundingClientRect()); }); }
     else { const old=handCardRefs.current.get(cardId); if(old?.isConnected)lastHandPositionsRef.current.set(cardId,old.getBoundingClientRect()); handCardRefs.current.delete(cardId); }
@@ -1559,7 +1575,9 @@ export function GameStatePreview({
       lastCardPositionsRef.current.set(cardId, { left: rect.left, top: rect.top, width: rect.width, height: rect.height });
     };
     if (element) { boardCardRefs.current.set(cardId, element); queuePositionRead('board:' + cardId, () => { if (element.isConnected) remember(element); }); }
-    else { const old = boardCardRefs.current.get(cardId); if (old?.isConnected) remember(old); boardCardRefs.current.delete(cardId); }
+    // 떠나는 순간에 재면, 같은 줄 카드가 여러 장 한꺼번에 빠질 때 앞 카드가 먼저 빠져 뒤 카드가 왼쪽으로 밀린 자리를 잰다
+    // (2026-12-20 소멸 연출이 모두 첫 칸에서 터지던 원인). 이미 잰 자리가 있으면 그것을 쓴다.
+    else { const old = boardCardRefs.current.get(cardId); if (old?.isConnected && !lastCardPositionsRef.current.has(cardId)) remember(old); boardCardRefs.current.delete(cardId); }
   }
   // 잔렉 방지: 카드마다 '고정된' 연결 함수를 써서, 화면이 다시 그려질 때마다
   // 모든 카드 위치를 다시 재지 않게 한다 (카드가 새로 생기거나 사라질 때만 잰다).

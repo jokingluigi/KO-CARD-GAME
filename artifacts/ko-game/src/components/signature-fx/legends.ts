@@ -41,7 +41,7 @@ export function hoverAura(ctx: SigCtx, tint: string, depth: number, setup: (unde
   const { scene, hover } = ctx;
   const start = Math.max(0, ctx.landing - Math.max(320, ctx.landing - ctx.hangStart + 160));
   dim(scene, start, 6000, depth, tint);
-  scene.sound(SFX('legendary-riser.wav'), 46, Math.max(0, ctx.landing - 980));
+  scene.sound(VENDOR('hs-mixes/legendary-riser.wav'), 46, Math.max(0, ctx.landing - 980));
   scene.later(() => {
     const under = scene.vfx('under', around([hover], hover.width * .5));
     keepEmit(scene, ...setup(under, center(hover), hover.width, hover));
@@ -111,7 +111,7 @@ const nebra: Signature = {
     }, S);
     scene.sound(SFX('impact-heavy.wav'), 70, S, 8);
     scene.sound(SFX('summon-bass-heavy.wav'), 62, S, 8);
-    scene.sound(SFX('legendary-slam.wav'), 48, S, 7);
+    scene.sound(VENDOR('hs-mixes/legendary-slam.wav'), 48, S, 7);
     screenFlash(scene, S, '214,196,240', .08, 90);
     punchCard(scene, card, S + 10, 1);
   },
@@ -149,7 +149,7 @@ const nebra: Signature = {
     }, HIT);
     punchCard(scene, cardNode(ally!), HIT, .8);
     rankStamp(scene, B.x, v.top - 8, '어둠의 기사', HIT + 100, 'violet');
-    scene.sound(SFX('board-knock.wav'), 54, HIT, 7);
+    scene.sound(VENDOR('hs-mixes/board-knock.wav'), 54, HIT, 7);
     scene.sound(SYN('stat-up.mp3'), 48, HIT, 7);
     scene.closeVfx(HIT + 1300);
     return HIT;
@@ -319,7 +319,7 @@ const macaron: Signature = {
       { transform: `translateY(${H * .02}px) scale(.97)`, opacity: .7, offset: .72, easing: 'cubic-bezier(.4,0,.6,1)' },
       { transform: 'translateY(0px) scale(1)', opacity: 1, offset: 1 },
     ], S);
-    scene.sound(SFX('board-knock.wav'), 40, S * .55);
+    scene.sound(VENDOR('hs-mixes/board-knock.wav'), 40, S * .55);
     // 연기가 '훅' 걷힌다
     scene.later(() => {
       stage.fadeAll(260);
@@ -353,7 +353,7 @@ const macaron: Signature = {
         stage.spawn({ sheet: 'dust-ring', x, y: base, size: W * .5, size1: W * 1, sy: .4, life: 420, alpha: .5, frame: 'life' });
         popNumber(scene, c.x, slot.top + H * .3, '+1', 60, 'gold');
       }, start + i * step);
-      scene.sound(SFX('board-knock.wav'), 36 + i * 4, start + i * step, 6, 1 - i * .03);
+      scene.sound(VENDOR('hs-mixes/board-knock.wav'), 36 + i * 4, start + i * step, 6, 1 - i * .03);
     }
     // 마지막 부하가 서면 그 기운이 마카롱에게 모인다 = 공격력 상승 확정
     const HIT = start + (n - 1) * step + T(ctx, 220, 120);
@@ -511,7 +511,7 @@ const purplerain: Signature = {
       stage.emit(scene.low ? 140 : 80, () => stage.spawn({ sheet: 'splash-violet', x: c.x + rand(-.6, .6) * W, y: base - rand(0, 8), size: W * rand(.25, .4), sy: .6, life: 360, alpha: .7, frame: 'life' }), S - 60),
     );
     for (let i = 0; i < (scene.low ? 4 : 7); i++) stage.spawn({ sheet: 'fog-violet', x: c.x + rand(-.7, .7) * W, y: base - rand(0, H * .15), size: W * rand(.7, 1), size1: W * rand(1.2, 1.5), sy: .45, vx: rand(-.02, .02), life: S + 700, delay: i * 40, alpha: .75, fadeIn: .2, fadeOut: .55, ease: 'linear' });
-    scene.sound(SFX('spell-cast.wav'), 36, 0, 6, .7);
+    scene.sound(VENDOR('hs-mixes/spell-cast.wav'), 36, 0, 6, .7);
     // 빗속에서 서서히 응결되듯 나타남(아래로 살짝 가라앉으며 또렷해짐)
     const k = (t: number) => Math.min(1, t / S);
     const card = summonCard(ctx, [
@@ -530,7 +530,7 @@ const purplerain: Signature = {
     }, S);
     scene.sound(SFX('impact-heavy.wav'), 62, S, 8);
     scene.sound(SFX('summon-bass-heavy.wav'), 54, S, 8);
-    scene.sound(SFX('spell-impact.wav'), 44, S, 7);
+    scene.sound(VENDOR('hs-mixes/spell-impact.wav'), 44, S, 7);
     punchCard(scene, card, S + 10, .9);
   },
   post: (ctx) => {
@@ -551,7 +551,7 @@ const purplerain: Signature = {
         const tx = row.left + row.width * (i / (n - 1)), ty = row.top + row.height * rand(.35, .75);
         stage.spawn({ sheet: i % 3 ? 'fog-violet' : 'smoke-violet', x: A.x + rand(-.2, .2) * W, y: A.y, size: W * .5, size1: W * rand(1.2, 1.6), vx: (tx - A.x) / roll, vy: (ty - A.y) / roll, drag: .0008, rot: rand(0, 6.28), life: roll + rain + 700, delay: i * 10, alpha: .8, fadeIn: .15, fadeOut: .4, ease: 'out' });
       }
-      scene.sound(SFX('spell-cast.wav'), 34, 0, 6, .8);
+      scene.sound(VENDOR('hs-mixes/spell-cast.wav'), 34, 0, 6, .8);
     }, start);
     // 덮인 줄 위로 비가 쏟아진다
     scene.later(() => keepEmit(scene, rainOver(stage, { left: row.left, top: row.top - row.height * .6, width: row.width, height: row.height * 1.4 }, scene.low ? 16 : 7, rain + 200)), start + roll);
@@ -566,7 +566,7 @@ const purplerain: Signature = {
       }
       ctx.shake(5, center(row).x, center(row).y, 0);
     }, HIT);
-    scene.sound(SFX('spell-impact.wav'), 52, HIT, 7);
+    scene.sound(VENDOR('hs-mixes/spell-impact.wav'), 52, HIT, 7);
     scene.sound(SYN('stat-down.mp3'), 50, HIT, 7);
     scene.closeVfx(HIT + 1400);
     return HIT;
@@ -672,7 +672,7 @@ const rider: Signature = {
         scene.later(() => stage.spawn({ sheet: 'spark-rainbow', frame: i % 6, x: mx, y: my, size: 12, vy: .05, life: 420, alpha: 1, fadeIn: .05, fadeOut: .6 }), FLY * p * .9);
       }
     }, POP);
-    scene.sound(SFX('card-draw.wav'), 54, POP, 7);
+    scene.sound(VENDOR('hs-mixes/card-draw.wav'), 54, POP, 7);
     // 히어로 착지 '쿵' = 소환 완료
     scene.later(() => {
       if (!hb) return;
@@ -737,7 +737,7 @@ const platinum: Signature = {
     }, S);
     scene.sound(SFX('impact-very-heavy.wav'), 80, S, 8);
     scene.sound(SFX('summon-bass-massive.wav'), 68, S, 8);
-    scene.sound(SFX('legendary-slam.wav'), 48, S, 7);
+    scene.sound(VENDOR('hs-mixes/legendary-slam.wav'), 48, S, 7);
     screenFlash(scene, S, '250,246,236', .12, 90);
     punchCard(scene, card, S + 70, 1.2);
   },

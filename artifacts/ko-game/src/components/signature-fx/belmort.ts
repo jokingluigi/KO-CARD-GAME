@@ -1,5 +1,5 @@
 import type { SigCtx, Signature } from './cards';
-import { around, center, dim, punchCard, rand, Scene, screenFlash, SFX, SYN } from './kit';
+import { around, center, dim, punchCard, rand, Scene, screenFlash, SFX, SYN , VENDOR } from './kit';
 import type { SheetKey, Spec, Stage } from './vfx';
 
 /**
@@ -30,7 +30,7 @@ const pre = (ctx: SigCtx) => {
   const h = center(hover), W = hover.width;
   const start = Math.max(0, ctx.landing - Math.max(320, ctx.landing - ctx.hangStart + 160));
   dim(scene, start, 6000, .68, '20,2,4');
-  scene.sound(SFX('legendary-riser.wav'), 50, Math.max(0, ctx.landing - 980));
+  scene.sound(VENDOR('hs-mixes/legendary-riser.wav'), 50, Math.max(0, ctx.landing - 980));
   scene.later(() => {
     const under = scene.vfx('under', around([hover], W * .5));
     under.spawn({ sheet: 'aura-blood', x: h.x, y: h.y, size: W * 1.5, size1: W * 1.7, life: 6000, alpha: .9, fadeIn: .03, fadeOut: .97, frame: 'life', vrot: .0004, ease: 'linear' });
@@ -124,7 +124,7 @@ const land = (ctx: SigCtx) => {
   }, SETTLE);
   scene.sound(SFX('impact-very-heavy.wav'), 80, SETTLE, 8);
   scene.sound(SFX('summon-bass-massive.wav'), 74, SETTLE, 8);
-  scene.sound(SFX('legendary-slam.wav'), 56, SETTLE, 7);
+  scene.sound(VENDOR('hs-mixes/legendary-slam.wav'), 56, SETTLE, 7);
   screenFlash(scene, SETTLE, '255,200,190', .1, 90);
   punchCard(scene, card, SETTLE + 10, 1.2);
 };

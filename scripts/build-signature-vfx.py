@@ -480,5 +480,202 @@ pw = ss(paw, 128)
 pw = Image.alpha_composite(pw.filter(ImageFilter.GaussianBlur(6)), pw)
 save('paw-mint', additive_from_alpha(pw, [(0, (0, 0, 0)), (0.5, MINT), (1, (240, 255, 250))]), blend='add', max_side=128)
 
+
+# ── 5차(2026-12-20): 새 레전더리·챔피언 20장(공개·미공개·비활성)의 상징 그림 ──
+def solid(sz, fn, k=4):
+    return ss(fn, sz, k)
+
+def tinted_alpha(src, col, hi, gamma=1.0):
+    return additive_from_alpha(src, [(0, (0, 0, 0)), (0.5, col), (1, hi)], gamma)
+
+IVORY = (232, 222, 196)
+IVORY_HI = (255, 250, 236)
+VIOLET = (130, 70, 200)
+VIOLET_HI = (226, 196, 255)
+PINK = (240, 110, 180)
+PINK_HI = (255, 214, 236)
+ICE = (120, 200, 240)
+ICE_HI = (230, 248, 255)
+ARMY = (176, 30, 34)
+
+# 조준경(사냥꾼): 원 두 겹 + 십자 + 눈금
+def reticle(d, S):
+    c = S / 2; w = max(2, int(S * .028))
+    d.ellipse((S * .1, S * .1, S * .9, S * .9), outline=(255, 255, 255, 255), width=w)
+    d.ellipse((S * .3, S * .3, S * .7, S * .7), outline=(255, 255, 255, 200), width=max(1, w // 2))
+    for a in range(4):
+        ang = a * math.pi / 2
+        x0, y0 = c + math.cos(ang) * S * .18, c + math.sin(ang) * S * .18
+        x1, y1 = c + math.cos(ang) * S * .48, c + math.sin(ang) * S * .48
+        d.line((x0, y0, x1, y1), fill=(255, 255, 255, 255), width=w)
+    for a in range(16):
+        ang = a * math.pi / 8
+        d.line((c + math.cos(ang) * S * .4, c + math.sin(ang) * S * .4, c + math.cos(ang) * S * .45, c + math.sin(ang) * S * .45), fill=(255, 255, 255, 220), width=max(1, w // 2))
+    d.ellipse((c - S * .02, c - S * .02, c + S * .02, c + S * .02), fill=(255, 255, 255, 255))
+ret = ss(reticle, 256)
+ret = Image.alpha_composite(ret.filter(ImageFilter.GaussianBlur(4)), ret)
+save('reticle-crimson', tinted_alpha(ret, BLOOD_HI, (255, 220, 210)), blend='add', max_side=256)
+save('reticle-gold', tinted_alpha(ret, GOLD, WARM_WHITE), blend='add', max_side=256)
+
+# 현상수배서 종이(WANTED) — 영어 도장 글자는 허용(K.O.!·WANTED)
+from PIL import ImageFont
+FONT_B = '/usr/share/fonts/opentype/noto/NotoSansCJK-Black.ttc'
+def poster(d, S):
+    w, h = S * .62, S * .86
+    x0, y0 = S / 2 - w / 2, S / 2 - h / 2
+    pts = [(x0, y0 + 4), (x0 + w * .3, y0), (x0 + w * .7, y0 + 6), (x0 + w, y0), (x0 + w - 5, y0 + h * .5), (x0 + w, y0 + h), (x0 + w * .55, y0 + h - 6), (x0 + w * .2, y0 + h), (x0 + 6, y0 + h * .55)]
+    d.polygon(pts, fill=(222, 190, 128, 255))
+    d.polygon(pts, outline=(120, 84, 40, 255))
+    f1 = ImageFont.truetype(FONT_B, int(S * .11)); f2 = ImageFont.truetype(FONT_B, int(S * .055))
+    def ct(y, t, f, col):
+        tw = d.textlength(t, font=f); d.text((S / 2 - tw / 2, y), t, font=f, fill=col)
+    ct(y0 + h * .05, 'WANTED', f1, (70, 40, 18, 255))
+    d.rectangle((x0 + w * .2, y0 + h * .24, x0 + w * .8, y0 + h * .66), fill=(150, 112, 62, 255))
+    d.ellipse((x0 + w * .38, y0 + h * .3, x0 + w * .62, y0 + h * .46), fill=(60, 36, 18, 255))
+    d.rectangle((x0 + w * .3, y0 + h * .46, x0 + w * .7, y0 + h * .66), fill=(60, 36, 18, 255))
+    ct(y0 + h * .7, 'REWARD', f2, (70, 40, 18, 255))
+    ct(y0 + h * .79, '$1,000,000,000', f2, (70, 40, 18, 255))
+save('poster-wanted', ss(poster, 256), blend='normal', max_side=256)
+
+# 책장(리브): 살짝 휜 종이 4장
+pages = Image.new('RGBA', (128 * 4, 128), (0, 0, 0, 0))
+for i in range(4):
+    def page(d, S, i=i):
+        bend = (i - 1.5) * .06
+        pts = [(S * .22, S * .14), (S * .78, S * (.14 + bend)), (S * .8, S * (.86 + bend)), (S * .2, S * .86)]
+        d.polygon(pts, fill=(246, 238, 216, 255), outline=(170, 150, 110, 255))
+        for k in range(7):
+            y = S * (.24 + k * .085)
+            d.line((S * .3, y, S * .7, y + S * bend * .6), fill=(120, 110, 140, 200), width=max(1, int(S * .012)))
+    pages.paste(ss(page, 128), (i * 128, 0))
+save('page-pale', pages, 4, 1, blend='normal', max_side=512)
+
+# 룬 고리(지식): 바깥 고리 + 룬 모양 눈금
+def runering(d, S):
+    c = S / 2; w = max(2, int(S * .014))
+    for r in (.47, .38):
+        d.ellipse((c - S * r, c - S * r, c + S * r, c + S * r), outline=(255, 255, 255, 255), width=w)
+    rr = random.Random(5)
+    for k in range(18):
+        a = k / 18 * 2 * math.pi
+        cx, cy = c + math.cos(a) * S * .425, c + math.sin(a) * S * .425
+        for _ in range(3):
+            dx1, dy1, dx2, dy2 = [rr.uniform(-1, 1) * S * .025 for _ in range(4)]
+            d.line((cx + dx1, cy + dy1, cx + dx2, cy + dy2), fill=(255, 255, 255, 255), width=w)
+    for k in range(6):
+        a = k / 6 * 2 * math.pi; b = (k + 2) / 6 * 2 * math.pi
+        d.line((c + math.cos(a) * S * .38, c + math.sin(a) * S * .38, c + math.cos(b) * S * .38, c + math.sin(b) * S * .38), fill=(255, 255, 255, 160), width=max(1, w // 2))
+import random
+rune = ss(runering, 256)
+rune = Image.alpha_composite(rune.filter(ImageFilter.GaussianBlur(3)), rune)
+save('rune-pale', tinted_alpha(rune, (150, 170, 230), (236, 240, 255)), blend='add', max_side=256)
+save('rune-green', tinted_alpha(rune, (90, 170, 80), (220, 250, 200)), blend='add', max_side=256)
+
+# 뼈 조각(에델바이스): 상아색 파편 4개
+bones = Image.new('RGBA', (96 * 4, 96), (0, 0, 0, 0))
+for i in range(4):
+    def bone(d, S, i=i):
+        rr = random.Random(i + 11)
+        pts = [(S / 2 + math.cos(a) * S * rr.uniform(.18, .42), S / 2 + math.sin(a) * S * rr.uniform(.1, .3)) for a in [k / 7 * 2 * math.pi for k in range(7)]]
+        d.polygon(pts, fill=(232, 222, 196, 255), outline=(120, 100, 70, 255))
+        d.line((S * .3, S * .5, S * .7, S * .46), fill=(170, 150, 120, 255), width=max(1, int(S * .03)))
+    bones.paste(ss(bone, 96), (i * 96, 0))
+save('bone-ivory', bones, 4, 1, blend='normal', max_side=384)
+
+# 검붉은 불(드래곤 숨결)
+save('fire-crimson', grade(fire1, [(0, (0, 0, 0)), (0.3, BLOOD_DEEP), (0.65, BLOOD_MID), (0.9, BLOOD_HI), (1, (255, 214, 190))]), 8, 8, blend='add')
+
+# 사슬(스타킬러): 가로로 긴 사슬 마디
+def chain(d, S):
+    H = S / 4; cy = H / 2
+    for k in range(8):
+        x = S * (k / 8)
+        if k % 2 == 0:
+            d.ellipse((x, cy - H * .26, x + S * .17, cy + H * .26), outline=(170, 180, 190, 255), width=int(H * .1))
+        else:
+            d.line((x - S * .02, cy, x + S * .15, cy), fill=(200, 210, 220, 255), width=int(H * .12))
+big = Image.new('RGBA', (1024, 256), (0, 0, 0, 0)); chain(ImageDraw.Draw(big), 1024)
+save('chain-steel', big.resize((512, 128), Image.LANCZOS), blend='normal', max_side=512)
+
+# 바람 줄(가람): 가늘고 끝이 뾰족한 흰 줄
+def streak(d, S):
+    H = S / 8; cy = H / 2
+    d.polygon([(0, cy), (S * .5, cy - H * .16), (S, cy), (S * .5, cy + H * .16)], fill=(255, 255, 255, 255))
+big = Image.new('RGBA', (1024, 128), (0, 0, 0, 0)); streak(ImageDraw.Draw(big), 1024)
+st_ = big.resize((512, 64), Image.LANCZOS)
+save('streak-pale', tinted_alpha(Image.alpha_composite(st_.filter(ImageFilter.GaussianBlur(2)), st_), (190, 210, 220), (255, 255, 255)), blend='add', max_side=512)
+
+# 유리 조각(실험 수조)·결정(군주 루나·공허·제국)
+glass = load(f'{E}/01_Pierre02/Texture/Glass.png')
+save('glass-shard', additive_from_alpha(glass, [(0, (0, 0, 0)), (0.5, (150, 200, 210)), (1, (235, 250, 255))]), 2, 2, blend='add', max_side=256)
+cry = load(f'{E}/01_NextSoft01/Texture/Crystal001.png')
+cl = np.asarray(cry).astype(np.float32); lum_c = cl[..., :3].mean(axis=2) / 255
+def crystal(col_lo, col_hi):
+    a = np.zeros((*lum_c.shape, 4), np.float32)
+    for ch in range(3): a[..., ch] = col_lo[ch] + (col_hi[ch] - col_lo[ch]) * lum_c
+    a[..., 3] = cl[..., 3]
+    return Image.fromarray(np.clip(a, 0, 255).astype(np.uint8), 'RGBA').resize((64, 128), Image.LANCZOS)
+save('crystal-ice', crystal((40, 90, 140), (235, 250, 255)), blend='normal', max_side=128)
+save('crystal-gold', crystal((110, 70, 20), (255, 236, 170)), blend='normal', max_side=128)
+save('crystal-violet', crystal((40, 14, 70), (220, 190, 255)), blend='normal', max_side=128)
+save('crystal-silver', crystal((60, 64, 72), (240, 244, 250)), blend='normal', max_side=128)
+ic = load(f'{E}/01_NextSoft01/Texture/Icicle002.png')
+save('spikes-gold', additive_from_alpha(ic, [(0, (0, 0, 0)), (0.5, GOLD), (1, WARM_WHITE)]), blend='add', max_side=128)
+save('spikes-ice', additive_from_alpha(ic, [(0, (0, 0, 0)), (0.5, ICE), (1, ICE_HI)]), blend='add', max_side=128)
+save('spikes-crimson', additive_from_alpha(ic, [(0, (0, 0, 0)), (0.5, BLOOD_MID), (1, BLOOD_HI)]), blend='add', max_side=128)
+save('swirl-violet', additive_from_alpha(wind_white, [(0, (0, 0, 0)), (0.5, VIOLET), (1, VIOLET_HI)]), blend='add', max_side=256)
+
+# 눈(관찰자): 금빛 눈 + 동공 고리
+def eye(d, S):
+    c = S / 2
+    d.polygon([(S * .06, c), (c, S * .24), (S * .94, c), (c, S * .76)], fill=(255, 255, 255, 120))
+    d.ellipse((c - S * .17, c - S * .17, c + S * .17, c + S * .17), outline=(255, 255, 255, 255), width=int(S * .03))
+    d.ellipse((c - S * .07, c - S * .07, c + S * .07, c + S * .07), fill=(255, 255, 255, 255))
+ey = ss(eye, 256); ey = Image.alpha_composite(ey.filter(ImageFilter.GaussianBlur(5)), ey)
+save('eye-gold', tinted_alpha(ey, GOLD, WARM_WHITE), blend='add', max_side=256)
+
+# 무대(스타라): 하트·조명 빛기둥·색종이
+def heart(d, S):
+    c = S / 2; r = S * .2
+    d.ellipse((c - r * 2, c - r * 1.4, c, c + r * .5), fill=(255, 255, 255, 255)); d.ellipse((c, c - r * 1.4, c + r * 2, c + r * .5), fill=(255, 255, 255, 255))
+    d.polygon([(c - r * 1.95, c - r * .2), (c + r * 1.95, c - r * .2), (c, c + r * 2.1)], fill=(255, 255, 255, 255))
+ht = ss(heart, 128); ht = Image.alpha_composite(ht.filter(ImageFilter.GaussianBlur(4)), ht)
+save('heart-pink', tinted_alpha(ht, PINK, PINK_HI), blend='add', max_side=128)
+def spot(d, S):
+    d.polygon([(S * .44, 0), (S * .56, 0), (S * .78, S), (S * .22, S)], fill=(255, 255, 255, 150))
+    d.polygon([(S * .47, 0), (S * .53, 0), (S * .62, S), (S * .38, S)], fill=(255, 255, 255, 255))
+sp_ = ss(spot, 256, 2)
+save('spot-pink', tinted_alpha(sp_.filter(ImageFilter.GaussianBlur(10)), PINK, PINK_HI), blend='add', max_side=256)
+conf = Image.new('RGBA', (64 * 6, 64), (0, 0, 0, 0))
+for i, col in enumerate([(240, 110, 180), (255, 214, 90), (110, 220, 230), (180, 140, 255), (255, 255, 255), (130, 230, 150)]):
+    def cf(d, S, col=col): d.rectangle((S * .3, S * .38, S * .7, S * .62), fill=col + (255,))
+    conf.paste(ss(cf, 64), (i * 64, 0))
+save('confetti', conf, 6, 1, blend='normal', max_side=384)
+
+# 깃발(예거): 검붉은 군기 4장(휘날림)
+flags = Image.new('RGBA', (128 * 4, 128), (0, 0, 0, 0))
+for i in range(4):
+    def flag(d, S, i=i):
+        d.rectangle((S * .14, S * .08, S * .18, S * .95), fill=(60, 50, 40, 255))
+        ph = i / 4 * 2 * math.pi
+        top = [(S * .18 + S * .7 * t, S * .12 + math.sin(ph + t * 5) * S * .04 * t) for t in [k / 12 for k in range(13)]]
+        bot = [(x, y + S * .42) for x, y in top][::-1]
+        d.polygon(top + bot, fill=ARMY + (255,), outline=(201, 162, 74, 255))
+        cx, cy = top[6][0], top[6][1] + S * .21
+        d.polygon([(cx, cy - S * .09), (cx + S * .07, cy), (cx, cy + S * .09), (cx - S * .07, cy)], fill=(201, 162, 74, 255))
+    flags.paste(ss(flag, 128), (i * 128, 0))
+save('flag-crimson', flags, 4, 1, blend='normal', max_side=512)
+
+# 글자 띠(디 어쏘리티 복제): 초록 금빛 글자 조각 줄
+def glyphs(d, S):
+    H = S / 4; rr = random.Random(3)
+    for k in range(22):
+        x = S * (k / 22) + rr.uniform(0, S * .01); y = H * rr.uniform(.25, .55)
+        for _ in range(2):
+            d.line((x + rr.uniform(0, S * .03), y + rr.uniform(0, H * .3), x + rr.uniform(0, S * .03), y + rr.uniform(0, H * .3)), fill=(255, 255, 255, 255), width=int(H * .06))
+big = Image.new('RGBA', (1024, 256), (0, 0, 0, 0)); glyphs(ImageDraw.Draw(big), 1024)
+gl_ = big.resize((512, 128), Image.LANCZOS)
+save('glyph-green', tinted_alpha(Image.alpha_composite(gl_.filter(ImageFilter.GaussianBlur(2)), gl_), (110, 200, 90), (240, 255, 210)), blend='add', max_side=512)
+
 (OUT / 'manifest.json').write_text(json.dumps(manifest, indent=1, ensure_ascii=False))
 print('done', len(manifest))

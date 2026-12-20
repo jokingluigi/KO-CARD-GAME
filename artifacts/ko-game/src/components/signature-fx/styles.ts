@@ -163,7 +163,7 @@ const S0 = {
       stage.spawn({ sheet: 'swirl-gold', x: P.x, y: P.y, size: V * .8 * k, size1: V * 2.2 * k, vrot: .02, life: 520, alpha: .8, fadeIn: .02, fadeOut: .5, ease: 'out' });
       radial(stage, n(scene, 14, 7), (a, i) => ({ sheet: 'card-gold', frame: i % 5, x: P.x, y: P.y, size: V * rand(.3, .42) * k, vx: Math.cos(a) * rand(.35, .6) * k, vy: Math.sin(a) * rand(.35, .6) * k - .12, ay: .0012, drag: .002, rot: a, vrot: rand(-.02, .02), life: rand(800, 1000), alpha: 1, fadeIn: .01, fadeOut: .6, ease: 'linear' }));
       for (let i = 0; i < 5; i++) flare(stage, 'twinkle-gold', { x: P.x + rand(-.8, .8) * V * k, y: P.y + rand(-.7, .5) * V * k }, V, k, .12, .6, 420, 1, i * 50);
-      sfx(scene, quiet, SFX('card-draw.wav'), 54, 1.2);
+      sfx(scene, quiet, VENDOR('hs-mixes/card-draw.wav'), 54, 1.2);
     },
   },
   /** 리온: 금빛 장검이 꽂히듯 번쩍, X자 검격 두 줄 */
@@ -384,7 +384,7 @@ const S0 = {
       stage.spawn({ sheet: 'swirl-crimson', x: P.x, y: P.y, size: V * .6 * k, size1: V * 2.2 * k, vrot: .02, life: 520, alpha: .8, fadeIn: .01, fadeOut: .5, ease: 'out' });
       flare(stage, 'flare-crimson', P, V, k, .5, 2.2, 240);
       burstSparks(stage, scene, P, 'spark-crimson', 18, .85 * k);
-      sfx(scene, quiet, SFX('heartbeat.wav'), 64, .8);
+      sfx(scene, quiet, VENDOR('hs-mixes/heartbeat.wav'), 64, .8);
     },
   },
   /** 벨모르트(강림): 검은 날개짓 — 깃털 폭풍 + 붉은 번개 */
@@ -485,6 +485,316 @@ const S0 = {
       flare(stage, 'flare-cyan', P, V, k, .4, 1.8, 220, .9);
       burstSparks(stage, scene, P, 'spark-steel', 16, .8 * k);
       sfx(scene, quiet, VENDOR('kenney/scifi/force_field_000.ogg'), 46, .8);
+    },
+  },
+
+  // ── 5차(2026-12-20): 새 레전더리·챔피언 20장 ──
+  /** 헌터 에델바이스: 붉은 조준경이 확 조여 들고, 뼈 도끼가 X자로 쪼갬 + 뼈 파편 */
+  hunt: {
+    sheets: ['reticle-crimson', 'swing-pale', 'swing-crimson', 'bone-ivory', 'spark-crimson', 'flare-crimson'],
+    flash: '255,214,200',
+    proj: { sheet: 'bone-ivory', size: .34, trail: 'spark-crimson', spin: .04, frame: 2 },
+    sigil: { sheet: 'reticle-crimson', size: 1.3, alpha: .4, vrot: .0015 },
+    hit: (stage, scene, P, V, k, quiet) => {
+      stage.spawn({ sheet: 'reticle-crimson', x: P.x, y: P.y, size: V * 2.4 * k, size1: V * .9 * k, rot: .6, vrot: -.006, life: 220, alpha: 1, fadeIn: .05, fadeOut: .05, ease: 'out' });
+      stage.spawn({ sheet: 'reticle-crimson', x: P.x, y: P.y, size: V * .9 * k, size1: V * 1.1 * k, life: 520, delay: 220, alpha: 1, fadeIn: .01, fadeOut: .6 });
+      swing(stage, 'swing-pale', P, V, k * 1.25, -.75, 200);
+      swing(stage, 'swing-crimson', P, V, k * 1.25, 2.35, 280);
+      radial(stage, n(scene, 14, 7), (a, i) => ({ sheet: 'bone-ivory', frame: i % 4, x: P.x, y: P.y, size: V * rand(.14, .24) * k, vx: Math.cos(a) * rand(.35, .65) * k, vy: Math.sin(a) * rand(.35, .65) * k - .15, ay: .0022, vrot: rand(-.03, .03), rot: rand(0, 6.28), life: rand(650, 900), delay: 230, alpha: 1, fadeIn: .01, fadeOut: .6, ease: 'linear' }));
+      flare(stage, 'flare-crimson', P, V, k, .5, 2.2, 240, 1, 220);
+      burstSparks(stage, scene, P, 'spark-crimson', 14, .8 * k, { delay: 220 });
+      sfx(scene, quiet, VENDOR('kenney/rpg/knife_slice.ogg'), 62, .7);
+    },
+  },
+  /** 헌터 에델바이스(본모습)·전설의 드래곤: 위에서 검붉은 용의 숨결이 쏟아지고 뼈 가시·붉은 번개 */
+  dragon: {
+    sheets: ['fire-crimson', 'spikes-crimson', 'bone-ivory', 'thunder-blood', 'speedlines', 'flare-crimson', 'dust-pale', 'spark-crimson'],
+    flash: '255,190,170',
+    proj: { sheet: 'fire-crimson', size: .9, trail: 'spark-crimson', frame: 'life' },
+    sigil: { sheet: 'spikes-crimson', size: 1.4, alpha: .4, dy: .3 },
+    hit: (stage, scene, P, V, k, quiet) => {
+      for (let i = 0; i < n(scene, 10, 5); i++) { const x = P.x + rand(-.35, .35) * V * k; stage.spawn({ sheet: 'fire-crimson', x, y: P.y - V * 1.4 * k, size: V * rand(1, 1.4) * k, rot: Math.PI / 2 + rand(-.25, .25), vx: (P.x - x) * .002, vy: V * 1.4 * k / 260, life: 300, delay: i * 18, alpha: 1, frame: 'life', fadeIn: .02, fadeOut: .3 }); }
+      stage.spawn({ sheet: 'speedlines', x: P.x, y: P.y, size: V * 2.6 * k, size1: V * 3.6 * k, life: 420, delay: 200, alpha: .5, fadeIn: .01, fadeOut: .5 });
+      for (let i = 0; i < n(scene, 7, 4); i++) { const a = -Math.PI / 2 + (i - 3) * .42; stage.spawn({ sheet: 'spikes-crimson', x: P.x + Math.cos(a) * V * .5 * k, y: P.y + V * .45, size: V * .9 * k, size1: V * 1.15 * k, rot: a + Math.PI / 2, life: 560, delay: 230 + i * 20, alpha: 1, fadeIn: .05, fadeOut: .5, ease: 'out' }); }
+      for (let i = 0; i < n(scene, 4, 2); i++) { const a = rand(0, 6.28), L = V * rand(1.1, 1.6) * k; stage.spawn({ sheet: 'thunder-blood', x: P.x + Math.cos(a) * L / 2, y: P.y + Math.sin(a) * L / 2, size: V * .32, sy: L / (V * .32 * 8), rot: a + Math.PI / 2, life: 150, delay: 240 + i * 50, alpha: 1, fadeIn: .01, fadeOut: .4 }); }
+      radial(stage, n(scene, 10, 5), (a, i) => ({ sheet: 'bone-ivory', frame: i % 4, x: P.x, y: P.y + V * .3, size: V * rand(.12, .2) * k, vx: Math.cos(a) * .45 * k, vy: -Math.abs(Math.sin(a)) * .5 - .2, ay: .0022, vrot: .02, life: 760, delay: 240, alpha: 1, fadeIn: .01, fadeOut: .6, ease: 'linear' }));
+      stage.spawn({ sheet: 'dust-pale', x: P.x, y: P.y + V * .55, size: V * 1.2 * k, size1: V * 3 * k, sy: .4, life: 760, delay: 240, alpha: .55, frame: 'life', ease: 'out' });
+      flare(stage, 'flare-crimson', P, V, k, .7, 2.8, 300, 1, 240);
+      if (!quiet) { scene.sound(VENDOR('fx-sfx/fire-impact.mp3'), 64, 0, 7, .7); scene.sound(SFX('impact-very-heavy.wav'), 60, 240, 7); }
+    },
+  },
+  /** 가람 바르케인: 바람이 휘몰아치며 큰 톱날 검이 가로로 크게 벰 */
+  gale: {
+    sheets: ['streak-pale', 'swing-steel', 'smoke-steel', 'spark-steel', 'flare-pale', 'dust-pale'],
+    flash: '230,240,245',
+    proj: { sheet: 'streak-pale', size: 1.2, trail: 'spark-steel', arc: 0, trailSize: .12 },
+    sigil: { sheet: 'swing-steel', size: 1.8, alpha: .35, vrot: -.0018, frame: 9 },
+    hit: (stage, scene, P, V, k, quiet) => {
+      for (let i = 0; i < n(scene, 12, 6); i++) { const y = P.y + rand(-.8, .8) * V * k, dir = i % 2 ? 1 : -1; stage.spawn({ sheet: 'streak-pale', x: P.x - dir * V * 1.4 * k, y, size: V * rand(.9, 1.5) * k, vx: dir * V * 2.8 * k / 260, life: 260, delay: i * 18, alpha: .9, fadeIn: .1, fadeOut: .4, ease: 'linear' }); }
+      swing(stage, 'swing-steel', P, V, k * 1.5, 0, 90);
+      swing(stage, 'swing-steel', P, V, k * 1.2, Math.PI, 170, .8);
+      stage.spawn({ sheet: 'dust-pale', x: P.x, y: P.y + V * .5, size: V * 1 * k, size1: V * 3 * k, sx: 1.6, sy: .35, life: 700, delay: 90, alpha: .55, frame: 'life', ease: 'out' });
+      flare(stage, 'flare-pale', P, V, k, .4, 1.8, 200, .9, 90);
+      burstSparks(stage, scene, P, 'spark-steel', 14, .9 * k, { delay: 90 });
+      sfx(scene, quiet, SYN('dodge-whoosh.mp3'), 64, 1.1);
+      if (!quiet) scene.sound(VENDOR('kenney/rpg/knife_slice.ogg'), 58, 90, 7, .6);
+    },
+  },
+  /** 리브, 지식의 천사: 책장이 나선으로 촤르르 날리고, 룬 고리가 펼쳐짐 */
+  tome: {
+    sheets: ['page-pale', 'rune-pale', 'feather-pale', 'twinkle-pale', 'flare-pale', 'halo-rays-gold'],
+    flash: '236,240,255',
+    proj: { sheet: 'page-pale', size: .32, trail: 'twinkle-pale', spin: .03, frame: 1, trailSize: .14 },
+    sigil: { sheet: 'rune-pale', size: 1.6, alpha: .5, vrot: .0012 },
+    hit: (stage, scene, P, V, k, quiet) => {
+      stage.spawn({ sheet: 'rune-pale', x: P.x, y: P.y + V * .45, size: V * .8 * k, size1: V * 2.6 * k, flat: .34, vrot: .006, life: 900, alpha: 1, fadeIn: .02, fadeOut: .55, ease: 'out' });
+      stage.spawn({ sheet: 'rune-pale', x: P.x, y: P.y, size: V * 1.6 * k, size1: V * .9 * k, vrot: -.01, life: 380, alpha: .9, fadeIn: .02, fadeOut: .5, ease: 'in' });
+      radial(stage, n(scene, 18, 9), (a, i) => ({ sheet: 'page-pale', frame: i % 4, x: P.x, y: P.y, size: V * rand(.22, .32) * k, vx: Math.cos(a + .9) * rand(.3, .5) * k, vy: Math.sin(a + .9) * rand(.25, .4) * k - .08, ay: .0005, drag: .003, rot: a, vrot: rand(-.03, .03), life: rand(900, 1200), alpha: 1, fadeIn: .02, fadeOut: .55, ease: 'linear' }));
+      radial(stage, n(scene, 8, 4), (a) => ({ sheet: 'feather-pale', frame: 1, x: P.x, y: P.y, size: V * .16 * k, vx: Math.cos(a) * .25 * k, vy: Math.sin(a) * .2 * k, ay: .0002, vrot: .01, life: 1000, alpha: .9, fadeIn: .02, fadeOut: .6 }));
+      flare(stage, 'flare-pale', P, V, k, .5, 2, 240, .9);
+      for (let i = 0; i < 4; i++) flare(stage, 'twinkle-pale', { x: P.x + rand(-.7, .7) * V * k, y: P.y + rand(-.7, .3) * V * k }, V, k, .1, .5, 420, 1, 100 + i * 60);
+      sfx(scene, quiet, VENDOR('hs-mixes/card-draw.wav'), 56, .8);
+      if (!quiet) scene.sound(VENDOR('kenney/interface/glass_001.wav'), 40, 80, 6, 1.2);
+    },
+  },
+  /** 스타킬러: 사슬이 사방으로 채찍처럼 뻗고, 별 모양 처형 표식이 '쾅' */
+  starkiller: {
+    sheets: ['chain-steel', 'star-gold', 'swing-crimson', 'reticle-crimson', 'flare-crimson', 'spark-crimson', 'smoke-char'],
+    flash: '255,210,190',
+    proj: { sheet: 'star-gold', size: .36, trail: 'spark-crimson', spin: .05 },
+    sigil: { sheet: 'chain-steel', size: 1.7, alpha: .35, vrot: .0008 },
+    hit: (stage, scene, P, V, k, quiet) => {
+      for (let i = 0; i < n(scene, 6, 4); i++) { const a = i / 6 * Math.PI * 2 + .3, L = V * 1.3 * k; stage.spawn({ sheet: 'chain-steel', x: P.x + Math.cos(a) * L / 2, y: P.y + Math.sin(a) * L / 2, size: L * .2, size1: L, rot: a, life: 260, delay: i * 25, alpha: 1, fadeIn: .02, fadeOut: .35, ease: 'out' }); }
+      stage.spawn({ sheet: 'star-gold', x: P.x, y: P.y, size: V * 2.2 * k, size1: V * .9 * k, rot: .5, vrot: .01, life: 200, delay: 160, alpha: 1, fadeIn: .1, fadeOut: .2, ease: 'in' });
+      swing(stage, 'swing-crimson', P, V, k * 1.2, -.8, 300);
+      swing(stage, 'swing-crimson', P, V, k * 1.2, 2.3, 360);
+      stage.spawn({ sheet: 'reticle-crimson', x: P.x, y: P.y, size: V * 1.1 * k, size1: V * 1.6 * k, life: 400, delay: 300, alpha: .9, fadeIn: .01, fadeOut: .5 });
+      flare(stage, 'flare-crimson', P, V, k, .6, 2.4, 260, 1, 300);
+      radial(stage, n(scene, 6, 3), (a) => ({ sheet: 'smoke-char', x: P.x, y: P.y, size: V * .5 * k, size1: V * 1.1 * k, vx: Math.cos(a) * .15, vy: Math.sin(a) * .1, rot: rand(0, 6.28), life: 800, delay: 300, alpha: .6, fadeIn: .02, fadeOut: .5 }));
+      burstSparks(stage, scene, P, 'spark-crimson', 16, .9 * k, { delay: 300 });
+      sfx(scene, quiet, SFX('combat-hit-6-9.wav'), 64, .8);
+      if (!quiet) scene.sound(VENDOR('kenney/impact/impact_metal_medium_000.ogg'), 46, 0, 6, 1.3);
+    },
+  },
+  /** 엄청난 현상수배서: WANTED 종이가 '탁' 박히고 바람에 종잇조각이 흩날림 */
+  poster: {
+    sheets: ['poster-wanted', 'streak-pale', 'dust-pale', 'twinkle-gold', 'page-pale'],
+    flash: '255,236,200',
+    proj: { sheet: 'poster-wanted', size: .4, trail: 'streak-pale', spin: .025, trailSize: .3 },
+    sigil: { sheet: 'poster-wanted', size: 1.1, alpha: .28, vrot: .0003 },
+    hit: (stage, scene, P, V, k, quiet) => {
+      stage.spawn({ sheet: 'poster-wanted', x: P.x, y: P.y, size: V * 2.4 * k, size1: V * 1.25 * k, rot: -.12, life: 160, alpha: 1, fadeIn: .2, fadeOut: .05, ease: 'in' });
+      stage.spawn({ sheet: 'poster-wanted', x: P.x, y: P.y, size: V * 1.25 * k, rot: -.12, vrot: .0005, life: 700, delay: 160, alpha: 1, fadeIn: .01, fadeOut: .4 });
+      stage.spawn({ sheet: 'dust-pale', x: P.x, y: P.y, size: V * 1 * k, size1: V * 2.6 * k, life: 600, delay: 160, alpha: .5, frame: 'life', ease: 'out' });
+      for (let i = 0; i < n(scene, 10, 5); i++) stage.spawn({ sheet: 'page-pale', frame: i % 4, x: P.x + rand(-.4, .4) * V, y: P.y + rand(-.4, .4) * V, size: V * rand(.12, .2) * k, vx: rand(.25, .55) * k, vy: rand(-.25, .05), ay: .0004, vrot: rand(-.04, .04), life: rand(800, 1100), delay: 170, alpha: 1, fadeIn: .02, fadeOut: .6, ease: 'linear' });
+      for (let i = 0; i < n(scene, 8, 4); i++) { const y = P.y + rand(-.7, .7) * V * k; stage.spawn({ sheet: 'streak-pale', x: P.x - V * k, y, size: V * rand(.8, 1.2) * k, vx: V * 2.2 * k / 300, life: 300, delay: 160 + i * 25, alpha: .7, fadeIn: .1, fadeOut: .4, ease: 'linear' }); }
+      flare(stage, 'twinkle-gold', { x: P.x + V * .3 * k, y: P.y - V * .45 * k }, V, k, .2, .9, 420, 1, 300);
+      sfx(scene, quiet, VENDOR('kenney/impact/impact_wood_heavy_000.ogg'), 62, 1.1);
+      if (!quiet) scene.sound(SYN('dodge-whoosh.mp3'), 44, 160, 6, .8);
+    },
+  },
+  /** 프로젝트 P(피니셔): 실험 수조 유리가 산산조각 + 붉은 경보 */
+  lab: {
+    sheets: ['glass-shard', 'plume-blood', 'flare-crimson', 'ring-blood', 'spark-crimson', 'streak-pale'],
+    flash: '255,200,190',
+    proj: { sheet: 'glass-shard', size: .3, trail: 'spark-crimson', spin: .04, frame: 1 },
+    sigil: { sheet: 'ring-blood', size: 1.6, alpha: .45, vrot: .002 },
+    hit: (stage, scene, P, V, k, quiet) => {
+      radial(stage, n(scene, 18, 9), (a, i) => ({ sheet: 'glass-shard', frame: i % 4, x: P.x, y: P.y, size: V * rand(.14, .3) * k, vx: Math.cos(a) * rand(.4, .8) * k, vy: Math.sin(a) * rand(.4, .8) * k - .1, ay: .002, vrot: rand(-.04, .04), rot: rand(0, 6.28), life: rand(600, 900), alpha: .95, fadeIn: .01, fadeOut: .6, ease: 'linear' }));
+      stage.spawn({ sheet: 'plume-blood', x: P.x, y: P.y + V * .45, size: V * 1.2 * k, size1: V * 2.6 * k, sy: .5, life: 800, alpha: .8, frame: 'life', ease: 'out' });
+      for (let i = 0; i < 3; i++) flare(stage, 'flare-crimson', P, V, k, .4, 2.2 + i * .4, 160, .9, i * 160);
+      ring(stage, 'ring-blood', P, V, k, 1, 2.8, 600, .7);
+      burstSparks(stage, scene, P, 'spark-crimson', 14, .8 * k);
+      sfx(scene, quiet, SFX('champion-glass-shatter.wav'), 62);
+    },
+  },
+  /** 프로젝트 P(폭주): 바닥에서 검붉은 가시가 원을 그리며 솟고, 붉은 지직 줄 */
+  mutant: {
+    sheets: ['spikes-crimson', 'bone-ivory', 'flare-crimson', 'swing-crimson', 'spark-crimson', 'dust-pale'],
+    flash: '255,190,180',
+    proj: { sheet: 'swing-crimson', size: .9, trail: 'spark-crimson', frame: 'life' },
+    sigil: { sheet: 'spikes-crimson', size: 1.5, alpha: .42, dy: .35 },
+    hit: (stage, scene, P, V, k, quiet) => {
+      for (let i = 0; i < n(scene, 12, 6); i++) { const a = i / 12 * Math.PI * 2, r = V * .75 * k; stage.spawn({ sheet: 'spikes-crimson', x: P.x + Math.cos(a) * r, y: P.y + V * .3 + Math.sin(a) * r * .35, size: V * .5 * k, size1: V * .8 * k, life: 600, delay: i * 18, alpha: 1, fadeIn: .05, fadeOut: .5, ease: 'out' }); }
+      swing(stage, 'swing-crimson', P, V, k * 1.3, .4, 60);
+      swing(stage, 'swing-crimson', P, V, k * 1.1, 3.6, 130);
+      for (let i = 0; i < n(scene, 6, 3); i++) stage.spawn({ sheet: 'flare-crimson', x: P.x + rand(-.3, .3) * V, y: P.y + rand(-.9, .9) * V * k, size: V * .4, sx: 6 * k, sy: .07, life: 90, delay: 80 + i * 50, alpha: .9, fadeIn: .01, fadeOut: .5 });
+      radial(stage, n(scene, 8, 4), (a, i) => ({ sheet: 'bone-ivory', frame: i % 4, x: P.x, y: P.y, size: V * .14 * k, vx: Math.cos(a) * .5 * k, vy: Math.sin(a) * .5 * k - .1, ay: .002, vrot: .03, life: 700, alpha: 1, fadeIn: .01, fadeOut: .6 }));
+      burstSparks(stage, scene, P, 'spark-crimson', 16, .9 * k);
+      sfx(scene, quiet, VENDOR('hs-mixes/heartbeat.wav'), 60, 1.2);
+      if (!quiet) scene.sound(VENDOR('kenney/rpg/knife_slice.ogg'), 50, 60, 6, .6);
+    },
+  },
+  /** 룬스달라이트 군주 루나: 바닥에서 금빛 결정 기둥이 솟고 금빛 번개 */
+  runestone: {
+    sheets: ['crystal-gold', 'spikes-gold', 'bolt-gold', 'flare-gold', 'spark-gold', 'halo-rays-gold'],
+    flash: '255,240,200',
+    proj: { sheet: 'crystal-gold', size: .36, trail: 'spark-gold', spin: .03 },
+    sigil: { sheet: 'crystal-gold', size: 1.2, alpha: .4, vrot: .0006 },
+    hit: (stage, scene, P, V, k, quiet) => {
+      for (let i = 0; i < n(scene, 9, 5); i++) { const a = -Math.PI / 2 + (i - 4) * .3; stage.spawn({ sheet: 'crystal-gold', x: P.x + Math.cos(a) * V * .7 * k, y: P.y + V * .35 + Math.sin(a) * V * .1, size: V * rand(.5, .8) * k, size1: V * rand(.7, 1) * k, rot: (i - 4) * .14, vy: -.06, life: 700, delay: i * 25, alpha: 1, fadeIn: .05, fadeOut: .5, ease: 'out' }); }
+      stage.spawn({ sheet: 'spikes-gold', x: P.x, y: P.y + V * .1, size: V * 1.2 * k, size1: V * 1.6 * k, life: 560, alpha: 1, fadeIn: .05, fadeOut: .5, ease: 'out' });
+      for (let i = 0; i < 2; i++) stage.spawn({ sheet: 'bolt-gold', x: P.x + (i ? .25 : -.25) * V, y: P.y - V * 1.1 * k, size: V * .4 * k, sy: V * 3 * k / (V * .4 * k * 4), sx: i ? -1 : 1, life: 180, delay: 120 + i * 60, alpha: 1, fadeIn: .01, fadeOut: .5 });
+      stage.spawn({ sheet: 'halo-rays-gold', x: P.x, y: P.y, size: V * .8 * k, size1: V * 2.6 * k, vrot: .004, life: 600, delay: 100, alpha: .8, fadeIn: .01, fadeOut: .5, ease: 'out' });
+      flare(stage, 'flare-gold', P, V, k, .6, 2.4, 280, 1, 100);
+      burstSparks(stage, scene, P, 'spark-gold', 16, .8 * k);
+      sfx(scene, quiet, VENDOR('kenney/interface/glass_001.wav'), 52, .7);
+      if (!quiet) scene.sound(VENDOR('kenney/scifi/explosion_crunch_000.ogg'), 50, 120, 6, .8);
+    },
+  },
+  /** 다이아몬드 군주 루나: 얼음빛 다이아 결정이 사방으로 박히고 차가운 섬광 */
+  diamond: {
+    sheets: ['crystal-ice', 'spikes-ice', 'glass-shard', 'flare-cyan', 'spark-steel'],
+    flash: '220,244,255',
+    proj: { sheet: 'crystal-ice', size: .36, trail: 'spark-steel', spin: .04 },
+    sigil: { sheet: 'crystal-ice', size: 1.2, alpha: .42, vrot: -.0006 },
+    hit: (stage, scene, P, V, k, quiet) => {
+      radial(stage, n(scene, 12, 6), (a) => ({ sheet: 'crystal-ice', x: P.x + Math.cos(a) * V * .2, y: P.y + Math.sin(a) * V * .2, size: V * rand(.3, .5) * k, rot: a + Math.PI / 2, vx: Math.cos(a) * .45 * k, vy: Math.sin(a) * .45 * k, drag: .008, life: 760, alpha: 1, fadeIn: .02, fadeOut: .55 }));
+      stage.spawn({ sheet: 'spikes-ice', x: P.x, y: P.y + V * .15, size: V * 1.1 * k, size1: V * 1.5 * k, life: 560, alpha: 1, fadeIn: .05, fadeOut: .5, ease: 'out' });
+      radial(stage, n(scene, 10, 5), (a, i) => ({ sheet: 'glass-shard', frame: i % 4, x: P.x, y: P.y, size: V * .14 * k, vx: Math.cos(a) * .6 * k, vy: Math.sin(a) * .6 * k, ay: .0015, vrot: .04, life: 600, alpha: .9, fadeIn: .01, fadeOut: .6 }));
+      flare(stage, 'flare-cyan', P, V, k, .6, 2.6, 280);
+      burstSparks(stage, scene, P, 'spark-steel', 14, .8 * k);
+      sfx(scene, quiet, VENDOR('kenney/interface/glass_001.wav'), 56, .9);
+    },
+  },
+  /** 관찰자 리베라: 금빛 눈이 '번쩍' 뜨이고, 평행세계 고리가 겹겹이 열림 */
+  observer: {
+    sheets: ['eye-gold', 'ring-steel', 'gear-steel', 'twinkle-gold', 'flare-gold'],
+    flash: '255,240,210',
+    proj: { sheet: 'eye-gold', size: .5, trail: 'twinkle-gold', trailSize: .12 },
+    sigil: { sheet: 'eye-gold', size: 1, alpha: .4, dy: -.3 },
+    hit: (stage, scene, P, V, k, quiet) => {
+      stage.spawn({ sheet: 'eye-gold', x: P.x, y: P.y, size: V * 1.8 * k, sy: .05, life: 90, alpha: 1, fadeIn: .3, fadeOut: .01 });
+      stage.spawn({ sheet: 'eye-gold', x: P.x, y: P.y, size: V * 1.8 * k, size1: V * 2.1 * k, life: 640, delay: 90, alpha: 1, fadeIn: .01, fadeOut: .55 });
+      for (let i = 0; i < 4; i++) ring(stage, 'ring-steel', P, V, k, .6 + i * .3, 2 + i * .6, 560, .7 - i * .12, { delay: 90 + i * 70, flat: i % 2 ? .4 : 1 });
+      for (const [s, vr] of [[1, .008], [.6, -.012]] as const) stage.spawn({ sheet: 'gear-steel', x: P.x + (s === 1 ? -.35 : .4) * V * k, y: P.y + (s === 1 ? .2 : -.25) * V * k, size: V * s * k, vrot: vr, life: 700, delay: 90, alpha: .5, fadeIn: .05, fadeOut: .5 });
+      for (let i = 0; i < 4; i++) flare(stage, 'twinkle-gold', { x: P.x + rand(-.8, .8) * V * k, y: P.y + rand(-.7, .5) * V * k }, V, k, .1, .5, 400, 1, 150 + i * 60);
+      flare(stage, 'flare-gold', P, V, k, .3, 1.6, 220, .9, 90);
+      sfx(scene, quiet, VENDOR('kenney/scifi/force_field_000.ogg'), 50, 1.1);
+    },
+  },
+  /** 스타라: 분홍 조명이 교차하고 하트·색종이가 쏟아지는 무대 */
+  idol: {
+    sheets: ['spot-pink', 'heart-pink', 'confetti', 'star-gold', 'twinkle-gold'],
+    flash: '255,220,240',
+    proj: { sheet: 'heart-pink', size: .36, trail: 'twinkle-gold', trailSize: .12 },
+    sigil: { sheet: 'heart-pink', size: .9, alpha: .35 },
+    hit: (stage, scene, P, V, k, quiet) => {
+      for (const s of [-1, 1]) stage.spawn({ sheet: 'spot-pink', x: P.x + s * V * .6 * k, y: P.y - V * .6 * k, size: V * 2.2 * k, rot: s * -.45, life: 900, alpha: .9, fadeIn: .05, fadeOut: .5 });
+      stage.spawn({ sheet: 'heart-pink', x: P.x, y: P.y, size: V * .4 * k, size1: V * 1.6 * k, life: 500, alpha: 1, fadeIn: .02, fadeOut: .5, ease: 'out' });
+      radial(stage, n(scene, 10, 5), (a) => ({ sheet: 'heart-pink', x: P.x, y: P.y, size: V * rand(.14, .24) * k, vx: Math.cos(a) * .4 * k, vy: Math.sin(a) * .4 * k - .1, drag: .004, vrot: rand(-.02, .02), life: 800, alpha: 1, fadeIn: .01, fadeOut: .5 }));
+      for (let i = 0; i < n(scene, 30, 14); i++) stage.spawn({ sheet: 'confetti', frame: i % 6, x: P.x + rand(-1.2, 1.2) * V * k, y: P.y - V * rand(.8, 1.5) * k, size: V * rand(.08, .13), sy: rand(.5, 1), vx: rand(-.05, .05), vy: rand(.12, .25), vrot: rand(-.05, .05), life: rand(900, 1300), delay: rand(0, 250), alpha: 1, fadeIn: .02, fadeOut: .3, ease: 'linear' });
+      for (let i = 0; i < 5; i++) flare(stage, 'twinkle-gold', { x: P.x + rand(-.9, .9) * V * k, y: P.y + rand(-.8, .4) * V * k }, V, k, .1, .55, 420, 1, 100 + i * 60);
+      sfx(scene, quiet, SYN('crowd-cheer.mp3'), 40);
+      if (!quiet) scene.sound(VENDOR('kenney/interface/bong_001.wav'), 44, 0, 6, 1.5);
+    },
+  },
+  /** 아르겐튬 발테리우스: 은빛 결정 기둥이 둘러서고 은빛 후광 + 붉은 망토 베기 */
+  argent: {
+    sheets: ['crystal-silver', 'swing-crimson', 'flare-pale', 'ring-steel', 'spark-steel', 'halo-rays-gold'],
+    flash: '240,244,250',
+    proj: { sheet: 'crystal-silver', size: .36, trail: 'spark-steel', spin: .03 },
+    sigil: { sheet: 'crystal-silver', size: 1.2, alpha: .4, vrot: .0005 },
+    hit: (stage, scene, P, V, k, quiet) => {
+      for (let i = 0; i < n(scene, 6, 4); i++) { const a = i / 6 * Math.PI * 2; stage.spawn({ sheet: 'crystal-silver', x: P.x + Math.cos(a) * V * .8 * k, y: P.y + V * .2 + Math.sin(a) * V * .3 * k, size: V * .55 * k, size1: V * .8 * k, life: 800, delay: i * 30, alpha: 1, fadeIn: .05, fadeOut: .5, ease: 'out' }); }
+      swing(stage, 'swing-crimson', P, V, k * 1.3, Math.PI / 2 + .3, 60, .85);
+      ring(stage, 'ring-steel', { x: P.x, y: P.y + V * .45 }, V, k, 1, 2.8, 700, .85, { flat: .34 });
+      flare(stage, 'flare-pale', P, V, k, .6, 2.4, 280);
+      burstSparks(stage, scene, P, 'spark-steel', 14, .7 * k);
+      sfx(scene, quiet, VENDOR('kenney/impact/impact_metal_medium_000.ogg'), 58, .7);
+    },
+  },
+  /** 지휘관 예거: 검붉은 군기가 꽂히고 행진 먼지 세 줄 + 경례 섬광 */
+  command: {
+    sheets: ['flag-crimson', 'dust-pale', 'flare-gold', 'spark-gold', 'ring-pale'],
+    flash: '255,230,200',
+    proj: { sheet: 'flare-gold', size: .3, trail: 'spark-gold' },
+    sigil: { sheet: 'flag-crimson', size: 1.2, alpha: .4, frame: 1 },
+    hit: (stage, scene, P, V, k, quiet) => {
+      stage.spawn({ sheet: 'flag-crimson', frame: 'life', x: P.x + V * .1, y: P.y - V * 1.3 * k, size: V * 1.4 * k, vy: V * 1.1 * k / 140, life: 140, alpha: 1, fadeIn: .1, fadeOut: .01, ease: 'linear' });
+      stage.spawn({ sheet: 'flag-crimson', frame: 'life', x: P.x + V * .1, y: P.y - V * .2 * k, size: V * 1.4 * k, life: 900, delay: 140, alpha: 1, fadeIn: .01, fadeOut: .4 });
+      for (let i = 0; i < 3; i++) stage.spawn({ sheet: 'dust-pale', x: P.x + (i - 1) * V * .55 * k, y: P.y + V * .55, size: V * .7 * k, size1: V * 1.6 * k, sy: .4, life: 600, delay: 140 + i * 110, alpha: .6, frame: 'life', ease: 'out' });
+      ring(stage, 'ring-pale', { x: P.x, y: P.y + V * .5 }, V, k, 1, 2.6, 520, .35, { delay: 140, sy: .34 });
+      flare(stage, 'flare-gold', { x: P.x + V * .1, y: P.y - V * .35 * k }, V, k, .3, 1.6, 240, 1, 140);
+      burstSparks(stage, scene, { x: P.x, y: P.y + V * .3 }, 'spark-gold', 12, .7 * k, { delay: 140 });
+      if (!quiet) { scene.sound(VENDOR('kenney/impact/impact_wood_heavy_000.ogg'), 60, 140, 7); for (let i = 0; i < 3; i++) scene.sound(SFX('impact-heavy.wav'), 36, 140 + i * 110, 6, 1.4); }
+    },
+  },
+  /** ??? ?? ???: 보랏빛 공허가 모든 것을 빨아들이고 보라 결정이 맴돔 */
+  void: {
+    sheets: ['swirl-violet', 'crystal-violet', 'smoke-ink', 'shock-violet', 'spark-neon', 'flare-neon'],
+    flash: '220,200,255',
+    proj: { sheet: 'crystal-violet', size: .36, trail: 'smoke-ink', spin: .03, trailSize: .25 },
+    sigil: { sheet: 'swirl-violet', size: 1.7, alpha: .5, vrot: -.004 },
+    hit: (stage, scene, P, V, k, quiet) => {
+      stage.spawn({ sheet: 'swirl-violet', x: P.x, y: P.y, size: V * 3 * k, size1: V * .3 * k, vrot: -.03, life: 600, alpha: 1, fadeIn: .02, fadeOut: .3, ease: 'in' });
+      stage.spawn({ sheet: 'smoke-ink', x: P.x, y: P.y, size: V * 2.4 * k, size1: V * .6 * k, rot: rand(0, 6.28), life: 600, alpha: .9, fadeIn: .05, fadeOut: .3, ease: 'in' });
+      radial(stage, n(scene, 10, 5), (a) => ({ sheet: 'crystal-violet', x: P.x + Math.cos(a) * V * 1.3 * k, y: P.y + Math.sin(a) * V * 1 * k, size: V * .3 * k, rot: a, vx: -Math.cos(a) * V * 1.3 * k / 600, vy: -Math.sin(a) * V * k / 600, vrot: .03, life: 600, alpha: 1, fadeIn: .1, fadeOut: .2, ease: 'linear' }));
+      ring(stage, 'shock-violet', P, V, k, 3, .2, 560, .7);
+      flare(stage, 'flare-neon', P, V, k, .2, 2.4, 260, .8, 560);
+      sfx(scene, quiet, VENDOR('kenney/scifi/force_field_000.ogg'), 56, .5);
+    },
+  },
+  /** 디 어쏘리티 조킹루이지: 초록 글자 띠가 흘러 들어와 복제되고 룬 고리 */
+  authority: {
+    sheets: ['glyph-green', 'rune-green', 'twinkle-gold', 'flare-green'],
+    flash: '220,250,210',
+    proj: { sheet: 'glyph-green', size: .9, trail: 'twinkle-gold', trailSize: .1 },
+    sigil: { sheet: 'rune-green', size: 1.6, alpha: .5, vrot: .0012 },
+    hit: (stage, scene, P, V, k, quiet) => {
+      stage.spawn({ sheet: 'rune-green', x: P.x, y: P.y, size: V * .6 * k, size1: V * 2.2 * k, vrot: .008, life: 700, alpha: 1, fadeIn: .02, fadeOut: .5, ease: 'out' });
+      for (let i = 0; i < n(scene, 8, 4); i++) { const a = i / 8 * Math.PI * 2, r = V * 1.2 * k; stage.spawn({ sheet: 'glyph-green', x: P.x + Math.cos(a) * r, y: P.y + Math.sin(a) * r * .8, size: V * 1 * k, rot: a, vx: -Math.cos(a) * r / 420, vy: -Math.sin(a) * r * .8 / 420, life: 420, delay: i * 20, alpha: 1, fadeIn: .1, fadeOut: .3, ease: 'linear' }); }
+      flare(stage, 'flare-green', P, V, k, .4, 2, 240, .9, 380);
+      for (let i = 0; i < 4; i++) flare(stage, 'twinkle-gold', { x: P.x + rand(-.6, .6) * V * k, y: P.y + rand(-.6, .4) * V * k }, V, k, .1, .5, 400, 1, 400 + i * 50);
+      sfx(scene, quiet, VENDOR('hs-mixes/card-draw.wav'), 52, 1.4);
+      if (!quiet) scene.sound(VENDOR('kenney/interface/glass_001.wav'), 40, 380, 6, 1.1);
+    },
+  },
+  /** 최후의 조킹루이지: 검붉은 초승달 베기가 빙 둘러 휘몰아치고 불길 */
+  rage: {
+    sheets: ['swing-crimson', 'fire-crimson', 'ring-blood', 'flare-crimson', 'spark-crimson'],
+    flash: '255,190,180',
+    proj: { sheet: 'swing-crimson', size: 1, trail: 'spark-crimson', frame: 'life', spin: .03 },
+    sigil: { sheet: 'swing-crimson', size: 1.8, alpha: .42, vrot: .003, frame: 9 },
+    hit: (stage, scene, P, V, k, quiet) => {
+      for (let i = 0; i < 4; i++) swing(stage, 'swing-crimson', P, V, k * (1.5 - i * .1), i * Math.PI / 2, i * 50, 1, 260);
+      for (const s of [-1, 1]) for (let i = 0; i < n(scene, 3, 2); i++) stage.spawn({ sheet: 'fire-crimson', x: P.x + s * V * .4, y: P.y + rand(-.3, .3) * V, size: V * rand(.9, 1.2) * k, sx: -s, vx: s * .25, life: 520, delay: 120 + i * 50, alpha: .9, frame: 'life', fadeIn: .02, fadeOut: .5 });
+      ring(stage, 'ring-blood', { x: P.x, y: P.y + V * .5 }, V, k, 1.2, 3, 620, .8, { sy: .36, delay: 120 });
+      flare(stage, 'flare-crimson', P, V, k, .6, 2.6, 280, 1, 120);
+      burstSparks(stage, scene, P, 'spark-crimson', 18, 1 * k, { delay: 120 });
+      sfx(scene, quiet, SYN('dodge-whoosh.mp3'), 60, .7);
+      if (!quiet) scene.sound(SFX('impact-very-heavy.wav'), 58, 120, 7, .9);
+    },
+  },
+  /** 프로젝트 P(선수): 금빛 십자 + 검붉은 큰 낫이 반원으로 휩씀 */
+  scythe: {
+    sheets: ['swing-crimson', 'swing-gold', 'spikes-gold', 'twinkle-gold', 'spark-crimson', 'flare-gold'],
+    flash: '255,220,200',
+    proj: { sheet: 'swing-gold', size: .9, trail: 'spark-crimson', frame: 'life', spin: .04 },
+    sigil: { sheet: 'swing-gold', size: 1.8, alpha: .38, vrot: -.002, frame: 9 },
+    hit: (stage, scene, P, V, k, quiet) => {
+      swing(stage, 'swing-crimson', P, V, k * 1.6, -2.2, 0, 1, 340);
+      swing(stage, 'swing-gold', P, V, k * 1.3, -2.2, 60, .9, 340);
+      stage.spawn({ sheet: 'spikes-gold', x: P.x, y: P.y + V * .2, size: V * .9 * k, size1: V * 1.2 * k, life: 500, delay: 200, alpha: .9, fadeIn: .05, fadeOut: .5, ease: 'out' });
+      for (let i = 0; i < 4; i++) flare(stage, 'twinkle-gold', { x: P.x + (i - 1.5) * V * .4 * k, y: P.y - V * .5 * k }, V, k, .3, 1, 420, 1, 200 + i * 40);
+      flare(stage, 'flare-gold', P, V, k, .5, 2.2, 260, 1, 200);
+      burstSparks(stage, scene, P, 'spark-crimson', 16, .9 * k, { delay: 200 });
+      sfx(scene, quiet, VENDOR('kenney/rpg/knife_slice.ogg'), 64, .5);
+    },
+  },
+  /** 프로젝트 P(탈피): 껍질이 쩍 갈라져 뼈 조각이 튀고 검붉은 발톱 */
+  molt: {
+    sheets: ['bone-ivory', 'claw-ember', 'fire-crimson', 'thunder-blood', 'spark-crimson', 'flare-crimson'],
+    flash: '255,200,190',
+    proj: { sheet: 'bone-ivory', size: .3, trail: 'spark-crimson', spin: .05, frame: 1 },
+    sigil: { sheet: 'bone-ivory', size: .9, alpha: .35, vrot: .001, frame: 0 },
+    hit: (stage, scene, P, V, k, quiet) => {
+      for (let i = 0; i < n(scene, 4, 2); i++) { const a = rand(0, 6.28), L = V * rand(.8, 1.2) * k; stage.spawn({ sheet: 'thunder-blood', x: P.x + Math.cos(a) * L / 2, y: P.y + Math.sin(a) * L / 2, size: V * .26, sy: L / (V * .26 * 8), rot: a + Math.PI / 2, life: 160, delay: i * 40, alpha: 1, fadeIn: .01, fadeOut: .4 }); }
+      radial(stage, n(scene, 16, 8), (a, i) => ({ sheet: 'bone-ivory', frame: i % 4, x: P.x, y: P.y, size: V * rand(.16, .28) * k, vx: Math.cos(a) * rand(.45, .75) * k, vy: Math.sin(a) * rand(.45, .75) * k - .12, ay: .0022, vrot: rand(-.04, .04), rot: rand(0, 6.28), life: rand(650, 900), delay: 140, alpha: 1, fadeIn: .01, fadeOut: .6, ease: 'linear' }));
+      for (let i = 0; i < 3; i++) stage.spawn({ sheet: 'claw-ember', x: P.x + (i - 1) * V * .25 * k, y: P.y, size: V * 1.5 * k, sy: 1.3, rot: .9, life: 300, delay: 160 + i * 35, alpha: 1, fadeIn: .02, fadeOut: .5 });
+      flare(stage, 'flare-crimson', P, V, k, .5, 2.2, 240, 1, 140);
+      burstSparks(stage, scene, P, 'spark-crimson', 14, .8 * k, { delay: 140 });
+      sfx(scene, quiet, SFX('champion-glass-shatter.wav'), 50, .8);
     },
   },
 } satisfies Record<string, Style>;

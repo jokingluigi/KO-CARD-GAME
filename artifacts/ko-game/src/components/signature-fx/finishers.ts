@@ -14,7 +14,7 @@ import { styleSheets, type StyleName } from './styles';
  */
 export type Finisher = { sheets: SheetKey[]; run: (ctx: SigCtx) => number };
 /** 피니셔마다 '쾅' 모양(styles.ts) — 같은 빛 덩어리를 색만 바꿔 쓰지 않는다 */
-const FIN_STYLE: Record<string, StyleName> = { '대폭주': 'blood', '파괴의 강림': 'wings', '뇌진탕 펀치': 'punch', '라 토마티나': 'tomato', '라스트 서퍼': 'wave', '세븐 스타 래리어트': 'star', '어셈블!!!': 'lucha', '엘리트 호출': 'gear', '궁극의 언데드': 'souls', '마지막 희망': 'holy', '보디가드 호출': 'shades', '흉내내기': 'joker' };
+const FIN_STYLE: Record<string, StyleName> = { '대폭주': 'blood', '파괴의 강림': 'wings', '뇌진탕 펀치': 'punch', '라 토마티나': 'tomato', '라스트 서퍼': 'wave', '세븐 스타 래리어트': 'star', '어셈블!!!': 'lucha', '엘리트 호출': 'gear', '궁극의 언데드': 'souls', '마지막 희망': 'holy', '보디가드 호출': 'shades', '흉내내기': 'joker', '전설의 드래곤': 'dragon', '프로젝트 P': 'lab' };
 /** 피니셔 이름 → '쾅'에 쓰는 그림(미리 받기) */
 export const finisherBooms = (name: string): SheetKey[] => styleSheets(FIN_STYLE[name] ?? 'star');
 type P = { x: number; y: number };
@@ -44,6 +44,49 @@ const unit = (ctx: SigCtx) => Math.min(110, Math.max(70, ctx.slot.width * .55));
 const boxesOf = (ctx: SigCtx, list: string[]) => list.map((id) => ctx.rectOf(id)).filter((b): b is Box => Boolean(b));
 
 export const FINISHERS: Record<string, Finisher> = {
+  // 5차(2026-12-20) 전설의 드래곤 — 판 위를 검붉은 용의 숨결이 한 번 쓸고 지나간 뒤, 소환 자리에서 뼈 용이 내려앉음(본모습 자체 연출로 이어짐)
+  '전설의 드래곤': {
+    sheets: ['fire-crimson', 'bone-ivory', 'speedlines', 'thunder-blood'],
+    run: (ctx) => {
+      const { scene, slot } = ctx, U = unit(ctx), spots = entered(ctx);
+      const rows = [...document.querySelectorAll('.ko-opponent-board-row .ko-board-slot, .ko-player-board-row .ko-board-slot')].map((n) => n.getBoundingClientRect()).filter((r) => r.width);
+      const area = rows.length ? rows.map((r) => ({ left: r.left, top: r.top, width: r.width, height: r.height })) : [slot];
+      const stage = scene.vfx('fin', around([slot, ...area, ...spots], U));
+      const L = Math.min(...area.map((b) => b.left)), R = Math.max(...area.map((b) => b.left + b.width));
+      const Y = area.reduce((a, b) => a + b.top + b.height / 2, 0) / area.length;
+      stage.spawn({ sheet: 'speedlines', x: (L + R) / 2, y: Y, size: (R - L) * 1.4, size1: (R - L) * 1.1, life: 700, alpha: .5, fadeIn: .1, fadeOut: .4, ease: 'in' });
+      // 숨결: 왼쪽 위에서 오른쪽으로 쓸고 지나감
+      for (let i = 0; i < (scene.low ? 10 : 22); i++) scene.later(() => { const x = L + (R - L) * (i / 21); stage.spawn({ sheet: 'fire-crimson', x, y: Y + rand(-.6, .6) * U, size: U * rand(1.6, 2.2), rot: Math.PI / 2 + rand(-.3, .3), vy: .05, life: 420, alpha: 1, frame: 'life', fadeIn: .02, fadeOut: .4 }); }, 120 + i * 22);
+      scene.later(() => { for (let i = 0; i < (scene.low ? 4 : 7); i++) { const a = rand(0, 6.28), Lb = U * rand(1.6, 2.4); stage.spawn({ sheet: 'thunder-blood', x: (L + R) / 2 + Math.cos(a) * Lb, y: Y + Math.sin(a) * Lb * .5, size: U * .4, sy: Lb / (U * .4 * 8), rot: a + Math.PI / 2, life: 160, delay: i * 40, alpha: 1, fadeIn: .01, fadeOut: .4 }); } }, 300);
+      scene.sound(VENDOR('fx-sfx/fire-impact.mp3'), 70, 120, 7, .6);
+      scene.sound(SYN('crowd-roar.mp3'), 44, 100, 6, .7);
+      screenFlash(scene, 600, '255,180,160', .14, 120);
+      ctx.shake(12, (L + R) / 2, Y, 300);
+      const HIT = T(ctx, 640, 420);
+      spots.forEach((b) => scene.later(() => hitAt(stage, scene, 'dragon', center(b), b.width, 1.2, true), HIT));
+      scene.closeVfx(HIT + 1400);
+      return HIT;
+    },
+  },
+  // 5차 프로젝트 P(피니셔) — 경보가 울리고 판 위 모든 선수에게 수조 유리가 깨지듯 '기절·침묵', 그리고 폭주 소환
+  '프로젝트 P': {
+    sheets: ['glass-shard', 'ring-blood', 'flare-crimson', 'plume-blood'],
+    run: (ctx) => {
+      const { scene, slot } = ctx, U = unit(ctx), fx = readEffects(ctx), spots = entered(ctx);
+      const targets = boxesOf(ctx, [...ids(fx.debuff), ...ids(fx.granted)]);
+      const O = center(slot);
+      const stage = scene.vfx('fin', around([slot, ...targets, ...spots], U));
+      for (let i = 0; i < 3; i++) scene.later(() => { screenFlash(scene, 0, '255,60,50', .12, 120); stage.spawn({ sheet: 'ring-blood', x: O.x, y: O.y, size: U, size1: U * 6, life: 500, alpha: .7, frame: 'life' }); }, i * 220);
+      scene.sound(SYN('boss-siren.mp3'), 56, 0, 7);
+      const HIT = T(ctx, 700, 460);
+      targets.forEach((b, i) => scene.later(() => hitAt(stage, scene, 'lab', center(b), b.width, .8, i > 0), HIT + i * 35));
+      spots.forEach((b) => scene.later(() => hitAt(stage, scene, 'mutant', center(b), b.width, 1.1, true), HIT + 200));
+      scene.sound(SFX('champion-glass-shatter.wav'), 70, HIT, 8);
+      ctx.shake(12, O.x, O.y, HIT);
+      scene.closeVfx(HIT + 1300);
+      return HIT;
+    },
+  },
   // 29. 대폭주 — 검붉은 소용돌이가 대상을 삼키며 파괴
   '대폭주': {
     sheets: ['aura-blood', 'smoke-blood', 'glow-crimson', 'spark-crimson', 'blast-blood', 'shock-blood'],
@@ -69,7 +112,7 @@ export const FINISHERS: Record<string, Finisher> = {
           ctx.shake(12, B.x, B.y, 0);
         }, HIT);
       }
-      scene.sound(SFX('heartbeat.wav'), 60, 0, 7);
+      scene.sound(VENDOR('hs-mixes/heartbeat.wav'), 60, 0, 7);
       scene.sound(SFX('impact-very-heavy.wav'), 80, HIT, 8);
       screenFlash(scene, HIT, '255,190,180', .12, 100);
       scene.closeVfx(HIT + 1300);
@@ -218,7 +261,7 @@ export const FINISHERS: Record<string, Finisher> = {
           }
         }, HIT);
       }
-      scene.sound(SFX('card-destroy.wav'), 56, HIT, 7);
+      scene.sound(VENDOR('hs-mixes/card-destroy.wav'), 56, HIT, 7);
       scene.closeVfx(HIT + 1400);
       return HIT;
     },
@@ -366,8 +409,8 @@ export const FINISHERS: Record<string, Finisher> = {
           scene.later(() => fly(stage, { x: O.x + Math.cos(a0) * U, y: O.y + Math.sin(a0) * U * .4 }, { x: O.x + Math.cos(a1) * U, y: O.y + Math.sin(a1) * U * .4 }, SHUF / 6, { sheet: k === 1 ? 'glow-gold' : 'glow-neon', size: U * .5, alpha: .9, fadeOut: 1 }, 0), s * SHUF / 6);
         }
       }
-      scene.sound(SFX('card-draw.wav'), 40, 0, 6, 1.4);
-      scene.sound(SFX('card-draw.wav'), 40, SHUF * .5, 6, 1.5);
+      scene.sound(VENDOR('hs-mixes/card-draw.wav'), 40, 0, 6, 1.4);
+      scene.sound(VENDOR('hs-mixes/card-draw.wav'), 40, SHUF * .5, 6, 1.5);
       scene.later(() => { stage.spawn({ sheet: 'flare-gold', x: O.x, y: O.y, size: U, size1: U * 2.6, life: 360, alpha: .7, fadeIn: .01, fadeOut: .4 }); hitAt(stage, scene, 'joker', O, U, 1.2, true); radial(stage, 10, (a, i) => ({ sheet: 'spark-rainbow', frame: i % 6, x: O.x, y: O.y, size: 13, vx: Math.cos(a) * .4, vy: Math.sin(a) * .4, drag: .004, stretch: 1.5, life: 420, alpha: 1, fadeIn: .01, fadeOut: .5 })); if (hand) fly(stage, O, center(hand), HIT - SHUF, { sheet: 'card-gold', vrot: .02, size: U * .5, size1: U * .3, alpha: 1 }, -60); }, SHUF);
       scene.closeVfx(HIT + 1000);
       return HIT;
