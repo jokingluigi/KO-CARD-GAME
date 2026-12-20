@@ -69,6 +69,8 @@ export type { BoardSlot } from "../../../artifacts/ko-game/src/game/engine/board
 export type { AttackTarget } from "../../../artifacts/ko-game/src/game/engine/combat";
 export {
   cardRecordToDefinition,
+  resolveCardRecord,
+  type CardResolution,
   abilitiesFor,
   type PublishedCardRecord,
 } from "../../../artifacts/ko-game/src/game/cards/published-cards";

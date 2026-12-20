@@ -1,28 +1,28 @@
+import {localQaDatabaseUrls} from '../../../scripts/quality/local-native-db.mjs';
 /** Isolated PostgreSQL-compatible integration fixture. Never connects to production. */
 import assert from "node:assert/strict";
 import { test, after } from "node:test";
-import { PGlite } from "@electric-sql/pglite";
-import { drizzle } from "drizzle-orm/pglite";
-import { generateDrizzleJson, generateMigration } from "drizzle-kit/api";
 import { readFile, mkdir, writeFile } from "node:fs/promises";
 import { createHash, randomUUID } from "node:crypto";
 import { createRequire } from "node:module";
 import * as schema from "../src/schema";
 import { eq, sql } from "drizzle-orm";
 process.env.DATABASE_URL = "postgresql://unused:unused@127.0.0.1:1/unused";
-process.env.NODE_ENV = "development";
+process.env.NODE_ENV = process.env.KO_QUALITY_BROWSER === "1" ? "production" : "development";
 const useNative = process.env.KO_SHOP_DECKS_NATIVE === "1";
-const nativeName = "shop_decks_qa_" + process.pid;
 const { Pool } = await import("pg");
+const nativeUrls = localQaDatabaseUrls(process.env.KO_SHOP_DECKS_NATIVE_ADMIN_URL ?? 'postgresql://agent@127.0.0.1:55432/ko_cosmetics_qa',process.pid);
+const nativeName=nativeUrls.name;
 const nativeAdmin = useNative
   ? new Pool({
-      connectionString: "postgresql://agent@127.0.0.1:55432/ko_cosmetics_qa",
+      connectionString: nativeUrls.admin,
     })
   : null;
 if (nativeAdmin) await nativeAdmin.query("CREATE DATABASE " + nativeName);
+const pgliteModules = useNative ? null : await Promise.all([import("@electric-sql/pglite"),import("drizzle-orm/pglite")]);
 const native = useNative
   ? new Pool({
-      connectionString: "postgresql://agent@127.0.0.1:55432/" + nativeName,
+      connectionString: nativeUrls.database,
     })
   : null;
 const { drizzle: drizzlePg } = await import("drizzle-orm/node-postgres");
@@ -35,15 +35,16 @@ const pg: any = native
         await nativeAdmin!.end();
       },
     }
-  : new PGlite();
+  : new pgliteModules![0].PGlite();
 const database: any = native
   ? drizzlePg(native, { schema })
-  : drizzle(pg, { schema });
-for (const ddl of await generateMigration(
-  generateDrizzleJson({}),
-  generateDrizzleJson(schema),
-))
-  await pg.exec(ddl);
+  : pgliteModules![1].drizzle(pg, { schema });
+if (process.env.KO_QUALITY_BROWSER === '1') {
+  await pg.exec(await readFile('.local/quality/schema.sql','utf8'));
+} else {
+  const {generateDrizzleJson,generateMigration} = await import('drizzle-kit/api');
+  for (const ddl of await generateMigration(generateDrizzleJson({}),generateDrizzleJson(schema))) await pg.exec(ddl);
+}
 const migration = await readFile(
   new URL("../migrations/0054_shop_decks.sql", import.meta.url),
   "utf8",
@@ -128,6 +129,9 @@ root.get(
   },
 );
 const { default: app } = await import("../../../artifacts/api-server/src/app");
+root.get("/api/qa-decks/art.png", (_req: any, res: any) =>
+  res.type("png").send(png),
+);
 root.use(app);
 root.use((error: any, _req: any, res: any, _next: any) => {
   console.error("QA DATABASE ERROR", error.cause ?? error);
@@ -174,9 +178,13 @@ const png = await sharp({
 })
   .png()
   .toBuffer();
-root.get("/api/qa-decks/art.png", (_req: any, res: any) =>
-  res.type("png").send(png),
-);
+// 품질 검사는 실제 업로드와 같은 저장 형식·이미지 리사이즈 경로를 사용한다.
+function qualityImage(id: string) {
+  if (process.env.KO_QUALITY_BROWSER !== '1') return { imageUrl: origin + '/api/qa-decks/art.png' };
+  const key = 'uploads/card-images/quality-' + process.pid + '-' + id + '.png';
+  assets.set(key, png);
+  return { imageAssetId: '/objects/' + key, imageUrl: '/api/storage/objects/' + key };
+}
 const cards = Array.from({ length: 12 }, (_, i) => ({
   id: "deck-unit-" + i,
   name: "상점 검증 선수 " + i,
@@ -187,7 +195,7 @@ const cards = Array.from({ length: 12 }, (_, i) => ({
   text: "",
   rarity: i >= 9 ? "LEGENDARY" : i === 8 ? "EPIC" : "NORMAL",
   status: "PUBLISHED",
-  imageUrl: origin + "/api/qa-decks/art.png",
+  ...qualityImage("unit-" + i),
 }));
 await database.insert(schema.cardsTable).values(cards);
 await database.insert(schema.cardsTable).values([
@@ -233,7 +241,7 @@ await database.insert(schema.championsTable).values(
     abilityText: "효과 없음",
     abilityCost: 0,
     abilityEffects: {},
-    imageUrl: origin + "/api/qa-decks/art.png",
+    ...qualityImage(id),
   })),
 );
 const deck = cards
@@ -931,20 +939,26 @@ after(async () => {
   if (process.env.KO_SHOP_DECKS_BROWSER_MODE === "1") {
     await mkdir("qa-results/shop-decks", { recursive: true });
     await writeFile("qa-results/shop-decks/upload.png", png);
-    await writeFile(
-      "qa-results/shop-decks/fixture.json",
-      JSON.stringify({
-        origin,
-        cookies,
-        password,
-        productId: product.id,
-        purchasedDeckId,
-        deck,
-        cards,
-      }),
-    );
+    const fixture = { origin, cookies, password, productId: product.id, purchasedDeckId, deck, cards };
+    let stopMemory = () => {};
+    if (process.env.KO_QUALITY_BROWSER === "1") {
+      if (!process.send) throw new Error('품질 검사는 IPC 연결이 필요합니다.');
+      const onMemory = (message: unknown) => {
+        if ((message as { type?: string })?.type === 'quality-memory') process.send?.({type:'quality-memory',memory:process.memoryUsage()});
+      };
+      process.on('message', onMemory);
+      stopMemory = () => process.off('message', onMemory);
+      process.send({ type: 'quality-fixture', fixture });
+    } else {
+      await writeFile("qa-results/shop-decks/fixture.json", JSON.stringify(fixture));
+    }
     console.log("SHOP_DECKS_BROWSER_READY " + origin);
-    await new Promise<void>((resolve) => process.once("SIGTERM", resolve));
+    await new Promise<void>((resolve) => {
+      const stop = () => { stopMemory();process.off('message',onShutdown);process.off('SIGTERM',stop);resolve(); };
+      const onShutdown = (message: unknown) => { if((message as {type?:string})?.type === 'quality-shutdown')stop(); };
+      process.once('SIGTERM',stop);
+      if(process.env.KO_QUALITY_BROWSER === '1')process.on('message',onShutdown);
+    });
   }
   for (const socket of connections) socket.destroy();
   server.closeAllConnections();

@@ -83,7 +83,7 @@ import {
 } from "../lib/admin-effect-ai";
 import { dryRunCardEffect } from "../lib/effect-dry-run";
 import { createMechanismImplementationPrompt } from "../lib/mechanism-implementation-prompt";
-import { auditCardEffect } from "../lib/card-effect-audit";
+import { auditCardCatalog } from "../lib/card-effect-audit-service";
 import { getAuthenticatedUser } from "../lib/auth";
 import { compareAndAdvanceChampionVersion } from "../lib/champion-save-contract";
 import {
@@ -2938,19 +2938,13 @@ router.get("/cards", async (request, response): Promise<void> => {
 router.get("/cards/effect-audit", async (request, response): Promise<void> => {
   if (!requireAdmin(request, response)) return;
   try {
-    const cards = await db.select({
-      id: cardsTable.id,
-      text: cardsTable.text,
-      keywords: cardsTable.keywords,
-      effectId: cardsTable.effectId,
-      effectConfig: cardsTable.effectConfig,
-    }).from(cardsTable);
+    const cards = await db.select().from(cardsTable);
     const catalog = await cardReferenceCatalog();
     const tags = await availableCardTags();
-    const results = cards.map((card) => auditCardEffect(
-      card,
-      card.text.trim() ? analyzeForContext(card.text, undefined, catalog, tags) : undefined,
-    ));
+    const results = auditCardCatalog(cards.map(card => ({
+      ...card, createdAt: card.createdAt.toISOString(), updatedAt: card.updatedAt.toISOString(),
+    })) as import('@workspace/game-engine').PublishedCardRecord[],
+      text => analyzeForContext(text, undefined, catalog, tags));
     response.json({ results });
   } catch (error) {
     request.log.error({ error }, "Card effect audit failed");

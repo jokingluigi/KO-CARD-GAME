@@ -1,3 +1,4 @@
+import { verifyHostedQuality } from '../quality/hosted.mjs';
 import { spawnSync } from "node:child_process";
 import { pathToFileURL } from "node:url";
 export const RECOVERY_FLOOR = "ce5568d955171b32719b24cabb2c7937b8da165f";
@@ -106,6 +107,7 @@ if (
     const result = process.env.RENDER_GIT_COMMIT
       ? await verifyHostedRelease({ minimumCommit })
       : verifyRelease({ minimumCommit, fetchHistory: true });
+    if (process.env.RENDER_GIT_COMMIT) await verifyHostedQuality(result.revision);
     console.log(JSON.stringify(result));
   } catch (error) {
     console.error("PRODUCTION RELEASE BLOCKED: " + error.message);

@@ -1,0 +1,16 @@
+{
+  "note": "2026-12-20 컴파일 결과: JS gzip 1079456, 최대 묶음 288090, CSS gzip 191327 바이트. 10~15% 증가를 허용한 회귀 한도입니다. 브라우저 시간은 CI 하드웨어 변동 때문에 보고만 하며, 메모리·이미지 수·깨진 이미지는 아래 한도로 차단합니다. 실제 휴대폰 성능 보증이 아닙니다.",
+  "bundle": {
+    "jsGzipBytes": 1200000,
+    "largestJsGzipBytes": 325000,
+    "cssGzipBytes": 215000
+  },
+  "browser": {
+    "jsHeapUsedBytes": 100000000,
+    "retainedHeapGrowthBytes": 10000000,
+    "imageNodes": 160,
+    "imageRequests": 120,
+    "brokenImages": 0,
+    "imageErrors": 0
+  }
+}

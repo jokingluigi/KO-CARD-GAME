@@ -254,24 +254,48 @@ function normalizeAnywhereTargets<T>(value: T): T {
   return result as T;
 }
 
+export type CardResolution = {
+  definition: CardDefinition;
+  executionText: string;
+  path: Array<'live-text' | 'normalized-wording' | 'reviewed-wording' | 'reviewed-rule' | 'saved-text'>;
+};
+type ResolutionTrace = Omit<CardResolution, 'definition'>;
+
+/** 실제 게임과 점검 도구가 같은 경로를 사용한다. 일반 게임에서는 추적 배열을 만들지 않는다. */
+export function resolveCardRecord(card: PublishedCardRecord): CardResolution {
+  const trace: ResolutionTrace = { executionText: card.text, path: ['live-text'] };
+  return { definition: resolveDefinition(card, trace), ...trace };
+}
 export function cardRecordToDefinition(card: PublishedCardRecord): CardDefinition {
+  return resolveDefinition(card);
+}
+function resolveDefinition(card: PublishedCardRecord, trace?: ResolutionTrace): CardDefinition {
+  const fromText = (record: PublishedCardRecord) => {
+    if (trace) trace.executionText = record.text;
+    return cardRecordToDefinitionFromText(record);
+  };
   // 아군 전용으로 확정한 범위와 게임 내 설명을 함께 바꾼다. 운영 원본의 새 효과는 보존한다.
   const latestWording = reviewedDecember18Wording(card);
-  if (latestWording !== undefined && latestWording !== card.text) return cardRecordToDefinition({ ...card, text: latestWording });
+  if (latestWording !== undefined && latestWording !== card.text) {
+    trace?.path.push('normalized-wording');
+    return resolveDefinition({ ...card, text: latestWording }, trace);
+  }
   // 2026-12-17 글 통일: DB 글이 정리된 글이면, 정리 전 글로 '예전과 똑같은 길'(관리자 효과 글·검토 구현 등)을
   // 그대로 거쳐 효과를 만들고, 화면 글만 새 글로 바꾼다 → 효과는 한 글자도 안 바뀐다.
   const tidied = CARD_TEXT_REVISIONS_20261217[card.id];
   if (tidied && (card.text === tidied.to || tidied.also?.includes(card.text)) && tidied.from !== card.text) {
-    const definition = cardRecordToDefinition({ ...card, text: tidied.from });
+    trace?.path.push('reviewed-wording');
+    const definition = resolveDefinition({ ...card, text: tidied.from }, trace);
     return { ...definition, rulesText: card.text, ...('text' in definition ? { text: card.text } : {}) } as CardDefinition;
   }
   // An explicitly reviewed rule change supersedes an old implementation-text
   // snapshot. Unreviewed cosmetic rewordings retain the existing fallback below.
-  if (reviewedDecember2Abilities(card)) return cardRecordToDefinitionFromText(card);
+  if (reviewedDecember2Abilities(card)) { trace?.path.push('reviewed-rule'); return fromText(card); }
   const reviewed = reviewedWordingFor(card.id, card.text);
   if (reviewed !== undefined) {
     // Reworded for readability only: resolve effects from the reviewed wording, show the new one.
-    const definition = cardRecordToDefinitionFromText({ ...card, text: reviewed });
+    trace?.path.push('reviewed-wording');
+    const definition = fromText({ ...card, text: reviewed });
     return { ...definition, rulesText: card.text, ...('text' in definition ? { text: card.text } : {}) } as CardDefinition;
   }
   // An administrator reworded the card but kept its effects: they resolve from the wording saved in
@@ -280,10 +304,11 @@ export function cardRecordToDefinition(card: PublishedCardRecord): CardDefinitio
   if (typeof effectText === 'string' && effectText.trim() && effectText !== card.text) {
     // 효과 기준 글이 2026-11-20 표시용 개정 글이면, 그 개정이 원래 가리키던 검토된 글로 효과를 푼다.
     const source = reviewedWordingFor(card.id, effectText) ?? effectText;
-    const definition = cardRecordToDefinitionFromText({ ...card, text: source });
+    trace?.path.push('saved-text');
+    const definition = fromText({ ...card, text: source });
     return { ...definition, rulesText: card.text, ...('text' in definition ? { text: card.text } : {}) } as CardDefinition;
   }
-  return cardRecordToDefinitionFromText(card);
+  return fromText(card);
 }
 
 export function cardRecordToDefinitionFromText(card: PublishedCardRecord): CardDefinition {

@@ -1,3 +1,6 @@
+import { verifyHostedQuality } from '../quality/hosted.mjs';
+import { assertQualityEvidence, readQualityEvidence, sourceIdentity } from '../quality/evidence.mjs';
+import { liveCards, catalogFingerprint } from '../quality/catalog.mjs';
 import { productionSettings } from "./configuration.mjs";
 /** Explicit, fast-forward-only deployment. No database writes or main merge. */
 import { spawnSync } from "node:child_process";
@@ -42,6 +45,11 @@ export async function deploy(role, commit) {
   const sid = SERVICES[role];
   if (!sid) throw Error("Choose api or front.");
   verifyRelease({ revision: commit });
+  // 모든 Render 쓰기보다 먼저 현재 코드와 운영 콘텐츠에 묶인 실검사 결과를 확인한다.
+  assertQualityEvidence(readQualityEvidence(), sourceIdentity(), {
+    catalogFingerprint: catalogFingerprint(await liveCards()),
+  });
+  await verifyHostedQuality(commit);
   const remote = spawnSync(
     "git",
     ["ls-remote", "origin", "refs/heads/production"],

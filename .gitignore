@@ -51,3 +51,6 @@ Thumbs.db
 # Generated disposable sprite-preview deployment output
 /artifacts/api-server/dist-sprite-preview/
 /scripts/sprite-preview/schema.sql
+
+# 로컬 자동 검사의 생성물 (세션/임시 DB 정보는 공유하지 않음)
+/qa-results/
