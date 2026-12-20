@@ -73,6 +73,18 @@ async function user(id, width) {
   page.on("dialog", (d) => d.accept());
   page.on("websocket", (socket) => {
     const generation = ++x.generation;
+    socket.on("framesent", (frame) => {
+      try {
+        const m = JSON.parse(String(frame.payload));
+        x.messages.push({
+          type: "SENT:" + m.type,
+          matchId: m.matchId,
+          version: m.expectedVersion,
+          action: m.action?.type,
+        });
+        if (x.messages.length > 70) x.messages.shift();
+      } catch {}
+    });
     socket.on("framereceived", (frame) => {
       try {
         if (generation !== x.generation) return;
@@ -180,6 +192,10 @@ async function abandon(x) {
     x.snap = null;
   }
 }
+await writeFile(
+  out + "/battlefield-browser.json",
+  JSON.stringify({ status: "running", results: [] }),
+);
 try {
   const [a, b, c, admin] = await Promise.all([
     user("battlefield-a", 390),
@@ -404,6 +420,45 @@ try {
   );
   console.log("전장 공개·AI·유저 대전 검사 " + results.length + "개 통과");
 } catch (error) {
+  await writeFile(
+    out + "/battlefield-browser.json",
+    JSON.stringify(
+      { status: "failed", results, error: error.message },
+      null,
+      2,
+    ),
+  );
+  for (const x of entries) {
+    const matchId = x.page.url().split("/online/match/")[1]?.split("?")[0];
+    const authoritative = matchId
+      ? await api(x, "/online-matches/" + matchId).catch(() => null)
+      : null;
+    const summary = (m) =>
+      m && {
+        type: m.type,
+        matchId: m.matchId,
+        version: m.version,
+        code: m.code,
+        action: m.action,
+        turn: m.state?.turn,
+        opening: m.state?.openingMulligan,
+        players: m.state?.players?.map((p) => ({
+          id: p.id,
+          mulligan: p.mulliganUsed,
+        })),
+      };
+    console.error(
+      "검사 진단",
+      JSON.stringify({
+        user: x.id,
+        generation: x.generation,
+        matchId,
+        snapshot: summary(x.snap),
+        authoritative: summary(authoritative?.body),
+        messages: x.messages.slice(-15).map(summary),
+      }),
+    );
+  }
   for (const [i, x] of entries.entries())
     if (!x.page.isClosed())
       await x.page

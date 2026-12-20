@@ -144,7 +144,7 @@ const { attachOnlineMatchWebSocket } =
 attachOnlineMatchWebSocket(server);
 const { hashPassword } =
   await import("../../../artifacts/api-server/src/lib/auth");
-const { getRuntime, cleanupMatchRuntime, applyMatchAction } =
+const { getRuntime, cleanupMatchRuntime, applyMatchAction, attachConnection, abandonOnlineMatch } =
   await import("../../../artifacts/api-server/src/online/service");
 const password = "Local-only-deck-QA-123!",
   hash = await hashPassword(password);
@@ -734,16 +734,24 @@ test("purchased deck enters actual PvP match server, mulligan and accepted card-
   assert.equal(joined.status, 201, JSON.stringify(joined.body));
   assert.ok(runtime);
   await new Promise((r) => setTimeout(r, 4700));
-  for (const user of ["buyer", "opponent"]) {
+  const openingVersion = runtime.version;
+  const confirmations = await Promise.all(["buyer", "opponent"].map(async user => {
     const m = await applyMatchAction(
       matchId,
       user,
       randomUUID(),
-      runtime.version,
+      openingVersion,
       { type: "MULLIGAN", cardInstanceIds: [] },
     );
     assert.equal(m.ok, true, m.ok ? "" : m.message);
-  }
+    return m;
+  }));
+  assert.equal(confirmations.length, 2);
+  assert.equal(runtime.state.openingMulligan, false);
+  // 독립적인 시작 손패 선택만 예외다. 게임 시작 후의 이전 상태 요청은 거절한다.
+  const stale = await applyMatchAction(matchId, 'buyer', randomUUID(), openingVersion, {type:'END_TURN'});
+  assert.equal(stale.ok, false);
+  if (!stale.ok) assert.equal(stale.code, 'STALE_VERSION');
   const user =
       runtime.state.activePlayerId === "PLAYER_ONE" ? "buyer" : "opponent",
     player = runtime.state.players.find(
@@ -778,6 +786,40 @@ test("purchased deck enters actual PvP match server, mulligan and accepted card-
     },
   );
   assert.equal(played.ok, true, played.ok ? "" : played.message);
+});
+test('opening deadline broadcasts the completed selection and new turn clock to both participants', async () => {
+  assert.ok(runtime);
+  await abandonOnlineMatch(runtime.matchId, 'buyer');
+  cleanupMatchRuntime(runtime.matchId);
+  const opponentDeck = (await api('/decks', 'opponent')).body.decks[0];
+  assert.ok(opponentDeck);
+  const waiting = await api('/online-matches', 'buyer', 'POST', {deckId:purchasedDeckId});
+  assert.equal(waiting.status, 201);
+  const matchId = waiting.body.match.id;
+  const joined = await api('/online-matches/' + matchId + '/join', 'opponent', 'POST', {deckId:opponentDeck.id});
+  assert.equal(joined.status, 201);
+  runtime = await getRuntime(matchId);
+  assert.ok(runtime);
+  const messages: any[][] = [[], []];
+  const links = ['buyer', 'opponent'].map((userId, i) => ({userId, send:(m:any)=>messages[i].push(m)}));
+  for(const link of links) attachConnection(runtime, link);
+  // 새 매치에서 실제 마감 처리 경로를 호출한다. 인트로만 검사 시각 이전으로 둔다.
+  runtime.gameplayStartsAt = Date.now() - 1;
+  runtime.turnDeadlineAt = Date.now() - 1;
+  const active = runtime.state.activePlayerId === 'PLAYER_ONE' ? 0 : 1;
+  const expired = await applyMatchAction(matchId, links[active].userId, randomUUID(), runtime.version, {type:'MULLIGAN',cardInstanceIds:[]}, links[active]);
+  assert.equal(expired.ok, false);
+  if(!expired.ok) assert.equal(expired.code, 'TURN_EXPIRED');
+  assert.equal(runtime.state.openingMulligan, false);
+  for(const received of messages) {
+    const update = received.find(m=>m.type==='ACTION_ACCEPTED');
+    assert.ok(update, '양쪽에 자동 완료 상태를 전달해야 한다');
+    assert.equal(update.state.openingMulligan, false);
+    assert.ok(update.state.players.every((p:any)=>p.mulliganUsed));
+    assert.ok(update.turnDeadlineAt > Date.now());
+    assert.equal(update.version, runtime.version);
+  }
+  await abandonOnlineMatch(matchId, 'buyer');
 });
 test("legacy pack listing and purchase remain operational with the same currency ledger and inventory", async () => {
   await database

@@ -704,7 +704,19 @@ async function resolveTurnTimeoutLocked(runtime: OnlineMatchRuntime): Promise<vo
       const exchanged = executeAction(next, { type: "MULLIGAN", playerId: player.id, cardInstanceIds: [] });
       if (exchanged.success) next = exchanged.state;
     }
-    if (next !== runtime.state) await commitTransition(runtime, next, runtime.state.events.length);
+    if (next !== runtime.state) {
+      const eventStart = runtime.state.events.length;
+      await commitTransition(runtime, next, eventStart);
+      // 자동 확정도 양쪽에 알린다. 저장만 하면 한쪽이 손패 교체 화면에 남는다.
+      broadcastExecution({
+        ok: true,
+        runtime,
+        requestId: `opening-timeout:${runtime.matchId}:${runtime.version}`,
+        version: runtime.version,
+        eventStart,
+        duplicate: false,
+      });
+    }
     return;
   }
   // Never erase a committed arrival or choose a discard for a human on timeout.
@@ -1252,7 +1264,14 @@ export async function applyMatchAction(
       };
     }
 
-    if (expectedVersion !== runtime.version) {
+    // 시작 손패 선택은 상대의 선택과 독립적이다. 상대가 먼저 확정해 버전이
+    // 올라가도 본인이 아직 선택 중이면 현재 손패/합법성 검사로 계속 처리한다.
+    const independentOpeningChoice = payload.type === "MULLIGAN" &&
+      expectedVersion >= 0 &&
+      expectedVersion < runtime.version &&
+      runtime.state.openingMulligan === true &&
+      runtime.state.players.some(player => player.id === playerId && !player.mulliganUsed);
+    if (expectedVersion !== runtime.version && !independentOpeningChoice) {
       return { ok: false, runtime, requestId, code: "STALE_VERSION", message: "최신 매치 상태를 먼저 받아야 합니다." };
     }
 
