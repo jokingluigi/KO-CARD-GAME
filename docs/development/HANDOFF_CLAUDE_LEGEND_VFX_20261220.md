@@ -1,0 +1,28 @@
+# Claude 인계: 레전더리·챔피언 고유 연출 20종 (2026-12-20)
+
+- 브랜치: `claude/legend-vfx-20261220` (운영 `5896a2c8` 기준, 운영 배포 안 함)
+- 작업 커밋: `15776b41`
+- 확인 환경: 공통 개발 환경(`preview.sh start --operator claude`, 운영 사본 live, 비활성 해제 끔), Node 24.21.0
+
+## 바뀐 파일
+- `artifacts/ko-game/src/components/signature-fx/legends2.ts` — 카드 18장 연출 설정, 수배·기절·침묵·키워드·소멸을 연출 대상으로 읽음
+- `artifacts/ko-game/src/components/signature-fx/styles.ts` — 스타일 19종 추가
+- `artifacts/ko-game/src/components/signature-fx/finishers.ts` — 피니셔 2종(전설의 드래곤, 프로젝트 P)
+- `artifacts/ko-game/src/components/signature-fx/index.ts` — 같은 이름 '프로젝트 P'(선수/피니셔) 분리(sigOf/finOf)
+- `belmort.ts`, `legends.ts` 등 — 효과음 경로를 `VENDOR('hs-mixes/…')`로 수정(기존 경로 파일 없음)
+- `artifacts/ko-game/src/components/game-state-preview.tsx`
+  - 고유 연출에 넘기는 사건 묶음: 손패 공개(CARD_REVEALED)부터 시작(스타킬러)
+  - 기절·침묵·키워드 부여 대상도 연출에 넘김
+  - 판 카드 위치 기억 방식 수정: 떠나는 순간 재지 않음 + 화면이 잠잠해지면 0.5초 뒤 다시 잼
+- `scripts/build-signature-vfx.py`, `artifacts/ko-game/public/vendor/vfx/*` — 새 그림 25장(약 432KB)
+
+## 검증
+- `pnpm exec tsc --noEmit -p artifacts/ko-game` 통과
+- `artifacts/ko-game/src/components/*.test.ts` 283개 통과, signature-fx 5개 통과
+- 개발 환경 실험실에서 20장 모두 휴대폰 크기(390×844)로 녹화해 확인
+
+## 미완료·발견 사항
+- **가람 바르케인**: 운영 사본에서 효과 데이터가 비어 있음(effectId 없음, effectConfig `{}`, 12-20 03:14 UTC 수정분). 실험실에서 등장해도 효과가 안 나감. 콘텐츠 쪽 확인 필요(코드 변경 안 함).
+- **엄청난 현상수배서 퇴장**: 엔진을 직접 부르면 정상 작동(수배·스타 킬러 올림 확인)하지만, 실험실 화면에서 처형·파멸 의식으로 파괴했을 때는 효과가 안 남음. 원인 미확인.
+- 관찰자 리베라: 챔피언 고르기 창이 바로 떠서 등장 연출 뒷부분이 가려짐.
+- 다이아몬드 군주 루나 합체 발동, 지휘관 예거·아르겐튬 턴 시작 발동은 따로 녹화하지 않음.
