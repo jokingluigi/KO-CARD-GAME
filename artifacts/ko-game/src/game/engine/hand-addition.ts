@@ -1,3 +1,4 @@
+import {battlefieldGraveyardCards} from './battlefield';
 import { enterField } from "./enter-field";
 import type { GameState } from "../types/game-state";
 import type { CardInstance } from "../cards/types";
@@ -179,7 +180,7 @@ export function selectHandDiscard(
         ? {
             ...p,
             hand: p.hand.filter((c) => c.instanceId !== card.instanceId),
-            graveyard: [...p.graveyard, resetCardForGraveyard(card)],
+            graveyard: [...p.graveyard, ...battlefieldGraveyardCards(state,resetCardForGraveyard(card))],
           }
         : p,
     ),

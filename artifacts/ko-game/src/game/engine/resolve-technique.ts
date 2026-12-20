@@ -1,3 +1,4 @@
+import {battlefieldTechnique} from './battlefield-effects';
 import {
   resolveRegisteredRuleListeners,
   resolveTriggeredAbilities,
@@ -11,6 +12,7 @@ export function resolveCommittedTechnique(
   card: CardInstance,
   playedFromHand: boolean,
 ): GameState {
+  state=battlefieldTechnique(state,playerId,card);
   const player = state.players.find((p) => p.id === playerId);
   if (!player) return state;
   const body = card.abilities

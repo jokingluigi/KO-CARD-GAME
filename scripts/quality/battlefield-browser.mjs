@@ -1,6 +1,6 @@
 /** 공개 전장 메뉴, 실제 유저 간 대기열/친선전/재접속과 AI 진입을 검사한다. 운영에는 요청하지 않는다. */
 import assert from "node:assert/strict";
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { writeFile } from "node:fs/promises";
 import { pathToFileURL } from "node:url";
 const fixture = JSON.parse(process.env.KO_QUALITY_FIXTURE);
@@ -206,7 +206,16 @@ try {
   const original = await api(admin, "/admin/battlefields");
   assert.equal(original.status, 200);
   // 검증 DB에서만 한 규칙을 고정해 6턴 추가 드로우의 실제 결과까지 확인한다.
-  const draw = original.body.rules.find((r) => r.id === "double-delivery");
+  const liveRules = JSON.parse(
+    readFileSync(
+      new URL(
+        "../../artifacts/ko-game/src/game/qa/fixtures/battlefields-20261220.json",
+        import.meta.url,
+      ),
+      "utf8",
+    ),
+  ).rules.map((r) => ({ ...r, enabled: true }));
+  const draw = liveRules.find((r) => r.id === "double-delivery");
   assert.ok(draw);
   let saved = await api(admin, "/admin/battlefields", "PUT", {
     revision: original.body.revision,
@@ -280,7 +289,7 @@ try {
   assert.equal(first.state.battlefield.id, "hidden");
   assert.equal(first.state.battlefield.rule, undefined);
   assert.deepEqual(first.state.battlefield, second.state.battlefield);
-  const alternate = original.body.rules.find((r) => r.id === "waiting-room");
+  const alternate = liveRules.find((r) => r.id === "waiting-room");
   assert.ok(alternate);
   saved = await api(admin, "/admin/battlefields", "PUT", {
     revision: saved.body.revision,

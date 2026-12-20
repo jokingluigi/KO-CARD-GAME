@@ -128,6 +128,9 @@ export function sanitizeGameStateForViewer(state: GameState, viewerId: string): 
     ...publicState,
     // 3턴 전에는 선택된 규칙·효과·가중치를 클라이언트에 보내지 않는다.
     ...(state.battlefield && !battlefieldRevealed(state) ? {battlefield:{version:1,id:'hidden',revealsOnRound:3,activatesOnRound:6,candidates:state.battlefield.candidates}} : {}),
+    // 암시장의 복원 예약에는 숨겨진 손패 식별자·원래 비용이 있다. 본인에게만 전달한다.
+    ...(state.battlefield?.market && state.battlefield.market.playerId !== viewerId && battlefieldRevealed(state)
+      ? {battlefield:{...state.battlefield,market:undefined}} : {}),
     // Draft definitions may be offered by a FULL roll. Reveal only offered/active identities.
     championPool: state.championPool?.filter(c => c.status === 'PUBLISHED' || c.status === undefined ||
       state.players.some(p => p.champion?.id === c.id) || targetingState?.championChoice?.definitionIds.includes(c.id)),

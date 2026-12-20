@@ -64,6 +64,7 @@ export function resetCardAfterLeavingBoard(card: CardInstance, printedDefinition
 
   return {
     ...card,
+    battlefieldKeywords: undefined,
     lastRetiredStats: undefined,
     contentRule: definition ? definition.contentRule : card.contentRule,
     currentCost: draft?.cost ?? definition?.cost ?? card.baseCost ?? card.currentCost,

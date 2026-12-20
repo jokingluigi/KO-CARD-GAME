@@ -1,3 +1,4 @@
+import {battlefieldCardPlayed} from './battlefield-effects';
 import {resolveCommittedTechnique} from "./resolve-technique";
 import { conditionalCardUnavailableReason } from './keyword-rules';
 import type { ActionResult } from '../actions/types';
@@ -54,5 +55,5 @@ export function playTechniqueFromHand(
       source: { type: 'PLAYER', playerId }, target: { type: 'CARD', cardInstanceId }, reason: 'PLAY_FROM_HAND',
       tags: card.tags ? [...card.tags] : [] }],
   };
-  return actionSuccess(processChampionQuestEvents(state, resolveCommittedTechnique(paid,playerId,queuedCard,true)));
+  return actionSuccess(processChampionQuestEvents(state, resolveCommittedTechnique(battlefieldCardPlayed(paid,playerId),playerId,queuedCard,true)));
 }

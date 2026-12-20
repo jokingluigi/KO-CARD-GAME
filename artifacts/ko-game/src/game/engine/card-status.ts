@@ -1,3 +1,4 @@
+import {activeBattlefieldEffect} from './battlefield';
 import {championTokenSilenceImmune} from '../cards/silence-immunity';
 import {getCardDefinition} from '../cards/test-cards';
 import { draftBaseline } from '../cards/draft-mutation';
@@ -43,13 +44,14 @@ export function silenceCard(
     const draft = card.draftMutation ? draftBaseline(card, definition) : undefined;
     const attack = (card.awakening?.baseAttack ?? draft?.attack ?? definition?.attack ?? card.baseAttack ?? card.currentAttack);
     const maxHealth = (card.awakening?.baseHealth ?? draft?.health ?? definition?.health ?? card.baseHealth ?? card.maxHealth);
+    const bonus=activeBattlefieldEffect(state)?.type==='BUFF_SILENCED' && card.cardType==='WRESTLER'?2:0;
     return {
       ...removeGrantedCardText(card),
       grantedTags: undefined,
       isSilenced: true,
-      currentAttack: Math.max(0, attack),
-      maxHealth: Math.max(1, maxHealth),
-      currentHealth: Math.min(card.currentHealth, Math.max(1, maxHealth)),
+      currentAttack: Math.max(0, attack)+bonus,
+      maxHealth: Math.max(1, maxHealth)+bonus,
+      currentHealth: Math.min(card.currentHealth, Math.max(1, maxHealth))+bonus,
       temporaryStatModifiers: [],
       temporaryKeywordGrants: [],
       statHistory: [],
@@ -77,8 +79,9 @@ export function silenceKeepingAttack(state: GameState, cardInstanceId: CardInsta
   const before = state.players.flatMap((p) => p.board).find((c) => c?.instanceId === cardInstanceId);
   if (!before) return state;
   const silenced = silenceCard(state, cardInstanceId);
+  const bonus=activeBattlefieldEffect(state)?.type==='BUFF_SILENCED'?2:0;
   return updateBoardCard(silenced, cardInstanceId, (card) =>
-    card.isSilenced ? { ...card, currentAttack: Math.min(card.currentAttack, Math.max(0, before.currentAttack)) } : card);
+    card.isSilenced ? { ...card, currentAttack: Math.min(card.currentAttack-bonus, Math.max(0, before.currentAttack))+bonus } : card);
 }
 
 export function setCardStunned(

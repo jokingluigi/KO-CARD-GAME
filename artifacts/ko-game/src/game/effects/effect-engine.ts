@@ -1,3 +1,5 @@
+import {battlefieldRetired,battlefieldDestroyed,battlefieldCardPlayed} from '../engine/battlefield-effects';
+import {battlefieldDamage,battlefieldGraveyardCards,battlefieldCard} from '../engine/battlefield';
 import {resolveDuelWagers,resolveWantedRetirementPenalties} from '../engine/december16-effects';
 import {isVariableTargetSelection} from './target-selection';
 import {activeBattlefieldEffect} from '../engine/battlefield';
@@ -1805,7 +1807,7 @@ export function resolveStateBasedDeaths(
         sourceContext: cause?.sourceContext ?? sourceContext,
       });
       board[index] = null;
-      graveyard.push(resetCardForGraveyard(card));
+      graveyard.push(...battlefieldGraveyardCards(preparedState,resetCardForGraveyard(card)));
     });
     return { ...player, board: board as typeof player.board, graveyard };
   });
@@ -2087,6 +2089,7 @@ function applyTagChange(state: GameState, playerId: string, source: CardInstance
     hand: player.hand.filter(card => card.instanceId !== handId),
   }), events: [...state.events,
     {type:'CARD_PLAYED',playerId,cardInstanceId:handId,cardType:'WRESTLER',source:{type:'PLAYER',playerId},target:{type:'CARD',cardInstanceId:handId},reason:'PLAY_FROM_HAND',tags:hand.tags??[]}] };
+  next = battlefieldCardPlayed(next,playerId);
   next = applyEffect(next, playerId, source, {type:'STRUCTURED',action:'MOVE_TO_HAND',target:{zone:'BOARD',owner:'SELF',selection:'SAME_TARGET',count:1}}, [fieldId]);
   next = enterField(next, playerId, hand, slot, {type:'CARD',cardInstanceId:source.instanceId}, undefined, 'PLAY_FROM_HAND');
   next = resolveQueuedEffectsForPlayedWrestler(next, playerId, handId);
@@ -2400,7 +2403,7 @@ function applyEffectInternal(
         creationEventIndex: state.events.length,
       }).card;
       const replacement = {
-        ...startCountdown(transformed, state.turn),
+        ...battlefieldCard(state,startCountdown(transformed, state.turn)),
         currentAttack: transformed.currentAttack + transformAttackBonus,
         instanceId: sourceCard.instanceId,
         boardSlot: sourceCard.boardSlot,
@@ -2937,6 +2940,7 @@ function applyEffectInternal(
       if (isChampionProtectedByToken(state, targetOwner)) return state;
       if (target.owner === 'SELF' && effect.action === 'HEAL') return state;
       if (target.owner === 'SELF' && effect.action === 'DAMAGE') {
+        damageAmount=battlefieldDamage(state,damageAmount);
         const directChampion = candidatePlayer.board.find((card) => card?.isDirectDeployedChampion);
         const health = directChampion
           ? directChampion.currentHealth - damageAmount
@@ -2956,7 +2960,7 @@ function applyEffectInternal(
                 board: player.board.map((card) => card?.instanceId === directChampion.instanceId
                   ? defeated ? null : { ...card, currentHealth: health }
                   : card) as typeof player.board,
-                graveyard: defeated ? [...player.graveyard, resetCardForGraveyard(directChampion)] : player.graveyard,
+                graveyard: defeated ? [...player.graveyard, ...battlefieldGraveyardCards(state,resetCardForGraveyard(directChampion))] : player.graveyard,
               }
             : {
                 ...player,
@@ -3125,7 +3129,7 @@ function applyEffectInternal(
           players: nextState.players.map((player) => player.id !== targetOwner ? player : {
             ...player,
             board: player.board.map((card) => card?.instanceId === current.instanceId ? {
-              ...startCountdown(replacement, nextState.turn),
+              ...battlefieldCard(nextState,startCountdown(replacement, nextState.turn)),
               instanceId: current.instanceId,
               boardSlot: current.boardSlot,
               enteredThisTurn: current.enteredThisTurn,
@@ -3209,7 +3213,7 @@ function applyEffectInternal(
           ...player,
           deck: player.deck.filter((card) => !ids.has(card.instanceId)),
            graveyard: effect.values?.destroyInstead ? player.graveyard
-             : [...player.graveyard, ...player.deck.filter((card) => ids.has(card.instanceId)).map(resetCardForGraveyard)],
+             : [...player.graveyard, ...player.deck.filter((card) => ids.has(card.instanceId)).flatMap(card=>battlefieldGraveyardCards(state,resetCardForGraveyard(card)))],
         }),
         events: [...state.events, ...removed.map((card) => ({
           type: 'CARD_REMOVED' as const, playerId: targetOwner, cardInstanceId: card.instanceId,
@@ -3335,7 +3339,7 @@ function applyEffectInternal(
             ...player,
             board: player.board.map((card) => card?.instanceId === current.instanceId ? null : card) as typeof player.board,
             hand:player.hand.filter(card=>card.instanceId!==current.instanceId),
-             graveyard: [...player.graveyard, resetCardForGraveyard(current)],
+             graveyard: [...player.graveyard, ...battlefieldGraveyardCards(nextState,resetCardForGraveyard(current))],
           }),
           events: [...nextState.events, {
             type: 'CARD_RETIRED' as const, cardDefinitionId: current.definitionId, playerId: targetOwner, cardInstanceId: current.instanceId, cardType: current.cardType ?? 'WRESTLER',
@@ -3652,7 +3656,7 @@ function applyEffectInternal(
         const retiredState: GameState = {
           ...clearDamageMarker(protectedState),
           players: protectedState.players.map((player) => player.id === targetOwner
-             ? { ...player, board: player.board.map((card) => card?.instanceId === current.instanceId ? null : card) as typeof player.board, graveyard: [...player.graveyard, retired] }
+             ? { ...player, board: player.board.map((card) => card?.instanceId === current.instanceId ? null : card) as typeof player.board, graveyard: [...player.graveyard, ...battlefieldGraveyardCards(protectedState,retired)] }
             : player),
           events: [...protectedState.events,
             { type: 'CARD_RETIRED', cardDefinitionId: current.definitionId, playerId: targetOwner, cardInstanceId: current.instanceId, cardType: current.cardType ?? 'WRESTLER', boardSlot: current.boardSlot!, source: { type: 'CARD', cardInstanceId: sourceCard.instanceId }, target: { type: 'CARD', cardInstanceId: current.instanceId }, targetSnapshot: { playerId: targetOwner, cardInstanceId: current.instanceId, cardType: current.cardType ?? 'WRESTLER', boardSlot: current.boardSlot!, currentAttack: current.currentAttack, currentHealth: current.currentHealth }, reason: 'RETIRE', exactZero:health===0&&effectiveDamage>0&&pinfallEligible&&(!protectedState.activePlayerId||playerId===protectedState.activePlayerId), sourceContext: attribution },
@@ -3952,7 +3956,7 @@ function applyEffectInternal(
 
     const directChampion =
       opponent.board.find((card) => card?.isDirectDeployedChampion) ?? null;
-    const incomingAmount=effect.amount+(effect.amount>0 ? madokawaIncomingBonus(state,opponent.id):0);
+    const incomingAmount=battlefieldDamage(state,effect.amount+(effect.amount>0 ? madokawaIncomingBonus(state,opponent.id):0));
     const remainingHealth = directChampion
       ? directChampion.currentHealth - incomingAmount
       : opponent.health - incomingAmount;
@@ -3983,7 +3987,7 @@ function applyEffectInternal(
                 : card,
             ) as typeof player.board,
             graveyard: defeated
-               ? [...player.graveyard, resetCardForGraveyard(damagedChampion)]
+               ? [...player.graveyard, ...battlefieldGraveyardCards(state,resetCardForGraveyard(damagedChampion))]
               : player.graveyard,
           };
         }
@@ -4398,6 +4402,7 @@ export function resolveCardRetiredListeners(
       ...event.targetSnapshot,keywords:[...getActiveCardKeywords(retiredCard)],
     }})};
   }
+  state=battlefieldRetired(state,playerId,retiredCard);
   state=resolveWantedRetirementPenalties(state,playerId,retiredCard,applyEffect);
   state=resolveDuelWagers(state,applyEffect);
   const retirementIndex = removalEventIndex(state, 'CARD_RETIRED', retiredCard.instanceId);
@@ -4626,7 +4631,7 @@ export function resolveBoardDestructionListeners(state:GameState,eventIndex:numb
  if(!event||event.type!=='CARD_DESTROYED'||(event.cardType??event.targetSnapshot?.cardType)!=='WRESTLER')return state;
  const key=`destroy-dispatch:${eventIndex}:${event.cardInstanceId}`;
  if(state.consumedNewCardEventKeys?.includes(key))return state;
- let next:GameState={...state,consumedNewCardEventKeys:[...(state.consumedNewCardEventKeys??[]),key]};
+ let next:GameState=battlefieldDestroyed({...state,consumedNewCardEventKeys:[...(state.consumedNewCardEventKeys??[]),key]},eventIndex);
  const sources=state.players.flatMap(p=>p.board.filter((c):c is CardInstance=>!!c).map(card=>({playerId:p.id,instanceId:card.instanceId})));
  for(const source of sources){
    const live=next.players.find(p=>p.id===source.playerId)?.board.find(c=>c?.instanceId===source.instanceId);

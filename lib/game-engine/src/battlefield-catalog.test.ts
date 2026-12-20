@@ -18,7 +18,8 @@ test('띄어쓰기만 다른 글은 기존 구현을 쓰지만 수치를 바꾸�
  assert.equal(reviewedBattlefieldEffect(''),null);
 });
 test('내부 효과는 설명을 만들 수 있지만 임의 실행 설정을 관리 화면에서 주입할 수 없다',()=>{
- assert.equal(BATTLEFIELD_EFFECT_TYPES.length,13);
+ // 운영 글 20종을 지원하며 기존 13개 내부 효과도 보존한다.
+ assert.equal(BATTLEFIELD_EFFECT_TYPES.length,29);
  for(const option of BATTLEFIELD_EFFECT_TYPES)assert.ok(battlefieldDescription(defaultBattlefieldEffect(option.type)).length>5);
  const rule=defaultBattlefieldRules()[4];assert.deepEqual(parseBattlefieldRules([{...rule,effect:{type:'SCRIPT',code:'alert(1)'}}])[0].effect,rule.effect);
 });

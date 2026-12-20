@@ -1,3 +1,4 @@
+import {battlefieldDamage} from './battlefield';
 import {activeBattlefieldEffect} from './battlefield';
 import { getActiveCardAbilities } from '../cards/granted-text';
 import { hasNewCardRule, silenceDamageReduction, madokawaIncomingBonus } from './new-card-rules';
@@ -326,8 +327,8 @@ function attackInternal(
       target.playerId,
     );
     const awakeningPrevented = hasAwakeningInvulnerability(state, target.playerId);
-    const attackerDamage = awakeningPrevented ? 0 : Math.max(0, attacker.currentAttack +
-      getDamageModifierBonus(state, attackingPlayerId, attacker) + (attacker.currentAttack>0 ? madokawaIncomingBonus(state,target.playerId):0));
+    const attackerDamage = awakeningPrevented ? 0 : battlefieldDamage(state, Math.max(0, attacker.currentAttack +
+      getDamageModifierBonus(state, attackingPlayerId, attacker) + (attacker.currentAttack>0 ? madokawaIncomingBonus(state,target.playerId):0)));
     const preDamageTriggered = directChampion
       ? resolveTriggeredAbilities(state, target.playerId, directChampion, 'BEFORE_DAMAGE')
       : state;

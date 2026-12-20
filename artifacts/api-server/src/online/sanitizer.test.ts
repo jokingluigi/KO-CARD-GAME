@@ -228,3 +228,10 @@ test('선택된 전장은 양쪽에 3턴 전까지 숨기고 공개 후 같은 �
  }
  assert.notEqual(state.battlefield!.id,'hidden');
 });
+
+test('암시장 손패 비용 복원 예약은 소유자에게만 보이고 상대에게 원래 비용·식별자를 노출하지 않는다',async()=>{
+ const {createInitialGameState}=await import('@workspace/game-engine');const state=createInitialGameState();state.turn=11;
+ state.battlefield={version:1,id:'black-market',revealsOnRound:3,activatesOnRound:6,activatedAtTurn:11,market:{turn:11,playerId:state.players[0].id,costs:{'private-card-id':8}}};
+ const own=sanitizeGameStateForViewer(state,state.players[0].id) as any;const other=sanitizeGameStateForViewer(state,state.players[1].id) as any;
+ assert.deepEqual(own.battlefield.market.costs,{'private-card-id':8});assert.equal(other.battlefield.market,undefined);assert.ok(!JSON.stringify(other).includes('private-card-id'));assert.equal(state.battlefield.market!.costs['private-card-id'],8);
+});

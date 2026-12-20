@@ -8,6 +8,9 @@ import type { EventAttribution } from '../events/types';
 import type { GameState } from '../types/game-state';
 
 export interface DestroyCardProvenance {
+  /** 전장 뉴크의 명시적 보호 무시와 광역 일괄 제거 전용. */
+  ignoreProtection?:boolean;
+  deferListeners?:boolean;
   sourcePlayerId?: string;
   sourceInstanceId?: CardInstanceId;
   sourceContext?: EventAttribution;
@@ -30,7 +33,7 @@ export function destroyCard(
       '파괴할 수 없는 선수입니다.',
     );
   }
-  if (card.isTrainingDummy) {
+  if (card.isTrainingDummy && !provenance.ignoreProtection) {
     return actionFailure(
       state,
       'DIRECT_CHAMPION_CANNOT_BE_DESTROYED',
@@ -38,7 +41,7 @@ export function destroyCard(
     );
   }
 
-  if (!card.isAbilityDisabled && fieldInvulnerable(state, card)) {
+  if (!provenance.ignoreProtection && !card.isAbilityDisabled && fieldInvulnerable(state, card)) {
     return actionFailure(
       state,
       'INVALID_ATTACK_TARGET',
@@ -89,5 +92,5 @@ export function destroyCard(
 
   const rewarded = queueWantedReward(destroyedState, card, playerId, provenance.sourcePlayerId
     ?? wantedSourceOwner(state, provenance.sourceInstanceId) ?? provenance.sourceContext?.sourcePlayerId);
-  return actionSuccess(resolveBoardDestructionListeners(rewarded, destroyedState.events.length - 1));
+  return actionSuccess(provenance.deferListeners?rewarded:resolveBoardDestructionListeners(rewarded, destroyedState.events.length - 1));
 }

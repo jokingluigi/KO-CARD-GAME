@@ -1,3 +1,4 @@
+import {battlefieldCardPlayed} from './battlefield-effects';
 import {hasVacantBoardSlot} from './board-capacity';
 import { hasPendingProgram } from './program';
 import { canPlayFusion, queueHandFusion } from './fusion';
@@ -120,7 +121,7 @@ export function playWrestlerFromHand(
     ],
   };
 
-  const enteredState = enterField(paidState, playerId, card, boardSlot, {
+  const enteredState = enterField(battlefieldCardPlayed(paidState,playerId), playerId, card, boardSlot, {
       type: 'PLAYER',
       playerId,
     }, undefined, 'PLAY_FROM_HAND');

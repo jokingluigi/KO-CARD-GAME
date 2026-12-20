@@ -1,3 +1,4 @@
+import {activeBattlefieldEffect,battlefieldDamage} from './battlefield';
 import type { GameState, PlayerState } from '../types/game-state';
 import { MAX_HAND_SIZE } from '../rules/constants';
 import { isChampionProtectedByToken } from './direct-champion';
@@ -19,7 +20,13 @@ function finishGameFromFatigue(
   };
 }
 
-export function drawCard(state: GameState, playerId: string): GameState {
+/** 추가 드로우는 다시 증폭하지 않는다. 원래 드로우마다 딱 한 장만 더 뽑는다. */
+export function drawCard(state:GameState,playerId:string):GameState {
+ const extra=activeBattlefieldEffect(state)?.type==='EXTRA_DRAW';
+ const next=drawOneCard(state,playerId);
+ return extra&&next.status!=='FINISHED'?drawOneCard(next,playerId):next;
+}
+function drawOneCard(state: GameState, playerId: string): GameState {
   const drawingPlayer = state.players.find((player) => player.id === playerId);
 
   if (!drawingPlayer) {
@@ -33,7 +40,8 @@ export function drawCard(state: GameState, playerId: string): GameState {
   if (drawingPlayer.deck.length === 0) {
     const fatigueCount = drawingPlayer.fatigueCount + 1;
     const awakeningPrevented = hasAwakeningInvulnerability(state, playerId);
-    const health = drawingPlayer.health - (awakeningPrevented || isChampionProtectedByToken(state, playerId) ? 0 : fatigueCount);
+    const damage = awakeningPrevented || isChampionProtectedByToken(state, playerId) ? 0 : battlefieldDamage(state,fatigueCount);
+    const health = drawingPlayer.health - damage;
     const fatiguedPlayer = {
       ...drawingPlayer,
       health,
@@ -59,7 +67,7 @@ export function drawCard(state: GameState, playerId: string): GameState {
           source: { type: 'SYSTEM' },
           target: { type: 'PLAYER', playerId },
           reason: 'FATIGUE',
-          amount: isChampionProtectedByToken(state, playerId) ? 0 : fatigueCount,
+          amount: damage,
         },
       ],
     };

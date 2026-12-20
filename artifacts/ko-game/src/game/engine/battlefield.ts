@@ -10,6 +10,9 @@ export interface BattlefieldState {
  version:1;id:BattlefieldId;revealsOnRound:3;activatesOnRound:6;activatedAtTurn?:number;lastEndTurn?:number;
  /** 경기 중 관리자 수정이 기존 경기 규칙을 바꾸지 않도록 시작 시 복사한다. */
  rule?:BattlefieldDefinition;candidates?:Array<{id:string;name:string;description:string}>;
+ /** 처리한 제거·주문 사건과 비용 예약은 저장/재접속 뒤에도 한 번만 처리한다. */
+ resolvedEvents?:string[];lastStartTurn?:number;lastNukeRound?:number;
+ market?:{turn:number;playerId:string;costs:Record<string,number>};
 }
 export function battlefieldDefinition(state:GameState) {
  const battlefield=state.battlefield;
@@ -41,11 +44,30 @@ export function enableBattlefield(state:GameState,seed:number,catalog:Battlefiel
 }
 export function battlefieldCard(state:GameState,card:CardInstance):CardInstance {
  const type=activeBattlefieldEffect(state)?.type;
- const keyword=type==='GRANT_RUSH'?'RUSH':type==='GRANT_SURPRISE'?'SURPRISE':undefined;
+ const keyword=type==='GRANT_RUSH'?'RUSH':type==='GRANT_SURPRISE'?'SURPRISE':type==='GRANT_WANTED'?'WANTED':undefined;
  return keyword ? {...card,battlefieldKeywords:[keyword]} : card;
 }
 export function activateBattlefield(state:GameState):GameState {
  if(state.status!=='IN_PROGRESS'||!battlefieldDefinition(state)||state.battlefield!.activatedAtTurn!==undefined||matchTurnNumber(state.turn)<state.battlefield!.activatesOnRound)return state;
  const next:GameState={...state,battlefield:{...state.battlefield!,activatedAtTurn:state.turn}};
- return {...next,players:next.players.map(p=>({...p,board:p.board.map(c=>c?battlefieldCard(next,c):c) as typeof p.board}))};
+ const sudden=activeBattlefieldEffect(next)?.type==='SET_CHAMPIONS_ONE';
+ return {...next,players:next.players.map(p=>({...p,...(sudden?{health:1,champion:p.champion?{...p.champion,health:1}:null}:{}),board:p.board.map(c=>c?battlefieldCard(next,c):c) as typeof p.board}))};
+}
+
+export function battlefieldDamage(state:GameState|undefined,amount:number):number {
+ return Math.max(0,amount)*(state&&activeBattlefieldEffect(state)?.type==='DOUBLE_DAMAGE'?2:1);
+}
+/** 등장할 때만 강화한다. 전장 발동 당시 이미 있던 선수는 소급 강화하지 않는다. */
+export function battlefieldEntryCard(state:GameState,card:CardInstance):CardInstance {
+ const entered=battlefieldCard(state,card);
+ return activeBattlefieldEffect(state)?.type==='BUFF_ENTRY'&&card.cardType==='WRESTLER'
+  ? {...entered,currentAttack:entered.currentAttack+2,currentHealth:entered.currentHealth+2,maxHealth:entered.maxHealth+2}:entered;
+}
+/** 복제본을 넣는 것은 새로운 리타이어가 아니다. 추가 복제를 재귀 호출하지 않는다. */
+export function battlefieldGraveyardCards(state:GameState,card:CardInstance):CardInstance[] {
+ if(card.cardType!=='WRESTLER'||activeBattlefieldEffect(state)?.type!=='COPY_GRAVE')return [card];
+ const copy=structuredClone(card);
+ copy.instanceId=`${card.instanceId}:grave-copy:${state.turn}:${state.events.length}:${state.players.reduce((n,p)=>n+p.graveyard.length,0)}`;
+ copy.isGenerated=true;
+ return [card,copy];
 }

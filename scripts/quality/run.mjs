@@ -88,6 +88,7 @@ try {
     "artifacts/api-server/src/online/action-parser.test.ts",
     "lib/game-engine/src/battlefield-catalog.test.ts",
     "artifacts/ko-game/src/game/engine/battlefield.test.ts",
+    "artifacts/ko-game/src/game/engine/battlefields-live-20261220.test.ts",
     "artifacts/ko-game/src/game/engine/battlefield-custom.test.ts",
     "artifacts/ko-game/src/components/battlefield-cinematic-policy.test.ts",
     "artifacts/ko-game/src/lib/auth-client.test.ts",

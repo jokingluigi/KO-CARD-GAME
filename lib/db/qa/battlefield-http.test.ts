@@ -47,3 +47,12 @@ test('같은 버전의 동시 저장은 하나만 성공하며 전부 삭제한 
  const before=await store.read();const responses=await Promise.all([request('/admin/battlefields','ADMIN',{revision:before.revision,rules:[]}),request('/admin/battlefields','ADMIN',{revision:before.revision,rules:[]})]);
  assert.deepEqual(responses.map(r=>r.status).sort(),[200,409]);assert.deepEqual((await store.read()).rules,[]);
 });
+
+test('운영 20종의 글을 보존하면서 전부 추첨에 넣고 재조회·공개 목록에도 그대로 유지한다',async()=>{
+ const fixture=JSON.parse(await readFile(new URL('../../../artifacts/ko-game/src/game/qa/fixtures/battlefields-20261220.json',import.meta.url),'utf8'));
+ const before=await store.read(),rules=fixture.rules.map((r:any)=>({...r,enabled:true}));
+ const saved=await request('/admin/battlefields','ADMIN',{revision:before.revision,rules});assert.equal(saved.status,200);
+ const after=await store.read();assert.equal(after.rules.length,20);assert.ok(after.rules.every(r=>r.enabled&&r.effect));
+ for(const [i,r] of after.rules.entries()){assert.equal(r.id,rules[i].id);assert.equal(r.text,rules[i].text);assert.equal(r.name,rules[i].name);assert.equal(r.weight,rules[i].weight);}
+ const publicPool=await(await request('/battlefields','USER')).json();assert.deepEqual(publicPool,after);
+});
