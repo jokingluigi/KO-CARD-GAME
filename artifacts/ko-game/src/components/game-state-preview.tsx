@@ -108,7 +108,7 @@ import { CardLeaveAnimation, type CardLeaveAnimationState } from './card-leave-a
 import { landingImpactLevel, rectSnapshot, type CardAnimationRect, type CardPlayAnimationState } from './card-play-animation-utils';
 import { SignatureShakeBridge } from './signature-fx/shake-bridge';
 import { noteSignatureBoard, setSignatureCutinActive } from './signature-fx';
-import { appendSignatureEffects, hasSignature, hasSignatureTrigger, isTriggerEvent, signatureShake, startSignatureTrigger, heldStatShift, preloadSignature, signatureHoldActive, signatureStatVersion, stashSignatureEffects, subscribeSignatureHold, whenSignatureHit } from './signature-fx';
+import { appendSignatureEffects, hasFinisherSignature, hasSignature, hasSignatureTrigger, isTriggerEvent, signatureShake, startSignatureTrigger, heldStatShift, preloadSignature, signatureHoldActive, signatureStatVersion, stashSignatureEffects, subscribeSignatureHold, whenSignatureHit } from './signature-fx';
 import type {
   AttackAnimationState,
   AttackDamageImpactLevel,
@@ -504,8 +504,14 @@ export function GameStatePreview({
   },[playAnimation,generatedPlayAnimations]);
   const [readableSpells,setReadableSpells]=React.useState<Set<CardPlayAnimationState>>(()=>new Set());
   // 2026-12-18: 고유 연출 카드가 효과로 다른 카드를 소환하면(레인보우 라이더 → 덱의 히어로) 그 카드는 '쾅' 뒤에 날아온다.
-  const signatureSummonHold = Boolean(playAnimation && playAnimation.kind === 'WRESTLER' && hasSignature(playAnimation.card.definitionId) && !playAnimation.batchId);
-  const activeGeneratedPlays = React.useMemo(() => signatureSummonHold ? [] : [...generatedPlayAnimations.filter(a=>readableSpells.has(a)),...generatedPlayBatch(generatedPlayAnimations.filter(a=>!readableSpells.has(a)))], [generatedPlayAnimations,readableSpells,signatureSummonHold]);
+  // 2026-12-20: 피니셔 주문이 소환하는 카드(전설의 드래곤 → 본모습, 프로젝트 P → 폭주)도 주문 카드 위로 먼저 튀어나오지 않게,
+  // 주문 카드가 터지고 화면 가득 피니셔 연출이 시작된 뒤에 날아온다.
+  // (실험실·상대 차례처럼 주문 카드 자체도 '효과로 나온 연출' 목록으로 오는 경우: 그 피니셔 카드만 먼저 보여 준다)
+  const finisherGeneratedPlay = generatedPlayAnimations.find(a => a.kind === 'TECHNIQUE' && hasFinisherSignature(a.card.definitionId)) ?? null;
+  const signatureSummonHold = Boolean(finisherGeneratedPlay || (playAnimation && !playAnimation.batchId && (
+    (playAnimation.kind === 'WRESTLER' && hasSignature(playAnimation.card.definitionId)) ||
+    (playAnimation.kind === 'TECHNIQUE' && hasFinisherSignature(playAnimation.card.definitionId)))));
+  const activeGeneratedPlays = React.useMemo(() => finisherGeneratedPlay ? [finisherGeneratedPlay] : signatureSummonHold ? [] : [...generatedPlayAnimations.filter(a=>readableSpells.has(a)),...generatedPlayBatch(generatedPlayAnimations.filter(a=>!readableSpells.has(a)))], [generatedPlayAnimations,readableSpells,signatureSummonHold,finisherGeneratedPlay]);
   const playBlocksInput=!!playAnimation&&!readableSpells.has(playAnimation);
   const generatedBlocksInput=generatedPlayAnimations.some(a=>!readableSpells.has(a));
   React.useEffect(()=>setReadableSpells(current=>{const valid=new Set([...generatedPlayAnimations,...playAnimation?[playAnimation]:[]]);const next=new Set([...current].filter(a=>valid.has(a)));return next.size===current.size?current:next;}),[playAnimation,generatedPlayAnimations]);
