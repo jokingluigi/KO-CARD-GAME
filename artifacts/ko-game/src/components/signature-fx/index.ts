@@ -114,7 +114,7 @@ export function startSignature(options: {
   if (lateInfo.size > 12) lateInfo.delete(lateInfo.keys().next().value!);
   scene.host = document.querySelector<HTMLElement>(`[data-play-instance="${CSS.escape(id)}"]`);
   const ctx = makeCtx(scene, id, options.slot, options.hover, mine, options.short, options.landing, options.hangStart, options.shake, remembered);
-  if (!options.short) entrance.pre?.(ctx);
+  if (!options.short || entrance.preShort) entrance.pre?.(ctx);
 
   let hitAt: number | null = null;
   let posted = false, withEffects = false, released = false;

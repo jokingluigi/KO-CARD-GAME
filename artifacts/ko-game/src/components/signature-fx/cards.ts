@@ -45,6 +45,8 @@ export type SigCtx = {
 export type SigEntrance = (ctx: SigCtx) => number;
 export type SigPre = (ctx: SigCtx) => void;
 export type Signature = { pre?: SigPre; land?: SigPre; post: SigEntrance;
+  /** 효과로 소환돼 짧은 판일 때도 떠 있는 동안(pre)을 그린다(스타킬러: 그동안 카드를 숨기고 어둠을 깐다) */
+  preShort?: boolean;
   /** 등장이 아닌 때 이 카드의 효과가 터질 때(턴 종료·콤보·변신·퇴장 등). 돌려주는 값 = '쾅' 시각(ms) */
   trigger?: SigEntrance };
 

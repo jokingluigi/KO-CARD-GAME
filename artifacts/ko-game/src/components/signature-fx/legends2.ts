@@ -319,18 +319,39 @@ type Legend = {
   stageMargin?: number;
   /** 등장이 아닌 때 효과(턴 종료·콤보 등): true = 공통 연결, 함수 = 직접 */
   trigger?: true | LinkOpt | ((ctx: SigCtx, pal: Pal) => number);
+  /** 떠 있는 동안(착지 전)을 직접 그린다: 공통 '카드 뒤 기운' 대신 */
+  pre?: (ctx: SigCtx) => void;
+  /** 착지 전까지 날아오는 카드를 숨긴다(어둠 속에서 갑자기 나타나는 카드) */
+  hideUntilLand?: boolean;
 };
+/** 날아오는 카드(설명 글씨 포함)를 착지 순간까지 안 보이게. 투명도만 건드리고, 착지하면 원래 움직임으로 돌아간다 */
+function hideFlyingCard(ctx: SigCtx) {
+  // 카드가 아직 화면에 안 붙었을 수 있어 몇 프레임 동안 찾아본다
+  const until = performance.now() + ctx.landing;
+  const tryHide = (left: number) => {
+    const nodes = [...document.querySelectorAll<HTMLElement>(`[data-play-instance="${CSS.escape(ctx.instanceId)}"]`)];
+    const remain = until - performance.now();
+    if (nodes.length) { for (const node of nodes) try { node.animate([{ opacity: 0 }, { opacity: 0 }], { duration: Math.max(60, remain + 40), fill: 'none' }); } catch { /* 연출 전용 */ } return; }
+    if (left > 0 && remain > 0) requestAnimationFrame(() => tryHide(left - 1));
+  };
+  tryHide(20);
+}
 function make(L: Legend): Signature {
   const settle = (ctx: SigCtx) => T(ctx, L.settle[0], L.settle[1]);
   const pal: Pal = { ...L.pal, style: L.style };
   const st = STYLES[L.style];
   return {
-    pre: (ctx) => hoverAura(ctx, L.tint, L.depth ?? .64, (u, h, W, box) => {
+    preShort: Boolean(L.hideUntilLand),
+    pre: (ctx) => {
+      if (L.hideUntilLand) hideFlyingCard(ctx);
+      if (L.pre) { L.pre(ctx); return; }
+      hoverAura(ctx, L.tint, L.depth ?? .64, (u, h, W, box) => {
       const sg = st.sigil;
       // 카드 뒤에서 그 카드 상징이 천천히 돌며 떠 있음(색만 바꾼 빛 덩어리 대신)
       if (sg) u.spawn({ sheet: sg.sheet, x: h.x, y: h.y + (sg.dy ?? 0) * box.height, size: W * Math.min(1.8, sg.size), size1: W * Math.min(1.85, sg.size * 1.05), life: 6000, alpha: sg.alpha, fadeIn: .04, fadeOut: .97, vrot: sg.vrot ?? 0, ...(sg.frame !== undefined ? { frame: sg.frame } : {}), ...(sg.flat ? { flat: sg.flat } : {}), ease: 'linear' });
       return L.hover(u, h, W, box, ctx.scene);
-    }),
+      });
+    },
     land: (ctx) => {
       const { scene, slot } = ctx;
       stopEmit(scene);
@@ -994,13 +1015,19 @@ L['스타킬러'] = {
   // 카드가 확 덮쳐 나타나며 검붉은 발톱 자국·사슬. 그다음 수배된 카드 처형(공통 연결: 조준 → 사슬).
   style: 'starkiller', sheets: ['chain-steel', 'star-gold', 'reticle-crimson', 'eyes-crimson', 'claw-crimson', 'glow-crimson', 'smoke-blood', 'smoke-char', 'spark-crimson'], pal: PALS.crimson,
   tint: '10,0,2', depth: .82, hover: hoverSmoke('smoke-char', 'spark-crimson'), motion: 'stalk', settle: [1900, 1800], power: 3, stageMargin: 1.8,
+  // 2026-12-21 대표님: 연출 전에 큰 카드(그림이 아직 안 와서 검게)가 먼저 뜨는 게 별로 → 착지 전까지 카드를 숨기고, 그 시간부터 이미 불이 꺼지기 시작
+  hideUntilLand: true,
+  pre: (ctx) => {
+    const { scene } = ctx, total = ctx.landing + 1900 + 900;
+    starkillerDark(scene, 0, total, ctx.landing + 1900 + 150);
+    scene.sound(VENDOR('hs-mixes/heartbeat.wav'), 80, 120, 7, .7);
+    screenFlash(scene, Math.max(0, ctx.landing - 260), '0,0,0', .8, 140);
+  },
   motif: (ctx, stage, g, S) => {
     const { scene } = ctx, low = scene.low, { c, W, H } = g;
     const dir = ctx.mine ? -1 : 1;
-    // 판 전체가 피처럼 검붉은 어둠에 잠김(판 위 전체 — 판 카드까지 어둠 속으로)
-    const dark = scene.el('ko-sig-dim', { background: 'radial-gradient(ellipse 80% 55% at 50% 42%, rgba(10,0,2,.86), rgba(3,0,1,.98))' }, '', 297);
-    const total = S + 900;
-    scene.play(dark, [{ opacity: 0 }, { opacity: 1, offset: 300 / total }, { opacity: 1, offset: (S + 150) / total }, { opacity: 0 }], total);
+    // 판 전체가 피처럼 검붉은 어둠에 잠김(판 위 전체 — 판 카드까지 어둠 속으로). 떠 있는 동안 이미 깔았으면 그대로 이어 간다
+    if (!darkScenes.has(scene)) starkillerDark(scene, 0, S + 900, S + 150);
     // 고장 난 전등처럼 두세 번 '툭툭' 꺼짐(화면 맨 위 검은 막 — 투명도만)
     for (const [t, peak, ms] of [[60, .85, 150], [250, .7, 90], [330, .9, 220], [S * .62, .95, 160]] as const) screenFlash(scene, t, '0,0,0', peak, ms);
     // 바닥을 기는 검붉은 안개
@@ -1049,6 +1076,13 @@ L['스타킬러'] = {
     stage.spawn({ sheet: 'eyes-crimson', x: g.c.x, y: g.c.y - g.H * .14, size: g.W * .95, size1: g.W * 1.4, sy: .4, life: 360, alpha: .9, fadeIn: .02, fadeOut: .7, ease: 'out' });
   },
 };
+/** 스타킬러 어둠 막(판 위 전체, 투명도만 움직임). 같은 판에 두 번 깔지 않는다 */
+const darkScenes = new WeakSet<Scene>();
+function starkillerDark(scene: Scene, at: number, total: number, holdUntil: number) {
+  darkScenes.add(scene);
+  const dark = scene.el('ko-sig-dim', { background: 'radial-gradient(ellipse 80% 55% at 50% 42%, rgba(10,0,2,.86), rgba(3,0,1,.98))', opacity: '0' }, '', 297);
+  scene.play(dark, [{ opacity: 0 }, { opacity: 1, offset: Math.min(.5, 300 / total) }, { opacity: 1, offset: Math.min(.98, holdUntil / total) }, { opacity: 0 }], total, at);
+}
 // 엄청난 현상수배서 — 바람에 날려 온 WANTED 종이가 판에 '탁' 박힘 → 퇴장 때 종이가 상대 모두에게 붙음
 L['엄청난 현상수배서'] = {
   style: 'poster', sheets: ['poster-wanted', 'page-pale', 'streak-pale'], pal: PALS.gold,
