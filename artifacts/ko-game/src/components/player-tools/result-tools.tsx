@@ -202,7 +202,7 @@ export function ResultTools({
           disabled={disabled}
           onClick={() =>
             window.location.assign(
-              "/online/quick?repeat=" + encodeURIComponent(launch.id),
+              "/online/quick?repeat=" + encodeURIComponent(launch.id) + (state.battlefield?"&mode=battlefield":""),
             )
           }
         >

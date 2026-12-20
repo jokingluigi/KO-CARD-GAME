@@ -160,7 +160,7 @@ export default function Home({ initialAuthUser }: { initialAuthUser?: AuthUser }
   const testCardId = searchParams.get('testCardId');
   const testChampionId = searchParams.get('testChampionId');
   const isAdminSource = searchParams.get('source') === 'admin';
-  const isBattlefieldMatch = (import.meta.env.DEV || initialAuthUser?.role === 'ADMIN') && isAiMatch && !quickMatchId && !isAdminSource && searchParams.get('mode')==='battlefield';
+  const isBattlefieldMatch = isAiMatch && !quickMatchId && !isAdminSource && searchParams.get('mode')==='battlefield';
   const [testDeckOpen,setTestDeckOpen]=useState(false);
   const [isAdminTestMatch, setIsAdminTestMatch] = useState(isAdminSource);
   const [authStatus, setAuthStatus] = useState<'loading' | 'authenticated' | 'unauthenticated' | 'error'>(initialAuthUser ? 'authenticated' : 'loading');
@@ -1627,7 +1627,7 @@ export default function Home({ initialAuthUser }: { initialAuthUser?: AuthUser }
   if(isAiMatch&&!quickMatchId&&!isAdminSource&&!aiMatchStarted){
     const launch=aiDecks?resolveLaunchDeck(aiDecks):null;
     const message=aiSetupError??playError??launch?.reason;
-    return <main className="grid min-h-[100dvh] place-content-center bg-black p-6 text-white" data-testid="ai-match-setup" data-state={aiSetupError?'ERROR':message?'BLOCKED':'LOADING'}><section className="max-w-md space-y-4"><h1 className="text-xl text-amber-200">{isBattlefieldMatch?"전장 모드 · AI 상대":"AI 대전"}</h1>{isBattlefieldMatch&&<p>무작위 전장 하나가 3턴 시작에 공개되고, 6턴 시작부터 양쪽에 적용돼요. 시험 모드로 일반전 보상·퀘스트 진행은 지급하지 않아요.</p>}<p role="status">{message??(aiStarting?"출전 덱으로 경기를 준비하고 있어요.":aiSetupMessage)}</p>{launch?.deck&&<p>출전 덱 · {launch.deck.name}</p>}<div className="flex flex-wrap gap-3">{message&&<button type="button" disabled={aiStarting} className="min-h-11 border border-amber-500 bg-amber-300 px-4 text-black disabled:opacity-50" onClick={()=>{aiAutoLaunchRef.current=false;setAiDecks(null);setAiMatchData(null);setAiSetupError(null);setPlayError(null);setAiSetupRetry(x=>x+1);}}>다시 시도</button>}<button type="button" className="min-h-11 border border-amber-700 px-4" onClick={()=>navigate(launchDeckEditor(launch?.deck?.id))}>덱 편집기</button><button type="button" className="min-h-11 px-4" onClick={()=>navigate(ROUTES.MAIN_MENU)}>메인 메뉴</button></div></section></main>;
+    return <main className="grid min-h-[100dvh] place-content-center bg-black p-6 text-white" data-testid="ai-match-setup" data-state={aiSetupError?'ERROR':message?'BLOCKED':'LOADING'}><section className="max-w-md space-y-4"><h1 className="text-xl text-amber-200">{isBattlefieldMatch?"전장 모드 · AI 상대":"AI 대전"}</h1>{isBattlefieldMatch&&<p>무작위 전장 하나가 3턴 시작에 공개되고, 6턴 시작부터 양쪽에 적용돼요. 전장 AI전은 연습 대전으로 일반전 보상·퀘스트 진행은 지급하지 않아요.</p>}<p role="status">{message??(aiStarting?"출전 덱으로 경기를 준비하고 있어요.":aiSetupMessage)}</p>{launch?.deck&&<p>출전 덱 · {launch.deck.name}</p>}<div className="flex flex-wrap gap-3">{message&&<button type="button" disabled={aiStarting} className="min-h-11 border border-amber-500 bg-amber-300 px-4 text-black disabled:opacity-50" onClick={()=>{aiAutoLaunchRef.current=false;setAiDecks(null);setAiMatchData(null);setAiSetupError(null);setPlayError(null);setAiSetupRetry(x=>x+1);}}>다시 시도</button>}<button type="button" className="min-h-11 border border-amber-700 px-4" onClick={()=>navigate(launchDeckEditor(launch?.deck?.id))}>덱 편집기</button><button type="button" className="min-h-11 px-4" onClick={()=>navigate(ROUTES.MAIN_MENU)}>메인 메뉴</button></div></section></main>;
   }
   if (isAiMatch && !quickMatchId && !aiMatchStarted) {
     return (

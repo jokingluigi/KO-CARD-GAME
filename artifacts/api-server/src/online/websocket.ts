@@ -209,7 +209,7 @@ async function handleMessage(
   const message: OnlineClientMessage = classification.message;
 
   if (message.type === "JOIN_QUICK_QUEUE") {
-    await joinQuickQueue(connection, message.deckId);
+    await joinQuickQueue(connection, message.deckId, message.mode);
     return;
   }
   if (message.type === "LEAVE_QUICK_QUEUE") {
@@ -217,7 +217,7 @@ async function handleMessage(
     return;
   }
   if (message.type === "CREATE_PRIVATE_ROOM") {
-    await createPrivateRoom(connection, message.deckId);
+    await createPrivateRoom(connection, message.deckId, message.mode);
     return;
   }
   if (message.type === "JOIN_PRIVATE_ROOM") {

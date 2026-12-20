@@ -1,3 +1,4 @@
+import type {MatchMode} from '@workspace/game-engine';
 import type {MatchCosmetics,ImageEmoteEvent} from '@workspace/cosmetics';
 import {CatalogDecoder,type CatalogWire} from '@workspace/game-engine/online-catalog';
 import type {MatchRecap} from '@workspace/game-engine';
@@ -11,7 +12,7 @@ import {
 export type LobbyDeckSummary = { deckId: string; deckName: string; championName: string | null };
 export type LobbyOpponentSummary = { nickname: string; championName: string | null; deckName: string };
 export type LobbyRoomMember = LobbyDeckSummary & { userId: string; nickname: string; ready: boolean };
-export type LobbyRoomState = { roomId: string; roomCode: string; host: LobbyRoomMember; guest: LobbyRoomMember | null; youAreHost: boolean };
+export type LobbyRoomState = { mode?: MatchMode; roomId: string; roomCode: string; host: LobbyRoomMember; guest: LobbyRoomMember | null; youAreHost: boolean };
 
 export type OnlineLobbyMessage =
   | { type: 'QUICK_AI_MATCH_FOUND'; matchId: string }
@@ -59,9 +60,9 @@ export type OnlineServerMessage = OnlineLobbyMessage | OnlineMatchMessage | {typ
 export type OnlineLobbyClientMessage =
  | {type:'PERFORMANCE_SAMPLE';matchId:string;samples:Array<{kind:'actionAckMs'|'frameGapMs'|'stateApplyMs';value:number}>}
  | {type:"IMAGE_EMOTE";matchId:string;requestId:string;slot?:number;itemId?:string}
-  | { type: "JOIN_QUICK_QUEUE"; deckId: string }
+  | { type: "JOIN_QUICK_QUEUE"; deckId: string; mode?: MatchMode }
   | { type: "LEAVE_QUICK_QUEUE" }
-  | { type: "CREATE_PRIVATE_ROOM"; deckId: string }
+  | { type: "CREATE_PRIVATE_ROOM"; deckId: string; mode?: MatchMode }
   | { type: "JOIN_PRIVATE_ROOM"; roomCode: string; deckId: string }
   | { type: "LEAVE_PRIVATE_ROOM"; roomId: string }
   | { type: "CLOSE_PRIVATE_ROOM"; roomId: string }

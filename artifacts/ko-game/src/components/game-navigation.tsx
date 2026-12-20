@@ -13,11 +13,12 @@ const destinations = [
   { href: "/shop", label: "상점", icon: ShoppingBag },
   { href: "/daily-quests", label: "퀘스트", icon: ClipboardList },
 ];
-const parentRoute: Record<string,string> = {"/practice":"/online","/tutorial":"/online","/boss":"/online","/draft":"/online","/packs":"/shop","/attendance":"/daily-quests","/daily-quests":"/daily-quests","/cosmetics":"/collection","/settings":"/settings"};
-const sectionLabel:Record<string,string>={"/practice":"연습","/tutorial":"연습","/boss":"보스전","/draft":"드래프트","/packs":"내 팩","/attendance":"출석","/daily-quests":"퀘스트","/cosmetics":"꾸미기"};
+const parentRoute: Record<string,string> = {"/battlefield":"/online","/practice":"/online","/tutorial":"/online","/boss":"/online","/draft":"/online","/packs":"/shop","/attendance":"/daily-quests","/daily-quests":"/daily-quests","/cosmetics":"/collection","/settings":"/settings"};
+const sectionLabel:Record<string,string>={"/battlefield":"전장 모드","/practice":"연습","/tutorial":"연습","/boss":"보스전","/draft":"드래프트","/packs":"내 팩","/attendance":"출석","/daily-quests":"퀘스트","/cosmetics":"꾸미기"};
 const routes = new Set([
   "/player-notebook",
   "/online",
+  "/battlefield",
   "/boss",
   "/draft",
   "/decks",

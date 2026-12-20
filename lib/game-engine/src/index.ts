@@ -1,3 +1,5 @@
+export {parseMatchMode,type MatchMode} from './match-mode';
+export {enableBattlefield,battlefieldRevealed} from '../../../artifacts/ko-game/src/game/engine/battlefield';
 export {validChampionSwapLine} from './champion-presentation-lines';
 export * from './champion-usage';
 export {hasPendingProgram,hasPendingFinisherCast} from '../../../artifacts/ko-game/src/game/engine/program';

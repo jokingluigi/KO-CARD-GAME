@@ -213,3 +213,18 @@ test('usage metadata never reveals generated enemy definition IDs or server-only
  const view=sanitizeGameStateForViewer(state,'PLAYER_ONE') as any;
  assert.equal(view.usageObservation,undefined);assert.equal(view.events[0].cardDefinitionId,undefined);assert.equal(view.events[1].cardDefinitionId,'public-definition');assert.equal(state.events[0]!.cardDefinitionId,'hidden-definition');
 });
+
+test('선택된 전장은 양쪽에 3턴 전까지 숨기고 공개 후 같은 규칙을 전달한다',async()=>{
+ const {createInitialGameState,enableBattlefield}=await import('@workspace/game-engine');
+ const state=enableBattlefield(createInitialGameState(),41);
+ for(const turn of [1,4,5,10,11]) {
+  const current={...state,turn};
+  for(const player of current.players){
+   const safe=sanitizeGameStateForViewer(current,player.id) as any;
+   assert.equal(safe.battlefield.revealsOnRound,3);assert.equal(safe.battlefield.activatesOnRound,6);
+   if(turn<5){assert.equal(safe.battlefield.id,'hidden');assert.equal(safe.battlefield.rule,undefined);assert.equal(safe.battlefield.activatedAtTurn,undefined);}
+   else assert.deepEqual(safe.battlefield,current.battlefield);
+  }
+ }
+ assert.notEqual(state.battlefield!.id,'hidden');
+});

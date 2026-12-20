@@ -61,6 +61,8 @@ function RoomMember({
 
 function FriendlyMatchPage() {
   const [, navigate] = useLocation();
+  const battlefield = new URLSearchParams(window.location.search).get('mode')==='battlefield';
+  const matchMode=battlefield?'BATTLEFIELD' as const:'STANDARD' as const;
   const { decks, error: decksError, retry:retryDecks } = useOnlineDecks();
   const selectedDeckMeta=useRef<{id:string;name:string}|null>(null);
   const client = getOnlineLobbyClient();
@@ -96,7 +98,7 @@ function FriendlyMatchPage() {
         const deckId = selectedDeckIdRef.current;
         if (!deckId) return;
         pendingRoomActionRef.current = client.send(activeRoom.youAreHost
-          ? { type: "CREATE_PRIVATE_ROOM", deckId }
+          ? { type: "CREATE_PRIVATE_ROOM", mode:activeRoom.mode??matchMode, deckId }
           : { type: "JOIN_PRIVATE_ROOM", roomCode: activeRoom.roomCode, deckId });
       }
     });
@@ -152,7 +154,7 @@ function FriendlyMatchPage() {
       return;
     }
     setError(null);
-    pendingRoomActionRef.current = client.send({ type: "CREATE_PRIVATE_ROOM", deckId: selectedDeck.id });
+    pendingRoomActionRef.current = client.send({ type: "CREATE_PRIVATE_ROOM", mode:matchMode, deckId: selectedDeck.id });
   };
 
   const joinRoom = () => {
@@ -201,8 +203,9 @@ function FriendlyMatchPage() {
 
   return (
     <OnlineShell
-      eyebrow="친선전"
-      title={room ? "친선전 대기실" : "친구와 한 판"}
+      eyebrow={room?.mode==='BATTLEFIELD'||battlefield?"전장 모드 · 친선전":"친선전"}
+      backHref={battlefield||room?.mode==='BATTLEFIELD'?ROUTES.BATTLEFIELD:ROUTES.ONLINE}
+      title={room ? (room.mode==='BATTLEFIELD'?"전장 친선전 대기실":"친선전 대기실") : "친구와 한 판"}
       description={room ? "양쪽이 준비되면 서버가 하나의 온라인 대전을 생성해요." : "방 코드를 공유하고, 두 플레이어가 모두 준비되었을 때만 경기에 입장해요."}
       status={<span className={`mt-2 inline-flex items-center gap-1.5 text-[0.62rem] font-black ${connection === "open" ? "text-emerald-400" : "text-neutral-500"}`} data-testid="status-online-connection">{connection === "open" ? "서버 연결됨" : "서버 연결 안 됨"}</span>}
     >

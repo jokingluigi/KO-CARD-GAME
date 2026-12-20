@@ -28,3 +28,10 @@ test("similar recent results win a soft preference; never pairs the same user", 
   );
   assert.equal(chooseQuickPair([c("a", 0), c("a", 1)], 2000), null);
 });
+
+test('전장 대기열은 오래 기다려도 일반전과 섞이지 않으며 같은 모드끼리 연결한다',()=>{
+ const standard=c('standard',0), first={...c('battlefield-a',0),mode:'BATTLEFIELD' as const},second={...c('battlefield-b',0),mode:'BATTLEFIELD' as const};
+ assert.equal(chooseQuickPair([standard,first],999999),null);
+ assert.deepEqual(chooseQuickPair([standard,first,second],999999)?.map(x=>x.userId),['battlefield-a','battlefield-b']);
+ assert.deepEqual(chooseQuickPair([first,standard,{...c('standard-b',0),mode:'STANDARD' as const}],999999)?.map(x=>x.userId),['standard','standard-b']);
+});

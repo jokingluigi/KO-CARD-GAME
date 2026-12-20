@@ -939,6 +939,13 @@ after(async () => {
   if (process.env.KO_SHOP_DECKS_BROWSER_MODE === "1") {
     await mkdir("qa-results/shop-decks", { recursive: true });
     await writeFile("qa-results/shop-decks/upload.png", png);
+    if(process.env.KO_QUALITY_BROWSER==='1') {
+      for(const id of ['battlefield-a','battlefield-b','battlefield-c']){
+        await addUser(id);
+        await database.insert(schema.userCardCollectionsTable).values([...new Set(deck)].map(cardDefinitionId=>({userId:id,cardDefinitionId,quantity:3})));
+        await database.insert(schema.decksTable).values({id:'deck-'+id,userId:id,name:'전장 검증 덱',championDefinitionId:'deck-hero',cardDefinitionIds:deck,isSelected:true});
+      }
+    }
     const fixture = { origin, cookies, password, productId: product.id, purchasedDeckId, deck, cards };
     let stopMemory = () => {};
     if (process.env.KO_QUALITY_BROWSER === "1") {

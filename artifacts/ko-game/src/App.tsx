@@ -45,6 +45,7 @@ const Decks = lazy(() => import("@/pages/decks"));
 const Collection = lazy(() => import("@/pages/collection"));
 const Packs = lazy(() => import("@/pages/packs"));
 const Shop = lazy(() => import("@/pages/shop"));
+const Battlefield = lazy(() => import("@/pages/battlefield"));
 const Online = lazy(() => import("@/pages/online"));
 const OnlineQuick = lazy(() => import("@/pages/online-quick"));
 const OnlineFriendly = lazy(() => import("@/pages/online-friendly"));
@@ -81,6 +82,7 @@ function Router() {
         <Route path="/attendance" component={Attendance} />
         <Route path="/online/quick" component={OnlineQuick} />
         <Route path="/online/friendly" component={OnlineFriendly} />
+        <Route path="/battlefield" component={Battlefield} />
         <Route path="/online" component={Online} />
         <Route path="/decks" component={Decks} />
         <Route path="/collection" component={Collection} />

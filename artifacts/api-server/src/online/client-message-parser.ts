@@ -16,7 +16,7 @@ export function isOnlineClientMessage(value: unknown): value is OnlineClientMess
       return isNonEmptyString(value.matchId)&&Array.isArray(value.samples)&&value.samples.length<=50&&value.samples.every(s=>isRecord(s)&&['actionAckMs','frameGapMs','stateApplyMs'].includes(String(s.kind))&&typeof s.value==='number'&&Number.isFinite(s.value)&&s.value>=0&&s.value<=60000);
     case "JOIN_QUICK_QUEUE":
     case "CREATE_PRIVATE_ROOM":
-      return isNonEmptyString(value.deckId);
+      return isNonEmptyString(value.deckId) && (value.mode === undefined || value.mode === 'STANDARD' || value.mode === 'BATTLEFIELD');
     case "LEAVE_QUICK_QUEUE":
     case "LEAVE_PRIVATE_ROOM":
     case "CLOSE_PRIVATE_ROOM":

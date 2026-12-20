@@ -1,3 +1,4 @@
+import type {MatchMode} from '@workspace/game-engine';
 import type {MatchCosmetics,ImageEmoteEvent} from '@workspace/cosmetics';
 import type {MatchRecap} from '@workspace/game-engine';
 import type { GameAction } from "@workspace/game-engine";
@@ -19,9 +20,9 @@ export type OnlineClientMessage =
       expectedVersion: number;
       action: OnlineActionPayload;
     }
-  | { type: "JOIN_QUICK_QUEUE"; deckId: string }
+  | { type: "JOIN_QUICK_QUEUE"; deckId: string; mode?: MatchMode }
   | { type: "LEAVE_QUICK_QUEUE" }
-  | { type: "CREATE_PRIVATE_ROOM"; deckId: string }
+  | { type: "CREATE_PRIVATE_ROOM"; deckId: string; mode?: MatchMode }
   | { type: "JOIN_PRIVATE_ROOM"; roomCode: string; deckId: string }
   | { type: "LEAVE_PRIVATE_ROOM" }
   | { type: "CLOSE_PRIVATE_ROOM" }
@@ -41,6 +42,7 @@ export type LobbyRoomMember = LobbyDeckSummary & {
 };
 
 export type LobbyRoomState = {
+  mode?: MatchMode;
   roomId: string;
   roomCode: string;
   host: LobbyRoomMember;

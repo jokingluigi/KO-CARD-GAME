@@ -1,3 +1,5 @@
+import {parseMatchMode,enableBattlefield,type MatchMode} from '@workspace/game-engine';
+import {battlefieldStore} from '../lib/battlefield-store';
 import { withPresentationWindow } from '@workspace/game-engine';
 import { actionUnavailableReason } from '@workspace/game-engine';
 import {hasPendingProgram,hasPendingFinisherCast,hasPendingHandAddition} from '@workspace/game-engine';
@@ -12,7 +14,7 @@ import { executeUsageObservedAction as executeAction } from '../lib/usage-statis
 import { buildMatchRecap } from '@workspace/game-engine';
 import { validateAIDeckReferences } from '../lib/ai-deck-service';
 import { expandNamedCardReferences } from '../lib/named-card-references';
-import { randomUUID } from "node:crypto";
+import { randomUUID, randomInt } from "node:crypto";
 import { and, eq, inArray, isNull, or } from "drizzle-orm";
 import {
   cardsTable,
@@ -69,6 +71,7 @@ import type {
 export type OnlineSeat = "PLAYER_ONE" | "PLAYER_TWO";
 
 export type OnlineMatchSnapshot = {
+  mode?: MatchMode;
   cosmetics?:MatchCosmetics;
   player1UserId: string;
   player2UserId: string;
@@ -775,7 +778,9 @@ export async function createWaitingMatch(
   userId: string,
   deckId: string,
   testAccount = false,
+  requestedMode?: MatchMode,
 ): Promise<OnlineMatchRecord> {
+  const mode=parseMatchMode(requestedMode);
   const existing = await getOpenMatchForUser(userId);
   if (existing) throw new Error("이미 참가 중인 온라인 매치가 있습니다.");
   const deck = await loadUserDeck(userId, deckId);
@@ -788,7 +793,7 @@ export async function createWaitingMatch(
     status: "WAITING",
     player1UserId: userId,
     player1DeckId: deckId,
-    serializedSnapshot: emptyStoredState(),
+    serializedSnapshot: mode==='BATTLEFIELD'?{mode}:emptyStoredState(),
     serializedGameState: emptyStoredState(),
   }).returning();
   if (!record) throw new Error("온라인 매치를 생성하지 못했습니다.");
@@ -976,7 +981,9 @@ export async function startOnlineMatch(
   player2DeckId: string,
   existingWaitingMatchId?: string,
   frozenDecks?:[FrozenLaunchDeck,FrozenLaunchDeck],
+  requestedMode?: MatchMode,
 ): Promise<OnlineMatchRuntime> {
+  const mode=parseMatchMode(requestedMode);
   if (player1UserId === player2UserId) {
     throw new Error("같은 사용자는 서로 매칭될 수 없습니다.");
   }
@@ -1035,6 +1042,7 @@ export async function startOnlineMatch(
     frozenCosmetics[index===0?"PLAYER_ONE":"PLAYER_TWO"]=await loadMatchCosmetics(userId);
   }));
   const snapshot: OnlineMatchSnapshot = {
+    ...(mode==='BATTLEFIELD'?{mode}:{}),
     cosmetics:frozenCosmetics,
     usageStart: {version:1,startedAt:new Date().toISOString(),champions:{PLAYER_ONE:firstDeck.championDefinitionId!,PLAYER_TWO:secondDeck.championDefinitionId!},decks:{PLAYER_ONE:[...firstDeck.cardDefinitionIds],PLAYER_TWO:[...secondDeck.cardDefinitionIds]}},
     player1UserId,
@@ -1081,7 +1089,7 @@ export async function startOnlineMatch(
     })),
   };
   const started = startGame(
-    state,
+    mode==='BATTLEFIELD' ? enableBattlefield(state,randomInt(0,0x100000000),(await battlefieldStore.read()).rules) : state,
     createDeterministicRandom(matchId),
     mediaCatalog,
   );
@@ -1154,6 +1162,8 @@ export async function joinWaitingMatch(
     userId,
     deckId,
     matchId,
+    undefined,
+    parseMatchMode((record.serializedSnapshot as {mode?:unknown})?.mode),
   );
 }
 

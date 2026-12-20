@@ -129,6 +129,9 @@ try {
       "browser",
     ),
   );
+  await wait(start(['scripts/quality/battlefield-browser.mjs'],{
+    KO_QUALITY_ORIGIN:'http://127.0.0.1:5197',KO_QUALITY_FIXTURE:JSON.stringify(data),KO_QUALITY_OUTPUT:out,
+  },'battlefield-browser'));
   const closed = wait(fixture);
   fixture.send({ type: "quality-shutdown" });
   await closed;

@@ -1,5 +1,6 @@
 export type MatchExperience = { games: number; wins: number };
 export type QueueCandidate = {
+  mode?: "STANDARD" | "BATTLEFIELD";
   userId: string;
   joinedAt: number;
   experience: MatchExperience;
@@ -13,7 +14,7 @@ export function chooseQuickPair<T extends QueueCandidate>(
   for (const first of sorted) {
     const wait = now - first.joinedAt;
     const candidates = sorted
-      .filter((x) => x.userId !== first.userId)
+      .filter((x) => x.userId !== first.userId && (x.mode ?? "STANDARD") === (first.mode ?? "STANDARD"))
       .filter((x) => {
         if (Math.max(wait, now - x.joinedAt) >= 10000) return true;
         return first.experience.games < 5 === x.experience.games < 5;

@@ -27,6 +27,8 @@ const connectionCopy: Record<OnlineLobbyConnectionState, string> = {
 
 function QuickMatchPage() {
   const [, navigate] = useLocation();
+  const battlefield = new URLSearchParams(window.location.search).get('mode')==='battlefield';
+  const matchMode=battlefield?'BATTLEFIELD' as const:'STANDARD' as const;
   const { decks, error: decksError, retry:retryDecks } = useOnlineDecks();
   const selectedDeckMeta=useRef<{id:string;name:string}|null>(null);
   const client = getOnlineLobbyClient();
@@ -58,7 +60,7 @@ function QuickMatchPage() {
     const unsubscribeConnection = client.onConnectionState((next) => {
       setConnection(next);
       if (next === "open" && joinRequestedRef.current && selectedDeckIdRef.current) {
-        client.send({ type: "JOIN_QUICK_QUEUE", deckId: selectedDeckIdRef.current });
+        client.send({ type: "JOIN_QUICK_QUEUE", mode:matchMode, deckId: selectedDeckIdRef.current });
       }
     });
     const unsubscribeMessage = client.onMessage((message) => {
@@ -94,7 +96,7 @@ function QuickMatchPage() {
       unsubscribeConnection();
       if (!matchFoundRef.current && joinRequestedRef.current) client.send({ type: "LEAVE_QUICK_QUEUE" });
     };
-  }, [client, navigate]);
+  }, [client, navigate, matchMode]);
 
   useEffect(() => {
     if (quickState !== "searching") {
@@ -121,7 +123,7 @@ function QuickMatchPage() {
     joinRequestedRef.current = true;
     setQuickState("joining");
     selectedDeckIdRef.current=selectedDeckId;
-    client.send({ type: "JOIN_QUICK_QUEUE", deckId: selectedDeckId });
+    client.send({ type: "JOIN_QUICK_QUEUE", mode:matchMode, deckId: selectedDeckId });
   };
 
   useEffect(()=>{if(decks&&!launch?.reason&&selectedDeck?.isValid&&connection==="open"&&!autoQueued.current){autoQueued.current=true;startSearch();}},[decks,repeat,selectedDeckId,selectedDeck,connection]);
@@ -135,10 +137,11 @@ function QuickMatchPage() {
 
   return (
     <OnlineShell
-      eyebrow="빠른 대전"
+      eyebrow={battlefield?"전장 모드 · 유저 대전":"빠른 대전"}
+      backHref={battlefield?ROUTES.BATTLEFIELD:ROUTES.ONLINE}
       title={quickState === "searching" ? "상대를 찾는 중" : quickState === "joining" ? "대기열 입장 중" : "빠르게 입장하기"}
       description={quickState === "searching"
-        ? "대기열에서 가장 오래 기다린 상대와 연결해요. 이 화면을 닫으면 검색이 취소돼요."
+        ? battlefield?"전장 모드에서 대기 중인 유저와 연결해요. AI전은 전장 메뉴에서 따로 시작할 수 있어요.":"대기열에서 가장 오래 기다린 상대와 연결해요. 이 화면을 닫으면 검색이 취소돼요."
         : "출전 덱으로 자동 입장해요. 덱 변경은 덱 편집기에서 할 수 있어요."}
       status={
         <span className={`mt-2 inline-flex items-center gap-1.5 text-[0.62rem] font-black ${

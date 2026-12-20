@@ -135,3 +135,10 @@ test("online mulligan accepts only unique card identifiers and binds the authent
     { type: "MULLIGAN", cardInstanceIds: [], playerId: "PLAYER_TWO" },
   ]) assert.equal(isOnlineActionPayload(invalid), false);
 });
+
+test('전장 대기열·방 생성의 모드는 검증하며 기존 요청은 계속 허용한다',()=>{
+ for(const type of ['JOIN_QUICK_QUEUE','CREATE_PRIVATE_ROOM']) {
+  for(const mode of [undefined,'STANDARD','BATTLEFIELD'])assert.equal(isOnlineClientMessage({type,deckId:'deck',mode}),true);
+  for(const mode of [null,'OTHER',42,{}])assert.equal(isOnlineClientMessage({type,deckId:'deck',mode}),false);
+ }
+});

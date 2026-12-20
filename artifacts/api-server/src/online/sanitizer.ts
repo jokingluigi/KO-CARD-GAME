@@ -1,3 +1,4 @@
+import {battlefieldRevealed} from '@workspace/game-engine';
 import {hasPendingProgram,hasPendingFinisherCast} from '@workspace/game-engine';
 import type { GameEvent, GameState } from "@workspace/game-engine";
 
@@ -125,6 +126,8 @@ export function sanitizeGameStateForViewer(state: GameState, viewerId: string): 
     : undefined;
   return {
     ...publicState,
+    // 3턴 전에는 선택된 규칙·효과·가중치를 클라이언트에 보내지 않는다.
+    ...(state.battlefield && !battlefieldRevealed(state) ? {battlefield:{version:1,id:'hidden',revealsOnRound:3,activatesOnRound:6,candidates:state.battlefield.candidates}} : {}),
     // Draft definitions may be offered by a FULL roll. Reveal only offered/active identities.
     championPool: state.championPool?.filter(c => c.status === 'PUBLISHED' || c.status === undefined ||
       state.players.some(p => p.champion?.id === c.id) || targetingState?.championChoice?.definitionIds.includes(c.id)),

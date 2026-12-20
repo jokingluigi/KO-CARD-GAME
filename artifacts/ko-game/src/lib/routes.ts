@@ -4,6 +4,7 @@ export const ROUTES = {
   PACKS: "/packs",
   COLLECTION: "/collection",
   DECKS: "/decks",
+  BATTLEFIELD: "/battlefield",
   AI_MATCH: "/ai-match",
   ONLINE: "/online",
   ONLINE_QUICK: "/online/quick",

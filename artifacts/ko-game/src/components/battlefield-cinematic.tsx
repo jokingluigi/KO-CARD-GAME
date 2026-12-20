@@ -28,11 +28,11 @@ export function BattlefieldCinematic({ state }: { state: GameState }) {
   const [roll, setRoll] = useState<{ index: number; landed: boolean }>({ index: 0, landed: true });
 
   useEffect(() => {
-    if (!rule) { previous.current = null; return; }
+    if (!state.battlefield) { previous.current = null; return; }
     const next = { gameId: state.gameId, revealed, active };
     const phase = battlefieldCinematicPhase(previous.current, next);
     previous.current = next;
-    if (!phase || typeof document === 'undefined') return;
+    if (!phase || !rule || typeof document === 'undefined') return;
     const prefs = readCombatPreferences();
     const start = window.setTimeout(() => {
       const button = document.querySelector('[data-testid="battlefield-indicator"]')?.getBoundingClientRect();
@@ -49,7 +49,7 @@ export function BattlefieldCinematic({ state }: { state: GameState }) {
       }
     }, prefs.reducedMotion ? 0 : START_DELAY);
     return () => window.clearTimeout(start);
-  }, [rule, state.gameId, revealed, active]);
+  }, [Boolean(state.battlefield), rule?.id, rule?.name, rule?.description, state.gameId, revealed, active]);
 
   // 슬롯머신 돌리기: 칸이 바뀔 때마다 '딸깍', 멈추는 순간 '쿵'
   useEffect(() => {

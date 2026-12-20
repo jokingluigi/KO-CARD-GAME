@@ -1,3 +1,4 @@
+import {parseMatchMode} from '@workspace/game-engine';
 import { Router, type Request, type Response } from "express";
 import {readQuickAI,releaseQuickAI} from '../lib/quick-ai-match';
 import { and, eq, inArray } from "drizzle-orm";
@@ -67,7 +68,7 @@ router.post("/", async (request, response) => {
     return;
   }
   try {
-    const match = await createWaitingMatch(user.id, deckId, user.isTestAccount);
+    const match = await createWaitingMatch(user.id, deckId, user.isTestAccount, parseMatchMode(request.body?.mode));
     response.status(201).json({
       match: {
         id: match.id,

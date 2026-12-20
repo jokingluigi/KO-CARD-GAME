@@ -1,3 +1,4 @@
+import {parseMatchMode,type MatchMode} from '@workspace/game-engine';
 import {chooseQuickPair,type MatchExperience} from './quick-match-quality';
 import {db,onlineMatchesTable} from '@workspace/db';
 import {and,or,eq,desc} from 'drizzle-orm';
@@ -28,6 +29,7 @@ type LobbyConnection = OnlineMatchConnection & {
 };
 
 type QueueEntry = {
+  mode: MatchMode;
   deck:OnlineDeckValidation;
   userId: string;
   deckId: string;
@@ -46,6 +48,7 @@ type RoomMember = {
 };
 
 type PrivateRoom = {
+  mode: MatchMode;
   roomId: string;
   roomCode: string;
   host: RoomMember;
@@ -111,6 +114,7 @@ function participant(member: RoomMember, ready: boolean): LobbyRoomState["host"]
 
 function roomState(room: PrivateRoom, userId: string): LobbyRoomState {
   return {
+    mode: room.mode,
     roomId: room.roomId,
     roomCode: room.roomCode,
     youAreHost: room.host.userId === userId,
@@ -215,7 +219,7 @@ async function pairQuickQueue(): Promise<void> {
         first.deckId,
         second.userId,
         second.deckId,
-        undefined,[first.deck,second.deck],
+        undefined,[first.deck,second.deck],first.mode,
       );
       const firstOpponent = {
         nickname: second.connection.nickname,
@@ -243,12 +247,14 @@ async function pairQuickQueue(): Promise<void> {
   }
 }
 
-export async function joinQuickQueue(connection: LobbyConnection, deckId: string): Promise<void> {
+export async function joinQuickQueue(connection: LobbyConnection, deckId: string, requestedMode?: MatchMode): Promise<void> {
+  const mode=parseMatchMode(requestedMode);
   await withLobbyLock(async () => {
     const activeAI=await activeQuickAI(connection.userId);
-    if(activeAI){send(connection,{type:'QUICK_AI_MATCH_FOUND',matchId:activeAI});return;}
+    if(activeAI){if(mode==='BATTLEFIELD'){error(connection,'ALREADY_IN_MATCH','진행 중인 일반 대전이 있어요. 기존 대전을 마친 뒤 전장 모드를 시작해 주세요.');return;}send(connection,{type:'QUICK_AI_MATCH_FOUND',matchId:activeAI});return;}
     const existing = quickQueue.get(connection.userId);
     if (existing) {
+      if(existing.mode!==mode){error(connection,'QUEUE_MODE_MISMATCH','다른 모드에서 대기 중이에요. 대기를 취소한 뒤 다시 선택해 주세요.');return;}
       existing.connection=connection;
       const deck = existing.deck;
       send(connection, {
@@ -274,7 +280,7 @@ export async function joinQuickQueue(connection: LobbyConnection, deckId: string
       experience={games:recent.length,wins:recent.filter(r=>r.winner===connection.userId).length};
     }catch(error){logger.warn({code:'QUICK_EXPERIENCE_UNAVAILABLE'},'Quick match experience unavailable');experience={games:5,wins:2};}
     const entry: QueueEntry = {
-      experience,
+      mode, experience,
       deck:structuredClone(confirmedDeck),
       userId: connection.userId,
       deckId,
@@ -292,7 +298,7 @@ export async function joinQuickQueue(connection: LobbyConnection, deckId: string
         catch(e){presence.set(entry.userId,'IDLE');error(entry.connection,'MATCH_CREATION_FAILED',e instanceof Error?e.message:'대전을 준비하지 못했습니다.');}
       }).catch(e=>logger.error({err:e},'Quick queue deadline failed'));
     };
-    entry.timer=setTimeout(expire,30_000);entry.timer.unref();
+    if(mode==='STANDARD'){entry.timer=setTimeout(expire,30_000);entry.timer.unref();}
     entry.pairTimer=setTimeout(()=>{void withLobbyLock(async()=>{if(quickQueue.get(entry.userId)===entry)await pairQuickQueue();}).catch(e=>logger.error({err:e},'Quick queue widening failed'));},10050);entry.pairTimer.unref();
     quickQueue.set(connection.userId,entry);
     presence.set(connection.userId, "QUICK_QUEUE");
@@ -322,7 +328,8 @@ export async function leaveQuickQueue(connection: LobbyConnection): Promise<void
   });
 }
 
-export async function createPrivateRoom(connection: LobbyConnection, deckId: string): Promise<void> {
+export async function createPrivateRoom(connection: LobbyConnection, deckId: string, requestedMode?: MatchMode): Promise<void> {
+  const mode=parseMatchMode(requestedMode);
   await withLobbyLock(async () => {
     if (!(await ensureCanEnter(connection))) return;
     const deck = await validateDeck(connection, deckId);
@@ -330,6 +337,7 @@ export async function createPrivateRoom(connection: LobbyConnection, deckId: str
     let roomCode = createRoomCode();
     while (roomsByCode.has(roomCode)) roomCode = createRoomCode();
     const room: PrivateRoom = {
+      mode,
       roomId: randomUUID(),
       roomCode,
       host: { userId: connection.userId, deckId, connection, deck },
@@ -397,6 +405,7 @@ async function startPrivateRoomMatch(room: PrivateRoom): Promise<void> {
       room.host.deckId,
       room.guest.userId,
       room.guest.deckId,
+      undefined,undefined,room.mode,
     );
     const hostOpponent = {
       nickname: room.guest.connection.nickname,
