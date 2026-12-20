@@ -114,7 +114,7 @@ function participant(member: RoomMember, ready: boolean): LobbyRoomState["host"]
 
 function roomState(room: PrivateRoom, userId: string): LobbyRoomState {
   return {
-    mode: room.mode,
+    ...(room.mode==='BATTLEFIELD'?{mode:room.mode}:{}),
     roomId: room.roomId,
     roomCode: room.roomCode,
     youAreHost: room.host.userId === userId,

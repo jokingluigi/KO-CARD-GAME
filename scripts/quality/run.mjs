@@ -79,6 +79,10 @@ try {
   const tests = [
     "artifacts/api-server/src/lib/card-effect-audit.test.ts",
     "artifacts/ko-game/src/game/cards/card-resolution.test.ts",
+    "artifacts/ko-game/src/game/engine/garam-20261220.test.ts",
+    "artifacts/ko-game/src/audio/audio-manager.test.ts",
+    "artifacts/ko-game/src/lib/card-frame-windows-outer.test.ts",
+    "lib/db/qa/battlefield-http.test.ts",
     "artifacts/api-server/src/online/quick-match-quality.test.ts",
     "artifacts/api-server/src/online/sanitizer.test.ts",
     "artifacts/api-server/src/online/action-parser.test.ts",
@@ -146,8 +150,11 @@ try {
   );
   if (browser.status !== "passed" || browser.results.length !== 8)
     throw Error("핵심 동선 검사 결과가 누락됐습니다.");
-  const battlefield=JSON.parse(await readFile(resolve(out,'battlefield-browser.json'),'utf8'));
-  if(battlefield.status!=='passed'||battlefield.results.length!==9)throw Error('전장 공개 검사 결과가 누락됐습니다.');
+  const battlefield = JSON.parse(
+    await readFile(resolve(out, "battlefield-browser.json"), "utf8"),
+  );
+  if (battlefield.status !== "passed" || battlefield.results.length !== 9)
+    throw Error("전장 공개 검사 결과가 누락됐습니다.");
   report.gates.browser = "passed";
   const budgets = JSON.parse(
     await readFile(

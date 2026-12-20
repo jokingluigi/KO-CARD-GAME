@@ -69,12 +69,15 @@ try {
   );
   const fixture = start(
     [
+      "--max-old-space-size=128",
+      "--max-semi-space-size=4",
       "--test",
       "--test-isolation=none",
       "--test-reporter=tap",
       ".local/quality/fixture.mjs",
     ],
     {
+      MALLOC_ARENA_MAX: "2",
       KO_SHOP_DECKS_BROWSER_MODE: "1",
       KO_SHOP_DECKS_NATIVE: "1",
       KO_SHOP_DECKS_NATIVE_ADMIN_URL: adminUrl,
@@ -118,20 +121,30 @@ try {
       if (text.includes("Local:")) done();
     });
   });
+  if (!process.argv.includes("--battlefield-only")) {
+    await wait(
+      start(
+        ["scripts/quality/browser.mjs"],
+        {
+          KO_QUALITY_ORIGIN: "http://127.0.0.1:5197",
+          KO_QUALITY_FIXTURE: JSON.stringify(data),
+          KO_QUALITY_OUTPUT: out,
+        },
+        "browser",
+      ),
+    );
+  }
   await wait(
     start(
-      ["scripts/quality/browser.mjs"],
+      ["scripts/quality/battlefield-browser.mjs"],
       {
         KO_QUALITY_ORIGIN: "http://127.0.0.1:5197",
         KO_QUALITY_FIXTURE: JSON.stringify(data),
         KO_QUALITY_OUTPUT: out,
       },
-      "browser",
+      "battlefield-browser",
     ),
   );
-  await wait(start(['scripts/quality/battlefield-browser.mjs'],{
-    KO_QUALITY_ORIGIN:'http://127.0.0.1:5197',KO_QUALITY_FIXTURE:JSON.stringify(data),KO_QUALITY_OUTPUT:out,
-  },'battlefield-browser'));
   const closed = wait(fixture);
   fixture.send({ type: "quality-shutdown" });
   await closed;
