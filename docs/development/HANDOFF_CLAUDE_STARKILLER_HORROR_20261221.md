@@ -22,3 +22,9 @@
 
 ## 확인 못 함
 - 실제 휴대폰 GPU에서의 체감 차이. 실험실은 소프트웨어 그리기라 숫자가 실제와 다름.
+
+## 운영 배포 (2026-12-21 02:37 KST, 대표님 "배포해")
+- 운영 `production` = `d8b91f80`(e7b81b9b에서 빨리감기). API·정적 사이트 승인 잠금 갱신, 둘 다 live, healthz revision 확인.
+- 새 그림(eyes-crimson, claw-crimson) image/webp, 새 화면 파일에 fxRoot 포함 확인.
+- `/api/dev/mirror` 배포 전후 비교: cards 240·champions 17·태그·틀·스킨·AI 덱·전장 모두 같음.
+- 테스트 서버 `fix/champion-arena-composition` → `d8b91f80` 빨리감기 후 배포, live.
