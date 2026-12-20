@@ -1,5 +1,6 @@
 import { readCombatPreferences } from './combat-preferences';
 import './visual-polish.css';
+import { fxRoot } from '../lib/fx-root';
 
 /**
  * 비주얼 완성도 연출 모음 (화면 연출 전용 — 게임 규칙과 무관).
@@ -25,7 +26,7 @@ export function spawnGaugeAbsorb(meter: Element | null | undefined, from?: { x: 
     const p = document.createElement('i');
     p.className = 'kv-mote';
     p.style.left = `${sx}px`; p.style.top = `${sy}px`;
-    document.body.appendChild(p);
+    fxRoot().appendChild(p);
     const anim = p.animate([
       { transform: 'translate(-50%,-50%) scale(.4)', opacity: 0 },
       { transform: 'translate(-50%,-50%) scale(1.1)', opacity: 1, offset: .25 },
@@ -54,7 +55,7 @@ export function installCursorLight(stage: HTMLElement | null) {
   const light = document.createElement('div');
   light.className = 'kv-cursor-light';
   light.setAttribute('aria-hidden', 'true');
-  document.body.appendChild(light);
+  fxRoot().appendChild(light);
   let frame = 0, x = 0, y = 0;
   const apply = () => { frame = 0; light.style.transform = `translate3d(${x - 360}px, ${y - 260}px, 0)`; };
   const move = (e: PointerEvent) => {

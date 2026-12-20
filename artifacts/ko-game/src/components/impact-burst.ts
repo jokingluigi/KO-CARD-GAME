@@ -3,6 +3,7 @@ import { readCombatPreferences } from './combat-preferences';
 import { crackShapes, damageSplashPath, impactBurstProfile, type ImpactBurstProfile } from './impact-burst-model';
 import './impact-burst.css';
 import { viewportHeight, viewportWidth } from "../lib/viewport-size";
+import { fxRoot } from '../lib/fx-root';
 
 /**
  * Slam effects are fire-and-forget DOM layers on document.body: the dust and the
@@ -54,7 +55,7 @@ export function spawnImpactBurst({ x, y, dx, dy, damage, finisher = false, reduc
   root.appendChild(Object.assign(document.createElement('div'), { className: 'ko-impact-burst__flash' }));
   root.appendChild(Object.assign(document.createElement('div'), { className: 'ko-impact-burst__ring' }));
 
-  document.body.appendChild(root);
+  fxRoot().appendChild(root);
 
   const context = canvas.getContext('2d');
   const ratio = canvasRatio(viewportWidth(),viewportHeight(),2,canvas);
@@ -266,7 +267,7 @@ export function spawnDamageBadge({ x, y, damage, finisher = false, reduced = fal
       <ellipse cx="${f1(-r * .22)}" cy="${f1(-r * .28)}" rx="${f1(r * .34)}" ry="${f1(r * .17)}" fill="#fff" opacity=".35" transform="rotate(-25 ${f1(-r * .22)} ${f1(-r * .28)})"/>
     </svg>
     <span>-${Math.max(0, Math.round(damage))}</span>`;
-  document.body.appendChild(badge);
+  fxRoot().appendChild(badge);
   let done = false;
   const finish = () => { if (!done) { done = true; badge.remove(); } };
   badge.addEventListener('animationend', event => { if (event.target === badge) finish(); });
@@ -296,7 +297,7 @@ export function spawnLandingDust({ left, top, width, height, weight }: {
   const canvas = document.createElement('canvas');
   canvas.className = 'ko-impact-burst__particles';
   root.appendChild(canvas);
-  document.body.appendChild(root);
+  fxRoot().appendChild(root);
   const context = canvas.getContext('2d');
   // 2026-12-09 렉 줄이기: 예전엔 착지할 때마다 화면 전체 크기 캔버스(휴대폰 2배 해상도)를 새로 만들어
   // 토큰 여러 장이 동시에 나오면 매우 무거웠다. 이제 카드 주변 상자만큼만 만든다(먼지가 닿는 범위).

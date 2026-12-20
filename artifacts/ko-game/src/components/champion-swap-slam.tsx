@@ -5,6 +5,7 @@ import {prefersReducedMotion} from './presentation-config';
 import {useScreenImpact} from './screen-impact';
 import {announceChampionEntrance} from './champion-entrance';
 import './champion-swap-slam.css';
+import { fxRoot } from '../lib/fx-root';
 
 export type ChampionSwap = {id:string;gameId:string;championId:string;playerId:string;oldSrc:string|null;oldName:string;newName:string};
 
@@ -137,5 +138,5 @@ export function ChampionSwapSlam({swap,anchor,self,onComplete}:{swap:ChampionSwa
       {swap.oldSrc&&<div className="ko-swap__old ko-swap__shape"><img src={swap.oldSrc} alt=""/></div>}
       <div className="ko-swap__new"><div className="ko-swap__card ko-swap__shape"><img alt=""/></div><div className="ko-swap__rim"/></div>
     </div>
-  </div>,document.body);
+  </div>,fxRoot());
 }

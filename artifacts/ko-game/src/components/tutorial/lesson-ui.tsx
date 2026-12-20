@@ -8,6 +8,7 @@ import { LESSONS, lessonUnavailable, type LessonId, type TutorialCatalog, type T
 import { TUTORIAL_CARDS, TUTORIAL_CHAMPION } from "@workspace/game-engine";
 import { haptic } from "@/lib/haptics";
 import "./tutorial.css";
+import { fxRoot } from '../../lib/fx-root';
 
 /*
  * 2026-12-09 새 튜토리얼 화면
@@ -198,7 +199,7 @@ function TutorialSpotlight({ focus, hidden }: { focus: string; hidden: boolean }
         {focus === "SLOT_RIGHT" ? "R 칸" : "여기!"}
       </span>
     </div>,
-    document.body,
+    fxRoot(),
   );
 }
 

@@ -4,6 +4,7 @@ import { championCaptionDuration } from "./champion-caption-policy";
 import { useEffect, useRef, type RefObject } from "react";
 import { createPortal } from "react-dom";
 import "./champion-ko-dialogue.css";
+import { fxRoot } from '../lib/fx-root';
 /** Explicit result-only stage. Never reuses a normal caption's position or state. */
 export function ChampionKoDialogue({
   id,
@@ -87,6 +88,6 @@ export function ChampionKoDialogue({
         대사 넘기기
       </button>
     </div>,
-    document.body,
+    fxRoot(),
   );
 }

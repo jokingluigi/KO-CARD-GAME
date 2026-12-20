@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import "./targeting-arrow.css";
 import { flinch, startAimTension, stopAimTension } from "./hit-feel";
 import { aimLethalLock } from "./hit-feel-4";
+import { fxRoot } from '../lib/fx-root';
 
 /**
  * Hearthstone's aiming arrow: while an attacker or an effect is choosing a target, a curved
@@ -91,6 +92,6 @@ export function TargetingArrow({ sourceId, validIds, championValid, koIds }: {
         <path className="ko-target-arrow__head" d="M0 -15 L26 0 L0 15 L6 0 Z" transform={`translate(${ex} ${ey}) rotate(${angle.toFixed(1)}) translate(-14 0)`} />
       )}
     </svg>,
-    document.body,
+    fxRoot(),
   );
 }

@@ -3,6 +3,7 @@ import {createPortal} from 'react-dom';
 import {audioManager} from '../audio/audio-manager';
 import {prefersReducedMotion} from './presentation-config';
 import './champion-defeat-burst.css';
+import { fxRoot } from '../lib/fx-root';
 
 /** Fragments are clipped from the actual equipped HUD image, never an enlarged duplicate scene. */
 export function ChampionDefeatBurst({anchor,id,onComplete,onBurst}:{anchor:RefObject<HTMLDivElement|null>;id:string;onComplete:()=>void;onBurst?:()=>void}) {
@@ -71,5 +72,5 @@ export function ChampionDefeatBurst({anchor,id,onComplete,onBurst}:{anchor:RefOb
  return createPortal(<div ref={root} className="ko-hud-defeat" data-testid="champion-hud-shatter" aria-hidden="true">
   <svg className="ko-hud-defeat__cracks" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M50 47L12 0M50 47L77 0M50 47L100 29M50 47L100 84M50 47L71 100M50 47L18 100M50 47L0 67M50 47L0 21M27 20L18 32L0 35M76 39L81 62L100 66M36 68L17 65L10 83M61 71L76 76L85 100"/></svg>
   {shards}
- </div>,document.body);
+ </div>,fxRoot());
 }

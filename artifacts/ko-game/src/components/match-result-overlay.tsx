@@ -28,6 +28,7 @@ import { bestHitOf, recordMatchResult } from "./battle-juice";
 import { BestHitReplay } from "./best-hit-replay";
 import { celebrate } from "@/lib/celebrate";
 import { countUp } from "./visual-polish";
+import { fxRoot } from '../lib/fx-root';
 
 export function MatchResultOverlay({
   state, onRematch,onChooseDeck,deckRecord,chooseDeckLabel,
@@ -86,7 +87,7 @@ export function MatchResultOverlay({
       if(result.firstWinToday)timers.push(window.setTimeout(()=>{
         void celebrate("boss");
         const stamp=document.createElement("div");stamp.className="kj-first-win";stamp.setAttribute("aria-hidden","true");stamp.textContent="오늘의 첫 승리!";
-        document.body.appendChild(stamp);window.setTimeout(()=>stamp.remove(),3400);
+        fxRoot().appendChild(stamp);window.setTimeout(()=>stamp.remove(),3400);
       },2400));
     }else if(isDefeat)document.documentElement.classList.add("kj-defeat-gray");
     return()=>{timers.forEach(t=>window.clearTimeout(t));document.documentElement.classList.remove("kj-defeat-gray");};

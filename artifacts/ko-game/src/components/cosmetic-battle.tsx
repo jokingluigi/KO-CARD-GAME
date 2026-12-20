@@ -26,6 +26,7 @@ import {
 import "./cosmetics.css";
 import { prefersReducedMotion } from "./presentation-config";
 import { viewportHeight, viewportWidth } from "../lib/viewport-size";
+import { fxRoot } from '../lib/fx-root';
 export const BattleCosmeticsContext = createContext<MatchCosmetics>({});
 /** Current controller owns presentation, determined by canonical player ID, never screen position. */
 export function useCosmeticImage(
@@ -171,7 +172,7 @@ function ChampionEmoteBubble({
         onError={() => setFailed(true)}
       />
     </div>,
-    document.body,
+    fxRoot(),
   );
 }
 export function CosmeticEmoteTools({
@@ -391,7 +392,7 @@ export function CosmeticEmoteTools({
               닫기
             </button>
           </div>,
-          document.body,
+          fxRoot(),
         )}
     </span>
   );

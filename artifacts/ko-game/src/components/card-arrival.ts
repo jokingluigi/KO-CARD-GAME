@@ -1,6 +1,7 @@
 import {canvasRatio} from "./canvas-budget";
 import { readCombatPreferences } from './combat-preferences';
 import './card-arrival.css';
+import { fxRoot } from '../lib/fx-root';
 
 /**
  * Legendary / champion arrivals. Fire-and-forget DOM layers on document.body that sit
@@ -32,7 +33,7 @@ function layer(className: string, style: Record<string, string> = {}, tag = 'div
   el.className = className;
   el.setAttribute('aria-hidden', 'true');
   for (const [key, value] of Object.entries(style)) el.style.setProperty(key.startsWith('--') ? key : key.replace(/[A-Z]/g, (c) => '-' + c.toLowerCase()), value);
-  document.body.appendChild(el);
+  fxRoot().appendChild(el);
   return el;
 }
 
@@ -312,7 +313,7 @@ function localCanvas(className: string, x: number, y: number, w: number, h: numb
   const ox = x - w / 2, oy = y - h * ay;
   Object.assign(canvas.style, { left: `${ox}px`, top: `${oy}px`, width: `${w}px`, height: `${h}px` });
   canvas.width = Math.round(w * ratio); canvas.height = Math.round(h * ratio);
-  document.body.appendChild(canvas);
+  fxRoot().appendChild(canvas);
   const ctx = canvas.getContext('2d');
   ctx?.setTransform(ratio, 0, 0, ratio, 0, 0);
   return { canvas, ctx, ox, oy };

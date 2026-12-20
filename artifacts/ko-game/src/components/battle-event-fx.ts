@@ -9,6 +9,7 @@ import { multiKoLabel, type EventFx } from './battle-event-fx-plan';
 import { KEYWORD_NAMES } from './keyword-fx';
 import { koFromEffect } from './hit-feel-4';
 import './battle-fx-2.css';
+import { fxRoot } from '../lib/fx-root';
 
 type Rect = { left: number; top: number; width: number; height: number };
 export type FxLocator = {
@@ -42,7 +43,7 @@ function batch(run: () => void) {
   batchLayer = layer;
   try { run(); } finally { batchLayer = null; }
   if (!layer.childElementCount) return;
-  document.body.appendChild(layer);
+  fxRoot().appendChild(layer);
   window.setTimeout(() => layer.remove(), 2600);
 }
 function el(className: string, style: Record<string, string> = {}, html = '') {
@@ -51,7 +52,7 @@ function el(className: string, style: Record<string, string> = {}, html = '') {
   node.setAttribute('aria-hidden', 'true');
   for (const [k, v] of Object.entries(style)) node.style.setProperty(k, v);
   if (html) node.innerHTML = html;
-  (batchLayer ?? document.body).appendChild(node);
+  (batchLayer ?? fxRoot()).appendChild(node);
   return node;
 }
 function play(node: HTMLElement, frames: Keyframe[], options: KeyframeAnimationOptions) {
@@ -110,7 +111,7 @@ export function particleCanvas(particles: Particle[], startDelay = 0, scale = 1)
   let released = false;
   const release = () => { if (released) return; released = true; canvas.remove(); if (canvasPool.length < 3) canvasPool.push(canvas); };
   window.setTimeout(() => {
-    document.body.appendChild(canvas);
+    fxRoot().appendChild(canvas);
     const t0 = performance.now();
     const frame = (now: number) => {
       const t = now - t0;

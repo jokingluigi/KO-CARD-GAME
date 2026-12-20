@@ -1,3 +1,4 @@
+import { fxRoot } from './fx-root';
 /**
  * 진동(햅틱) 한 곳 모음.
  * - 휴대폰: navigator.vibrate (안드로이드 크롬·앱).
@@ -105,7 +106,7 @@ function iosTap(count: number) {
       input.setAttribute("switch", "");
       input.tabIndex = -1;
       label.appendChild(input);
-      document.body.appendChild(label);
+      fxRoot().appendChild(label);
       iosSwitch = label;
     }
     const label = iosSwitch;

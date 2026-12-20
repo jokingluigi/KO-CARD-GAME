@@ -1,6 +1,7 @@
 import { readCombatPreferences } from './combat-preferences';
 import { spawnLandingDust } from './impact-burst';
 import './champion-life.css';
+import { fxRoot } from '../lib/fx-root';
 
 /**
  * 챔피언 스프라이트 생동감 (새 그림 없이, 지금 그림으로만).
@@ -29,7 +30,7 @@ export function spawnAfterimages(body: HTMLElement | null, accent: string) {
     Object.assign(ghost.style, { position: 'fixed', left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, height: `${r.height}px`, transform: getComputedStyle(body).transform,
       clipPath: box ? `inset(${Math.max(0, box.top - r.top)}px ${Math.max(0, r.right - box.right)}px ${Math.max(0, r.bottom - box.bottom)}px ${Math.max(0, box.left - r.left)}px)` : '' });
     ghost.style.setProperty('--kj-ghost', accent);
-    document.body.appendChild(ghost);
+    fxRoot().appendChild(ghost);
     const a = run(ghost, [{ opacity: .55 - i * .12 }, { opacity: 0 }], { duration: 300, easing: 'ease-out', fill: 'both' });
     const done = () => ghost.remove();
     if (a) a.onfinish = done;

@@ -1,6 +1,7 @@
 import { audioManager } from '../../audio/audio-manager';
 import { sprinkleFx, fxDensity, type FxSpec } from '../fx-particles';
 import { Stage } from './vfx';
+import { fxRoot } from '../../lib/fx-root';
 
 /**
  * 고유 연출 도구 상자 (화면 표시 전용 — 경기 상태를 읽거나 바꾸지 않는다).
@@ -54,7 +55,7 @@ export class Scene {
     // 카드 뒤 그림은 착지하면 카드를 가리지 않게 0.3초 만에 걷어 낸다
     const under = this.stages.get('under');
     if (under) { under.moveToBody(237); under.fadeAll(300); }
-    for (const node of this.underNodes) if (node.isConnected) { node.style.zIndex = '236'; document.body.appendChild(node); }
+    for (const node of this.underNodes) if (node.isConnected) { node.style.zIndex = '236'; fxRoot().appendChild(node); }
     this.underNodes.clear();
   }
 
@@ -66,7 +67,7 @@ export class Scene {
     node.style.zIndex = String(z);
     for (const [key, value] of Object.entries(style)) if (value !== undefined) node.style.setProperty(key.startsWith('--') ? key : key.replace(/[A-Z]/g, (c) => '-' + c.toLowerCase()), value);
     if (html) node.innerHTML = html;
-    if (!this.cleared) document.body.appendChild(node);
+    if (!this.cleared) fxRoot().appendChild(node);
     this.nodes.add(node);
     return node;
   }

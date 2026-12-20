@@ -1,5 +1,6 @@
 import { readCombatPreferences } from './combat-preferences';
 import './battle-moments.css';
+import { fxRoot } from '../lib/fx-root';
 
 /**
  * Hearthstone-style "moment" effects: a destroyed card shattering, a retired card
@@ -13,7 +14,7 @@ function prefs() {
   return { reduced: p.reducedMotion, low: p.quality === 'LOW', flash: p.flash > 0 };
 }
 
-function add(className: string, style: Record<string, string> = {}, parent: HTMLElement = document.body) {
+function add(className: string, style: Record<string, string> = {}, parent: HTMLElement = fxRoot()) {
   const el = document.createElement('div');
   el.className = className;
   el.setAttribute('aria-hidden', 'true');

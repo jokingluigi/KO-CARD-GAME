@@ -1,4 +1,5 @@
 import manifest from '../../../public/vendor/vfx/manifest.json';
+import { fxRoot } from '../../lib/fx-root';
 
 /**
  * 고유 연출용 이펙트 그리기 판 (화면 표시 전용).
@@ -102,7 +103,7 @@ export class Stage {
     Object.assign(c.style, { position: 'fixed', left: `${left}px`, top: `${top}px`, width: `${right - left}px`, height: `${bottom - top}px`, pointerEvents: 'none', zIndex: String(opts.z ?? 300) });
     c.width = Math.max(1, right - left);
     c.height = Math.max(1, bottom - top);
-    if (opts.parent?.isConnected) opts.parent.prepend(c); else document.body.appendChild(c);
+    if (opts.parent?.isConnected) opts.parent.prepend(c); else fxRoot().appendChild(c);
     this.canvas = c;
     this.ctx = c.getContext('2d');
     stages.add(this);
@@ -112,7 +113,7 @@ export class Stage {
   moveToBody(z: number) {
     if (this.destroyed) return;
     this.canvas.style.zIndex = String(z);
-    document.body.appendChild(this.canvas);
+    fxRoot().appendChild(this.canvas);
   }
 
   spawn(spec: Spec) {

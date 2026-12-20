@@ -8,6 +8,7 @@ import {
 import { createPortal } from "react-dom";
 import { clipFocusRect, type FocusRect } from "./target-focus-policy";
 import { viewportHeight, viewportWidth } from "../../lib/viewport-size";
+import { fxRoot } from '../../lib/fx-root';
 type Props = {
   active: boolean;
   ids: string[];
@@ -225,7 +226,7 @@ export function TargetSelectionFocus({
                 />
               ))}
           </svg>,
-          document.body,
+          fxRoot(),
         )}
     </>
   );

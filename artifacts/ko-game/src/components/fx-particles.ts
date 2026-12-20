@@ -1,5 +1,6 @@
 import { readCombatPreferences } from './combat-preferences';
 import type { MissileVariant } from './effect-missile-model';
+import { fxRoot } from '../lib/fx-root';
 
 /**
  * 하스스톤식 효과 입자 엔진 (화면 표시 전용, 경기 결과에 영향 없음).
@@ -84,7 +85,7 @@ function ensureCanvas(dpr: number) {
     Object.assign(canvas.style, { position: 'fixed', inset: '0', width: '100vw', height: '100vh', pointerEvents: 'none', zIndex: '238' });
     ctx = canvas.getContext('2d');
   }
-  if (!canvas.isConnected) document.body.appendChild(canvas);
+  if (!canvas.isConnected) fxRoot().appendChild(canvas);
   const w = Math.round(window.innerWidth * dpr), h = Math.round(window.innerHeight * dpr);
   if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
   scale = dpr;

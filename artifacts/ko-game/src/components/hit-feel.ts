@@ -5,6 +5,7 @@ import './hit-feel.css';
 import { audience, shout } from './audience-bus';
 import { viewportHeight, viewportWidth } from "../lib/viewport-size";
 import { killConfirm, quakeDustCanvas } from './hit-feel-4';
+import { fxRoot } from '../lib/fx-root';
 
 /**
  * 타격감 2차 (화면·소리 연출 전용 — 게임 규칙·카드 정보와 무관).
@@ -25,7 +26,7 @@ function layer(className: string, style: Record<string, string> = {}, html = '')
   el.setAttribute('aria-hidden', 'true');
   for (const [k, v] of Object.entries(style)) el.style.setProperty(k, v);
   if (html) el.innerHTML = html;
-  document.body.appendChild(el);
+  fxRoot().appendChild(el);
   return el;
 }
 function play(el: HTMLElement, frames: Keyframe[], options: KeyframeAnimationOptions) {
@@ -145,7 +146,7 @@ export function dodgeMoment(card: HTMLElement | null) {
     ghost.className += ' kh-ghost';
     ghost.setAttribute('aria-hidden', 'true');
     Object.assign(ghost.style, { position: 'fixed', left: px(r.left), top: px(r.top), width: px(r.width), height: px(r.height), margin: '0', pointerEvents: 'none', zIndex: '214' });
-    document.body.appendChild(ghost);
+    fxRoot().appendChild(ghost);
     const side = i === 0 ? -1 : 1;
     play(ghost, [
       { opacity: .55, transform: 'translateX(0)', filter: 'grayscale(1) brightness(1.6)' },
