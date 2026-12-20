@@ -5,6 +5,7 @@ import { particleCanvas, type Particle } from './battle-event-fx';
 import { haptic } from '../lib/haptics';
 import { viewportHeight, viewportWidth } from '../lib/viewport-size';
 import './hit-feel-4.css';
+import { fxRoot } from '../lib/fx-root';
 
 /**
  * 타격감 4차 (2026-12-13) — 화면·소리 연출 전용. 게임 규칙·카드 정보와 무관하다.
@@ -25,7 +26,7 @@ function layer(className: string, style: Record<string, string> = {}, html = '')
   el.setAttribute('aria-hidden', 'true');
   for (const [k, v] of Object.entries(style)) el.style.setProperty(k, v);
   if (html) el.innerHTML = html;
-  document.body.appendChild(el);
+  fxRoot().appendChild(el);
   return el;
 }
 function play(el: HTMLElement, frames: Keyframe[], options: KeyframeAnimationOptions) {
@@ -191,7 +192,7 @@ function tallyElement() {
   tallyNode.setAttribute('aria-hidden', 'true');
   tallyNode.innerHTML = '<small>이번 턴</small><b></b><small>데미지</small>';
   tallyNode.style.opacity = '0';
-  document.body.appendChild(tallyNode);
+  fxRoot().appendChild(tallyNode);
   return tallyNode;
 }
 function setTallyVisible(node: HTMLElement, visible: boolean, stamp = false) {

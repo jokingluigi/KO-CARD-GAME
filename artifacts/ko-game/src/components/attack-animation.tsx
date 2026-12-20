@@ -24,6 +24,7 @@ import { hitForce, kickBoard } from './card-physics';
 import { attackJuice } from './battle-juice-cues';
 import { impactBurstProfile, shudderFrames } from './impact-burst-model';
 import { attackSpotlight, counterRecoil, preImpactVacuum, soundLead } from './hit-feel';
+import { fxRoot } from '../lib/fx-root';
 
 export function AttackAnimation({
   animation,
@@ -342,6 +343,6 @@ export function AttackAnimation({
       {impacted && animation.target && animation.damage>Math.max(0,animation.target.currentHealth) && <span className="ko-overkill-note" style={{left:contactX,top:contactY-40}}>초과 데미지 포함</span>}
       {released && (animation.counterDamage??0)>0 && <span className="ko-counter-contact" style={{left:contactX,top:contactY+24}}>반격</span>}
 
-    </div>, document.body
+    </div>, fxRoot()
   );
 }

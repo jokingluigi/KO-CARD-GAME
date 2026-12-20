@@ -6,6 +6,7 @@ import {
   rectSnapshot,
   type CardAnimationRect,
 } from "./card-play-animation-utils";
+import { fxRoot } from '../lib/fx-root';
 
 type Props = {
   state: GameState;
@@ -195,7 +196,7 @@ export function BattleAttackDrag(props: Props) {
           animation: "none",
           margin: "0",
         });
-        document.body.appendChild(ghost);
+        fxRoot().appendChild(ghost);
         g.ghost = ghost;
         g.node.dataset.attackDragSource = "true";
         if (latest.current.selectedAttackerId !== g.id)

@@ -780,3 +780,19 @@ test("배경음 음소거여도 터치할 때 결과 음악의 재생 권한을 
     audioManager.setBgmMuted(false);
   });
 });
+
+test("배경음악이 없는 경기에서 바탕 음악만 꺼도 레전더리 등장 음악은 끊기지 않는다", () => {
+  withFakeAudio((advance) => {
+    audioManager.setMusicContext("BATTLE");
+    const manager = audioManager as unknown as { current: { audio: FakeAudio } | null };
+    audioManager.playLegendaryEntrance("/legendary-nobgm.mp3", 95);
+    const entrance = manager.current?.audio;
+    assert.ok(entrance);
+    assert.equal(entrance.paused, false);
+    audioManager.stopMatchBgm();
+    advance(1_000);
+    assert.equal(manager.current?.audio, entrance);
+    assert.equal(entrance.paused, false);
+    audioManager.stop();
+  });
+});

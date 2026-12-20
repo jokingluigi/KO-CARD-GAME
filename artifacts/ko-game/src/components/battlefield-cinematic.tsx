@@ -6,6 +6,7 @@ import { audioManager } from '../audio/audio-manager';
 import { readCombatPreferences } from './combat-preferences';
 import { battlefieldCinematicPhase, type BattlefieldCinematicPhase, type BattlefieldSnapshot } from './battlefield-cinematic-policy';
 import './battlefield-cinematic.css';
+import { fxRoot } from '../lib/fx-root';
 
 /**
  * 전장 모드 연출 (블랙·골드, 하스스톤식 배너).
@@ -107,6 +108,6 @@ export function BattlefieldCinematic({ state }: { state: GameState }) {
         {!activate && !rolling && <em>6턴부터 양쪽에 적용돼요</em>}
       </div>
     </div>,
-    document.body,
+    fxRoot(),
   );
 }

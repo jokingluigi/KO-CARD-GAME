@@ -11,6 +11,7 @@ import {
 import { prefersReducedMotion } from "./presentation-config";
 import { createSwing, stepSwing, swingTarget, swingTransform, type SwingState } from "./card-swing-physics";
 import { viewportHeight, viewportWidth } from "../lib/viewport-size";
+import { fxRoot } from '../lib/fx-root';
 
 type Props = {
   state: GameState;
@@ -103,7 +104,7 @@ export function BattleCardDrag(props: Props) {
         splitOther = document.createElement("div");
         splitOther.className = "ko-position-split-other";
         splitOther.setAttribute("aria-hidden", "true");
-        document.body.append(splitOther, splitHalf, splitLine);
+        fxRoot().append(splitOther, splitHalf, splitLine);
       }
       const half = nearest === null ? null : nearest <= 1 ? splitRects.L : splitRects.R;
       if (!half) { delete splitHalf!.dataset.on; delete splitOther!.dataset.on; return; }
@@ -271,7 +272,7 @@ export function BattleCardDrag(props: Props) {
           zIndex: "260",
           pointerEvents: "none",
         });
-        document.body.appendChild(ghost);
+        fxRoot().appendChild(ghost);
         // Picking a card up off the hand: a quick paper whoosh.
         audioManager.playImpactOverlay(import.meta.env.BASE_URL+'sfx/card-lift.wav',34,3);
         try {

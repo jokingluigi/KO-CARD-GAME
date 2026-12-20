@@ -1,6 +1,7 @@
 import {canvasRatio} from "./canvas-budget";
 import { readCombatPreferences } from './combat-preferences';
 import './spell-dissolve.css';
+import { fxRoot } from '../lib/fx-root';
 
 /**
  * A cast spell card breaks apart into glowing arcane dust, the way spell cards burn
@@ -26,7 +27,7 @@ export function spawnSpellDissolve({ left, top, width, height, finisher = false 
     f.setAttribute('aria-hidden', 'true');
     Object.assign(f.style, { left: `${left - width * .4}px`, top: `${top - height * .3}px`, width: `${width * 1.8}px`, height: `${height * 1.6}px` });
     f.style.setProperty('--glow', glow);
-    document.body.appendChild(f);
+    fxRoot().appendChild(f);
     try { f.animate([{ opacity: 0, transform: 'scale(.8)' }, { offset: .2, opacity: .9, transform: 'scale(1)' }, { opacity: 0, transform: 'scale(1.25)' }], { duration: 520, easing: 'ease-out', fill: 'both' }).onfinish = () => f.remove(); } catch { /* visual only */ }
     timers.push(setTimeout(() => f.remove(), 800));
     els.push(f);
@@ -40,7 +41,7 @@ export function spawnSpellDissolve({ left, top, width, height, finisher = false 
   const ratio = canvasRatio(W,H,1.5,canvas);
   Object.assign(canvas.style, { left: `${ox}px`, top: `${oy}px`, width: `${W}px`, height: `${H}px` });
   canvas.width = Math.round(W * ratio); canvas.height = Math.round(H * ratio);
-  document.body.appendChild(canvas);
+  fxRoot().appendChild(canvas);
   els.push(canvas);
   const ctx = canvas.getContext('2d');
   if (!ctx) { canvas.remove(); return cleanup; }

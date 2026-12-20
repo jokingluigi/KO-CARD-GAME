@@ -11,6 +11,8 @@ export type DetectedFrameWindows = {
   attack?: { centerX: number; centerY: number; size: number };
   health?: { centerX: number; centerY: number; size: number };
   opaqueArtWindow?: FrameRegion;
+  /** 테두리 바깥이 불투명한 검은 바탕인 틀: 테두리 선이 시작하는 자리(%, 가장자리에서 안쪽으로). 장식은 제외한 선 위치 */
+  opaqueOuter?: FrameRegion;
 };
 type Region = {
   left: number;
@@ -102,6 +104,22 @@ export function detectFrameWindows(
       ratio: (maxX - minX + 1) / (maxY - minY + 1),
     });
   }
+  // 2026-12-20: 틀 그림 바깥 여백이 '투명'이 아니라 '불투명한 검정'이면 카드를 크게 띄울 때 카드 밖에 검은 네모가 보였다.
+  // 가장자리 한 줄이 대부분 불투명한 검정이면, 테두리 '선'의 위치를 잰다(장식이 튀어나온 가운데·모서리는 피해서 1/4·3/4 지점에서).
+  let edgeDark = 0, edgeTotal = 0;
+  const edge = (i: number) => { edgeTotal++; if (mask[i] && data[i * 4 + 3] > 128) edgeDark++; };
+  for (let x = 0; x < width; x++) { edge(x); edge((height - 1) * width + x); }
+  for (let y = 1; y < height - 1; y++) { edge(y * width); edge(y * width + width - 1); }
+  let outer: FrameRegion | undefined;
+  if (edgeDark / edgeTotal > 0.6) {
+    const scanX = (y: number, dir: 1 | -1) => { for (let k = 0; k < width; k++) { const x = dir > 0 ? k : width - 1 - k; if (!mask[y * width + x]) return k; } return -1; };
+    const scanY = (x: number, dir: 1 | -1) => { for (let k = 0; k < height; k++) { const y = dir > 0 ? k : height - 1 - k; if (!mask[y * width + x]) return k; } return -1; };
+    const rows = [Math.round(height * 0.3), Math.round(height * 0.7)], cols = [Math.round(width * 0.3), Math.round(width * 0.7)];
+    const L = Math.max(...rows.map((y) => scanX(y, 1))), R = Math.max(...rows.map((y) => scanX(y, -1)));
+    const T = Math.max(...cols.map((x) => scanY(x, 1))), B = Math.max(...cols.map((x) => scanY(x, -1)));
+    if (L >= 0 && R >= 0 && T >= 0 && B >= 0 && L < width * 0.2 && R < width * 0.2 && T < height * 0.2 && B < height * 0.2 && (L > 0 || R > 0 || T > 0 || B > 0))
+      outer = { left: (L / width) * 100, right: (R / width) * 100, top: (T / height) * 100, bottom: (B / height) * 100 };
+  }
   const largest = (items: Region[]) => items.sort((a, b) => b.area - a.area)[0];
   const art = largest(
     regions.filter(
@@ -155,9 +173,15 @@ export function detectFrameWindows(
     ...(attack ? { attack: point(attack) } : {}),
     ...(health ? { health: point(health) } : {}),
     ...(art && art.opaque > 0.8 ? { opaqueArtWindow: inset(art, 0.5) } : {}),
+    ...(outer ? { opaqueOuter: outer } : {}),
   };
 }
 const cache = new Map<string, DetectedFrameWindows | null>();
+/** 이미 잰 틀이면 바로 돌려준다(카드가 새로 나타날 때 첫 그림부터 맞는 자리로) */
+export function cachedFrameWindows(src: string | null | undefined): DetectedFrameWindows | null {
+  if (!src || typeof document === "undefined") return null;
+  try { return cache.get(new URL(src, document.baseURI).href) ?? null; } catch { return null; }
+}
 export function frameWindowsFromImage(
   image: HTMLImageElement,
 ): DetectedFrameWindows | null {
@@ -187,4 +211,59 @@ export function frameWindowsFromImage(
   if (cache.size >= 32) cache.delete(cache.keys().next().value!);
   cache.set(src, result);
   return result;
+}
+
+/**
+ * 2026-12-20: 바깥 여백이 불투명한 검정인 틀 그림을, 가장자리에서 이어진 검정만 투명하게 바꾼 사본으로 만든다(틀마다 한 번).
+ * 테두리 밖으로 튀어나온 장식(왕관·다이아몬드·비용 원)은 그대로 남는다. 실패하면 null(원본 그대로 사용).
+ */
+const exteriorCache = new Map<string, Promise<string | null>>();
+const exteriorDone = new Map<string, string>();
+/** 이미 만들어 둔 사본이 있으면 바로 돌려준다(카드가 새로 나타날 때 검은 여백이 한 번 번쩍이지 않게) */
+export function clearedFrameReady(src: string | null | undefined): string | null {
+  if (!src || typeof document === "undefined") return null;
+  try { return exteriorDone.get(new URL(src, document.baseURI).href) ?? null; } catch { return null; }
+}
+export function frameWithTransparentExterior(image: HTMLImageElement): Promise<string | null> {
+  const src = image.currentSrc || image.src;
+  const hit = exteriorCache.get(src);
+  if (hit) return hit;
+  const job = new Promise<string | null>((resolve) => {
+    try {
+      const scale = Math.min(1, 768 / Math.max(image.naturalWidth, image.naturalHeight));
+      const w = Math.max(1, Math.round(image.naturalWidth * scale)), h = Math.max(1, Math.round(image.naturalHeight * scale));
+      const canvas = document.createElement("canvas");
+      canvas.width = w; canvas.height = h;
+      const ctx = canvas.getContext("2d", { willReadFrequently: true });
+      if (!ctx) return resolve(null);
+      ctx.drawImage(image, 0, 0, w, h);
+      const img = ctx.getImageData(0, 0, w, h);
+      if (!clearDarkExterior(img.data, w, h)) return resolve(null);
+      ctx.putImageData(img, 0, 0);
+      canvas.toBlob((blob) => { const url = blob ? URL.createObjectURL(blob) : null; if (url) exteriorDone.set(src, url); resolve(url); }, "image/png");
+    } catch {
+      resolve(null);
+    }
+  });
+  exteriorCache.set(src, job);
+  return job;
+}
+
+/** 가장자리에서 이어진 '어두운 불투명' 픽셀을 투명하게. 바꾼 게 있으면 true. (테스트용으로 따로 둔다) */
+export function clearDarkExterior(data: Uint8ClampedArray, width: number, height: number): boolean {
+  const count = width * height, seen = new Uint8Array(count), queue = new Int32Array(count);
+  const dark = (i: number) => { const o = i * 4; return data[o + 3] > 128 && Math.max(data[o], data[o + 1], data[o + 2]) < 38; };
+  let tail = 0;
+  const seed = (i: number) => { if (!seen[i] && dark(i)) { seen[i] = 1; queue[tail++] = i; } };
+  for (let x = 0; x < width; x++) { seed(x); seed((height - 1) * width + x); }
+  for (let y = 0; y < height; y++) { seed(y * width); seed(y * width + width - 1); }
+  for (let head = 0; head < tail; head++) {
+    const n = queue[head]!, x = n % width;
+    data[n * 4 + 3] = 0;
+    if (x > 0) seed(n - 1);
+    if (x < width - 1) seed(n + 1);
+    if (n >= width) seed(n - width);
+    if (n < count - width) seed(n + width);
+  }
+  return tail > count * 0.01;
 }

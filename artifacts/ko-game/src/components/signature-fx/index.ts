@@ -15,7 +15,12 @@ import './signature-fx.css';
 export { isTriggerEvent, signatureCovered } from './gate';
 export { appendSignatureEffects, stashSignatureEffects, whenSignatureHit, signalSignatureHit, subscribeSignatureHold, signatureHoldActive, heldStatShift, signatureStatVersion } from './gate';
 
-const SHEETS_BY_NAME: Record<string, readonly SheetKey[]> = { '마왕 벨모르트': BELMORT_SHEETS, ...LEGEND_SHEETS, ...LEGEND2_SHEETS, ...Object.fromEntries(Object.entries(FINISHERS).map(([n, f]) => [n, [...f.sheets, ...finisherBooms(n)]])) };
+const SHEETS_BY_NAME: Record<string, readonly SheetKey[]> = { '마왕 벨모르트': BELMORT_SHEETS, ...LEGEND_SHEETS, ...LEGEND2_SHEETS };
+// 같은 이름의 선수·피니셔(예: 프로젝트 P)는 그림을 합쳐 둔다
+for (const [n, f] of Object.entries(FINISHERS)) SHEETS_BY_NAME[n] = [...new Set([...(SHEETS_BY_NAME[n] ?? []), ...f.sheets, ...finisherBooms(n)])];
+/** 이름이 같은 선수 카드와 피니셔(기술)가 있을 수 있어서, 선수 연출은 선수 카드에만·피니셔 연출은 기술 카드에만 붙인다 */
+const sigOf = (definitionId: string | null | undefined) => { const d = definitionId ? getCardDefinition(definitionId) : undefined; return d && d.cardType !== 'TECHNIQUE' ? SIGNATURES[d.name] : undefined; };
+const finOf = (definitionId: string | null | undefined) => { const d = definitionId ? getCardDefinition(definitionId) : undefined; return d && d.cardType === 'TECHNIQUE' ? FINISHERS[d.name] : undefined; };
 /** 고유 연출 카드가 손·필드에 보이면 그 카드의 이펙트 그림을 미리 받아 둔다(낼 때 바로 보이게). */
 export function preloadSignature(definitionId: string | undefined | null) {
   const name = definitionId ? getCardDefinition(definitionId)?.name : undefined;
@@ -25,8 +30,7 @@ export function preloadSignature(definitionId: string | undefined | null) {
 
 /** 이 카드(정의 id)에 고유 연출이 있는가 */
 export function hasSignature(definitionId: string | undefined | null) {
-  const name = definitionId ? getCardDefinition(definitionId)?.name : undefined;
-  return Boolean(name && (SIGNATURES[name] || FINISHERS[name]));
+  return Boolean(sigOf(definitionId) || finOf(definitionId));
 }
 
 const boxOf = (node: Element | null | undefined): Box | null => {
@@ -97,8 +101,7 @@ export function startSignature(options: {
   shake: (amplitude: number, x: number, y: number) => void;
   onSkip: () => void;
 }): SignatureRun | null {
-  const name = getCardDefinition(options.definitionId)?.name;
-  const entrance = name ? SIGNATURES[name] : undefined;
+  const entrance = sigOf(options.definitionId);
   if (!entrance) return null;
   const scene = allowedScene();
   // 연출을 못 트는 경우(움직임 줄이기 등): 붙잡아 둔 숫자·효과 반짝임을 바로 풀어 준다
@@ -111,7 +114,7 @@ export function startSignature(options: {
   if (lateInfo.size > 12) lateInfo.delete(lateInfo.keys().next().value!);
   scene.host = document.querySelector<HTMLElement>(`[data-play-instance="${CSS.escape(id)}"]`);
   const ctx = makeCtx(scene, id, options.slot, options.hover, mine, options.short, options.landing, options.hangStart, options.shake, remembered);
-  if (!options.short) entrance.pre?.(ctx);
+  if (!options.short || entrance.preShort) entrance.pre?.(ctx);
 
   let hitAt: number | null = null;
   let posted = false, withEffects = false, released = false;
@@ -177,8 +180,7 @@ setLateSignatureHandler(runLate);
 
 /** 등장이 아닌 때의 효과 연출이 있는 카드인가 */
 export function hasSignatureTrigger(definitionId: string | null | undefined) {
-  const name = definitionId ? getCardDefinition(definitionId)?.name : undefined;
-  return Boolean(name && SIGNATURES[name]?.trigger);
+  return Boolean(sigOf(definitionId)?.trigger);
 }
 /**
  * 판 위 카드가 등장이 아닌 때 효과를 일으켰다(턴 종료·콤보·변신·퇴장 등): 카드 자리에서 그 카드다운 연출로 대상까지 잇고,
@@ -186,8 +188,7 @@ export function hasSignatureTrigger(definitionId: string | null | undefined) {
  */
 export function startSignatureTrigger(options: { definitionId: string; instanceId: string; mine: boolean; events: GameEvent[]; lastBox?: Box | null;
   shake: (amplitude: number, x: number, y: number) => void }): boolean {
-  const name = getCardDefinition(options.definitionId)?.name;
-  const sig = name ? SIGNATURES[name] : undefined;
+  const sig = sigOf(options.definitionId);
   if (!sig?.trigger) return false;
   const scene = allowedScene();
   const id = options.instanceId;
@@ -218,8 +219,7 @@ export function signatureShake(amplitude: number, x: number, y: number) { shaker
  * 연출을 못 트면 false(바로 풀어 준다).
  */
 export function startFinisherSignature(options: { definitionId: string; instanceId: string; origin: Box; mine: boolean; shake: (amplitude: number, x: number, y: number) => void }): boolean {
-  const name = getCardDefinition(options.definitionId)?.name;
-  const fin = name ? FINISHERS[name] : undefined;
+  const fin = finOf(options.definitionId);
   const scene = fin ? allowedScene() : null;
   const id = options.instanceId;
   if (!fin || !scene) { signalSignatureHit(id); return false; }
@@ -254,8 +254,7 @@ export function startFinisherSignature(options: { definitionId: string; instance
 let cutinActive = false;
 export function setSignatureCutinActive(on: boolean) { cutinActive = on; }
 export function hasFinisherSignature(definitionId: string | undefined | null) {
-  const name = definitionId ? getCardDefinition(definitionId)?.name : undefined;
-  return Boolean(name && FINISHERS[name]);
+  return Boolean(finOf(definitionId));
 }
 
 /** 게임 화면이 알려 주는 '마지막으로 보인 카드 자리'(효과로 이미 사라진 카드도 그 자리에서 터지게) */

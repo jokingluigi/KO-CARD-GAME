@@ -3,7 +3,7 @@ import { TRIGGER_MARK_LABELS, type TriggerMark } from '@/lib/card-trigger-marks'
 import { CARD_RARITY_LABELS } from "@/game/cards/types";
 import "./card-foil.css";
 import {FittedCardName} from "./fitted-card-name";
-import {frameWindowsFromImage,type DetectedFrameWindows} from "@/lib/card-frame-windows";
+import {cachedFrameWindows,clearedFrameReady,frameWindowsFromImage,frameWithTransparentExterior,type DetectedFrameWindows} from "@/lib/card-frame-windows";
 import {cardSilenceProtection} from '../lib/card-protection-display';
 import {SILENCE_IMMUNITY_DESCRIPTION} from './silence-immunity-notice';
 import {getCardDefinition,getCardDefinitionByName} from '../game/cards/test-cards';
@@ -290,7 +290,7 @@ export function CardRenderer({
       ? { ...remoteFrame, ...frameOverride }
       : remoteFrame;
   const baseFrameLayout = frameLayouts[layoutRarity];
-  const [detectedFrame,setDetectedFrame]=useState<{src:string;windows:DetectedFrameWindows}|null>(null);
+  const [detectedFrame,setDetectedFrame]=useState<{src:string;windows:DetectedFrameWindows}|null>(()=>{const src=frameSettings?.frameUrl;const w=src?cachedFrameWindows(src):null;return src&&w?{src,windows:w}:null;});
   const frameScale = frameSettings?.frameScale ?? baseFrameLayout.scale;
   const frameOffsetX = frameSettings?.frameOffsetX ?? 0;
   const frameOffsetY = frameSettings?.frameOffsetY ?? 0;
@@ -303,7 +303,13 @@ export function CardRenderer({
   const windows=frameSettings?.frameUrl && detectedFrame?.src===frameUrl ? detectedFrame.windows : null;
   const frameLayout=windows?{...baseFrameLayout,...windows}:baseFrameLayout;
   const artCutout=windows?.opaqueArtWindow;
+  // 바깥 테두리: 틀 바깥 여백이 불투명한 검정이면(2026-12-20 카드 밖 검은 네모) 그 검정을 투명하게 만든 사본을 쓰고,
+  // 그림은 테두리 선 조금 안쪽까지만 보이게 한다(틀 크기·위치 조정까지 반영).
+  const outerLine=windows?.opaqueOuter;
   const cutout=artCutout?`polygon(evenodd,0% 0%,100% 0%,100% 100%,0% 100%,0% 0%,${artCutout.left}% ${artCutout.top}%,${100-artCutout.right}% ${artCutout.top}%,${100-artCutout.right}% ${100-artCutout.bottom}%,${artCutout.left}% ${100-artCutout.bottom}%,${artCutout.left}% ${artCutout.top}%)`:undefined;
+  const [clearedFrame,setClearedFrame]=useState<{src:string;url:string}|null>(()=>{const url=frameUrl?clearedFrameReady(frameUrl):null;return frameUrl&&url?{src:frameUrl,url}:null;});
+  const artClip=outerLine&&clearedFrame?.src===frameUrl?(()=>{const m=(v:number)=>50+(v-50)*frameScale;const pad=1.2;const l=m(outerLine.left+pad)+frameOffsetX,r=m(100-outerLine.right-pad)+frameOffsetX,t=m(outerLine.top+pad)+frameOffsetY,b=m(100-outerLine.bottom-pad)+frameOffsetY;
+    return `inset(${Math.max(0,t).toFixed(2)}% ${Math.max(0,100-r).toFixed(2)}% ${Math.max(0,100-b).toFixed(2)}% ${Math.max(0,l).toFixed(2)}%)`;})():undefined;
 
   const silenceProtection=cardSilenceProtection({rarity,isToken,isChampionToken,isSilenceImmune},cardId?getCardDefinition(cardId):undefined);
   const keywordBadges: string[] = [
@@ -450,6 +456,7 @@ export function CardRenderer({
     >
       {fieldFx && <KeywordFx keywords={keywordBadges} armor={armorValue} dodge={visibleDodgeCharges} countdown={countdownValue} messenger={messenger} />}
       <div className="absolute inset-0 overflow-visible">
+        <div className="absolute inset-0" style={artClip?{clipPath:artClip}:undefined}>
         <CardArtwork
           src={cosmetic.src} fallbackSrc={fallbackImageUrl ?? imageUrl}
           displayOverride={cosmetic.display ?? artworkDisplayOverride}
@@ -461,14 +468,16 @@ export function CardRenderer({
           showHint={showArtworkHint}
           onPositionChange={onImagePositionChange}
         />
+        </div>
 
         {!frameUrl && (
           <div className="pointer-events-none absolute inset-0 z-10" />
         )}
         {frameUrl && (
           <img
-            src={frameUrl}
-            onLoad={e=>{if(e.currentTarget.currentSrc&&e.currentTarget.currentSrc!==new URL(frameUrl,document.baseURI).href)return;if(frameSettings?.frameUrl&&!frameFailed){const windows=frameWindowsFromImage(e.currentTarget);if(windows)setDetectedFrame({src:frameUrl,windows});}}}
+            src={clearedFrame?.src===frameUrl?clearedFrame.url:frameUrl}
+            onLoad={e=>{if(e.currentTarget.currentSrc&&e.currentTarget.currentSrc!==new URL(frameUrl,document.baseURI).href)return;if(frameSettings?.frameUrl&&!frameFailed){const windows=frameWindowsFromImage(e.currentTarget);if(windows)setDetectedFrame({src:frameUrl,windows});
+              if(windows?.opaqueOuter){const img=e.currentTarget,src=frameUrl;void frameWithTransparentExterior(img).then(url=>{if(url)setClearedFrame({src,url});});}}}}
             alt=""
             aria-hidden="true"
             className="ko-card-frame pointer-events-none absolute inset-0 z-10 h-full w-full"

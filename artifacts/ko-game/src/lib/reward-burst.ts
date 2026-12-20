@@ -1,4 +1,5 @@
 import { haptic } from "./haptics";
+import { fxRoot } from './fx-root';
 /**
  * 재화 보상을 받을 때: 누른 버튼에서 금화가 튀어 올라 화면 오른쪽 위(보유 재화 쪽)로 날아가고 "+100 크레딧"이 떠오른다.
  * 화면 요소를 잠깐 만들었다가 지운다(게임 상태와 무관). 움직임 줄이기 설정이면 글자만 잠깐 보인다.
@@ -22,7 +23,7 @@ export function rewardBurst(amount: number, label = "크레딧", origin?: Elemen
   const layer = document.createElement("div");
   layer.className = "ko-reward-burst";
   layer.setAttribute("aria-hidden", "true");
-  document.body.appendChild(layer);
+  fxRoot().appendChild(layer);
 
   const text = document.createElement("b");
   text.className = "ko-reward-burst__text";

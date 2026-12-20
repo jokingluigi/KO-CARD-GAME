@@ -1,6 +1,6 @@
 import type { SigCtx, Signature } from './cards';
 import { cardNode, hoverAura, keepEmit, onlyEntrance, radial, settled, sourceIsMe, stopEmit, summonCard, T, groundCrack } from './legends';
-import { around, center, popNumber, punchCard, rand, Scene, screenFlash, SFX, SYN, VENDOR, type Box } from './kit';
+import { around, center, dim, popNumber, punchCard, rand, rankStamp, Scene, screenFlash, SFX, SYN, VENDOR, type Box } from './kit';
 import type { SheetKey, Spec, Stage } from './vfx';
 import { STYLES, styleSheets, type StyleName } from './styles';
 
@@ -119,6 +119,16 @@ const MOTION: Record<string, Motion> = {
     { clipPath: 'inset(0 3% 0 3%)', transform: 'scale(1.02)', offset: .8, easing: 'cubic-bezier(.2,.8,.3,1)' },
     { clipPath: 'inset(0 0% 0 0%)', transform: 'scale(1)', offset: 1 },
   ],
+  /** 어둠 속에서 형체만 어렴풋이 보이다가, 마지막에 확 덮쳐 옴(공포의 추적자) */
+  stalk: ({ H }, S) => [
+    { transform: `translateY(${H * .04}px) scale(.9)`, opacity: 0, offset: 0 },
+    { transform: `translateY(${H * .04}px) scale(.9)`, opacity: 0, offset: .3 },
+    { transform: `translateY(${H * .03}px) scale(.92)`, opacity: .16, offset: .52 },
+    { transform: `translateY(${H * .02}px) scale(.93)`, opacity: .06, offset: .6 },
+    { transform: `translateY(${H * .02}px) scale(.94)`, opacity: .3, offset: .8, easing: 'cubic-bezier(.7,0,1,.5)' },
+    { transform: `translateY(${-H * .04}px) scale(1.16)`, opacity: 1, offset: .9, easing: 'cubic-bezier(.2,.8,.3,1)' },
+    { transform: 'translateY(0px) scale(1)', opacity: 1, offset: 1 },
+  ],
   /** 살짝만(자주 나오는 카드) */
   quick: ({ H }, S) => [
     { transform: `translateY(${-H * .25}px)`, opacity: 0, offset: 0 },
@@ -176,12 +186,16 @@ export function readEffects(ctx: SigCtx) {
       else if (mine && e.stat !== 'cost') ((e.delta ?? 0) >= 0 ? buff : debuff).add(e.cardInstanceId);
     } else if (e.type === 'DAMAGE_DEALT' && mine && e.target?.type === 'CARD') damage.add(e.target.cardInstanceId);
     else if ((e.type === 'CARD_DESTROYED' || e.type === 'CARD_RETIRED') && mine && e.cardInstanceId) gone.add(e.cardInstanceId);
+    // 소멸은 엔진이 SYSTEM 이름으로 남긴다: 이 카드가 낸 효과 묶음 안의 소멸이면 이 카드 몫으로 본다
+    else if (e.type === 'CARD_VANISHED' && e.cardInstanceId && e.cardInstanceId !== me) gone.add(e.cardInstanceId);
     else if (e.type === 'ENTER_FIELD' && e.cardInstanceId && e.cardInstanceId !== me) entered.add(e.cardInstanceId);
     else if (e.type === 'CARD_TEXT_GRANTED' && mine && e.cardInstanceId && e.cardInstanceId !== me) granted.add(e.cardInstanceId);
     else if ((e.type === 'CARD_ADDED_TO_HAND' || e.type === 'CARD_DRAWN' || e.type === 'CARD_GENERATED') && (mine || e.source?.type === 'CARD')) toHand++;
     else if (e.type === 'GOLD_CHANGED' && mine && (e.delta ?? e.amount ?? 0) > 0) gold += e.delta ?? e.amount ?? 0;
   }
   for (const id of entered) { buff.delete(id); granted.delete(id); }
+  // 기절·침묵·키워드(수배 등)는 사건이 따로 없어 화면 비교로 넘겨받은 목록에서 대상을 찾는다(2026-12-20)
+  for (const id of ctx.effects()?.silenced ?? []) if (id !== me && !damage.has(id) && !gone.has(id) && !buff.has(id)) debuff.add(id);
   return { buff, debuff, damage, gone, entered, granted, selfAttack, selfHealth, toHand, gold, champHeal, champHit };
 }
 
@@ -305,18 +319,39 @@ type Legend = {
   stageMargin?: number;
   /** 등장이 아닌 때 효과(턴 종료·콤보 등): true = 공통 연결, 함수 = 직접 */
   trigger?: true | LinkOpt | ((ctx: SigCtx, pal: Pal) => number);
+  /** 떠 있는 동안(착지 전)을 직접 그린다: 공통 '카드 뒤 기운' 대신 */
+  pre?: (ctx: SigCtx) => void;
+  /** 착지 전까지 날아오는 카드를 숨긴다(어둠 속에서 갑자기 나타나는 카드) */
+  hideUntilLand?: boolean;
 };
+/** 날아오는 카드(설명 글씨 포함)를 착지 순간까지 안 보이게. 투명도만 건드리고, 착지하면 원래 움직임으로 돌아간다 */
+function hideFlyingCard(ctx: SigCtx) {
+  // 카드가 아직 화면에 안 붙었을 수 있어 몇 프레임 동안 찾아본다
+  const until = performance.now() + ctx.landing;
+  const tryHide = (left: number) => {
+    const nodes = [...document.querySelectorAll<HTMLElement>(`[data-play-instance="${CSS.escape(ctx.instanceId)}"]`)];
+    const remain = until - performance.now();
+    if (nodes.length) { for (const node of nodes) try { node.animate([{ opacity: 0 }, { opacity: 0 }], { duration: Math.max(60, remain + 40), fill: 'none' }); } catch { /* 연출 전용 */ } return; }
+    if (left > 0 && remain > 0) requestAnimationFrame(() => tryHide(left - 1));
+  };
+  tryHide(20);
+}
 function make(L: Legend): Signature {
   const settle = (ctx: SigCtx) => T(ctx, L.settle[0], L.settle[1]);
   const pal: Pal = { ...L.pal, style: L.style };
   const st = STYLES[L.style];
   return {
-    pre: (ctx) => hoverAura(ctx, L.tint, L.depth ?? .64, (u, h, W, box) => {
+    preShort: Boolean(L.hideUntilLand),
+    pre: (ctx) => {
+      if (L.hideUntilLand) hideFlyingCard(ctx);
+      if (L.pre) { L.pre(ctx); return; }
+      hoverAura(ctx, L.tint, L.depth ?? .64, (u, h, W, box) => {
       const sg = st.sigil;
       // 카드 뒤에서 그 카드 상징이 천천히 돌며 떠 있음(색만 바꾼 빛 덩어리 대신)
       if (sg) u.spawn({ sheet: sg.sheet, x: h.x, y: h.y + (sg.dy ?? 0) * box.height, size: W * Math.min(1.8, sg.size), size1: W * Math.min(1.85, sg.size * 1.05), life: 6000, alpha: sg.alpha, fadeIn: .04, fadeOut: .97, vrot: sg.vrot ?? 0, ...(sg.frame !== undefined ? { frame: sg.frame } : {}), ...(sg.flat ? { flat: sg.flat } : {}), ease: 'linear' });
       return L.hover(u, h, W, box, ctx.scene);
-    }),
+      });
+    },
     land: (ctx) => {
       const { scene, slot } = ctx;
       stopEmit(scene);
@@ -542,8 +577,8 @@ L['로지양'] = {
     }, IN + i * 30);
     const HIT = IN + FLY + (n - 1) * 30;
     scene.later(() => { hitAt(stage, scene, pal.style ?? 'star', Hc, W, 1, true); }, HIT);
-    scene.sound(SFX('card-draw.wav'), 54, OUT, 7);
-    scene.sound(SFX('card-draw.wav'), 54, IN, 7, 1.1);
+    scene.sound(VENDOR('hs-mixes/card-draw.wav'), 54, OUT, 7);
+    scene.sound(VENDOR('hs-mixes/card-draw.wav'), 54, IN, 7, 1.1);
     scene.closeVfx(HIT + 1000);
     return HIT;
   },
@@ -792,7 +827,7 @@ L['판도라(폭주)'] = {
   motif: (ctx, stage, g, S) => {
     for (const t of [.14, .42, .74]) {
       ctx.scene.later(() => stage.spawn({ sheet: 'aura-blood', x: g.c.x, y: g.c.y, size: g.W * 1.2, size1: g.W * 2, life: 300, alpha: .9, frame: 'life', fadeIn: .05, fadeOut: .5 }), S * t);
-      ctx.scene.sound(SFX('heartbeat.wav'), 60, S * t, 7);
+      ctx.scene.sound(VENDOR('hs-mixes/heartbeat.wav'), 60, S * t, 7);
     }
   },
 };
@@ -907,8 +942,8 @@ L['하녀 판도라'].trigger = (ctx) => {
   const HIT = T(ctx, 620, 420);
   stage.spawn({ sheet: 'glow-pale', x: g.c.x, y: g.slot.top - g.H * .1, size: g.W * .8, size1: g.W * 2.4, life: HIT + 300, alpha: .35, fadeIn: .3, fadeOut: .7, ease: 'in' });
   stage.spawn({ sheet: 'moon-pale', x: g.c.x, y: g.slot.top - g.H * .1, size: g.W * .3, size1: g.W * 1.3, life: HIT + 300, alpha: .8, fadeIn: .2, fadeOut: .75, ease: 'in' });
-  scene.sound(SFX('heartbeat.wav'), 56, 60, 7);
-  scene.sound(SFX('heartbeat.wav'), 60, HIT * .55, 7);
+  scene.sound(VENDOR('hs-mixes/heartbeat.wav'), 56, 60, 7);
+  scene.sound(VENDOR('hs-mixes/heartbeat.wav'), 60, HIT * .55, 7);
   scene.later(() => {
     stage.hitStop(60);
     claws(scene, stage, g.slot, 'claw-ember', 0, ctx.mine ? 1 : -1);
@@ -922,6 +957,242 @@ L['하녀 판도라'].trigger = (ctx) => {
   return HIT;
 };
 L['늑대인간 판도라'].trigger = { proj: 'glow-pale', projSize: .3, returnFlow: 'glow-pale' };
+// ─────────────────────────────────────────── 5차(2026-12-20): 새 레전더리·챔피언 20장(공개·미공개·비활성)
+const PALS = {
+  crimson: { glow: 'glow-crimson', spark: 'spark-crimson', smoke: 'smoke-blood', shock: 'shock-blood' },
+  steel: { glow: 'glow-cyan', spark: 'spark-steel', smoke: 'smoke-steel', shock: 'shock-steel' },
+  pale: { glow: 'glow-pale', spark: 'spark-gold', smoke: 'smoke-char', shock: 'shock-pale' },
+  gold: { glow: 'glow-gold', spark: 'spark-gold', smoke: 'smoke-char', shock: 'shock-gold' },
+  violet: { glow: 'glow-neon', spark: 'spark-neon', smoke: 'smoke-violet', shock: 'shock-violet' },
+  green: { glow: 'glow-green', spark: 'spark-green', smoke: 'smoke-green', shock: 'shock-pale' },
+} satisfies Record<string, Pal>;
+/** 카드가 나타나는 동안 위에서 내려오는 상징 하나(조준경·책·포스터 등) */
+const descend = (sheet: SheetKey, size: number, opt: Partial<Spec> = {}) => (ctx: SigCtx, stage: Stage, g: Geo, S: number) => {
+  stage.spawn({ sheet, x: g.c.x, y: g.c.y - g.H * .9, size: g.W * size * 1.6, size1: g.W * size, vy: g.H * .9 / Math.max(200, S * .8), life: Math.max(200, S * .8), alpha: .95, fadeIn: .15, fadeOut: .15, ease: 'out', ...opt });
+};
+
+// 헌터 에델바이스 — 붉은 조준경이 내려와 조여 들고, 뼈 도끼 X자 → 수배 대상에게 뼈 도끼가 날아가 박힘
+L['헌터 에델바이스'] = {
+  style: 'hunt', sheets: ['reticle-crimson', 'bone-ivory', 'swing-pale'], pal: PALS.crimson,
+  tint: '12,3,4', hover: hoverSparks('spark-crimson', 110), motion: 'pounce', settle: [720, 380], power: 2,
+  motif: descend('reticle-crimson', 1.2, { vrot: -.004 }),
+  link: (ctx, S, pal) => linkPost(ctx, S, pal, { stamp: 'WANTED' }),
+};
+// 헌터 에델바이스(본모습) — 하늘에서 검붉은 숨결이 쏟아지며 뼈 용이 내려앉음
+L['헌터 에델바이스(본모습)'] = {
+  style: 'dragon', sheets: ['fire-crimson', 'spikes-crimson'], pal: PALS.crimson,
+  tint: '14,2,3', depth: .72, hover: hoverSmoke('smoke-blood', 'spark-crimson'), motion: 'drop', settle: [900, 520], power: 3, stageMargin: 1.6,
+  motif: (ctx, stage, g, S) => {
+    ctx.scene.later(() => stage.spawn({ sheet: 'speedlines', x: g.c.x, y: g.c.y, size: g.W * 3.2, size1: g.W * 2.2, life: S * .6, alpha: .45, fadeIn: .2, fadeOut: .3, ease: 'in' }), S * .3);
+    ctx.scene.sound(VENDOR('fx-sfx/magic-launch.mp3'), 50, S * .3, 6, .5);
+  },
+  trigger: true,
+};
+// 가람 바르케인 — 바람처럼 옆에서 쓸고 들어와 가로 베기 → 바람 칼날이 상대 모두에게
+L['가람 바르케인'] = {
+  style: 'gale', sheets: ['streak-pale', 'swing-steel'], pal: PALS.steel,
+  tint: '4,8,10', hover: hoverSparks('spark-steel', 90), motion: 'slash', settle: [640, 340], power: 2,
+  motif: (ctx, stage, g, S) => {
+    for (let i = 0; i < (ctx.scene.low ? 5 : 10); i++) ctx.scene.later(() => stage.spawn({ sheet: 'streak-pale', x: g.c.x - g.W * 1.6, y: g.c.y + rand(-.6, .6) * g.H, size: g.W * rand(.8, 1.4), vx: g.W * 3.4 / 240, life: 240, alpha: .85, fadeIn: .1, fadeOut: .4, ease: 'linear' }), i * 30);
+    ctx.scene.sound(SYN('dodge-whoosh.mp3'), 58, 0, 6, 1.2);
+  },
+};
+// 리브, 지식의 천사 — 펼쳐진 책장이 소용돌이치며 내려옴 → 아군 한 명에게 책장이 날아가 '지식의 기사' 임명
+L['리브, 지식의 천사'] = {
+  style: 'tome', sheets: ['page-pale', 'rune-pale', 'feather-pale'], pal: PALS.pale,
+  tint: '6,6,12', hover: hoverSparks('twinkle-pale', 140), motion: 'float', settle: [860, 420], power: 2,
+  motif: (ctx, stage, g, S) => {
+    stage.spawn({ sheet: 'rune-pale', x: g.c.x, y: g.base, size: g.W * .6, size1: g.W * 2.2, flat: .34, vrot: .004, life: S + 200, alpha: .9, fadeIn: .2, fadeOut: .4, ease: 'out' });
+    for (let i = 0; i < (ctx.scene.low ? 6 : 12); i++) { const a = i / 12 * Math.PI * 2; stage.spawn({ sheet: 'page-pale', frame: i % 4, x: g.c.x + Math.cos(a) * g.W * .9, y: g.c.y + Math.sin(a) * g.H * .5, size: g.W * .24, vx: -Math.sin(a) * .15, vy: Math.cos(a) * .1, rot: a, vrot: .02, life: S, delay: i * 25, alpha: .95, fadeIn: .1, fadeOut: .3 }); }
+    ctx.scene.sound(VENDOR('hs-mixes/card-draw.wav'), 50, 0, 6, .7);
+  },
+  link: (ctx, S, pal) => linkPost(ctx, S, pal, { onHit: (stage, b, kind) => { if (kind === 'buff') rankStamp(ctx.scene, b.left + b.width / 2, b.top + b.height * .2, '지식의 기사', 0, 'violet'); } }),
+};
+// 스타킬러 — 상대 필드에 사슬을 끌며 내려꽂힘(수배된 카드들은 별 표식과 함께 처형)
+L['스타킬러'] = {
+  // 2026-12-20 대표님 요청: '공포의 추적자'가 다가오는 느낌.
+  // 불이 꺼지듯 깜빡이며 판이 어두워짐 → 심장 소리·무거운 발소리가 다가옴 → 어둠 속에 붉은 두 눈이 뜨고 깜빡임 → 눈이 가늘어지며 사라졌다가
+  // 카드가 확 덮쳐 나타나며 검붉은 발톱 자국·사슬. 그다음 수배된 카드 처형(공통 연결: 조준 → 사슬).
+  style: 'starkiller', sheets: ['chain-steel', 'star-gold', 'reticle-crimson', 'eyes-crimson', 'claw-crimson', 'glow-crimson', 'smoke-blood', 'smoke-char', 'spark-crimson'], pal: PALS.crimson,
+  tint: '10,0,2', depth: .82, hover: hoverSmoke('smoke-char', 'spark-crimson'), motion: 'stalk', settle: [1900, 1800], power: 3, stageMargin: 1.8,
+  // 2026-12-21 대표님: 연출 전에 큰 카드(그림이 아직 안 와서 검게)가 먼저 뜨는 게 별로 → 착지 전까지 카드를 숨기고, 그 시간부터 이미 불이 꺼지기 시작
+  hideUntilLand: true,
+  pre: (ctx) => {
+    const { scene } = ctx, total = ctx.landing + 1900 + 900;
+    starkillerDark(scene, 0, total, ctx.landing + 1900 + 150);
+    scene.sound(VENDOR('hs-mixes/heartbeat.wav'), 80, 120, 7, .7);
+    screenFlash(scene, Math.max(0, ctx.landing - 260), '0,0,0', .8, 140);
+  },
+  motif: (ctx, stage, g, S) => {
+    const { scene } = ctx, low = scene.low, { c, W, H } = g;
+    const dir = ctx.mine ? -1 : 1;
+    // 판 전체가 피처럼 검붉은 어둠에 잠김(판 위 전체 — 판 카드까지 어둠 속으로). 떠 있는 동안 이미 깔았으면 그대로 이어 간다
+    if (!darkScenes.has(scene)) starkillerDark(scene, 0, S + 900, S + 150);
+    // 고장 난 전등처럼 두세 번 '툭툭' 꺼짐(화면 맨 위 검은 막 — 투명도만)
+    for (const [t, peak, ms] of [[60, .85, 150], [250, .7, 90], [330, .9, 220], [S * .62, .95, 160]] as const) screenFlash(scene, t, '0,0,0', peak, ms);
+    // 바닥을 기는 검붉은 안개
+    for (let i = 0; i < (low ? 4 : 8); i++) {
+      const x0 = c.x + dir * W * rand(1.6, 2.4), y0 = g.base - H * rand(0, .25);
+      scene.later(() => stage.spawn({ sheet: i % 2 ? 'smoke-blood' : 'smoke-char', x: x0, y: y0, size: W * .8, size1: W * 1.6, vx: -dir * W * 1.6 / S, vy: -.01, rot: rand(0, 6.28), vrot: rand(-.0006, .0006), life: S * .9, alpha: .55, fadeIn: .25, fadeOut: .45, ease: 'linear' }), i * S * .07);
+    }
+    // 심장 소리(점점 빨라짐) + 낮게 깔리는 울림
+    scene.sound(VENDOR('kenney/scifi/low_frequency_explosion_000.ogg'), 72, 0, 7, .42);
+    scene.sound(VENDOR('hs-mixes/heartbeat.wav'), 88, 80, 8, .8);
+    scene.sound(VENDOR('hs-mixes/heartbeat.wav'), 92, S * .42, 8, .95);
+    scene.sound(VENDOR('hs-mixes/heartbeat.wav'), 96, S * .7, 8, 1.15);
+    // 다가오는 무거운 발소리 셋(점점 크게, 화면이 미세하게 울림) — 발자국 먼지가 칸 쪽으로 다가옴
+    for (let i = 0; i < 3; i++) {
+      const t = S * (.16 + i * .19), px = c.x + dir * W * (1.5 - i * .55);
+      scene.sound(VENDOR('kenney/impact/impact_wood_heavy_000.ogg'), 70 + i * 10, t, 7, .5);
+      scene.sound(VENDOR('kenney/impact/impact_metal_medium_000.ogg'), 18 + i * 6, t + 40, 5, .45);
+      ctx.shake(2 + i * 2, c.x, c.y, t);
+      scene.later(() => stage.spawn({ sheet: 'dust-ring', x: px, y: g.base, size: W * .35, size1: W * (.8 + i * .2), sy: .35, life: 600, alpha: .35 + i * .1, frame: 'life', ease: 'out' }), t);
+    }
+    // 어둠 속 화면 한가운데에 붉은 두 눈: 뜨고 → 한 번 깜빡 → 노려봄 → 가늘어지며 사라짐 → 그 자리로 덮침
+    const vw = window.innerWidth, vh = window.innerHeight, ew = Math.min(vw * .78, W * 3.2), ex = vw / 2, ey = vh * .4;
+    const eyeStage = scene.vfx('horror-eyes', { left: ex - ew * .7, top: ey - ew * .45, width: ew * 1.4, height: ew * .9 });
+    const eye = (t: number, life: number, a: number, sy: number, grow = 1.04) => scene.later(() => {
+      eyeStage.spawn({ sheet: 'glow-crimson', x: ex - ew * .23, y: ey, size: ew * .7, size1: ew * .78, sy: .55, life, alpha: a * .6, fadeIn: .25, fadeOut: .3 });
+      eyeStage.spawn({ sheet: 'glow-crimson', x: ex + ew * .23, y: ey, size: ew * .7, size1: ew * .78, sy: .55, life, alpha: a * .6, fadeIn: .25, fadeOut: .3 });
+      eyeStage.spawn({ sheet: 'eyes-crimson', x: ex, y: ey, size: ew, size1: ew * grow, sy, life, alpha: a, fadeIn: .14, fadeOut: .25 });
+    }, t);
+    eye(S * .34, S * .16, .9, 1);
+    eye(S * .52, S * .22, 1, 1, 1.08);
+    eye(S * .74, S * .08, 1, .5, 1.1);
+    // 마지막: 눈이 화면 쪽으로 확 달려듦(커지며 사라짐) → 곧바로 덮침
+    scene.later(() => eyeStage.spawn({ sheet: 'eyes-crimson', x: ex, y: ey, size: ew * 1.05, size1: ew * 1.7, sy: .7, life: 150, alpha: 1, fadeIn: .05, fadeOut: .6, ease: 'in' }), S * .84);
+    scene.sound(VENDOR('ko-synth/aim-tension.wav'), 70, S * .34, 7, .7);
+    scene.sound(VENDOR('ko-synth/silence-smear.mp3'), 44, S * .74, 6, .6);
+    // 덮치는 순간: 사슬이 사방으로 튀고 '촤악' 소리
+    for (let i = 0; i < 4; i++) { const a = -Math.PI / 2 + (i - 1.5) * .5, L = H * 1.4; scene.later(() => stage.spawn({ sheet: 'chain-steel', x: c.x + Math.cos(a) * L / 2, y: c.y + Math.sin(a) * L / 2, size: L * .3, size1: L, rot: a, life: 240, alpha: 1, fadeIn: .02, fadeOut: .4, ease: 'out' }), S * .86 + i * 40); }
+    scene.sound(VENDOR('kenney/impact/impact_metal_medium_000.ogg'), 52, S * .86, 6, .8);
+  },
+  boom: (ctx, stage, g) => {
+    // 착지 순간: 검붉은 발톱 자국 세 줄 + 핏빛 번쩍임 + 낮은 굉음
+    const { scene } = ctx;
+    claws(scene, stage, g.slot, 'claw-crimson', 0, ctx.mine ? 1 : -1);
+    screenFlash(scene, 0, '120,0,10', .35, 160);
+    scene.sound(VENDOR('kenney/scifi/low_frequency_explosion_000.ogg'), 60, 0, 8, .7);
+    stage.spawn({ sheet: 'eyes-crimson', x: g.c.x, y: g.c.y - g.H * .14, size: g.W * .95, size1: g.W * 1.4, sy: .4, life: 360, alpha: .9, fadeIn: .02, fadeOut: .7, ease: 'out' });
+  },
+};
+/** 스타킬러 어둠 막(판 위 전체, 투명도만 움직임). 같은 판에 두 번 깔지 않는다 */
+const darkScenes = new WeakSet<Scene>();
+function starkillerDark(scene: Scene, at: number, total: number, holdUntil: number) {
+  darkScenes.add(scene);
+  const dark = scene.el('ko-sig-dim', { background: 'radial-gradient(ellipse 80% 55% at 50% 42%, rgba(10,0,2,.86), rgba(3,0,1,.98))', opacity: '0' }, '', 297);
+  scene.play(dark, [{ opacity: 0 }, { opacity: 1, offset: Math.min(.5, 300 / total) }, { opacity: 1, offset: Math.min(.98, holdUntil / total) }, { opacity: 0 }], total, at);
+}
+// 엄청난 현상수배서 — 바람에 날려 온 WANTED 종이가 판에 '탁' 박힘 → 퇴장 때 종이가 상대 모두에게 붙음
+L['엄청난 현상수배서'] = {
+  style: 'poster', sheets: ['poster-wanted', 'page-pale', 'streak-pale'], pal: PALS.gold,
+  tint: '10,8,4', hover: hoverSparks('spark-gold', 150), motion: 'float', settle: [760, 360], power: 1,
+  motif: (ctx, stage, g, S) => {
+    stage.spawn({ sheet: 'poster-wanted', x: g.c.x - g.W * 1.4, y: g.c.y - g.H * .5, size: g.W * .9, size1: g.W * 1.1, vx: g.W * 1.4 / S, vy: g.H * .5 / S, rot: -.6, vrot: .6 / S, life: S, alpha: 1, fadeIn: .1, fadeOut: .1, ease: 'out' });
+    ctx.scene.sound(SYN('dodge-whoosh.mp3'), 40, 0, 6, .7);
+  },
+  trigger: true,
+};
+// 프로젝트 P(폭주) — 바닥에서 검붉은 가시 원이 솟으며 튀어나옴 → 모든 선수 침묵
+L['프로젝트 P(폭주)'] = {
+  style: 'mutant', sheets: ['spikes-crimson', 'bone-ivory'], pal: PALS.crimson,
+  tint: '14,2,3', depth: .72, hover: hoverSmoke('smoke-blood', 'spark-crimson'), motion: 'emerge', settle: [860, 480], power: 3,
+  motif: (ctx, stage, g, S) => {
+    for (let i = 0; i < (ctx.scene.low ? 5 : 9); i++) ctx.scene.later(() => stage.spawn({ sheet: 'spikes-crimson', x: g.c.x + rand(-.6, .6) * g.W, y: g.base, size: g.W * .5, size1: g.W * .7, life: 380, alpha: .9, fadeIn: .1, fadeOut: .5, ease: 'out' }), S * .2 + i * 40);
+    ctx.scene.sound(VENDOR('hs-mixes/heartbeat.wav'), 56, 0, 6, .9);
+  },
+  trigger: true,
+};
+// 룬스달라이트 군주 루나 — 금빛 결정 기둥 사이로 솟아오름(카운트다운이 끝나면 기계들이 빨려 들어 합체)
+L['룬스달라이트 군주 루나'] = {
+  style: 'runestone', sheets: ['crystal-gold', 'spikes-gold', 'bolt-gold'], pal: PALS.gold,
+  tint: '12,9,2', depth: .72, hover: hoverSparks('spark-gold', 90), motion: 'rise', settle: [900, 500], power: 3,
+  motif: (ctx, stage, g, S) => {
+    for (let i = 0; i < 5; i++) ctx.scene.later(() => stage.spawn({ sheet: 'crystal-gold', x: g.c.x + (i - 2) * g.W * .35, y: g.base - g.H * .1, size: g.W * .3, size1: g.W * .6, life: S * .7, alpha: 1, fadeIn: .1, fadeOut: .4, ease: 'out' }), i * 50);
+    ctx.scene.sound(VENDOR('kenney/interface/glass_001.wav'), 44, 0, 6, .6);
+  },
+  trigger: { returnFlow: 'glow-gold' },
+};
+// 다이아몬드 군주 루나 — 얼음빛 결정이 덮였다 깨지며 등장
+L['다이아몬드 군주 루나'] = {
+  style: 'diamond', sheets: ['crystal-ice', 'spikes-ice', 'glass-shard'], pal: PALS.steel,
+  tint: '4,8,12', hover: hoverSparks('spark-steel', 110), motion: 'stomp', settle: [760, 400], power: 2,
+  motif: (ctx, stage, g, S) => { stage.spawn({ sheet: 'spikes-ice', x: g.c.x, y: g.base - g.H * .2, size: g.W * .6, size1: g.W * 1.3, life: S, alpha: .9, fadeIn: .2, fadeOut: .2, ease: 'out' }); },
+  trigger: true,
+};
+// 관찰자 리베라 — 금빛 눈이 뜨이며 평행세계 고리에서 걸어 나옴 → 우리 챔피언 자리로
+L['관찰자 리베라'] = {
+  style: 'observer', sheets: ['eye-gold', 'ring-steel', 'gear-steel'], pal: PALS.gold,
+  tint: '10,8,4', hover: hoverSparks('twinkle-gold', 130), motion: 'fade', settle: [820, 400], power: 2,
+  motif: (ctx, stage, g, S) => {
+    for (let i = 0; i < 3; i++) stage.spawn({ sheet: 'ring-steel', x: g.c.x, y: g.c.y, size: g.W * (2.2 - i * .4), size1: g.W * (1 - i * .2), life: S, delay: i * 80, alpha: .7, frame: 'life', fadeIn: .1, fadeOut: .3, ease: 'in' });
+    ctx.scene.sound(VENDOR('kenney/scifi/force_field_000.ogg'), 44, 0, 6, .8);
+  },
+};
+// 스타라 — 분홍 조명 두 줄기가 내려와 비추면 무대에 '짠' 등장
+L['스타라'] = {
+  style: 'idol', sheets: ['spot-pink', 'heart-pink', 'confetti'], pal: PALS.violet,
+  tint: '12,4,9', hover: hoverSparks('twinkle-gold', 120), motion: 'pop', settle: [700, 360], power: 2,
+  motif: (ctx, stage, g, S) => {
+    for (const sd of [-1, 1]) stage.spawn({ sheet: 'spot-pink', x: g.c.x + sd * g.W * .9, y: g.c.y - g.H * .4, size: g.H * 1.8, rot: sd * -.5, life: S + 300, alpha: .8, fadeIn: .3, fadeOut: .4 });
+    ctx.scene.sound(SYN('crowd-cheer.mp3'), 34, S * .5, 6);
+  },
+  trigger: true,
+};
+// 아르겐튬 발테리우스 — 은빛 결정이 둘러선 가운데 붉은 망토를 휘날리며 내려섬 → 손패에 결정 카드
+L['아르겐튬 발테리우스'] = {
+  style: 'argent', sheets: ['crystal-silver', 'swing-crimson'], pal: PALS.steel,
+  tint: '8,8,10', hover: hoverSparks('spark-steel', 120), motion: 'stomp', settle: [820, 420], power: 3,
+  motif: (ctx, stage, g, S) => { for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2; stage.spawn({ sheet: 'crystal-silver', x: g.c.x + Math.cos(a) * g.W * .9, y: g.c.y + Math.sin(a) * g.H * .4, size: g.W * .3, vx: -Math.cos(a) * .05, vy: -Math.sin(a) * .03, life: S, delay: i * 30, alpha: 1, fadeIn: .1, fadeOut: .2 }); } },
+  link: (ctx, S, pal) => linkPost(ctx, S, pal, { handProj: 'crystal-silver' }),
+  trigger: { handProj: 'crystal-silver' },
+};
+// 지휘관 예거 — 군기가 먼저 꽂히고 그 옆으로 '척' 등장 → 손패에 병사 카드
+L['지휘관 예거'] = {
+  style: 'command', sheets: ['flag-crimson', 'dust-pale'], pal: PALS.gold,
+  tint: '10,4,4', hover: hoverSparks('spark-gold', 120), motion: 'stomp', settle: [700, 380], power: 2,
+  motif: (ctx, stage, g, S) => { for (let i = 0; i < 3; i++) ctx.scene.sound(SFX('impact-heavy.wav'), 30, S * .2 + i * 120, 5, 1.5); },
+  link: (ctx, S, pal) => linkPost(ctx, S, pal, { handProj: 'flag-crimson' }),
+  trigger: { handProj: 'flag-crimson' },
+};
+// ??? ?? ??? — 보랏빛 공허에서 떠오름 → 모든 것이 빨려 사라짐
+L['??? ?? ???'] = {
+  style: 'void', sheets: ['swirl-violet', 'crystal-violet', 'smoke-ink'], pal: PALS.violet,
+  tint: '6,2,10', depth: .78, hover: hoverSmoke('smoke-violet', 'spark-neon'), motion: 'fade', settle: [980, 520], power: 3,
+  motif: (ctx, stage, g, S) => {
+    stage.spawn({ sheet: 'swirl-violet', x: g.c.x, y: g.c.y, size: g.W * .6, size1: g.W * 2.6, vrot: -.01, life: S, alpha: .9, fadeIn: .2, fadeOut: .2 });
+    ctx.scene.sound(VENDOR('kenney/scifi/force_field_000.ogg'), 50, 0, 6, .4);
+  },
+};
+// 디 어쏘리티 조킹루이지 — 초록 룬 고리 위에 등장 → 상대 카드의 글자를 베껴 옴
+L['디 어쏘리티 조킹루이지'] = {
+  style: 'authority', sheets: ['glyph-green', 'rune-green'], pal: PALS.green,
+  tint: '4,8,4', hover: hoverSparks('twinkle-gold', 130), motion: 'flip', settle: [760, 400], power: 2,
+  motif: (ctx, stage, g, S) => { stage.spawn({ sheet: 'rune-green', x: g.c.x, y: g.base, size: g.W * .6, size1: g.W * 2, flat: .34, vrot: .006, life: S + 200, alpha: 1, fadeIn: .2, fadeOut: .4 }); },
+  link: (ctx, S, pal) => linkPost(ctx, S, pal, { returnFlow: 'glyph-green' }),
+};
+// 최후의 조킹루이지(로마니 마피아) — 검붉은 초승달이 휘몰아치며 등장(퇴장 때 상대 모두를 베고 되살아남)
+L['최후의 조킹루이지(로마니 마피아)'] = {
+  style: 'rage', sheets: ['swing-crimson', 'fire-crimson'], pal: PALS.crimson,
+  tint: '14,2,3', depth: .72, hover: hoverSmoke('smoke-blood', 'spark-crimson'), motion: 'slash', settle: [760, 420], power: 3,
+  motif: (ctx, stage, g, S) => { for (let i = 0; i < 2; i++) ctx.scene.later(() => stage.spawn({ sheet: 'swing-crimson', x: g.c.x, y: g.c.y, size: g.W * 2.4, rot: i * Math.PI, life: 260, alpha: .9, frame: 'life' }), S * .3 + i * 90); },
+  trigger: true,
+};
+// 프로젝트 P — 금빛 십자 사이로 큰 낫을 끌며 나타남 → 실험체 침묵·강화(퇴장 때 탈피)
+L['프로젝트 P'] = {
+  style: 'scythe', sheets: ['swing-crimson', 'swing-gold', 'spikes-gold'], pal: PALS.crimson,
+  tint: '12,4,3', depth: .7, hover: hoverSparks('spark-crimson', 100), motion: 'emerge', settle: [800, 440], power: 3,
+  motif: (ctx, stage, g, S) => { for (let i = 0; i < 3; i++) stage.spawn({ sheet: 'twinkle-gold', x: g.c.x + (i - 1) * g.W * .6, y: g.c.y - g.H * .55, size: g.W * .3, size1: g.W * .6, life: S, delay: i * 60, alpha: 1, fadeIn: .2, fadeOut: .3 }); },
+  trigger: true,
+};
+// 프로젝트 P(탈피) — 껍질을 깨고 튀어나옴(턴 종료에 실험체를 흡수)
+L['프로젝트 P(탈피)'] = {
+  style: 'molt', sheets: ['bone-ivory', 'claw-ember'], pal: PALS.crimson,
+  tint: '12,2,3', hover: hoverSmoke('smoke-blood', 'spark-crimson'), motion: 'pounce', settle: [700, 380], power: 2,
+  motif: (ctx, stage, g, S) => { ctx.scene.sound(VENDOR('hs-mixes/heartbeat.wav'), 50, S * .3, 6, 1.4); },
+  trigger: { returnFlow: 'glow-crimson' },
+};
+
 L['리온'].trigger = { proj: 'glow-gold', projSize: .3, offBoard: 'deck' };
 L['도적왕 브리간다'].trigger = { handProj: 'star-gold' };
 L['소버린'].trigger = true;

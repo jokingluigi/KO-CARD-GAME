@@ -1,0 +1,41 @@
+{
+ "id": "58ffdf86-9375-4f41-82e1-3d7c43209542",
+ "name": "가람 바르케인",
+ "cardType": "WRESTLER",
+ "cost": 5,
+ "attack": 4,
+ "health": 5,
+ "text": "등장:모든 적에게 1 데미지를 가하고 상대 필드와 손패에 있는 무작위 선수 카드 한 장씩에게 각각 '수배'를 겁니다.\n핀폴:이 카드의 비용을 1 감소시키고 손패로 돌려보냅니다.",
+ "lore": "바운티 헌터계에 혜성처럼 등장한 젊은 실력자이자 헌터 에델바이스의 라이벌. 짧은 활동 기간에도 불구하고 뛰어난 실력으로 이름을 알리며, 베테랑 헌터들의 자리를 위협하고 있다.",
+ "rarity": "LEGENDARY",
+ "isStarterGrant": false,
+ "keywords": [
+  "SURPRISE"
+ ],
+ "tags": [
+  "헌터",
+  "용병",
+  "슈퍼스타"
+ ],
+ "isToken": false,
+ "isChampionToken": false,
+ "effectId": null,
+ "effectConfig": {},
+ "imageAssetId": "/objects/uploads/card-images/be0cd9ce-816e-4041-93a3-066fca698cf4.png",
+ "imageUrl": "/api/storage/objects/uploads/card-images/be0cd9ce-816e-4041-93a3-066fca698cf4.png",
+ "imageDisplayMode": "COVER",
+ "imageScale": 0.77,
+ "imagePositionX": 56.1406,
+ "imagePositionY": 49.5998,
+ "entranceAudioAssetId": "/objects/uploads/audio/247f6935-3808-4f72-9b17-00bdaa177a0e.mp3",
+ "entranceAudioUrl": "/api/storage/objects/uploads/audio/247f6935-3808-4f72-9b17-00bdaa177a0e.mp3#t=27.869",
+ "entranceAudioVolume": 100,
+ "entranceAudioEnabled": true,
+ "summonLine": "바람처럼, 가람 등장!",
+ "retireLine": "망할....!",
+ "destroyLine": null,
+ "status": "PUBLISHED",
+ "version": 26,
+ "createdAt": "2026-12-05T15:05:19.774Z",
+ "updatedAt": "2026-12-20T03:14:04.632Z"
+}

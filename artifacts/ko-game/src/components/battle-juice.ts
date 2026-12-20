@@ -3,6 +3,7 @@ import { readCombatPreferences } from './combat-preferences';
 import './battle-juice.css';
 import { audience, shout } from './audience-bus';
 import { viewportHeight, viewportWidth } from "../lib/viewport-size";
+import { fxRoot } from '../lib/fx-root';
 
 /**
  * 타격감·연출 모음 (화면 연출 전용).
@@ -30,7 +31,7 @@ export function juiceSound(name: string, volume: number, priority = 3, x?: numbe
   audioManager.playImpactOverlay(name.includes('/') ? name : synth(name), volume, priority, { pan: panAt(x), pitch });
 }
 
-function layer(className: string, style: Record<string, string> = {}, parent: Element = document.body, html = '') {
+function layer(className: string, style: Record<string, string> = {}, parent: Element = fxRoot(), html = '') {
   const el = document.createElement('div');
   el.className = className;
   el.setAttribute('aria-hidden', 'true');
@@ -66,7 +67,7 @@ export function registerComboHit(mine: boolean) {
   if (combo.count < 2 || !live()) return combo.count;
   const n = combo.count;
   document.querySelectorAll('.kj-combo').forEach(node => node.remove());
-  const el = layer(`kj-combo ${mine ? 'kj-combo--mine' : 'kj-combo--foe'}`, { '--kj-size': `${Math.min(1.7, 1 + (n - 2) * .14)}` }, document.body,
+  const el = layer(`kj-combo ${mine ? 'kj-combo--mine' : 'kj-combo--foe'}`, { '--kj-size': `${Math.min(1.7, 1 + (n - 2) * .14)}` }, fxRoot(),
     `<b>${n}</b><span>HIT${n >= 5 ? '!!' : '!'}</span>`);
   const { reduced } = prefs();
   play(el, reduced
@@ -141,7 +142,7 @@ export function spawnClashSparks(x: number, y: number, power: number) {
 export function spawnShieldTing(x: number, y: number) {
   if (!live()) return;
   const { reduced, low } = prefs();
-  const el = layer('kj-shield', { left: px(x), top: px(y) }, document.body,
+  const el = layer('kj-shield', { left: px(x), top: px(y) }, fxRoot(),
     '<svg viewBox="-50 -50 100 100"><path d="M0-44 38-22 38 22 0 44-38 22-38-22Z"/></svg>');
   play(el, [{ opacity: 0, transform: 'translate(-50%,-50%) scale(.7)' }, { opacity: 1, transform: 'translate(-50%,-50%) scale(1.08)', offset: .16 }, { opacity: 0, transform: 'translate(-50%,-50%) scale(1.3)' }],
     { duration: 520, easing: 'ease-out' });
@@ -158,7 +159,7 @@ export function spawnShieldTing(x: number, y: number) {
 export function spawnMiss(x: number, y: number, card: HTMLElement | null) {
   if (!live()) return;
   const { reduced } = prefs();
-  const word = layer('kj-miss', { left: px(x), top: px(y) }, document.body, 'MISS');
+  const word = layer('kj-miss', { left: px(x), top: px(y) }, fxRoot(), 'MISS');
   play(word, [{ opacity: 0, transform: 'translate(-50%,-50%) skewX(-14deg) translateX(-30px)' }, { opacity: 1, transform: 'translate(-50%,-50%) skewX(-14deg) translateX(0)', offset: .18 },
     { opacity: 1, transform: 'translate(-50%,-50%) skewX(-14deg) translateX(6px)', offset: .7 }, { opacity: 0, transform: 'translate(-50%,-70%) skewX(-14deg) translateX(14px)' }], { duration: 900, easing: 'ease-out' });
   if (card && !reduced) {
@@ -173,7 +174,7 @@ export function spawnMiss(x: number, y: number, card: HTMLElement | null) {
 // ─────────────────────────────── 24. 과잉 데미지
 export function spawnOverkill(x: number, y: number, extra: number) {
   if (!live() || extra <= 0) return;
-  const el = layer('kj-overkill', { left: px(x), top: px(y) }, document.body, `<small>OVERKILL</small><b>+${extra}</b>`);
+  const el = layer('kj-overkill', { left: px(x), top: px(y) }, fxRoot(), `<small>OVERKILL</small><b>+${extra}</b>`);
   play(el, [{ opacity: 0, transform: 'translate(-50%,-50%) rotate(6deg) scale(2)' }, { opacity: 1, transform: 'translate(-50%,-50%) rotate(6deg) scale(.95)', offset: .12 },
     { opacity: 1, transform: 'translate(-50%,-50%) rotate(6deg) scale(1)', offset: .75 }, { opacity: 0, transform: 'translate(-50%,-90%) rotate(6deg) scale(1)' }], { duration: 1300, delay: 160, easing: 'ease-out' });
 }
@@ -211,7 +212,7 @@ export function spawnSilenceInk(cardId: string | undefined, fallback: { x: numbe
     const cx = 15 + Math.random() * 70, cy = 48 + Math.random() * 40, rr = 10 + Math.random() * 16;
     return `<circle cx="${cx}" cy="${cy}" r="${rr}" style="animation-delay:${i * 45}ms"/>`;
   }).join('');
-  const el = layer('kj-ink', { left: px(box.left), top: px(box.top), width: px(box.width), height: px(box.height) }, document.body,
+  const el = layer('kj-ink', { left: px(box.left), top: px(box.top), width: px(box.width), height: px(box.height) }, fxRoot(),
     `<svg viewBox="0 0 100 140" preserveAspectRatio="none"><defs><filter id="kj-ink-f"><feTurbulence baseFrequency=".09" numOctaves="2" seed="${Math.floor(Math.random() * 99)}"/><feDisplacementMap in="SourceGraphic" scale="9"/></filter></defs><g filter="url(#kj-ink-f)">${blots}</g></svg>`);
   play(el, [{ opacity: 0 }, { opacity: 1, offset: .2 }, { opacity: 1, offset: .65 }, { opacity: 0 }], { duration: 1400, easing: 'ease-out' });
   if (card && !prefs().reduced) try { card.animate([{ filter: 'none' }, { filter: 'grayscale(1) brightness(.75)', offset: .4 }, { filter: 'none' }], { duration: 1300, easing: 'ease-out' }); } catch { /* visual only */ }
@@ -222,7 +223,7 @@ export function spawnSilenceInk(cardId: string | undefined, fallback: { x: numbe
 export function spawnReversal(mine: boolean) {
   if (!live()) return;
   const { reduced } = prefs();
-  const el = layer(`kj-reversal ${mine ? '' : 'kj-reversal--foe'}`, {}, document.body, `<i></i><b>${mine ? '역전!' : '역전당했다!'}</b>`);
+  const el = layer(`kj-reversal ${mine ? '' : 'kj-reversal--foe'}`, {}, fxRoot(), `<i></i><b>${mine ? '역전!' : '역전당했다!'}</b>`);
   play(el, reduced ? [{ opacity: 0 }, { opacity: 1, offset: .15 }, { opacity: 1, offset: .8 }, { opacity: 0 }]
     : [{ opacity: 0, transform: 'translateX(-30%)' }, { opacity: 1, transform: 'translateX(0)', offset: .14 }, { opacity: 1, transform: 'translateX(2%)', offset: .78 }, { opacity: 0, transform: 'translateX(30%)' }],
   { duration: 1700, easing: 'cubic-bezier(.2,.8,.2,1)' });
@@ -254,7 +255,7 @@ export function spawnBossIntro(name: string, subtitle = 'BOSS BATTLE') {
   if (!live()) return;
   const { reduced } = prefs();
   const safe = name.replace(/[<>&"]/g, '');
-  const el = layer('kj-boss', {}, document.body, `<i class="kj-boss__bar"></i><i class="kj-boss__bar kj-boss__bar--b"></i><div><small>${subtitle}</small><b>${safe}</b></div>`);
+  const el = layer('kj-boss', {}, fxRoot(), `<i class="kj-boss__bar"></i><i class="kj-boss__bar kj-boss__bar--b"></i><div><small>${subtitle}</small><b>${safe}</b></div>`);
   play(el, [{ opacity: 0 }, { opacity: 1, offset: .08 }, { opacity: 1, offset: .82 }, { opacity: 0 }], { duration: reduced ? 1800 : 3000, easing: 'ease-out' });
   juiceSound('boss-siren.mp3', 42, 7);
 }

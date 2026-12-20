@@ -971,5 +971,194 @@
   "rows": 1,
   "frames": 1,
   "blend": "add"
+ },
+ "reticle-crimson": {
+  "file": "reticle-crimson.webp",
+  "cols": 1,
+  "rows": 1,
+  "frames": 1,
+  "blend": "add"
+ },
+ "reticle-gold": {
+  "file": "reticle-gold.webp",
+  "cols": 1,
+  "rows": 1,
+  "frames": 1,
+  "blend": "add"
+ },
+ "poster-wanted": {
+  "file": "poster-wanted.webp",
+  "cols": 1,
+  "rows": 1,
+  "frames": 1,
+  "blend": "normal"
+ },
+ "page-pale": {
+  "file": "page-pale.webp",
+  "cols": 4,
+  "rows": 1,
+  "frames": 4,
+  "blend": "normal"
+ },
+ "rune-pale": {
+  "file": "rune-pale.webp",
+  "cols": 1,
+  "rows": 1,
+  "frames": 1,
+  "blend": "add"
+ },
+ "rune-green": {
+  "file": "rune-green.webp",
+  "cols": 1,
+  "rows": 1,
+  "frames": 1,
+  "blend": "add"
+ },
+ "bone-ivory": {
+  "file": "bone-ivory.webp",
+  "cols": 4,
+  "rows": 1,
+  "frames": 4,
+  "blend": "normal"
+ },
+ "fire-crimson": {
+  "file": "fire-crimson.webp",
+  "cols": 8,
+  "rows": 8,
+  "frames": 64,
+  "blend": "add"
+ },
+ "chain-steel": {
+  "file": "chain-steel.webp",
+  "cols": 1,
+  "rows": 1,
+  "frames": 1,
+  "blend": "normal"
+ },
+ "streak-pale": {
+  "file": "streak-pale.webp",
+  "cols": 1,
+  "rows": 1,
+  "frames": 1,
+  "blend": "add"
+ },
+ "glass-shard": {
+  "file": "glass-shard.webp",
+  "cols": 2,
+  "rows": 2,
+  "frames": 4,
+  "blend": "add"
+ },
+ "crystal-ice": {
+  "file": "crystal-ice.webp",
+  "cols": 1,
+  "rows": 1,
+  "frames": 1,
+  "blend": "normal"
+ },
+ "crystal-gold": {
+  "file": "crystal-gold.webp",
+  "cols": 1,
+  "rows": 1,
+  "frames": 1,
+  "blend": "normal"
+ },
+ "crystal-violet": {
+  "file": "crystal-violet.webp",
+  "cols": 1,
+  "rows": 1,
+  "frames": 1,
+  "blend": "normal"
+ },
+ "crystal-silver": {
+  "file": "crystal-silver.webp",
+  "cols": 1,
+  "rows": 1,
+  "frames": 1,
+  "blend": "normal"
+ },
+ "spikes-gold": {
+  "file": "spikes-gold.webp",
+  "cols": 1,
+  "rows": 1,
+  "frames": 1,
+  "blend": "add"
+ },
+ "spikes-ice": {
+  "file": "spikes-ice.webp",
+  "cols": 1,
+  "rows": 1,
+  "frames": 1,
+  "blend": "add"
+ },
+ "spikes-crimson": {
+  "file": "spikes-crimson.webp",
+  "cols": 1,
+  "rows": 1,
+  "frames": 1,
+  "blend": "add"
+ },
+ "swirl-violet": {
+  "file": "swirl-violet.webp",
+  "cols": 1,
+  "rows": 1,
+  "frames": 1,
+  "blend": "add"
+ },
+ "eye-gold": {
+  "file": "eye-gold.webp",
+  "cols": 1,
+  "rows": 1,
+  "frames": 1,
+  "blend": "add"
+ },
+ "heart-pink": {
+  "file": "heart-pink.webp",
+  "cols": 1,
+  "rows": 1,
+  "frames": 1,
+  "blend": "add"
+ },
+ "spot-pink": {
+  "file": "spot-pink.webp",
+  "cols": 1,
+  "rows": 1,
+  "frames": 1,
+  "blend": "add"
+ },
+ "confetti": {
+  "file": "confetti.webp",
+  "cols": 6,
+  "rows": 1,
+  "frames": 6,
+  "blend": "normal"
+ },
+ "flag-crimson": {
+  "file": "flag-crimson.webp",
+  "cols": 4,
+  "rows": 1,
+  "frames": 4,
+  "blend": "normal"
+ },
+ "glyph-green": {
+  "file": "glyph-green.webp",
+  "cols": 1,
+  "rows": 1,
+  "frames": 1,
+  "blend": "add"
+ },
+ "eyes-crimson": {
+  "file": "eyes-crimson.webp",
+  "cols": 1,
+  "rows": 1,
+  "frames": 1,
+  "blend": "add"
+ },
+ "claw-crimson": {
+  "file": "claw-crimson.webp",
+  "cols": 1,
+  "rows": 1,
+  "frames": 1,
+  "blend": "add"
  }
 }

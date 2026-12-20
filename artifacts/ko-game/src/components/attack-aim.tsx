@@ -1,5 +1,6 @@
 import { useEffect, useRef, type RefObject } from "react";
 import { createPortal } from "react-dom";
+import { fxRoot } from '../lib/fx-root';
 export function AttackAim({
   source,
   targets,
@@ -68,6 +69,6 @@ export function AttackAim({
       />
       <circle ref={contact} r="7" fill="none" stroke="#e8c367" strokeWidth="2" style={{opacity:0}}/>
     </svg>,
-    document.body,
+    fxRoot(),
   );
 }

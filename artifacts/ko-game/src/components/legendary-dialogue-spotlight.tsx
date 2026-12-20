@@ -11,6 +11,7 @@ import type { WrestlerSpeech } from "./wrestler-dialogue";
 import "./legendary-dialogue-spotlight.css";
 import { legendaryDialogueDuration } from "./wrestler-dialogue-timing";
 import { viewportHeight, viewportWidth } from "../lib/viewport-size";
+import { fxRoot } from '../lib/fx-root';
 /** An entrance beat, not an instruction toast or a new input/presentation lock. */
 export function LegendaryDialogueSpotlight({
   speech,
@@ -195,6 +196,6 @@ export function LegendaryDialogueSpotlight({
         “
       </span>
     </div>,
-    document.body,
+    fxRoot(),
   );
 }

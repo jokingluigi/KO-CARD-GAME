@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent } from "react";
-import { isResizableImage, sizedSrcSet } from "../lib/sized-image";
+import { isResizableImage, sizedImage, sizedSrcSet } from "../lib/sized-image";
 import {
   normalizeImageDisplaySettings,
   type ImageDisplaySettings,
@@ -170,6 +170,8 @@ function CardArtworkRequest({
       {/* 불러오는 중: 빛이 지나가는 자리 표시. 실패하면 위의 '이미지 없음'으로 구분된다 (V12). */}
       {!loaded&&previousSrc&&<img aria-hidden="true" src={previousSrc} alt="" draggable={false} className="absolute inset-0 h-full w-full select-none" style={imageStyle}/>}
       {!loaded&&!previousSrc&&<span aria-hidden="true" data-art-placeholder className="ko-art-loading pointer-events-none absolute inset-0 border border-neutral-800 bg-neutral-950/40"/>}
+      {/* 2026-12-20: 크게 보여 주는 카드(주문 사용·피니셔)는 큰 그림이 올 때까지 손패에서 이미 받아 둔 작은 그림을 먼저 깔아 둔다(검은 빈 칸 방지) */}
+      {!loaded&&!previousSrc&&resizable&&boxW>=150&&<img aria-hidden="true" src={sizedImage(displaySrc,256)} alt="" draggable={false} decoding="async" className="absolute inset-0 h-full w-full select-none" style={imageStyle}/>}
       {(!resizable || boxW > 0) && <img
         key={`${displaySrc}:${retry}`}
         data-art-loading={!loaded}

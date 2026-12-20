@@ -10,11 +10,13 @@ import React,{createContext,useCallback,useContext,useEffect,useRef,useState,typ
 import {createPortal} from 'react-dom';
 import {audioManager} from '@/audio/audio-manager';
 import {prefersReducedMotion} from './presentation-config';
+import {hasSignature} from './signature-fx';
 import {cameraLevel,cinematicDuration,emptyCinematicState,finishCinematic,offerCinematic,withoutQuestCompletions,type CinematicRequest,type CinematicEvent} from './cinematic-policy';
 import './cinematic-presentation.css';
 import {ScreenImpactContext,useScreenImpactManager} from './screen-impact';
 import {specialImpact} from './screen-impact-policy';
 import { viewportHeight, viewportWidth } from "../lib/viewport-size";
+import { fxRoot } from '../lib/fx-root';
 const noop=(_event:CinematicRequest)=>{};
 const CinematicContext=createContext<(event:CinematicRequest)=>void>(noop);
 export const useCinematic=()=>useContext(CinematicContext);
@@ -71,7 +73,7 @@ export function CinematicProvider({children,speed='NORMAL',allowQuestCompletion=
   return()=>{clearTimeout(fallback);if(special!==null)clearTimeout(special);motions.forEach(m=>m.cancel());};
  },[event?.id]);
  return <ScreenImpactContext.Provider value={screen.api}><CinematicContext.Provider value={request}><div ref={container} style={{display:'contents'}}>{children}</div>
- {event&&createPortal(<CinematicScene key={event.id} event={event} />,document.body)}</CinematicContext.Provider></ScreenImpactContext.Provider>;
+ {event&&createPortal(<CinematicScene key={event.id} event={event} />,fxRoot())}</CinematicContext.Provider></ScreenImpactContext.Provider>;
 }
 export function CinematicScene({event}:{event:CinematicEvent}){
  const major=!['ATTACK','SUMMON'].includes(event.kind),level=cameraLevel(event);
@@ -115,6 +117,8 @@ export function CardRevealPresentation({state}:{state:GameState}) {
   for(let index=start;index<state.events.length;index++){
    const event=state.events[index]!;const card=event.revealedCard;
    if(event.type!=='CARD_REVEALED'||!card)continue;
+   // 2026-12-21: 고유 등장 연출이 있는 카드(스타킬러)는 그 연출이 곧 '공개'다 → 검은 공개 판을 따로 띄우지 않는다(움직임 줄이기 설정이면 판을 그대로 보여 줌)
+   if(card.definitionId&&hasSignature(card.definitionId)&&!prefersReducedMotion())continue;
    request({id:`${state.gameId}:card-reveal:${index}`,kind:'BIG_SPELL',title:card.name,
     subtitle:`덱 맨 위 카드 공개 · 비용 ${card.cost} · 공격력 ${card.attack} · 체력 ${card.health}`,art:card.imageUrl,duration:1500});
   }
