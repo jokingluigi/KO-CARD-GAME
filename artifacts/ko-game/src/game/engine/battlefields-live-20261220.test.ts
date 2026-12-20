@@ -690,3 +690,17 @@ test("암시장 대상 선택 취소·사용 실패는 비용과 첫 카드 예�
   assert.equal(r.state.battlefield?.market, undefined);
   assert.equal(r.state.players[1].board[0]!.currentHealth, 8);
 });
+
+test("두 배 데미지의 초과분이 챔피언으로 넘어갈 때 같은 타격 배율을 다시 곱하지 않는다", () => {
+  for (const active of [false, true]) {
+    let s = game(17, active);
+    s.players[1].board[0] = card(body, { boardSlot: 0, currentHealth: 2 });
+    s = applyEffect(s, s.players[0].id, source, {
+      type: "STRUCTURED",
+      action: "DAMAGE",
+      target: { zone: "BOARD", owner: "ENEMY", selection: "ALL", count: 4 },
+      values: { amount: 3, spillExcessToEnemyChampion: true },
+    });
+    assert.equal(s.players[1].health, active ? 26 : 29);
+  }
+});

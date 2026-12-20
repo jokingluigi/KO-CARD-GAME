@@ -2315,7 +2315,7 @@ function applyEffectWithPresentation(
     const start=state.events.length;
     const applied=refreshPersistentFieldGrants(checkpointAwakening(state,applyEffectInternal(state,playerId,sourceCard,effect,chosenTargetInstanceIds,triggerContext)));
     const excess=applied.events.slice(start).filter(e=>e.type==='DAMAGE_DEALT' && e.source?.type==='CARD' && e.source.cardInstanceId===sourceCard.instanceId).reduce((n,e)=>n+(e.excessDamage??0),0);
-    return excess>0 ? applyEffect(applied,playerId,sourceCard,{type:'DAMAGE_OPPONENT_CHAMPION',amount:excess},undefined,triggerContext):applied;
+    return excess>0 ? applyEffect(applied,playerId,sourceCard,{type:'DAMAGE_OPPONENT_CHAMPION',amount:excess,battlefieldDamageAlreadyApplied:activeBattlefieldEffect(state)?.type==='DOUBLE_DAMAGE'},undefined,triggerContext):applied;
   }
   const resolved=refreshPersistentFieldGrants(checkpointAwakening(state, applyEffectInternal(state, playerId, sourceCard, effect, chosenTargetInstanceIds, triggerContext)));
   return applyGeneratedTagAuras(resolved,state.events.length,(next,actor,child,ids,context)=>applyEffect(next,playerId,actor,child,ids,context));
@@ -3956,7 +3956,8 @@ function applyEffectInternal(
 
     const directChampion =
       opponent.board.find((card) => card?.isDirectDeployedChampion) ?? null;
-    const incomingAmount=battlefieldDamage(state,effect.amount+(effect.amount>0 ? madokawaIncomingBonus(state,opponent.id):0));
+    const incomingBonus=effect.amount>0 ? madokawaIncomingBonus(state,opponent.id):0;
+    const incomingAmount=(effect.battlefieldDamageAlreadyApplied?effect.amount:battlefieldDamage(state,effect.amount))+battlefieldDamage(state,incomingBonus);
     const remainingHealth = directChampion
       ? directChampion.currentHealth - incomingAmount
       : opponent.health - incomingAmount;

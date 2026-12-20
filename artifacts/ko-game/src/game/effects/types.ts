@@ -27,6 +27,8 @@ export type CardEffect =
   | {
       type: 'DAMAGE_OPPONENT_CHAMPION';
       amount: number;
+      /** 같은 타격의 초과 데미지는 전장 배율을 두 번 적용하지 않는다. 런타임 전용. */
+      battlefieldDamageAlreadyApplied?: boolean;
     }
   | {
       type: 'MODIFY_SELF_ATTACK';
