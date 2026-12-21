@@ -18,15 +18,16 @@ export async function diagnostics(directory = ".local/quality") {
       "검사 보고서가 없습니다. 설치/실행 준비 단계의 실패를 확인해 주세요.",
     ];
   }
+  const failure = report.failure ?? report.error;
   const messages = [
     "품질 검사: " +
       JSON.stringify({
         status: report.status,
-        error: report.error,
+        failure,
         gates: report.gates,
       }),
   ];
-  const name = /^([a-z0-9-]+) 실패/.exec(report.error ?? "")?.[1];
+  const name = /^([a-z0-9-]+) 실패/.exec(failure ?? "")?.[1];
   const names = [
     name,
     ...(name === "browser-runner"
