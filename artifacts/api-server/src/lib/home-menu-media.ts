@@ -40,35 +40,36 @@ export async function readHomeMenuLayout(
 }
 export async function publicHomeMenuArtwork() {
   const layout = await readHomeMenuLayout();
-  if (!layout.imageId) return { ...layout, imageUrl: null };
+  const url = async (id?: string | null) => {
+  if (!id) return null;
   const [image] = await db
     .select()
     .from(gameMediaTable)
-    .where(eq(gameMediaTable.id, layout.imageId))
+    .where(eq(gameMediaTable.id, id))
     .limit(1);
-  return {
-    ...layout,
-    imageUrl: image?.mediaType === "HOME_MENU_ART" ? image.assetUrl : null,
+  return image?.mediaType === "HOME_MENU_ART" ? image.assetUrl : null;
   };
+  return { ...layout, imageUrl: await url(layout.imageId), battlefieldImageUrl: await url(layout.battlefieldImageId) };
 }
 export async function saveHomeMenuLayout(layout: HomeMenuLayout) {
   const path = `/objects/uploads/game-backgrounds/${randomUUID()}.json`;
-  await storage.save(
-    path,
-    Buffer.from(JSON.stringify(layout)),
-    "application/json",
-  );
+  let resolved = structuredClone(layout);
   let oldPath: string | undefined;
   try {
     await db.transaction(async (tx) => {
       await tx.execute(
         sql`SELECT pg_advisory_xact_lock(hashtext('home-menu-layout'))`,
       );
-      if (layout.imageId) {
+      const previous = await readHomeMenuLayout(tx);
+      // 갱신 전 관리자 화면이 새 선택 항목을 모른 채 저장해도 새 설정을 지우지 않는다.
+      if (resolved.battlefieldImageId === undefined && previous.battlefieldImageId !== undefined) resolved.battlefieldImageId = previous.battlefieldImageId;
+      if (!resolved.background && previous.background) resolved.background = structuredClone(previous.background);
+      if (resolved.background && resolved.background.mobile.mode === undefined && previous.background?.mobile.mode) resolved.background.mobile.mode = previous.background.mobile.mode;
+      for (const id of [resolved.imageId, resolved.battlefieldImageId]) if (id) {
         const [image] = await tx
           .select()
           .from(gameMediaTable)
-          .where(eq(gameMediaTable.id, layout.imageId))
+          .where(eq(gameMediaTable.id, id))
           .limit(1);
         if (image?.mediaType !== "HOME_MENU_ART")
           throw new Error("등록된 메뉴 이미지를 선택해 주세요.");
@@ -85,6 +86,7 @@ export async function saveHomeMenuLayout(layout: HomeMenuLayout) {
         )
       )
         oldPath = old.assetId;
+      await storage.save(path, Buffer.from(JSON.stringify(resolved)), "application/json");
       const record = {
         mediaType: "HOME_MENU_LAYOUT",
         name: "홈 대전 모드 메뉴 설정",
@@ -107,9 +109,10 @@ export async function saveHomeMenuLayout(layout: HomeMenuLayout) {
     await storage.remove(path).catch(() => {});
     throw e;
   }
-  cached = { path, layout: structuredClone(layout) };
+  cached = { path, layout: structuredClone(resolved) };
   if (oldPath && oldPath !== path)
     await storage.remove(oldPath).catch(() => {});
+  return resolved;
 }
 export async function removeHomeMenuImage(id: string) {
   let path: string | undefined;
@@ -118,7 +121,7 @@ export async function removeHomeMenuImage(id: string) {
       sql`SELECT pg_advisory_xact_lock(hashtext('home-menu-layout'))`,
     );
     const layout = await readHomeMenuLayout(tx);
-    if (layout.imageId === id)
+    if (layout.imageId === id || layout.battlefieldImageId === id)
       throw new Error(
         "사용 중인 이미지입니다. 먼저 홈 메뉴에서 등록 해제하고 저장하세요.",
       );

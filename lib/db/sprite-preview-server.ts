@@ -173,6 +173,8 @@ if (!admin) throw Error("Preview administrator missing");
   }
 }
 const secret = randomBytes(32).toString("hex");
+// 개발 업로드 확인서도 서명 검증을 거친다. 운영 열쇠를 복사하지 않고 실행마다 별도로 만든다.
+process.env.SESSION_SECRET = randomBytes(32).toString("hex");
 process.env.STORAGE_PROVIDER = "supabase";
 process.env.SUPABASE_URL = origin;
 process.env.SUPABASE_SECRET_KEY = secret;

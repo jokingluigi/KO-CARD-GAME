@@ -40,7 +40,7 @@ export async function fetchMainContent(): Promise<MainContent> {
   }
   const body = await response.json() as Partial<MainContent>;
   return {
-    battleMenuArtwork: parseHomeMenuLayout(body.battleMenuArtwork) && typeof body.battleMenuArtwork?.imageUrl === "string" ? body.battleMenuArtwork : null,
+    battleMenuArtwork: parseHomeMenuLayout(body.battleMenuArtwork) && (body.battleMenuArtwork?.imageUrl === null || typeof body.battleMenuArtwork?.imageUrl === "string") ? body.battleMenuArtwork : null,
     backgroundPlacement: parseHomeBackgroundPlacement(body.backgroundPlacement),
     notices: Array.isArray(body.notices) ? body.notices : [],
     background: body.background ?? null,

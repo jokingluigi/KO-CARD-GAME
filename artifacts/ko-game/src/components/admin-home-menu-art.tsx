@@ -65,6 +65,7 @@ export function AdminHomeMenuArt({
     };
   }, [reload]);
   const image = images.find((i) => i.id === layout.imageId),
+    battlefieldImage = images.find((i) => i.id === layout.battlefieldImageId),
     dirty = JSON.stringify(layout) !== JSON.stringify(saved);
   const patch = (p: Partial<HomeArtPlacement>) =>
     setLayout((x) => ({ ...x, [device]: { ...x[device], ...p } }));
@@ -99,7 +100,7 @@ export function AdminHomeMenuArt({
       }
     }
   }
-  async function upload(file: File) {
+  async function upload(file: File, target: "home"|"battlefield" = "home") {
     if (request.current) return;
     if (
       !["image/png", "image/webp"].includes(file.type) ||
@@ -193,7 +194,7 @@ export function AdminHomeMenuArt({
       pending = null;
       if (controller.signal.aborted) return;
       setImages((x) => [result.media, ...x]);
-      setLayout((x) => ({ ...x, imageId: result.media.id }));
+      setLayout((x) => ({ ...x, [target==="battlefield"?"battlefieldImageId":"imageId"]: result.media.id }));
       setMessage(
         "이미지를 등록했습니다. 배치를 확인하고 저장하면 홈에 반영됩니다.",
       );
@@ -303,7 +304,7 @@ export function AdminHomeMenuArt({
               </button>
               <button
                 type="button"
-                disabled={!image || saved?.imageId === image.id}
+                disabled={!image || saved?.imageId === image.id || saved?.battlefieldImageId === image.id}
                 className="min-h-11 border border-red-800 px-3 disabled:opacity-40"
                 onClick={() => setDeleting(image!.id)}
               >
@@ -415,6 +416,13 @@ export function AdminHomeMenuArt({
                 />
               </div>
             </div>
+            <section className="space-y-4 border-t border-neutral-700 pt-5" aria-label="전장 모드 일러스트">
+              <h3 className="text-lg font-bold">전장 모드 일러스트</h3>
+              <p className="text-sm text-neutral-400">대전 선택 화면에서 빠른 대전 바로 아래에 표시되는 그림입니다. 등록하지 않으면 기존 챔피언 일러스트를 사용합니다. 변경 후 ‘홈 메뉴 저장’을 눌러 주세요.</p>
+              <label className="block">전장 그림 업로드 <input type="file" accept="image/png,image/webp" aria-label="전장 모드 그림 업로드" onChange={e=>{const file=e.target.files?.[0];if(file)void upload(file,"battlefield");e.target.value="";}}/></label>
+              <label className="block">전장 등록 이미지 <select aria-label="전장 등록 이미지" className="min-h-11 max-w-full border border-neutral-600 bg-black p-2" value={layout.battlefieldImageId??""} onChange={e=>setLayout(x=>({...x,battlefieldImageId:e.target.value||null}))}><option value="">자동 · 챔피언 일러스트</option>{images.map(item=><option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
+              {battlefieldImage&&<div className="relative overflow-hidden rounded-lg border border-amber-800"><img src={battlefieldImage.assetUrl} alt="전장 모드 일러스트 미리보기" className="h-36 w-full object-cover object-[center_25%]"/><span className="absolute inset-x-0 bottom-0 bg-black/75 p-3 font-bold text-amber-100">전장 모드</span></div>}
+            </section>
             <AdminHomeBackground value={layout.background} onChange={background=>setLayout(x=>({...x,background}))}/>
             <button
               type="button"

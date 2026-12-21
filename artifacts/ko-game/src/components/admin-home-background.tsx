@@ -43,8 +43,7 @@ export function AdminHomeBackground({
     >
       <h3 className="text-lg font-bold">대표 배경 · PC/모바일 구도</h3>
       <p className="text-sm text-neutral-400">
-        기존 대표 배경의 표시 위치만 바꿉니다. 원본 그림과 다른 화면의 배경은
-        바뀌지 않습니다. 배경이 잘리는 방향에서 위치 조정이 적용됩니다. 조절 후 아래 ‘홈 메뉴 저장’을 눌러 주세요.
+        모바일 기본값은 그림의 위아래를 맞추고 좌우로 천천히 움직입니다. 움직임 줄이기 설정에서는 멈춥니다. 조절 후 아래 ‘홈 메뉴 저장’을 눌러 주세요.
       </p>
       <label>
         배경 미리보기 화면{" "}
@@ -58,6 +57,7 @@ export function AdminHomeBackground({
           <option value="desktop">PC</option>
         </select>
       </label>
+      {device==="mobile"&&<label className="block">모바일 배경 표시 <select aria-label="모바일 배경 표시" className="min-h-11 max-w-full bg-black p-2" value={p.mobile.mode??"PAN"} onChange={e=>onChange({...p,mobile:{...p.mobile,mode:e.target.value as "PAN"|"HEIGHT"|"COVER"}})}><option value="PAN">위아래 맞춤 · 좌우 자동 이동</option><option value="HEIGHT">위아래 맞춤 · 고정</option><option value="COVER">화면 채움 · 일부 잘림</option></select></label>}
       <div className="grid gap-4 sm:grid-cols-2">
         {(["x", "y"] as const).map((axis) => (
           <label key={axis}>
@@ -105,7 +105,7 @@ export function AdminHomeBackground({
       <button
         type="button"
         className="min-h-11 border px-3"
-        onClick={() => onChange({ ...p, [device]: { x: 50, y: 50 } })}
+        onClick={() => onChange({ ...p, [device]: defaultHomeBackgroundPlacement()[device] })}
       >
         현재 화면 배경 위치 초기화
       </button>

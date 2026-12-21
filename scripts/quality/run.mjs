@@ -86,6 +86,8 @@ try {
     "artifacts/ko-game/src/lib/card-frame-windows-outer.test.ts",
     "lib/db/qa/battlefield-http.test.ts",
     "lib/db/qa/quest-platform-http.test.ts",
+    "artifacts/api-server/src/lib/home-menu-media.test.ts",
+    "artifacts/api-server/src/routes/admin-home-menu.test.ts",
     "artifacts/api-server/src/online/quick-match-quality.test.ts",
     "artifacts/api-server/src/online/sanitizer.test.ts",
     "artifacts/api-server/src/online/action-parser.test.ts",
@@ -109,6 +111,7 @@ try {
   await command(
     [
       process.execPath,
+      "--experimental-test-module-mocks",
       "--import",
       "./docs/qa/checkpoints/20261006/qa-loader.mjs",
       "--test",

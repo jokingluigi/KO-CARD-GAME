@@ -16,6 +16,7 @@ export function HomeBackgroundImage({
 }) {
   const p = placement ?? defaultHomeBackgroundPlacement();
   return (
+    <div className="ko-home-background-viewport" data-background-device={device} data-mobile-mode={p.mobile.mode??"PAN"} style={{"--home-bg-anchor":p.mobile.x/100} as CSSProperties}>
     <img
       src={url}
       alt=""
@@ -32,5 +33,6 @@ export function HomeBackgroundImage({
         } as CSSProperties
       }
     />
+    </div>
   );
 }

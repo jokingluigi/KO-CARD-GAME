@@ -39,8 +39,8 @@ router.put("/", async (req, res) => {
     return;
   }
   try {
-    await saveHomeMenuLayout(layout);
-    res.json({ layout });
+    const saved = await saveHomeMenuLayout(layout);
+    res.json({ layout: saved ?? layout });
   } catch (e) {
     res
       .status(400)

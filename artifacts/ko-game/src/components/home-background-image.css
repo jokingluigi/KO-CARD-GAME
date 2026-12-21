@@ -19,3 +19,58 @@
   --home-bg-x: var(--home-bg-mobile-x, 50%);
   --home-bg-y: var(--home-bg-mobile-y, 50%);
 }
+
+/* 그림의 위아래를 보존하고, 화면을 넘는 가로 폭 안에서만 천천히 왕복한다. */
+.ko-home-background-viewport {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  container-type: inline-size;
+  --home-bg-fit-width: 100%;
+  --home-bg-fit-min: 0px;
+  --home-bg-fit-max: 100%;
+  --home-bg-fit: cover;
+  --home-bg-shift: none;
+  --home-bg-motion: none;
+}
+.ko-home-background-viewport > img.ko-home-background-image.ko-main-menu__art-original,
+.ko-main-menu .ko-home-background-viewport > img.ko-home-background-image.ko-main-menu__art-original {
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: var(--home-bg-fit-width);
+  min-width: var(--home-bg-fit-min);
+  max-width: var(--home-bg-fit-max);
+  height: 100%;
+  object-fit: var(--home-bg-fit);
+  transform: var(--home-bg-shift);
+  animation: var(--home-bg-motion);
+}
+.ko-main-menu .ko-home-background-viewport { --home-bg-motion: kmm-drift 28s ease-in-out infinite alternate; }
+@media (max-width: 767px) {
+  .ko-home-background-viewport:not([data-background-device="desktop"]):not([data-mobile-mode="COVER"]) {
+    --home-bg-fit-width: auto;
+    --home-bg-fit-min: 100%;
+    --home-bg-fit-max: none;
+    --home-bg-fit: contain;
+    --home-bg-motion: none;
+    --home-bg-shift: translateX(calc(min(0px, 100cqw - 100%) * var(--home-bg-anchor, .5)));
+  }
+  .ko-home-background-viewport:not([data-background-device="desktop"])[data-mobile-mode="PAN"] { --home-bg-motion: ko-home-background-pan 24s ease-in-out infinite alternate; }
+}
+.ko-home-background-viewport[data-background-device="mobile"]:not([data-mobile-mode="COVER"]) {
+  --home-bg-fit-width: auto;
+  --home-bg-fit-min: 100%;
+  --home-bg-fit-max: none;
+  --home-bg-fit: contain;
+  --home-bg-motion: none;
+  --home-bg-shift: translateX(calc(min(0px, 100cqw - 100%) * var(--home-bg-anchor, .5)));
+}
+.ko-home-background-viewport[data-background-device="mobile"][data-mobile-mode="PAN"] { --home-bg-motion: ko-home-background-pan 24s ease-in-out infinite alternate; }
+@keyframes ko-home-background-pan {
+  from { transform: translateX(0); }
+  to { transform: translateX(min(0px, calc(100cqw - 100%))); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ko-home-background-viewport > img.ko-home-background-image.ko-main-menu__art-original,
+  .ko-main-menu .ko-home-background-viewport > img.ko-home-background-image.ko-main-menu__art-original { animation: none; }
+}

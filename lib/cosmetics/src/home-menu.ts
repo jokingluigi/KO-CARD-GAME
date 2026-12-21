@@ -10,10 +10,11 @@ export type HomeMenuLayout = {
   version: 1;
   background?: HomeBackgroundPlacement;
   imageId: string | null;
+  battlefieldImageId?: string | null;
   desktop: HomeArtPlacement;
   mobile: HomeArtPlacement;
 };
-export type HomeMenuArtwork = HomeMenuLayout & { imageUrl: string | null };
+export type HomeMenuArtwork = HomeMenuLayout & { imageUrl: string | null; battlefieldImageUrl?: string | null };
 export const defaultHomeMenuLayout = (): HomeMenuLayout => ({
   version: 1,
   imageId: null,
@@ -33,6 +34,8 @@ export function parseHomeMenuLayout(value: unknown): HomeMenuLayout | null {
     )
   )
     return null;
+  if (v.battlefieldImageId !== undefined && v.battlefieldImageId !== null &&
+      (typeof v.battlefieldImageId !== "string" || !v.battlefieldImageId.length || v.battlefieldImageId.length > 120)) return null;
   const placement = (x: unknown): HomeArtPlacement | null => {
     if (!x || typeof x !== "object") return null;
     const p = x as HomeArtPlacement;
@@ -63,6 +66,7 @@ export function parseHomeMenuLayout(value: unknown): HomeMenuLayout | null {
     ? {
         version: 1,
         imageId: v.imageId as string | null,
+        ...(v.battlefieldImageId !== undefined ? { battlefieldImageId: v.battlefieldImageId as string | null } : {}),
         desktop,
         mobile,
         ...(background ? { background } : {}),
@@ -72,17 +76,18 @@ export function parseHomeMenuLayout(value: unknown): HomeMenuLayout | null {
 
 export type HomeBackgroundPlacement = {
   desktop: { x: number; y: number };
-  mobile: { x: number; y: number };
+  mobile: { x: number; y: number; mode?: "PAN" | "HEIGHT" | "COVER" };
 };
 export const defaultHomeBackgroundPlacement = (): HomeBackgroundPlacement => ({
   desktop: { x: 50, y: 50 },
-  mobile: { x: 50, y: 50 },
+  mobile: { x: 50, y: 50, mode: "PAN" },
 });
 export function parseHomeBackgroundPlacement(
   value: unknown,
 ): HomeBackgroundPlacement | null {
   if (!value || typeof value !== "object") return null;
   const v = value as HomeBackgroundPlacement;
+  if (v.mobile?.mode !== undefined && !["PAN", "HEIGHT", "COVER"].includes(v.mobile.mode)) return null;
   for (const device of ["desktop", "mobile"] as const) {
     const p = v[device];
     if (
@@ -96,6 +101,6 @@ export function parseHomeBackgroundPlacement(
   }
   return {
     desktop: { x: v.desktop.x, y: v.desktop.y },
-    mobile: { x: v.mobile.x, y: v.mobile.y },
+    mobile: { x: v.mobile.x, y: v.mobile.y, ...(v.mobile.mode ? {mode:v.mobile.mode} : {}) },
   };
 }
