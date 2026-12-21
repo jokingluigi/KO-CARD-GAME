@@ -1,6 +1,8 @@
 import {loadAiMatchIntro} from "../lib/ai-match-intro";
 import {flushQuestProgress} from '../lib/quest-progress-outbox';
-import type {GameState} from "@workspace/game-engine";
+import {enableBattlefield,type GameState} from "@workspace/game-engine";
+import {randomInt} from "node:crypto";
+import {battlefieldStore} from "../lib/battlefield-store";
 import {dailyCompletionBonus,claimDailyCompletionBonus} from "../lib/daily-completion-bonus";
 import {saveAIQuestStart,storedAIQuestMatch} from '../lib/ai-quest-match-storage';
 import { ensureDraftParticipationQuest } from "../lib/draft-participation-quest";
@@ -57,19 +59,22 @@ router.get('/ai-match-progress/:matchId/reward', async (request, response): Prom
 });
 
 router.post('/ai-match-start',async(request,response):Promise<void>=>{
- const {deckId,aiDeckId,matchId}=request.body??{};
+ const {deckId,aiDeckId,matchId,mode="STANDARD"}=request.body??{};
+ if(mode!=="STANDARD"&&mode!=="BATTLEFIELD"){response.status(400).json({message:"대전 모드를 확인해 주세요."});return;}
  if(typeof deckId!=='string'||typeof aiDeckId!=='string'||typeof matchId!=='string'){response.status(400).json({message:'경기와 덱 정보가 필요해요.'});return;}
- const identity={userId:request.authUser!.id,deckId,aiDeckId,matchId};
+ const identity={userId:request.authUser!.id,deckId,aiDeckId,matchId,mode};
  try {
   const existing=await storedAIQuestMatch(identity);
   if(existing){
    const state=existing.initialState as unknown as GameState;
+   if(Boolean(state.battlefield)!==(mode==="BATTLEFIELD"))throw Error("이미 시작한 경기의 모드를 바꿀 수 없습니다.");
    const first=state.players[0]?.champion,second=state.players[1]?.champion;
    const intro=first&&second?await loadAiMatchIntro(first,second):{playerOneLine:null,playerTwoLine:null,firstSpeaker:null};
    response.json({state,difficulty:existing.difficulty,intro});return;
   }
   const prepared=await completeAIMatchQuestProgress({...identity,isTestAccount:isTestAccountUser(request.authUser!),outcome:'LOSS',actions:[],prepareOnly:true});
-  response.json({...await saveAIQuestStart(identity,prepared.state,prepared.difficulty,prepared.startingDeck),intro:prepared.intro});
+  const state=mode==="BATTLEFIELD"?enableBattlefield(prepared.state,randomInt(0,0x100000000),(await battlefieldStore.read()).rules):prepared.state;
+  response.json({...await saveAIQuestStart(identity,state,prepared.difficulty,prepared.startingDeck),intro:prepared.intro});
  }catch(error){response.status(422).json({message:error instanceof Error?error.message:'AI 대전을 준비하지 못했어요. 잠시 후 다시 시도해 주세요.'});}
 });
 

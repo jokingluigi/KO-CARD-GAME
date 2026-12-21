@@ -7,7 +7,7 @@ import {
 } from "./admin-kit";
 
 type Reward = { rewardType: string; rewardAmount: number; rewardTargetId: string | null };
-type Platform = { questType: "DAILY" | "SEASON"; seasonId: string | null; weight: number; modes: string[]; rarity: string | null; result: string; activationAt: string | null; archived: boolean; version?: number; rewards: Reward[] };
+type Platform = { questType: "DAILY" | "SEASON"; seasonId: string | null; weight: number; modes: string[]; modeScope?: "ALL"|"SELECTED"; rarity: string | null; result: string; activationAt: string | null; archived: boolean; version?: number; rewards: Reward[] };
 type Definition = { id?: string; title: string; description: string; objectiveType: string; cardType: string | null; targetValue: number; enabled: boolean; condition?: unknown; schemaVersion?: string; platform: Platform };
 type Season = { id: string; name: string; startsAt: string; endsAt: string; status: string };
 type Bonus = Reward & { enabled: boolean };
@@ -26,7 +26,7 @@ const SEASON_STATUS_KO: Record<string, string> = { ACTIVE: "진행", DISABLED: "
 
 const fresh = (questType: "DAILY" | "SEASON", seasonId: string | null, modes: string[]): Definition => ({
   title: questType === "DAILY" ? "새 일일 퀘스트" : "새 시즌 퀘스트", description: "", objectiveType: "PLAY_MATCH", cardType: null, targetValue: 1, enabled: false,
-  platform: { questType, seasonId, weight: 100, modes: [...modes], rarity: null, result: "ANY", activationAt: null, archived: false, rewards: [{ rewardType: "CURRENCY", rewardAmount: 100, rewardTargetId: null }] },
+  platform: { questType, seasonId, weight: 100, modes: [...modes], modeScope:"ALL", rarity: null, result: "ANY", activationAt: null, archived: false, rewards: [{ rewardType: "CURRENCY", rewardAmount: 100, rewardTargetId: null }] },
 });
 
 function RewardEditor({ reward, catalog, onChange }: { reward: Reward; catalog: Catalog; onChange: (patch: Partial<Reward>) => void }) {
@@ -126,7 +126,7 @@ export function AdminQuestManager({ onUnauthorized }: { onUnauthorized?: () => v
                   <Field label="할 일"><select value={draft.objectiveType} onChange={(e) => set({ objectiveType: e.target.value })}>{data.objectives.map((o) => <option key={o} value={o}>{OBJECTIVE_KO[o] ?? o}</option>)}</select></Field>
                   <Field label="몇 번"><NumberInput value={draft.targetValue} min={1} onChange={(targetValue) => set({ targetValue })} /></Field>
                 </Grid>
-                <Field label="어느 대전에서 셀까요?" hint="전장 모드는 유저 간 대전을 집계해요. 전장 AI 연습전은 퀘스트에 포함되지 않아요."><div className="ak-chips">{data.modes.map((m) => <Chip key={m} on={draft.platform.modes.includes(m)} onClick={() => setPlatform({ modes: draft.platform.modes.includes(m) ? draft.platform.modes.filter((x) => x !== m) : [...draft.platform.modes, m] })}>{MODE_KO[m] ?? m}</Chip>)}</div></Field>
+                <div className="ak-field" role="group" aria-label="어느 대전에서 셀까요?"><span>어느 대전에서 셀까요?</span><div className="ak-chips"><Chip on={draft.platform.modeScope==="ALL"} onClick={()=>setPlatform({modeScope:"ALL",modes:[...data.modes]})}>모든 모드 · 새 모드 포함</Chip>{data.modes.map((m) => <Chip key={m} on={draft.platform.modes.includes(m)} onClick={() => setPlatform({ modeScope:"SELECTED",modes: draft.platform.modes.includes(m) ? draft.platform.modes.filter((x) => x !== m) : [...draft.platform.modes, m] })}>{MODE_KO[m] ?? m}</Chip>)}</div><small>‘모든 모드’는 앞으로 추가되는 모드도 포함해요. 모드를 하나씩 고르면 선택한 모드만 집계해요.</small></div>
                 <Grid cols={3}>
                   <Field label="카드 종류"><select value={draft.cardType ?? ""} onChange={(e) => set({ cardType: e.target.value || null })}><option value="">상관없음</option><option value="WRESTLER">선수</option><option value="TECHNIQUE">기술</option></select></Field>
                   <Field label="카드 등급"><select value={draft.platform.rarity ?? ""} onChange={(e) => setPlatform({ rarity: e.target.value || null })}><option value="">상관없음</option><option value="NORMAL">일반</option><option value="EPIC">에픽</option><option value="LEGENDARY">레전더리</option><option value="CHAMPION">챔피언</option></select></Field>

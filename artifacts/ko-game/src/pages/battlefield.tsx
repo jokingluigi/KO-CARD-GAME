@@ -103,8 +103,8 @@ function BattlefieldMenu() {
           ))}
         </div>
         <p className="text-sm leading-6 text-neutral-400">
-          유저 대전은 일반전과 별도로 상대를 찾아요. 전장 AI전은 연습 대전으로,
-          일반전 보상과 퀘스트 진행은 지급하지 않아요.
+          유저 대전은 일반전과 별도로 상대를 찾아요. 전장 AI전도 퀘스트 진행과
+          퀘스트 보상을 지원해요.
         </p>
       </section>
     </OnlineShell>

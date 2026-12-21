@@ -1,7 +1,7 @@
 import {withFrozenLaunchDeck,type FrozenLaunchDeck} from "./frozen-launch-deck";
 import {loadAiMatchIntro} from './ai-match-intro';
 import { executeUsageObservedAction as executeAction } from './usage-statistics-observer';
-import {processStoredAIQuestMatch} from './ai-quest-match-storage';
+import {processStoredAIQuestMatch,storedAIQuestMatch} from './ai-quest-match-storage';
 import { db, cardsTable, championsTable, rewardSettingsTable } from "@workspace/db";
 import { inArray } from "drizzle-orm";
 import {
@@ -197,6 +197,12 @@ export async function completeAIMatchQuestProgress(input: {
   if (!/^ai-[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(input.matchId)) {
     throw new Error("AI 경기 식별자가 올바르지 않습니다.");
   }
+  const saved = input.prepareOnly ? null : await storedAIQuestMatch(input);
+  // 전장 AI는 서버에 저장한 시작 상태로 검증해 퀘스트만 집계한다. 일반 승패 크레딧은 추가하지 않는다.
+  if (saved && (saved.initialState as unknown as GameState).battlefield) {
+    await processStoredAIQuestMatch(input,replayAIMatch,saved);
+    return {reward:null,completed:true};
+  }
   const settings = await db.select().from(rewardSettingsTable)
     .where(inArray(rewardSettingsTable.key, ["MATCH_ONLINE_WIN", "MATCH_ONLINE_LOSS"]));
   const rewardSetting = settings.find((setting) => setting.key === (input.outcome === "WIN" ? "MATCH_ONLINE_WIN" : "MATCH_ONLINE_LOSS"));
@@ -215,7 +221,7 @@ export async function completeAIMatchQuestProgress(input: {
   // must not undo the match result reward that was already granted above.
   try {
 
-  if (!input.prepareOnly && await processStoredAIQuestMatch(input, replayAIMatch)) return { reward, completed: true };
+  if (!input.prepareOnly && await processStoredAIQuestMatch(input, replayAIMatch,saved)) return { reward, completed: true };
 
   const availableAIDecks = (await listAIDecks({ enabledOnly: true, context: "AI_DECK" }))
     .filter((deck) =>

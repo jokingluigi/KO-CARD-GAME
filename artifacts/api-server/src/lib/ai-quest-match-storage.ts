@@ -12,6 +12,7 @@ type MatchIdentity = {
   deckId: string;
   aiDeckId: string;
   matchId: string;
+  mode?: "STANDARD" | "BATTLEFIELD";
 };
 export async function storedAIQuestMatch(input: MatchIdentity) {
   const [saved] = await db
@@ -26,6 +27,7 @@ export async function storedAIQuestMatch(input: MatchIdentity) {
       saved.aiDeckId !== input.aiDeckId)
   )
     throw new Error("AI match record does not belong to this request");
+  if(saved && input.mode !== undefined && Boolean((saved.initialState as unknown as GameState).battlefield)!==(input.mode==="BATTLEFIELD")) throw new Error("이미 시작한 경기의 모드를 바꿀 수 없습니다.");
   return saved ? {...saved,difficulty:DEFAULT_AI_DIFFICULTY} : null;
 }
 export async function saveAIQuestStart(
@@ -77,8 +79,9 @@ export async function processStoredAIQuestMatch(
     ai: string,
     difficulty: "NORMAL" | "HARD" | "BOSS",
   ) => GameState,
+  savedMatch?: Awaited<ReturnType<typeof storedAIQuestMatch>>,
 ) {
-  const saved = await storedAIQuestMatch(input);
+  const saved = savedMatch === undefined ? await storedAIQuestMatch(input) : savedMatch;
   if (!saved) return false;
   if (saved.processedAt) return true;
   const initial = JSON.parse(JSON.stringify(saved.initialState)) as GameState;
@@ -117,6 +120,7 @@ export async function processStoredAIQuestMatch(
       0,
       tx,
       saved.questDate,
+      initial.battlefield ? "BATTLEFIELD" : "AI",
     );
     await tx
       .update(aiQuestMatchesTable)

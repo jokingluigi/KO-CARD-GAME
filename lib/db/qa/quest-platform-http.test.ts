@@ -199,8 +199,9 @@ test("전장 퀘스트는 저장·진단·비동기 집계·재시도에서 일�
  const {createInitialGameState,enableBattlefield}=await import("../../game-engine/src");
  const {enqueueQuestProgress,processNextQuestProgress}=await import("../../../artifacts/api-server/src/lib/quest-progress-outbox");
  assert.ok((await admin.request("/admin/quests")).body.modes.includes("BATTLEFIELD"));
- // 모드가 없던 옛 퀘스트와 명시적으로 저장한 퀘스트의 범위를 넓히지 않는다.
- assert.deepEqual(readPlatform({rewardType:"CURRENCY",rewardAmount:1}).modes,["AI","PVP","DRAFT"]);
+ // ‘아무 매치’는 새 모드도 포함하되, 명시적으로 골라 저장한 모드는 보존한다.
+ assert.deepEqual(readPlatform({rewardType:"CURRENCY",rewardAmount:1}).modes,["AI","PVP","DRAFT","BATTLEFIELD"]);
+ assert.deepEqual(readPlatform({rewardType:"CURRENCY",rewardAmount:1,platform:{modes:["AI","PVP","DRAFT"],modeScope:"SELECTED"}}).modes,["AI","PVP","DRAFT"]);
  await database.insert(schema.usersTable).values(["bf-quest-one","bf-quest-two"].map(id=>({id,email:id+"@quest.invalid",nickname:id,passwordHash:"unused",role:"USER" as const})));
  const season=await admin.request("/admin/quests/seasons","POST",{name:"전장 집계 검증",startsAt:"2020-01-01T00:00:00Z",endsAt:"2099-12-31T23:59:00Z",status:"ACTIVE"});
  assert.equal(season.status,200);
@@ -210,8 +211,10 @@ test("전장 퀘스트는 저장·진단·비동기 집계·재시도에서 일�
   ["battle-win","WIN_MATCH",["BATTLEFIELD"]],
   ["battle-card","WRESTLER_PLAYED",["BATTLEFIELD"]],
   ["normal-play","PLAY_MATCH",["PVP"]],
+  ["all-play","PLAY_MATCH",["AI","PVP","DRAFT","BATTLEFIELD"]],
+  ["selected-not-bf","PLAY_MATCH",["AI","PVP","DRAFT"]],
  ] as const){
-  const saved=await admin.request("/admin/quests/definitions","POST",{...input,title:key,objectiveType,targetValue:10,platform:{...input.platform,questType:"SEASON",seasonId:season.body.season.id,modes}});
+  const saved=await admin.request("/admin/quests/definitions","POST",{...input,title:key,objectiveType,targetValue:10,platform:{...input.platform,questType:"SEASON",seasonId:season.body.season.id,modes,...(key==="selected-not-bf"?{modeScope:"SELECTED"}:{})}});
   assert.equal(saved.status,200,JSON.stringify(saved.body));ids[key]=saved.body.definition.id;
   assert.deepEqual(saved.body.definition.platform.modes,modes);
  }
@@ -233,11 +236,46 @@ test("전장 퀘스트는 저장·진단·비동기 집계·재시도에서 일�
  }
  async function progress(userId:string,key:string){return (await database.select().from(schema.dailyQuestAssignmentsTable)).find(q=>q.userId===userId&&q.definitionId===ids[key])?.progress;}
  await queue(battlefield,"battlefield-quest-retry");await queue(battlefield,"battlefield-quest-retry");
- for(const user of ["bf-quest-one","bf-quest-two"]){assert.equal(await progress(user,"battle-play"),1);assert.equal(await progress(user,"battle-card"),1);assert.equal(await progress(user,"normal-play"),0);}
+ for(const user of ["bf-quest-one","bf-quest-two"]){assert.equal(await progress(user,"battle-play"),1);assert.equal(await progress(user,"battle-card"),1);assert.equal(await progress(user,"normal-play"),0);assert.equal(await progress(user,"all-play"),1);assert.equal(await progress(user,"selected-not-bf"),0);}
  assert.equal(await progress("bf-quest-one","battle-win"),1);assert.equal(await progress("bf-quest-two","battle-win"),0);
  await queue(base,"normal-quest-new");await queue(base,"normal-quest-legacy",true);
- for(const user of ["bf-quest-one","bf-quest-two"]){assert.equal(await progress(user,"normal-play"),2);assert.equal(await progress(user,"battle-play"),1);assert.equal(await progress(user,"battle-card"),1);}
+ for(const user of ["bf-quest-one","bf-quest-two"]){assert.equal(await progress(user,"normal-play"),2);assert.equal(await progress(user,"battle-play"),1);assert.equal(await progress(user,"battle-card"),1);assert.equal(await progress(user,"all-play"),3);assert.equal(await progress(user,"selected-not-bf"),2);}
  assert.equal((await database.select().from(schema.questProgressOutboxTable)).length,0);
+});
+
+test("기존 모든 매치 퀘스트도 전장 AI 서버 검증 후 집계하고 퀘스트 보상은 한 번만 지급한다",async()=>{
+ const season=await admin.request("/admin/quests/seasons","POST",{name:"전장 AI 보상 검증",startsAt:"2020-01-01T00:00:00Z",endsAt:"2099-12-31T23:59:00Z",status:"ACTIVE"});assert.equal(season.status,200);
+ const oldPlatform={questType:"SEASON",version:1,seasonId:season.body.season.id,modes:["AI","PVP","DRAFT"],rewards:[{rewardType:"CURRENCY",rewardAmount:25,rewardTargetId:null}]};
+ await database.insert(schema.dailyQuestDefinitionsTable).values({id:"old-any-match",title:"아무 매치 플레이",description:"모든 매치 플레이",objectiveType:"PLAY_MATCH",targetValue:1,rewardType:"CURRENCY",rewardAmount:25,enabled:true,platform:oldPlatform});
+ const only=await admin.request("/admin/quests/definitions","POST",{...input,title:"전장 AI도 경기",objectiveType:"PLAY_MATCH",targetValue:2,platform:{...oldPlatform,modes:["BATTLEFIELD"],modeScope:"SELECTED"}});assert.equal(only.status,200);
+ const aiOnly=await admin.request("/admin/quests/definitions","POST",{...input,title:"일반 AI만 경기",objectiveType:"PLAY_MATCH",targetValue:2,platform:{...oldPlatform,modes:["AI"],modeScope:"SELECTED"}});assert.equal(aiOnly.status,200);
+ const old=(await quests(a)).find((q:any)=>q.definitionId==="old-any-match");assert.ok(old);
+ // 업데이트 전에 이미 배정받은 스냅샷을 그대로 재현한다.
+ await database.update(schema.dailyQuestAssignmentsTable).set({platform:oldPlatform}).where(eq(schema.dailyQuestAssignmentsTable.id,old.id));
+ const matchId="ai-"+randomUUID(),identity={matchId,deckId:"quest-existing-deck",aiDeckId:"quest-ai"};
+ assert.equal((await a.request("/daily-quests/ai-match-start","POST",{...identity,mode:"UNKNOWN"})).status,400);
+ const start=await a.request("/daily-quests/ai-match-start","POST",{...identity,mode:"BATTLEFIELD"});assert.equal(start.status,200,JSON.stringify(start.body));assert.ok(start.body.state.battlefield);
+ const retry=await a.request("/daily-quests/ai-match-start","POST",{...identity,mode:"BATTLEFIELD"});assert.deepEqual(retry.body.state,start.body.state);
+ assert.equal((await a.request("/daily-quests/ai-match-start","POST",identity)).status,422);
+ const before=(await database.select().from(schema.usersTable).where(eq(schema.usersTable.id,"quest-existing")))[0].currencyBalance;
+ const forged=await a.request("/daily-quests/ai-match-progress","POST",{...identity,outcome:"WIN",actions:[{type:"PLAY_WRESTLER",cardInstanceId:"forged",boardSlot:0}]});assert.equal(forged.status,422);
+ assert.equal((await quests(a)).find((q:any)=>q.id===old.id).progress,0);
+ let state=start.body.state as GameState;const playerId=state.players[0].id,aiId=state.players[1].id,actions:any[]=[];
+ for(let i=0;i<500&&state.status!=="FINISHED";i++){
+  const actor=state.openingMulligan?state.players.find(p=>!p.mulliganUsed)!.id:state.targetingState?.active?state.targetingState.playerId:state.activePlayerId;
+  const legal=getLegalActions(state,actor).filter(x=>x.type!=="SURRENDER"&&x.type!=="EMOTE");
+  const action=legal.find(x=>x.type==="MULLIGAN")??(actor===aiId?chooseBestAction(state,legal,actor):legal.find(x=>x.type==="PLAY_WRESTLER")??legal.find(x=>x.type==="END_TURN"));assert.ok(action);
+  const result=executeAction(state,action);assert.ok(result.success);state=result.state;actions.push({...action,...(actor===aiId?{actor:"AI"}:{})});
+  if(actor===playerId&&action.type==="PLAY_WRESTLER"){const surrender={type:"SURRENDER",playerId};actions.push(surrender);state=executeAction(state,surrender as any).state;break;}
+ }
+ assert.equal(state.status,"FINISHED");
+ for(let attempt=0;attempt<2;attempt++){const finished=await a.request("/daily-quests/ai-match-progress","POST",{...identity,outcome:state.winnerId===playerId?"WIN":"LOSS",actions});assert.equal(finished.status,200,JSON.stringify(finished.body));assert.equal(finished.body.completed,true);assert.equal(finished.body.reward,null);}
+ const assignments=await quests(a);assert.equal(assignments.find((q:any)=>q.id===old.id).progress,1);assert.equal(assignments.find((q:any)=>q.definitionId===only.body.definition.id).progress,1);assert.equal(assignments.find((q:any)=>q.definitionId===aiOnly.body.definition.id).progress,0);
+ assert.deepEqual((await database.select().from(schema.dailyQuestAssignmentsTable).where(eq(schema.dailyQuestAssignmentsTable.id,old.id)))[0].platform,oldPlatform);
+ assert.equal((await database.select().from(schema.usersTable).where(eq(schema.usersTable.id,"quest-existing")))[0].currencyBalance,before);
+ assert.equal((await a.request("/daily-quests/"+old.id+"/claim","POST")).body.alreadyClaimed,false);
+ assert.equal((await a.request("/daily-quests/"+old.id+"/claim","POST")).body.alreadyClaimed,true);
+ assert.equal((await database.select().from(schema.usersTable).where(eq(schema.usersTable.id,"quest-existing")))[0].currencyBalance,before+25);
 });
 
 test("clean browser profiles: admin editor saves and ordinary users see/claim through real API",{skip:!process.env.QUEST_PLAYWRIGHT_MODULE},async()=>{
