@@ -74,6 +74,7 @@ try {
       "scripts/deploy/verify-release.test.mjs",
       "scripts/quality/checks.test.mjs",
       "scripts/quality/ci-diagnostics.test.mjs",
+      "scripts/quality/preview-readiness.test.mjs",
     ],
     "unit-release",
   );

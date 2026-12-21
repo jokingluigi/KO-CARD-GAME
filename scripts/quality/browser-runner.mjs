@@ -1,3 +1,4 @@
+import {previewReady} from './preview-readiness.mjs';
 import { localQaDatabaseUrls } from "./local-native-db.mjs";
 import { createRequire } from "node:module";
 import { spawn } from "node:child_process";
@@ -118,7 +119,7 @@ try {
     let text = "";
     child.stdout.on("data", (bytes) => {
       text += bytes;
-      if (text.includes("Local:")) done();
+      if (previewReady(text)) done();
     });
   });
   if (!process.argv.includes("--battlefield-only")) {
