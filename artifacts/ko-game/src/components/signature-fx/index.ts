@@ -186,7 +186,7 @@ export function hasSignatureTrigger(definitionId: string | null | undefined) {
  * 판 위 카드가 등장이 아닌 때 효과를 일으켰다(턴 종료·콤보·변신·퇴장 등): 카드 자리에서 그 카드다운 연출로 대상까지 잇고,
  * '쾅'에 게임의 숫자·반짝임을 푼다. 연출을 못 트는 경우 false(게임이 평소대로 보여 준다).
  */
-export function startSignatureTrigger(options: { definitionId: string; instanceId: string; mine: boolean; events: GameEvent[]; lastBox?: Box | null;
+export function startSignatureTrigger(options: { definitionId: string; instanceId: string; mine: boolean; events: GameEvent[]; lastBox?: Box | null; afterSpell?: boolean;
   shake: (amplitude: number, x: number, y: number) => void }): boolean {
   const sig = sigOf(options.definitionId);
   if (!sig?.trigger) return false;
@@ -196,16 +196,38 @@ export function startSignatureTrigger(options: { definitionId: string; instanceI
   if (!scene || !slot) return false;
   preloadSignature(options.definitionId);
   beginSignatureTrigger(id, options.events);
-  const ctx = { ...makeCtx(scene, id, slot, slot, options.mine, false, 0, 0, options.shake, rememberBoard()), late: true, trigger: true };
+  const remembered = rememberBoard();
   holdSignature(true);
-  let done = false;
+  let done = false, started = false;
   const off = () => window.removeEventListener('pointerdown', skip, true);
   const finish = () => { if (done) return; done = true; off(); holdSignature(false); signalSignatureHit(id); };
   const skip = () => { scene.clear(); finish(); };
   window.addEventListener('pointerdown', skip, true);
-  const after = Math.max(60, sig.trigger(ctx) - HANDOFF_LEAD);
-  window.setTimeout(finish, after);
-  window.setTimeout(finish, 3500);
+  const run = () => {
+    if (started || done) return;
+    started = true;
+    const ctx = { ...makeCtx(scene, id, slot, slot, options.mine, false, 0, 0, options.shake, remembered), late: true, trigger: true };
+    const after = Math.max(60, sig.trigger!(ctx) - HANDOFF_LEAD);
+    window.setTimeout(finish, after);
+    window.setTimeout(finish, 3500);
+  };
+  // 2026-12-21: 주문 카드(사냥 등)가 화면 가운데 크게 떠 있는 동안 시작하면 그 뒤에 가려진다 → 주문 카드가 사라진 뒤에 시작(최대 2.6초 기다림)
+  const spellShown = () => Boolean(document.querySelector('.card-play-animation--technique'));
+  // 같은 순간 주문 카드를 냈으면(afterSpell) 그 카드가 화면에 뜰 때까지 잠깐 기다렸다가(최대 0.5초), 사라지면 시작
+  if (!options.afterSpell && !spellShown()) run();
+  else {
+    const t0 = performance.now();
+    let seen = spellShown();
+    const wait = () => {
+      if (done) return;
+      const now = performance.now(), shown = spellShown();
+      if (shown) seen = true;
+      if ((!seen && now - t0 > 500) || (seen && !shown) || now - t0 > 2600) run();
+      else window.setTimeout(wait, 60);
+    };
+    window.setTimeout(wait, 60);
+    window.setTimeout(finish, 2600 + 3500);
+  }
   return true;
 }
 

@@ -912,6 +912,8 @@ export function GameStatePreview({
       // 2026-12-19: 판 위 레전더리가 등장이 아닌 때(턴 종료·콤보·변신·퇴장 등) 효과를 일으키면 그 카드다운 연출로 잇고, '쾅'에 반짝임·숫자를 푼다.
       {
         const playedNow = new Set(newEvents.flatMap((e) => (e.type === 'CARD_PLAYED' || e.type === 'ENTER_FIELD') && e.cardInstanceId ? [e.cardInstanceId] : []));
+        // 같은 순간 낸 주문 카드가 화면 가운데 크게 뜨면, 그 카드가 사라진 뒤에 연출을 시작한다(2026-12-21)
+        const spellPlayedNow = newEvents.some((e) => e.type === 'CARD_PLAYED' && (e.cardType === 'TECHNIQUE' || currentCardSnapshot.get(e.cardInstanceId ?? '')?.cardType === 'TECHNIQUE' || previousCardsRef.current.get(e.cardInstanceId ?? '')?.cardType === 'TECHNIQUE'));
         const sources = [...new Set(newEvents.flatMap((e) => e.source?.type === 'CARD' ? [e.source.cardInstanceId] : []))].filter((id) => !playedNow.has(id) && !signatureIds.includes(id));
         for (const sourceId of sources) {
           const before = previousCardsRef.current.get(sourceId), now = currentCardSnapshot.get(sourceId);
@@ -920,7 +922,7 @@ export function GameStatePreview({
           const events = newEvents.filter((e) => isTriggerEvent(e, sourceId));
           if (!events.length) continue;
           const owner = (now ?? before) as { ownerId?: string } | undefined;
-          if (startSignatureTrigger({ definitionId, instanceId: sourceId, mine: owner?.ownerId ? owner.ownerId === state.players[0]?.id : true, events, lastBox: lastCardPositionsRef.current.get(sourceId) ?? null, shake: signatureShake })) signatureIds.push(sourceId);
+          if (startSignatureTrigger({ definitionId, instanceId: sourceId, mine: owner?.ownerId ? owner.ownerId === state.players[0]?.id : true, events, lastBox: lastCardPositionsRef.current.get(sourceId) ?? null, shake: signatureShake, afterSpell: spellPlayedNow })) signatureIds.push(sourceId);
         }
       }
       if (plan.length) {
