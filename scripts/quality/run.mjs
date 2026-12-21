@@ -73,6 +73,7 @@ try {
       "--test",
       "scripts/deploy/verify-release.test.mjs",
       "scripts/quality/checks.test.mjs",
+      "scripts/quality/ci-diagnostics.test.mjs",
     ],
     "unit-release",
   );
