@@ -12,6 +12,8 @@ import { recordPerformance } from "../online/performance";
 import { logger } from "./logger";
 type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
 type Job = {
+  // 예전 대기 작업은 이 값이 없으며 기존처럼 일반 온라인전으로 처리한다.
+  mode?: "PVP" | "BATTLEFIELD";
   state: GameState;
   context: QuestProcessingContext;
   date: string;
@@ -56,6 +58,7 @@ export async function enqueueQuestProgress(
   const context = await loadQuestProcessingContext(tx),
     eventOffset = state.status === "FINISHED" ? 0 : eventStart;
   const payload: Job = {
+    mode: state.battlefield ? "BATTLEFIELD" : "PVP",
     state: questState(state, eventOffset),
     context,
     date: dailyDate(context.observedAt, context.settings.timezone),
@@ -134,7 +137,7 @@ export async function processNextQuestProgress(
           0,
           tx,
           job.date,
-          "PVP",
+          job.mode ?? "PVP",
           job.context,
           job.eventOffset,
         );

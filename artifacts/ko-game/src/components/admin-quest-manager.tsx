@@ -19,14 +19,14 @@ const OBJECTIVE_KO: Record<string, string> = {
   TECHNIQUE_PLAYED: "기술 카드 쓰기", CARD_RETIRED: "선수 리타이어시키기", CARD_DESTROYED: "선수 파괴하기", DAMAGE_DEALT: "데미지 주기",
   CHAMPION_ABILITY_USED: "챔피언 고유 능력 쓰기", FUSION: "합체하기", ATTACK_DECLARED: "공격하기",
 };
-const MODE_KO: Record<string, string> = { AI: "AI 대전", PVP: "온라인 대전", DRAFT: "드래프트" };
+const MODE_KO: Record<string, string> = { AI: "AI 대전", PVP: "온라인 대전", DRAFT: "드래프트", BATTLEFIELD: "전장 모드" };
 const REWARD_KO: Record<string, string> = { CURRENCY: "크레딧", PACK: "카드팩", CARD: "카드", CHAMPION: "챔피언" };
 const AUDIT_KO: Record<string, string> = { QUEST_SAVED: "퀘스트 저장", QUEST_CREATED: "퀘스트 만들기", QUEST_UPDATED: "퀘스트 고치기", QUEST_DELETED: "퀘스트 지우기", SEASON_SAVED: "시즌 저장", SEASON_DELETED: "시즌 지우기", SETTINGS_UPDATED: "배정 설정 바꾸기", DAILY_COMPLETION_BONUS_UPDATED: "추가 보상 바꾸기" };
 const SEASON_STATUS_KO: Record<string, string> = { ACTIVE: "진행", DISABLED: "꺼짐", ARCHIVED: "보관" };
 
-const fresh = (questType: "DAILY" | "SEASON", seasonId: string | null): Definition => ({
+const fresh = (questType: "DAILY" | "SEASON", seasonId: string | null, modes: string[]): Definition => ({
   title: questType === "DAILY" ? "새 일일 퀘스트" : "새 시즌 퀘스트", description: "", objectiveType: "PLAY_MATCH", cardType: null, targetValue: 1, enabled: false,
-  platform: { questType, seasonId, weight: 100, modes: ["AI", "PVP", "DRAFT"], rarity: null, result: "ANY", activationAt: null, archived: false, rewards: [{ rewardType: "CURRENCY", rewardAmount: 100, rewardTargetId: null }] },
+  platform: { questType, seasonId, weight: 100, modes: [...modes], rarity: null, result: "ANY", activationAt: null, archived: false, rewards: [{ rewardType: "CURRENCY", rewardAmount: 100, rewardTargetId: null }] },
 });
 
 function RewardEditor({ reward, catalog, onChange }: { reward: Reward; catalog: Catalog; onChange: (patch: Partial<Reward>) => void }) {
@@ -74,9 +74,9 @@ export function AdminQuestManager({ onUnauthorized }: { onUnauthorized?: () => v
     const seasonId = tab === "SEASON" ? data.seasons.find((s) => s.status === "ACTIVE")?.id ?? data.seasons[0]?.id ?? null : null;
     if (tab === "SEASON" && !seasonId) { setTab("SETTINGS"); setError("시즌 퀘스트를 만들려면 먼저 '설정' 탭에서 시즌을 만들어 주세요."); return; }
     try {
-      const body = await adminFetch<{ definition: Definition }>("/quests/definitions", { method: "POST", json: { ...fresh(tab, seasonId), schemaVersion: "QUEST_CONDITION_V1", condition: null } }, onUnauthorized);
+      const body = await adminFetch<{ definition: Definition }>("/quests/definitions", { method: "POST", json: { ...fresh(tab, seasonId, data.modes), schemaVersion: "QUEST_CONDITION_V1", condition: null } }, onUnauthorized);
       await load();
-      select({ ...fresh(tab, seasonId), ...body.definition });
+      select({ ...fresh(tab, seasonId, data.modes), ...body.definition });
     } catch (e) { setError(errorText(e, "퀘스트를 만들지 못했어요.")); }
   }
 
@@ -126,7 +126,7 @@ export function AdminQuestManager({ onUnauthorized }: { onUnauthorized?: () => v
                   <Field label="할 일"><select value={draft.objectiveType} onChange={(e) => set({ objectiveType: e.target.value })}>{data.objectives.map((o) => <option key={o} value={o}>{OBJECTIVE_KO[o] ?? o}</option>)}</select></Field>
                   <Field label="몇 번"><NumberInput value={draft.targetValue} min={1} onChange={(targetValue) => set({ targetValue })} /></Field>
                 </Grid>
-                <Field label="어느 대전에서 셀까요?"><div className="ak-chips">{data.modes.map((m) => <Chip key={m} on={draft.platform.modes.includes(m)} onClick={() => setPlatform({ modes: draft.platform.modes.includes(m) ? draft.platform.modes.filter((x) => x !== m) : [...draft.platform.modes, m] })}>{MODE_KO[m] ?? m}</Chip>)}</div></Field>
+                <Field label="어느 대전에서 셀까요?" hint="전장 모드는 유저 간 대전을 집계해요. 전장 AI 연습전은 퀘스트에 포함되지 않아요."><div className="ak-chips">{data.modes.map((m) => <Chip key={m} on={draft.platform.modes.includes(m)} onClick={() => setPlatform({ modes: draft.platform.modes.includes(m) ? draft.platform.modes.filter((x) => x !== m) : [...draft.platform.modes, m] })}>{MODE_KO[m] ?? m}</Chip>)}</div></Field>
                 <Grid cols={3}>
                   <Field label="카드 종류"><select value={draft.cardType ?? ""} onChange={(e) => set({ cardType: e.target.value || null })}><option value="">상관없음</option><option value="WRESTLER">선수</option><option value="TECHNIQUE">기술</option></select></Field>
                   <Field label="카드 등급"><select value={draft.platform.rarity ?? ""} onChange={(e) => setPlatform({ rarity: e.target.value || null })}><option value="">상관없음</option><option value="NORMAL">일반</option><option value="EPIC">에픽</option><option value="LEGENDARY">레전더리</option><option value="CHAMPION">챔피언</option></select></Field>

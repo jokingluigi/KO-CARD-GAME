@@ -194,6 +194,52 @@ test("PvP authenticated action persists one event for the actor only and retry c
  const runtime=await getRuntime(id);assert.ok(runtime);runtime.state={...runtime.state,status:"FINISHED"};cleanupMatchRuntime(id);
 });
 
+test("전장 퀘스트는 저장·진단·비동기 집계·재시도에서 일반 온라인전과 구분된다",async()=>{
+ const {readPlatform}=await import("../../../artifacts/api-server/src/lib/quest-platform");
+ const {createInitialGameState,enableBattlefield}=await import("../../game-engine/src");
+ const {enqueueQuestProgress,processNextQuestProgress}=await import("../../../artifacts/api-server/src/lib/quest-progress-outbox");
+ assert.ok((await admin.request("/admin/quests")).body.modes.includes("BATTLEFIELD"));
+ // 모드가 없던 옛 퀘스트와 명시적으로 저장한 퀘스트의 범위를 넓히지 않는다.
+ assert.deepEqual(readPlatform({rewardType:"CURRENCY",rewardAmount:1}).modes,["AI","PVP","DRAFT"]);
+ await database.insert(schema.usersTable).values(["bf-quest-one","bf-quest-two"].map(id=>({id,email:id+"@quest.invalid",nickname:id,passwordHash:"unused",role:"USER" as const})));
+ const season=await admin.request("/admin/quests/seasons","POST",{name:"전장 집계 검증",startsAt:"2020-01-01T00:00:00Z",endsAt:"2099-12-31T23:59:00Z",status:"ACTIVE"});
+ assert.equal(season.status,200);
+ const ids:Record<string,string>={};
+ for(const [key,objectiveType,modes] of [
+  ["battle-play","PLAY_MATCH",["BATTLEFIELD"]],
+  ["battle-win","WIN_MATCH",["BATTLEFIELD"]],
+  ["battle-card","WRESTLER_PLAYED",["BATTLEFIELD"]],
+  ["normal-play","PLAY_MATCH",["PVP"]],
+ ] as const){
+  const saved=await admin.request("/admin/quests/definitions","POST",{...input,title:key,objectiveType,targetValue:10,platform:{...input.platform,questType:"SEASON",seasonId:season.body.season.id,modes}});
+  assert.equal(saved.status,200,JSON.stringify(saved.body));ids[key]=saved.body.definition.id;
+  assert.deepEqual(saved.body.definition.platform.modes,modes);
+ }
+ const roundtrip=(await definitions()).find((d:any)=>d.id===ids["battle-play"]);
+ assert.deepEqual(roundtrip.platform.modes,["BATTLEFIELD"]);
+ const diagnostic=await admin.request("/admin/quests/diagnostic","POST",{objectiveType:"CARD_PLAYED",amount:1,mode:"BATTLEFIELD",cardType:"WRESTLER",result:"WIN"});
+ assert.equal(diagnostic.status,200);assert.equal(diagnostic.body.results.find((r:any)=>r.id===ids["battle-card"]).increment,1);
+ const base=createInitialGameState();base.status="FINISHED";base.winnerId="PLAYER_ONE";
+ base.players[0].id="PLAYER_ONE";base.players[1].id="PLAYER_TWO";
+ base.events=[{type:"CARD_PLAYED",playerId:"PLAYER_ONE",cardType:"WRESTLER"},{type:"CARD_PLAYED",playerId:"PLAYER_TWO",cardType:"WRESTLER"}];
+ const battlefield=enableBattlefield(base,42);
+ async function queue(state:GameState,matchId:string,legacy=false){
+  await db.transaction(tx=>enqueueQuestProgress(tx,matchId,"bf-quest-one","bf-quest-two",state,0));
+  const [job]=await database.select().from(schema.questProgressOutboxTable).where(eq(schema.questProgressOutboxTable.matchId,matchId));
+  assert.ok(job);assert.equal((job.payload as any).mode,state.battlefield?"BATTLEFIELD":"PVP");
+  if(legacy){const payload={...job.payload as Record<string,unknown>};delete payload.mode;await database.update(schema.questProgressOutboxTable).set({payload}).where(eq(schema.questProgressOutboxTable.id,job.id));}
+  // DB의 JSON으로 직렬화된 작업을 실제 워커가 읽는다. 경기 종료 전 공개/발동 여부는 집계 모드와 무관하다.
+  while(await processNextQuestProgress("bf-quest-one",true)){}
+ }
+ async function progress(userId:string,key:string){return (await database.select().from(schema.dailyQuestAssignmentsTable)).find(q=>q.userId===userId&&q.definitionId===ids[key])?.progress;}
+ await queue(battlefield,"battlefield-quest-retry");await queue(battlefield,"battlefield-quest-retry");
+ for(const user of ["bf-quest-one","bf-quest-two"]){assert.equal(await progress(user,"battle-play"),1);assert.equal(await progress(user,"battle-card"),1);assert.equal(await progress(user,"normal-play"),0);}
+ assert.equal(await progress("bf-quest-one","battle-win"),1);assert.equal(await progress("bf-quest-two","battle-win"),0);
+ await queue(base,"normal-quest-new");await queue(base,"normal-quest-legacy",true);
+ for(const user of ["bf-quest-one","bf-quest-two"]){assert.equal(await progress(user,"normal-play"),2);assert.equal(await progress(user,"battle-play"),1);assert.equal(await progress(user,"battle-card"),1);}
+ assert.equal((await database.select().from(schema.questProgressOutboxTable)).length,0);
+});
+
 test("clean browser profiles: admin editor saves and ordinary users see/claim through real API",{skip:!process.env.QUEST_PLAYWRIGHT_MODULE},async()=>{
  const {createRequire}=await import("node:module");
  const express=createRequire(new URL("../../../artifacts/api-server/package.json",import.meta.url))("express");

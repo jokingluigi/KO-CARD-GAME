@@ -85,6 +85,7 @@ try {
     "artifacts/ko-game/src/audio/audio-manager.test.ts",
     "artifacts/ko-game/src/lib/card-frame-windows-outer.test.ts",
     "lib/db/qa/battlefield-http.test.ts",
+    "lib/db/qa/quest-platform-http.test.ts",
     "artifacts/api-server/src/online/quick-match-quality.test.ts",
     "artifacts/api-server/src/online/sanitizer.test.ts",
     "artifacts/api-server/src/online/action-parser.test.ts",

@@ -2,7 +2,9 @@
 import type { GameEvent, GameState } from "@workspace/game-engine";
 import { questEventIncrement, validateQuestCondition, QUEST_CONDITION_SCHEMA_VERSION } from "@workspace/game-engine";
 import { isRewardType } from "./reward-service";
-export const QUEST_MODES = ["AI", "PVP", "DRAFT"] as const;
+export const QUEST_MODES = ["AI", "PVP", "DRAFT", "BATTLEFIELD"] as const;
+// 모드 설정이 없던 기존 퀘스트의 대상 범위를 새 모드로 자동 확대하지 않는다.
+const LEGACY_QUEST_MODES = ["AI", "PVP", "DRAFT"] as const;
 export type QuestMode = typeof QUEST_MODES[number];
 export type QuestReward = { rewardType: string; rewardAmount: number; rewardTargetId: string | null };
 export type QuestPlatform = {
@@ -14,7 +16,7 @@ export const QUEST_OBJECTIVES = ["PLAY_MATCH", "WIN_MATCH", "LOSS_MATCH", "CARD_
 export function readPlatform(record: { platform?: unknown; rewardType: string; rewardAmount: number; rewardTargetId?: string | null }): QuestPlatform {
  const p = record.platform as Partial<QuestPlatform> | null | undefined;
  return { questType: p?.questType ?? "DAILY", version: p?.version ?? 1, seasonId: p?.seasonId ?? null,
- deletedAt: p?.deletedAt ?? null, archived: p?.archived ?? false, weight: p?.weight ?? 100, modes: (p?.modes ?? [...QUEST_MODES]).filter(mode=>QUEST_MODES.includes(mode)),
+ deletedAt: p?.deletedAt ?? null, archived: p?.archived ?? false, weight: p?.weight ?? 100, modes: (p?.modes ?? [...LEGACY_QUEST_MODES]).filter(mode=>QUEST_MODES.includes(mode)),
  rarity: p?.rarity ?? null, result: p?.result ?? "ANY", activationAt: p?.activationAt ?? null,
  rewards: p?.rewards ?? [{ rewardType: record.rewardType, rewardAmount: record.rewardAmount, rewardTargetId: record.rewardTargetId ?? null }] };
 }
@@ -23,7 +25,7 @@ export function validatePlatform(input: Record<string, unknown>, previousVersion
  if (!p || typeof p !== "object" || Array.isArray(p)) return null;
  const rewards = p.rewards ?? [{ rewardType: (input.rewardType ?? "CURRENCY") as string, rewardAmount: input.rewardAmount as number, rewardTargetId: input.rewardTargetId as string | null }];
  if (!Array.isArray(rewards) || !rewards.length || rewards.length > 10 || rewards.some(r => !r || !isRewardType(r.rewardType) || !Number.isSafeInteger(r.rewardAmount) || r.rewardAmount < 1 || r.rewardAmount > 100000000 || (r.rewardType === "CHAMPION" && r.rewardAmount !== 1) || (r.rewardType === "CURRENCY" ? Boolean(r.rewardTargetId) : typeof r.rewardTargetId !== "string" || !r.rewardTargetId.trim()))) return null;
- const questType = p.questType ?? "DAILY", modes = p.modes ?? [...QUEST_MODES], weight = p.weight ?? 100;
+ const questType = p.questType ?? "DAILY", modes = p.modes ?? [...LEGACY_QUEST_MODES], weight = p.weight ?? 100;
  if (!["DAILY", "SEASON"].includes(questType) || (questType === "SEASON" && (!p.seasonId || typeof p.seasonId !== "string")) ||
  !Array.isArray(modes) || !modes.length || modes.some(m => !QUEST_MODES.includes(m)) ||
  !Number.isSafeInteger(weight) || weight < 1 || weight > 100000 ||
