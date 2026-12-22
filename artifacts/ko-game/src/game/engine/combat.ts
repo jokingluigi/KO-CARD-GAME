@@ -173,6 +173,54 @@ function receiveDamage(
   return { ...card, currentHealth: card.currentHealth - amount };
 }
 
+/**
+ * '직접 타격을 당할 때' 반격으로 공격자가 먼저 쓰러진 경우 (대표님 결정 2026-12-23):
+ * 공격은 무효가 되지 않는다. 공격자의 타격은 반격과 같은 순간에 들어간 것으로 보고,
+ * 기록 순서도 '공격 → 타격 → 반격'이 되도록 반격 기록 앞에 끼워 넣는다(화면 연출이 이 순서로 나온다).
+ */
+function landStrikeAfterCounter(
+  beforeCounter: GameState,
+  afterCounter: GameState,
+  attackingPlayerId: string,
+  attacker: CardInstance,
+  defendingPlayerId: string,
+  defender: CardInstance,
+): GameState {
+  const prevented = Boolean(afterCounter.preventedDamageTargetIds?.includes(defender.instanceId)) || hasEntryDefense(defender, afterCounter.turn);
+  let amount = attacker.currentAttack + getDamageModifierBonus(beforeCounter, attackingPlayerId, attacker);
+  amount = keywordDamage(defender, Math.max(0, amount + (amount > 0 ? madokawaIncomingBonus(afterCounter, defendingPlayerId, defender) : 0) - silenceDamageReduction(defender, attacker)), afterCounter.turn, 'COMBAT', afterCounter);
+  const dodges = !prevented && amount > 0 && defender.dodgeAvailable && hasKeyword(defender, 'DODGE');
+  const dealt = prevented || dodges ? 0 : amount;
+  const combatEventId = `combat:${afterCounter.gameId}:${afterCounter.turn}:${beforeCounter.events.length}`;
+  const snapshot = (card: CardInstance, playerId: string) => ({ playerId, cardInstanceId: card.instanceId, cardType: card.cardType ?? 'WRESTLER' as const, boardSlot: card.boardSlot, currentAttack: card.currentAttack, currentHealth: card.currentHealth });
+  const strike: GameState['events'] = [
+    { type: 'ATTACK_DECLARED', playerId: attackingPlayerId, cardInstanceId: attacker.instanceId,
+      source: { type: 'CARD', cardInstanceId: attacker.instanceId }, target: { type: 'CARD', cardInstanceId: defender.instanceId },
+      reason: 'BASIC_ATTACK', sourceSnapshot: snapshot(attacker, attackingPlayerId), targetSnapshot: snapshot(defender, defendingPlayerId) },
+    { type: 'DAMAGE_DEALT', playerId: defendingPlayerId, cardInstanceId: defender.instanceId,
+      source: { type: 'CARD', cardInstanceId: attacker.instanceId }, target: { type: 'CARD', cardInstanceId: defender.instanceId },
+      reason: 'COMBAT', ...(dodges ? { tags: ['DODGE'] } : {}), amount: dealt,
+      before: defender.currentHealth, after: defender.currentHealth - dealt,
+      sourceContext: { sourcePlayerId: attackingPlayerId, sourceActionType: 'ATTACK', sourceEffectId: attacker.definitionId, combatRole: 'ATTACKER', rootSourceEventId: combatEventId, causationId: `${combatEventId}:${attacker.instanceId}` } },
+  ];
+  const at = beforeCounter.events.length;
+  let next: GameState = {
+    ...afterCounter,
+    players: afterCounter.players.map(player => player.id !== defendingPlayerId ? player : {
+      ...player,
+      board: player.board.map(card => card?.instanceId === defender.instanceId ? (prevented ? card : receiveDamage(card, amount)) : card) as typeof player.board,
+    }),
+    events: [...afterCounter.events.slice(0, at), ...strike, ...afterCounter.events.slice(at)],
+  };
+  const hit = findBoardCard(next, defendingPlayerId, defender.instanceId)?.card;
+  if (hit && hit.currentHealth < defender.currentHealth) {
+    next = resolveTriggeredAbilities(next, defendingPlayerId, hit, 'SELF_DAMAGED', { healthBefore: defender.currentHealth, healthAfter: hit.currentHealth });
+    if (next.targetingState?.active) next = resolvePendingEffects(next);
+  }
+  next = resolveRegisteredRuleListeners({ ...next, preventedDamageTargetIds: undefined }, 'DAMAGE_TAKEN', defendingPlayerId, defender.instanceId, defender.cardType);
+  return retireDefeatedWrestlers(next, at);
+}
+
 function resolveSelfAttackTrigger(
   state: GameState,
   playerId: string,
@@ -538,7 +586,18 @@ function attackInternal(
   // 공격 횟수는 사용한 것으로 남는다. (예전엔 사라진 카드에게서 반격 피해를 맞았음)
   const defenderStill = findBoardCard(preDamageState, target.playerId, defender.instanceId)?.card;
   const attackerStill = findBoardCard(preDamageState, attackingPlayerId, attackerInstanceId)?.card;
-  if (!defenderStill || !attackerStill || attackerStill.currentHealth <= 0 || defenderStill.currentHealth <= 0) {
+  // 대표님 결정 (2026-12-23): '직접 타격을 당할 때' 반격(하늘을 떨구는 자(각성))으로 공격자가 쓰러져도
+  // 그 공격은 무효가 되지 않는다. 공격자는 이미 휘두른 상태라 데미지는 그대로 들어가고, 쓰러짐은 전투 뒤에 처리한다.
+  const combatHitCounter = defenderBeforeDamage !== state &&
+    getActiveCardAbilities(defender).some(ability => ability.trigger === 'BEFORE_DAMAGE' && 'condition' in ability && ability.condition?.type === 'COMBAT_HIT');
+  const strikeLands = Boolean(combatHitCounter && attackerStill && defenderStill && defenderStill.currentHealth > 0);
+  const attackerBeforeCounter = findBoardCard(state, attackingPlayerId, attackerInstanceId)?.card;
+  if (combatHitCounter && !attackerStill && attackerBeforeCounter && defenderStill && defenderStill.currentHealth > 0) {
+    return actionSuccess(processChampionQuestEvents(actionStartState, finishNewAttack(
+      landStrikeAfterCounter(state, preDamageState, attackingPlayerId, attackerBeforeCounter, target.playerId, defenderStill),
+    )));
+  }
+  if (!defenderStill || !attackerStill || (attackerStill.currentHealth <= 0 && !strikeLands) || defenderStill.currentHealth <= 0) {
     return actionSuccess(processChampionQuestEvents(actionStartState, finishNewAttack(retireDefeatedWrestlers(preDamageState))));
   }
   const preventedAttackerDamage = Boolean(preDamageState.preventedDamageTargetIds?.includes(defender.instanceId)) || (hasEntryDefense(defenderPreparedCard, preDamageState.turn));

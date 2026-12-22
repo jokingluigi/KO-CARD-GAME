@@ -1,0 +1,43 @@
+[
+ {
+  "id": "crisis-awakening-tank",
+  "name": "하늘을 떨구는 자(각성)",
+  "cardType": "WRESTLER",
+  "cost": 5,
+  "attack": 1,
+  "health": 6,
+  "text": "이 카드는 다른 카드에게 직접 타격을 당할 때 필드에 있는 모든 상대 선수 카드에게 2 데미지를 줍니다.\n퇴장:'위마리(각성)'를 필드에 소환합니다.",
+  "rarity": "CHAMPION",
+  "isStarterGrant": false,
+  "keywords": [
+   "TAUNT",
+   "IMMUNE"
+  ],
+  "tags": [
+   "히어로",
+   "용병"
+  ],
+  "isToken": true,
+  "isChampionToken": true,
+  "effectId": null,
+  "effectConfig": {
+   "effectText": "이 카드는 다른 카드에게 직접 타격을 당할 때 필드에 있는 모든 상대 선수 카드에게 2데미지를 줍니다.\n퇴장:'위마리(각성)'를 필드에 소환합니다.",
+   "awakeningStage": "TANK",
+   "questExclusive": true
+  },
+  "imageAssetId": "/objects/uploads/card-images/656ac3fd-f55b-43a9-8942-5a899b745d3b.png",
+  "imageDisplayMode": "COVER",
+  "imageScale": 0.85,
+  "imagePositionX": 60.5835,
+  "imagePositionY": 55.0659,
+  "entranceAudioAssetId": null,
+  "entranceAudioVolume": 100,
+  "entranceAudioEnabled": false,
+  "status": "PUBLISHED",
+  "version": 32,
+  "createdAt": "2026-10-06T08:45:43.079Z",
+  "updatedAt": "2026-12-07T01:37:46.875Z",
+  "imageUrl": null,
+  "entranceAudioUrl": null
+ }
+]
