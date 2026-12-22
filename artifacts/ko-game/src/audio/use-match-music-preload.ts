@@ -54,7 +54,12 @@ export function useMatchMusicPreload(
 ) {
   const urls = matchMusicUrls(state, media, cosmetics);
   const key = JSON.stringify(urls);
+  const primeKey = JSON.stringify(Object.values(media.resultMusic ?? {}).map((track) => track?.assetUrl ?? null));
   useEffect(() => {
     audioManager.preloadMusic(JSON.parse(key), true);
   }, [key]);
+  // 터치할 때 재생 권한을 미리 받아 둘 음악은 결과 음악뿐(손패 레전더리 노래는 건드리지 않는다)
+  useEffect(() => {
+    audioManager.setPrimeMusic(JSON.parse(primeKey));
+  }, [primeKey]);
 }

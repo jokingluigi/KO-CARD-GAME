@@ -766,6 +766,7 @@ test("배경음 음소거여도 터치할 때 결과 음악의 재생 권한을 
   withFakeAudio(() => {
     audioManager.setMusicContext("BATTLE");
     audioManager.setBgmMuted(true);
+    audioManager.setPrimeMusic(["/victory-primed.mp3"]);
     audioManager.preloadMusic(["/victory-primed.mp3"], true);
     const prepared = (audioManager as unknown as { preparedMusic: Map<string, FakeAudio> }).preparedMusic.get("/victory-primed.mp3");
     assert.ok(prepared, "결과 음악을 미리 받아 둠");
@@ -778,6 +779,19 @@ test("배경음 음소거여도 터치할 때 결과 음악의 재생 권한을 
     assert.equal(bgm?.audio.muted, false);
     audioManager.stopResultMusic();
     audioManager.setBgmMuted(false);
+  });
+});
+
+test("터치해도 손패 레전더리 등장 노래는 틀지 않는다(멀리건 때 테마가 새어 나오던 문제, 2026-12-23)", () => {
+  withFakeAudio(() => {
+    audioManager.setMusicContext("BATTLE");
+    audioManager.setPrimeMusic(["/victory-only.mp3"]);
+    audioManager.preloadMusic(["/victory-only.mp3", "/macaron-theme.mp3"], true);
+    const prepared = (audioManager as unknown as { preparedMusic: Map<string, FakeAudio> }).preparedMusic;
+    audioManager.unlockAudio();
+    assert.equal(prepared.get("/macaron-theme.mp3")!.paused, true, "손패 레전더리 노래는 그대로 멈춰 있음");
+    assert.equal(prepared.get("/victory-only.mp3")!.muted, true, "결과 음악만 소리 없이 권한을 받음");
+    audioManager.setPrimeMusic([]);
   });
 });
 

@@ -538,30 +538,44 @@ class AudioManager {
   }
 
   private primedMusic = new WeakSet<HTMLAudioElement>();
+  /** 터치할 때 권한을 미리 받아 둘 음악(승리·패배 결과 음악만). */
+  private primeUrls = new Set<string>();
+  /**
+   * 2026-12-23 대표님 신고: 멀리건 때 손패에 있던 '블랙 마카롱(로마니 마피아)'의 테마가 흘러나옴.
+   * 원인: 화면을 터치할 때 미리 받아 둔 음악 '전부'(손패 레전더리 등장 노래 포함)를 소리 없이 한 번 틀었다 멈췄는데,
+   * 일부 기기에서는 이 '소리 없이'가 지켜지지 않아 노래가 새어 나왔다.
+   * → 권한이 꼭 필요한 결과 음악만 고르고(setPrimeMusic), 틀 때는 음소거 + 음량 0, 어떤 결과든 바로 멈춘다.
+   */
+  setPrimeMusic(urls: readonly (string | null | undefined)[]) {
+    this.primeUrls = new Set(urls.filter((url): url is string => Boolean(url)));
+  }
   /**
    * 휴대폰 브라우저는 화면을 터치한 순간에만 새 소리를 틀 수 있게 막는다.
    * 배경음을 음소거하면 경기 중에 아무 소리도 안 틀어서 권한이 안 열리고,
    * 경기가 끝난 뒤 결과 음악이 막혔다 (2026-11-26 대표 신고).
-   * → 터치할 때 미리 받아둔 음악을 소리 없이 한 번 틀었다 바로 멈춰 권한만 받아 둔다.
+   * → 터치할 때 미리 받아둔 결과 음악을 소리 없이 한 번 틀었다 바로 멈춰 권한만 받아 둔다.
    */
   private primePreparedMusic() {
-    for (const audio of this.preparedMusic.values()) {
-      if (this.primedMusic.has(audio)) continue;
+    for (const [url, audio] of this.preparedMusic) {
+      if (!this.primeUrls.has(url) || this.primedMusic.has(audio)) continue;
       this.primedMusic.add(audio);
-      const wasMuted = audio.muted;
+      const wasMuted = audio.muted, wasVolume = audio.volume;
       audio.muted = true;
+      try { audio.volume = 0; } catch { /* 음량을 못 바꾸는 기기(iOS)는 음소거만 */ }
+      const silence = () => { try { audio.pause(); audio.currentTime = 0; } catch { /* 아직 준비 안 됨 */ } };
       const restore = () => {
         // 그 사이 실제로 재생에 쓰이기 시작했으면 건드리지 않는다
         if (this.bgm?.audio === audio) { audio.muted = false; return; }
-        try { audio.pause(); audio.currentTime = 0; } catch { /* 아직 준비 안 됨 */ }
+        silence();
         audio.muted = wasMuted;
+        try { audio.volume = wasVolume; } catch { /* 위와 같음 */ }
       };
       try {
         const played = audio.play();
-        if (played && typeof played.then === "function") played.then(restore).catch(() => { audio.muted = wasMuted; this.primedMusic.delete(audio); });
+        if (played && typeof played.then === "function") played.then(restore).catch(() => { restore(); this.primedMusic.delete(audio); });
         else restore();
       } catch {
-        audio.muted = wasMuted;
+        restore();
         this.primedMusic.delete(audio);
       }
     }
