@@ -66,6 +66,10 @@ const holdSubs = new Set<() => void>();
 export function holdSignature(on: boolean) { holdCount = Math.max(0, holdCount + (on ? 1 : -1)); for (const fn of holdSubs) fn(); }
 export function subscribeSignatureHold(fn: () => void) { holdSubs.add(fn); return () => { holdSubs.delete(fn); }; }
 export function signatureHoldActive() { return holdCount > 0; }
+/** 피니셔 고유 연출이 도는 중 — 피니셔가 소환하는 카드는 '쾅' 뒤에 날아온다(2026-12-23: 화면 가득 피니셔 카드 뒤에서 먼저 내려앉던 것) */
+let finisherCount = 0;
+export function holdFinisher(on: boolean) { finisherCount = Math.max(0, finisherCount + (on ? 1 : -1)); for (const fn of holdSubs) fn(); }
+export function finisherActive() { return finisherCount > 0; }
 
 export function signatureEffects(instanceId: string): StashedEffects | null {
   const value = stash.get(instanceId);
@@ -120,8 +124,8 @@ function holdStats(signatureId: string, events: GameEvent[]) {
   if (!changed) return;
   statShift.set(signatureId, shifts);
   bumpStats();
-  // 연출이 끝내 '쾅'을 못 부르는 경우에도 숫자가 묶여 있지 않게
-  setTimeout(() => releaseStats(signatureId), 4500);
+  // 연출이 끝내 '쾅'을 못 부르는 경우에도 숫자가 묶여 있지 않게(피니셔는 카드 화면 + 직전 장면까지 4초를 넘길 수 있어 7.5초)
+  setTimeout(() => releaseStats(signatureId), 7500);
 }
 function releaseStats(signatureId: string) {
   if (statShift.delete(signatureId)) bumpStats();

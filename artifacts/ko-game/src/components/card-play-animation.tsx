@@ -156,7 +156,8 @@ export function CardPlayAnimation({
       const tw=source.width*targetScale,th=source.height*targetScale;
       const run=startSignature({definitionId:animation.card.definitionId,instanceId:animation.card.instanceId,playerId:animation.playerId??"",viewerPlayerId,
         slot:{left:targetLeft,top:targetTop,width:tw,height:th},
-        hover:{left:targetLeft+(pose.dx??0)-(tw*pose.boost-tw)/2,top:targetTop-pose.lift,width:tw*pose.boost,height:th*pose.boost},
+        // 휴대폰은 pose.dx가 이미 '커진 카드의 왼쪽'까지의 거리다 → 여기서 또 빼면 연출이 카드보다 왼쪽에 떴다(2026-12-23)
+        hover:{left:targetLeft+(pose.dx??-(tw*pose.boost-tw)/2),top:targetTop-pose.lift,width:tw*pose.boost,height:th*pose.boost},
         landing:timing.landing,hangStart,short:Boolean(animation.batchId),
         shake:(amplitude,x,y)=>screenRef.current.request({id:`sig:${animation.card.instanceId}:${occurrenceId}:${Math.round(performance.now())}`,profile:{tier:amplitude>=9?'HEAVY':'MEDIUM',amplitude,duration:amplitude>=9?300:220,rotation:.1,aftershock:false,wave:2,rarity:'LEGENDARY'},x,y,direction:{x:0,y:1},nearby:amplitude>=10} as never),
         onSkip:()=>{if(sigRef.current)sigRef.current.skipped=true;land();finishNow();}});

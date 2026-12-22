@@ -11,9 +11,9 @@ import type { SheetKey, Stage } from './vfx';
  * - 캔버스는 떠 있는 카드·칸 둘레만큼만(렉 방지). 효과로 소환된 짧은 판에서는 틀지 않는다.
  */
 
-type P = { x: number; y: number };
+export type P = { x: number; y: number };
 export type Prelude = { sheets: SheetKey[]; run: (ctx: SigCtx, k: Kit) => void };
-type Kit = {
+export type Kit = {
   scene: Scene;
   /** 착지까지 ms */
   L: number;
@@ -34,20 +34,20 @@ type Kit = {
 };
 
 /** 카드 뒤(날아오는 카드 아래)에 깔리는 색 막. 착지 뒤 조금 남았다가 효과가 터지면 걷힌다 */
-function mood(ctx: SigCtx, background: string, depth = .8, from = 0) {
+export function mood(ctx: SigCtx, background: string, depth = .8, from = 0, rise = 420) {
   const { scene } = ctx, total = ctx.landing + 1400;
   const node = scene.under('ko-sig-dim', { background });
   scene.play(node, [
     { opacity: 0 },
     { opacity: 0, offset: Math.min(.4, from / total) },
-    { opacity: depth, offset: Math.min(.6, (from + 420) / total) },
+    { opacity: depth, offset: Math.min(.6, (from + rise) / total) },
     { opacity: depth, offset: Math.min(.97, (ctx.landing + 500) / total) },
     { opacity: 0 },
   ], total);
 }
-const radialBg = (inner: string, outer: string, at = '50% 45%') => `radial-gradient(ellipse 85% 60% at ${at}, rgba(${inner}), rgba(${outer}))`;
+export const radialBg = (inner: string, outer: string, at = '50% 45%') => `radial-gradient(ellipse 85% 60% at ${at}, rgba(${inner}), rgba(${outer}))`;
 
-function kit(ctx: SigCtx): Kit {
+export function kit(ctx: SigCtx): Kit {
   const { scene, hover, slot } = ctx;
   const h = center(hover), s = center(slot);
   const stage = scene.vfx('prelude', around([hover, slot], hover.width * .9));
@@ -66,7 +66,8 @@ function kit(ctx: SigCtx): Kit {
   };
 }
 
-const R: Record<string, Prelude> = {};
+/** 카드 이름 → 장면. 챔피언 등급·나머지 레전더리·피니셔는 preludes2.ts */
+export const R: Record<string, Prelude> = {};
 
 // 디 오리진 — 차가운 쇳빛으로 판이 식고, 전류가 '지직' 튀며 스캔 광선이 위아래로 훑는다 → 기계가 깨어나는 소리
 R['디 오리진'] = {
@@ -491,12 +492,3 @@ R['위마리'] = {
     k.scene.sound(SYN('crowd-cheer.mp3'), 34, k.pre(250), 6);
   },
 };
-
-/** 효과로 소환된 짧은 판은 건너뛴다. 연출을 못 트는 조건은 startSignature가 이미 걸렀다 */
-export function startPrelude(name: string | undefined, ctx: SigCtx) {
-  const p = name ? R[name] : undefined;
-  if (!p || ctx.short || ctx.landing < 450) return;
-  try { p.run(ctx, kit(ctx)); } catch { /* 연출 전용: 실패해도 게임에는 영향 없음 */ }
-}
-export const PRELUDE_SHEETS: Record<string, readonly SheetKey[]> = Object.fromEntries(Object.entries(R).map(([n, p]) => [n, p.sheets]));
-export const PRELUDE_NAMES = Object.keys(R);

@@ -109,7 +109,7 @@ import { CardLeaveAnimation, type CardLeaveAnimationState } from './card-leave-a
 import { landingImpactLevel, rectSnapshot, type CardAnimationRect, type CardPlayAnimationState } from './card-play-animation-utils';
 import { SignatureShakeBridge } from './signature-fx/shake-bridge';
 import { noteSignatureBoard, setSignatureCutinActive } from './signature-fx';
-import { appendSignatureEffects, hasFinisherSignature, hasSignature, hasSignatureTrigger, isTriggerEvent, signatureShake, startSignatureTrigger, heldStatShift, preloadSignature, signatureHoldActive, signatureStatVersion, stashSignatureEffects, subscribeSignatureHold, whenSignatureHit } from './signature-fx';
+import { appendSignatureEffects, finisherActive, hasFinisherSignature, hasSignature, hasSignatureTrigger, isTriggerEvent, signatureShake, startSignatureTrigger, heldStatShift, preloadSignature, signatureHoldActive, signatureStatVersion, stashSignatureEffects, subscribeSignatureHold, whenSignatureHit } from './signature-fx';
 import type {
   AttackAnimationState,
   AttackDamageImpactLevel,
@@ -503,13 +503,27 @@ export function GameStatePreview({
     const flying=new Set([...(playAnimation?[playAnimation.card.instanceId]:[]),...generatedPlayAnimations.map(a=>a.card.instanceId)]);
     setLandedPlayIds(current=>{if(![...current].some(id=>!flying.has(id)))return current;return new Set([...current].filter(id=>flying.has(id)));});
   },[playAnimation,generatedPlayAnimations]);
+  const [cardLeaveAnimations, setCardLeaveAnimations] = React.useState<CardLeaveAnimationState[]>([]);
   const [readableSpells,setReadableSpells]=React.useState<Set<CardPlayAnimationState>>(()=>new Set());
   // 2026-12-18: 고유 연출 카드가 효과로 다른 카드를 소환하면(레인보우 라이더 → 덱의 히어로) 그 카드는 '쾅' 뒤에 날아온다.
   // 2026-12-20: 피니셔 주문이 소환하는 카드(전설의 드래곤 → 본모습, 프로젝트 P → 폭주)도 주문 카드 위로 먼저 튀어나오지 않게,
   // 주문 카드가 터지고 화면 가득 피니셔 연출이 시작된 뒤에 날아온다.
   // (실험실·상대 차례처럼 주문 카드 자체도 '효과로 나온 연출' 목록으로 오는 경우: 그 피니셔 카드만 먼저 보여 준다)
   const finisherGeneratedPlay = generatedPlayAnimations.find(a => a.kind === 'TECHNIQUE' && hasFinisherSignature(a.card.definitionId)) ?? null;
-  const signatureSummonHold = Boolean(finisherGeneratedPlay || (playAnimation && !playAnimation.batchId && (
+  const finisherRunning = React.useSyncExternalStore(subscribeSignatureHold, finisherActive, () => false);
+  // 2026-12-23: 피니셔가 '파괴하고 소환'하면(파괴의 강림·대폭주) 쾅 → 부서짐 → 새 카드 등장 순서로. 부서지는 0.7초 뒤에 소환 카드를 띄운다.
+  const [finisherAftermath, setFinisherAftermath] = React.useState(false);
+  const finisherVictims = finisherAftermath && cardLeaveAnimations.length > 0;
+  React.useEffect(() => {
+    if (finisherRunning) { setFinisherAftermath(true); return; }
+    const timer = window.setTimeout(() => setFinisherAftermath(false), 700);
+    return () => window.clearTimeout(timer);
+  }, [finisherRunning]);
+  // 피니셔에 쓰러진 카드는 뒤이어 소환될 카드를 기다리지 않는다(소환이 다 끝날 때까지 유지)
+  const finisherReleaseRef = React.useRef(false);
+  if (finisherRunning) finisherReleaseRef.current = true;
+  else if (!generatedPlayAnimations.length && !cardLeaveAnimations.length) finisherReleaseRef.current = false;
+  const signatureSummonHold = Boolean(finisherRunning || finisherVictims || finisherGeneratedPlay || (playAnimation && !playAnimation.batchId && (
     (playAnimation.kind === 'WRESTLER' && hasSignature(playAnimation.card.definitionId)) ||
     (playAnimation.kind === 'TECHNIQUE' && hasFinisherSignature(playAnimation.card.definitionId)))));
   const activeGeneratedPlays = React.useMemo(() => finisherGeneratedPlay ? [finisherGeneratedPlay] : signatureSummonHold ? [] : [...generatedPlayAnimations.filter(a=>readableSpells.has(a)),...generatedPlayBatch(generatedPlayAnimations.filter(a=>!readableSpells.has(a)))], [generatedPlayAnimations,readableSpells,signatureSummonHold,finisherGeneratedPlay]);
@@ -525,7 +539,6 @@ export function GameStatePreview({
     const combatAction=attackAnimation || playAnimation?.kind==='TECHNIQUE' || generatedPlayAnimations[0]?.kind==='TECHNIQUE';
     if(combatAction && head?.ready && head.phase==='ENTER_FIELD' && getCardDefinition(head.definitionId)?.rarity==='LEGENDARY')setWrestlerSpeech(lines=>lines.filter(line=>line.id!==head.id));
   },[attackAnimation,playAnimation?.kind,generatedPlayAnimations[0]?.kind,wrestlerSpeech[0]?.id,wrestlerSpeech[0]?.ready,getCardDefinition]);
-  const [cardLeaveAnimations, setCardLeaveAnimations] = React.useState<CardLeaveAnimationState[]>([]);
   const [destroyBursts, setDestroyBursts] = React.useState<Array<{ id: string; left: number; top: number; width: number; height: number }>>([]);
   React.useEffect(() => {
     if (!destroyBursts.length) return;
@@ -941,7 +954,9 @@ export function GameStatePreview({
           grave: pid => document.querySelector<HTMLElement>(`[data-zone-grave="${pid === meId ? 'player' : 'opponent'}"]`),
           handCardElement: id => handCardRefs.current.get(id) ?? null,
         });
-        if (signatureIds.length) whenSignatureHit(signatureIds[0]!, runPlan); else runPlan();
+        // 피니셔는 카드 화면(2.6초) + '필살기 직전' 장면 + 본 연출까지 4초를 넘길 수 있어 더 오래 기다린다(2026-12-23)
+        const finisherHit = signatureIds.some((id) => hasFinisherSignature((currentCardSnapshot.get(id) ?? previousCardsRef.current.get(id))?.definitionId));
+        if (signatureIds.length) whenSignatureHit(signatureIds[0]!, runPlan, finisherHit ? 7500 : undefined); else runPlan();
       }
     }
     const incomingSpeech:WrestlerSpeech[]=[];
@@ -2539,7 +2554,7 @@ export function GameStatePreview({
           animation={animation}
           // 2026-11-26: 예전엔 맞기 전·카드 내는 연출 중에 아예 숨겨서 카드가 잠깐 사라졌다 다시 나타났다.
           // 이제 차례가 올 때까지 제자리에 가만히 서 있다가(held) 그때 쓰러진다.
-          held={Boolean((attackAnimation && !attackImpactTriggered) || playBlocksInput || generatedBlocksInput || signatureHold ||
+          held={Boolean((attackAnimation && !attackImpactTriggered) || playBlocksInput || (generatedBlocksInput && !finisherReleaseRef.current) || signatureHold ||
             (animation.card && presentationQueue.some(cue =>
               cue.cardInstanceId === animation.card!.instanceId && !activePresentationCues.some(active => active.id === cue.id))))}
           onComplete={() => {

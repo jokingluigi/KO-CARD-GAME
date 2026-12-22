@@ -2,19 +2,19 @@ import { getCardDefinition } from '../../game';
 import { readCombatPreferences } from '../combat-preferences';
 import { prefersReducedMotion } from '../presentation-config';
 import { SIGNATURES, type SigCtx, type Signature } from './cards';
-import { beginSignatureTrigger, holdSignature, isEffectOf, markAwaitingLate, onSignatureEffects, setLateSignatureHandler, signatureEffects, signalSignatureHit } from './gate';
+import { beginSignatureTrigger, holdFinisher, holdSignature, isEffectOf, markAwaitingLate, onSignatureEffects, setLateSignatureHandler, signatureEffects, signalSignatureHit } from './gate';
 import type { GameEvent } from '../../game/events/types';
 import { Scene, type Box } from './kit';
 import { BELMORT_SHEETS } from './belmort';
 import { LEGEND_SHEETS } from './legends';
 import { LEGEND2_SHEETS } from './legends2';
 import { finisherBooms, FINISHERS } from './finishers';
-import { startPrelude, PRELUDE_SHEETS } from './preludes';
+import { startFinisherPrelude, startPrelude, PRELUDE_SHEETS } from './preludes2';
 import { preloadSheets, type SheetKey } from './vfx';
 import './signature-fx.css';
 
 export { isTriggerEvent, signatureCovered } from './gate';
-export { appendSignatureEffects, stashSignatureEffects, whenSignatureHit, signalSignatureHit, subscribeSignatureHold, signatureHoldActive, heldStatShift, signatureStatVersion } from './gate';
+export { appendSignatureEffects, stashSignatureEffects, whenSignatureHit, signalSignatureHit, subscribeSignatureHold, signatureHoldActive, finisherActive, heldStatShift, signatureStatVersion } from './gate';
 
 const SHEETS_BY_NAME: Record<string, readonly SheetKey[]> = { '마왕 벨모르트': BELMORT_SHEETS, ...LEGEND_SHEETS, ...LEGEND2_SHEETS };
 // 등장 전 장면(preludes.ts) 그림도 같이 미리 받는다
@@ -259,30 +259,39 @@ export function startFinisherSignature(options: { definitionId: string; instance
   if (!fin || !scene) { signalSignatureHit(id); return false; }
   preloadSignature(options.definitionId);
   holdSignature(true);
+  holdFinisher(true);
   // 대상 카드가 컷인 도중에 사라질 수 있어서, 터지는 이 순간의 판 위치를 기억해 둔다
   const remembered = rememberBoard();
   let done = false, started = false;
   const off = () => window.removeEventListener('pointerdown', skip, true);
-  const finish = () => { if (done) return; done = true; off(); holdSignature(false); signalSignatureHit(id); };
+  const finish = () => { if (done) return; done = true; off(); holdSignature(false); holdFinisher(false); signalSignatureHit(id); };
   const skip = () => { if (!started) return; scene.clear(); finish(); };
   // 피니셔 전용 컷인(챔피언 그림 화면)이 끝나 판이 다시 보일 때 시작한다 — 판 위에서 '쾅'이 보이게
   const t0 = performance.now();
   const go = () => {
     if (done) return;
     const overlay = cutinActive || Boolean(document.querySelector('.kpc-fin, .kpc-ability, [class^="kpc-fin"]'));
-    if (overlay && performance.now() - t0 < 4500) { window.setTimeout(go, 50); return; }
+    // 카드 화면이 산산조각 나는 순간(burst)부터 '필살기 직전' 장면을 깐다 → 조각이 흩어지는 뒤로 판이 어두워진다
+    const bursting = Boolean(document.querySelector('.kpc-fin--burst'));
+    if (overlay && !bursting && performance.now() - t0 < 4500) { window.setTimeout(go, 50); return; }
     started = true;
     window.addEventListener('pointerdown', skip, true);
     const now = rememberBoard();
     for (const [k, b] of remembered) if (!now.has(k)) now.set(k, b);
     const ctx = { ...makeCtx(scene, id, options.origin, options.origin, options.mine, false, 0, 0, options.shake, now), late: true, trigger: true };
-    const after = Math.max(60, fin.run(ctx) - HANDOFF_LEAD);
-    scene.liftDim(after + HANDOFF_LEAD + 260);
-    window.setTimeout(finish, after);
-    window.setTimeout(finish, 3800);
+    // '필살기 직전' 장면(2026-12-23) → 끝나는 순간 본 연출이 이어진다
+    const lead = startFinisherPrelude(getCardDefinition(options.definitionId)?.name, ctx);
+    const main = () => {
+      if (done) return;
+      const after = Math.max(60, fin.run(ctx) - HANDOFF_LEAD);
+      scene.liftDim(after + HANDOFF_LEAD + 260);
+      window.setTimeout(finish, after);
+    };
+    if (lead > 0) window.setTimeout(main, lead); else main();
+    window.setTimeout(finish, lead + 3800);
   };
   window.setTimeout(go, 80);
-  window.setTimeout(finish, 9000);
+  window.setTimeout(finish, 10000);
   return true;
 }
 /** 피니셔 컷인(챔피언 그림 화면)이 떠 있는지 — 게임 화면이 알려 준다 */

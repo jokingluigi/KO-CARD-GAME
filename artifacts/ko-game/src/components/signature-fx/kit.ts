@@ -97,12 +97,19 @@ export class Scene {
   }
 
   play(node: HTMLElement, frames: Keyframe[], duration: number, delay = 0, easing = 'linear', remove = true) {
+    const own = this.nodes.has(node);
     let animation: Animation | undefined;
     try { animation = node.animate(frames, { duration, delay, easing, fill: 'both' }); } catch { /* 화면 표시 전용 */ }
     if (animation) {
       this.anims.add(animation);
-      animation.onfinish = () => { this.anims.delete(animation!); if (remove) { node.remove(); this.nodes.delete(node); } };
-    } else if (remove) this.later(() => node.remove(), duration + delay);
+      animation.onfinish = () => {
+        this.anims.delete(animation!);
+        if (!remove) return;
+        // 연출이 만든 층만 지운다. 판 위의 진짜 카드를 흔들었을 때 그 칸을 통째로 지워서,
+        // '파괴의 강림'으로 같은 칸에 소환된 마왕 벨모르트(강림)가 필드에서 안 보였다(2026-12-23)
+        if (own) { node.remove(); this.nodes.delete(node); } else animation!.cancel();
+      };
+    } else if (remove && own) this.later(() => node.remove(), duration + delay);
     return node;
   }
 

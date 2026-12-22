@@ -33,3 +33,13 @@
 - components·signature-fx·audio·새 엔진 테스트 338 통과, 1 실패(`home-lobby-policy.test.ts`, 운영 브랜치에서도 같은 실패 — 기존).
 - 실험실 녹화로 31장 중 30장 프레임 확인, 11장 소리 포함 모음 영상.
 - 확인 못 함: 실제 휴대폰 소리(4번), 운영 배포 후 화면.
+
+## 추가 (2026-12-23 오후): 챔피언 등급·피니셔에도 '등장 전 장면' + 피니셔 순서 문제
+- 새 파일 `signature-fx/preludes2.ts`: 챔피언 등급 선수 11장, 1부에 빠졌던 레전더리(미공개·비활성) 9장, 피니셔 14장. `startPrelude`·`startFinisherPrelude`·`PRELUDE_SHEETS`는 여기서 내보낸다. 챔피언 등급은 효과로 소환돼도 틀되 같은 순간 한 장만.
+- 피니셔: 카드 화면이 깨지는 순간(`.kpc-fin--burst`)부터 직전 장면(0.7~0.96초) → 본 연출.
+- `card-play-animation.tsx`: 휴대폰에서 연출 중심(hover)이 카드보다 왼쪽으로 치우치던 계산 수정(레전더리·챔피언 전체에 적용).
+- 피니셔 소환 순서: `gate.ts holdFinisher/finisherActive`로 '쾅'까지 소환을 붙잡고, 파괴된 카드가 부서지는 0.7초 뒤에 등장(`game-state-preview.tsx`).
+- `lib/game-engine/src/presentation-window.ts`: 피니셔 1.4→5.0초, 레전더리·챔피언 등장 0.8→2.6초, 상한 8→10초. 예전엔 시간이 모자라 소환 등장이 강제로 정리됐다. **서버(API)도 같이 배포해야 한다**. 턴당 총 30초 한도는 그대로.
+- `kit.ts Scene.play`: 연출이 만들지 않은 노드(판 위의 진짜 카드)는 지우지 않는다. '파괴의 강림'으로 원래 카드가 있던 칸에 소환된 마왕 벨모르트(강림)가 필드에서 안 보이던 버그의 원인.
+- 숫자 붙잡기 안전 시간 4.5→7.5초, 피니셔 `whenSignatureHit` 7.5초.
+- 검증: tsc 3종, api-server·ko-game 빌드, 테스트 369 통과·1 실패(기존 `home-lobby-policy`). 실험실에서 67종 녹화해 눈으로 확인. 확인 못 함: 실제 휴대폰, 온라인 대전.
