@@ -9,6 +9,7 @@ import { BELMORT_SHEETS } from './belmort';
 import { LEGEND_SHEETS } from './legends';
 import { LEGEND2_SHEETS } from './legends2';
 import { finisherBooms, FINISHERS } from './finishers';
+import { startPrelude, PRELUDE_SHEETS } from './preludes';
 import { preloadSheets, type SheetKey } from './vfx';
 import './signature-fx.css';
 
@@ -16,6 +17,8 @@ export { isTriggerEvent, signatureCovered } from './gate';
 export { appendSignatureEffects, stashSignatureEffects, whenSignatureHit, signalSignatureHit, subscribeSignatureHold, signatureHoldActive, heldStatShift, signatureStatVersion } from './gate';
 
 const SHEETS_BY_NAME: Record<string, readonly SheetKey[]> = { '마왕 벨모르트': BELMORT_SHEETS, ...LEGEND_SHEETS, ...LEGEND2_SHEETS };
+// 등장 전 장면(preludes.ts) 그림도 같이 미리 받는다
+for (const [n, keys] of Object.entries(PRELUDE_SHEETS)) SHEETS_BY_NAME[n] = [...new Set([...(SHEETS_BY_NAME[n] ?? []), ...keys])];
 // 같은 이름의 선수·피니셔(예: 프로젝트 P)는 그림을 합쳐 둔다
 for (const [n, f] of Object.entries(FINISHERS)) SHEETS_BY_NAME[n] = [...new Set([...(SHEETS_BY_NAME[n] ?? []), ...f.sheets, ...finisherBooms(n)])];
 /** 이름이 같은 선수 카드와 피니셔(기술)가 있을 수 있어서, 선수 연출은 선수 카드에만·피니셔 연출은 기술 카드에만 붙인다 */
@@ -115,6 +118,8 @@ export function startSignature(options: {
   scene.host = document.querySelector<HTMLElement>(`[data-play-instance="${CSS.escape(id)}"]`);
   const ctx = makeCtx(scene, id, options.slot, options.hover, mine, options.short, options.landing, options.hangStart, options.shake, remembered);
   if (!options.short || entrance.preShort) entrance.pre?.(ctx);
+  // 카드가 내려앉기 전 '그 캐릭터가 온다'는 장면(2026-12-23)
+  startPrelude(getCardDefinition(options.definitionId)?.name, ctx);
 
   let hitAt: number | null = null;
   let posted = false, withEffects = false, released = false;
@@ -125,7 +130,10 @@ export function startSignature(options: {
     posted = true;
     withEffects = sourced();
     onSignatureEffects(id, null);
-    hitAt = performance.now() + Math.max(80, entrance.post({ ...ctx, landing: 0 }) - HANDOFF_LEAD);
+    const boom = Math.max(80, entrance.post({ ...ctx, landing: 0 }) - HANDOFF_LEAD);
+    hitAt = performance.now() + boom;
+    // 효과가 터지고 조금 뒤 어둠을 걷는다(예전엔 최대 6초 남아 '검은 화면'이 길었다)
+    scene.liftDim(boom + HANDOFF_LEAD + 260);
   };
   // 화면 아무 데나 누르면(착지 뒤) 연출을 넘긴다.
   const skip = (event: Event) => {
@@ -148,6 +156,8 @@ export function startSignature(options: {
     release: () => {
       if (released) return;
       released = true; off(); posted = true; scene.rescue();
+      // 결과 없이 끝났으면(대상 고르기 전 등) 어둠만 남지 않게 걷는다. 결과가 나중에 오면 효과 부분이 따로 다시 어둡게 한다
+      if (!withEffects) scene.liftDim(120);
       // 결과 없이 끝났다면(대상을 아직 안 고름) 결과가 오는 순간 효과 부분만 따로 튼다.
       if (!withEffects) {
         // 착지 뒤 0.45초가 지나 효과 부분을 건너뛴 다음, 카드 연출이 끝나기 전에 결과가 와 있으면(대상을 그 사이에 고름) 효과 부분만 바로 튼다.
@@ -173,6 +183,7 @@ function runLate(id: string) {
   const skip = () => { scene.clear(); finish(); };
   window.addEventListener('pointerdown', skip, true);
   const after = Math.max(80, info.entrance.post(ctx) - HANDOFF_LEAD);
+  scene.liftDim(after + HANDOFF_LEAD + 260);
   window.setTimeout(finish, after);
   window.setTimeout(finish, 4000);
 }
@@ -208,6 +219,7 @@ export function startSignatureTrigger(options: { definitionId: string; instanceI
     started = true;
     const ctx = { ...makeCtx(scene, id, slot, slot, options.mine, false, 0, 0, options.shake, remembered), late: true, trigger: true };
     const after = Math.max(60, sig.trigger!(ctx) - HANDOFF_LEAD);
+    scene.liftDim(after + HANDOFF_LEAD + 260);
     window.setTimeout(finish, after);
     window.setTimeout(finish, 3500);
   };
@@ -265,6 +277,7 @@ export function startFinisherSignature(options: { definitionId: string; instance
     for (const [k, b] of remembered) if (!now.has(k)) now.set(k, b);
     const ctx = { ...makeCtx(scene, id, options.origin, options.origin, options.mine, false, 0, 0, options.shake, now), late: true, trigger: true };
     const after = Math.max(60, fin.run(ctx) - HANDOFF_LEAD);
+    scene.liftDim(after + HANDOFF_LEAD + 260);
     window.setTimeout(finish, after);
     window.setTimeout(finish, 3800);
   };

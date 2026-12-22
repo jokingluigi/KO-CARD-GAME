@@ -40,6 +40,25 @@ export class Scene {
     }
     return stage;
   }
+  /**
+   * 화면 어둠(ko-sig-dim)을 지금 밝기에서 부드럽게 걷어 낸다.
+   * 2026-12-23 대표님: 이펙트가 끝난 뒤에도 어둠이 6초 가까이 남아 '검은 화면이 너무 길다' → 효과가 터지면 곧 걷는다.
+   */
+  liftDim(after = 0, ms = 420) {
+    this.later(() => {
+      for (const node of this.nodes) {
+        if (!node.isConnected || !node.classList.contains('ko-sig-dim') || node.dataset.lifting) continue;
+        node.dataset.lifting = '1';
+        const from = Number(getComputedStyle(node).opacity) || 0;
+        for (const anim of node.getAnimations()) anim.cancel();
+        node.style.opacity = String(from);
+        if (from <= .01) { node.remove(); continue; }
+        const anim = node.animate([{ opacity: from }, { opacity: 0 }], { duration: ms, easing: 'ease-out', fill: 'forwards' });
+        this.anims.add(anim);
+        anim.finished.then(() => node.remove(), () => undefined);
+      }
+    }, after);
+  }
   /** 더 뿌릴 게 없을 때: 남은 입자가 다 사라지면 판을 치운다 */
   closeVfx(after = 0) { window.setTimeout(() => { for (const stage of this.stages.values()) stage.close(); }, after); }
 
