@@ -2,6 +2,7 @@ import {prepareAdminCardTextSave,cardDraftStorage,readLocalCardDraft,writeLocalC
 import {compareCreation} from '../lib/admin-creation-sort';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { AdminCardTextTidy } from "./admin-card-text-tidy";
+import { AdminCardArtFit } from "./admin-card-art-fit";
 import { adminConfirm } from "./admin-confirm";
 import { EditorSectionTabs, useAdminSaveGuards } from "./admin-kit";
 import { AdminEmbedContext, useEmbeddedEditor } from "./admin-editor-sections";
@@ -365,6 +366,7 @@ export function AdminCardStudio({ onUnauthorized, advancedEditor, onTestGame }: 
     <div className="kst" data-mobile-editing={mobileEditing || undefined}>
       <aside className="kst-list">
         <AdminCardTextTidy onUnauthorized={onUnauthorized} onApplied={() => void load()} />
+        <AdminCardArtFit onUnauthorized={onUnauthorized} onApplied={() => void load()} />
         <div className="kst-new">
           <button type="button" onClick={() => void createCard("WRESTLER")}>+ 새 선수</button>
           <button type="button" onClick={() => void createCard("TECHNIQUE")}>+ 새 기술</button>
