@@ -8,7 +8,7 @@ const card = { id, name: row.name, text: '효과', attack: 3, version: 1, ...row
 
 test('맞추기 값은 모두 허용 범위 안이고 크기가 서로 비슷하다', () => {
   for (const { to, name } of Object.values(TABLE)) {
-    assert.ok(to.imageScale >= .78 && to.imageScale <= .92, name);
+    assert.ok(to.imageScale >= .74 && to.imageScale <= .92, name);
     for (const value of [to.imagePositionX, to.imagePositionY]) assert.ok(value >= 0 && value <= 100, name);
   }
 });

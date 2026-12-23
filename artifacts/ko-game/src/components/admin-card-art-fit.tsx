@@ -5,7 +5,7 @@ import { artFitPatch, artFitSurprises, type ArtFitCard } from "../lib/card-art-f
 const base = import.meta.env.BASE_URL.replace(/\/$/, "");
 
 /**
- * 레전더리·챔피언 등급 카드의 그림 크기·위치를 한 번에 맞추는 칸 (2026-12-24).
+ * 선수 카드의 그림 크기·위치를 한 번에 맞추는 칸 (2026-12-24).
  * - 그림 크기·위치가 표의 '맞추기 전' 값과 같은 카드만 바꾼다. 관리자가 그 뒤 직접 조절한 카드는 건드리지 않는다
  * - 카드마다 저장 뒤 그림 크기·위치 말고 다른 값이 바뀌었는지 확인하고, 이상하면 바로 멈춘다
  * - '되돌리기'로 맞추기 전 값으로 언제든 돌아갈 수 있다
@@ -60,7 +60,7 @@ export function AdminCardArtFit({ onUnauthorized, onApplied }: { onUnauthorized:
 
   return (
     <section className="mb-3 rounded border border-neutral-800 bg-neutral-950 p-3 text-xs" data-testid="card-art-fit">
-      <div className="text-sm font-black">그림 크기 맞추기 (레전더리·챔피언 등급)</div>
+      <div className="text-sm font-black">그림 크기 맞추기 (선수 카드)</div>
       <p className="mt-1 text-neutral-400">
         그림 크기와 위치만 바뀌고 효과·능력치는 그대로예요. 맞출 카드 {pending.length}장
         {applied.length ? ` · 이미 맞춤 ${applied.length}장` : ""}
