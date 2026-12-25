@@ -13,6 +13,7 @@ import { useTagLabels } from "../lib/tag-labels";
 import "./admin-card-studio.css";
 import { autoFixedText, SpellingHelper, useSpellingAuto } from "./spelling-helper";
 import { checkCardText } from "@/lib/card-text-spelling";
+import { saveAdminCardImage } from "@/lib/admin-card-image-save";
 
 /** 카드 글은 먼저 자동 저장하고, 실제 효과 변경은 별도로 확인한다. */
 
@@ -68,6 +69,10 @@ export function AdminCardStudio({ onUnauthorized, advancedEditor, onTestGame }: 
   const activeId = useRef<string|null>(null);
   const draftRef = useRef<CardRow|null>(null); draftRef.current=draft;
   const saveTail = useRef<Promise<boolean>>(Promise.resolve(true));
+  const imageUpload = useRef<Promise<boolean> | null>(null);
+  const [isUploadingImage,setIsUploadingImage]=useState(false);
+  const [imagePreview, setImagePreview] = useState<{cardId: string; url: string} | null>(null);
+  useEffect(() => () => { if (imagePreview) URL.revokeObjectURL(imagePreview.url); }, [imagePreview]);
   const confirmed = useRef(new Map<string,CardRow>());
   const [recovery,setRecovery]=useState<LocalCardDraft|null>(null);
   const textRef = useRef<HTMLTextAreaElement>(null);
@@ -102,6 +107,7 @@ export function AdminCardStudio({ onUnauthorized, advancedEditor, onTestGame }: 
     const restore=local&&!cardDraftMatches(local,latest)&&local.baseVersion===latest.version;
     if(local&&cardDraftMatches(local,latest))clearLocalCardDraft(cardDraftStorage(),card.id,local.editId);
     const next=restore?{...latest,...local.values} as CardRow:latest;
+    setImagePreview(null);
     setSelectedId(card.id);setDraft(next);draftRef.current=next;saved.current=latest;setDecision(null);
     setRecovery(local&&!restore&&!cardDraftMatches(local,latest)?local:null);
     setSave(restore?{kind:'error',message:'저장하지 못했던 입력을 복구했어요. 다시 저장해 주세요.'}:{kind:'idle'});setMobileEditing(true);
@@ -117,7 +123,8 @@ export function AdminCardStudio({ onUnauthorized, advancedEditor, onTestGame }: 
     const task=saveTail.current.catch(()=>false).then(async()=>{
       if(activeId.current===next.id)setSave({kind:'saving'});
       try {
-        const {status:_s,version:_v,updatedAt:_u,createdAt:_c,...body}=next as CardRow&{createdAt?:string};
+        // 그림은 별도 저장한다. 늦게 끝난 글 저장이 새 그림이나 업로드 영수증을 덮어쓰지 않는다.
+        const {status:_s,version:_v,updatedAt:_u,createdAt:_c,imageAssetId:_asset,imageUrl:_image,imageUploadToken:_token,...body}=next as CardRow&{createdAt?:string};
         const response=await fetch(`${base}/cards/${encodeURIComponent(next.id)}`,{method:'PATCH',credentials:'include',keepalive:true,headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
         if(response.status===401){onUnauthorized();throw Error('로그인이 만료됐어요. 다시 로그인한 뒤 저장해 주세요.');}
         if(!response.ok){const b=await response.json().catch(()=>({}));throw Error(b.message??'저장하지 못했어요. 값을 확인해 주세요.');}
@@ -138,7 +145,7 @@ export function AdminCardStudio({ onUnauthorized, advancedEditor, onTestGame }: 
   /** Fields typed while a save was in flight stay in the draft. */
   function pendingChanges(current: CardRow, sent: CardRow) {
     const out: Partial<CardRow> = {};
-    for (const key of Object.keys(current)) if (JSON.stringify(current[key]) !== JSON.stringify(sent[key])) (out as Record<string, unknown>)[key] = current[key];
+    for (const key of Object.keys(current)) if (!['id','version','updatedAt','createdAt','imageAssetId','imageUrl','imageUploadToken'].includes(key) && JSON.stringify(current[key]) !== JSON.stringify(sent[key])) (out as Record<string, unknown>)[key] = current[key];
     return out;
   }
 
@@ -154,7 +161,10 @@ export function AdminCardStudio({ onUnauthorized, advancedEditor, onTestGame }: 
   /** The draft waiting for the autosave timer. */
   const pending = useRef<CardRow | null>(null);
   /** Save the waiting draft right away (switching cards, leaving the screen, Ctrl+S). */
-  function flushNow():Promise<boolean> { if(timer.current&&pending.current){const next=pending.current;flush();pending.current=null;return check(next);}return saveTail.current; }
+  function flushNow():Promise<boolean> {
+    const textSave=timer.current&&pending.current?(()=>{const next=pending.current!;flush();pending.current=null;return check(next);})():saveTail.current;
+    return imageUpload.current?Promise.all([textSave,imageUpload.current]).then(results=>results.every(Boolean)):textSave;
+  }
   async function openSection(label:string|null){if(await flushNow())await embedded.go(label);}
   function restoreLocalDraft(){if(!draft||!recovery)return;const next={...draft,...recovery.values}as CardRow;setRecovery(null);setDraft(next);draftRef.current=next;writeLocalCardDraft(cardDraftStorage(),next,saved.current??draft);void check(next);}
   const flushNowRef = useRef(flushNow); flushNowRef.current = flushNow;
@@ -227,25 +237,49 @@ export function AdminCardStudio({ onUnauthorized, advancedEditor, onTestGame }: 
   }
 
   async function uploadImage(file: File) {
-    if (!draft) return;
+    if (!draft || imageUpload.current) return;
     if (!/^image\/(png|jpeg|webp)$/.test(file.type)) { setSave({ kind: "error", message: "PNG, JPG, WEBP 그림만 올릴 수 있어요." }); return; }
+    const cardId=draft.id;
+    const beforeUpload=flushNow();
+    setImagePreview({cardId,url:URL.createObjectURL(file)});
+    setIsUploadingImage(true);
     setSave({ kind: "saving", message: "그림 올리는 중…" });
+    const task=(async()=>{
     try {
+      if(!await beforeUpload) throw new Error('먼저 저장하지 못한 입력을 다시 저장해 주세요.');
       const ask = await fetch(`${base}/cards/images/upload-url`, { method: "POST", credentials: "include", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name: file.name, size: file.size, contentType: file.type }) });
-      if (ask.status === 401) { onUnauthorized(); return; }
-      if (!ask.ok) throw new Error();
+      if (ask.status === 401) { onUnauthorized(); throw new Error('다시 로그인한 뒤 그림을 올려 주세요.'); }
+      if (!ask.ok) throw new Error((await ask.json().catch(()=>({}))).message ?? '업로드를 시작하지 못했어요.');
       const upload = (await ask.json()) as { uploadURL: string; objectPath: string };
       const put = await fetch(upload.uploadURL, { method: "PUT", headers: { "Content-Type": file.type }, body: file });
-      if (!put.ok) throw new Error();
+      if (!put.ok) throw new Error('그림 파일을 업로드하지 못했어요.');
       const done = await fetch(`${base}/cards/images/complete`, { method: "POST", credentials: "include", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ objectPath: upload.objectPath, contentType: file.type }) });
-      if (!done.ok) throw new Error();
+      if (!done.ok) throw new Error((await done.json().catch(()=>({}))).message ?? '그림 업로드를 완료하지 못했어요.');
       const asset = (await done.json()) as { imageAssetId: string; imageUrl: string; imageUploadToken: string };
-      flush();
-      const current=draftRef.current?.id===draft.id?draftRef.current:confirmed.current.get(draft.id)??draft;
-      const next = { ...current, imageAssetId: asset.imageAssetId, imageUrl: asset.imageUrl, imageUploadToken: asset.imageUploadToken } as CardRow;
-      if(activeId.current===next.id)setDraft(next);
-      await check(next);
-    } catch { setSave({ kind: "error", message: "그림을 올리지 못했어요." }); }
+      // 글 저장과 같은 줄에 세워 최신 버전으로 그림만 저장한다.
+      const saveImage=saveTail.current.catch(()=>false).then(async()=>{
+        const before=confirmed.current.get(cardId)??saved.current;
+        if(!before||before.id!==cardId)throw new Error('카드를 다시 연 뒤 그림을 올려 주세요.');
+        const card=await saveAdminCardImage<CardRow>(cardId,before.version,asset.imageAssetId,asset.imageUploadToken,onUnauthorized);
+        confirmed.current.set(card.id,card);
+        if(saved.current?.id===card.id)saved.current=card;
+        setCards(list=>list?.map(c=>c.id===card.id?card:c)??list);
+        setDraft(d=>d?.id===card.id?{...card,...pendingChanges(d,before)}:d);
+        if(activeId.current===card.id)setSave({kind:'saved',message:'그림을 자동 저장했어요'});
+        return true;
+      });
+      // 그림 저장 실패는 표시하고 재시도할 수 있게 하되, 저장된 카드로의 이동까지 계속 막지 않는다.
+      saveTail.current=saveImage.catch(()=>true);
+      return await saveImage;
+    } catch(error) {
+      if(activeId.current===cardId)setSave({ kind: "error", message: '그림 저장 실패: '+(error instanceof Error?error.message:'그림을 올리지 못했어요.')+' 그림 파일을 다시 선택해 주세요.' });
+      return false;
+    }
+    })();
+    imageUpload.current=task;
+    await task;
+    if(imageUpload.current===task)imageUpload.current=null;
+    setIsUploadingImage(false);
   }
 
   async function duplicateCard() {
@@ -280,6 +314,7 @@ export function AdminCardStudio({ onUnauthorized, advancedEditor, onTestGame }: 
 
   async function deleteCard() {
     if (!draft || busy) return;
+    if(!(await flushNow()))return;
     if (!(await adminConfirm(`"${draft.name}" 카드를 지울까요?\n지운 카드는 되살릴 수 없어요. 잠깐 숨기려면 "미공개"나 "비활성"을 쓰세요.`))) return;
     flush(); setBusy(true);await saveTail.current;
     try {
@@ -388,7 +423,7 @@ export function AdminCardStudio({ onUnauthorized, advancedEditor, onTestGame }: 
         <ul>
           {filtered.map((c) => (
             <li key={c.id}>
-              <button type="button" aria-current={c.id === selectedId || undefined} onClick={() => { if (c.id === selectedId) return; if (advanced) void embedded.go(null, () => select(c)); else select(c); }}>
+              <button type="button" aria-current={c.id === selectedId || undefined} onClick={() => { if (c.id === selectedId) { setMobileEditing(true); return; } if (advanced) void embedded.go(null, () => select(c)); else void select(c); }}>
                 <span className="kst-thumb" style={c.imageUrl ? { backgroundImage: `url(${c.imageUrl})` } : undefined} />
                 <span className="kst-row-main"><b>{c.name}</b><small>{c.cardType === "WRESTLER" ? `${c.cost} · ${c.attack}/${c.health}` : `기술 · ${c.cost}`}{c.isToken ? " · 토큰" : ""}</small></span>
                 {audit?.[c.id] && (audit[c.id]!.status === "missing" || audit[c.id]!.status === "review") && <span className="kst-audit" data-audit={audit[c.id]!.status} title={audit[c.id]!.reason}>{audit[c.id]!.status === "missing" ? "⚠" : "?"}</span>}
@@ -415,8 +450,8 @@ export function AdminCardStudio({ onUnauthorized, advancedEditor, onTestGame }: 
           {!advanced && <div className="kst-body">
             <div className="kst-preview">
               <CardRenderer name={draft.name || "카드 이름"} cardType={draft.cardType} cost={draft.cost} attack={draft.attack} health={draft.health}
-                rulesText={draft.text || "효과 없음"} imageUrl={draft.imageUrl} rarity={draft.rarity as never} size="detail" className="w-full" imageDisplaySettings={draft as never} />
-              <label className="kst-image">그림 바꾸기<input type="file" accept="image/png,image/jpeg,image/webp" onChange={(e) => { const f = e.target.files?.[0]; if (f) void uploadImage(f); e.target.value = ""; }} /></label>
+                rulesText={draft.text || "효과 없음"} imageUrl={imagePreview?.cardId===draft.id?imagePreview.url:draft.imageUrl} rarity={draft.rarity as never} size="detail" className="w-full" imageDisplaySettings={draft as never} />
+              <label className="kst-image">{isUploadingImage?'그림 저장 중…':'그림 바꾸기'}<input type="file" disabled={isUploadingImage} accept="image/png,image/jpeg,image/webp" onChange={(e) => { const f = e.target.files?.[0]; if (f) void uploadImage(f); e.target.value = ""; }} /></label>
               <div className="kst-tools">
                 {onTestGame && <button type="button" onClick={async()=>{if(await flushNow())onTestGame(draft.id);}}>테스트 게임</button>}
                 <button type="button" disabled={busy} onClick={() => void duplicateCard()}>복제</button>

@@ -195,6 +195,7 @@ export function AdminCardManager({
   const [imageUrl, setImageUrl] = useState<string | null>(null);
   const [imageUploadToken, setImageUploadToken] = useState<string | null>(null);
   const [localPreviewUrl, setLocalPreviewUrl] = useState<string | null>(null);
+  useEffect(()=>()=>{if(localPreviewUrl?.startsWith('blob:'))URL.revokeObjectURL(localPreviewUrl);},[localPreviewUrl]);
   const [imageUploadError,setImageUploadError]=useState("");
   const [imageSaveMessage,setImageSaveMessage]=useState('');
   const selectedImageFile=useRef<File|null>(null);
@@ -515,7 +516,7 @@ export function AdminCardManager({
         setEditingCard(card);
         setCards(list=>list.map(current=>current.id===card.id?card:current));
         setImageUploadToken(null);
-        clearLocalPreview();
+        // 저장 주소가 준비되기 전에도 방금 고른 그림을 계속 보여 준다. 닫거나 교체할 때 해제한다.
         selectedImageFile.current=null;
         setImageSaveMessage('이미지를 자동 저장했습니다. 다른 편집 내용은 유지됩니다.');
       }else setImageSaveMessage('이미지를 업로드했습니다. 새 카드를 저장하면 적용됩니다.');
