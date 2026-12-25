@@ -2681,10 +2681,14 @@ function applyEffectInternal(
     if (effect.action === 'REGISTER_LISTENER') {
       const listener = effect.values?.listener;
       if (!listener) throw new Error('REGISTER_LISTENER requires a listener definition.');
+      // 손패로 돌아갔다가 같은 인스턴스로 다시 나온 경우 이전 필드 체류의 반응은 끝난다.
+      // 같은 등장 중 여러 반응을 등록하는 것은 그대로 허용한다.
+      const entryIndex=state.events.reduce((last,event,index)=>event.type==='ENTER_FIELD'&&event.cardInstanceId===sourceCard.instanceId?index:last,-1);
+      const currentListeners=(state.pendingRuleListeners??[]).filter(registered=>registered.sourceInstanceId!==sourceCard.instanceId||registered.registeredEventIndex>=entryIndex);
       return {
         ...state,
         pendingRuleListeners: [
-          ...(state.pendingRuleListeners ?? []),
+          ...currentListeners,
           {
             id: `${sourceCard.instanceId}:listener:${state.events.length}:${(state.pendingRuleListeners ?? []).length}`,
             playerId,

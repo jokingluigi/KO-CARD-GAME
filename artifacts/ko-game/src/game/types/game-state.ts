@@ -97,6 +97,8 @@ export interface GameState {
   gameId: string;
   /** Seed used by deterministic random effect resolution. */
   randomSeed?: number;
+  /** 확률 판정의 순서. 실패한 판정도 소비하며 경기 기록 재검증 시 함께 복원한다. */
+  randomEffectSequence?: number;
   /** Complete effect catalog; STANDARD random filters public non-token cards. */
   cardPool?: CardDefinition[];
   /** Match-time public catalog, serialized so replacements survive reconnects. */
