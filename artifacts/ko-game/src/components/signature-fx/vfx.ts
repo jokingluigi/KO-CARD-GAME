@@ -65,7 +65,7 @@ type P = Spec & { age: number; vx: number; vy: number; rot: number; seed: number
 const FEEL: Record<string, readonly [number, number, number]> = {
   smoke: [.35, 0, 1], dust: [.35, 0, .9], plume: [.35, 0, 1], blast: [.9, 0, .7], fog: [1, 0, .5], puff: [.8, 0, .5], orb: [.5, 0, .3], rubble: [0, 0, .8],
   fire: [1, 1, 0], aura: [1, .9, 0], tornado: [.7, .8, 0], boom: [.6, 1, 0], burst: [.6, 1, 0], airburst: [.5, 1, 0], splash: [.5, .8, 0], ring: [.7, .9, 0], halo: [.4, .9, 0], swirl: [.5, .8, 0],
-  glow: [.5, .3, 0], spike: [.35, .8, 0], shock: [.35, .9, 0], swing: [.25, 1, 0], claw: [.3, 1, 0], thunder: [.8, 1.2, 0], bolt: [2.8, 1.2, 0], foam: [.3, .5, 0], eyes: [.35, 1, 0], pillar: [.5, 1, 0], rain: [0, .8, 0],
+  glow: [.5, .3, 0], spot: [0, 0, 0], spike: [.35, .8, 0], shock: [.35, .9, 0], swing: [.25, 1, 0], claw: [.3, 1, 0], thunder: [.8, 1.2, 0], bolt: [2.8, 1.2, 0], foam: [.3, .5, 0], eyes: [.35, 1, 0], pillar: [.5, 1, 0], rain: [0, .8, 0],
 };
 /** 장면마다 물건이 도는 그림은 이어 붙이면 겹쳐 보인다 → 그대로 넘긴다 */
 const NO_BLEND = new Set(['coin', 'card', 'page', 'flag', 'bone', 'confetti', 'feather', 'shards', 'glass', 'rubble', 'ink', 'foam', 'spark']);
@@ -286,7 +286,7 @@ export class Stage {
     const dw = size * (p.sx ?? 1);
     let dh = size * ((image.naturalHeight / info.rows) / (image.naturalWidth / info.cols)) * (p.sy ?? 1), rot = p.rot;
     if (p.stretch) { dh *= 1 + Math.hypot(p.vx, p.vy) * p.stretch; rot = Math.atan2(p.vy, p.vx) + Math.PI / 2; }
-    gpuSprite(this.layer, { image, x: p.x, y: p.y, w: dw / 2, h: dh / 2, rot, flat: p.flat ?? 1, alpha: cel ? fadeK * Math.min(1, (p.alpha ?? 1) * (info.blend === 'add' ? (family === 'ring' ? 1.1 : 1.5) : cel === 4 ? (family === 'dust' ? .34 : .66) : 1.35)) : family === 'glow' ? alpha * .55 : alpha, cel, fade: cel ? fade / Math.max(.001, fadeK) : 1,
+    gpuSprite(this.layer, { image, x: p.x, y: p.y, w: dw / 2, h: dh / 2, rot, flat: p.flat ?? 1, alpha: cel ? fadeK * Math.min(1, (p.alpha ?? 1) * (info.blend === 'add' ? (p.sheet === 'ring-pale' ? .6 : family === 'ring' ? 1.1 : 1.5) : cel === 4 ? (family === 'dust' ? .34 : .66) : 1.35)) : family === 'glow' ? alpha * .55 : alpha, cel, fade: cel ? fade / Math.max(.001, fadeK) : 1,
       pal: family === 'bolt' && p.sheet === 'bolt-pale' ? 'steel' : TONE[p.sheet.slice(p.sheet.indexOf('-') + 1)] ?? TONE[p.sheet.slice(p.sheet.lastIndexOf('-') + 1)] ?? 'pale', add: info.blend === 'add', seed: p.seed, a: cell(f0),
       detail: feel[0], glow: cel ? (info.blend === 'add' ? (p.sheet === 'ring-pale' ? .42 : p.sheet === 'ring-blood' || p.sheet === 'ring-violet' ? 2 : GAIN[family] ?? 1) * ((GAIN[family] ?? 0) > 1.2 && DIM.has(p.sheet.slice(p.sheet.lastIndexOf('-') + 1)) ? 1.6 : 1) : 1) : feel[1], lit: feel[2] });
     return true;

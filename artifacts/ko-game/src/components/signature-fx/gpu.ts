@@ -108,7 +108,7 @@ if(uCel>.5){
  float w=clamp(fwidth(sh)*.8,.004,.09);
  float body=smoothstep(th-w,th+w,sh);float inkT=th*(uCel>1.5&&uCel<2.5?.68:.5);float ink=smoothstep(inkT-w,inkT+w,sh)*(uCel>2.5&&!cloud?0.:1.);
  vec3 col;
- if(uAdd>.5){float k=(sh-th)/(1.-th),kw=w*1.4;float up=.5-v.y*.5;
+ if(uAdd>.5){float k=(sh-th)/max(.06,mix(min(1.,M.z),1.,uFade*uFade)-th),kw=w*1.4;float up=.5-v.y*.5;
   col=mix(c2,c2*1.35,up);col=mix(col,mix(c1*.86,c1*1.12,up),smoothstep(.15-kw,.15+kw,k));col=mix(col,c0,smoothstep(.48-kw,.48+kw,k));col=mix(col,vec3(1.,.99,.95),smoothstep(.8-kw,.8+kw,k));
   // 외곽선 바로 안쪽의 밝은 테두리(손그림의 반사광)
   col+=c1*.5*smoothstep(.055,.02,abs(k-.035))*smoothstep(.0,.5,up);}
