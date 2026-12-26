@@ -65,19 +65,22 @@ type P = Spec & { age: number; vx: number; vy: number; rot: number; seed: number
 const FEEL: Record<string, readonly [number, number, number]> = {
   smoke: [.35, 0, 1], dust: [.35, 0, .9], plume: [.35, 0, 1], blast: [.9, 0, .7], fog: [1, 0, .5], puff: [.8, 0, .5], orb: [.5, 0, .3], rubble: [0, 0, .8],
   fire: [1, 1, 0], aura: [1, .9, 0], tornado: [.7, .8, 0], boom: [.6, 1, 0], burst: [.6, 1, 0], airburst: [.5, 1, 0], splash: [.5, .8, 0], ring: [.7, .9, 0], halo: [.4, .9, 0], swirl: [.5, .8, 0],
-  glow: [.5, .3, 0], spike: [.35, .8, 0], shock: [.35, .9, 0], swing: [.25, 1, 0], claw: [.3, 1, 0], thunder: [.25, 1.2, 0], bolt: [.25, 1.2, 0], foam: [.3, .5, 0], eyes: [.35, 1, 0], pillar: [.5, 1, 0], rain: [0, .8, 0],
+  glow: [.5, .3, 0], spike: [.35, .8, 0], shock: [.35, .9, 0], swing: [.25, 1, 0], claw: [.3, 1, 0], thunder: [.8, 1.2, 0], bolt: [2.8, 1.2, 0], foam: [.3, .5, 0], eyes: [.35, 1, 0], pillar: [.5, 1, 0], rain: [0, .8, 0],
 };
 /** 장면마다 물건이 도는 그림은 이어 붙이면 겹쳐 보인다 → 그대로 넘긴다 */
 const NO_BLEND = new Set(['coin', 'card', 'page', 'flag', 'bone', 'confetti', 'feather', 'shards', 'glass', 'rubble', 'ink', 'foam', 'spark']);
 /** 만화풍으로 그릴 그림(카드 그림이 검은 외곽선 + 딱 나뉜 색이라 거기에 맞춘다). 물건 그림은 이미 그림체가 있어 그대로 */
 const CEL: Record<string, 1 | 2 | 3 | 4> = {
   smoke: 4, dust: 4, plume: 4, fog: 4, blast: 1, puff: 4, fire: 1, aura: 1, tornado: 1, boom: 1, burst: 2, airburst: 2, splash: 1, ring: 1, halo: 2, spike: 1, spikes: 1,
-  shock: 2, swing: 2, claw: 2, thunder: 2, bolt: 2, flare: 2, star: 2, spark: 2, twinkle: 2, swirl: 2, foam: 1, eyes: 1, streak: 2, circle: 3, rune: 3, glyph: 3, reticle: 3, pillar: 2, radial: 2, flash: 2,
+  shock: 2, swing: 2, claw: 2, thunder: 2, bolt: 2, flare: 2, star: 2, spark: 2, twinkle: 2, swirl: 2, foam: 1, eyes: 1, streak: 2, circle: 3, rune: 3, glyph: 3, reticle: 3, radial: 2, flash: 2,
 };
 const TONE: Record<string, PalName> = { blood: 'blood', crimson: 'crimson', ember: 'ember', gold: 'gold', green: 'green', mint: 'mint', neon: 'neon', pale: 'pale', steel: 'steel', violet: 'violet', cyan: 'cyan', ice: 'ice', pink: 'neon', white: 'pale' };
 /** 원래 어둡게 칠해진 그림은 밝기를 끌어올려야 면이 살아난다 */
-const GAIN: Record<string, number> = { aura: 2.1, burst: 2.6, tornado: 2.2, boom: 1.8, splash: 1.9, ring: .72, airburst: 1.3, eyes: .62, bolt: .8, thunder: .9, shock: .75, flare: .72, swirl: .74, halo: 1.3, radial: 1.4 };
+const GAIN: Record<string, number> = { aura: 2.1, burst: 2.6, tornado: 2.2, boom: 1.8, splash: 1.9, ring: .56, airburst: 1.3, eyes: .82, claw: .6, bolt: .8, thunder: .9, shock: .75, flare: .84, swirl: .74, halo: 1.3, radial: 1.4 };
 const DIM = new Set(['blood', 'violet', 'steel']);
+/** 연기·먼지 그림 → 만화식 뭉게구름(gpu.ts puff). 위치·크기·움직임은 원래 그대로 */
+const PUFF: Record<string, PalName> = { 'smoke-char': 'sChar', 'smoke-ink': 'sInk', 'smoke-blood': 'sBlood', 'smoke-violet': 'sViolet', 'smoke-green': 'sGreen', 'smoke-steel': 'sSteel', 'fog-violet': 'sViolet', 'puff-violet': 'sViolet',
+  'dust-ring': 'sChar', 'dust-pale': 'sPale', 'plume-blood': 'sBlood', 'plume-ember': 'sEmber', 'plume-violet': 'sViolet' };
 /** 손그림 애니메이션처럼 초당 14장면으로 */
 const STEP = 1000 / 14;
 const familyOf = (sheet: SheetKey) => sheet.slice(0, sheet.indexOf('-'));
@@ -112,6 +115,7 @@ export class Stage {
   /** 카드 뒤 층이면 'under' */
   private layer: Layer = 'over';
   private gpu = false;
+  private full: [number, number] = [1, 1];
   get busy() { return this.list.length > 0 || this.emitters.size > 0; }
 
   /** parent가 있으면 그 안 맨 아래(날아오는 카드 뒤), 없으면 화면 맨 위 층 z */
@@ -133,12 +137,13 @@ export class Stage {
     c.className = 'ko-sig-vfx';
     c.setAttribute('aria-hidden', 'true');
     Object.assign(c.style, { position: 'fixed', left: `${left}px`, top: `${top}px`, width: `${right - left}px`, height: `${bottom - top}px`, pointerEvents: 'none', zIndex: String(opts.z ?? 300) });
-    c.width = Math.max(1, right - left);
-    c.height = Math.max(1, bottom - top);
+    // 그래픽 칩으로 그릴 때는 이 캔버스를 쓰지 않는다 → 1칸짜리로 두고 숨긴다(예전엔 매 프레임 지우고 합치는 비용이 있었다)
+    this.full = [Math.max(1, right - left), Math.max(1, bottom - top)];
+    this.gpu = gpuReady();
+    if (this.gpu) { c.width = c.height = 1; c.style.display = 'none'; } else [c.width, c.height] = this.full;
     if (opts.parent?.isConnected) opts.parent.prepend(c); else fxRoot().appendChild(c);
     this.canvas = c;
     this.ctx = c.getContext('2d');
-    this.gpu = gpuReady();
     if (opts.layer) this.layer = opts.layer;
     if (opts.parent?.isConnected && this.gpu) { this.layer = 'under'; gpuUnderTo(opts.parent); }
     else if (opts.z === 237 && this.gpu) { this.layer = 'under'; gpuUnderTo(null); }
@@ -187,11 +192,10 @@ export class Stage {
     const g = this.ctx;
     if (!g) return;
     // 도중에 그래픽 칩 방식을 끄면(너무 느린 기기) 그 순간부터 예전 그림으로 이어 그린다
-    if (this.gpu && !gpuReady()) this.gpu = false;
+    if (this.gpu && !gpuReady()) { this.gpu = false; [this.canvas.width, this.canvas.height] = this.full; this.canvas.style.display = ''; }
     const frozen = performance.now() < this.frozenUntil;
     const w = this.canvas.width, h = this.canvas.height;
-    g.setTransform(1, 0, 0, 1, 0, 0);
-    g.clearRect(0, 0, w, h);
+    if (!this.gpu) { g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, w, h); }
     const k = this.dpr;
     const fadeK = this.fadeMs ? Math.max(0, 1 - (performance.now() - this.fadeFrom) / this.fadeMs) : 1;
     if (this.fadeMs && fadeK <= 0) { this.destroy(); return; }
@@ -261,6 +265,13 @@ export class Stage {
       return true;
     }
     if (!p.sheet) return true;
+    const puff = PUFF[p.sheet];
+    if (puff) {
+      const flat = (p.sy ?? 1) < .75 ? 1 : 0, w = size * (p.sx ?? 1) * (p.sheet.startsWith('smoke') || p.sheet.startsWith('fog') ? .46 : .42);
+      // 원래 옅은 그림이라 카드를 가리지 않게 원래 투명도를 존중한다
+      gpuDraw(this.layer, { kind: 'puff', x: p.x, y: p.y, w, h: w * (flat ? .62 : 1), rot: flat ? 0 : p.rot * .35, t, alpha: fadeK * Math.min(.92, (p.alpha ?? 1) * .95) * Math.min(1, t / .06), pal: puff, seed: p.seed, p: [flat, 0, 0, 0] });
+      return true;
+    }
     const image = images.get(p.sheet);
     if (!image?.complete || !image.naturalWidth) return true;
     // 자리·크기·회전 계산은 예전 그리기(step)와 똑같다
@@ -273,9 +284,9 @@ export class Stage {
     const dw = size * (p.sx ?? 1);
     let dh = size * ((image.naturalHeight / info.rows) / (image.naturalWidth / info.cols)) * (p.sy ?? 1), rot = p.rot;
     if (p.stretch) { dh *= 1 + Math.hypot(p.vx, p.vy) * p.stretch; rot = Math.atan2(p.vy, p.vx) + Math.PI / 2; }
-    gpuSprite(this.layer, { image, x: p.x, y: p.y, w: dw / 2, h: dh / 2, rot, flat: p.flat ?? 1, alpha: cel ? fadeK * Math.min(1, (p.alpha ?? 1) * (info.blend === 'add' ? 1.5 : cel === 4 ? (family === 'dust' ? .42 : .68) : 1.35)) : family === 'glow' ? alpha * .55 : alpha, cel, fade: cel ? fade / Math.max(.001, fadeK) : 1,
+    gpuSprite(this.layer, { image, x: p.x, y: p.y, w: dw / 2, h: dh / 2, rot, flat: p.flat ?? 1, alpha: cel ? fadeK * Math.min(1, (p.alpha ?? 1) * (info.blend === 'add' ? (family === 'ring' ? 1.1 : 1.5) : cel === 4 ? (family === 'dust' ? .34 : .66) : 1.35)) : family === 'glow' ? alpha * .55 : alpha, cel, fade: cel ? fade / Math.max(.001, fadeK) : 1,
       pal: family === 'bolt' && p.sheet === 'bolt-pale' ? 'steel' : TONE[p.sheet.slice(p.sheet.indexOf('-') + 1)] ?? TONE[p.sheet.slice(p.sheet.lastIndexOf('-') + 1)] ?? 'pale', add: info.blend === 'add', seed: p.seed, a: cell(f0), b: cell(f1), mix,
-      detail: feel[0], glow: cel ? (info.blend === 'add' ? (GAIN[family] ?? 1) * ((GAIN[family] ?? 0) > 1.2 && DIM.has(p.sheet.slice(p.sheet.lastIndexOf('-') + 1)) ? 1.6 : 1) : 1) : feel[1], lit: feel[2] });
+      detail: feel[0], glow: cel ? (info.blend === 'add' ? (p.sheet === 'ring-pale' ? .42 : p.sheet === 'ring-blood' || p.sheet === 'ring-violet' ? 2 : GAIN[family] ?? 1) * ((GAIN[family] ?? 0) > 1.2 && DIM.has(p.sheet.slice(p.sheet.lastIndexOf('-') + 1)) ? 1.6 : 1) : 1) : feel[1], lit: feel[2] });
     return true;
   }
 

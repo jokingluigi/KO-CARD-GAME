@@ -14,7 +14,9 @@ export function toneOf(sheets: readonly SheetKey[]): PalName {
   return s ? TONES[s.slice(s.lastIndexOf('-') + 1)] : 'pale';
 }
 export function finish(stage: Stage, scene: Scene, tone: PalName, x: number, y: number, V: number, k: number, quiet = false) {
-  stage.spawn({ gl: 'light', pal: tone, x, y, size: V * 3 * k, life: 520, alpha: quiet ? .14 : .22, fadeIn: .03, fadeOut: .2 });
+  stage.spawn({ gl: 'light', pal: tone, x, y, size: V * 3 * k, life: 520, alpha: quiet ? .2 : .34, fadeIn: .03, fadeOut: .2 });
+  // 큰 한 방에는 만화 집중선이 아주 잠깐(0.2초) 꽂힌다. 가운데(카드)는 비워 가리지 않는다
+  if (!quiet && k >= 1) { const R = Math.hypot(window.innerWidth, window.innerHeight) * 1.05; stage.spawn({ gl: 'focus', pal: tone, x, y, size: R, gh: 1, life: 230, p: [V * .95 / (R / 2), .92, 0, 0], fadeIn: .001, fadeOut: .55 }); }
   const n = Math.round((quiet ? 7 : 18) * (scene.low ? .4 : 1));
   for (let i = 0; i < n; i++) {
     const a = rand(0, 6.283), v = rand(.2, .85) * V / 100;

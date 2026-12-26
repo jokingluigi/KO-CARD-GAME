@@ -781,13 +781,13 @@ const platinum: Signature = {
 };
 
 export const LEGENDS: Record<string, Signature> = {
-  '네브라, 어둠의 천사': nebra,
-  '카르자엘, 파괴의 천사': karzael,
-  '블랙 마카롱(로마니 마피아)': macaron,
-  '루나 MK.사일런스': luna,
-  '퍼플레인': purplerain,
-  '레인보우 라이더': rider,
-  '플래티넘 구슬마스터': platinum,
+  '네브라, 어둠의 천사': { ...nebra, slam: { settle: nebraSettle, tone: 'violet' } },
+  '카르자엘, 파괴의 천사': { ...karzael, slam: { settle: karzaelSettle, tone: 'ember' } },
+  '블랙 마카롱(로마니 마피아)': { ...macaron, slam: { settle: macaronSettle, tone: 'gold' } },
+  '루나 MK.사일런스': { ...luna, slam: { settle: lunaSettle, tone: 'cyan' } },
+  '퍼플레인': { ...purplerain, slam: { settle: purpleSettle, tone: 'violet' } },
+  '레인보우 라이더': { ...rider, slam: { settle: riderSettle, tone: 'neon' } },
+  '플래티넘 구슬마스터': { ...platinum, slam: { settle: platinumSettle, tone: 'steel' } },
 };
 export const LEGEND_SHEETS: Record<string, readonly SheetKey[]> = {
   '네브라, 어둠의 천사': NEBRA_SHEETS,

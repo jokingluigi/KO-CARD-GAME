@@ -77,8 +77,8 @@ def save(key: str, im: Image.Image, cols=1, rows=1, frames=None, blend='normal',
     if ONLY and key not in ONLY:
         return
     w, h = im.size
-    # HD=2(2026-12-26): 같은 그림을 두 배 크기로. 8x8 플립북은 메모리 때문에 그대로 둔다(그리는 쪽이 장면 사이를 이어 준다)
-    if HD > 1 and rows < 8 and not key.startswith(('smoke', 'dust', 'plume', 'glow', 'fog')):
+    # HD=2(2026-12-26): 한 장짜리 그림만 두 배 크기로. 여러 장면 그림은 폰 메모리 때문에 그대로(그리는 쪽이 매끈하게 확대한다)
+    if HD > 1 and cols * rows == 1 and not key.startswith(('smoke', 'dust', 'plume', 'glow', 'fog')):
         max_side = max_side * HD
     s = min(1.0, max_side / max(w, h))
     if s < 1:

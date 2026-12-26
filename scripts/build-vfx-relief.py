@@ -57,7 +57,7 @@ def relief(rgb, a, depth, gloss, dark):
 for key, (depth, gloss, dark, up) in SHAPES.items():
     m = man[key]
     im = Image.open(SRC / m['file']).convert('RGBA')
-    if up > 1:
+    if up > 1 and max(im.width // m['cols'], im.height // m['rows']) <= 128:
         im = im.resize((im.width * up, im.height * up), Image.LANCZOS)
     A = np.asarray(im).astype(np.float32) / 255
     if key in TINT:
@@ -96,6 +96,30 @@ if len(sys.argv) > 3:
     Image.fromarray(sq, 'RGBA').resize((256, 256), Image.LANCZOS).save(OUT / 'gift-box.webp', quality=90, method=6)
     man['gift-box'] = {'file': 'gift-box.webp', 'cols': 1, 'rows': 1, 'frames': 1, 'blend': 'normal'}
     print('gift', w, h)
+
+# 핏빛 마법진: 예전 그림은 가장자리 점 네 개가 뭉툭한 타원으로 보였다 → 같은 구성(두 겹 원 + 네 방향 원 + 글자)을 또렷한 선으로 다시 그림
+def magic_circle(S=1024):
+    im = np.zeros((S, S), np.uint8); c = (S // 2, S // 2); AA = cv2.LINE_AA; R = S * .44
+    for rad, w in ((R, 9), (R * .93, 4), (R * .72, 7), (R * .3, 5)):
+        cv2.circle(im, c, int(rad), 255, w, AA)
+    for off in (0, 45):
+        pts = np.array([[c[0] + R * .72 * np.cos(np.radians(off + a)), c[1] + R * .72 * np.sin(np.radians(off + a))] for a in (0, 90, 180, 270)], np.int32)
+        cv2.polylines(im, [pts], True, 255, 5, AA)
+    g = np.random.default_rng(5)
+    for i in range(28):
+        a = 2 * np.pi * i / 28; base = np.array([np.cos(a), np.sin(a)]); side = np.array([-base[1], base[0]])
+        P = [np.array(c) + base * R * (.825 + g.uniform(-.055, .055)) + side * R * g.uniform(-.045, .045) for _ in range(4)]
+        for p, q in zip(P, P[1:]):
+            cv2.line(im, tuple(p.astype(int)), tuple(q.astype(int)), 230, 6, AA)
+    for a in (0, 90, 180, 270):
+        p = (int(c[0] + R * .965 * np.cos(np.radians(a))), int(c[1] + R * .965 * np.sin(np.radians(a))))
+        cv2.circle(im, p, int(R * .115), 0, -1, AA); cv2.circle(im, p, int(R * .115), 255, 7, AA); cv2.circle(im, p, int(R * .04), 255, -1, AA)
+    return cv2.resize(im, (512, 512), interpolation=cv2.INTER_AREA)
+m = magic_circle().astype(np.float32) / 255
+glow = cv2.GaussianBlur(m, (0, 0), 5) * .5
+k = np.clip(m + glow, 0, 1)
+rgb = np.array([190, 22, 26]) * (1 - m[..., None]) + np.array([236, 84, 64]) * m[..., None]
+Image.fromarray(np.dstack([rgb, k * 255]).astype(np.uint8), 'RGBA').save(OUT / 'circle-crimson.webp', quality=90, method=6)
 
 # 썰매 방울: '띵' 하는 한 음이 아니라, 작은 방울 여럿이 엇갈려 '찰랑' 흔들리는 짧은 소리(순수 합성)
 sr = 44100; rng = np.random.default_rng(12); N = int(sr * .42); y = np.zeros(N)

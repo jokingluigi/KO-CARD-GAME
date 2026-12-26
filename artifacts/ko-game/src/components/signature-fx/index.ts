@@ -9,6 +9,7 @@ import { BELMORT_SHEETS } from './belmort';
 import { LEGEND_SHEETS } from './legends';
 import { LEGEND2_SHEETS } from './legends2';
 import { warmSignatureGpu } from './gpu';
+import { finish as finishHit } from './looks';
 import { finisherBooms, FINISHERS } from './finishers';
 import { startFinisherPrelude, startPrelude, PRELUDE_SHEETS } from './preludes2';
 import { preloadSheets, type SheetKey } from './vfx';
@@ -149,6 +150,8 @@ export function startSignature(options: {
     // 착지하면 날아온 카드 층이 곧 투명해진다 → 카드 뒤에 깔았던 어둠·망토를 화면 층으로 옮겨 마저 보인다.
     scene.rescue();
     entrance.land?.({ ...ctx, landing: 0 });
+    const slam = entrance.slam;
+    if (slam) scene.later(() => { const b = options.slot, stage = scene.vfx('slam', b); finishHit(stage, scene, slam.tone, b.left + b.width / 2, b.top + b.height / 2, b.width, 1.3); stage.close(); }, slam.settle(ctx));
     window.setTimeout(() => { if (!released && !scene.cleared && (!posted || (hitAt ?? 0) > performance.now())) window.addEventListener('pointerdown', skip, true); }, 120);
     if (sourced()) { post(); return; }
     onSignatureEffects(id, () => { if (sourced()) post(); });
