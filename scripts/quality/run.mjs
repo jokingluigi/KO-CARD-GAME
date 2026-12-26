@@ -80,6 +80,7 @@ try {
   );
   const tests = [
     "artifacts/api-server/src/lib/card-effect-audit.test.ts",
+    "artifacts/api-server/src/lib/named-card-references.test.ts",
     "artifacts/ko-game/src/game/cards/card-resolution.test.ts",
     "artifacts/ko-game/src/game/engine/garam-20261220.test.ts",
     "artifacts/ko-game/src/audio/audio-manager.test.ts",
@@ -104,6 +105,7 @@ try {
     "artifacts/ko-game/src/lib/startup-client.test.ts",
     "artifacts/ko-game/src/lib/admin-navigation.test.ts",
     "artifacts/ko-game/src/game/engine/latest-effects-20261218.test.ts",
+    "artifacts/ko-game/src/game/engine/christmas-effects-20261225.test.ts",
     "artifacts/ko-game/src/game/engine/field-scope-20261216.test.ts",
     "artifacts/ko-game/src/game/engine/disabled-generation-20261213.test.ts",
     "artifacts/ko-game/src/game/engine/reported-effects-20261203.test.ts",

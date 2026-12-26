@@ -1,3 +1,4 @@
+import {applyChristmasEffect} from './christmas-effects';
 import {applyDecember16Effect} from './december16-effects';
 import {hasCardTag,matchesCardTagFilter} from '../cards/tags';
 import {hasVacantBoardSlot} from './board-capacity';
@@ -18,6 +19,7 @@ import { addCardsToHand } from "./hand-addition";
 import { createDeterministicRandom } from "../random/random";
 import { currentChampionAbility } from "../champions/types";
 export type BalanceOperation =
+  | "CHANCE_EFFECTS" | "CHRISTMAS_GIFT" | "CHRISTMAS_HANDS"
   | "ERASE_OTHER_WRESTLERS" | "GENERATE_REMAINING_GOLD_COST" | "DESTROY_HAND_UPCOST" | "EMERGENCY_SUPPLIES" | "MARK_DUEL"
   | "BUFF_TAG_ATTACK_PAIR"
   | "DRAW_HIGHEST_RARITY"
@@ -198,6 +200,7 @@ export function applyBalanceEffect(
 ): GameState | null {
   const c = effect.values?.balance;
   if (!c) return null;
+  const christmas=applyChristmasEffect(state,playerId,source,effect,context,run);if(christmas!==null)return christmas;
   const december16=applyDecember16Effect(state,playerId,source,effect,ids,context,run);if(december16!==null)return december16;
   const latest=applyDecember10Effect(state,playerId,source,effect,ids,context,run);if(latest!==null)return latest;
   const owner = state.players.find((p) => p.id === playerId);

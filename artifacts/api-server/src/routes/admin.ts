@@ -2966,7 +2966,7 @@ router.get("/cards/:id/test", async (request, response): Promise<void> => {
   }
   const allCards = await db.select().from(cardsTable);
   const requiredIds = new Set([card.id]);
-  expandNamedCardReferences(allCards, requiredIds);
+  expandNamedCardReferences(allCards, requiredIds, { includeDisabledForAdminTest: true });
   // These entrance effects need real catalog targets in their isolated admin test.
   if (["오젠", "도금구슬마스터"].includes(card.name.replace(/\s+/gu, ""))) {
     for (const candidate of allCards) if (candidate.status === "PUBLISHED") requiredIds.add(candidate.id);
@@ -3044,6 +3044,12 @@ router.patch("/cards/:id", async (request, response): Promise<void> => {
     response.status(404).json({ message: "카드를 찾을 수 없습니다." });
     return;
   }
+  // 글 자동 저장은 그림을 전송하지 않는다. 생략을 이미지 제거로 해석하면
+  // 업로드 직후 도착한 글 저장이 새 그림을 지워 버린다. 명시한 null만 제거한다.
+  if (!Object.hasOwn(request.body, 'imageAssetId')) {
+    input.imageAssetId = existing.imageAssetId;
+    input.imageUrl = existing.imageUrl;
+  }
   if (
     input.imageAssetId &&
     input.imageAssetId !== existing.imageAssetId &&
@@ -3063,6 +3069,8 @@ router.patch("/cards/:id", async (request, response): Promise<void> => {
   const {
     imageUploadToken: _imageUploadToken,
     entranceAudioUploadToken: _entranceAudioUploadToken,
+    imageAssetId: _imageAssetId,
+    imageUrl: _imageUrl,
     ...cardValues
   } = input;
 
@@ -3070,6 +3078,7 @@ router.patch("/cards/:id", async (request, response): Promise<void> => {
     .update(cardsTable)
     .set({
       ...cardValues,
+      ...(Object.hasOwn(request.body, 'imageAssetId') ? {imageAssetId:input.imageAssetId,imageUrl:input.imageUrl} : {}),
       ...(createAwakeningCards().find(definition => definition.id === id) ? {
         cardType: 'WRESTLER', rarity: 'CHAMPION', isToken: true, isChampionToken: true, isStarterGrant: false,
         effectConfig: { ...cardValues.effectConfig, ...createAwakeningCards().find(definition => definition.id === id)!.effectConfig },

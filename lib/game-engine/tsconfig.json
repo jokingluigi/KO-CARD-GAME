@@ -14,6 +14,7 @@
   },
   "include": [
     "src",
+    "../../artifacts/ko-game/src/game/cards/reviewed-admin-content-20261225.ts",
     "../../artifacts/ko-game/src/game/cards/reviewed-admin-content-20261218.ts",
     "../../artifacts/ko-game/src/game/cards/reviewed-admin-content-20261220.ts",
     "../../artifacts/ko-game/src/game/cards/reviewed-admin-content-20261216.ts",

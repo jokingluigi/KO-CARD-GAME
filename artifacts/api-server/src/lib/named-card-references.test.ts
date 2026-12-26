@@ -56,3 +56,23 @@ test('quoted full names add exact draft dependencies recursively, without suffix
  ];const ids=new Set(['spell']);expandNamedCardReferences(cards,ids);assert.deepEqual([...ids].sort(),['breath','hunter','spell']);
  cards[0].text="'검증 헌터 에델바이스(본모습)'을 소환합니다. '없는 헌터'를 소환합니다.";const unknown=new Set(['spell']);expandNamedCardReferences(cards,unknown);assert.deepEqual([...unknown],['spell']);
 });
+
+test('관리자 테스트만 비활성 원본과 연결 카드의 의존성을 재귀적으로 읽고 상태는 보존한다', () => {
+ const cards = [
+  {id:'tree',name:'전설의 크리스마스 트리',status:'DISABLED',effectConfig:{},text:"내 손패에 비용이 0인 '선물 상자' 3장을 추가합니다."},
+  {id:'gift',name:'선물 상자',status:'DISABLED',effectConfig:{},text:"'석탄'을 추가합니다."},
+  {id:'coal',name:'석탄',status:'DISABLED',effectConfig:{},text:'넌 나쁜 아이구나!'},
+  {id:'unrelated',name:'다른 비활성 카드',status:'DISABLED',effectConfig:{},text:''},
+ ];
+ const before = structuredClone(cards);
+ const normal = new Set(['tree']);
+ expandNamedCardReferences(cards, normal);
+ assert.deepEqual([...normal], ['tree']);
+ const admin = new Set(['tree']);
+ expandNamedCardReferences(cards, admin, {includeDisabledForAdminTest:true});
+ assert.deepEqual([...admin].sort(), ['coal','gift','tree']);
+ assert.deepEqual(cards, before);
+ const publishedSource = new Set(['tree']);
+ expandNamedCardReferences([{...cards[0]!,status:'PUBLISHED'},...cards.slice(1)], publishedSource);
+ assert.deepEqual([...publishedSource], ['tree']);
+});
