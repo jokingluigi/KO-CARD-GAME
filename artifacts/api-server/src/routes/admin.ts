@@ -2966,7 +2966,7 @@ router.get("/cards/:id/test", async (request, response): Promise<void> => {
   }
   const allCards = await db.select().from(cardsTable);
   const requiredIds = new Set([card.id]);
-  expandNamedCardReferences(allCards, requiredIds);
+  expandNamedCardReferences(allCards, requiredIds, { includeDisabledForAdminTest: true });
   // These entrance effects need real catalog targets in their isolated admin test.
   if (["오젠", "도금구슬마스터"].includes(card.name.replace(/\s+/gu, ""))) {
     for (const candidate of allCards) if (candidate.status === "PUBLISHED") requiredIds.add(candidate.id);

@@ -6,7 +6,10 @@ export function expandNamedCardReferences<T extends {
   effectConfig: unknown;
   effectId?: string | null;
   text?: string;
-}>(cards: readonly T[], requiredIds: Set<string>): void {
+}>(cards: readonly T[], requiredIds: Set<string>, options: {
+  /** 관리자 메모리 내 테스트에서만 비활성 카드의 명시된 연결 대상을 읽는다. */
+  includeDisabledForAdminTest?: boolean;
+} = {}): void {
   const byId = new Map(cards.map((card) => [card.id, card]));
   const visit = (value: unknown, names: Set<string>, ids: Set<string>): void => {
     if (Array.isArray(value)) { value.forEach((entry) => visit(entry, names, ids)); return; }
@@ -20,14 +23,14 @@ export function expandNamedCardReferences<T extends {
     Object.values(object).forEach((entry) => visit(entry, names, ids));
   };
   const visited = new Set<string>();
-  const eligible = cards.filter((card) => card.status !== 'DISABLED');
+  const eligible = cards.filter((card) => options.includeDisabledForAdminTest || card.status !== 'DISABLED');
   for (;;) {
     const pending = [...requiredIds].filter((id) => !visited.has(id));
     if (!pending.length) break;
     for (const id of pending) {
       visited.add(id);
       const source = byId.get(id);
-      if (!source || source.status === 'DISABLED') continue;
+      if (!source || (!options.includeDisabledForAdminTest && source.status === 'DISABLED')) continue;
       const names = new Set<string>();
       const ids = new Set<string>();
       visit(source.effectConfig, names, ids);
