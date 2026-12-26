@@ -1112,6 +1112,20 @@
   "frames": 1,
   "blend": "add"
  },
+ "eyes-crimson": {
+  "file": "eyes-crimson.webp",
+  "cols": 1,
+  "rows": 1,
+  "frames": 1,
+  "blend": "add"
+ },
+ "claw-crimson": {
+  "file": "claw-crimson.webp",
+  "cols": 1,
+  "rows": 1,
+  "frames": 1,
+  "blend": "add"
+ },
  "heart-pink": {
   "file": "heart-pink.webp",
   "cols": 1,
@@ -1142,20 +1156,6 @@
  },
  "glyph-green": {
   "file": "glyph-green.webp",
-  "cols": 1,
-  "rows": 1,
-  "frames": 1,
-  "blend": "add"
- },
- "eyes-crimson": {
-  "file": "eyes-crimson.webp",
-  "cols": 1,
-  "rows": 1,
-  "frames": 1,
-  "blend": "add"
- },
- "claw-crimson": {
-  "file": "claw-crimson.webp",
   "cols": 1,
   "rows": 1,
   "frames": 1,

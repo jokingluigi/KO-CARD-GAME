@@ -4,8 +4,6 @@ import { crackShapes, damageSplashPath, impactBurstProfile, type ImpactBurstProf
 import './impact-burst.css';
 import { viewportHeight, viewportWidth } from "../lib/viewport-size";
 import { fxRoot } from '../lib/fx-root';
-import { gpuReady } from './signature-fx/gpu';
-import { combatFinish } from './signature-fx/looks';
 
 /**
  * Slam effects are fire-and-forget DOM layers on document.body: the dust and the
@@ -54,9 +52,6 @@ export function spawnImpactBurst({ x, y, dx, dy, damage, finisher = false, reduc
   const canvas = document.createElement('canvas');
   canvas.className = 'ko-impact-burst__particles';
   root.appendChild(canvas);
-  // 원래 번쩍임·고리 위에, 그래픽 칩이 되면 주황 빛 번짐과 가는 불티를 더한다(2026-12-26)
-  const gpu = gpuReady();
-  const stopGpu = gpu ? combatFinish(x, y, travel, profile.flashSize, ({ LIGHT: 1, NORMAL: 2, HEAVY: 3, MASSIVE: 4, FINISHER: 4 } as const)[profile.tier], readCombatPreferences().quality === 'LOW') : null;
   root.appendChild(Object.assign(document.createElement('div'), { className: 'ko-impact-burst__flash' }));
   root.appendChild(Object.assign(document.createElement('div'), { className: 'ko-impact-burst__ring' }));
 
@@ -245,7 +240,7 @@ export function spawnImpactBurst({ x, y, dx, dy, damage, finisher = false, reduc
   frame = requestAnimationFrame(draw);
   // Safety net if animation frames stop (background tab).
   window.setTimeout(finish, profile.life + 400);
-  return () => { stopGpu?.(); finish(); };
+  return finish;
 }
 
 /** Fiery orange damage splash with the number, slammed onto the struck card. */

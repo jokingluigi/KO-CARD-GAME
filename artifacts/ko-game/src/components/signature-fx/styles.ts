@@ -1,6 +1,5 @@
 import { groundCrack, radial } from './legends';
 import { rand, type Scene, SFX, SYN, VENDOR } from './kit';
-import { finish, toneOf } from './looks';
 import type { SheetKey, Spec, Stage } from './vfx';
 
 /**
@@ -23,16 +22,30 @@ export type Style = {
   flash: string;
 };
 
+/**
+ * 여러 카드가 같이 쓰던 재료는 정말 그 카드다운 경우에만 남긴다(2026-12-26).
+ * 별 모양 섬광이 49가지 중 44가지, 불티가 28가지에 깔려 있어 색만 다른 같은 폭발로 보였다.
+ */
+const FITS: Record<'flare' | 'twinkle' | 'ring' | 'sparks' | 'swing', ReadonlySet<string>> = {
+  flare: new Set(['gun', 'punch', 'shades', 'bolt']),
+  twinkle: new Set(['moon', 'cards', 'coins', 'star', 'shades']),
+  ring: new Set(['roar', 'punch', 'wave']),
+  swing: new Set(['moon', 'sword', 'hunt', 'gale', 'scythe', 'rage', 'argent', 'wave']),
+  sparks: new Set(['claw', 'gun', 'gear', 'joker', 'argent']),
+};
+let current = '';
+const fits = (kind: keyof typeof FITS) => !current || FITS[kind].has(current);
+
 const n = (scene: Scene, hi: number, lo: number) => (scene.low ? lo : hi);
 const burstSparks = (stage: Stage, scene: Scene, P: P, sheet: SheetKey, count: number, sp: number, extra: Partial<Spec> = {}) =>
-  radial(stage, n(scene, count, Math.ceil(count / 2)), (a) => ({ sheet, x: P.x, y: P.y, size: rand(10, 16), vx: Math.cos(a) * rand(sp * .6, sp), vy: Math.sin(a) * rand(sp * .6, sp) - .08, ay: .0009, drag: .003, stretch: 2, life: rand(450, 750), alpha: 1, fadeIn: .01, fadeOut: .5, ...extra }));
+  fits('sparks') && radial(stage, n(scene, count, Math.ceil(count / 2)), (a) => ({ sheet, x: P.x, y: P.y, size: rand(10, 16), vx: Math.cos(a) * rand(sp * .6, sp), vy: Math.sin(a) * rand(sp * .6, sp) - .08, ay: .0009, drag: .003, stretch: 2, life: rand(450, 750), alpha: 1, fadeIn: .01, fadeOut: .5, ...extra }));
 const ring = (stage: Stage, sheet: SheetKey, P: P, V: number, k: number, a0: number, a1: number, life: number, alpha: number, extra: Partial<Spec> = {}) =>
-  stage.spawn({ sheet, x: P.x, y: P.y, size: V * a0 * k, size1: V * a1 * k, life, alpha, frame: 'life', ...extra });
+  fits('ring') && stage.spawn({ sheet, x: P.x, y: P.y, size: V * a0 * k, size1: V * a1 * k, life, alpha, frame: 'life', ...extra });
 /** 베기 궤적 한 번(플립북). rot = 기울기 */
 const swing = (stage: Stage, sheet: SheetKey, P: P, V: number, k: number, rot: number, delay = 0, alpha = 1, life = 300) =>
-  stage.spawn({ sheet, x: P.x, y: P.y, size: V * 2.2 * k, rot, life, delay, alpha, frame: 'life', fadeIn: .01, fadeOut: .3 });
+  fits('swing') && stage.spawn({ sheet, x: P.x, y: P.y, size: V * 2.2 * k, rot, life, delay, alpha, frame: 'life', fadeIn: .01, fadeOut: .3 });
 const flare = (stage: Stage, sheet: SheetKey, P: P, V: number, k: number, s0 = .6, s1 = 2.2, life = 260, alpha = 1, delay = 0) =>
-  stage.spawn({ sheet, x: P.x, y: P.y, size: V * s0 * k, size1: V * s1 * k, rot: rand(0, 6.28), life, delay, alpha, fadeIn: .01, fadeOut: .45, ease: 'out' });
+  fits(sheet.startsWith('twinkle') ? 'twinkle' : 'flare') && stage.spawn({ sheet, x: P.x, y: P.y, size: V * s0 * k, size1: V * s1 * k, rot: rand(0, 6.28), life, delay, alpha, fadeIn: .01, fadeOut: .45, ease: 'out' });
 const dust = (stage: Stage, P: P, V: number, k: number, sheet: SheetKey = 'dust-ring') =>
   stage.spawn({ sheet, x: P.x, y: P.y + V * .55, size: V * 1.1 * k, size1: V * 2.4 * k, sy: .4, life: 700, alpha: .7, frame: 'life', ease: 'out' });
 const sfx = (scene: Scene, quiet: boolean | undefined, url: string, vol: number, pitch?: number) => { if (!quiet) scene.sound(url, vol, 0, 7, pitch); };
@@ -298,14 +311,13 @@ const S0 = {
   },
   /** 피 스타 세븐: 커다란 별 계급장이 '쾅' 찍히고, 작은 별 일곱 개가 둘러 퍼짐 */
   star: {
-    sheets: ['star-gold', 'flare-gold', 'twinkle-gold', 'halo-rays-gold'],
+    sheets: ['star-gold', 'flare-gold', 'twinkle-gold'],
     flash: '255,236,190',
     proj: { sheet: 'star-gold', size: .4, trail: 'twinkle-gold', spin: .02, trailSize: .14 },
     sigil: { sheet: 'star-gold', size: 1.1, alpha: .35, vrot: .0008 },
     hit: (stage, scene, P, V, k, quiet) => {
       stage.spawn({ sheet: 'star-gold', x: P.x, y: P.y, size: V * 2.4 * k, size1: V * 1.1 * k, life: 160, alpha: 1, fadeIn: .2, fadeOut: 1, ease: 'out' });
       stage.spawn({ sheet: 'star-gold', x: P.x, y: P.y, size: V * 1.1 * k, size1: V * 1.3 * k, life: 600, delay: 150, alpha: 1, fadeIn: .01, fadeOut: .5 });
-      stage.spawn({ sheet: 'halo-rays-gold', x: P.x, y: P.y, size: V * 1 * k, size1: V * 2.6 * k, vrot: .003, life: 560, delay: 150, alpha: .8, fadeIn: .01, fadeOut: .5, ease: 'out' });
       flare(stage, 'flare-gold', P, V, k, .5, 2.2, 260, 1, 150);
       for (let i = 0; i < 7; i++) { const a = -Math.PI / 2 + (i / 7) * Math.PI * 2; stage.spawn({ sheet: 'star-gold', x: P.x, y: P.y, size: V * .26 * k, vx: Math.cos(a) * .35 * k, vy: Math.sin(a) * .35 * k, drag: .005, vrot: .02, life: 760, delay: 150, alpha: 1, fadeIn: .01, fadeOut: .5 }); }
       sfx(scene, quiet, SYN('crowd-stomp-clap.mp3'), 40);
@@ -328,13 +340,14 @@ const S0 = {
   },
   /** 나토마토(에스페란사): 루차도르 내려찍기 — 집중선 + 별 폭죽 + 링 바닥 먼지 */
   lucha: {
-    sheets: ['speedlines', 'star-gold', 'flare-gold', 'spark-rainbow', 'dust-pale', 'twinkle-gold'],
+    sheets: ['speedlines', 'star-gold', 'confetti', 'spark-rainbow', 'dust-pale'],
     flash: '255,236,190',
     proj: { sheet: 'star-gold', size: .38, trail: 'spark-rainbow', spin: .03 },
     sigil: { sheet: 'speedlines', size: 2.2, alpha: .16, vrot: -.0006 },
     hit: (stage, scene, P, V, k, quiet) => {
       stage.spawn({ sheet: 'speedlines', x: P.x, y: P.y, size: V * 2.6 * k, size1: V * 3.8 * k, life: 420, alpha: .6, fadeIn: .01, fadeOut: .5 });
-      flare(stage, 'flare-gold', P, V, k, .6, 2.6, 280);
+      // 멕시코 축제 색종이가 양옆 폭죽 통에서 '팡' 솟았다가 팔랑팔랑 떨어짐
+      for (const side of [-1, 1]) for (let i = 0; i < n(scene, 13, 7); i++) stage.spawn({ sheet: 'confetti', frame: [0, 1, 4, 5][Math.floor(rand(0, 4))], x: P.x + side * V * .7, y: P.y + V * .6, size: V * rand(.11, .18) * k, vx: -side * rand(-.12, .3) * k, vy: -rand(.45, .95) * k, ay: .0011, drag: .0022, rot: rand(0, 6.28), vrot: rand(-.012, .012), life: rand(900, 1300), alpha: 1, fadeIn: .01, fadeOut: .3 });
       stage.spawn({ sheet: 'dust-pale', x: P.x, y: P.y + V * .55, size: V * 1.2 * k, size1: V * 3 * k, sy: .4, life: 760, alpha: .6, frame: 'life', ease: 'out' });
       radial(stage, n(scene, 10, 5), (a) => ({ sheet: 'star-gold', x: P.x, y: P.y, size: V * rand(.14, .22) * k, vx: Math.cos(a) * .45 * k, vy: Math.sin(a) * .45 * k - .1, ay: .0008, drag: .003, vrot: .02, life: rand(650, 900), alpha: 1, fadeIn: .01, fadeOut: .5 }));
       burstSparks(stage, scene, P, 'spark-rainbow', 16, .8 * k, { frame: Math.floor(rand(0, 6)) });
@@ -421,13 +434,14 @@ const S0 = {
   },
   /** 위마리(각성): 금빛 빗줄기가 쏟아지고 후광이 열림 */
   rain: {
-    sheets: ['pillar-gold', 'halo-rays-gold', 'bubble-gold', 'twinkle-gold', 'flare-gold', 'foam-gold'],
+    sheets: ['pillar-gold', 'bubble-gold', 'twinkle-gold', 'flare-gold', 'foam-gold'],
     flash: '255,240,210',
     proj: { sheet: 'twinkle-gold', size: .6, trail: 'bubble-gold', spin: .02, trailSize: .1 },
-    sigil: { sheet: 'halo-rays-gold', size: 1.5, alpha: .3, vrot: -.0008, dy: -.35 },
+    sigil: { sheet: 'bubble-gold', size: .9, alpha: .3, dy: -.35 },
     hit: (stage, scene, P, V, k, quiet) => {
       for (let i = 0; i < n(scene, 10, 5); i++) { const x = P.x + rand(-1, 1) * V * k, w = rand(10, 16), len = V * rand(.6, 1.1); stage.spawn({ sheet: 'pillar-gold', x, y: P.y - V * 1.4, size: w, sy: len / (w * 4), vy: 1.1, life: 300, delay: i * 25, alpha: .9, fadeIn: .05, fadeOut: .3, ease: 'linear' }); }
-      stage.spawn({ sheet: 'halo-rays-gold', x: P.x, y: P.y, size: V * 1 * k, size1: V * 3.4 * k, vrot: -.003, life: 700, delay: 200, alpha: 1, fadeIn: .01, fadeOut: .5, ease: 'out' });
+      // 떨어진 술이 왕관 모양으로 튀어 오름
+      for (let i = 0; i < 5; i++) stage.spawn({ sheet: 'foam-gold', frame: i % 4, x: P.x + (i - 2) * V * .36 * k, y: P.y + V * (.32 - Math.abs(i - 2) * -.03), size: V * .5 * k, size1: V * 1.25 * k, vy: -.07, rot: (i - 2) * .3, life: 620, delay: 190 + i * 22, alpha: .95, fadeIn: .02, fadeOut: .55, ease: 'out' });
       stage.spawn({ sheet: 'foam-gold', frame: 2, x: P.x, y: P.y + V * .3, size: V * 1.6 * k, life: 500, delay: 200, alpha: .8, fadeIn: .02, fadeOut: .6 });
       for (let i = 0; i < n(scene, 14, 7); i++) stage.spawn({ sheet: 'bubble-gold', x: P.x + rand(-.7, .7) * V * k, y: P.y + rand(0, .5) * V, size: V * rand(.07, .15) * k, vy: -rand(.1, .25), life: rand(700, 1000), delay: 200 + rand(0, 200), alpha: 1, fadeIn: .05, fadeOut: .5 });
       flare(stage, 'flare-gold', P, V, k, .7, 2.8, 300, 1, 200);
@@ -436,10 +450,12 @@ const S0 = {
   },
   /** 보디가드: 선글라스 반짝(짧게) */
   shades: {
-    sheets: ['twinkle-pale', 'flare-pale', 'dust-ring'],
+    sheets: ['twinkle-pale', 'flare-pale', 'dust-ring', 'smoke-ink'],
     flash: '240,236,226',
     proj: { sheet: 'twinkle-pale', size: .5, trail: 'spark-gold', spin: .02 },
     hit: (stage, scene, P, V, k, quiet) => {
+      // 먹빛 연기가 양옆으로 '스윽' 갈라지고, 그 사이에서 선글라스가 한 번 번뜩임
+      for (let i = 0; i < n(scene, 10, 6); i++) { const side = i % 2 ? 1 : -1; stage.spawn({ sheet: 'smoke-ink', x: P.x + side * V * .15, y: P.y + rand(-.6, .6) * V, size: V * .8 * k, size1: V * 1.5 * k, vx: side * rand(.16, .34) * k, drag: .003, rot: rand(0, 6.28), life: rand(700, 950), alpha: .85, fadeIn: .02, fadeOut: .6, ease: 'out' }); }
       flare(stage, 'flare-pale', P, V, k, .3, 1.4, 200, .9);
       flare(stage, 'twinkle-pale', { x: P.x + V * .12, y: P.y - V * .3 }, V, k, .2, .9, 360);
       dust(stage, P, V, k * .8);
@@ -628,15 +644,15 @@ const S0 = {
   },
   /** 룬스달라이트 군주 루나: 바닥에서 금빛 결정 기둥이 솟고 금빛 번개 */
   runestone: {
-    sheets: ['crystal-gold', 'spikes-gold', 'bolt-gold', 'flare-gold', 'spark-gold', 'halo-rays-gold'],
+    sheets: ['crystal-gold', 'spikes-gold', 'bolt-gold', 'flare-gold', 'spark-gold'],
     flash: '255,240,200',
     proj: { sheet: 'crystal-gold', size: .36, trail: 'spark-gold', spin: .03 },
     sigil: { sheet: 'crystal-gold', size: 1.2, alpha: .4, vrot: .0006 },
     hit: (stage, scene, P, V, k, quiet) => {
-      for (let i = 0; i < n(scene, 9, 5); i++) { const a = -Math.PI / 2 + (i - 4) * .3; stage.spawn({ sheet: 'crystal-gold', x: P.x + Math.cos(a) * V * .7 * k, y: P.y + V * .35 + Math.sin(a) * V * .1, size: V * rand(.5, .8) * k, size1: V * rand(.7, 1) * k, rot: (i - 4) * .14, vy: -.06, life: 700, delay: i * 25, alpha: 1, fadeIn: .05, fadeOut: .5, ease: 'out' }); }
+      // 결정 기둥 다섯 개가 키를 달리해 부채꼴로 솟음(겹쳐서 덩어리로 보이지 않게 벌려 세움)
+      for (let i = 0; i < 5; i++) { const d = i - 2; stage.spawn({ sheet: 'crystal-gold', x: P.x + d * V * .42 * k, y: P.y + V * (.3 + Math.abs(d) * .1), size: V * .2 * k, size1: V * (.62 - Math.abs(d) * .12) * k, rot: d * .2, vy: -.05, life: 720, delay: [60, 25, 0, 40, 80][i], alpha: .95, fadeIn: .04, fadeOut: .5, ease: 'out' }); }
       stage.spawn({ sheet: 'spikes-gold', x: P.x, y: P.y + V * .1, size: V * 1.2 * k, size1: V * 1.6 * k, life: 560, alpha: 1, fadeIn: .05, fadeOut: .5, ease: 'out' });
       for (let i = 0; i < 2; i++) stage.spawn({ sheet: 'bolt-gold', x: P.x + (i ? .25 : -.25) * V, y: P.y - V * 1.1 * k, size: V * .4 * k, sy: V * 3 * k / (V * .4 * k * 4), sx: i ? -1 : 1, life: 180, delay: 120 + i * 60, alpha: 1, fadeIn: .01, fadeOut: .5 });
-      stage.spawn({ sheet: 'halo-rays-gold', x: P.x, y: P.y, size: V * .8 * k, size1: V * 2.6 * k, vrot: .004, life: 600, delay: 100, alpha: .8, fadeIn: .01, fadeOut: .5, ease: 'out' });
       flare(stage, 'flare-gold', P, V, k, .6, 2.4, 280, 1, 100);
       burstSparks(stage, scene, P, 'spark-gold', 16, .8 * k);
       sfx(scene, quiet, VENDOR('kenney/interface/glass_001.wav'), 52, .7);
@@ -692,12 +708,13 @@ const S0 = {
   },
   /** 아르겐튬 발테리우스: 은빛 결정 기둥이 둘러서고 은빛 후광 + 붉은 망토 베기 */
   argent: {
-    sheets: ['crystal-silver', 'swing-crimson', 'flare-pale', 'ring-steel', 'spark-steel', 'halo-rays-gold'],
+    sheets: ['crystal-silver', 'swing-crimson', 'flare-pale', 'ring-steel', 'spark-steel'],
     flash: '240,244,250',
     proj: { sheet: 'crystal-silver', size: .36, trail: 'spark-steel', spin: .03 },
     sigil: { sheet: 'crystal-silver', size: 1.2, alpha: .4, vrot: .0005 },
     hit: (stage, scene, P, V, k, quiet) => {
-      for (let i = 0; i < n(scene, 6, 4); i++) { const a = i / 6 * Math.PI * 2; stage.spawn({ sheet: 'crystal-silver', x: P.x + Math.cos(a) * V * .8 * k, y: P.y + V * .2 + Math.sin(a) * V * .3 * k, size: V * .55 * k, size1: V * .8 * k, life: 800, delay: i * 30, alpha: 1, fadeIn: .05, fadeOut: .5, ease: 'out' }); }
+      // 은빛 결정 여섯 개가 카드 둘레에 크기를 달리해 비스듬히 꽂힘(카드를 덮지 않게 바깥으로)
+      for (let i = 0; i < n(scene, 6, 4); i++) { const d = i - 2.5; stage.spawn({ sheet: 'crystal-silver', x: P.x + d * V * .5 * k, y: P.y + V * (.62 - Math.abs(d) * .08) * k, size: V * .2 * k, size1: V * [.34, .5, .3, .38, .56, .3][i] * k, rot: d * .2, life: 800, delay: Math.abs(d) * 45, alpha: .95, fadeIn: .04, fadeOut: .5, ease: 'out' }); }
       swing(stage, 'swing-crimson', P, V, k * 1.3, Math.PI / 2 + .3, 60, .85);
       ring(stage, 'ring-steel', { x: P.x, y: P.y + V * .45 }, V, k, 1, 2.8, 700, .85, { flat: .34 });
       flare(stage, 'flare-pale', P, V, k, .6, 2.4, 280);
@@ -816,10 +833,10 @@ const S0 = {
   },
 } satisfies Record<string, Style>;
 export type StyleName = keyof typeof S0;
-/** 원래 모양 + 가벼운 마감(looks.ts): 등장 '쾅'·효과 '쾅'·피니셔가 모두 여기를 지난다 */
+/** 카드마다 자기 상징으로만 터진다. 이름표(current)는 아래 공통 도구가 '이 카드에 어울리는가'를 가리는 데 쓴다 */
 export const STYLES = Object.fromEntries(Object.entries(S0).map(([name, raw]) => {
-  const style: Style = raw, tone = toneOf([style.proj.trail, ...style.sheets]);
-  const hit: HitFx = (stage, scene, P, V, k, quiet) => { if (k >= .6) finish(stage, scene, tone, P.x, P.y, V, k, quiet); style.hit(stage, scene, P, V, k, quiet); };
+  const style: Style = raw;
+  const hit: HitFx = (...args) => { current = name; try { style.hit(...args); } finally { current = ''; } };
   return [name, { ...style, hit }];
 })) as Record<StyleName, Style>;
 export const styleSheets = (s: StyleName): SheetKey[] => [...STYLES[s].sheets, STYLES[s].proj.sheet, STYLES[s].proj.trail, ...(STYLES[s].sigil ? [STYLES[s].sigil!.sheet] : [])];

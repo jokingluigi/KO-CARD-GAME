@@ -43,7 +43,7 @@
   width: calc(var(--ib-flash-size) * .62);
   height: calc(var(--ib-flash-size) * .62);
   margin: calc(var(--ib-flash-size) * -.31) 0 0 calc(var(--ib-flash-size) * -.31);
-  background: radial-gradient(circle, #fff 0 22%, #ffe9bf 42%, #ffc27a 68%, #f59a3c 100%);
+  background: #fff6e4;
   clip-path: polygon(50% 0, 58% 36%, 86% 10%, 66% 43%, 100% 50%, 66% 57%, 88% 88%, 58% 64%, 50% 100%, 42% 64%, 12% 90%, 34% 57%, 0 50%, 34% 43%, 14% 12%, 42% 36%);
   animation: ko-ib-flash 150ms cubic-bezier(.1, .9, .3, 1) both;
 }
@@ -51,7 +51,7 @@
   content: "";
   position: absolute;
   inset: 22%;
-  background: radial-gradient(circle, #fff 0 18%, #ffd591 45%, #f2a24a 80%);
+  background: #f2a24a;
   clip-path: inherit;
 }
 @keyframes ko-ib-flash {

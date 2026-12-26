@@ -615,14 +615,20 @@ save('glass-shard', additive_from_alpha(glass, [(0, (0, 0, 0)), (0.5, (150, 200,
 cry = load(f'{E}/01_NextSoft01/Texture/Crystal001.png')
 cl = np.asarray(cry).astype(np.float32); lum_c = cl[..., :3].mean(axis=2) / 255
 def crystal(col_lo, col_hi):
+    # 면마다 밝기 차이를 크게(원본은 거의 흰색이라 겹치면 한 덩어리로 보임) + 왼쪽은 빛, 오른쪽·아래는 그늘
+    global lum_c
+    h, w = lum_c.shape; yy, xx = np.mgrid[0:h, 0:w]
+    v = np.clip((lum_c - .35) / .6, 0, 1) ** 1.7
+    side = np.clip(1.12 - .62 * (xx / w) - .3 * (yy / h), .25, 1.1)
+    t = np.clip(v * side, 0, 1)
     a = np.zeros((*lum_c.shape, 4), np.float32)
-    for ch in range(3): a[..., ch] = col_lo[ch] + (col_hi[ch] - col_lo[ch]) * lum_c
+    for ch in range(3): a[..., ch] = col_lo[ch] + (col_hi[ch] - col_lo[ch]) * t
     a[..., 3] = cl[..., 3]
-    return Image.fromarray(np.clip(a, 0, 255).astype(np.uint8), 'RGBA').resize((64, 128), Image.LANCZOS)
-save('crystal-ice', crystal((40, 90, 140), (235, 250, 255)), blend='normal', max_side=128)
-save('crystal-gold', crystal((110, 70, 20), (255, 236, 170)), blend='normal', max_side=128)
-save('crystal-violet', crystal((40, 14, 70), (220, 190, 255)), blend='normal', max_side=128)
-save('crystal-silver', crystal((60, 64, 72), (240, 244, 250)), blend='normal', max_side=128)
+    return Image.fromarray(np.clip(a, 0, 255).astype(np.uint8), 'RGBA').resize((128, 256), Image.LANCZOS)
+save('crystal-ice', crystal((40, 90, 140), (235, 250, 255)), blend='normal', max_side=256)
+save('crystal-gold', crystal((110, 70, 20), (255, 236, 170)), blend='normal', max_side=256)
+save('crystal-violet', crystal((40, 14, 70), (220, 190, 255)), blend='normal', max_side=256)
+save('crystal-silver', crystal((60, 64, 72), (240, 244, 250)), blend='normal', max_side=256)
 ic = load(f'{E}/01_NextSoft01/Texture/Icicle002.png')
 save('spikes-gold', additive_from_alpha(ic, [(0, (0, 0, 0)), (0.5, GOLD), (1, WARM_WHITE)]), blend='add', max_side=128)
 save('spikes-ice', additive_from_alpha(ic, [(0, (0, 0, 0)), (0.5, ICE), (1, ICE_HI)]), blend='add', max_side=128)

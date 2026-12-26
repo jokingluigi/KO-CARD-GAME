@@ -155,7 +155,6 @@ CHAMPION['마왕 벨모르트(강림)'] = {
     strike(k, 'thunder-blood', k.pre(300), k.h.x, '190,14,18', .34, 66);
     k.every(60, () => k.wide().spawn({ sheet: 'feather-dark', frame: any4(), x: k.h.x + rand(-2, 2) * k.W, y: k.h.y + k.H, size: k.W * rand(.14, .24), vy: -rand(.2, .4), rot: rand(0, 6.28), vrot: rand(-.008, .008), life: 900, alpha: .95, fadeIn: .1, fadeOut: .35, ease: 'linear' }), 150);
     k.every(110, () => k.stage.spawn({ sheet: 'smoke-blood', x: k.s.x + rand(-1, 1) * k.W, y: k.s.y + k.H * .2, size: k.W * .7, size1: k.W * 1.4, vy: -.05, rot: rand(0, 6.28), life: 800, alpha: .5, fadeIn: .2, fadeOut: .5 }));
-    k.scene.later(() => k.wide().spawn({ sheet: 'eyes-crimson', x: k.h.x, y: k.h.y - k.H * .62, size: k.W * 1.6, life: k.L - k.pre(620), alpha: 1, fadeIn: .2, fadeOut: .2 }), k.pre(620));
     k.scene.sound(SYN('tension-drums.wav'), 46, k.pre(1000), 7, .8);
   },
 };
@@ -172,7 +171,6 @@ CHAMPION['헌터 에델바이스(본모습)'] = {
     k.scene.sound(SFX('champion-glass-shatter.wav'), 60, t, 7); ctx.shake(7, k.h.x, k.h.y, t); screenFlash(k.scene, t, '255,60,50', .3, 110);
     k.every(45, () => k.wide().spawn({ sheet: 'fire-crimson', x: k.h.x + rand(-1.5, 1.5) * k.W, y: k.h.y + k.H * .75, size: k.W * rand(.5, .9), vy: -rand(.2, .36), life: 520, alpha: .95, fadeIn: .1, fadeOut: .4 }), t + 40);
     k.every(120, () => k.wide().spawn({ sheet: 'bone-ivory', frame: any4(), x: k.h.x + rand(-1.3, 1.3) * k.W, y: k.h.y + k.H * .7, size: k.W * .28, vy: -.45, ay: .0009, vrot: rand(-.015, .015), life: 700, alpha: 1, fadeIn: .05, fadeOut: .3, ease: 'linear' }), t + 60);
-    k.scene.later(() => k.wide().spawn({ sheet: 'eyes-crimson', x: k.h.x, y: k.h.y - k.H * .64, size: k.W * 1.5, life: k.L - t - 80, alpha: 1, fadeIn: .15, fadeOut: .2 }), t + 80);
     k.scene.sound(VENDOR('fx-sfx/fire-launch.mp3'), 56, t + 60, 7, .7);
   },
 };
@@ -301,12 +299,12 @@ const FIN_BAR = (ctx: SigCtx, inner: string, outer: string, depth = .86) => mood
 
 // 대폭주 — 사슬이 팽팽히 당겨지다 끊어진다
 FINISHER['대폭주'] = {
-  ms: 780, sheets: ['chain-steel', 'eyes-crimson', 'spark-crimson'],
+  ms: 780, sheets: ['chain-steel', 'spark-crimson'],
   run: (ctx, k) => {
     FIN_BAR(ctx, '34,2,6,.45', '4,0,0,.97', .92);
     for (const [y, r] of [[-.4, .22], [.05, -.16], [.45, .12]] as const) k.wide().spawn({ sheet: 'chain-steel', x: k.h.x, y: k.h.y + y * k.H, size: Math.min(window.innerWidth, k.W * 3), rot: r, life: k.pre(200), alpha: .6, fadeIn: .15, fadeOut: .04 });
     [700, 480, 320].forEach((b, i) => { k.scene.sound(VENDOR('hs-mixes/heartbeat.wav'), 58 + i * 8, k.pre(b), 7, .8 + i * .15); ctx.shake(2 + i * 2, k.h.x, k.h.y, k.pre(b)); });
-    k.scene.later(() => { for (let i = 0; i < (k.scene.low ? 10 : 22); i++) k.wide().spawn({ sheet: 'spark-crimson', x: k.h.x + rand(-1.4, 1.4) * k.W, y: k.h.y + rand(-.4, .4) * k.H, size: 14, vx: rand(-.6, .6), vy: rand(-.5, .3), ay: .001, stretch: 2, life: 460, alpha: 1, fadeIn: .02, fadeOut: .5 }); k.wide().spawn({ sheet: 'eyes-crimson', x: k.h.x, y: k.h.y, size: k.W * 1.9, life: 300, alpha: 1, fadeIn: .08, fadeOut: .4 }); }, k.pre(200));
+    k.scene.later(() => { for (let i = 0; i < (k.scene.low ? 10 : 22); i++) k.wide().spawn({ sheet: 'spark-crimson', x: k.h.x + rand(-1.4, 1.4) * k.W, y: k.h.y + rand(-.4, .4) * k.H, size: 14, vx: rand(-.6, .6), vy: rand(-.5, .3), ay: .001, stretch: 2, life: 460, alpha: 1, fadeIn: .02, fadeOut: .5 }); }, k.pre(200));
     k.scene.sound(SFX('impact-heavy.wav'), 64, k.pre(200), 7, 1.3); k.scene.sound(VENDOR('kenney/impact/impact_metal_medium_000.ogg'), 64, k.pre(200), 7, .7);
   },
 };

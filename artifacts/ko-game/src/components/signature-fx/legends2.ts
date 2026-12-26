@@ -160,12 +160,14 @@ export function trail(scene: Scene, stage: Stage, A: P, B: P, ms: number, sheet:
     scene.later(() => stage.spawn({ sheet, x, y, size, vy: .03, life: 380, alpha: .9, fadeIn: .05, fadeOut: .5 }), start + ms * p);
   }
 }
+/** 바닥 먼지는 정말 무겁게 떨어지는 카드에만 */
+const HEAVY: ReadonlySet<StyleName> = new Set<StyleName>(['roar', 'bolt', 'lucha', 'wolf', 'runestone', 'gear']);
 /** 자리 잡는 '쾅'(공통 부분은 무게감만: 멈칫·흔들림·소리·바닥 먼지). 보이는 폭발은 카드마다 다른 모양(styles.ts) */
 function settleImpact(ctx: SigCtx, stage: Stage, g: Geo, style: StyleName, S: number, power: 1 | 2 | 3, card: Element | null) {
   const { scene } = ctx, { c, W, base } = g, st = STYLES[style];
   scene.later(() => {
     stage.hitStop(power === 3 ? 90 : power === 2 ? 60 : 30);
-    stage.spawn({ sheet: 'dust-ring', x: c.x, y: base, size: W * 1.2, size1: W * (2 + power * .4), sy: .4, life: 700, alpha: .6, frame: 'life', ease: 'out' });
+    if (HEAVY.has(style)) stage.spawn({ sheet: 'dust-ring', x: c.x, y: base, size: W * 1.2, size1: W * (2 + power * .4), sy: .4, life: 700, alpha: .6, frame: 'life', ease: 'out' });
     st.hit(stage, scene, c, W, 1 + power * .14);
     ctx.shake(power === 3 ? 15 : power === 2 ? 10 : 6, c.x, c.y, 0);
   }, S);
@@ -815,7 +817,6 @@ L['나토마토(에스페란사)'] = {
     for (let k = 0; k < 3; k++) {
       const x = g.c.x + (k - 1) * g.W * .9, y = g.slot.top - g.H * rand(.2, .5), t = S * (.1 + k * .18);
       ctx.scene.later(() => {
-        stage.spawn({ sheet: 'flare-gold', x, y, size: g.W * .3, size1: g.W * 1.4, life: 300, alpha: .9, fadeIn: .02, fadeOut: .5 });
         radial(stage, ctx.scene.low ? 6 : 10, (a) => ({ sheet: 'star-gold', x, y, size: g.W * rand(.1, .16), vx: Math.cos(a) * .3, vy: Math.sin(a) * .3, ay: .0006, drag: .003, vrot: .02, life: rand(550, 800), alpha: 1, fadeIn: .01, fadeOut: .5 }));
       }, t);
       ctx.scene.sound(VENDOR('kenney/scifi/explosion_crunch_000.ogg'), 30, t, 5, 1.5);
@@ -1130,7 +1131,7 @@ L['룬스달라이트 군주 루나'] = {
   style: 'runestone', sheets: ['crystal-gold', 'spikes-gold', 'bolt-gold'], pal: PALS.gold,
   tint: '12,9,2', depth: .72, hover: hoverSparks('spark-gold', 90), motion: 'rise', settle: [900, 500], power: 3,
   motif: (ctx, stage, g, S) => {
-    for (let i = 0; i < 5; i++) ctx.scene.later(() => stage.spawn({ sheet: 'crystal-gold', x: g.c.x + (i - 2) * g.W * .35, y: g.base - g.H * .1, size: g.W * .3, size1: g.W * .6, life: S * .7, alpha: 1, fadeIn: .1, fadeOut: .4, ease: 'out' }), i * 50);
+    for (let i = 0; i < 5; i++) ctx.scene.later(() => stage.spawn({ sheet: 'crystal-gold', x: g.c.x + (i - 2) * g.W * .34, y: g.base - g.H * (.16 - Math.abs(i - 2) * .06), size: g.W * .12, size1: g.W * [.26, .4, .54, .36, .22][i], rot: (i - 2) * .22, life: S * .7, alpha: 1, fadeIn: .1, fadeOut: .4, ease: 'out' }), i * 50);
     ctx.scene.sound(VENDOR('kenney/interface/glass_001.wav'), 44, 0, 6, .6);
   },
   trigger: { returnFlow: 'glow-gold' },

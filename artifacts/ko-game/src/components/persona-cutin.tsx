@@ -4,6 +4,7 @@
  * (2026-12-19 대표님: 피니셔 때 챔피언 초상화 대신 피니셔 카드를 주문 카드처럼 보여 주고 더 화려하게) 고유 능력에는 글자를 넣지 않고, 피니셔에만 카드 이름을 찍는다.
  * 화면을 누르면 바로 끝난다.
  */
+import { finisherTheme } from "./finisher-theme";
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import "./persona-cutin.css";
 import { haptic, stopHaptics } from "@/lib/haptics";
@@ -209,7 +210,8 @@ export function FinisherSplash({ championName, finisherName, cardArt, card, onDo
     const timers = [window.setTimeout(() => setPhase("crack"), FINISHER_CRACK_MS), window.setTimeout(() => setPhase("burst"), FINISHER_BURST_MS)];
     return () => { stopSfx(); timers.forEach(t => window.clearTimeout(t)); };
   }, [ready]);
-  const vars = { "--slam": `${FINISHER_SLAM_MS}ms`, "--charge": `${FINISHER_CHARGE_MS}ms`, "--crack": `${FINISHER_CRACK_MS}ms`, "--fx": `${FX}%`, "--fy": `${FY}%` } as CSSProperties;
+  const theme = finisherTheme(finisherName);
+  const vars = { "--slam": `${FINISHER_SLAM_MS}ms`, "--charge": `${FINISHER_CHARGE_MS}ms`, "--crack": `${FINISHER_CRACK_MS}ms`, "--fx": `${FX}%`, "--fy": `${FY}%`, "--g": theme.main, "--h": theme.hot, "--e": theme.ember, "--bg1": theme.bg[0], "--bg2": theme.bg[1] } as CSSProperties;
   const plainCard = cardArt ? <div className="kf-card__art" style={{ backgroundImage: `url("${cardArt}")` }} /> : null;
   const scene = (
     <>
@@ -247,6 +249,7 @@ export function FinisherSplash({ championName, finisherName, cardArt, card, onDo
     <div className="kpc-fin__still kf-still">
       <div className="kf-bg" />
       <div className="kf-rays" />
+      <div className="kf-rays kf-rays--b" />
       <div className="kf-aura" />
       <div className="kf-cardwrap"><div className="kf-card"><div className="kf-card__face">{plainCard}</div><div className="kf-card__hot" /></div></div>
       <div className="kf-bars"><i /><i /></div>
@@ -254,7 +257,7 @@ export function FinisherSplash({ championName, finisherName, cardArt, card, onDo
   );
   if (!ready) return null;
   return (
-    <div className={`kpc-fin kpc-fin--${phase} kf`} style={vars} onPointerDown={() => { stopHaptics(); onDone(); }} role="presentation">
+    <div className={`kpc-fin kpc-fin--${phase} kf`} style={vars} data-back={theme.back} data-enter={theme.enter} data-bit={theme.bit} data-circle={theme.circle ? 1 : 0} data-bolts={theme.bolts ? 1 : 0} onPointerDown={() => { stopHaptics(); onDone(); }} role="presentation">
       <div className="kpc-fin__shake">
         <div className="kpc-fin__whole kf-whole">{scene}</div>
         {phase !== "show" && SHATTER.shards.map((shard, i) => (

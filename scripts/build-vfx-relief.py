@@ -132,4 +132,28 @@ y += noise * env * 1.1
 y = np.convolve(y, np.ones(3) / 3, 'same'); y *= np.minimum(1, np.arange(N) / 60) * np.minimum(1, (N - np.arange(N)) / 2000); y /= np.abs(y).max() * 1.35
 with wave.open(str(OUT.parent / 'ko-synth' / 'sleigh-bell.wav'), 'wb') as w:
     w.setnchannels(1); w.setsampwidth(2); w.setframerate(sr); w.writeframes((y * 32767).astype(np.int16).tobytes())
+# 칸 끝에 닿아 칼로 자른 듯 보이는 그림: 닿은 쪽만 서서히 사라지게(번개·사슬·가시·조명 등)
+WHOLE = ('card', 'page', 'poster', 'flag', 'gift')
+for key, m in man.items():
+    if key.startswith(WHOLE):
+        continue
+    im = Image.open(OUT / m['file']).convert('RGBA'); A = np.asarray(im).astype(np.float32); add = m['blend'] == 'add'
+    v = A[..., 3] if not add else A[..., :3].max(-1) * A[..., 3] / 255
+    fw, fh = im.width // m['cols'], im.height // m['rows']; hit = 0
+    for f in range(m['frames']):
+        x, y = (f % m['cols']) * fw, (f // m['cols']) * fh
+        c = v[y:y + fh, x:x + fw]; k = np.ones((fh, fw), np.float32)
+        for side, edge in (('t', c[:2].max(0)), ('b', c[-2:].max(0)), ('l', c[:, :2].max(1)), ('r', c[:, -2:].max(1))):
+            if (edge > 34).mean() < .012:
+                continue
+            hit += 1; n = fh if side in 'tb' else fw; w = max(4, int(n * (.2 if key.startswith(('bolt', 'thunder', 'chain', 'spot')) else .13)))
+            r = np.ones(n, np.float32); t = np.linspace(0, 1, w); r[:w] = t * t * (3 - 2 * t)
+            if side in 'br':
+                r = r[::-1]
+            k *= r[:, None] if side in 'tb' else r[None, :]
+        A[y:y + fh, x:x + fw, 3] *= k
+    if hit:
+        print('끝 마감', key, f"{hit}면/{m['frames']}칸")
+        Image.fromarray(A.clip(0, 255).astype(np.uint8), 'RGBA').save(OUT / m['file'], quality=90, method=6)
+
 (OUT / 'manifest.json').write_text(json.dumps(man, indent=1, ensure_ascii=False))

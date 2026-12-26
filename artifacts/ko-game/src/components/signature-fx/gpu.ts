@@ -2,16 +2,12 @@ import { fxRoot } from '../../lib/fx-root';
 
 /**
  * 그래픽 칩(WebGL)으로 이펙트 그림을 그리는 엔진 (2026-12-26, 화면 표시 전용).
- *
- * 대표님: "기존 이펙트 분위기는 그대로, 거기서 퀄리티만" → 모양·색·크기·박자는 원래 그림 그대로 두고 '그리는 품질'만 올린다.
- * - 화면 배율에 맞춘 해상도(예전엔 1배로 그려 폰에서 흐릿했다)
- * - 플립북 장면 사이를 이어 줌(뚝뚝 끊기던 불·연기가 부드럽게 흐름)
- * - 불·연기 그림은 노이즈로 아주 조금 일렁이고 결이 살아남, 밝은 곳은 살짝 번짐, 연기는 위에서 빛을 받아 입체로 보임
- * - 불티 같은 잔입자를 싸게 많이 그림
+ * 그림의 질감·색은 손대지 않는다(카드마다 다른 개성은 그림과 styles.ts가 맡는다). 여기서 하는 일은 그리는 품질뿐:
+ * 화면 배율에 맞춘 또렷한 해상도, 플립북 장면 이어 주기, 칸 끝이 잘려 보이지 않게 마감, 같은 그림 묶어 그리기.
  * vfx.ts의 Stage가 매 프레임 넣고 gpuFlush()로 한 번에 그린다. WebGL이 안 되거나 느린 기기는 예전 방식 그대로.
  */
 export type Layer = 'over' | 'under' | 'hit';
-export type GlKind = 'light' | 'focus' | 'puff';
+export type GlKind = 'light';
 export type PalName = keyof typeof PALS;
 
 /** [가장자리(짙은 색), 중간, 뜨거운 속] */
@@ -28,10 +24,6 @@ export const PALS = {
   steel: [[.06, .12, .22], [.42, .62, .84], [.92, .97, 1]],
   pale: [[.26, .2, .13], [.92, .84, .7], [1, .99, .94]],
   ice: [[.03, .15, .36], [.42, .78, 1], [.95, 1, 1]],
-  // 연기용(어두운 면, 중간, 빛 받는 면)
-  sChar: [[.13, .11, .1], [.29, .26, .235], [.5, .455, .4]], sInk: [[.035, .03, .03], [.085, .075, .07], [.19, .165, .14]], sBlood: [[.085, .004, .012], [.21, .015, .025], [.4, .05, .05]],
-  sViolet: [[.07, .025, .11], [.17, .07, .27], [.35, .18, .5]], sGreen: [[.03, .07, .03], [.1, .19, .08], [.24, .38, .16]], sSteel: [[.05, .085, .11], [.13, .2, .25], [.32, .44, .5]],
-  sPale: [[.3, .27, .235], [.54, .5, .44], [.8, .76, .68]], sEmber: [[.12, .06, .03], [.29, .165, .09], [.52, .34, .2]],
 } as const;
 
 const PAL_LIST = Object.keys(PALS) as PalName[];
@@ -57,26 +49,11 @@ void put(vec3 c,float dark){c=1.-exp(-max(c,0.)*1.35);float m=max(c.r,max(c.g,c.
 `;
 
 const FRAG: Record<GlKind, string> = {
-  /** 만화식 뭉게구름: 둥근 덩이가 부풀다가 안쪽부터 구멍이 나며 사라진다. P: x=옆으로 퍼짐(0 뭉침~1 바닥 먼지) */
-  puff: `uniform vec3 uB[9];
- void main(){vec2 p=v;p+=(N(p*.14+uSeed).rb-.5)*.07;float best=-9.;vec2 bn=vec2(0.);
- for(int i=0;i<9;i++){vec2 q=p-uB[i].xy;float r=uB[i].z,k=r-length(q);if(k>best-.05){float m=smoothstep(-.05,.05,k-best);bn=mix(bn,q/max(r,.01),m);}best=max(best,k);}
- float f=best;float w=fwidth(f)*.8+.002;float lw=.038;if(f<-lw-w)discard;float ink=smoothstep(-lw-w,-lw+w,f);float body=smoothstep(-w,w,f);
- float l=dot(bn*.62+p*vec2(1.,1.+P.x)*.75,normalize(vec2(-.45,-.8)));float kw=fwidth(l)*.8+.01;vec3 c=c2;c=mix(c,c1,smoothstep(-.28-kw,-.28+kw,l));c=mix(c,c0,smoothstep(.42-kw,.42+kw,l));
- float al=max(body,ink*.9*smoothstep(1.,.97,uT));gl_FragColor=vec4(mix(vec3(.035,.022,.03),c,body)*al,al)*uA;}`,
-  /** 만화 집중선: 화면 가장자리에서 가운데로 꽂히는 검은 쐐기 + 가는 색 선. 14장면/초로 갈아 끼운다. P: x=가운데 빈 원 y=세기 */
-  focus: `void main(){vec2 p=v*vec2(1.,uAsp);float r=length(p),a=atan(p.y,p.x)/TAU;float st=floor(uTime*14.)*.37+uSeed;
- float n=N(vec2(a*4.,st)).a,m=N(vec2(a*9.,st*1.7)).a;if(r<P.x)discard;float len=P.x+(1.-n)*.62+(1.-m)*.2;float w=fract(a*96.+st)-.5;
- float k=(r-len)*(.9+n)-abs(w)*.5*(1.-smoothstep(len,1.25,r)*.75);float aa=fwidth(k)+.01;float ink=smoothstep(0.,aa,k)*smoothstep(.42,.6,n);
- float w2=fract(a*150.+st*3.)-.5;float ln=smoothstep(.1,.02,abs(w2)-.05*smoothstep(len,1.3,r))*smoothstep(.55,.75,m)*smoothstep(len+.05,len+.3,r);
- float al=ink*P.y;vec3 c=vec3(.03,.018,.025)*al+c1*ln*P.y*.75*(1.-al);gl_FragColor=vec4(c,max(al,ln*P.y*.6))*uA*(1.-uT*uT);}`,
   /** 부드러운 빛 고임 */
   light: `void main(){float r=length(v);float n=N(v*.35+uTime*.04+uSeed).r;float k=pow(sat(1.-r),2.)*(.75+n*.5);put(mix(c1,c0,k*.55)*k*.95,0.);}`,
 };
 
-/**
- * 그림 한 장(또는 플립북 두 장면 사이). M: x=두 장면 섞기 y=일렁임·결 z=빛 번짐 w=입체 조명, uAdd: 1=빛을 더하는 그림
- */
+/** 그림 한 장. M: x=다음 장면과 섞기 zw=다음 장면 칸, X.x=가장자리 비우는 폭 */
 /** 같은 그림을 쓰는 것끼리 한 번에 그린다(instancing): 불티 수백 개도 그리기 명령 한 번 */
 const SPRITE_VERT = `attribute vec2 a;attribute vec4 iBox,iTf,iF,iM,iX;uniform vec2 uRes;uniform vec3 uPal[__N__];
 varying vec2 v;varying vec4 f0,M,X,Y;varying vec3 c2,c1,c0;
@@ -84,8 +61,7 @@ void main(){v=a;f0=iF;M=iM;X=iX;Y=vec4(iTf.z,iTf.w,0.,0.);int k=int(iX.w+.5)*3;c
 vec2 p=a*iBox.zw;float c=cos(iTf.x),s=sin(iTf.x);p=vec2(p.x*c-p.y*s,p.x*s+p.y*c);p.y*=iTf.y;p+=iBox.xy;gl_Position=vec4(p.x/uRes.x*2.-1.,1.-p.y/uRes.y*2.,0.,1.);}`;
 const SPRITE_FRAG = `#extension GL_OES_standard_derivatives : enable
 precision highp float;varying vec2 v;varying vec4 f0,M,X,Y;varying vec3 c2,c1,c0;uniform sampler2D uS,uN;uniform float uTime;
-#define uCel X.x
-#define uFade X.y
+#define uFeather X.x
 #define uAdd X.z
 #define uSeed Y.x
 #define uA Y.y
@@ -97,32 +73,13 @@ uniform vec2 uCell;
 vec4 B(vec2 q){vec2 p=q*uCell-.5,i=floor(p),f=p-i;vec2 w0=(1.-f)*(1.-f)*(1.-f)/6.,w1=(4.-6.*f*f+3.*f*f*f)/6.,w3=f*f*f/6.,w2=1.-w0-w1-w3;
 vec2 g0=w0+w1,g1=w2+w3,h0=(i-.5+w1/g0)/uCell,h1=(i+1.5+w3/g1)/uCell;
 return g0.y*(g0.x*S1(vec2(h0.x,h0.y),-.6)+g1.x*S1(vec2(h1.x,h0.y),-.6))+g1.y*(g0.x*S1(vec2(h0.x,h1.y),-.6)+g1.x*S1(vec2(h1.x,h1.y),-.6));}
-void main(){vec2 q=v*.5+.5;vec4 n=M.y>0.?texture2D(uN,q*.42+uSeed+vec2(0.,uTime*.1)):vec4(.5);float d0=texture2D(uN,q*.8+uSeed*1.7-vec2(0.,uTime*.07)).r;q+=(n.rb-.5)*.045*M.y;
+void main(){vec2 q=v*.5+.5;
 vec4 s;vec3 c;float a;
-if(uCel>.5){
- // 카드 그림과 같은 만화풍: 또렷한 면 3단 + 검은 외곽선. 사라질 때는 투명해지지 않고 가장자리부터 깎여 나간다
- bool cloud=uCel>3.5;s=cloud?S1(q,1.7):uHQ>.5?B(q):S1(q,-.3);c=s.rgb;
- float raw=uAdd>.5?max(c.r,max(c.g,c.b)):s.a;float sh=min(1.2,raw*M.z);sh+=(d0-.5)*.13*M.y*sh;
- float th=mix(.93,cloud?.34:uCel>1.5?.16:.24,uFade);
- // 화면 한 칸 너비만큼만 부드럽게: 어느 크기에서도 매끈한 선
- float w=clamp(fwidth(sh)*.8,.004,.09);
- float body=smoothstep(th-w,th+w,sh);float inkT=th*(uCel>1.5&&uCel<2.5?.68:.5);float ink=smoothstep(inkT-w,inkT+w,sh)*(uCel>2.5&&!cloud?0.:1.);
- vec3 col;
- if(uAdd>.5){float k=(sh-th)/max(.06,mix(min(1.,M.z),1.,uFade*uFade)-th),kw=w*1.4;float up=.5-v.y*.5;
-  col=mix(c2,c2*1.35,up);col=mix(col,mix(c1*.86,c1*1.12,up),smoothstep(.15-kw,.15+kw,k));col=mix(col,c0,smoothstep(.48-kw,.48+kw,k));col=mix(col,vec3(1.,.99,.95),smoothstep(.8-kw,.8+kw,k));
-  // 외곽선 바로 안쪽의 밝은 테두리(손그림의 반사광)
-  col+=c1*.5*smoothstep(.055,.02,abs(k-.035))*smoothstep(.0,.5,up);}
- else{vec3 b=c/max(s.a,.01);float bb=cloud?1.7:0.;float h=S1(q-vec2(.03,.045),bb).a-S1(q+vec2(.03,.045),bb).a;float k=dot(b,vec3(.3,.59,.11))*1.6-h*1.15,kw=clamp(fwidth(k),.01,.08);
-  col=b*.58;col=mix(col,b*1.08+.012,smoothstep(.12-kw,.12+kw,k));col=mix(col,b*1.6+.06,smoothstep(.44-kw,.44+kw,k));}
- float al=max(body,ink*.92);
- // 빛 번짐: 면은 딱 떨어지게, 그 뒤로 같은 색 빛이 넓게 깔린다
- vec3 halo=vec3(0.);if(uAdd>.5&&uHQ>.5&&al<.99){vec2 e=min(q,1.-q);float ed=smoothstep(0.,.14,min(e.x,e.y));vec3 g=S1(q,3.4).rgb+S1(q,4.6).rgb;float gl=min(1.,max(g.r,max(g.g,g.b))*.62*min(M.z,1.6))*ed*uFade;halo=(c1*.8+c2*.5)*gl*gl*1.15+c1*gl*.12;}
- vec3 o=mix(vec3(.035,.022,.03),col,body)*al+halo*(1.-al);float oa=al+(1.-al)*min(1.,max(halo.r,max(halo.g,halo.b))*.55);
- gl_FragColor=vec4(o,oa)*uA;return;}
-s=S(q,-.4);c=s.rgb;a=s.a;
-if(M.w>0.){float h=S(q-vec2(.018,.026),0.).a-S(q+vec2(.018,.026),0.).a;c*=1.-h*1.5*M.w;c+=s.a*vec3(1.,.93,.82)*max(-h,0.)*.16*M.w;}
-float d=texture2D(uN,q*1.15+uSeed*1.7-vec2(0.,uTime*.07)).b;c*=1.+(d-.5)*.95*M.y;
-if(uAdd>.5){vec3 g=S(q,2.6).rgb;c+=g*.5*M.z;float l=max(c.r,max(c.g,c.b));c+=vec3(1.,.95,.86)*pow(min(l,1.),4.)*.22*M.z;a=max(c.r,max(c.g,c.b));}
+// 원래 그림의 질감·색 그대로. 한 장짜리는 매끈하게 확대하고, 플립북은 다음 장면과 섞어 부드럽게 넘긴다
+if(M.x>.001)s=mix(S(q,-.3),texture2D(uS,M.zw+clamp(q,vec2(.006),vec2(.994))*f0.zw,-.3),M.x);else s=uHQ>.5?B(q):S(q,-.3);
+// 그림 칸의 끝이 칼로 자른 듯 보이지 않게 가장자리를 서서히 비운다
+if(uFeather>0.){vec2 e=min(q,1.-q);float k=smoothstep(0.,uFeather,e.x)*smoothstep(0.,uFeather,e.y);s*=k;}
+c=s.rgb;a=s.a;
 gl_FragColor=vec4(c,a)*uA;}`;
 
 const SPARK_VERT = `attribute vec2 p;attribute vec2 q;attribute vec4 col;attribute float sh;uniform vec2 uRes;varying vec2 v;varying vec4 vc;varying float vs;
@@ -134,26 +91,10 @@ void main(){float r=length(v);float k;if(vs<.5){float y=v.y*.5+.5;k=g(v.x,.13)*s
 else if(vs<1.5){k=(g(v.x,.03)*g(v.y,.24)+g(v.y,.03)*g(v.x,.24))*1.4+g(r,.12)*1.5;}
 else if(vs<2.5){k=smoothstep(1.,.1,r)*.95;}
 else{float a=atan(v.y,v.x);float s=abs(mod(a+.5236,1.0472)-.5236);vec2 q=r*vec2(cos(s),sin(s));float d=q.y;d=min(d,abs(q.y-(q.x-.38)*.8)+step(.62,q.x)+step(q.x,.38));d=min(d,abs(q.y-(q.x-.6)*.8)+step(.78,q.x)+step(q.x,.6));k=smoothstep(.07,.02,d)*step(r,.92)+smoothstep(.9,0.,r)*.22;}
-if(vs<1.5){float y=v.y*.5+.5;float e=vs<.5?1.-abs(v.x)/(.42*smoothstep(0.,.7,y)*smoothstep(1.,.82,y)+.001):1.-(sqrt(abs(v.x))+sqrt(abs(v.y)));
- float ik=smoothstep(-.55,-.4,e),bd=smoothstep(-.02,.06,e),ht=smoothstep(.42,.5,e);float al=max(bd,ik*.85);vec3 cc=mix(vec3(.04,.025,.03),mix(vc.rgb*.95,vec3(1.,.98,.9),ht),bd);gl_FragColor=vec4(cc*al,al)*vc.a;return;}
 k*=smoothstep(1.,.8,r);vec3 c=vc.rgb*k*1.5+vec3(1.)*pow(min(k,1.4),3.)*.7;c=1.-exp(-c*1.4);float m=max(c.r,max(c.g,c.b));gl_FragColor=vec4(c,m)*vc.a;}`;
 
-const frac = (x: number) => x - Math.floor(x);
-const ballData = new Float32Array(27);
-/** 뭉게구름의 둥근 덩이 9개 자리(그래픽 칩에서 칸마다 계산하지 않게 여기서 한 번만) */
-function balls(seed: number, t0: number, flat: number) {
-  const t = Math.floor(t0 * 22) / 22, e = 1 - (1 - t) ** 2.4, clamp = (x: number) => Math.max(0, Math.min(1, x));
-  for (let i = 0; i < 9; i++) {
-    const n = i + seed * 3.1, m = i * 2.3 + seed * 1.7 + 5, hx = frac(Math.sin(n * 127.1) * 43758.5453), hy = frac(Math.sin(n * 311.7) * 43758.5453), gx = frac(Math.sin(m * 127.1) * 43758.5453), gy = frac(Math.sin(m * 311.7) * 43758.5453);
-    const a = (i + hx) / 9 * 6.2831853, d = i ? (.12 + .38 * e) * (.7 + gx * .5) : 0, lo = .32 + hy * .25, s = clamp((t - lo) / (1.02 - lo));
-    ballData[i * 3] = Math.cos(a) * d * (1 + flat * .55); ballData[i * 3 + 1] = Math.sin(a) * d * (1 - flat * .55) + flat * .12;
-    ballData[i * 3 + 2] = (i ? .2 + gy * .13 : .36) * (.5 + .5 * e) * Math.max(0, 1 - s * s * (3 - 2 * s) * 1.08);
-  }
-  return ballData;
-}
-
 type Prog = { p: WebGLProgram; u: Record<string, WebGLUniformLocation | null> };
-const UNIFORMS = ['uBox', 'uTf', 'uRes', 'uN', 'uT', 'uTime', 'uSeed', 'uA', 'uAsp', 'c2', 'c1', 'c0', 'P', 'uHole', 'uB'];
+const UNIFORMS = ['uBox', 'uTf', 'uRes', 'uN', 'uT', 'uTime', 'uSeed', 'uA', 'uAsp', 'c2', 'c1', 'c0', 'P', 'uHole'];
 
 export type Draw = {
   kind: GlKind; x: number; y: number; w: number; h: number; rot?: number; flat?: number; t: number; alpha: number; pal: PalName;
@@ -163,9 +104,10 @@ export type SpriteDraw = {
   image: HTMLImageElement; x: number; y: number; w: number; h: number; rot: number; flat: number; alpha: number; add: boolean; seed: number;
   /** 그림 안의 칸(0~1) */
   a: readonly [number, number, number, number];
-  detail: number; glow: number; lit: number;
-  /** 0 = 그림 그대로, 1 = 만화풍(면 3단 + 외곽선), 2 = 만화풍이지만 가는 선(번개·베기: 더 얇은 문턱), 3 = 외곽선 없이, 4 = 연기(둥글게 뭉친 구름) */
-  cel: 0 | 1 | 2 | 3 | 4; pal: PalName; fade: number;
+  /** 다음 장면 칸의 왼쪽 위 / 섞는 정도(0 = 안 섞음) */
+  bx: number; by: number; mix: number;
+  /** 가장자리를 서서히 비우는 폭(칸 크기 대비) */
+  feather: number;
 };
 type Spark = { x: number; y: number; w: number; h: number; rot: number; alpha: number; pal: PalName; shape: number };
 
@@ -374,12 +316,12 @@ const bytes = image.naturalWidth * image.naturalHeight * 5.4, budget = (Math.min
         }
       }
       if (!P) continue;
-      const u = P.u, add = 'image' in d && d.add && !d.cel;
+      const u = P.u, add = 'image' in d && d.add;
       if (add !== adding) { adding = add; g.blendFunc(g.ONE, add ? g.ONE : g.ONE_MINUS_SRC_ALPHA); }
       if ('image' in d) {
         // 뒤로 이어지는 같은 그림을 한 묶음으로
         let end = n + 1;
-        for (; end < list.length; end++) { const e = list[end]; if (!('image' in e) || e.image !== d.image || (e.add && !e.cel) !== add) break; }
+        for (; end < list.length; end++) { const e = list[end]; if (!('image' in e) || e.image !== d.image || e.add !== add) break; }
         const count = end - n, t = this.upload(d.image);
         if (t) {
           if (this.idata.length < count * 20) this.idata = new Float32Array(count * 40);
@@ -387,8 +329,8 @@ const bytes = image.naturalWidth * image.naturalHeight * 5.4, budget = (Math.min
           for (let i = n; i < end; i++) {
             const e = list[i] as SpriteDraw;
             D[o++] = e.x - bx.l; D[o++] = e.y - bx.t; D[o++] = e.w; D[o++] = e.h; D[o++] = e.rot; D[o++] = e.flat; D[o++] = e.seed; D[o++] = Math.min(1, e.alpha);
-            D[o++] = e.a[0]; D[o++] = e.a[1]; D[o++] = e.a[2]; D[o++] = e.a[3]; D[o++] = 0; D[o++] = e.detail; D[o++] = e.glow; D[o++] = e.lit;
-            D[o++] = e.cel; D[o++] = e.fade; D[o++] = e.add ? 1 : 0; D[o++] = PAL_INDEX[e.pal];
+            D[o++] = e.a[0]; D[o++] = e.a[1]; D[o++] = e.a[2]; D[o++] = e.a[3]; D[o++] = e.mix; D[o++] = 0; D[o++] = e.bx; D[o++] = e.by;
+            D[o++] = e.feather; D[o++] = 0; D[o++] = 0; D[o++] = 0;
           }
           g.activeTexture(g.TEXTURE1); g.bindTexture(g.TEXTURE_2D, t);
           g.uniform2f(u.uCell, d.image.naturalWidth * d.a[2], d.image.naturalHeight * d.a[3]);
@@ -404,7 +346,6 @@ const bytes = image.naturalWidth * image.naturalHeight * 5.4, budget = (Math.min
       g.uniform1f(u.uT, Math.min(1, Math.max(0, d.t))); g.uniform1f(u.uAsp, d.h / d.w);
       g.uniform3fv(u.c2, c[0]); g.uniform3fv(u.c1, c[1]); g.uniform3fv(u.c0, c[2]); g.uniform4f(u.P, p[0], p[1], p[2], p[3]);
       g.uniform4f(u.uHole, 0, 0, 0, 0);
-      if (d.kind === 'puff') g.uniform3fv(u.uB, balls(d.seed, d.t, p[0]));
       g.drawArrays(g.TRIANGLE_STRIP, 0, 4);
     }
     if (cur === 'sprite') for (let i = 1; i < 6; i++) { inst.vertexAttribDivisorANGLE(i, 0); g.disableVertexAttribArray(i); }
@@ -489,7 +430,7 @@ export function warmSignatureGpu() {
   const jobs: Array<() => void> = [() => noise(), () => { painter('over'); }, () => { painter('under'); }];
   for (const layer of ['over', 'under'] as const) {
     jobs.push(() => { painter(layer)?.sparkProgram(); });
-    jobs.push(() => { painter(layer)?.spriteProgram(); }, () => { painter(layer)?.prog('puff'); }, () => { painter(layer)?.prog('light'); }, () => { painter(layer)?.prog('focus'); });
+    jobs.push(() => { painter(layer)?.spriteProgram(); }, () => { painter(layer)?.prog('light'); });
   }
   run(jobs);
 }
