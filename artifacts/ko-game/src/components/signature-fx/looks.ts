@@ -1,7 +1,7 @@
 import type { PalName } from './gpu';
 import type { StyleName } from './styles';
 import { rand, type Box, type Scene } from './kit';
-import type { Spec, Stage } from './vfx';
+import { Stage, type Spec } from './vfx';
 
 /**
  * 카드 성질별 '터지는 방식' (2026-12-26). styles.ts의 상징 모양(깃털·금화·톱니…) 뒤에 깔리는 빛·불·충격의 재질을 맡는다.
@@ -21,7 +21,7 @@ const LOOK: Record<StyleName, readonly [Element, PalName, PalName]> = {
   souls: ['shade', 'green', 'mint'], blood: ['liquid', 'blood', 'crimson'], wings: ['shade', 'blood', 'crimson'], holy: ['holy', 'pale', 'gold'], rain: ['storm', 'violet', 'neon'],
   shades: ['shade', 'violet', 'steel'], punch: ['metal', 'ember', 'gold'], tomato: ['liquid', 'crimson', 'ember'], wave: ['liquid', 'cyan', 'ice'], hunt: ['shot', 'crimson', 'gold'],
   dragon: ['fire', 'crimson', 'blood'], gale: ['wind', 'mint', 'pale'], tome: ['magic', 'green', 'gold'], starkiller: ['beast', 'crimson', 'blood'], poster: ['shot', 'gold', 'crimson'],
-  lab: ['storm', 'green', 'mint'], mutant: ['liquid', 'crimson', 'blood'], runestone: ['quake', 'green', 'pale'], diamond: ['frost', 'ice', 'pale'], observer: ['cosmos', 'gold', 'pale'],
+  lab: ['storm', 'green', 'mint'], mutant: ['liquid', 'blood', 'crimson'], runestone: ['quake', 'green', 'pale'], diamond: ['frost', 'ice', 'pale'], observer: ['cosmos', 'gold', 'pale'],
   idol: ['firework', 'neon', 'gold'], argent: ['cut', 'steel', 'pale'], command: ['fire', 'ember', 'gold'], void: ['cosmos', 'violet', 'neon'], authority: ['holy', 'green', 'gold'],
   rage: ['fire', 'blood', 'crimson'], scythe: ['cut', 'crimson', 'gold'], molt: ['beast', 'blood', 'crimson'], gift: ['snow', 'ice', 'gold'],
 };
@@ -201,4 +201,26 @@ export function lookSettled(stage: Stage, style: StyleName, slot: Box, S: number
 export function lookComet(stage: Stage, style: StyleName, A: P, B: P, ms: number, V: number, arc: number, delay = 0) {
   const { el, pal } = lookOf(style), ay = -8 * arc / (ms * ms), vy = (B.y - A.y - .5 * ay * ms * ms) / ms;
   stage.spawn({ gl: 'comet', pal, x: A.x, y: A.y, vx: (B.x - A.x) / ms, vy, ay, life: ms, delay, size: V * 1.9, gh: .5, follow: true, p: [el === 'liquid' || el === 'shade' ? 1.8 : 1, el === 'cut' || el === 'shot' ? .55 : .95, el === 'magic' || el === 'cosmos' ? 1 : 0, 0], fadeIn: .05, fadeOut: .97 });
+}
+
+/**
+ * 일반 공격·효과 피해가 닿는 순간(모든 카드 공통). 예전의 납작한 별 모양·원 고리를 대신한다.
+ * 데미지 색은 주황으로 고정(대표님 규칙). 약하면 작게 번쩍, 셀수록 불덩이·충격파·불티가 겹친다.
+ */
+export function combatImpact(x: number, y: number, travel: number, size: number, power: 1 | 2 | 3 | 4, low: boolean) {
+  const stage = new Stage({ layer: 'hit', z: 226, box: { left: x, top: y, width: 1, height: 1 } });
+  const c = { x, y };
+  stage.spawn({ gl: 'flare', pal: 'ember', ...c, size: size * (.9 + power * .22), life: 170 + power * 40, fadeIn: .001, fadeOut: .7 });
+  stage.spawn({ gl: 'burst', pal: 'ember', ...c, size: size * (.75 + power * .2), rot: travel, life: 300 + power * 90, p: [2, .5, 1.5, 0], fadeIn: .001, fadeOut: .7 });
+  if (power >= 2) stage.spawn({ gl: 'ring', pal: 'gold', ...c, size: size * (1 + power * .3), life: 300 + power * 50, p: [.8, .8, 1, 0], fadeIn: .001, fadeOut: .7, alpha: .9 });
+  if (power >= 3) { stage.spawn({ gl: 'light', pal: 'ember', ...c, size: size * 2.4, life: 520, alpha: .7, fadeIn: .01, fadeOut: .15 }); stage.spawn({ gl: 'burst', pal: 'ember', x, y: y - size * .08, size: size * 1.4, life: 720, delay: 40, p: [1, 1, .3, .9], fadeIn: .01, fadeOut: .7 }); }
+  if (power >= 4) stage.spawn({ gl: 'ring', pal: 'ember', ...c, size: size * 2.8, life: 560, delay: 70, p: [1.1, 1.6, 0, 0], fadeIn: .001, fadeOut: .7 });
+  const n = Math.round((8 + power * 9) * (low ? .45 : 1));
+  for (let i = 0; i < n; i++) {
+    // 맞은 방향으로 더 많이 튄다
+    const a = Math.random() < .65 ? travel + rand(-.9, .9) : rand(0, 6.283), v = rand(.25, 1.1) * (.6 + power * .16) * size / 220;
+    stage.spawn({ dot: 0, pal: i % 3 ? 'ember' : 'gold', x, y, size: rand(8, 13 + power * 2), vx: Math.cos(a) * v, vy: Math.sin(a) * v - .06, ay: .0014, drag: .003, stretch: 2.8, life: rand(260, 420 + power * 110), alpha: 1, fadeIn: .01, fadeOut: .5 });
+  }
+  stage.close();
+  return () => stage.destroy();
 }

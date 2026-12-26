@@ -9,7 +9,7 @@ import { BELMORT_SHEETS } from './belmort';
 import { LEGEND_SHEETS } from './legends';
 import { LEGEND2_SHEETS, readEffects } from './legends2';
 import { lookCharge, lookHover, lookImpact, lookSettled } from './looks';
-import { gpuReady, warmGpu } from './gpu';
+import { gpuReady, warmSignatureGpu } from './gpu';
 import { finisherBooms, FINISHERS } from './finishers';
 import { startFinisherPrelude, startPrelude, PRELUDE_SHEETS } from './preludes2';
 import { preloadSheets, type SheetKey } from './vfx';
@@ -30,7 +30,7 @@ const finOf = (definitionId: string | null | undefined) => { const d = definitio
 export function preloadSignature(definitionId: string | undefined | null) {
   const name = definitionId ? getCardDefinition(definitionId)?.name : undefined;
   const keys = name ? SHEETS_BY_NAME[name] : undefined;
-  if (keys) { preloadSheets(keys); warmGpu(); }
+  if (keys) { preloadSheets(keys); warmSignatureGpu(); }
 }
 
 /** 이 카드(정의 id)에 고유 연출이 있는가 */

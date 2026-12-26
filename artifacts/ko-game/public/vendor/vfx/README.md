@@ -13,3 +13,8 @@
 | burst-*, airburst-*, aura-*, ring-*, tornado-violet, halo-ring-gold, splash-violet | OpenGameArt "RPG VFX pack" (System G6) — https://opengameart.org/content/rpg-vfx-pack | CC0 |
 
 원본은 저장소에 넣지 않았어요. 위 주소에서 받아 `scripts/build-signature-vfx.py <원본폴더> <출력폴더>` 로 다시 만들 수 있어요.
+
+## 2026-12-26 추가
+- 톱니·유리·뼈·금화·초승달·하트·발바닥·사슬·검·카드·깃발·종이·수배지: 기존 그림에 입체 조명을 입힌 것(`scripts/build-vfx-relief.py`).
+- `gift-box.webp`: KO CARD GAME '선물 상자' 카드 그림(대표님 소유)에서 상자만 잘라 낸 것. 외부 소재 아님.
+- `../ko-synth/sleigh-bell.wav`: 직접 합성.

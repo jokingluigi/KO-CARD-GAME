@@ -10,7 +10,8 @@ import { fxRoot } from '../../lib/fx-root';
  * - 캔버스는 실제로 그리는 네모만큼만 켜고, 쓰지 않으면 숨긴다. 느린 기기에서는 해상도를 스스로 낮춘다.
  * - WebGL이 안 되는 기기에서는 gpuReady()가 false → 예전 그림 방식 그대로 나온다.
  */
-export type Layer = 'over' | 'under';
+/** over = 고유 연출(맨 위), under = 날아오는 카드 뒤, hit = 일반 공격 타격(데미지 숫자 아래) */
+export type Layer = 'over' | 'under' | 'hit';
 export type GlKind = 'burst' | 'ring' | 'rays' | 'aura' | 'rune' | 'bolt' | 'crack' | 'comet' | 'vortex' | 'beam' | 'eyes' | 'slash' | 'flare' | 'light' | 'frost' | 'cardlight' | 'splash';
 export type PalName = keyof typeof PALS;
 
@@ -18,7 +19,7 @@ export type PalName = keyof typeof PALS;
 export const PALS = {
   ember: [[.55, .07, .01], [1, .38, .05], [1, .86, .5]],
   gold: [[.42, .2, .02], [1, .66, .16], [1, .94, .7]],
-  crimson: [[.36, 0, .015], [.88, .04, .05], [1, .5, .3]],
+  crimson: [[.36, 0, .015], [.72, .02, .035], [1, .4, .24]],
   blood: [[.13, 0, .008], [.36, .003, .014], [.82, .11, .06]],
   violet: [[.16, .02, .42], [.56, .2, 1], [.92, .78, 1]],
   neon: [[.4, .01, .32], [1, .16, .66], [1, .8, .95]],
@@ -93,10 +94,11 @@ const FRAG: Record<GlKind, string> = {
   /** 번개(위→아래). P: x=흔들림 y=굵기 z=가지 수 w=깜빡임 속도 */
   bolt: `float path(float y,float s){return (N(vec2(y*.21,s)).r-.5)*1.1+(N(vec2(y*.63,s*1.7)).b-.5)*.5+(N(vec2(y*2.1,s*2.3)).a-.5)*.09;}
  void main(){float y=(v.y+1.)*.5;float q=floor(uTime*P.w)*.173+uSeed;float yy=v.y*uAsp;float x=v.x-path(yy,q)*P.x*smoothstep(0.,.18,y)*smoothstep(1.02,.86,y);
+ float topf=smoothstep(0.,.16,y);
  float head=smoothstep(0.,.05,uT*7.-y);float w=.028*P.y;float k=glow(x,w)*1.5+glow(x,w*5.)*.36;
  for(int i=0;i<4;i++){if(float(i)>=P.z)break;float f=float(i),s0=.18+f*.2+N(vec2(q,f*.31)).a*.1;float on=smoothstep(s0,s0+.02,y)*smoothstep(s0+.34,s0+.08,y);
   float dir=mod(f,2.)*2.-1.;float bx=v.x-path(yy,q)*P.x-dir*(y-s0)*2.-(N(vec2(yy*.7,q+f)).r-.5)*.4*(y-s0)*4.;k+=glow(bx,w*.55)*on*.8;}
- float fl=.7+.5*N(vec2(q*3.,.5)).a;vec3 c=ramp(k*1.15)*fl+c0*glow(x,w*.6)*1.4;put(c*head*smoothstep(1.,.75,abs(v.x))*smoothstep(1.,.97,abs(v.y))*(1.-uT*uT),0.);}`,
+ float fl=.7+.5*N(vec2(q*3.,.5)).a;vec3 c=ramp(k*1.15)*fl+c0*glow(x,w*.6)*1.4;put(c*head*topf*smoothstep(1.,.75,abs(v.x))*smoothstep(1.,.97,v.y)*(1.-uT*uT),0.);}`,
   /** 바닥이 갈라지며 틈에서 빛이 샘. P: x=갈래(정수) y=틈 너비 z=열기 */
   crack: `void main(){vec2 p=v;float r=length(p),t=uT;float gr=1.-pow(1.-sat(t*4.5),3.);vec2 q=p+(N(p*.3+uSeed).rb-.5)*.3;
  float a=atan(q.y,q.x)/TAU*P.x+uSeed*9.;float id=floor(a);float h=N(vec2(id*.137+.05,uSeed)).a;float f=abs(fract(a)-.5-(h-.5)*.4)*TAU/P.x*r;
@@ -152,7 +154,7 @@ const FRAG: Record<GlKind, string> = {
   splash: `vec2 H(float n){return fract(sin(vec2(n*127.1,n*311.7))*43758.5453);}
  void main(){vec2 p=v;float t=uT,e=1.-pow(1.-t,3.2);float f=0.;vec2 g=vec2(0.);vec2 wob=(N(p*.35+uSeed+t*.05).rb-.5)*.1;p+=wob;
  for(int i=0;i<18;i++){float fi=float(i);vec2 h=H(fi+uSeed*3.7),h2=H(fi*1.7+uSeed*5.1+9.);float a=(fi+h.x*.9)/18.*TAU*P.x;vec2 d=vec2(cos(a),sin(a));
-  float far=(i<5?.16+h.y*.2:.3+h.y*.6)*e;vec2 c=d*far+vec2(0.,t*t*(.1+h2.x*.3));float r=(i<5?mix(.075,.03,e):.022+h2.y*.05)*(1.-t*.7);
+  float far=(i<5?.16+h.y*.2:.3+h.y*.6)*e;vec2 c=d*far+vec2(0.,t*t*(.1+h2.x*.3));float r=(i<5?mix(.075,.03,e):.022+h2.y*.05)*(1.-t*.7)*mix(.2,1.,sqrt(e));
   vec2 q=p-c;float al=dot(q,d);q-=d*al*(al<0.?.86*(1.-t*.6):.0);float k=dot(q,q)+.0004;float w=r*r/k;f+=w;g-=2.*w/k*q;}
  float body=smoothstep(.85,1.15,f);vec2 n2=g/(length(g)+3.);vec3 n=normalize(vec3(-n2,sqrt(max(.05,1.-dot(n2,n2)*.9))));
  float df=sat(dot(n,normalize(vec3(-.45,-.6,.65))));float sp=pow(sat(dot(n,normalize(vec3(-.35,-.5,1.1)))),26.);float fr=pow(1.-n.z,2.);
@@ -219,6 +221,14 @@ const now = () => performance.now();
 let quality = typeof navigator !== 'undefined' && (navigator.hardwareConcurrency || 8) <= 4 ? .75 : 1;
 let slow = 0, fast = 0;
 
+/** 그래픽 칩 없이 CPU로 흉내 내는 환경인가(이러면 오히려 느리다) */
+function softwareGl(g: WebGLRenderingContext) {
+  if ((window as { __koGpuAny?: boolean }).__koGpuAny) return false;
+  const info = g.getExtension('WEBGL_debug_renderer_info');
+  const name = String(g.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : g.RENDERER) ?? '');
+  return /swiftshader|llvmpipe|softpipe|software|basic render/i.test(name);
+}
+
 class Painter {
   readonly canvas: HTMLCanvasElement;
   private gl: WebGLRenderingContext | null = null;
@@ -244,6 +254,7 @@ class Painter {
     try { this.gl = c.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false, powerPreference: 'high-performance',
       // 그래픽 칩이 없어 CPU로 흉내 내는 기기에서는 쓰지 않는다(예전 그림 방식으로)
       failIfMajorPerformanceCaveat: !(window as { __koGpuAny?: boolean }).__koGpuAny }); } catch { this.gl = null; }
+    if (this.gl && softwareGl(this.gl)) this.gl = null;
     if (this.gl) this.setup(); else this.lost = true;
   }
   get ok() { return Boolean(this.gl) && !this.lost; }
@@ -290,7 +301,7 @@ class Painter {
     const n0 = now();
     if (this.last && !(window as { __koGpuFixed?: boolean }).__koGpuFixed) {
       const dt = n0 - this.last;
-      if (dt > 26 && dt < 200) { fast = 0; if (++slow >= 9) { slow = 0; if (quality <= .43) failed = true; quality = Math.max(.42, quality * .78); } } else if (++fast > 20) { fast = 0; slow = 0; }
+      if (dt > 26 && dt < 1000) { fast = 0; slow += dt > 60 ? 3 : 1; if (slow >= 9) { slow = 0; if (quality <= .43) failed = true; quality = Math.max(.42, quality * .78); } } else if (++fast > 20) { fast = 0; slow = 0; }
     }
     this.last = n0;
     const vw = window.innerWidth, vh = window.innerHeight;
@@ -357,7 +368,7 @@ function painter(layer: Layer): Painter | null {
   if (failed || typeof document === 'undefined') return null;
   let p = painters[layer];
   if (!p) {
-    p = painters[layer] = new Painter(layer === 'under' ? 237 : 301);
+    p = painters[layer] = new Painter(layer === 'under' ? 237 : layer === 'hit' ? 240 : 301);
     if (!p.ok) { failed = true; return null; }
   }
   if (!p.canvas.isConnected) fxRoot().appendChild(p.canvas);
@@ -368,7 +379,7 @@ export const gpuReady = () => Boolean(painter('over'));
 export const gpuDraw = (layer: Layer, d: Draw) => painter(layer)?.draw(d);
 export const gpuSpark = (layer: Layer, s: Spark) => painter(layer)?.spark(s);
 export const gpuFlush = () => {
-   painters.under?.flush(); painters.over?.flush(); };
+   painters.under?.flush(); painters.hit?.flush(); painters.over?.flush(); };
 /** 카드 뒤 층: 날아오는 카드 연출 층 맨 아래에 끼운다 / 화면 층으로 되돌린다 */
 export function gpuUnderTo(parent: HTMLElement | null) {
   const p = painter('under'); if (!p) return;
@@ -382,11 +393,24 @@ let warmed = false;
 export function warmGpu() {
   if (warmed || typeof window === 'undefined') return;
   warmed = true;
+  const jobs: Array<() => void> = [() => noise(), () => { painter('hit'); }];
+  // 일반 공격 타격이 가장 자주 쓰이므로 먼저, 고유 연출은 그 카드가 손·판에 보일 때(warmGpu(true))
+  jobs.push(() => { painter('hit')?.sparkProgram(); });
+  for (const k of ['burst', 'ring', 'flare', 'light'] as const) jobs.push(() => { painter('hit')?.prog(k); });
+  run(jobs);
+}
+let warmedAll = false;
+export function warmSignatureGpu() {
+  if (warmedAll || typeof window === 'undefined') return;
+  warmedAll = true;
   const jobs: Array<() => void> = [() => noise(), () => { painter('over'); }, () => { painter('under'); }];
   for (const layer of ['over', 'under'] as const) {
     jobs.push(() => { painter(layer)?.sparkProgram(); });
     for (const k of (layer === 'over' ? Object.keys(FRAG) : ['aura', 'rays', 'rune', 'light', 'vortex', 'eyes', 'frost']) as GlKind[]) jobs.push(() => { painter(layer)?.prog(k); });
   }
+  run(jobs);
+}
+function run(jobs: Array<() => void>) {
   const idle = (fn: () => void) => {
     if (typeof window.requestIdleCallback === 'function') window.requestIdleCallback(fn, { timeout: 900 }); else window.setTimeout(fn, 60);
   };

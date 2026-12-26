@@ -109,6 +109,7 @@ import { CardLeaveAnimation, type CardLeaveAnimationState } from './card-leave-a
 import { landingImpactLevel, rectSnapshot, type CardAnimationRect, type CardPlayAnimationState } from './card-play-animation-utils';
 import { SignatureShakeBridge } from './signature-fx/shake-bridge';
 import { noteSignatureBoard, setSignatureCutinActive } from './signature-fx';
+import { warmGpu } from './signature-fx/gpu';
 import { appendSignatureEffects, finisherActive, hasFinisherSignature, hasSignature, hasSignatureTrigger, isTriggerEvent, signatureShake, startSignatureTrigger, heldStatShift, preloadSignature, signatureHoldActive, signatureStatVersion, stashSignatureEffects, subscribeSignatureHold, whenSignatureHit } from './signature-fx';
 import type {
   AttackAnimationState,
@@ -636,6 +637,8 @@ export function GameStatePreview({
   // 고유 연출 카드가 손·필드에 보이면 그 이펙트 그림을 미리 받아 둔다.
   const signatureDefs = state.players.flatMap((p) => [...p.hand, ...p.board]).map((c) => c?.definitionId).filter(Boolean).join('|');
   React.useEffect(() => { for (const id of new Set(signatureDefs.split('|'))) preloadSignature(id); }, [signatureDefs]);
+  // 타격·고유 연출용 그래픽 준비(쉬는 시간에 조금씩)
+  React.useEffect(() => { warmGpu(); }, []);
   const activePresentationCues = React.useMemo(() => (cueResting || cutin || signatureHold) && !impactGroup ? [] as typeof presentationBatchNow : presentationBatchNow, [cueResting, cutin, signatureHold, impactGroup, presentationBatchNow]);
   const presentationQueueRef = React.useRef(presentationQueue);
   presentationQueueRef.current = presentationQueue;

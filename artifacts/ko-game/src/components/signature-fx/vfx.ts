@@ -138,7 +138,7 @@ export class Stage {
    * box: 이펙트가 닿는 상자만큼만 캔버스를 만든다(렉 방지 — 화면 전체를 매번 다시 그리지 않게).
    * 해상도는 1배(연기·빛은 부드러워서 2배가 필요 없다).
    */
-  constructor(opts: { z?: number; parent?: HTMLElement | null; low?: boolean; box?: { left: number; top: number; width: number; height: number } }) {
+  constructor(opts: { z?: number; parent?: HTMLElement | null; low?: boolean; layer?: Layer; box?: { left: number; top: number; width: number; height: number } }) {
     this.dpr = 1;
     const vw = window.innerWidth, vh = window.innerHeight;
     const left = Math.max(0, Math.floor(opts.box?.left ?? 0)), top = Math.max(0, Math.floor(opts.box?.top ?? 0));
@@ -154,6 +154,7 @@ export class Stage {
     this.canvas = c;
     this.ctx = c.getContext('2d');
     this.gpu = gpuReady();
+    if (opts.layer) this.layer = opts.layer;
     if (opts.parent?.isConnected && this.gpu) { this.layer = 'under'; gpuUnderTo(opts.parent); }
     stages.add(this);
   }
@@ -199,6 +200,8 @@ export class Stage {
     if (this.destroyed) return;
     const g = this.ctx;
     if (!g) return;
+    // 도중에 그래픽 칩 방식을 끄면(너무 느린 기기) 그 순간부터 예전 그림으로 이어 그린다
+    if (this.gpu && !gpuReady()) this.gpu = false;
     const frozen = performance.now() < this.frozenUntil;
     const w = this.canvas.width, h = this.canvas.height;
     g.setTransform(1, 0, 0, 1, 0, 0);
@@ -280,7 +283,7 @@ export class Stage {
     const grow = s.fix ? Math.max(p.size, p.size1 ?? p.size) : size;
     const back = Boolean(s.fix && p.size1 !== undefined && p.size1 < p.size);
     let w = grow * s.k / 2 * (s.gl === 'bolt' ? 1 : Math.min(3, p.sx ?? 1)), h = w * (s.gh ?? 1), flat = p.flat, rot = p.rot, params = s.p, x = p.x, y = p.y;
-    if (s.gl === 'bolt') { const info = SHEETS[p.sheet!], image = images.get(p.sheet!); const ratio = image?.naturalWidth ? (image.naturalHeight / info.rows) / (image.naturalWidth / info.cols) : 8; h = grow * ratio * (p.sy ?? 1) / 2; w = Math.max(w * 1.6, h * .3); }
+    if (s.gl === 'bolt') { const info = SHEETS[p.sheet!], image = images.get(p.sheet!); const ratio = image?.naturalWidth ? (image.naturalHeight / info.rows) / (image.naturalWidth / info.cols) : 8; h = grow * ratio * (p.sy ?? 1) / 2; w = Math.max(Math.min(w * 1.6, 120), Math.min(h * .3, 90)); }
     else if (s.gl === 'eyes') { params = [Math.min(1, Math.max(.08, p.sy ?? 1)), 1, 0, 0]; }
     else if (s.gl === 'slash') { h *= 1; }
     else if (p.sy !== undefined) { if (p.sy < 1) flat = (flat ?? 1) * p.sy; else h *= p.sy; }
