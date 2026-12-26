@@ -1,6 +1,6 @@
 import { groundCrack, radial } from './legends';
 import { rand, type Scene, SFX, SYN, VENDOR } from './kit';
-import { lookImpact } from './looks';
+import { finish, toneOf } from './looks';
 import type { SheetKey, Spec, Stage } from './vfx';
 
 /**
@@ -800,10 +800,15 @@ const S0 = {
   },
   /** 산타 로지양: 눈보라가 흩어지고 선물 상자가 튀어 오름 */
   gift: {
-    sheets: ['gift-box', 'spark-gold', 'twinkle-pale'],
+    sheets: ['gift-box', 'spark-steel', 'twinkle-pale', 'ring-steel', 'dust-pale', 'flare-pale'],
     flash: '226,240,255',
     proj: { sheet: 'gift-box', size: .5, trail: 'twinkle-pale', spin: .006, trailSize: .12 },
     hit: (stage, scene, P, V, k, quiet) => {
+      flare(stage, 'flare-pale', P, V, k, .5, 2, 280, .9);
+      ring(stage, 'ring-steel', { x: P.x, y: P.y + V * .5 }, V, k, 1.2, 2.8, 560, .55, { sy: .36 });
+      stage.spawn({ sheet: 'dust-pale', x: P.x, y: P.y + V * .5, size: V * 1.2 * k, size1: V * 2.6 * k, sy: .5, life: 760, alpha: .6, frame: 'life', ease: 'out' });
+      // 눈송이·눈 결정이 사방으로 흩어짐
+      for (let i = 0; i < n(scene, quiet ? 14 : 40, 12); i++) { const a = rand(0, 6.283), v = rand(.12, .6) * V / 100; stage.spawn({ dot: i % 5 ? 2 : 3, pal: 'ice', x: P.x, y: P.y, size: i % 5 ? rand(5, 12) : rand(15, 27), vx: Math.cos(a) * v, vy: Math.sin(a) * v - .1, ay: .00035, drag: .003, vrot: rand(-.004, .004), life: rand(900, 1500), alpha: 1, fadeIn: .01, fadeOut: .5 }); }
       const N = quiet ? 0 : n(scene, 5, 3);
       for (let i = 0; i < N; i++) stage.spawn({ sheet: 'gift-box', x: P.x, y: P.y, size: V * rand(.26, .4) * k, vx: (i - (N - 1) / 2) * .13 * k + rand(-.03, .03), vy: -rand(.5, .75), ay: .002, rot: rand(-.3, .3), vrot: rand(-.008, .008), life: 780, alpha: 1, fadeIn: .02, fadeOut: .75, ease: 'linear' });
       sfx(scene, quiet, VENDOR('kenney/interface/glass_001.wav'), 40, 1.5);
@@ -811,10 +816,10 @@ const S0 = {
   },
 } satisfies Record<string, Style>;
 export type StyleName = keyof typeof S0;
-/** 상징 모양(위) + 성질별 재질(looks.ts): 등장 '쾅'·효과 '쾅'·피니셔가 모두 여기를 지난다 */
-export const STYLES = Object.fromEntries(Object.entries(S0).map(([name, style]) => [name, { ...style, hit: ((stage, scene, P, V, k, quiet) => {
-  // 출발할 때의 작은 터짐(k < 0.6)에는 재질을 얹지 않는다(화면이 빛으로 덮이지 않게)
-  if (k >= .6) lookImpact(stage, scene, name as StyleName, P, V, k, quiet);
-  (style as Style).hit(stage, scene, P, V, k, quiet);
-}) as HitFx }])) as Record<StyleName, Style>;
+/** 원래 모양 + 가벼운 마감(looks.ts): 등장 '쾅'·효과 '쾅'·피니셔가 모두 여기를 지난다 */
+export const STYLES = Object.fromEntries(Object.entries(S0).map(([name, raw]) => {
+  const style: Style = raw, tone = toneOf([style.proj.trail, ...style.sheets]);
+  const hit: HitFx = (stage, scene, P, V, k, quiet) => { if (k >= .6) finish(stage, scene, tone, P.x, P.y, V, k, quiet); style.hit(stage, scene, P, V, k, quiet); };
+  return [name, { ...style, hit }];
+})) as Record<StyleName, Style>;
 export const styleSheets = (s: StyleName): SheetKey[] => [...STYLES[s].sheets, STYLES[s].proj.sheet, STYLES[s].proj.trail, ...(STYLES[s].sigil ? [STYLES[s].sigil!.sheet] : [])];

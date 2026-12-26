@@ -3,7 +3,6 @@ import { LEGENDS } from './legends';
 import { LEGENDS2 } from './legends2';
 import type { StashedEffects } from './gate';
 import type { Box, Scene } from './kit';
-import type { StyleName } from './styles';
 
 /**
  * 레전더리 고유 연출 (2026-12-18 시작, docs/fx/signature-fx-plan.md). 카드별 내용은 belmort.ts·legends.ts.
@@ -54,9 +53,7 @@ export type Signature = { pre?: SigPre;
   /** 효과로 소환돼 짧은 판일 때도 떠 있는 동안(pre)을 그린다(스타킬러: 그동안 카드를 숨기고 어둠을 깐다) */
   preShort?: boolean;
   /** 등장이 아닌 때 이 카드의 효과가 터질 때(턴 종료·콤보·변신·퇴장 등). 돌려주는 값 = '쾅' 시각(ms) */
-  trigger?: SigEntrance;
-  /** 카드 성질(looks.ts): 떠 있을 때 기운·칸에 모이는 힘·자리 잡은 뒤 빛을 공통으로 깐다. own = '쾅'을 직접 짠 카드라 재질도 여기서 얹어야 함 */
-  look?: { style: StyleName; settle: (ctx: SigCtx) => number; own?: boolean; noHover?: boolean } };
+  trigger?: SigEntrance };
 
 /** 카드 이름 → 고유 연출 */
 export const SIGNATURES: Record<string, Signature> = {

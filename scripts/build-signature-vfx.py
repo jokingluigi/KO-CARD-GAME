@@ -28,6 +28,7 @@ SRC = Path(sys.argv[1])
 OUT = Path(sys.argv[2])
 OUT.mkdir(parents=True, exist_ok=True)
 manifest: dict[str, dict] = {}
+HD = int(os.environ.get('HD', '1'))
 # ONLY=키1,키2 … 로 주면 그 그림만 다시 만들고 나머지는 기존 목록을 그대로 둔다(전부 다시 만들면 몇 분 걸림)
 ONLY = {k for k in os.environ.get('ONLY', '').split(',') if k}
 if ONLY and (OUT / 'manifest.json').exists():
@@ -76,6 +77,9 @@ def save(key: str, im: Image.Image, cols=1, rows=1, frames=None, blend='normal',
     if ONLY and key not in ONLY:
         return
     w, h = im.size
+    # HD=2(2026-12-26): 같은 그림을 두 배 크기로. 8x8 플립북은 메모리 때문에 그대로 둔다(그리는 쪽이 장면 사이를 이어 준다)
+    if HD > 1 and rows < 8 and not key.startswith(('smoke', 'dust', 'plume', 'glow', 'fog')):
+        max_side = max_side * HD
     s = min(1.0, max_side / max(w, h))
     if s < 1:
         im = im.resize((round(w * s), round(h * s)), Image.LANCZOS)

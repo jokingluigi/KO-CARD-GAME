@@ -1,6 +1,6 @@
 import manifest from '../../../public/vendor/vfx/manifest.json';
 import { fxRoot } from '../../lib/fx-root';
-import { gpuDraw, gpuFlush, gpuReady, gpuSpark, gpuUnderTo, type GlKind, type Layer, type PalName } from './gpu';
+import { gpuDraw, gpuFlush, gpuReady, gpuSpark, gpuSprite, gpuUnderTo, gpuUpload, type GlKind, type Layer, type PalName } from './gpu';
 
 /**
  * 고유 연출용 이펙트 그리기 판 (화면 표시 전용).
@@ -23,6 +23,7 @@ export function preloadSheets(keys: readonly SheetKey[]) {
     if (images.has(key)) continue;
     const image = new Image();
     image.decoding = 'async';
+    image.addEventListener('load', () => gpuUpload(image), { once: true });
     image.src = `${base()}vendor/vfx/${SHEETS[key].file}`;
     images.set(key, image);
   }
@@ -34,10 +35,6 @@ export type Spec = {
   sheet?: SheetKey;
   /** 그래픽 칩으로 그리는 이펙트(gpu.ts). size = 지름, gh = 세로/가로 비율, p = 종류별 조절값 */
   gl?: GlKind; pal?: PalName; gh?: number; p?: readonly [number, number, number, number];
-  /** 이 네모(화면 좌표 상자) 안은 비운다: 카드를 가리지 않게 '카드 뒤'처럼 */
-  hole?: { left: number; top: number; width: number; height: number };
-  /** 날아가는 방향으로 돌린다(혜성) */
-  follow?: boolean;
   /** 그래픽 칩으로 그리는 알갱이: 0 불티, 1 반짝, 2 눈송이, 3 눈 결정 */
   dot?: 0 | 1 | 2 | 3;
   x: number; y: number;
@@ -64,38 +61,26 @@ export type Spec = {
 };
 type P = Spec & { age: number; vx: number; vy: number; rot: number; seed: number };
 
-const TONE: Record<string, PalName> = { blood: 'blood', crimson: 'crimson', ember: 'ember', gold: 'gold', green: 'green', mint: 'mint', neon: 'neon', pale: 'pale', steel: 'steel', violet: 'violet', cyan: 'cyan', white: 'pale', rainbow: 'gold' };
-const RAINBOW: PalName[] = ['crimson', 'ember', 'gold', 'green', 'cyan', 'violet', 'neon'];
-/**
- * 예전 납작한 그림 → 같은 뜻의 계산 이펙트(2026-12-26).
- * 카드마다 짜 둔 위치·박자는 그대로 두고 '재질'만 바꾸므로 모든 연출이 한꺼번에 좋아진다. 표에 없는 그림(깃털·금화 등 물건)은 그대로 그림으로 그린다.
- * 돌려주는 값: 지름 배율 k, 자라는 그림이면 fix(크기를 끝 크기로 고정하고 안에서 자라게)
- */
-type Swap = { gl: GlKind; k: number; gh?: number; p: readonly [number, number, number, number]; fix?: boolean; a?: number };
-const SWAP: Record<string, Swap | { dot: 0 | 1 }> = {
-  spark: { dot: 0 }, twinkle: { dot: 1 },
-  shock: { gl: 'ring', k: 1.15, p: [1, 1, 1, 0], fix: true, a: 1.3 },
-  ring: { gl: 'ring', k: 1.1, p: [.7, 1.5, 0, 0], fix: true, a: 1.8 },
-  boom: { gl: 'ring', k: 1.1, p: [1.2, 2.4, 1, 0], fix: true, a: 1.2 },
-  airburst: { gl: 'burst', k: 1.15, p: [2, .5, 1.3, 0], fix: true, a: 1.2 },
-  burst: { gl: 'burst', k: 1.15, p: [2, .6, 1, 0], fix: true, a: 1.3 },
-  blast: { gl: 'burst', k: 1.2, p: [1, 1, .4, .5], fix: true, a: 1.2 },
-  fire: { gl: 'burst', k: 1.1, p: [1, 1, .2, 1.1], a: 1.1 },
-  spike: { gl: 'burst', k: 1.3, p: [2, .3, 1.8, 0], fix: true },
-  flare: { gl: 'flare', k: 1.5, p: [1, 0, 0, 0], fix: true },
-  swirl: { gl: 'vortex', k: 1.1, p: [4, 2.2, 0, 1], a: 1.2 },
-  aura: { gl: 'vortex', k: 1.1, p: [2, 1.3, 0, -1], a: 1.1 },
-  circle: { gl: 'rune', k: 1.05, p: [5, 2, 24, 1], a: 1.15 },
-  rune: { gl: 'rune', k: 1.05, p: [6, 2, 30, 1], a: 1.15 },
-  swing: { gl: 'slash', k: 1.05, p: [1, .7, 0, 0], fix: true },
-  claw: { gl: 'slash', k: 1.1, gh: .34, p: [.9, .3, 0, 0] },
-  thunder: { gl: 'bolt', k: 1, p: [.55, 1, 2, 14] },
-  bolt: { gl: 'bolt', k: 1, p: [.5, 1.3, 3, 18] },
-  eyes: { gl: 'eyes', k: 1.1, gh: .5, p: [1, 1, 0, 0] },
-  glow: { gl: 'light', k: 1.25, p: [0, 0, 0, 0], a: .8 },
+/** 그림 종류별 다듬기: [일렁임·결, 빛 번짐, 입체 조명]. 물건(금화·카드·검…)은 모양을 건드리지 않는다 */
+const FEEL: Record<string, readonly [number, number, number]> = {
+  smoke: [.35, 0, 1], dust: [.35, 0, .9], plume: [.35, 0, 1], blast: [.9, 0, .7], fog: [1, 0, .5], puff: [.8, 0, .5], orb: [.5, 0, .3], rubble: [0, 0, .8],
+  fire: [1, 1, 0], aura: [1, .9, 0], tornado: [.7, .8, 0], boom: [.6, 1, 0], burst: [.6, 1, 0], airburst: [.5, 1, 0], splash: [.5, .8, 0], ring: [.7, .9, 0], halo: [.4, .9, 0], swirl: [.5, .8, 0],
+  glow: [.5, .3, 0], spike: [.35, .8, 0], shock: [.35, .9, 0], swing: [.25, 1, 0], claw: [.3, 1, 0], thunder: [.25, 1.2, 0], bolt: [.25, 1.2, 0], foam: [.3, .5, 0], eyes: [.35, 1, 0], pillar: [.5, 1, 0], rain: [0, .8, 0],
 };
-const RUNES: Record<string, readonly [number, number, number, number]> = { crimson: [5, 2, 24, 1], gold: [8, 3, 32, 1], green: [6, 2, 28, 1], violet: [3, 1, 20, 1], pale: [7, 3, 30, 1] };
-const swapOf = (sheet: SheetKey) => { const i = sheet.lastIndexOf('-'); const s = SWAP[sheet.slice(0, i)]; const tone = TONE[sheet.slice(i + 1)]; return s && tone ? { s, tone, name: sheet.slice(0, i), color: sheet.slice(i + 1) } : null; };
+/** 장면마다 물건이 도는 그림은 이어 붙이면 겹쳐 보인다 → 그대로 넘긴다 */
+const NO_BLEND = new Set(['coin', 'card', 'page', 'flag', 'bone', 'confetti', 'feather', 'shards', 'glass', 'rubble', 'ink', 'foam', 'spark']);
+/** 만화풍으로 그릴 그림(카드 그림이 검은 외곽선 + 딱 나뉜 색이라 거기에 맞춘다). 물건 그림은 이미 그림체가 있어 그대로 */
+const CEL: Record<string, 1 | 2 | 3 | 4> = {
+  smoke: 4, dust: 4, plume: 4, fog: 4, blast: 1, puff: 4, fire: 1, aura: 1, tornado: 1, boom: 1, burst: 2, airburst: 2, splash: 1, ring: 1, halo: 2, spike: 1, spikes: 1,
+  shock: 2, swing: 2, claw: 2, thunder: 2, bolt: 2, flare: 2, star: 2, spark: 2, twinkle: 2, swirl: 2, foam: 1, eyes: 1, streak: 2, circle: 3, rune: 3, glyph: 3, reticle: 3, pillar: 2, radial: 2, flash: 2,
+};
+const TONE: Record<string, PalName> = { blood: 'blood', crimson: 'crimson', ember: 'ember', gold: 'gold', green: 'green', mint: 'mint', neon: 'neon', pale: 'pale', steel: 'steel', violet: 'violet', cyan: 'cyan', ice: 'ice', pink: 'neon', white: 'pale' };
+/** 원래 어둡게 칠해진 그림은 밝기를 끌어올려야 면이 살아난다 */
+const GAIN: Record<string, number> = { aura: 2.1, burst: 2.6, tornado: 2.2, boom: 1.8, splash: 1.9, ring: .72, airburst: 1.3, eyes: .62, bolt: .8, thunder: .9, shock: .75, flare: .72, swirl: .74, halo: 1.3, radial: 1.4 };
+const DIM = new Set(['blood', 'violet', 'steel']);
+/** 손그림 애니메이션처럼 초당 14장면으로 */
+const STEP = 1000 / 14;
+const familyOf = (sheet: SheetKey) => sheet.slice(0, sheet.indexOf('-'));
 
 const easeOut = (t: number) => 1 - (1 - t) * (1 - t) * (1 - t);
 const easeIn = (t: number) => t * t;
@@ -156,6 +141,7 @@ export class Stage {
     this.gpu = gpuReady();
     if (opts.layer) this.layer = opts.layer;
     if (opts.parent?.isConnected && this.gpu) { this.layer = 'under'; gpuUnderTo(opts.parent); }
+    else if (opts.z === 237 && this.gpu) { this.layer = 'under'; gpuUnderTo(null); }
     stages.add(this);
   }
 
@@ -262,34 +248,34 @@ export class Stage {
     const e = p.ease === 'in' ? easeIn(t) : p.ease === 'linear' ? t : easeOut(t);
     const fi = p.fadeIn ?? .08, fo = p.fadeOut ?? .6;
     const fade = fadeK * (t < fi ? t / fi : t > fo ? Math.max(0, (1 - t) / (1 - fo)) : 1);
-    const size = p.size + ((p.size1 ?? p.size) - p.size) * e;
-    const sw = p.sheet ? swapOf(p.sheet) : null;
-    const dot = p.dot ?? (sw && 'dot' in sw.s ? sw.s.dot : undefined);
-    if (dot !== undefined) {
-      const pal = p.pal ?? (sw?.color === 'rainbow' ? RAINBOW[Math.floor(p.seed)] : sw?.tone) ?? 'gold';
-      const v = Math.hypot(p.vx, p.vy), long = dot === 0 ? 1 + Math.min(3.2, v * (p.stretch ?? .8) * 1.5) : 1;
-      const w = size * (dot === 0 ? .26 : .62), h = dot === 0 ? w * 1.25 * long : w;
-      gpuSpark(this.layer, { x: p.x, y: p.y, w, h, rot: dot === 0 ? Math.atan2(p.vy, p.vx) + Math.PI / 2 * -1 : p.rot, alpha: fade * (p.alpha ?? 1), pal, shape: dot });
+    const size = p.size + ((p.size1 ?? p.size) - p.size) * e, alpha = fade * (p.alpha ?? 1);
+    if (p.dot !== undefined) {
+      const v = Math.hypot(p.vx, p.vy), long = p.dot === 0 ? 1 + Math.min(3.2, v * (p.stretch ?? .8) * 1.5) : 1;
+      const w = size * (p.dot === 0 ? .26 : .62), h = p.dot === 0 ? w * 1.25 * long : w;
+      gpuSpark(this.layer, { x: p.x, y: p.y, w, h, rot: p.dot === 0 ? Math.atan2(p.vy, p.vx) - Math.PI / 2 : p.rot, alpha, pal: p.pal ?? 'gold', shape: p.dot });
       return true;
     }
     if (p.gl) {
-      const w = size / 2 * (p.sx ?? 1), H = p.hole;
-      gpuDraw(this.layer, { kind: p.gl, x: p.x, y: p.y, w, h: w * (p.gh ?? 1) * (p.sy ?? 1), rot: p.follow ? Math.atan2(p.vy, p.vx) : p.rot, flat: p.flat, t, alpha: fade * (p.alpha ?? 1), pal: p.pal ?? 'gold', seed: p.seed, p: p.p,
-        ...(H ? { hole: { x: H.left + H.width / 2, y: H.top + H.height / 2, w: H.width / 2, h: H.height / 2 } } : {}) });
+      const w = size / 2 * (p.sx ?? 1);
+      gpuDraw(this.layer, { kind: p.gl, x: p.x, y: p.y, w, h: w * (p.gh ?? 1) * (p.sy ?? 1), rot: p.rot, flat: p.flat, t, alpha, pal: p.pal ?? 'gold', seed: p.seed, p: p.p });
       return true;
     }
-    if (!sw || 'dot' in sw.s) return false;
-    const s = sw.s;
-    const grow = s.fix ? Math.max(p.size, p.size1 ?? p.size) : size;
-    const back = Boolean(s.fix && p.size1 !== undefined && p.size1 < p.size);
-    let w = grow * s.k / 2 * (s.gl === 'bolt' ? 1 : Math.min(3, p.sx ?? 1)), h = w * (s.gh ?? 1), flat = p.flat, rot = p.rot, params = s.p, x = p.x, y = p.y;
-    if (s.gl === 'bolt') { const info = SHEETS[p.sheet!], image = images.get(p.sheet!); const ratio = image?.naturalWidth ? (image.naturalHeight / info.rows) / (image.naturalWidth / info.cols) : 8; h = grow * ratio * (p.sy ?? 1) / 2; w = Math.max(Math.min(w * 1.6, 120), Math.min(h * .3, 90)); }
-    else if (s.gl === 'eyes') { params = [Math.min(1, Math.max(.08, p.sy ?? 1)), 1, 0, 0]; }
-    else if (s.gl === 'slash') { h *= 1; }
-    else if (p.sy !== undefined) { if (p.sy < 1) flat = (flat ?? 1) * p.sy; else h *= p.sy; }
-    if (s.gl === 'rune') { const r = RUNES[sw.color] ?? s.p; params = [r[0], r[1], r[2], Math.min(1, p.age / 420)]; }
-    if (p.stretch && s.gl === 'light') { const v = Math.hypot(p.vx, p.vy); h *= 1 + v * p.stretch; rot = Math.atan2(p.vy, p.vx) + Math.PI / 2; }
-    gpuDraw(this.layer, { kind: s.gl, x, y, w, h, rot, flat, t: back ? 1 - t : t, alpha: fade * Math.min(1, (p.alpha ?? 1) * (s.a ?? 1)), pal: sw.tone, seed: p.seed, p: params });
+    if (!p.sheet) return true;
+    const image = images.get(p.sheet);
+    if (!image?.complete || !image.naturalWidth) return true;
+    // 자리·크기·회전 계산은 예전 그리기(step)와 똑같다
+    const info = SHEETS[p.sheet], family = familyOf(p.sheet), feel = FEEL[family] ?? [0, info.blend === 'add' ? .7 : 0, 0];
+    const live = p.frame === undefined || p.frame === 'life', cel = CEL[family] ?? 0;
+    const tt = cel ? Math.min(1, Math.floor(p.age / STEP) * STEP / p.life) : t;
+    const at = live ? tt * (info.frames - (NO_BLEND.has(family) ? 0 : 1)) : p.frame as number;
+    const f0 = Math.min(info.frames - 1, Math.floor(at)), f1 = Math.min(info.frames - 1, f0 + 1), mix = live && !cel && !NO_BLEND.has(family) ? at - f0 : 0;
+    const cell = (f: number) => [(f % info.cols) / info.cols, Math.floor(f / info.cols) / info.rows, 1 / info.cols, 1 / info.rows] as const;
+    const dw = size * (p.sx ?? 1);
+    let dh = size * ((image.naturalHeight / info.rows) / (image.naturalWidth / info.cols)) * (p.sy ?? 1), rot = p.rot;
+    if (p.stretch) { dh *= 1 + Math.hypot(p.vx, p.vy) * p.stretch; rot = Math.atan2(p.vy, p.vx) + Math.PI / 2; }
+    gpuSprite(this.layer, { image, x: p.x, y: p.y, w: dw / 2, h: dh / 2, rot, flat: p.flat ?? 1, alpha: cel ? fadeK * Math.min(1, (p.alpha ?? 1) * (info.blend === 'add' ? 1.5 : cel === 4 ? (family === 'dust' ? .42 : .68) : 1.35)) : family === 'glow' ? alpha * .55 : alpha, cel, fade: cel ? fade / Math.max(.001, fadeK) : 1,
+      pal: family === 'bolt' && p.sheet === 'bolt-pale' ? 'steel' : TONE[p.sheet.slice(p.sheet.indexOf('-') + 1)] ?? TONE[p.sheet.slice(p.sheet.lastIndexOf('-') + 1)] ?? 'pale', add: info.blend === 'add', seed: p.seed, a: cell(f0), b: cell(f1), mix,
+      detail: feel[0], glow: cel ? (info.blend === 'add' ? (GAIN[family] ?? 1) * ((GAIN[family] ?? 0) > 1.2 && DIM.has(p.sheet.slice(p.sheet.lastIndexOf('-') + 1)) ? 1.6 : 1) : 1) : feel[1], lit: feel[2] });
     return true;
   }
 

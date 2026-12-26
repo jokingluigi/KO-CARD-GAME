@@ -1,7 +1,6 @@
 import { audioManager } from '../../audio/audio-manager';
 import type { SigCtx, Signature } from './cards';
 import { around, center, dim, popNumber, punchCard, rand, rankStamp, Scene, screenFlash, SFX, SYN, VENDOR, type Box } from './kit';
-import type { StyleName } from './styles';
 import type { SheetKey, Spec, Stage } from './vfx';
 
 /**
@@ -781,15 +780,14 @@ const platinum: Signature = {
   },
 };
 
-const looked = (sig: Signature, style: StyleName, settle: (ctx: SigCtx) => number): Signature => ({ ...sig, look: { style, settle, own: true } });
 export const LEGENDS: Record<string, Signature> = {
-  '네브라, 어둠의 천사': looked(nebra, 'shades', nebraSettle),
-  '카르자엘, 파괴의 천사': looked(karzael, 'command', karzaelSettle),
-  '블랙 마카롱(로마니 마피아)': looked(macaron, 'gun', macaronSettle),
-  '루나 MK.사일런스': looked(luna, 'gear', lunaSettle),
-  '퍼플레인': looked(purplerain, 'rain', purpleSettle),
-  '레인보우 라이더': looked(rider, 'idol', riderSettle),
-  '플래티넘 구슬마스터': looked(platinum, 'diamond', platinumSettle),
+  '네브라, 어둠의 천사': nebra,
+  '카르자엘, 파괴의 천사': karzael,
+  '블랙 마카롱(로마니 마피아)': macaron,
+  '루나 MK.사일런스': luna,
+  '퍼플레인': purplerain,
+  '레인보우 라이더': rider,
+  '플래티넘 구슬마스터': platinum,
 };
 export const LEGEND_SHEETS: Record<string, readonly SheetKey[]> = {
   '네브라, 어둠의 천사': NEBRA_SHEETS,

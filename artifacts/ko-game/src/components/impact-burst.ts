@@ -5,7 +5,7 @@ import './impact-burst.css';
 import { viewportHeight, viewportWidth } from "../lib/viewport-size";
 import { fxRoot } from '../lib/fx-root';
 import { gpuReady } from './signature-fx/gpu';
-import { combatImpact } from './signature-fx/looks';
+import { combatFinish } from './signature-fx/looks';
 
 /**
  * Slam effects are fire-and-forget DOM layers on document.body: the dust and the
@@ -54,13 +54,11 @@ export function spawnImpactBurst({ x, y, dx, dy, damage, finisher = false, reduc
   const canvas = document.createElement('canvas');
   canvas.className = 'ko-impact-burst__particles';
   root.appendChild(canvas);
-  // 번쩍임·고리·불티: 그래픽 칩으로 그릴 수 있으면 새 타격 효과로, 아니면 예전 모양으로(2026-12-26)
+  // 원래 번쩍임·고리 위에, 그래픽 칩이 되면 주황 빛 번짐과 가는 불티를 더한다(2026-12-26)
   const gpu = gpuReady();
-  const stopGpu = gpu ? combatImpact(x, y, travel, profile.flashSize, ({ LIGHT: 1, NORMAL: 2, HEAVY: 3, MASSIVE: 4, FINISHER: 4 } as const)[profile.tier], readCombatPreferences().quality === 'LOW') : null;
-  if (!gpu) {
-    root.appendChild(Object.assign(document.createElement('div'), { className: 'ko-impact-burst__flash' }));
-    root.appendChild(Object.assign(document.createElement('div'), { className: 'ko-impact-burst__ring' }));
-  }
+  const stopGpu = gpu ? combatFinish(x, y, travel, profile.flashSize, ({ LIGHT: 1, NORMAL: 2, HEAVY: 3, MASSIVE: 4, FINISHER: 4 } as const)[profile.tier], readCombatPreferences().quality === 'LOW') : null;
+  root.appendChild(Object.assign(document.createElement('div'), { className: 'ko-impact-burst__flash' }));
+  root.appendChild(Object.assign(document.createElement('div'), { className: 'ko-impact-burst__ring' }));
 
   fxRoot().appendChild(root);
 
@@ -82,7 +80,7 @@ export function spawnImpactBurst({ x, y, dx, dy, damage, finisher = false, reduc
     const speed = profile.speed * rand(.45, 1);
     return { x, y, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed - rand(.15, .45), size: rand(3, 7) + (profile.tier === 'LIGHT' ? 0 : 2), angle: rand(0, Math.PI), spin: rand(-.025, .025), life: profile.life * rand(.55, .85), age: 0, tone: Math.random() < .5 ? '#7d6a55' : '#a08b70' };
   });
-  const sparks: Spark[] = Array.from({ length: gpu ? 0 : profile.sparks }, () => {
+  const sparks: Spark[] = Array.from({ length: profile.sparks }, () => {
     const angle = travel + rand(-1.2, 1.2);
     const speed = profile.speed * rand(.9, 1.6);
     return { x, y, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed, life: rand(120, 260), age: 0 };
