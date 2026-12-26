@@ -184,5 +184,5 @@ const post = (ctx: SigCtx) => {
   return HIT;
 };
 
-export const BELMORT: Signature = { pre, land, post };
+export const BELMORT: Signature = { pre, land, post, look: { style: 'blood', settle: settleOf, own: true } };
 export const BELMORT_SHEETS: readonly SheetKey[] = ['aura-blood', 'smoke-blood', 'smoke-char', 'spark-gold', 'flash-white', 'spike-blood', 'airburst-blood', 'shock-blood', 'ring-blood', 'plume-blood', 'shards-obsidian', 'burst-blood', 'thunder-blood', 'blast-blood'];

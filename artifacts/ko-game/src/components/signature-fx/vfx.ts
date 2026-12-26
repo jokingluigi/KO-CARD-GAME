@@ -1,5 +1,6 @@
 import manifest from '../../../public/vendor/vfx/manifest.json';
 import { fxRoot } from '../../lib/fx-root';
+import { gpuDraw, gpuFlush, gpuReady, gpuSpark, gpuUnderTo, type GlKind, type Layer, type PalName } from './gpu';
 
 /**
  * 고유 연출용 이펙트 그리기 판 (화면 표시 전용).
@@ -29,7 +30,16 @@ export function preloadSheets(keys: readonly SheetKey[]) {
 export const allSheets = () => Object.keys(SHEETS) as SheetKey[];
 
 export type Spec = {
-  sheet: SheetKey;
+  /** 그림(플립북). gl만 쓰는 이펙트는 비워도 된다 */
+  sheet?: SheetKey;
+  /** 그래픽 칩으로 그리는 이펙트(gpu.ts). size = 지름, gh = 세로/가로 비율, p = 종류별 조절값 */
+  gl?: GlKind; pal?: PalName; gh?: number; p?: readonly [number, number, number, number];
+  /** 이 네모(화면 좌표 상자) 안은 비운다: 카드를 가리지 않게 '카드 뒤'처럼 */
+  hole?: { left: number; top: number; width: number; height: number };
+  /** 날아가는 방향으로 돌린다(혜성) */
+  follow?: boolean;
+  /** 그래픽 칩으로 그리는 알갱이: 0 불티, 1 반짝, 2 눈송이, 3 눈 결정 */
+  dot?: 0 | 1 | 2 | 3;
   x: number; y: number;
   /** 지름(px). size1이 있으면 수명 동안 size → size1 */
   size: number; size1?: number;
@@ -52,7 +62,40 @@ export type Spec = {
   /** 다 쓰면 부를 일 */
   onDone?: () => void;
 };
-type P = Required<Pick<Spec, 'sheet' | 'x' | 'y' | 'size' | 'life'>> & Spec & { age: number; vx: number; vy: number; rot: number };
+type P = Spec & { age: number; vx: number; vy: number; rot: number; seed: number };
+
+const TONE: Record<string, PalName> = { blood: 'blood', crimson: 'crimson', ember: 'ember', gold: 'gold', green: 'green', mint: 'mint', neon: 'neon', pale: 'pale', steel: 'steel', violet: 'violet', cyan: 'cyan', white: 'pale', rainbow: 'gold' };
+const RAINBOW: PalName[] = ['crimson', 'ember', 'gold', 'green', 'cyan', 'violet', 'neon'];
+/**
+ * 예전 납작한 그림 → 같은 뜻의 계산 이펙트(2026-12-26).
+ * 카드마다 짜 둔 위치·박자는 그대로 두고 '재질'만 바꾸므로 모든 연출이 한꺼번에 좋아진다. 표에 없는 그림(깃털·금화 등 물건)은 그대로 그림으로 그린다.
+ * 돌려주는 값: 지름 배율 k, 자라는 그림이면 fix(크기를 끝 크기로 고정하고 안에서 자라게)
+ */
+type Swap = { gl: GlKind; k: number; gh?: number; p: readonly [number, number, number, number]; fix?: boolean; a?: number };
+const SWAP: Record<string, Swap | { dot: 0 | 1 }> = {
+  spark: { dot: 0 }, twinkle: { dot: 1 },
+  shock: { gl: 'ring', k: 1.15, p: [1, 1, 1, 0], fix: true, a: 1.3 },
+  ring: { gl: 'ring', k: 1.1, p: [.7, 1.5, 0, 0], fix: true, a: 1.8 },
+  boom: { gl: 'ring', k: 1.1, p: [1.2, 2.4, 1, 0], fix: true, a: 1.2 },
+  airburst: { gl: 'burst', k: 1.15, p: [2, .5, 1.3, 0], fix: true, a: 1.2 },
+  burst: { gl: 'burst', k: 1.15, p: [2, .6, 1, 0], fix: true, a: 1.3 },
+  blast: { gl: 'burst', k: 1.2, p: [1, 1, .4, .5], fix: true, a: 1.2 },
+  fire: { gl: 'burst', k: 1.1, p: [1, 1, .2, 1.1], a: 1.1 },
+  spike: { gl: 'burst', k: 1.3, p: [2, .3, 1.8, 0], fix: true },
+  flare: { gl: 'flare', k: 1.5, p: [1, 0, 0, 0], fix: true },
+  swirl: { gl: 'vortex', k: 1.1, p: [4, 2.2, 0, 1], a: 1.2 },
+  aura: { gl: 'vortex', k: 1.1, p: [2, 1.3, 0, -1], a: 1.1 },
+  circle: { gl: 'rune', k: 1.05, p: [5, 2, 24, 1], a: 1.15 },
+  rune: { gl: 'rune', k: 1.05, p: [6, 2, 30, 1], a: 1.15 },
+  swing: { gl: 'slash', k: 1.05, p: [1, .7, 0, 0], fix: true },
+  claw: { gl: 'slash', k: 1.1, gh: .34, p: [.9, .3, 0, 0] },
+  thunder: { gl: 'bolt', k: 1, p: [.55, 1, 2, 14] },
+  bolt: { gl: 'bolt', k: 1, p: [.5, 1.3, 3, 18] },
+  eyes: { gl: 'eyes', k: 1.1, gh: .5, p: [1, 1, 0, 0] },
+  glow: { gl: 'light', k: 1.25, p: [0, 0, 0, 0], a: .8 },
+};
+const RUNES: Record<string, readonly [number, number, number, number]> = { crimson: [5, 2, 24, 1], gold: [8, 3, 32, 1], green: [6, 2, 28, 1], violet: [3, 1, 20, 1], pale: [7, 3, 30, 1] };
+const swapOf = (sheet: SheetKey) => { const i = sheet.lastIndexOf('-'); const s = SWAP[sheet.slice(0, i)]; const tone = TONE[sheet.slice(i + 1)]; return s && tone ? { s, tone, name: sheet.slice(0, i), color: sheet.slice(i + 1) } : null; };
 
 const easeOut = (t: number) => 1 - (1 - t) * (1 - t) * (1 - t);
 const easeIn = (t: number) => t * t;
@@ -65,6 +108,7 @@ function tick(now: number) {
   const dt = Math.min(50, now - (lastT || now));
   lastT = now;
   for (const stage of stages) stage.step(dt);
+  gpuFlush();
   rafId = [...stages].some((s) => s.busy) ? requestAnimationFrame(tick) : 0;
   if (!rafId) lastT = 0;
 }
@@ -80,6 +124,9 @@ export class Stage {
   private emitters = new Set<() => void>();
   destroyed = false;
   private closing = false;
+  /** 카드 뒤 층이면 'under' */
+  private layer: Layer = 'over';
+  private gpu = false;
   get busy() { return this.list.length > 0 || this.emitters.size > 0; }
 
   /** parent가 있으면 그 안 맨 아래(날아오는 카드 뒤), 없으면 화면 맨 위 층 z */
@@ -106,6 +153,8 @@ export class Stage {
     if (opts.parent?.isConnected) opts.parent.prepend(c); else fxRoot().appendChild(c);
     this.canvas = c;
     this.ctx = c.getContext('2d');
+    this.gpu = gpuReady();
+    if (opts.parent?.isConnected && this.gpu) { this.layer = 'under'; gpuUnderTo(opts.parent); }
     stages.add(this);
   }
 
@@ -114,11 +163,13 @@ export class Stage {
     if (this.destroyed) return;
     this.canvas.style.zIndex = String(z);
     fxRoot().appendChild(this.canvas);
+    if (this.layer === 'under') gpuUnderTo(null);
   }
 
   spawn(spec: Spec) {
     if (this.destroyed) return;
-    this.list.push({ vx: 0, vy: 0, rot: 0, age: -(spec.delay ?? 0), ...spec });
+    if (!spec.sheet && !this.gpu) return;
+    this.list.push({ vx: 0, vy: 0, rot: 0, age: -(spec.delay ?? 0), seed: Math.random() * 7, ...spec });
     if (!rafId) rafId = requestAnimationFrame(tick);
   }
 
@@ -170,6 +221,8 @@ export class Stage {
       if (p.age >= p.life) { p.onDone?.(); continue; }
       next.push(p);
       if (p.age < 0) continue;
+      if (this.gpu && this.drawGpu(p, fadeK)) continue;
+      if (!p.sheet) continue;
       const image = images.get(p.sheet);
       if (!image?.complete || !image.naturalWidth) continue;
       const info = SHEETS[p.sheet];
@@ -198,6 +251,43 @@ export class Stage {
     }
     this.list = next;
     if (!next.length && !this.emitters.size && this.closing) this.destroy();
+  }
+
+  /** 계산 이펙트로 그릴 수 있으면 그리고 true */
+  private drawGpu(p: P, fadeK: number): boolean {
+    const t = p.age / p.life;
+    const e = p.ease === 'in' ? easeIn(t) : p.ease === 'linear' ? t : easeOut(t);
+    const fi = p.fadeIn ?? .08, fo = p.fadeOut ?? .6;
+    const fade = fadeK * (t < fi ? t / fi : t > fo ? Math.max(0, (1 - t) / (1 - fo)) : 1);
+    const size = p.size + ((p.size1 ?? p.size) - p.size) * e;
+    const sw = p.sheet ? swapOf(p.sheet) : null;
+    const dot = p.dot ?? (sw && 'dot' in sw.s ? sw.s.dot : undefined);
+    if (dot !== undefined) {
+      const pal = p.pal ?? (sw?.color === 'rainbow' ? RAINBOW[Math.floor(p.seed)] : sw?.tone) ?? 'gold';
+      const v = Math.hypot(p.vx, p.vy), long = dot === 0 ? 1 + Math.min(3.2, v * (p.stretch ?? .8) * 1.5) : 1;
+      const w = size * (dot === 0 ? .26 : .62), h = dot === 0 ? w * 1.25 * long : w;
+      gpuSpark(this.layer, { x: p.x, y: p.y, w, h, rot: dot === 0 ? Math.atan2(p.vy, p.vx) + Math.PI / 2 * -1 : p.rot, alpha: fade * (p.alpha ?? 1), pal, shape: dot });
+      return true;
+    }
+    if (p.gl) {
+      const w = size / 2 * (p.sx ?? 1), H = p.hole;
+      gpuDraw(this.layer, { kind: p.gl, x: p.x, y: p.y, w, h: w * (p.gh ?? 1) * (p.sy ?? 1), rot: p.follow ? Math.atan2(p.vy, p.vx) : p.rot, flat: p.flat, t, alpha: fade * (p.alpha ?? 1), pal: p.pal ?? 'gold', seed: p.seed, p: p.p,
+        ...(H ? { hole: { x: H.left + H.width / 2, y: H.top + H.height / 2, w: H.width / 2, h: H.height / 2 } } : {}) });
+      return true;
+    }
+    if (!sw || 'dot' in sw.s) return false;
+    const s = sw.s;
+    const grow = s.fix ? Math.max(p.size, p.size1 ?? p.size) : size;
+    const back = Boolean(s.fix && p.size1 !== undefined && p.size1 < p.size);
+    let w = grow * s.k / 2 * (s.gl === 'bolt' ? 1 : Math.min(3, p.sx ?? 1)), h = w * (s.gh ?? 1), flat = p.flat, rot = p.rot, params = s.p, x = p.x, y = p.y;
+    if (s.gl === 'bolt') { const info = SHEETS[p.sheet!], image = images.get(p.sheet!); const ratio = image?.naturalWidth ? (image.naturalHeight / info.rows) / (image.naturalWidth / info.cols) : 8; h = grow * ratio * (p.sy ?? 1) / 2; w = Math.max(w * 1.6, h * .3); }
+    else if (s.gl === 'eyes') { params = [Math.min(1, Math.max(.08, p.sy ?? 1)), 1, 0, 0]; }
+    else if (s.gl === 'slash') { h *= 1; }
+    else if (p.sy !== undefined) { if (p.sy < 1) flat = (flat ?? 1) * p.sy; else h *= p.sy; }
+    if (s.gl === 'rune') { const r = RUNES[sw.color] ?? s.p; params = [r[0], r[1], r[2], Math.min(1, p.age / 420)]; }
+    if (p.stretch && s.gl === 'light') { const v = Math.hypot(p.vx, p.vy); h *= 1 + v * p.stretch; rot = Math.atan2(p.vy, p.vx) + Math.PI / 2; }
+    gpuDraw(this.layer, { kind: s.gl, x, y, w, h, rot, flat, t: back ? 1 - t : t, alpha: fade * Math.min(1, (p.alpha ?? 1) * (s.a ?? 1)), pal: sw.tone, seed: p.seed, p: params });
+    return true;
   }
 
   /** 더 뿌릴 게 없다: 남은 입자가 다 사라지면 캔버스를 치운다 */

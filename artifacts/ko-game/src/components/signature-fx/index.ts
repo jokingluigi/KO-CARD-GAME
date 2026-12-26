@@ -4,10 +4,12 @@ import { prefersReducedMotion } from '../presentation-config';
 import { SIGNATURES, type SigCtx, type Signature } from './cards';
 import { beginSignatureTrigger, holdFinisher, holdSignature, isEffectOf, markAwaitingLate, onSignatureEffects, setLateSignatureHandler, signatureEffects, signalSignatureHit } from './gate';
 import type { GameEvent } from '../../game/events/types';
-import { Scene, type Box } from './kit';
+import { around, Scene, type Box } from './kit';
 import { BELMORT_SHEETS } from './belmort';
 import { LEGEND_SHEETS } from './legends';
-import { LEGEND2_SHEETS } from './legends2';
+import { LEGEND2_SHEETS, readEffects } from './legends2';
+import { lookCharge, lookHover, lookImpact, lookSettled } from './looks';
+import { gpuReady, warmGpu } from './gpu';
 import { finisherBooms, FINISHERS } from './finishers';
 import { startFinisherPrelude, startPrelude, PRELUDE_SHEETS } from './preludes2';
 import { preloadSheets, type SheetKey } from './vfx';
@@ -28,7 +30,7 @@ const finOf = (definitionId: string | null | undefined) => { const d = definitio
 export function preloadSignature(definitionId: string | undefined | null) {
   const name = definitionId ? getCardDefinition(definitionId)?.name : undefined;
   const keys = name ? SHEETS_BY_NAME[name] : undefined;
-  if (keys) preloadSheets(keys);
+  if (keys) { preloadSheets(keys); warmGpu(); }
 }
 
 /** 이 카드(정의 id)에 고유 연출이 있는가 */
@@ -74,6 +76,8 @@ function makeCtx(scene: Scene, instanceId: string, slot: Box, hover: Box, mine: 
     handBox: () => boxOf(document.querySelector(mine ? '[role="region"][aria-label="손패"]' : '.ko-opponent-hand')),
     graveBox: () => boxOf(document.querySelector(`[data-zone-grave="${mine ? 'player' : 'opponent'}"]`)),
     championBox: () => boxOf(document.querySelector(`[data-sig-champion="${mine ? 'player' : 'opponent'}"]`)),
+    enemyHandBox: () => boxOf(document.querySelector(mine ? '.ko-opponent-hand' : '[role="region"][aria-label="손패"]')),
+    enemyDeckBox: () => boxOf(document.querySelector(`[data-zone-deck="${mine ? 'opponent' : 'player'}"]`)),
     enemyChampionBox: () => boxOf(document.querySelector(`[data-sig-champion="${mine ? 'opponent' : 'player'}"]`)),
     shake: (amplitude, x, y, at) => scene.later(() => shake(amplitude, x, y), at),
   };
@@ -118,6 +122,13 @@ export function startSignature(options: {
   scene.host = document.querySelector<HTMLElement>(`[data-play-instance="${CSS.escape(id)}"]`);
   const ctx = makeCtx(scene, id, options.slot, options.hover, mine, options.short, options.landing, options.hangStart, options.shake, remembered);
   if (!options.short || entrance.preShort) entrance.pre?.(ctx);
+  if (!options.short) entrance.start?.(ctx);
+  const look = entrance.look;
+  // 떠 있는 카드 뒤에서 그 카드 성질의 기운이 타오른다(그래픽 칩)
+  if (look && !look.noHover && !options.short && gpuReady()) {
+    const from = Math.max(0, options.hangStart - 60);
+    scene.later(() => lookHover(scene.vfx('under', around([options.hover], options.hover.width * .5)), look.style, options.hover, 0, Math.max(260, options.landing - from - 190)), from);
+  }
   // 카드가 내려앉기 전 '그 캐릭터가 온다'는 장면(2026-12-23)
   startPrelude(getCardDefinition(options.definitionId)?.name, ctx);
 
@@ -125,12 +136,20 @@ export function startSignature(options: {
   let posted = false, withEffects = false, released = false;
   const sourced = () => Boolean(signatureEffects(id)?.silenced.some((other) => other !== id))
     || (signatureEffects(id)?.events ?? []).some((e) => isEffectOf(e, id));
+  // '쾅'을 직접 짠 카드(벨모르트·네브라 등): 대상에 닿는 순간에도 재질을 얹는다
+  const ownHits = (at: number) => {
+    if (!look?.own || !gpuReady()) return;
+    const fx = readEffects(ctx), ids = [...new Set([...fx.damage, ...fx.gone, ...fx.debuff, ...fx.buff])].slice(0, 6);
+    const boxes = ids.map((other) => ctx.rectOf(other)).filter((b): b is Box => Boolean(b));
+    if (boxes.length) scene.later(() => { const stage = scene.vfx('lookhit', options.slot); for (const b of boxes) lookImpact(stage, scene, look.style, { x: b.left + b.width / 2, y: b.top + b.height / 2 }, b.width, .9, true); stage.close(); }, at);
+  };
   const post = () => {
     if (posted || scene.cleared) return;
     posted = true;
     withEffects = sourced();
     onSignatureEffects(id, null);
-    const boom = Math.max(80, entrance.post({ ...ctx, landing: 0 }) - HANDOFF_LEAD);
+    const at = entrance.post({ ...ctx, landing: 0 }), boom = Math.max(80, at - HANDOFF_LEAD);
+    ownHits(at);
     hitAt = performance.now() + boom;
     // 효과가 터지고 조금 뒤 어둠을 걷는다(예전엔 최대 6초 남아 '검은 화면'이 길었다)
     scene.liftDim(boom + HANDOFF_LEAD + 260);
@@ -145,6 +164,13 @@ export function startSignature(options: {
     // 착지하면 날아온 카드 층이 곧 투명해진다 → 카드 뒤에 깔았던 어둠·망토를 화면 층으로 옮겨 마저 보인다.
     scene.rescue();
     entrance.land?.({ ...ctx, landing: 0 });
+    if (look && gpuReady()) {
+      const S = look.settle(ctx), stage = scene.vfx('look', options.slot), c = { x: options.slot.left + options.slot.width / 2, y: options.slot.top + options.slot.height / 2 };
+      lookCharge(stage, scene, look.style, options.slot, S);
+      lookSettled(stage, look.style, options.slot, S);
+      if (look.own) scene.later(() => lookImpact(stage, scene, look.style, c, options.slot.width, 1.3), S);
+      window.setTimeout(() => stage.close(), S + 400);
+    }
     window.setTimeout(() => { if (!released && !scene.cleared && (!posted || (hitAt ?? 0) > performance.now())) window.addEventListener('pointerdown', skip, true); }, 120);
     if (sourced()) { post(); return; }
     onSignatureEffects(id, () => { if (sourced()) post(); });

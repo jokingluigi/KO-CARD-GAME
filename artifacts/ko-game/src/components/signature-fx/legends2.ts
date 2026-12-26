@@ -1,6 +1,7 @@
 import type { SigCtx, Signature } from './cards';
 import { cardNode, hoverAura, keepEmit, onlyEntrance, radial, settled, sourceIsMe, stopEmit, summonCard, T, groundCrack } from './legends';
 import { around, center, dim, popNumber, punchCard, rand, rankStamp, Scene, screenFlash, SFX, SYN, VENDOR, type Box } from './kit';
+import { lookComet } from './looks';
 import type { SheetKey, Spec, Stage } from './vfx';
 import { STYLES, styleSheets, type StyleName } from './styles';
 
@@ -129,6 +130,16 @@ const MOTION: Record<string, Motion> = {
     { transform: `translateY(${-H * .04}px) scale(1.16)`, opacity: 1, offset: .9, easing: 'cubic-bezier(.2,.8,.3,1)' },
     { transform: 'translateY(0px) scale(1)', opacity: 1, offset: 1 },
   ],
+  /** 살금살금: 옆에서 까치발로 세 걸음, 멈칫(쉿), 그리고 폴짝 자리에 앉음 */
+  sneak: ({ W, H }, _S, ctx) => {
+    const d = ctx.mine ? 1 : -1, step = (x: number, y: number, r: number, o: number, off: number): Keyframe => ({ transform: `translate(${d * W * x}px, ${H * y}px) rotate(${d * r}deg) scale(.94)`, opacity: o, offset: off, easing: 'cubic-bezier(.35,0,.4,1)' });
+    return [
+      step(1.75, 0, 7, 0, 0), step(1.6, -.1, 9, .75, .08), step(1.3, 0, 4, .9, .2), step(1.02, -.1, -5, 1, .3), step(.75, 0, 2, 1, .42), step(.5, -.09, 7, 1, .52), step(.28, 0, 3, 1, .63),
+      step(.26, .01, -2, 1, .76),
+      { transform: `translate(${d * W * .1}px, ${-H * .24}px) rotate(${-d * 5}deg) scale(1.1)`, opacity: 1, offset: .89, easing: 'cubic-bezier(.6,0,1,.6)' },
+      { transform: 'translate(0px, 0px) rotate(0deg) scale(1)', opacity: 1, offset: 1 },
+    ];
+  },
   /** 살짝만(자주 나오는 카드) */
   quick: ({ H }, S) => [
     { transform: `translateY(${-H * .25}px)`, opacity: 0, offset: 0 },
@@ -252,7 +263,9 @@ export function linkPost(ctx: SigCtx, S: number, pal0: Pal, opt: LinkOpt = {}): 
   const st = STYLES[opt.style ?? pal0.style ?? 'star'], pr = st.proj;
   // 출발: 자기 몸에서 그 카드 모양이 작게 한 번 터지며 떠남
   scene.later(() => st.hit(stage, scene, A, W, .45, true), GO);
+  const styleName: StyleName = opt.style ?? pal0.style ?? 'star';
   const flyOne = (P0: P, B: P, ms: number, arc: number, size: number) => {
+    lookComet(stage, styleName, P0, B, ms, W, arc);
     const ang = Math.atan2(B.y - P0.y, B.x - P0.x);
     fly(stage, P0, B, ms, { sheet: pr.sheet, size, alpha: pr.alpha ?? 1, rot: pr.spin ? 0 : ang, vrot: pr.spin ?? 0, ...(pr.frame !== undefined ? { frame: pr.frame } : {}) }, arc);
     trail(scene, stage, P0, B, ms, pr.trail, scene.low ? 6 : 12, arc, 0, pr.trailSize ? W * pr.trailSize : 13);
@@ -319,6 +332,8 @@ type Legend = {
   stageMargin?: number;
   /** 등장이 아닌 때 효과(턴 종료·콤보 등): true = 공통 연결, 함수 = 직접 */
   trigger?: true | LinkOpt | ((ctx: SigCtx, pal: Pal) => number);
+  /** 카드를 내는 순간 한 번 */
+  start?: (ctx: SigCtx) => void;
   /** 떠 있는 동안(착지 전)을 직접 그린다: 공통 '카드 뒤 기운' 대신 */
   pre?: (ctx: SigCtx) => void;
   /** 착지 전까지 날아오는 카드를 숨긴다(어둠 속에서 갑자기 나타나는 카드) */
@@ -341,6 +356,8 @@ function make(L: Legend): Signature {
   const pal: Pal = { ...L.pal, style: L.style };
   const st = STYLES[L.style];
   return {
+    look: { style: L.style, settle, noHover: L.hideUntilLand },
+    ...(L.start ? { start: L.start } : {}),
     preShort: Boolean(L.hideUntilLand),
     pre: (ctx) => {
       if (L.hideUntilLand) hideFlyingCard(ctx);
@@ -379,6 +396,15 @@ const hoverSparks = (sheet: SheetKey, every = 110) => (u: Stage, h: P, W: number
 const hoverSmoke = (smoke: SheetKey, spark: SheetKey) => (u: Stage, h: P, W: number, box: Box, scene: Scene) => [
   u.emit(scene.low ? 240 : 140, () => u.spawn({ sheet: smoke, x: h.x + rand(-.5, .5) * W, y: box.top + box.height * rand(.7, 1), size: W * rand(.5, .7), size1: W * rand(1, 1.3), vy: -rand(.04, .07), rot: rand(0, 6.28), life: rand(900, 1200), alpha: .6, fadeIn: .15, fadeOut: .5, ease: 'linear' })),
   ...hoverSparks(spark, 140)(u, h, W, box, scene),
+];
+/** 내 손패 그림을 ms 동안 투명하게(글·버튼은 그대로) 뒀다가 부드럽게 보인다 */
+function veilHand(scene: Scene, ms: number) {
+  const hand = document.querySelector<HTMLElement>('.ko-hand-cards');
+  if (hand) scene.play(hand, [{ opacity: 0 }, { opacity: 0, offset: ms / (ms + 160) }, { opacity: 1 }], ms + 160, 0, 'linear', true);
+}
+/** 눈 내리는 밤(산타) */
+const snowHover = (u: Stage, h: P, W: number, box: Box, scene: Scene) => [
+  u.emit(scene.low ? 110 : 45, () => u.spawn({ dot: Math.random() < .2 ? 3 : 2, pal: 'ice', x: h.x + rand(-1.7, 1.7) * W, y: box.top - box.height * .25, size: rand(4, 15), vx: rand(-.05, .03), vy: rand(.12, .26), vrot: rand(-.004, .004), life: rand(1300, 1900), alpha: rand(.5, 1), fadeIn: .1, fadeOut: .75 })),
 ];
 /** 달(부드러운 빛 원반)이 칸 뒤로 떠오름 */
 function moonRise(stage: Stage, g: Geo, S: number, bright = .7) {
@@ -1191,6 +1217,75 @@ L['프로젝트 P(탈피)'] = {
   tint: '12,2,3', hover: hoverSmoke('smoke-blood', 'spark-crimson'), motion: 'pounce', settle: [700, 380], power: 2,
   motif: (ctx, stage, g, S) => { ctx.scene.sound(VENDOR('hs-mixes/heartbeat.wav'), 50, S * .3, 6, 1.4); },
   trigger: { returnFlow: 'glow-crimson' },
+};
+
+// 산타 로지양 — 눈 내리는 밤, 살금살금 숨어들어 '쉿' → 양쪽 손패가 눈보라에 휩쓸려 덱으로 돌아가고, 선물 상자가 다섯 개씩 양쪽 손에 떨어진다
+L['산타 로지양'] = {
+  style: 'gift', sheets: ['gift-box', 'twinkle-pale', 'twinkle-gold', 'dust-pale'], pal: { ...PALS.gold, flash: '226,240,255' },
+  tint: '3,8,20', depth: .74, hover: snowHover, motion: 'sneak', settle: [1040, 520], power: 2,
+  motif: (ctx, stage, g, S) => {
+    const { scene } = ctx;
+    // 살금살금: 발을 딛을 때마다 눈이 작게 폴싹
+    for (let i = 0; i < 3; i++) scene.later(() => {
+      const x = g.c.x + (ctx.mine ? 1 : -1) * g.W * (1.5 - i * .5);
+      for (let j = 0; j < (scene.low ? 4 : 9); j++) stage.spawn({ dot: 2, pal: 'ice', x: x + rand(-.2, .2) * g.W, y: g.base, size: rand(6, 13), vx: rand(-.12, .12), vy: -rand(.06, .22), ay: .0007, life: rand(420, 640), alpha: .95, fadeIn: .02, fadeOut: .5 });
+      stage.spawn({ gl: 'ring', pal: 'ice', x, y: g.base, size: g.W * 1.1, flat: .34, life: 380, p: [.6, .3, 0, 0], alpha: .7 });
+      scene.sound(VENDOR('kenney/interface/glass_001.wav'), 16 + i * 5, 0, 5, 1.9 - i * .15);
+    }, S * (.12 + i * .23));
+    for (let i = 0; i < 4; i++) scene.sound(SYN('sleigh-bell.wav'), 34 + i * 6, S * (.1 + i * .22), 6, 1);
+  },
+  // 게임은 손패를 곧바로 바꿔 그린다 → 선물이 떨어질 때까지 내 손패 그림만 잠깐 가려 둔다(넘기면 바로 보임)
+  start: (ctx) => veilHand(ctx.scene, ctx.landing + 520),
+  link: (ctx, S) => {
+    const { scene, slot } = ctx, W = slot.width;
+    const sides = [[ctx.handBox(), ctx.deckBox()], [ctx.enemyHandBox(), ctx.enemyDeckBox()]].filter((p): p is [Box, Box | null] => Boolean(p[0]));
+    if (!sides.length) return onlyEntrance(ctx, S);
+    const vw = window.innerWidth;
+    // 화면 밖(접힌 손패)까지 늘어난 상자는 보이는 만큼만
+    const clip = (b: Box): Box => { const l = Math.max(8, b.left), r = Math.min(vw - 8, b.left + b.width), t = Math.max(0, b.top), m = Math.min(window.innerHeight, b.top + b.height); return { left: l, top: t, width: Math.max(W, r - l), height: Math.max(24, m - t) }; };
+    const stage = scene.vfx('link', { left: 0, top: 0, width: vw, height: window.innerHeight });
+    const GO = S + T(ctx, 260, 80), SWEEP = T(ctx, 560, 320), n = scene.low ? 4 : 6;
+    // ① 눈보라가 카드에서 양쪽 손패로 뻗고, 손패가 눈에 휩쓸려 덱으로
+    scene.later(() => { hitAt(stage, scene, 'gift', center(slot), W, .8, true); }, GO);
+    for (const [hand0, deck] of sides) {
+      const hand = clip(hand0), H = center(hand), D = deck ? center(clip(deck)) : { x: vw - 20, y: H.y };
+      scene.later(() => {
+        lookComet(stage, 'gift', center(slot), H, 240, W, 0);
+        stage.spawn({ gl: 'vortex', pal: 'ice', x: H.x, y: H.y, size: hand.width * .9, size1: hand.width * 1.15, flat: .42, life: SWEEP + 320, delay: 180, p: [4, 2.6, 0, -1], alpha: .75, fadeIn: .15, fadeOut: .5 });
+        for (let i = 0; i < (scene.low ? 16 : 46); i++) { const x = hand.left + rand(0, 1) * hand.width, y = H.y + rand(-.6, .6) * hand.height, life = rand(420, 620); stage.spawn({ dot: i % 6 ? 2 : 3, pal: 'ice', x, y, size: i % 6 ? rand(5, 11) : rand(14, 24), vx: (D.x - x) / life, vy: (D.y - y) / life + rand(-.12, .02), vrot: .005, life, delay: 180 + rand(0, 300), alpha: .95, fadeIn: .1, fadeOut: .7 }); }
+        for (let i = 0; i < n; i++) scene.later(() => fly(stage, { x: hand.left + hand.width * (i + .5) / n, y: H.y }, D, SWEEP - 160, { sheet: 'card-gold', frame: 0, size: W * .42, size1: W * .24, vrot: .02, alpha: 1, fadeOut: .85 }, (D.y < H.y ? 1 : -1) * 40), 170 + i * 34);
+        stage.spawn({ gl: 'light', pal: 'ice', x: D.x, y: D.y, size: W * 2.4, life: 520, delay: SWEEP - 60, alpha: .8, fadeIn: .3, fadeOut: .4 });
+      }, GO);
+    }
+    scene.sound(SYN('dodge-whoosh.mp3'), 52, GO, 7, .7);
+    scene.sound(VENDOR('hs-mixes/card-draw.wav'), 48, GO + 220, 6, .9);
+    veilHand(scene, GO + SWEEP + T(ctx, 60, 20) + T(ctx, 340, 240) + T(ctx, 85, 40) * 4);
+    // ② 선물 상자가 하늘에서 한 개씩 톡톡 떨어져 양쪽 손에 담김. 마지막이 닿는 순간 = 손패가 바뀜
+    const DROP = GO + SWEEP + T(ctx, 60, 20), FALL = T(ctx, 340, 240), GAP = T(ctx, 85, 40), HIT = DROP + FALL + GAP * 4;
+    for (const [hand0] of sides) {
+      const hand = clip(hand0), span = Math.min(hand.width * .86, W * 4.6), y = center(hand).y, big = Math.min(W * .78, span / 4.2);
+      for (let i = 0; i < 5; i++) {
+        const x = center(hand).x + (i - 2) * span / 5, x0 = x + rand(-.3, .3) * W, t = DROP + i * GAP, from = y - W * 2.6, tilt = rand(-.5, .5);
+        scene.later(() => {
+          stage.spawn({ sheet: 'gift-box', x: x0, y: from, vx: (x - x0) / FALL, vy: .1, ay: 2 * (y - from - .1 * FALL) / (FALL * FALL), size: big * .8, size1: big, rot: tilt, vrot: -tilt / FALL, life: FALL, alpha: 1, fadeIn: .12, fadeOut: 1, ease: 'linear' });
+          trail(scene, stage, { x: x0, y: from }, { x, y }, FALL, 'twinkle-gold', scene.low ? 3 : 6, 0, 0, 12);
+        }, t);
+        scene.later(() => {
+          // 닿으면 납작해졌다가 '톡' 튀고, 금빛 반짝임을 흩뿌리며 카드가 됨
+          stage.spawn({ sheet: 'gift-box', x, y, size: big * 1.15, size1: big, sy: 1, vy: -.09, ay: .00055, life: Math.max(300, HIT - t - FALL + 260), alpha: 1, fadeIn: .001, fadeOut: .72 });
+          stage.spawn({ gl: 'flare', pal: 'gold', x, y, size: big * 2.6, life: 260, fadeIn: .001, fadeOut: .7 });
+          stage.spawn({ gl: 'ring', pal: 'ice', x, y: y + big * .4, size: big * 2.6, flat: .4, life: 420, p: [.8, .4, 0, 0], fadeIn: .001 });
+          for (let j = 0; j < (scene.low ? 5 : 11); j++) { const a = rand(0, 6.283); stage.spawn({ dot: j % 3 ? 0 : 1, pal: j % 2 ? 'gold' : 'crimson', x, y, size: rand(9, 16), vx: Math.cos(a) * rand(.1, .36), vy: Math.sin(a) * rand(.1, .3) - .16, ay: .0011, stretch: 2, life: rand(420, 720), alpha: 1, fadeIn: .01, fadeOut: .5 }); }
+          if (Math.abs(i - 2) === 2 || i === 2) ctx.shake(3, x, y, 0);
+        }, t + FALL);
+      }
+    }
+    for (let i = 0; i < 5; i++) { scene.sound(VENDOR('kenney/impact/impact_punch_heavy_001.ogg'), 26, DROP + i * GAP + FALL, 6, 1.7 + i * .08); scene.sound(SYN('sleigh-bell.wav'), 34, DROP + i * GAP + FALL, 6, 1 + i * .09); }
+    scene.later(() => { ctx.shake(8, center(slot).x, center(slot).y, 0); punchCard(scene, cardNode(ctx.instanceId), 0, .8); for (const [h] of sides) { const b = clip(h), c = center(b); stage.spawn({ gl: 'light', pal: 'gold', x: c.x, y: c.y, size: b.width * 1.3, flat: .5, life: 700, alpha: .8, fadeIn: .02, fadeOut: .2 }); stage.spawn({ gl: 'ring', pal: 'gold', x: c.x, y: c.y, size: b.width * .95, flat: .4, life: 520, p: [.9, 1.4, 0, 0], fadeIn: .001 }); } }, HIT);
+    scene.sound(VENDOR('fx-sfx/magic-launch.mp3'), 40, HIT, 7, 1.2);
+    scene.closeVfx(HIT + 1300);
+    return HIT;
+  },
 };
 
 L['리온'].trigger = { proj: 'glow-gold', projSize: .3, offBoard: 'deck' };

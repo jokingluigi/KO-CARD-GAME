@@ -970,7 +970,7 @@
   "cols": 1,
   "rows": 1,
   "frames": 1,
-  "blend": "add"
+  "blend": "normal"
  },
  "reticle-crimson": {
   "file": "reticle-crimson.webp",
@@ -1047,7 +1047,7 @@
   "cols": 2,
   "rows": 2,
   "frames": 4,
-  "blend": "add"
+  "blend": "normal"
  },
  "crystal-ice": {
   "file": "crystal-ice.webp",
@@ -1117,7 +1117,7 @@
   "cols": 1,
   "rows": 1,
   "frames": 1,
-  "blend": "add"
+  "blend": "normal"
  },
  "spot-pink": {
   "file": "spot-pink.webp",
@@ -1160,5 +1160,12 @@
   "rows": 1,
   "frames": 1,
   "blend": "add"
+ },
+ "gift-box": {
+  "file": "gift-box.webp",
+  "cols": 1,
+  "rows": 1,
+  "frames": 1,
+  "blend": "normal"
  }
 }
