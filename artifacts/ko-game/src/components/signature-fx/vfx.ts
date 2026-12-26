@@ -95,8 +95,10 @@ const stages = new Set<Stage>();
 function tick(now: number) {
   const dt = Math.min(50, now - (lastT || now));
   lastT = now;
+  const js0 = import.meta.env?.DEV ? performance.now() : 0;
   for (const stage of stages) stage.step(dt);
   gpuFlush();
+  if (import.meta.env?.DEV) (window as { __koGpuJs?: number[] }).__koGpuJs?.push(performance.now() - js0);
   rafId = [...stages].some((s) => s.busy) ? requestAnimationFrame(tick) : 0;
   if (!rafId) lastT = 0;
 }
@@ -278,14 +280,14 @@ export class Stage {
     const info = SHEETS[p.sheet], family = familyOf(p.sheet), feel = FEEL[family] ?? [0, info.blend === 'add' ? .7 : 0, 0];
     const live = p.frame === undefined || p.frame === 'life', cel = CEL[family] ?? 0;
     const tt = cel ? Math.min(1, Math.floor(p.age / STEP) * STEP / p.life) : t;
-    const at = live ? tt * (info.frames - (NO_BLEND.has(family) ? 0 : 1)) : p.frame as number;
-    const f0 = Math.min(info.frames - 1, Math.floor(at)), f1 = Math.min(info.frames - 1, f0 + 1), mix = live && !cel && !NO_BLEND.has(family) ? at - f0 : 0;
+    const at = live ? tt * (info.frames - (cel || NO_BLEND.has(family) ? 0 : 1)) : p.frame as number;
+    const f0 = Math.min(info.frames - 1, Math.floor(at));
     const cell = (f: number) => [(f % info.cols) / info.cols, Math.floor(f / info.cols) / info.rows, 1 / info.cols, 1 / info.rows] as const;
     const dw = size * (p.sx ?? 1);
     let dh = size * ((image.naturalHeight / info.rows) / (image.naturalWidth / info.cols)) * (p.sy ?? 1), rot = p.rot;
     if (p.stretch) { dh *= 1 + Math.hypot(p.vx, p.vy) * p.stretch; rot = Math.atan2(p.vy, p.vx) + Math.PI / 2; }
     gpuSprite(this.layer, { image, x: p.x, y: p.y, w: dw / 2, h: dh / 2, rot, flat: p.flat ?? 1, alpha: cel ? fadeK * Math.min(1, (p.alpha ?? 1) * (info.blend === 'add' ? (family === 'ring' ? 1.1 : 1.5) : cel === 4 ? (family === 'dust' ? .34 : .66) : 1.35)) : family === 'glow' ? alpha * .55 : alpha, cel, fade: cel ? fade / Math.max(.001, fadeK) : 1,
-      pal: family === 'bolt' && p.sheet === 'bolt-pale' ? 'steel' : TONE[p.sheet.slice(p.sheet.indexOf('-') + 1)] ?? TONE[p.sheet.slice(p.sheet.lastIndexOf('-') + 1)] ?? 'pale', add: info.blend === 'add', seed: p.seed, a: cell(f0), b: cell(f1), mix,
+      pal: family === 'bolt' && p.sheet === 'bolt-pale' ? 'steel' : TONE[p.sheet.slice(p.sheet.indexOf('-') + 1)] ?? TONE[p.sheet.slice(p.sheet.lastIndexOf('-') + 1)] ?? 'pale', add: info.blend === 'add', seed: p.seed, a: cell(f0),
       detail: feel[0], glow: cel ? (info.blend === 'add' ? (p.sheet === 'ring-pale' ? .42 : p.sheet === 'ring-blood' || p.sheet === 'ring-violet' ? 2 : GAIN[family] ?? 1) * ((GAIN[family] ?? 0) > 1.2 && DIM.has(p.sheet.slice(p.sheet.lastIndexOf('-') + 1)) ? 1.6 : 1) : 1) : feel[1], lit: feel[2] });
     return true;
   }

@@ -34,6 +34,10 @@ export const PALS = {
   sPale: [[.3, .27, .235], [.54, .5, .44], [.8, .76, .68]], sEmber: [[.12, .06, .03], [.29, .165, .09], [.52, .34, .2]],
 } as const;
 
+const PAL_LIST = Object.keys(PALS) as PalName[];
+const PAL_INDEX = Object.fromEntries(PAL_LIST.map((k, i) => [k, i])) as Record<PalName, number>;
+const PAL_FLAT = new Float32Array(PAL_LIST.flatMap((k) => PALS[k].flatMap((c) => [...c])));
+
 const VERT = `attribute vec2 a;uniform vec4 uBox;uniform vec4 uTf;uniform vec2 uRes;varying vec2 v;
 void main(){v=a;vec2 p=a*uBox.zw;float c=cos(uTf.x),s=sin(uTf.x);p=vec2(p.x*c-p.y*s,p.x*s+p.y*c);p.y*=uTf.y;p+=uBox.xy;
 gl_Position=vec4(p.x/uRes.x*2.-1.,1.-p.y/uRes.y*2.,0.,1.);}`;
@@ -73,10 +77,20 @@ const FRAG: Record<GlKind, string> = {
 /**
  * 그림 한 장(또는 플립북 두 장면 사이). M: x=두 장면 섞기 y=일렁임·결 z=빛 번짐 w=입체 조명, uAdd: 1=빛을 더하는 그림
  */
+/** 같은 그림을 쓰는 것끼리 한 번에 그린다(instancing): 불티 수백 개도 그리기 명령 한 번 */
+const SPRITE_VERT = `attribute vec2 a;attribute vec4 iBox,iTf,iF,iM,iX;uniform vec2 uRes;uniform vec3 uPal[__N__];
+varying vec2 v;varying vec4 f0,M,X,Y;varying vec3 c2,c1,c0;
+void main(){v=a;f0=iF;M=iM;X=iX;Y=vec4(iTf.z,iTf.w,0.,0.);int k=int(iX.w+.5)*3;c2=uPal[k];c1=uPal[k+1];c0=uPal[k+2];
+vec2 p=a*iBox.zw;float c=cos(iTf.x),s=sin(iTf.x);p=vec2(p.x*c-p.y*s,p.x*s+p.y*c);p.y*=iTf.y;p+=iBox.xy;gl_Position=vec4(p.x/uRes.x*2.-1.,1.-p.y/uRes.y*2.,0.,1.);}`;
 const SPRITE_FRAG = `#extension GL_OES_standard_derivatives : enable
-precision highp float;varying vec2 v;uniform sampler2D uS,uN;uniform vec4 f0,f1,M;uniform float uA,uTime,uSeed,uAdd,uCel,uFade;uniform vec3 c2,c1,c0;
-vec4 S(vec2 q,float b){q=clamp(q,vec2(.006),vec2(.994));return mix(texture2D(uS,f0.xy+q*f0.zw,b),texture2D(uS,f1.xy+q*f1.zw,b),M.x);}
-vec4 S1(vec2 q,float b){return texture2D(uS,f0.xy+clamp(q,vec2(.006),vec2(.994))*f0.zw,b);}
+precision highp float;varying vec2 v;varying vec4 f0,M,X,Y;varying vec3 c2,c1,c0;uniform sampler2D uS,uN;uniform float uTime;
+#define uCel X.x
+#define uFade X.y
+#define uAdd X.z
+#define uSeed Y.x
+#define uA Y.y
+vec4 S(vec2 q,float b){return texture2D(uS,f0.xy+clamp(q,vec2(.006),vec2(.994))*f0.zw,b);}
+#define S1 S
 uniform float uHQ;
 /** 부드러운 곡선으로 확대(작은 그림을 키워도 외곽선이 우글거리지 않게) */
 uniform vec2 uCell;
@@ -147,8 +161,8 @@ export type Draw = {
 };
 export type SpriteDraw = {
   image: HTMLImageElement; x: number; y: number; w: number; h: number; rot: number; flat: number; alpha: number; add: boolean; seed: number;
-  /** 그림 안의 칸(0~1): 지금 장면 / 다음 장면 */
-  a: readonly [number, number, number, number]; b: readonly [number, number, number, number]; mix: number;
+  /** 그림 안의 칸(0~1) */
+  a: readonly [number, number, number, number];
   detail: number; glow: number; lit: number;
   /** 0 = 그림 그대로, 1 = 만화풍(면 3단 + 외곽선), 2 = 만화풍이지만 가는 선(번개·베기: 더 얇은 문턱), 3 = 외곽선 없이, 4 = 연기(둥글게 뭉친 구름) */
   cel: 0 | 1 | 2 | 3 | 4; pal: PalName; fade: number;
@@ -189,6 +203,10 @@ function noise() {
 }
 
 const now = () => performance.now();
+/** 화면 크기는 바뀔 때만 다시 잰다(매 장면 물으면 브라우저가 화면 배치를 통째로 다시 계산해 느려진다) */
+const view = { w: 0, h: 0, dpr: 1 };
+function measure() { view.w = window.innerWidth; view.h = window.innerHeight; view.dpr = window.devicePixelRatio || 1; }
+if (typeof window !== 'undefined') { window.addEventListener('resize', measure); window.visualViewport?.addEventListener('resize', measure); }
 /** 느린 기기에서는 스스로 낮춘다(두 층이 함께 쓴다) */
 let quality = typeof navigator !== 'undefined' && (navigator.hardwareConcurrency || 8) <= 4 ? .75 : 1;
 let slow = 0, fast = 0;
@@ -213,6 +231,9 @@ class Painter {
   private spriteProg: Prog | null = null;
   private tex = new Map<HTMLImageElement, { t: WebGLTexture; used: number; bytes: number }>();
   private texBytes = 0;
+  private ibuf: WebGLBuffer | null = null;
+  private inst: ANGLE_instanced_arrays | null = null;
+  private idata = new Float32Array(20 * 64);
   private noiseTex: WebGLTexture | null = null;
   private sparks: Spark[] = [];
   private box = { l: 0, t: 0, w: 0, h: 0 };
@@ -230,7 +251,7 @@ class Painter {
     try { this.gl = c.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false, powerPreference: 'high-performance',
       // 그래픽 칩이 없어 CPU로 흉내 내는 기기에서는 쓰지 않는다(예전 그림 방식으로)
       failIfMajorPerformanceCaveat: !(window as { __koGpuAny?: boolean }).__koGpuAny }); } catch { this.gl = null; }
-    if (this.gl && softwareGl(this.gl)) this.gl = null;
+    if (this.gl && (softwareGl(this.gl) || !this.gl.getExtension('ANGLE_instanced_arrays') || !this.gl.getExtension('OES_standard_derivatives'))) this.gl = null;
     if (this.gl) this.setup(); else this.lost = true;
   }
   get ok() { return Boolean(this.gl) && !this.lost; }
@@ -238,7 +259,7 @@ class Painter {
     const g = this.gl!;
     this.quad = g.createBuffer(); g.bindBuffer(g.ARRAY_BUFFER, this.quad);
     g.bufferData(g.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), g.STATIC_DRAW);
-    this.sbuf = g.createBuffer();
+    this.sbuf = g.createBuffer(); this.ibuf = g.createBuffer(); this.inst = g.getExtension('ANGLE_instanced_arrays');
     const t = this.noiseTex = g.createTexture(); g.activeTexture(g.TEXTURE0); g.bindTexture(g.TEXTURE_2D, t);
     g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, 256, 256, 0, g.RGBA, g.UNSIGNED_BYTE, noise());
     for (const [k, v] of [[g.TEXTURE_WRAP_S, g.REPEAT], [g.TEXTURE_WRAP_T, g.REPEAT], [g.TEXTURE_MIN_FILTER, g.LINEAR], [g.TEXTURE_MAG_FILTER, g.LINEAR]] as const) g.texParameteri(g.TEXTURE_2D, k, v);
@@ -249,7 +270,9 @@ class Painter {
     const g = this.gl!;
     const make = (type: number, src: string) => { const s = g.createShader(type)!; g.shaderSource(s, src); g.compileShader(s); return s; };
     const p = g.createProgram()!; const a = make(g.VERTEX_SHADER, vs), b = make(g.FRAGMENT_SHADER, fs);
-    g.attachShader(p, a); g.attachShader(p, b); g.bindAttribLocation(p, 0, vs === SPARK_VERT ? 'p' : 'a'); g.linkProgram(p);
+    g.attachShader(p, a); g.attachShader(p, b); g.bindAttribLocation(p, 0, vs === SPARK_VERT ? 'p' : 'a');
+    if (vs.includes('iBox')) ['iBox', 'iTf', 'iF', 'iM', 'iX'].forEach((n, i) => g.bindAttribLocation(p, i + 1, n));
+    g.linkProgram(p);
     if (!g.getProgramParameter(p, g.LINK_STATUS)) {
       if (import.meta.env?.DEV && !g.isContextLost()) console.error('[ko-gpu]', g.getShaderInfoLog(a), g.getShaderInfoLog(b), g.getProgramInfoLog(p));
       return null;
@@ -261,13 +284,13 @@ class Painter {
     if (!this.progs.has(kind)) this.progs.set(kind, this.build(VERT, HEAD + FRAG[kind], UNIFORMS));
     return this.progs.get(kind)!;
   }
-  spriteProgram() { return (this.spriteProg ??= this.build(VERT, SPRITE_FRAG, ['uBox', 'uTf', 'uRes', 'uS', 'uN', 'f0', 'f1', 'M', 'uA', 'uTime', 'uSeed', 'uAdd', 'uCel', 'uFade', 'uCell', 'uHQ', 'c2', 'c1', 'c0'])); }
+  spriteProgram() { return (this.spriteProg ??= this.build(SPRITE_VERT.replace('__N__', String(PAL_LIST.length * 3)), SPRITE_FRAG, ['uRes', 'uS', 'uN', 'uTime', 'uCell', 'uHQ', 'uPal[0]'])); }
   /** 그림을 그래픽 메모리에 올린다. 오래 안 쓴 것부터 버려 정해 둔 양(폰 40MB)을 넘기지 않는다 */
   upload(image: HTMLImageElement) {
     const g = this.gl; if (!g || this.lost || !image.complete || !image.naturalWidth) return null;
     let e = this.tex.get(image);
     if (!e) {
-const bytes = image.naturalWidth * image.naturalHeight * 5.4, budget = (Math.min(window.innerWidth, window.innerHeight) < 700 ? 40 : 90) * 1048576;
+const bytes = image.naturalWidth * image.naturalHeight * 5.4, budget = (Math.min(view.w, view.h) < 700 ? 40 : 90) * 1048576;
       while (this.tex.size && this.texBytes + bytes > budget) {
         let old: HTMLImageElement | null = null, at = Infinity; for (const [k, v] of this.tex) if (v.used < at) { at = v.used; old = k; }
         // 지금 화면에 쓰는 그림은 버리지 않는다
@@ -308,7 +331,8 @@ const bytes = image.naturalWidth * image.naturalHeight * 5.4, budget = (Math.min
       if (dt > 26 && dt < 1000) { fast = 0; slow += dt > 60 ? 3 : 1; if (slow >= 9) { slow = 0; if (quality <= .43) failed = true; quality = Math.max(.42, quality * .78); } } else if (++fast > 20) { fast = 0; slow = 0; }
     }
     this.last = n0;
-    const vw = window.innerWidth, vh = window.innerHeight;
+    if (!view.w || !this.shown) measure();
+    const vw = view.w, vh = view.h;
     this.draws = this.draws.filter((d) => { const m = Math.hypot(d.w, d.h); return d.x + m > 0 && d.x - m < vw && d.y + m > 0 && d.y - m < vh; });
     let l = vw, t = vh, r = 0, b = 0;
     for (const d of this.draws) { const m = d.rot ? Math.hypot(d.w, d.h) : 0, ex = m || d.w, ey = (m || d.h) * (d.flat ?? 1); l = Math.min(l, d.x - ex); r = Math.max(r, d.x + ex); t = Math.min(t, d.y - ey); b = Math.max(b, d.y + ey); }
@@ -324,7 +348,7 @@ const bytes = image.naturalWidth * image.naturalHeight * 5.4, budget = (Math.min
       Object.assign(this.canvas.style, { left: `${L}px`, top: `${T}px`, width: `${R - L}px`, height: `${M - T}px` });
     }
     const bx = this.box;
-    const scale = Math.min(Math.min(2, window.devicePixelRatio || 1) * quality, Math.sqrt(1_000_000 * quality / (bx.w * bx.h)));
+    const scale = Math.min(Math.min(2, view.dpr) * quality, Math.sqrt(1_000_000 * quality / (bx.w * bx.h)));
     const cw = Math.max(1, Math.round(bx.w * scale)), ch = Math.max(1, Math.round(bx.h * scale));
     if (this.canvas.width !== cw || this.canvas.height !== ch) { this.canvas.width = cw; this.canvas.height = ch; }
     if (!this.shown) { this.canvas.style.display = 'block'; this.shown = true; }
@@ -334,33 +358,56 @@ const bytes = image.naturalWidth * image.naturalHeight * 5.4, budget = (Math.min
     }
     g.viewport(0, 0, cw, ch); g.clear(g.COLOR_BUFFER_BIT);
     const time = (n0 / 1000) % 600;
-    g.disableVertexAttribArray(1); g.disableVertexAttribArray(2); g.disableVertexAttribArray(3);
+    for (let i = 1; i < 6; i++) g.disableVertexAttribArray(i);
     g.bindBuffer(g.ARRAY_BUFFER, this.quad); g.enableVertexAttribArray(0); g.vertexAttribPointer(0, 2, g.FLOAT, false, 0, 0);
     let cur: GlKind | 'sprite' | null = null, P: Prog | null = null, adding = false;
-    for (const d of this.draws) {
+    const list = this.draws, inst = this.inst!;
+    for (let n = 0; n < list.length; n++) {
+      const d = list[n];
       const kind = 'image' in d ? 'sprite' : d.kind;
       if (kind !== cur) {
+        if (cur === 'sprite') for (let i = 1; i < 6; i++) { inst.vertexAttribDivisorANGLE(i, 0); g.disableVertexAttribArray(i); }
         cur = kind; P = kind === 'sprite' ? this.spriteProgram() : this.prog(kind);
-        if (P) { g.useProgram(P.p); g.uniform2f(P.u.uRes, bx.w, bx.h); g.uniform1i(P.u.uN, 0); g.uniform1f(P.u.uTime, time); if (P.u.uS) g.uniform1i(P.u.uS, 1); }
+        if (P) {
+          g.useProgram(P.p); g.uniform2f(P.u.uRes, bx.w, bx.h); g.uniform1i(P.u.uN, 0); g.uniform1f(P.u.uTime, time);
+          if (kind === 'sprite') { g.uniform1i(P.u.uS, 1); g.uniform1f(P.u.uHQ, quality > .6 ? 1 : 0); g.uniform3fv(P.u['uPal[0]'], PAL_FLAT); for (let i = 1; i < 6; i++) g.enableVertexAttribArray(i); }
+        }
       }
       if (!P) continue;
       const u = P.u, add = 'image' in d && d.add && !d.cel;
       if (add !== adding) { adding = add; g.blendFunc(g.ONE, add ? g.ONE : g.ONE_MINUS_SRC_ALPHA); }
-      g.uniform4f(u.uBox, d.x - bx.l, d.y - bx.t, d.w, d.h); g.uniform4f(u.uTf, d.rot ?? 0, d.flat ?? 1, 0, 0); g.uniform1f(u.uSeed, d.seed); g.uniform1f(u.uA, Math.min(1, d.alpha));
       if ('image' in d) {
-        const t = this.upload(d.image); if (!t) continue;
-        g.activeTexture(g.TEXTURE1); g.bindTexture(g.TEXTURE_2D, t);
-        g.uniform4f(u.f0, ...d.a); g.uniform4f(u.f1, ...d.b); g.uniform4f(u.M, d.mix, d.detail, d.glow, d.lit); g.uniform1f(u.uAdd, d.add ? 1 : 0); g.uniform1f(u.uCel, d.cel); g.uniform1f(u.uFade, d.fade); g.uniform1f(u.uHQ, quality > .6 ? 1 : 0); g.uniform2f(u.uCell, d.image.naturalWidth * d.a[2], d.image.naturalHeight * d.a[3]);
-        const c = PALS[d.pal]; g.uniform3fv(u.c2, c[0]); g.uniform3fv(u.c1, c[1]); g.uniform3fv(u.c0, c[2]);
-      } else {
-        const c = PALS[d.pal], p = d.p ?? [1, 1, 1, 1];
-        g.uniform1f(u.uT, Math.min(1, Math.max(0, d.t))); g.uniform1f(u.uAsp, d.h / d.w);
-        g.uniform3fv(u.c2, c[0]); g.uniform3fv(u.c1, c[1]); g.uniform3fv(u.c0, c[2]); g.uniform4f(u.P, p[0], p[1], p[2], p[3]);
-        g.uniform4f(u.uHole, 0, 0, 0, 0);
-        if (d.kind === 'puff') g.uniform3fv(u.uB, balls(d.seed, d.t, p[0]));
+        // 뒤로 이어지는 같은 그림을 한 묶음으로
+        let end = n + 1;
+        for (; end < list.length; end++) { const e = list[end]; if (!('image' in e) || e.image !== d.image || (e.add && !e.cel) !== add) break; }
+        const count = end - n, t = this.upload(d.image);
+        if (t) {
+          if (this.idata.length < count * 20) this.idata = new Float32Array(count * 40);
+          const D = this.idata; let o = 0;
+          for (let i = n; i < end; i++) {
+            const e = list[i] as SpriteDraw;
+            D[o++] = e.x - bx.l; D[o++] = e.y - bx.t; D[o++] = e.w; D[o++] = e.h; D[o++] = e.rot; D[o++] = e.flat; D[o++] = e.seed; D[o++] = Math.min(1, e.alpha);
+            D[o++] = e.a[0]; D[o++] = e.a[1]; D[o++] = e.a[2]; D[o++] = e.a[3]; D[o++] = 0; D[o++] = e.detail; D[o++] = e.glow; D[o++] = e.lit;
+            D[o++] = e.cel; D[o++] = e.fade; D[o++] = e.add ? 1 : 0; D[o++] = PAL_INDEX[e.pal];
+          }
+          g.activeTexture(g.TEXTURE1); g.bindTexture(g.TEXTURE_2D, t);
+          g.uniform2f(u.uCell, d.image.naturalWidth * d.a[2], d.image.naturalHeight * d.a[3]);
+          g.bindBuffer(g.ARRAY_BUFFER, this.ibuf); g.bufferData(g.ARRAY_BUFFER, D.subarray(0, o), g.DYNAMIC_DRAW);
+          for (let i = 0; i < 5; i++) { g.vertexAttribPointer(i + 1, 4, g.FLOAT, false, 80, i * 16); inst.vertexAttribDivisorANGLE(i + 1, 1); }
+          inst.drawArraysInstancedANGLE(g.TRIANGLE_STRIP, 0, 4, count);
+        }
+        n = end - 1;
+        continue;
       }
+      g.uniform4f(u.uBox, d.x - bx.l, d.y - bx.t, d.w, d.h); g.uniform4f(u.uTf, d.rot ?? 0, d.flat ?? 1, 0, 0); g.uniform1f(u.uSeed, d.seed); g.uniform1f(u.uA, Math.min(1, d.alpha));
+      const c = PALS[d.pal], p = d.p ?? [1, 1, 1, 1];
+      g.uniform1f(u.uT, Math.min(1, Math.max(0, d.t))); g.uniform1f(u.uAsp, d.h / d.w);
+      g.uniform3fv(u.c2, c[0]); g.uniform3fv(u.c1, c[1]); g.uniform3fv(u.c0, c[2]); g.uniform4f(u.P, p[0], p[1], p[2], p[3]);
+      g.uniform4f(u.uHole, 0, 0, 0, 0);
+      if (d.kind === 'puff') g.uniform3fv(u.uB, balls(d.seed, d.t, p[0]));
       g.drawArrays(g.TRIANGLE_STRIP, 0, 4);
     }
+    if (cur === 'sprite') for (let i = 1; i < 6; i++) { inst.vertexAttribDivisorANGLE(i, 0); g.disableVertexAttribArray(i); }
     if (adding) g.blendFunc(g.ONE, g.ONE_MINUS_SRC_ALPHA);
     const sp = this.sparks.length ? this.sparkProgram() : null;
     if (sp) {
