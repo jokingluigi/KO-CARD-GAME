@@ -64,7 +64,7 @@ type P = Spec & { debris: boolean; age: number; vx: number; vy: number; rot: num
 /** 물건 그림(도는 금화·카드 등)은 장면을 섞으면 겹쳐 보이고, 가장자리를 비우면 모서리가 닳는다 → 그대로 */
 /** 흙먼지 그림은 '바닥에서 솟는 기둥' 모양이라 가운데가 아니라 밑동을 자리에 맞춘다(아래쪽 챔피언 초상화로 흘러내려 보이던 문제) */
 const RISE = .92;
-const OBJECTS = new Set(['coin', 'card', 'page', 'flag', 'bone', 'confetti', 'feather', 'shards', 'glass', 'rubble', 'ink', 'juice', 'foam', 'spark', 'gear', 'chain', 'sword', 'gift', 'crystal', 'poster', 'paw', 'heart', 'star', 'skull', 'crescent', 'moon', 'bubble', 'reticle', 'circle', 'rune', 'glyph', 'eye', 'twinkle']);
+const OBJECTS = new Set(['coin', 'card', 'page', 'flag', 'bone', 'confetti', 'feather', 'shards', 'glass', 'rubble', 'ink', 'juice', 'tome', 'crest', 'foam', 'spark', 'gear', 'chain', 'sword', 'gift', 'crystal', 'poster', 'paw', 'heart', 'star', 'skull', 'crescent', 'moon', 'bubble', 'reticle', 'circle', 'rune', 'glyph', 'eye', 'twinkle']);
 const familyOf = (sheet: SheetKey) => sheet.slice(0, sheet.indexOf('-'));
 
 const easeOut = (t: number) => 1 - (1 - t) * (1 - t) * (1 - t);

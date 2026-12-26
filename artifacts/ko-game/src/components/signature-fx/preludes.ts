@@ -380,11 +380,11 @@ R['도적왕 브리간다'] = {
 
 // 리브, 지식의 천사 — 하늘에서 빛줄기가 내려오고 책장 넘기는 소리, 룬 글자가 떠올라 돈다
 R['리브, 지식의 천사'] = {
-  sheets: ['pillar-gold', 'page-pale', 'rune-pale', 'feather-pale'],
+  sheets: ['glyph-pale'],
   run: (ctx, k) => {
     mood(ctx, radialBg('14,14,24,.35', '1,1,4,.94'), .82);
-    k.stage.spawn({ sheet: 'rune-pale', x: k.h.x, y: k.h.y, size: k.W * 1.3, size1: k.W * 1.6, vrot: .003, life: k.L + 200, alpha: .6, fadeIn: .3, fadeOut: .2, ease: 'linear' });
-    k.every(100, () => k.stage.spawn({ sheet: 'page-pale', frame: Math.floor(rand(0, 4)), x: k.h.x + rand(-1, 1) * k.W, y: k.h.y - k.H * rand(.5, .9), size: k.W * .18, vy: .06, vx: rand(-.04, .04), vrot: rand(-.01, .01), life: 900, alpha: .9, fadeIn: .1, fadeOut: .4, ease: 'linear' }));
+    // 읽히지 않는 글자들이 어둠 속에서 하나둘 떠올라 카드로 모여든다
+    k.every(48, () => { const a = rand(0, 6.28), r = k.W * rand(.9, 1.5), x = k.h.x + Math.cos(a) * r, y = k.h.y + Math.sin(a) * r, life = 620; k.wide().spawn({ sheet: 'glyph-pale', frame: Math.floor(rand(0, 8)), x, y, size: k.W * rand(.12, .2), size1: k.W * .06, vx: (k.h.x - x) * .7 / life, vy: (k.h.y - y) * .7 / life, life, alpha: .95, fadeIn: .35, fadeOut: .7, ease: 'linear' }); });
     for (let i = 0; i < 3; i++) k.scene.sound(VENDOR('hs-mixes/card-draw.wav'), 26, k.pre(1000 - i * 250), 5, .9 + i * .1);
     k.scene.sound(VENDOR('hs-mixes/legendary-riser.wav'), 36, k.pre(900), 6, 1.1);
   },

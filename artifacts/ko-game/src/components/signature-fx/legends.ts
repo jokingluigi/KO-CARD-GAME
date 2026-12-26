@@ -37,15 +37,34 @@ export function summonCard(ctx: SigCtx, frames: Keyframe[], ms: number) {
   return card;
 }
 /** 떠 있는 카드 뒤 기운(공통 틀): 어둡게 + 카드 뒤 캔버스 + 뿜는 것들 */
-export function hoverAura(ctx: SigCtx, tint: string, depth: number, setup: (under: Stage, h: { x: number; y: number }, W: number, box: Box) => Array<() => void>) {
+export function hoverAura(ctx: SigCtx, tint: string, depth: number, setup: (under: Stage, h: { x: number; y: number }, W: number, box: Box) => Array<() => void>, margin = .5) {
   const { scene, hover } = ctx;
   const start = Math.max(0, ctx.landing - Math.max(320, ctx.landing - ctx.hangStart + 160));
   dim(scene, start, 6000, depth, tint);
   scene.sound(VENDOR('hs-mixes/legendary-riser.wav'), 46, Math.max(0, ctx.landing - 980));
   scene.later(() => {
-    const under = scene.vfx('under', around([hover], hover.width * .5));
+    const under = scene.vfx('under', around([hover], hover.width * margin));
     keepEmit(scene, ...setup(under, center(hover), hover.width, hover));
   }, start);
+}
+/**
+ * 천사의 날개: 접힌 채 나타나 open ms 동안 활짝 펴지고(플립북), hold ms 머물다 사라진다. size = 양 날개 끝까지 너비.
+ * 어깨가 (x, y)에 오고 카드 자리는 비어 있어 카드 그림을 가리지 않는다. shut = 접힌 채 기다리는 시간(네브라의 '감싼 날개').
+ */
+export type WingKey = 'wing-ash' | 'wing-page' | 'wing-night';
+export function wings(stage: Stage, sheet: WingKey, x: number, y: number, size: number, o: { open: number; hold: number; shut?: number; delay?: number; alpha?: number; fade?: number }) {
+  const { open, hold, shut = 0, delay = 0, alpha = 1, fade = 420 } = o, at = y - size * .72 * .2;
+  if (shut) stage.spawn({ sheet, frame: 0, x, y: at, size: size * .94, size1: size, life: shut + 20, delay, alpha, fadeIn: Math.min(.5, 140 / shut), fadeOut: 1, ease: 'linear' });
+  stage.spawn({ sheet, frame: 'life', x, y: at, size: shut ? size : size * .86, size1: size, life: open, delay: delay + shut, alpha, fadeIn: shut ? 0 : .12, fadeOut: 1, ease: 'out' });
+  // 다 편 뒤: 숨 쉬듯 아주 조금 커졌다가 흩어진다
+  stage.spawn({ sheet, frame: 11, x, y: at, size, size1: size * 1.05, life: hold + fade, delay: delay + shut + open - 12, alpha, fadeIn: 0, fadeOut: hold / (hold + fade), ease: 'linear' });
+}
+/** 날개 위의 한 점(왼쪽/오른쪽 무작위) */
+export const onWing = (x: number, y: number, size: number) => { const f = rand(.3, 1), side = Math.random() < .5 ? -1 : 1; return { x: x + side * size * (.12 + f * .36), y: y - size * (.02 + f * .24) + rand(-.05, .08) * size }; };
+/** 기사 문장이 크게 나타나 카드에 '꾹' 찍힘. kind 0 파괴 · 1 지식 · 2 어둠 */
+export function crest(stage: Stage, kind: 0 | 1 | 2, x: number, y: number, V: number, at: number) {
+  stage.spawn({ sheet: 'crest-knight', frame: kind, x, y, size: V * 3, size1: V * 1.18, rot: kind === 2 ? -.5 : 0, vrot: kind === 2 ? .5 / 170 : 0, life: 170, delay: at - 170, alpha: .9, fadeIn: .4, fadeOut: 1, ease: 'in' });
+  stage.spawn({ sheet: 'crest-knight', frame: kind, x, y, size: V * 1.18, size1: V * 1.1, life: 1250, delay: at, alpha: 1, fadeIn: 0, fadeOut: .45, ease: 'out' });
 }
 /** 짧은 판(효과로 소환됨)이면 짧게 */
 export const T = (ctx: SigCtx, full: number, short: number) => (ctx.short ? short : full);
@@ -57,22 +76,29 @@ export const onlyEntrance = (ctx: SigCtx, settle: number) => { ctx.scene.closeVf
 // ═══════════════════════════════════════════ 2. 네브라, 어둠의 천사 — 깃털 회오리 강림
 // 칸에 검보라 회오리가 일고 깃털이 맴돈다 → 네브라가 회오리 속에서 빙글 내려앉는다 → 깃털이 사방으로 '확' 흩어짐
 // → 흩어진 깃털이 줄지어 고른 아군에게 빨려 들고, 닿는 순간 +2/+2 · '어둠의 기사'
+/** 임명식 무대: 판을 어둡게 하고 임명받는 아군 자리만 밝힌다 */
+export function knightStage(ctx: SigCtx, ally: Box, hit: number, tint: string) {
+  if (!ctx.late) return;
+  ctx.scene.spot = ally;
+  dim(ctx.scene, 0, hit + 700, .62, tint);
+}
 const nebraSettle = (ctx: SigCtx) => T(ctx, 900, 420);
-const NEBRA_SHEETS: SheetKey[] = ['tornado-violet', 'aura-violet', 'ring-violet', 'feather-dark', 'smoke-violet', 'shock-violet', 'burst-violet', 'spark-gold', 'flash-white', 'plume-violet'];
+const NEBRA_SHEETS: SheetKey[] = ['wing-night', 'crest-knight', 'tornado-violet', 'aura-violet', 'ring-violet', 'feather-dark', 'smoke-violet', 'shock-violet', 'burst-violet', 'spark-gold', 'flash-white', 'plume-violet'];
 const nebra: Signature = {
   pre: (ctx) => hoverAura(ctx, '10,4,18', .64, (u, h, W, box) => {
+    wings(u, 'wing-night', h.x, h.y, W * 2.9, { shut: 260, open: 620, hold: 5000 });
     u.spawn({ sheet: 'aura-violet', x: h.x, y: h.y, size: W * 1.5, size1: W * 1.7, life: 6000, alpha: .9, fadeIn: .03, fadeOut: .97, frame: 'life', vrot: .0004, ease: 'linear' });
     return [u.emit(ctx.scene.low ? 200 : 110, () => u.spawn({
       sheet: 'feather-dark', frame: Math.floor(rand(0, 4)), x: h.x + rand(-.6, .6) * W, y: box.top + box.height * rand(.2, 1),
       size: W * rand(.16, .24), vx: rand(-.05, .05), vy: rand(.02, .06), vrot: rand(-.004, .004), rot: rand(0, 6.28), life: rand(900, 1300), alpha: 1, fadeIn: .15, fadeOut: .5, ease: 'linear',
     }))];
-  }),
+  }, 1),
   land: (ctx) => {
     const { scene, slot } = ctx;
     stopEmit(scene);
     const S = nebraSettle(ctx);
     const c = center(slot), W = slot.width, H = slot.height, base = slot.top + H * .95;
-    const stage = scene.vfx('land', around([slot], W * 2));
+    const stage = scene.vfx('land', around([slot], W * 2.4));
     // 회오리 + 맴도는 깃털
     stage.spawn({ sheet: 'tornado-violet', x: c.x, y: c.y - H * .1, size: W * 1.7, sy: 1.25, life: S + 160, alpha: .85, fadeIn: .12, fadeOut: .3, frame: 'life', ease: 'linear' });
     stage.spawn({ sheet: 'ring-violet', x: c.x, y: base, size: W * 1.2, size1: W * 2.2, sy: .3, life: S, alpha: .7, frame: 'life' });
@@ -96,8 +122,13 @@ const nebra: Signature = {
     ], S);
     scene.sound(SYN('dodge-whoosh.mp3'), 40, 0, 6, .7);
     scene.sound(SYN('dodge-whoosh.mp3'), 34, S * .5, 6, .9);
+    // 회오리 속에서 접힌 날개가 카드를 감싸고 있다가, 내려앉는 순간 활짝 열린다
+    wings(stage, 'wing-night', c.x, c.y, W * 4.3, { delay: S * .45, shut: S * .55, open: T(ctx, 420, 260), hold: T(ctx, 1000, 420), fade: 600 });
+    scene.sound(VENDOR('kenney/rpg/cloth_1.ogg'), 70, S, 8, .45);
     // 쾅 — 깃털이 사방으로
     scene.later(() => {
+      // 날개에서 검은 깃털이 천천히 떨어진다
+      keepEmit(scene, stage.emit(scene.low ? 160 : 80, () => { const p = onWing(c.x, c.y, W * 4.3); stage.spawn({ sheet: 'feather-dark', frame: Math.floor(rand(0, 4)), x: p.x, y: p.y, size: W * rand(.18, .28), vx: rand(-.03, .03), vy: rand(.04, .1), rot: rand(0, 6.28), vrot: rand(-.004, .004), life: rand(800, 1200), alpha: 1, fadeIn: .15, fadeOut: .5, ease: 'linear' }); }, T(ctx, 1100, 400)));
       stage.hitStop(40);
       stage.spawn({ sheet: 'burst-violet', x: c.x, y: c.y, size: W * 1.9, size1: W * 2.4, life: 480, alpha: .65, frame: 'life' });
       stage.spawn({ sheet: 'shock-violet', x: c.x, y: base, size: W * .8, size1: W * 3.4, sy: .34, life: 420, alpha: .45, fadeIn: .01, fadeOut: .3 });
@@ -122,8 +153,11 @@ const nebra: Signature = {
     const v = ally ? ctx.rectOf(ally) : null;
     if (!v) return onlyEntrance(ctx, S);
     const A = center(slot), B = center(v), V = v.width;
-    const stage = scene.vfx('link', around([slot, v], V * 1.2));
-    const GO = S + T(ctx, 160, 60), FLY = T(ctx, 420, 300), HIT = GO + FLY;
+    const stage = scene.vfx('link', around([slot, v], V * 2.2));
+    const GO = S + T(ctx, 260, 60), FLY = T(ctx, 520, 300), HIT = GO + FLY;
+    knightStage(ctx, v, HIT, '10,4,18');
+    // 네브라의 날개가 다시 열리며 깃털을 보낸다
+    wings(stage, 'wing-night', A.x, A.y, slot.width * 3.6, { delay: Math.max(0, GO - 240), open: 300, hold: FLY - 60, fade: 300 });
     const dx = B.x - A.x, dy = B.y - A.y, len = Math.hypot(dx, dy) || 1, nx = -dy / len, ny = dx / len;
     // 네브라 위로 깃털이 한 번 모였다가
     scene.later(() => stage.spawn({ sheet: 'aura-violet', x: A.x, y: A.y, size: slot.width * 1.5, size1: slot.width * .7, life: 200, alpha: 1, frame: 'life', ease: 'in' }), GO - 200);
@@ -141,6 +175,9 @@ const nebra: Signature = {
     // 쾅 — 아군에게 어둠의 힘이 깃든다(+2/+2, 어둠의 기사)
     scene.later(() => {
       stage.hitStop(40);
+      // 그림자 날개가 아군을 감쌌다가 펼쳐진다 = '어둠의 기사'
+      wings(stage, 'wing-night', B.x, B.y, V * 3.7, { shut: 170, open: 380, hold: 480, fade: 480 });
+      crest(stage, 2, B.x, B.y, V, 170);
       stage.spawn({ sheet: 'tornado-violet', x: B.x, y: B.y, size: V * 1.4, sy: 1.1, life: 520, alpha: .7, fadeIn: .05, fadeOut: .5, frame: 'life' });
       stage.spawn({ sheet: 'burst-violet', x: B.x, y: B.y, size: V * 1.6, size1: V * 2, life: 460, alpha: .7, frame: 'life' });
       stage.spawn({ sheet: 'shock-violet', x: B.x, y: B.y, size: V * .6, size1: V * 2.4, life: 300, alpha: .4, fadeIn: .01, fadeOut: .2 });
@@ -151,7 +188,8 @@ const nebra: Signature = {
     rankStamp(scene, B.x, v.top - 8, '어둠의 기사', HIT + 100, 'violet');
     scene.sound(VENDOR('hs-mixes/board-knock.wav'), 54, HIT, 7);
     scene.sound(SYN('stat-up.mp3'), 48, HIT, 7);
-    scene.closeVfx(HIT + 1300);
+    scene.sound(VENDOR('kenney/rpg/cloth_1.ogg'), 66, HIT + 150, 7, .5);
+    scene.closeVfx(HIT + 2000);
     return HIT;
   },
 };
@@ -160,7 +198,7 @@ const nebra: Signature = {
 // 칸 바닥이 열로 달아올라 금이 가기 시작 → 카르자엘이 불덩이에 휩싸여 하늘에서 내리꽂힘 → 폭발·바닥이 사방으로 쩍 갈라지고 틈에서 불길
 // → 갈라진 불길이 땅을 타고 고른 아군 발밑까지 달려가 '쾅' 분출하는 순간 +2/+2 · '파괴의 기사'
 const karzaelSettle = (ctx: SigCtx) => T(ctx, 780, 400);
-const KARZAEL_SHEETS: SheetKey[] = ['fire-ember', 'boom-ember', 'thunder-ember', 'rubble', 'glow-ember', 'blast-ember', 'airburst-ember', 'plume-ember', 'smoke-char', 'shards-obsidian', 'spark-ember'];
+const KARZAEL_SHEETS: SheetKey[] = ['wing-ash', 'crest-knight', 'fire-ember', 'boom-ember', 'thunder-ember', 'rubble', 'glow-ember', 'blast-ember', 'airburst-ember', 'plume-ember', 'smoke-char', 'shards-obsidian', 'spark-ember'];
 /** 바닥(납작한 평면) 위 한 방향으로 뻗는 불 균열 하나. a = 바닥 위 각도, from/to = 중심에서의 거리(카드 너비 배) */
 export function groundCrack(stage: Stage, cx: number, cy: number, a: number, len: number, life: number, alpha: number, delay = 0, width = 1) {
   const dx = Math.cos(a), dy = Math.sin(a) * .36, k = Math.hypot(dx, dy);
@@ -168,18 +206,18 @@ export function groundCrack(stage: Stage, cx: number, cy: number, a: number, len
   stage.spawn({ sheet: 'thunder-ember', x: cx + dx * len / 2, y: cy + dy * len / 2, size: w, sy: L / (w * 8), rot: Math.atan2(dy, dx) + Math.PI / 2, life, delay, alpha, fadeIn: .04, fadeOut: .55, ease: 'linear' });
 }
 const karzael: Signature = {
-  pre: (ctx) => hoverAura(ctx, '22,8,2', .66, (u, h, W, box) => [
+  pre: (ctx) => hoverAura(ctx, '22,8,2', .66, (u, h, W, box) => { wings(u, 'wing-ash', h.x, h.y, W * 2.9, { open: 340, hold: 5000 }); return [
     u.emit(ctx.scene.low ? 150 : 80, () => u.spawn({ sheet: 'fire-ember', x: h.x + rand(-.5, .5) * W, y: box.top + box.height * rand(.75, 1), size: W * rand(.45, .6), vy: -rand(.04, .08), rot: -Math.PI / 2 + rand(-.3, .3), life: rand(500, 700), alpha: .85, frame: 'life' })),
     u.emit(ctx.scene.low ? 220 : 120, () => u.spawn({ sheet: 'smoke-char', x: h.x + rand(-.5, .5) * W, y: box.top + box.height * rand(.6, 1), size: W * rand(.5, .7), size1: W * rand(1, 1.3), vy: -rand(.05, .08), rot: rand(0, 6.28), life: rand(900, 1200), alpha: .45, fadeIn: .15, fadeOut: .5, ease: 'linear' })),
     u.emit(ctx.scene.low ? 200 : 100, () => u.spawn({ sheet: 'spark-ember', x: h.x + rand(-.6, .6) * W, y: box.top + box.height * rand(.5, 1), size: rand(8, 12), vy: -rand(.1, .2), vx: rand(-.04, .04), life: rand(500, 800), alpha: 1, fadeIn: .1, fadeOut: .5, stretch: 1.4 })),
-  ]),
+  ]; }, 1),
   land: (ctx) => {
     const { scene, slot } = ctx;
     stopEmit(scene);
     const S = karzaelSettle(ctx), DROP = T(ctx, 300, 180);
     const c = center(slot), W = slot.width, H = slot.height, base = slot.top + H * .95;
     const top = Math.max(0, slot.top - H * 3.4);
-    const stage = scene.vfx('land', { left: slot.left - W * 2.2, top, width: W * 5.4, height: slot.top + H * 2 - top });
+    const stage = scene.vfx('land', { left: slot.left - W * 2.5, top, width: W * 6, height: slot.top + H * 2 - top });
     // ① 바닥이 열로 달아오르고 잔금이 번쩍번쩍
     stage.spawn({ sheet: 'glow-ember', x: c.x, y: base, size: W * 1.2, size1: W * 2.4, sy: .34, life: S + 200, alpha: .8, fadeIn: .5, fadeOut: .85, ease: 'in' });
     for (let i = 0; i < (scene.low ? 3 : 6); i++) groundCrack(stage, c.x, base, rand(0, Math.PI * 2), W * rand(.4, .7), 260, .55, S * rand(.25, .85), .7);
@@ -203,6 +241,17 @@ const karzael: Signature = {
     }, S - DROP);
     scene.sound(VENDOR('fx-sfx/fire-launch.mp3'), 54, S - DROP - 30, 7, .8);
     scene.sound(SYN('dodge-whoosh.mp3'), 46, S - DROP, 7, .65);
+    // ④ 폭발 연기를 찢고 불타는 재의 날개가 활짝 — 깃 끝에서 불티가 쏟아진다
+    const WING = S + T(ctx, 170, 110), WOPEN = T(ctx, 280, 200), WHOLD = T(ctx, 1050, 420);
+    wings(stage, 'wing-ash', c.x, c.y, W * 4.5, { delay: WING, open: WOPEN, hold: WHOLD, fade: 520 });
+    scene.sound(VENDOR('fx-sfx/fire-launch.mp3'), 72, WING, 8, .6);
+    scene.sound(VENDOR('kenney/rpg/cloth_1.ogg'), 70, WING, 7, .4);
+    scene.later(() => {
+      ctx.shake(8, c.x, c.y, 0);
+      for (const side of [-1, 1]) for (let i = 0; i < (scene.low ? 4 : 9); i++) stage.spawn({ sheet: 'spark-ember', x: c.x + side * W * rand(.5, 1.8), y: c.y - H * rand(.1, .9), size: rand(12, 20), vx: side * rand(.25, .6), vy: -rand(.05, .3), ay: .0008, drag: .002, stretch: 2, life: rand(500, 800), alpha: 1, fadeIn: .01, fadeOut: .5 });
+      keepEmit(scene, stage.emit(scene.low ? 80 : 34, () => { const p = onWing(c.x, c.y, W * 4.5); stage.spawn({ sheet: 'spark-ember', x: p.x, y: p.y, size: rand(10, 17), vx: rand(-.05, .05), vy: rand(.02, .16), stretch: 1.4, life: rand(500, 900), alpha: 1, fadeIn: .1, fadeOut: .5 }); }, WHOLD + 260));
+      keepEmit(scene, stage.emit(scene.low ? 240 : 120, () => { const p = onWing(c.x, c.y, W * 4.5); stage.spawn({ sheet: 'fire-ember', x: p.x, y: p.y - W * .1, size: W * rand(.3, .5), vy: -.05, rot: -Math.PI / 2 + rand(-.3, .3), life: rand(380, 560), alpha: .8, frame: 'life', fadeIn: .15, fadeOut: .6 }); }, WHOLD));
+    }, WING + WOPEN * .7);
     // ③ 쾅 — 폭발, 바닥이 사방으로 쩍 갈라지고 틈에서 불길, 파편·연기 기둥
     scene.later(() => {
       stage.hitStop(80);
@@ -246,8 +295,12 @@ const karzael: Signature = {
     const v = ally ? ctx.rectOf(ally) : null;
     if (!v) return onlyEntrance(ctx, S);
     const A = { x: center(slot).x, y: slot.top + slot.height * .95 }, B = { x: center(v).x, y: v.top + v.height * .95 }, V = v.width;
-    const stage = scene.vfx('link', around([slot, v], V * 1.4));
-    const RUN = S + T(ctx, 160, 60), TRAVEL = T(ctx, 380, 260), HIT = RUN + TRAVEL;
+    const stage = scene.vfx('link', around([slot, v], V * 2.3));
+    const RUN = S + T(ctx, 380, 60), TRAVEL = T(ctx, 420, 260), HIT = RUN + TRAVEL;
+    knightStage(ctx, v, HIT, '22,8,2');
+    // 카르자엘이 날개를 다시 펼치고 땅을 내리치면
+    wings(stage, 'wing-ash', A.x, center(slot).y, slot.width * 3.8, { delay: Math.max(0, RUN - 300), open: 240, hold: TRAVEL, fade: 320 });
+    if (ctx.late) { punchCard(scene, cardNode(ctx.instanceId), RUN, 1.2); ctx.shake(6, A.x, A.y, RUN); }
     // 불 균열이 땅을 타고 아군 발밑까지 달려간다(조각마다 번쩍 + 불꽃)
     const n = scene.low ? 6 : 10, dx = B.x - A.x, dy = B.y - A.y;
     for (let i = 0; i < n; i++) {
@@ -256,7 +309,7 @@ const karzael: Signature = {
       const len = Math.hypot(x1 - x0, y1 - y0) * 1.25, w = Math.max(10, len * .35);
       scene.later(() => {
         stage.spawn({ sheet: 'thunder-ember', x: (x0 + x1) / 2, y: (y0 + y1) / 2, size: w, sy: len / (w * 8), rot: Math.atan2(y1 - y0, x1 - x0) + Math.PI / 2, life: 900 - i * 30, alpha: .95, fadeIn: .03, fadeOut: .6, ease: 'linear' });
-        stage.spawn({ sheet: 'fire-ember', x: x1, y: y1 - V * .14, size: V * rand(.35, .5), rot: -Math.PI / 2 + rand(-.2, .2), life: rand(420, 600), alpha: .9, frame: 'life' });
+        stage.spawn({ sheet: 'fire-ember', x: x1, y: y1 - V * .14, size: V * rand(.6, .85), rot: -Math.PI / 2 + rand(-.2, .2), life: rand(420, 600), alpha: .95, frame: 'life' });
         stage.spawn({ sheet: 'spark-ember', x: x1, y: y1, size: 11, vx: rand(-.15, .15), vy: -rand(.2, .4), ay: .0012, stretch: 1.6, life: 380, alpha: 1, fadeIn: .01, fadeOut: .5 });
       }, RUN + TRAVEL * p0);
     }
@@ -264,6 +317,9 @@ const karzael: Signature = {
     // 쾅 — 아군 발밑에서 불길이 분출 = +2/+2, '파괴의 기사'
     scene.later(() => {
       stage.hitStop(50);
+      // 불기둥 속에서 '파괴의 기사' 낙인이 찍히고, 아군에게도 재의 날개가 돋는다
+      crest(stage, 0, B.x, center(v).y, V, 190);
+      wings(stage, 'wing-ash', B.x, center(v).y, V * 3.6, { delay: 220, open: 260, hold: 500, fade: 480 });
       stage.spawn({ sheet: 'boom-ember', x: B.x, y: B.y - v.height * .1, size: V * 1.6, size1: V * 2.4, sy: .6, life: 520, alpha: .85, frame: 'life' });
       for (let i = 0; i < (scene.low ? 3 : 5); i++) stage.spawn({ sheet: 'fire-ember', x: B.x + rand(-.35, .35) * V, y: B.y - v.height * rand(.2, .55), size: V * rand(.7, 1), rot: -Math.PI / 2 + rand(-.2, .2), life: rand(560, 760), delay: i * 30, alpha: .95, frame: 'life' });
       for (let i = 0; i < (scene.low ? 4 : 7); i++) groundCrack(stage, B.x, B.y, rand(0, Math.PI * 2), V * rand(.6, 1.1), 800, .9, rand(0, 40), .8);
@@ -276,7 +332,8 @@ const karzael: Signature = {
     scene.sound(VENDOR('fx-sfx/fire-impact.mp3'), 64, HIT, 8);
     scene.sound(SFX('impact-heavy.wav'), 62, HIT, 8);
     scene.sound(SYN('stat-up.mp3'), 44, HIT + 60, 7);
-    scene.closeVfx(HIT + 1400);
+    scene.sound(VENDOR('fx-sfx/fire-launch.mp3'), 58, HIT + 210, 7, .7);
+    scene.closeVfx(HIT + 2100);
     return HIT;
   },
 };

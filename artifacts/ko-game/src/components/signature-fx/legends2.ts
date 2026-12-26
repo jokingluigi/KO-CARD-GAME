@@ -1,5 +1,5 @@
 import type { SigCtx, Signature } from './cards';
-import { cardNode, hoverAura, keepEmit, onlyEntrance, radial, settled, sourceIsMe, stopEmit, summonCard, T, groundCrack } from './legends';
+import { allyTarget, cardNode, crest, knightStage, wings, hoverAura, keepEmit, onlyEntrance, radial, settled, sourceIsMe, stopEmit, summonCard, T, groundCrack } from './legends';
 import { around, center, dim, popNumber, punchCard, rand, rankStamp, Scene, screenFlash, SFX, SYN, VENDOR, type Box } from './kit';
 import type { SheetKey, Spec, Stage } from './vfx';
 import { STYLES, styleSheets, type StyleName } from './styles';
@@ -329,6 +329,8 @@ type Legend = {
   boom?: (ctx: SigCtx, stage: Stage, g: Geo) => void;
   link?: (ctx: SigCtx, S: number, pal: Pal) => number;
   stageMargin?: number;
+  /** 떠 있을 때 캔버스 여유(카드 너비 배, 기본 .5) */
+  hoverMargin?: number;
   /** 등장이 아닌 때 효과(턴 종료·콤보 등): true = 공통 연결, 함수 = 직접 */
   trigger?: true | LinkOpt | ((ctx: SigCtx, pal: Pal) => number);
   /** 카드를 내는 순간 한 번 */
@@ -365,14 +367,14 @@ function make(L: Legend): Signature {
       // 카드 뒤에서 그 카드 상징이 천천히 돌며 떠 있음(색만 바꾼 빛 덩어리 대신)
       if (sg) u.spawn({ sheet: sg.sheet, x: h.x, y: h.y + (sg.dy ?? 0) * box.height, size: W * Math.min(1.8, sg.size), size1: W * Math.min(1.85, sg.size * 1.05), life: 6000, alpha: sg.alpha, fadeIn: .04, fadeOut: .97, vrot: sg.vrot ?? 0, ...(sg.frame !== undefined ? { frame: sg.frame } : {}), ...(sg.flat ? { flat: sg.flat } : {}), ease: 'linear' });
       return L.hover(u, h, W, box, ctx.scene);
-      });
+      }, L.hoverMargin);
     },
     land: (ctx) => {
       const { scene, slot } = ctx;
       stopEmit(scene);
       const S = settle(ctx), g = geoOf(slot);
       const top = L.motion === 'drop' ? Math.max(0, slot.top - g.H * 2.6) : slot.top - g.H * (L.stageMargin ?? 1.2);
-      const m = g.W * 2;
+      const m = g.W * 2.2;
       const stage = scene.vfx('land', { left: slot.left - m, top, width: g.W + m * 2, height: slot.top + g.H * 1.8 - top });
       const card = summonCard(ctx, MOTION[L.motion](g, S, ctx), S);
       L.motif(ctx, stage, g, S);
@@ -404,6 +406,11 @@ function veilHand(scene: Scene, ms: number) {
 const snowHover = (u: Stage, h: P, W: number, box: Box, scene: Scene) => [
   u.emit(scene.low ? 110 : 45, () => u.spawn({ dot: Math.random() < .2 ? 3 : 2, pal: 'ice', x: h.x + rand(-1.7, 1.7) * W, y: box.top - box.height * .25, size: rand(4, 15), vx: rand(-.05, .03), vy: rand(.12, .26), vrot: rand(-.004, .004), life: rand(1300, 1900), alpha: rand(.5, 1), fadeIn: .1, fadeOut: .75 })),
 ];
+/** 책에서 솟아 나선으로 도는 빛 글자 하나 */
+function glyphRise(stage: Stage, x: number, base: number, W: number, H: number) {
+  const side = Math.random() < .5 ? -1 : 1, life = rand(700, 1100);
+  stage.spawn({ sheet: 'glyph-pale', frame: Math.floor(rand(0, 8)), x: x + side * W * rand(.1, 1), y: base - H * .02, size: W * rand(.3, .46), size1: W * .2, vx: -side * W * rand(.2, .9) / life, vy: -H * rand(1, 1.7) / life, ax: side * W * .0000012, life, alpha: 1, fadeIn: .12, fadeOut: .5, ease: 'linear' });
+}
 /** 달(부드러운 빛 원반)이 칸 뒤로 떠오름 */
 function moonRise(stage: Stage, g: Geo, S: number, bright = .7) {
   const y = g.slot.top - g.H * .3, vy = -g.H * .2 / (S + 700);
@@ -1021,14 +1028,59 @@ L['가람 바르케인'] = {
 };
 // 리브, 지식의 천사 — 펼쳐진 책장이 소용돌이치며 내려옴 → 아군 한 명에게 책장이 날아가 '지식의 기사' 임명
 L['리브, 지식의 천사'] = {
-  style: 'tome', sheets: ['page-pale', 'rune-pale', 'feather-pale'], pal: PALS.pale,
-  tint: '6,6,12', hover: hoverSparks('twinkle-pale', 140), motion: 'float', settle: [860, 420], power: 2,
+  style: 'tome', sheets: ['wing-page', 'tome-open', 'glyph-pale', 'crest-knight', 'page-pale', 'rune-pale', 'feather-pale'], pal: PALS.pale,
+  tint: '6,6,12', motion: 'float', settle: [980, 460], power: 2, stageMargin: 1.6, hoverMargin: 1,
+  // 떠 있을 때: 책장으로 된 날개가 카드 뒤에서 한 장씩 펴진다
+  hover: (u, h, W) => { wings(u, 'wing-page', h.x, h.y, W * 2.9, { open: 680, hold: 5000 }); return []; },
   motif: (ctx, stage, g, S) => {
-    stage.spawn({ sheet: 'rune-pale', x: g.c.x, y: g.base, size: g.W * .6, size1: g.W * 2.2, flat: .34, vrot: .004, life: S + 200, alpha: .9, fadeIn: .2, fadeOut: .4, ease: 'out' });
-    for (let i = 0; i < (ctx.scene.low ? 6 : 12); i++) { const a = i / 12 * Math.PI * 2; stage.spawn({ sheet: 'page-pale', frame: i % 4, x: g.c.x + Math.cos(a) * g.W * .9, y: g.c.y + Math.sin(a) * g.H * .5, size: g.W * .24, vx: -Math.sin(a) * .15, vy: Math.cos(a) * .1, rot: a, vrot: .02, life: S, delay: i * 25, alpha: .95, fadeIn: .1, fadeOut: .3 }); }
-    ctx.scene.sound(VENDOR('hs-mixes/card-draw.wav'), 50, 0, 6, .7);
+    const { scene } = ctx, low = scene.low;
+    // 칸 바닥에 거대한 책이 '촤르륵' 펼쳐지고
+    stage.spawn({ sheet: 'tome-open', x: g.c.x, y: g.base - g.H * .08, size: g.W * .5, size1: g.W * 2.3, sy: .62, life: S + 1500, alpha: 1, fadeIn: .05, fadeOut: .78, ease: 'out' });
+    stage.spawn({ sheet: 'glow-pale', x: g.c.x, y: g.base, size: g.W * 1.2, size1: g.W * 2.6, sy: .4, life: S + 500, alpha: .4, fadeIn: .3, fadeOut: .5 });
+    // 책에서 빛나는 글자가 나선으로 솟아 카드를 써 내려간다
+    keepEmit(scene, stage.emit(low ? 60 : 26, () => glyphRise(stage, g.c.x, g.base, g.W, g.H), S + 260));
+    for (let i = 0; i < 4; i++) scene.sound(VENDOR('hs-mixes/card-draw.wav'), 40 + i * 6, i * 110, 6, .6 + i * .1);
+    scene.sound(VENDOR('hs-mixes/legendary-riser.wav'), 34, Math.max(0, S - 700), 6, 1.2);
+    wings(stage, 'wing-page', g.c.x, g.c.y, g.W * 4.3, { delay: S - 60, open: T(ctx, 420, 260), hold: T(ctx, 1000, 420), fade: 560 });
+    scene.sound(VENDOR('kenney/rpg/cloth_1.ogg'), 60, S - 60, 7, .7);
   },
-  link: (ctx, S, pal) => linkPost(ctx, S, pal, { onHit: (stage, b, kind) => { if (kind === 'buff') rankStamp(ctx.scene, b.left + b.width / 2, b.top + b.height * .2, '지식의 기사', 0, 'violet'); } }),
+  // 임명: 책에서 글자 행렬이 흘러나와 아군을 휘감고 → 문장이 새겨지며 책장 날개가 돋는다
+  link: (ctx, S, pal) => {
+    const { scene, slot } = ctx, ally = allyTarget(ctx), v = ally ? ctx.rectOf(ally) : null;
+    if (!v) return linkPost(ctx, S, pal);
+    const A = center(slot), B = center(v), V = v.width, base = slot.top + slot.height * .95;
+    const stage = scene.vfx('link', around([slot, v], V * 2.2)), low = scene.low;
+    const GO = S + T(ctx, 420, 80), FLY = T(ctx, 560, 320), HIT = GO + FLY;
+    knightStage(ctx, v, HIT, '6,6,14');
+    stage.spawn({ sheet: 'tome-open', x: A.x, y: base - slot.height * .08, size: slot.width * .8, size1: slot.width * 2, sy: .62, life: HIT + 300, alpha: 1, fadeIn: .08, fadeOut: .75, ease: 'out' });
+    wings(stage, 'wing-page', A.x, A.y, slot.width * 3.6, { delay: Math.max(0, GO - 320), open: 320, hold: FLY - 120, fade: 320 });
+    scene.sound(VENDOR('hs-mixes/card-draw.wav'), 60, S, 7, .7); scene.sound(VENDOR('hs-mixes/card-draw.wav'), 54, S + 130, 7, .85);
+    // 두 줄의 글자 행렬(위·아래로 휘어 감김)
+    const n = low ? 12 : 26;
+    for (let i = 0; i < n; i++) { const up = i % 2 ? 1 : -1, d = GO - 160 + i * (FLY - 260) / n; scene.later(() => fly(stage, { x: A.x + rand(-.3, .3) * V, y: base - V * .1 }, B, 400, { sheet: 'glyph-pale', frame: i % 8, size: V * .46, size1: V * .3, alpha: 1 }, up * V * rand(.5, .9) - V * .5), Math.max(0, d)); }
+    scene.sound(VENDOR('fx-sfx/magic-launch.mp3'), 44, GO, 7, 1.2);
+    // 아군 둘레를 도는 글자 고리
+    const ring = low ? 8 : 14, R = V * .82;
+    for (let i = 0; i < ring; i++) scene.later(() => {
+      const a0 = i / ring * Math.PI * 2, t0 = performance.now(); let k = 0;
+      // 작은 조각을 이어 붙여 원을 돈다
+      const hop = () => { const a = a0 + (performance.now() - t0) * .0042; stage.spawn({ sheet: 'glyph-pale', frame: i % 8, x: B.x + Math.cos(a) * R, y: B.y + Math.sin(a) * R * .95, size: V * .34, vx: -Math.sin(a) * R * .0042, vy: Math.cos(a) * R * .0042, life: 130, alpha: .95, fadeIn: .25, fadeOut: .7, ease: 'linear' }); if (++k < 8) scene.later(hop, 85); };
+      hop();
+    }, HIT - 330);
+    scene.later(() => {
+      stage.hitStop(50);
+      crest(stage, 1, B.x, B.y, V, 170);
+      wings(stage, 'wing-page', B.x, B.y, V * 3.6, { delay: 200, open: 340, hold: 480, fade: 480 });
+      stage.spawn({ sheet: 'flare-pale', x: B.x, y: B.y, size: V * .8, size1: V * 2.6, life: 280, delay: 160, alpha: .9, fadeIn: .02, fadeOut: .4, ease: 'out' });
+      for (let i = 0; i < (low ? 5 : 10); i++) { const a = i / 10 * 6.28; stage.spawn({ sheet: 'page-pale', frame: i % 4, x: B.x, y: B.y, size: V * rand(.2, .3), vx: Math.cos(a) * .36, vy: Math.sin(a) * .28 - .12, ay: .0004, drag: .003, rot: a, vrot: rand(-.02, .02), life: rand(800, 1100), delay: 170, alpha: 1, fadeIn: .02, fadeOut: .55 }); }
+      ctx.shake(7, B.x, B.y, 160);
+    }, HIT);
+    punchCard(scene, cardNode(ally!), HIT + 165, 1);
+    rankStamp(scene, B.x, v.top - 8, '지식의 기사', HIT + 260, 'violet');
+    scene.sound(VENDOR('hs-mixes/board-knock.wav'), 60, HIT + 160, 8); scene.sound(SYN('stat-up.mp3'), 50, HIT + 170, 7); scene.sound(VENDOR('kenney/rpg/cloth_1.ogg'), 56, HIT + 200, 7, .7);
+    scene.closeVfx(HIT + 2100);
+    return HIT + 160;
+  },
 };
 // 스타킬러 — 상대 필드에 사슬을 끌며 내려꽂힘(수배된 카드들은 별 표식과 함께 처형)
 L['스타킬러'] = {

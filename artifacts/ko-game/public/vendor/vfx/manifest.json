@@ -1181,5 +1181,47 @@
   "rows": 1,
   "frames": 2,
   "blend": "normal"
+ },
+ "wing-ash": {
+  "file": "wing-ash.webp",
+  "cols": 4,
+  "rows": 3,
+  "frames": 12,
+  "blend": "normal"
+ },
+ "wing-night": {
+  "file": "wing-night.webp",
+  "cols": 4,
+  "rows": 3,
+  "frames": 12,
+  "blend": "normal"
+ },
+ "wing-page": {
+  "file": "wing-page.webp",
+  "cols": 4,
+  "rows": 3,
+  "frames": 12,
+  "blend": "normal"
+ },
+ "tome-open": {
+  "file": "tome-open.webp",
+  "cols": 1,
+  "rows": 1,
+  "frames": 1,
+  "blend": "normal"
+ },
+ "glyph-pale": {
+  "file": "glyph-pale.webp",
+  "cols": 8,
+  "rows": 1,
+  "frames": 8,
+  "blend": "add"
+ },
+ "crest-knight": {
+  "file": "crest-knight.webp",
+  "cols": 3,
+  "rows": 1,
+  "frames": 3,
+  "blend": "add"
  }
 }

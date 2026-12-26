@@ -559,11 +559,9 @@ const S0 = {
     sheets: ['page-pale', 'rune-pale', 'feather-pale', 'twinkle-pale', 'flare-pale', 'halo-rays-gold'],
     flash: '236,240,255',
     proj: { sheet: 'page-pale', size: .32, trail: 'twinkle-pale', spin: .03, frame: 1, trailSize: .14 },
-    sigil: { sheet: 'rune-pale', size: 1.6, alpha: .5, vrot: .0012 },
     hit: (stage, scene, P, V, k, quiet) => {
       stage.spawn({ sheet: 'rune-pale', x: P.x, y: P.y + V * .45, size: V * .8 * k, size1: V * 2.6 * k, flat: .34, vrot: .006, life: 900, alpha: 1, fadeIn: .02, fadeOut: .55, ease: 'out' });
-      stage.spawn({ sheet: 'rune-pale', x: P.x, y: P.y, size: V * 1.6 * k, size1: V * .9 * k, vrot: -.01, life: 380, alpha: .9, fadeIn: .02, fadeOut: .5, ease: 'in' });
-      radial(stage, n(scene, 18, 9), (a, i) => ({ sheet: 'page-pale', frame: i % 4, x: P.x, y: P.y, size: V * rand(.22, .32) * k, vx: Math.cos(a + .9) * rand(.3, .5) * k, vy: Math.sin(a + .9) * rand(.25, .4) * k - .08, ay: .0005, drag: .003, rot: a, vrot: rand(-.03, .03), life: rand(900, 1200), alpha: 1, fadeIn: .02, fadeOut: .55, ease: 'linear' }));
+      radial(stage, n(scene, 10, 6), (a, i) => ({ sheet: 'page-pale', frame: i % 4, x: P.x, y: P.y, size: V * rand(.22, .32) * k, vx: Math.cos(a + .9) * rand(.3, .5) * k, vy: Math.sin(a + .9) * rand(.25, .4) * k - .08, ay: .0005, drag: .003, rot: a, vrot: rand(-.03, .03), life: rand(900, 1200), alpha: 1, fadeIn: .02, fadeOut: .55, ease: 'linear' }));
       radial(stage, n(scene, 8, 4), (a) => ({ sheet: 'feather-pale', frame: 1, x: P.x, y: P.y, size: V * .16 * k, vx: Math.cos(a) * .25 * k, vy: Math.sin(a) * .2 * k, ay: .0002, vrot: .01, life: 1000, alpha: .9, fadeIn: .02, fadeOut: .6 }));
       flare(stage, 'flare-pale', P, V, k, .5, 2, 240, .9);
       for (let i = 0; i < 4; i++) flare(stage, 'twinkle-pale', { x: P.x + rand(-.7, .7) * V * k, y: P.y + rand(-.7, .3) * V * k }, V, k, .1, .5, 420, 1, 100 + i * 60);
