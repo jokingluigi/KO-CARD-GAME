@@ -569,14 +569,14 @@ L['디 오리진'] = {
 // 15. 로지양 — 카드가 빙그르 뒤집혀 등장 → 손패가 회오리로 덱에 빨려 들고 새 카드가 쏟아짐
 L['로지양'] = {
   style: 'cards',
-  sheets: ['radial-gold', 'glow-gold', 'spark-gold', 'shock-gold', 'aura-gold', 'dust-ring', 'star-gold'],
+  sheets: ['card-gold', 'radial-gold', 'glow-gold', 'spark-gold', 'shock-gold', 'aura-gold', 'dust-ring', 'star-gold'],
   pal: { glow: 'glow-gold', spark: 'spark-gold', smoke: 'smoke-char', shock: 'shock-gold', aura: 'aura-gold', flash: '255,236,190' },
   tint: '10,8,2', hover: hoverSparks('spark-gold', 90), motion: 'flip', settle: [760, 400], power: 2,
   motif: (ctx, stage, g, S) => {
     stage.spawn({ sheet: 'swirl-gold', x: g.c.x, y: g.c.y, size: g.W * 1.2, size1: g.W * 2, life: S + 300, alpha: .7, vrot: .006, fadeIn: .2, fadeOut: .6 });
     for (let i = 0; i < (ctx.scene.low ? 6 : 12); i++) {
       const a = (i / 12) * Math.PI * 2, r = g.W * 1.1;
-      stage.spawn({ sheet: 'star-gold', x: g.c.x + Math.cos(a) * r, y: g.c.y + Math.sin(a) * r * .5, size: g.W * .2, vx: -Math.sin(a) * .25 - Math.cos(a) * .12, vy: (Math.cos(a) * .25 - Math.sin(a) * .12) * .5, vrot: .02, life: S * .8, delay: i * 18, alpha: 1, fadeIn: .1, fadeOut: .4, ease: 'linear' });
+      stage.spawn({ sheet: 'card-gold', frame: i % 5, rot: a, x: g.c.x + Math.cos(a) * r, y: g.c.y + Math.sin(a) * r * .5, size: g.W * .26, vx: -Math.sin(a) * .25 - Math.cos(a) * .12, vy: (Math.cos(a) * .25 - Math.sin(a) * .12) * .5, vrot: .02, life: S * .8, delay: i * 18, alpha: 1, fadeIn: .1, fadeOut: .4, ease: 'linear' });
     }
     ctx.scene.sound(SYN('dodge-whoosh.mp3'), 40, S * .3, 6, 1.2);
   },
@@ -628,22 +628,21 @@ L['리온'] = {
 // 17. 도적왕 브리간다 — 금화가 '촤르르' 터져 오르며 튀어나옴 → (수배 수만큼) 금화가 골드 칸으로
 L['도적왕 브리간다'] = {
   style: 'coins',
-  sheets: ['star-gold', 'glow-gold', 'spark-gold', 'shock-gold', 'foam-gold', 'dust-ring', 'smoke-char'],
+  sheets: ['coin-gold', 'glow-gold', 'spark-gold', 'shock-gold', 'foam-gold', 'dust-ring', 'smoke-char'],
   pal: { glow: 'glow-gold', spark: 'spark-gold', smoke: 'smoke-char', shock: 'shock-gold', flash: '255,230,170' },
   tint: '10,7,2', hover: hoverSparks('spark-gold', 80), motion: 'pop', settle: [700, 380], power: 2,
   motif: (ctx, stage, g, S) => {
     const t = S * .3;
     ctx.scene.later(() => {
-      stage.spawn({ sheet: 'foam-gold', frame: 0, x: g.c.x, y: g.base - g.H * .2, size: g.W * 1.6, life: 420, alpha: .8, fadeIn: .02, fadeOut: .6 });
-      for (let i = 0; i < (ctx.scene.low ? 10 : 22); i++) {
+      for (let i = 0; i < (ctx.scene.low ? 9 : 18); i++) {
         const a = -Math.PI / 2 + rand(-1, 1), sp = rand(.35, .8);
-        stage.spawn({ sheet: 'star-gold', x: g.c.x, y: g.base - g.H * .3, size: g.W * rand(.14, .22), vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, ay: .0022, vrot: rand(-.03, .03), life: rand(800, 1100), alpha: 1, fadeIn: .02, fadeOut: .8, ease: 'linear' });
+        stage.spawn({ sheet: 'coin-gold', frame: 'life', x: g.c.x, y: g.base - g.H * .1, size: g.W * rand(.15, .24), vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, ay: .0022, vrot: rand(-.03, .03), life: rand(800, 1100), alpha: 1, fadeIn: .02, fadeOut: .8, ease: 'linear' });
       }
     }, t);
     ctx.scene.sound(VENDOR('kenney/rpg/handle_coins.ogg'), 64, t, 7);
     ctx.scene.sound(SYN('coin-tick.mp3'), 44, t + 200, 6);
   },
-  link: (ctx, S, pal) => linkPost(ctx, S, pal, { handProj: 'star-gold' }),
+  link: (ctx, S, pal) => linkPost(ctx, S, pal, { handProj: 'coin-gold' }),
 };
 
 // 18. 무지개 구슬마스터 — 바닥 금빛 마법진 위로 솟아오름 → 종류마다 다른 색 구슬이 날아와 박힐 때마다 +2/+2
@@ -777,7 +776,7 @@ L['피 스타 세븐'] = {
   motif: (ctx, stage, g, S) => {
     ctx.scene.later(() => {
       stage.spawn({ sheet: 'halo-rays-gold', x: g.c.x, y: g.c.y, size: g.W * .8, size1: g.W * 2.2, vrot: .003, life: 520, alpha: .7, fadeIn: .05, fadeOut: .5 });
-      stage.spawn({ sheet: 'star-gold', x: g.c.x, y: g.slot.top + g.H * .25, size: g.W * .6, size1: g.W * 1.1, vrot: .01, life: 520, alpha: 1, fadeIn: .05, fadeOut: .5 });
+      stage.spawn({ sheet: 'twinkle-gold', x: g.c.x, y: g.slot.top + g.H * .25, size: g.W * .6, size1: g.W * 1.1, vrot: .01, life: 520, alpha: 1, fadeIn: .05, fadeOut: .5 });
     }, S);
     ctx.scene.sound(SYN('crowd-stomp-clap.mp3'), 34, S, 6);
   },
@@ -811,13 +810,13 @@ L['나토마토(에스페란사)'] = {
   style: 'lucha',
   sheets: ['star-gold', 'spark-rainbow', 'radial-gold', 'glow-gold', 'spark-gold', 'shock-gold', 'dust-ring'],
   pal: { glow: 'glow-gold', spark: 'spark-gold', smoke: 'smoke-char', shock: 'shock-gold', flash: '255,236,190' },
-  tint: '6,6,10', hover: (u, h, W, box, scene) => [u.emit(scene.low ? 140 : 70, () => u.spawn({ sheet: 'star-gold', x: h.x + rand(-.55, .55) * W, y: box.top + box.height * rand(.3, 1), size: W * rand(.08, .14), vy: -rand(.05, .1), vrot: .01, life: rand(600, 900), alpha: 1, fadeIn: .1, fadeOut: .5 }))],
+  tint: '6,6,10', hover: () => [],
   motion: 'pounce', settle: [760, 400], power: 3,
   motif: (ctx, stage, g, S) => {
     for (let k = 0; k < 3; k++) {
       const x = g.c.x + (k - 1) * g.W * .9, y = g.slot.top - g.H * rand(.2, .5), t = S * (.1 + k * .18);
       ctx.scene.later(() => {
-        radial(stage, ctx.scene.low ? 6 : 10, (a) => ({ sheet: 'star-gold', x, y, size: g.W * rand(.1, .16), vx: Math.cos(a) * .3, vy: Math.sin(a) * .3, ay: .0006, drag: .003, vrot: .02, life: rand(550, 800), alpha: 1, fadeIn: .01, fadeOut: .5 }));
+        radial(stage, ctx.scene.low ? 6 : 10, (a) => ({ sheet: 'spark-gold', stretch: 2, x, y, size: g.W * rand(.14, .2), vx: Math.cos(a) * .3, vy: Math.sin(a) * .3, ay: .0006, drag: .003, vrot: .02, life: rand(550, 800), alpha: 1, fadeIn: .01, fadeOut: .5 }));
       }, t);
       ctx.scene.sound(VENDOR('kenney/scifi/explosion_crunch_000.ogg'), 30, t, 5, 1.5);
     }
@@ -948,11 +947,11 @@ L['하늘을 떨구는 자(각성)'] = {
 // 47. 여울의 보디가드 — 자주 나오므로 짧게: 툭 내려서며 선글라스 '반짝'
 L['여울의 보디가드'] = {
   style: 'shades',
-  sheets: ['star-gold', 'glow-pale', 'spark-gold', 'shock-pale', 'dust-ring'],
+  sheets: ['twinkle-gold', 'glow-pale', 'spark-gold', 'shock-pale', 'dust-ring'],
   pal: { glow: 'glow-pale', spark: 'spark-gold', smoke: 'smoke-char', shock: 'shock-pale' },
   tint: '4,4,4', depth: .4, hover: () => [], motion: 'quick', settle: [300, 220], power: 1,
   motif: (ctx, stage, g, S) => {
-    ctx.scene.later(() => stage.spawn({ sheet: 'star-gold', x: g.c.x + g.W * .12, y: g.slot.top + g.H * .22, size: g.W * .12, size1: g.W * .34, vrot: .02, life: 320, alpha: 1, fadeIn: .2, fadeOut: .5 }), S + 60);
+    ctx.scene.later(() => stage.spawn({ sheet: 'twinkle-gold', x: g.c.x + g.W * .12, y: g.slot.top + g.H * .22, size: g.W * .12, size1: g.W * .34, vrot: .02, life: 320, alpha: 1, fadeIn: .2, fadeOut: .5 }), S + 60);
     ctx.scene.sound(VENDOR('kenney/interface/glass_001.wav'), 34, S + 60, 5, 1.4);
   },
 };

@@ -619,9 +619,7 @@ export function GameStatePreview({
       seen[state.gameId+player.id]=now;
       if(before!==undefined&&now>before){
         const meter=document.querySelector(`[data-quest-meter="${player.id}"]`);
-        const portrait=document.querySelector(player.id===state.players[0].id?'.ko-player-champion':'.ko-opponent-champion');
-        const r=portrait?.getBoundingClientRect();
-        spawnGaugeAbsorb(meter,r&&r.width?{x:r.left+r.width/2,y:r.top+r.height/2}:undefined);
+        spawnGaugeAbsorb(meter);
       }
     }
   },[state]);

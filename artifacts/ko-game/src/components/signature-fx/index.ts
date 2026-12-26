@@ -11,7 +11,7 @@ import { LEGEND2_SHEETS } from './legends2';
 import { warmSignatureGpu } from './gpu';
 import { finisherBooms, FINISHERS } from './finishers';
 import { startFinisherPrelude, startPrelude, PRELUDE_SHEETS } from './preludes2';
-import { preloadSheets, type SheetKey } from './vfx';
+import { preloadSheets, setShelter, type SheetKey } from './vfx';
 import './signature-fx.css';
 
 export { isTriggerEvent, signatureCovered } from './gate';
@@ -118,6 +118,8 @@ export function startSignature(options: {
   const mine = options.viewerPlayerId ? options.playerId === options.viewerPlayerId : options.slot.top + options.slot.height / 2 > window.innerHeight / 2;
   lateInfo.set(id, { entrance, mine, shake: options.shake });
   if (lateInfo.size > 12) lateInfo.delete(lateInfo.keys().next().value!);
+  scene.spot = options.slot;
+  setShelter([boxOf(document.querySelector('.ko-player-champion')), boxOf(document.querySelector('.ko-opponent-champion'))]);
   scene.host = document.querySelector<HTMLElement>(`[data-play-instance="${CSS.escape(id)}"]`);
   const ctx = makeCtx(scene, id, options.slot, options.hover, mine, options.short, options.landing, options.hangStart, options.shake, remembered);
   if (!options.short || entrance.preShort) entrance.pre?.(ctx);

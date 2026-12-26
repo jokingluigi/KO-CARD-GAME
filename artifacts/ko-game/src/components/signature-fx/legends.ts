@@ -307,7 +307,7 @@ const macaron: Signature = {
     }
     // 연기 속에서 금빛 불씨 하나(시가)가 켜졌다 꺼진다
     scene.later(() => {
-      stage.spawn({ sheet: 'star-gold', x: c.x + W * .12, y: slot.top + H * .3, size: W * .18, size1: W * .36, life: 420, alpha: .9, fadeIn: .3, fadeOut: .5 });
+      stage.spawn({ sheet: 'twinkle-gold', x: c.x + W * .12, y: slot.top + H * .3, size: W * .18, size1: W * .36, life: 420, alpha: .9, fadeIn: .3, fadeOut: .5 });
       stage.spawn({ sheet: 'spark-gold', x: c.x + W * .12, y: slot.top + H * .3, size: 12, vy: -.05, life: 600, alpha: 1, fadeIn: .2, fadeOut: .5 });
     }, S * .35);
     scene.sound(VENDOR('kenney/rpg/cloth_1.ogg'), 46, S * .3);
@@ -691,7 +691,7 @@ const rider: Signature = {
 // 하얀 바람이 칸으로 휘몰아침 → 플래티넘이 높이 뛰어올랐다가 한쪽 무릎 꿇듯 '쾅' 착지(흰 먼지·충격파·균열·양옆으로 망토 바람)
 // → 남은 골드가 금화로 하나씩 날아와 박힐 때마다 공격력 +2
 const platinumSettle = (ctx: SigCtx) => T(ctx, 760, 400);
-const PLATINUM_SHEETS: SheetKey[] = ['ring-pale', 'dust-pale', 'shock-pale', 'shards-obsidian', 'spark-gold', 'star-gold', 'shock-gold', 'flash-white'];
+const PLATINUM_SHEETS: SheetKey[] = ['coin-gold', 'shards-stone', 'ring-pale', 'dust-pale', 'shock-pale', 'shards-obsidian', 'spark-gold', 'star-gold', 'shock-gold', 'flash-white'];
 const platinum: Signature = {
   pre: (ctx) => hoverAura(ctx, '8,8,8', .56, (u, h, W, box) => [
     u.emit(ctx.scene.low ? 260 : 150, () => u.spawn({ sheet: 'dust-pale', x: h.x + rand(-.5, .5) * W, y: box.top + box.height * rand(.8, 1), size: W * rand(.6, .8), size1: W * rand(1, 1.3), vy: -rand(.03, .06), life: rand(800, 1000), alpha: .45, fadeIn: .15, fadeOut: .5, frame: 'life', ease: 'linear' })),
@@ -731,7 +731,7 @@ const platinum: Signature = {
       }
       radial(stage, scene.low ? 4 : 8, (a) => {
         const sp = rand(.3, .6);
-        return { sheet: 'shards-obsidian', frame: Math.floor(rand(0, 4)), x: c.x, y: base - 6, size: W * rand(.1, .18), vx: Math.cos(a) * sp, vy: -Math.abs(Math.sin(a)) * sp - .25, ay: .0022, vrot: rand(-.015, .015), rot: rand(0, 6.28), life: rand(520, 720), alpha: 1, fadeIn: .01, fadeOut: .7, ease: 'linear' };
+        return { sheet: 'shards-stone', frame: Math.floor(rand(0, 4)), x: c.x, y: base - 6, size: W * rand(.1, .18), vx: Math.cos(a) * sp, vy: -Math.abs(Math.sin(a)) * sp - .25, ay: .0022, vrot: rand(-.015, .015), rot: rand(0, 6.28), life: rand(520, 720), alpha: 1, fadeIn: .01, fadeOut: .7, ease: 'linear' };
       });
       ctx.shake(13, c.x, c.y, 0);
     }, S);
@@ -758,7 +758,7 @@ const platinum: Signature = {
         const dx = c.x - g.x, dy = c.y - g.y, h = -Math.max(50, Math.abs(dy) * .35) + rand(-16, 16);
         // 위로 튀었다 떨어지는 포물선: 중간 지점이 곧은 길보다 h만큼 위
         const ay = -8 * h / (fly * fly), vy0 = (dy - .5 * ay * fly * fly) / fly;
-        stage.spawn({ sheet: 'star-gold', x: g.x, y: g.y, size: W * .42, size1: W * .3, vx: dx / fly, vy: vy0, ay, vrot: .01, life: fly, alpha: 1, fadeIn: .05, fadeOut: 0, ease: 'linear' });
+        stage.spawn({ sheet: 'coin-gold', frame: 'life', x: g.x, y: g.y, size: W * .42, size1: W * .3, vx: dx / fly, vy: vy0, ay,  life: fly, alpha: 1, fadeIn: .05, fadeOut: 0, ease: 'linear' });
         stage.spawn({ sheet: 'spark-gold', x: g.x, y: g.y, size: 14, vx: dx / fly, vy: vy0, ay, stretch: 1.6, life: fly, alpha: 1, fadeIn: .05, fadeOut: 0 });
         scene.later(() => {
           stage.spawn({ sheet: 'shock-gold', x: c.x, y: c.y, size: W * .4, size1: W * 1.5, life: 240, alpha: .45, fadeIn: .01, fadeOut: .2 });

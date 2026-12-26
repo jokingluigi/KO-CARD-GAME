@@ -22,7 +22,7 @@ function pull(k: Kit, sheet: SheetKey, to: { x: number; y: number }, r: number, 
 }
 /** 천둥 한 줄기 + 번쩍 + 우르릉 */
 function strike(k: Kit, sheet: SheetKey, t: number, x: number, rgb: string, flash = .25, volume = 52) {
-  k.scene.later(() => k.wide().spawn({ sheet, x, y: k.h.y - k.H * .2, size: k.W * .5, sy: 4, life: 150, alpha: 1, fadeIn: .01, fadeOut: .5 }), t);
+  k.scene.later(() => k.wide().spawn({ sheet, x, y: k.h.y - k.H * .2, size: k.W * .95, sy: 1.1, life: 170, alpha: 1, fadeIn: .01, fadeOut: .5 }), t);
   screenFlash(k.scene, t, rgb, flash, 90);
   k.scene.sound(VENDOR('kenney/scifi/low_frequency_explosion_000.ogg'), volume, t, 6, .8);
 }
@@ -74,7 +74,6 @@ CHAMPION['여울의 보디가드'] = {
       const x = k.h.x + side * k.W * .85, y = k.h.y + k.H * .05, life = k.pre(0) - k.pre(900);
       k.wide().spawn({ sheet: 'glow-pale', x, y, size: k.W * .5, size1: k.W * 1.5, life, alpha: .6, fadeIn: .06, fadeOut: .15, ease: 'in' });
       k.wide().spawn({ sheet: 'flare-pale', x, y, size: k.W * .5, size1: k.W * 1.2, life, alpha: 1, fadeIn: .06, fadeOut: .15, ease: 'in' });
-      k.wide().spawn({ sheet: 'streak-pale', x, y, size: k.W * 2.2, sy: .05, life, alpha: .6, fadeIn: .06, fadeOut: .3 });
     }, k.pre(900));
     k.scene.sound(VENDOR('kenney/interface/click_001.wav'), 48, k.pre(900), 6, .6);
     [700, 460, 220].forEach((b, i) => k.scene.sound(VENDOR('kenney/impact/impact_wood_heavy_000.ogg'), 44 + i * 10, k.pre(b), 6, .8));
@@ -208,8 +207,7 @@ MORE['아르겐튬 발테리우스'] = {
   run: (ctx, k) => {
     mood(ctx, radialBg('14,16,20,.45', '1,1,3,.96'), .86);
     for (let i = 0; i < 6; i++) k.scene.sound(VENDOR('kenney/impact/impact_wood_heavy_000.ogg'), 26 + i * 6, k.pre(960 - i * 150), 5, i % 2 ? 1.1 : .9);
-    [-1, 1, -.5, .5].forEach((dx, i) => k.scene.later(() => k.stage.spawn({ sheet: 'crystal-silver', x: k.s.x + dx * k.W, y: k.s.y + k.H * .3, size: k.W * .2, size1: k.W * .6, life: 620, alpha: .95, fadeIn: .1, fadeOut: .3, ease: 'out' }), k.pre(760 - i * 130)));
-    k.every(80, () => k.stage.spawn({ sheet: 'twinkle-pale', x: k.h.x + rand(-1.1, 1.1) * k.W, y: k.h.y + rand(-.8, .8) * k.H, size: rand(10, 18), life: 360, alpha: 1, fadeIn: .3, fadeOut: .5 }));
+    [-1, 1, -.5, .5].forEach((dx, i) => k.scene.later(() => k.stage.spawn({ sheet: 'crystal-silver', x: k.s.x + dx * k.W, y: k.s.y + k.H * .02, size: k.W * .16, size1: k.W * .42, life: 620, alpha: .95, fadeIn: .1, fadeOut: .3, ease: 'out' }), k.pre(760 - i * 130)));
     k.scene.later(() => k.stage.spawn({ sheet: 'swing-steel', x: k.h.x, y: k.h.y, size: k.W * 2, rot: -.5, life: 230, alpha: 1, fadeIn: .02, fadeOut: .5 }), k.pre(250));
     k.scene.sound(VENDOR('kenney/rpg/knife_slice.ogg'), 52, k.pre(250), 6, .7);
   },
@@ -254,7 +252,6 @@ MORE['지휘관 예거'] = {
     for (const side of [-1, 1]) k.stage.spawn({ sheet: 'flag-crimson', x: k.h.x + side * k.W * .95, y: k.h.y + k.H * .3, size: k.W * .8, vy: -k.H * .45 / k.L, life: k.L + 100, alpha: 1, fadeIn: .2, fadeOut: .15, ease: 'linear' });
     k.scene.sound(SYN('tension-drums.wav'), 50, k.pre(1000), 6, 1.2);
     for (let i = 0; i < 5; i++) { k.scene.sound(SFX('impact-normal.wav'), 24 + i * 6, k.pre(900 - i * 180), 5, .7); ctx.shake(1 + i, k.h.x, k.h.y, k.pre(900 - i * 180)); }
-    k.every(90, () => k.wide().spawn({ sheet: 'dust-pale', frame: any4(), x: k.s.x + rand(-2, 2) * k.W, y: k.s.y + k.H * .5, size: k.W * .3, vy: -.05, life: 600, alpha: .6, fadeIn: .1, fadeOut: .5 }));
   },
 };
 // 프로젝트 P / (탈피) — 배양 수조: 기포가 끓고 심장 박동에 맞춰 초록빛이 뛴다 → 탈피는 껍질이 갈라진다

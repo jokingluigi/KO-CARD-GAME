@@ -28,7 +28,7 @@ export type Style = {
  */
 const FITS: Record<'flare' | 'twinkle' | 'ring' | 'sparks' | 'swing', ReadonlySet<string>> = {
   flare: new Set(['gun', 'punch', 'shades', 'bolt']),
-  twinkle: new Set(['moon', 'cards', 'coins', 'star', 'shades']),
+  twinkle: new Set(['star', 'shades']),
   ring: new Set(['roar', 'punch', 'wave']),
   swing: new Set(['moon', 'sword', 'hunt', 'gale', 'scythe', 'rage', 'argent', 'wave']),
   sparks: new Set(['claw', 'gun', 'gear', 'joker', 'argent']),
@@ -69,7 +69,7 @@ const S0 = {
   },
   /** 늑대인간: 달빛 아래 거대한 발톱 세 줄이 땅을 갈라 놓고, 포효 고리 두 겹 */
   wolf: {
-    sheets: ['claw-ember', 'swing-pale', 'crescent-pale', 'ring-pale', 'rubble', 'shards-obsidian', 'thunder-ember', 'dust-ring'],
+    sheets: ['claw-ember', 'swing-pale', 'crescent-pale', 'ring-pale', 'rubble', 'shards-stone', 'thunder-ember', 'dust-ring'],
     flash: '236,230,214',
     proj: { sheet: 'swing-pale', size: .9, trail: 'spark-gold', frame: 'life', spin: .02 },
     sigil: { sheet: 'crescent-pale', size: 1.1, alpha: .3, vrot: -.0002, dy: -.4 },
@@ -78,7 +78,7 @@ const S0 = {
       for (let i = 0; i < 3; i++) stage.spawn({ sheet: 'claw-ember', x: P.x + (i - 1) * V * .32 * k, y: P.y + (i - 1) * V * .05, size: L, sy: 1.4, rot: -.95, life: 360, delay: i * 40, alpha: 1, fadeIn: .02, fadeOut: .5 });
       for (let i = 0; i < 3; i++) groundCrack(stage, P.x + (i - 1) * V * .3 * k, P.y + V * .6, -.95 + Math.PI / 2 + rand(-.2, .2), V * 1.1 * k, 800, .5, 100);
       stage.spawn({ sheet: 'rubble', x: P.x, y: P.y + V * .35, size: V * 1.4 * k, size1: V * 1.9 * k, life: 620, alpha: 1, frame: 'life' });
-      radial(stage, n(scene, 8, 4), (a) => ({ sheet: 'shards-obsidian', frame: Math.floor(rand(0, 4)), x: P.x, y: P.y + V * .4, size: V * rand(.1, .18) * k, vx: Math.cos(a) * .45 * k, vy: -Math.abs(Math.sin(a)) * .5 - .25, ay: .0022, vrot: .015, life: 700, alpha: 1, fadeIn: .01, fadeOut: .7, ease: 'linear' }));
+      radial(stage, n(scene, 8, 4), (a) => ({ sheet: 'shards-stone', frame: Math.floor(rand(0, 4)), x: P.x, y: P.y + V * .4, size: V * rand(.1, .18) * k, vx: Math.cos(a) * .45 * k, vy: -Math.abs(Math.sin(a)) * .5 - .25, ay: .0022, vrot: .015, life: 700, alpha: 1, fadeIn: .01, fadeOut: .7, ease: 'linear' }));
       for (let i = 0; i < 2; i++) ring(stage, 'ring-pale', { x: P.x, y: P.y - V * .2 }, V, k, 1.2 + i * .4, 3 + i * .6, 600, .35 - i * .1, { delay: 120 + i * 120 });
       sfx(scene, quiet, VENDOR('kenney/rpg/knife_slice.ogg'), 60, .8);
     },
@@ -119,9 +119,9 @@ const S0 = {
   },
   /** RM우디르·하늘을 떨구는 자: 땅이 갈라지고 돌무더기, 포효가 공기를 찢는 집중선 */
   roar: {
-    sheets: ['rubble', 'thunder-ember', 'ring-pale', 'speedlines', 'dust-pale', 'shards-obsidian', 'flare-gold'],
+    sheets: ['rubble', 'thunder-ember', 'ring-pale', 'speedlines', 'dust-pale', 'shards-stone', 'flare-gold'],
     flash: '255,236,200',
-    proj: { sheet: 'shards-obsidian', size: .32, trail: 'spark-gold', spin: .02, frame: 1 },
+    proj: { sheet: 'shards-stone', size: .32, trail: 'spark-gold', spin: .02, frame: 1 },
     sigil: { sheet: 'speedlines', size: 2.4, alpha: .18, vrot: .0006 },
     hit: (stage, scene, P, V, k, quiet) => {
       stage.spawn({ sheet: 'speedlines', x: P.x, y: P.y, size: V * 2.6 * k, size1: V * 3.6 * k, rot: rand(0, 6.28), life: 420, alpha: .55, fadeIn: .01, fadeOut: .5 });
@@ -130,15 +130,15 @@ const S0 = {
       stage.spawn({ sheet: 'dust-pale', x: P.x, y: P.y + V * .55, size: V * 1.3 * k, size1: V * 3 * k, sy: .42, life: 800, alpha: .65, frame: 'life', ease: 'out' });
       for (let i = 0; i < 2; i++) ring(stage, 'ring-pale', { x: P.x, y: P.y - V * .2 }, V, k, 1.3 + i * .4, 3.2 + i * .6, 520, .2 - i * .06, { delay: 60 + i * 120 });
       flare(stage, 'flare-gold', { x: P.x, y: P.y + V * .4 }, V, k, .6, 2.4, 260);
-      radial(stage, n(scene, 9, 5), (a) => ({ sheet: 'shards-obsidian', frame: Math.floor(rand(0, 4)), x: P.x, y: P.y + V * .4, size: V * rand(.12, .22) * k, vx: Math.cos(a) * rand(.3, .6) * k, vy: -Math.abs(Math.sin(a)) * .5 - .3, ay: .0024, vrot: rand(-.02, .02), rot: rand(0, 6.28), life: rand(620, 850), alpha: 1, fadeIn: .01, fadeOut: .75, ease: 'linear' }));
+      radial(stage, n(scene, 9, 5), (a) => ({ sheet: 'shards-stone', frame: Math.floor(rand(0, 4)), x: P.x, y: P.y + V * .4, size: V * rand(.12, .22) * k, vx: Math.cos(a) * rand(.3, .6) * k, vy: -Math.abs(Math.sin(a)) * .5 - .3, ay: .0024, vrot: rand(-.02, .02), rot: rand(0, 6.28), life: rand(620, 850), alpha: 1, fadeIn: .01, fadeOut: .75, ease: 'linear' }));
       sfx(scene, quiet, VENDOR('kenney/impact/impact_punch_heavy_001.ogg'), 66, .8);
     },
   },
   /** 하늘을 떨구는 자: 하늘에서 번개가 내리꽂히고 땅이 갈라짐 */
   bolt: {
-    sheets: ['bolt-pale', 'flare-pale', 'rubble', 'thunder-ember', 'dust-pale', 'shards-obsidian', 'ring-pale'],
+    sheets: ['bolt-pale', 'flare-pale', 'rubble', 'thunder-ember', 'dust-pale', 'shards-stone', 'ring-pale'],
     flash: '230,236,255',
-    proj: { sheet: 'shards-obsidian', size: .3, trail: 'spark-steel', spin: .02, frame: 2 },
+    proj: { sheet: 'shards-stone', size: .3, trail: 'spark-steel', spin: .02, frame: 2 },
     sigil: { sheet: 'bolt-pale', size: .5, alpha: .25, dy: -.2 },
     hit: (stage, scene, P, V, k, quiet) => {
       const len = V * 3.6 * k;
@@ -185,13 +185,13 @@ const S0 = {
     sheets: ['sword-gold', 'swing-gold', 'flare-gold', 'pillar-gold', 'spark-gold'],
     flash: '255,240,210',
     proj: { sheet: 'sword-gold', size: .9, trail: 'spark-gold' },
-    sigil: { sheet: 'sword-gold', size: 1.8, alpha: .28, dy: 0 },
+    sigil: { sheet: 'swing-gold', size: .01, alpha: 0 },
     hit: (stage, scene, P, V, k, quiet) => {
       swing(stage, 'swing-gold', P, V, k * 1.35, -.8);
       swing(stage, 'swing-gold', P, V, k * 1.35, 2.3, 90);
       // 장검이 위에서 내리꽂힘
-      stage.spawn({ sheet: 'sword-gold', x: P.x, y: P.y - V * 1.3 * k, size: V * 2.6 * k, sy: 1, rot: Math.PI / 2, vy: V * 1.1 * k / 110, life: 110, alpha: 1, fadeIn: .05, fadeOut: 1, ease: 'linear' });
-      stage.spawn({ sheet: 'sword-gold', x: P.x, y: P.y - V * .2 * k, size: V * 2.6 * k, rot: Math.PI / 2, life: 700, delay: 110, alpha: 1, fadeIn: .01, fadeOut: .5 });
+      stage.spawn({ sheet: 'sword-gold', x: P.x + V * .46 * k, y: P.y - V * 1.72 * k, size: V * 2.6 * k, sy: 1, rot: Math.PI / 2 + .1, vy: V * 1.1 * k / 110, life: 110, alpha: 1, fadeIn: .05, fadeOut: 1, ease: 'linear' });
+      stage.spawn({ sheet: 'sword-gold', x: P.x + V * .46 * k, y: P.y - V * .62 * k, size: V * 2.6 * k, rot: Math.PI / 2 + .1, life: 700, delay: 110, alpha: 1, fadeIn: .01, fadeOut: .5 });
       flare(stage, 'flare-gold', { x: P.x, y: P.y + V * .5 * k }, V, k, .8, 2.6, 300, 1, 110);
       stage.spawn({ sheet: 'pillar-gold', x: P.x, y: P.y - V * .6, size: V * .5 * k, sy: V * 3 * k / (V * .5 * k * 4), life: 260, delay: 110, alpha: .9, fadeIn: .01, fadeOut: .5 });
       burstSparks(stage, scene, { x: P.x, y: P.y + V * .4 }, 'spark-gold', 16, .7 * k);
@@ -253,7 +253,6 @@ const S0 = {
     sheets: ['foam-gold', 'bubble-gold', 'twinkle-gold', 'flare-gold'],
     flash: '255,236,190',
     proj: { sheet: 'bubble-gold', size: .36, trail: 'bubble-gold', trailSize: .1 },
-    sigil: { sheet: 'bubble-gold', size: .5, alpha: .3, dy: -.3 },
     hit: (stage, scene, P, V, k, quiet) => {
       for (let i = 0; i < 4; i++) stage.spawn({ sheet: 'foam-gold', frame: i, x: P.x + (i - 1.5) * V * .32 * k, y: P.y + rand(-.1, .3) * V, size: V * rand(1.4, 1.8) * k, rot: rand(-.5, .5), life: 620, delay: i * 35, alpha: .9, fadeIn: .02, fadeOut: .6 });
       flare(stage, 'flare-gold', P, V, k, .5, 2, 240);
@@ -283,7 +282,7 @@ const S0 = {
     proj: { sheet: 'smoke-ink', size: .5, trail: 'smoke-ink', trailSize: .3 },
     sigil: { sheet: 'ink-splat', size: 1.6, alpha: .5, frame: 0, flat: .5, dy: .45 },
     hit: (stage, scene, P, V, k, quiet) => {
-      for (let i = 0; i < 2; i++) stage.spawn({ sheet: 'ink-splat', frame: i * 2, x: P.x, y: P.y + V * .2, size: V * .8 * k, size1: V * (2.8 - i * .5) * k, rot: rand(0, 6.28), life: 1000, delay: i * 60, alpha: 1, fadeIn: .01, fadeOut: .55, ease: 'out' });
+      for (let i = 0; i < 2; i++) stage.spawn({ sheet: 'ink-splat', frame: i * 2, x: P.x, y: P.y + V * .55, sy: .62, size: V * .8 * k, size1: V * (2.8 - i * .5) * k, rot: rand(0, 6.28), life: 1000, delay: i * 60, alpha: 1, fadeIn: .01, fadeOut: .55, ease: 'out' });
       radial(stage, n(scene, 8, 4), (a) => ({ sheet: 'smoke-ink', x: P.x, y: P.y, size: V * .5 * k, size1: V * 1.1 * k, vx: Math.cos(a) * .2 * k, vy: Math.sin(a) * .14 * k, drag: .004, rot: rand(0, 6.28), life: 900, alpha: .9, fadeIn: .02, fadeOut: .5, ease: 'linear' }));
       ring(stage, 'ring-pale', P, V, k, 1.2, 2.2, 460, .35);
       flare(stage, 'flare-gold', { x: P.x + V * .2 * k, y: P.y - V * .3 * k }, V, k, .4, 2, 300, 1, 160);
@@ -298,7 +297,6 @@ const S0 = {
     sheets: ['flare-neon', 'flare-gold', 'flare-cyan', 'spark-rainbow', 'twinkle-gold'],
     flash: '240,220,255',
     proj: { sheet: 'flare-neon', size: .4, trail: 'spark-rainbow', spin: .02 },
-    sigil: { sheet: 'twinkle-neon', size: .7, alpha: .5, vrot: .002, dy: -.4 },
     hit: (stage, scene, P, V, k, quiet) => {
       const cols: SheetKey[] = ['flare-neon', 'flare-gold', 'flare-cyan'];
       for (let j = 0; j < 3; j++) {
@@ -316,10 +314,10 @@ const S0 = {
     proj: { sheet: 'star-gold', size: .4, trail: 'twinkle-gold', spin: .02, trailSize: .14 },
     sigil: { sheet: 'star-gold', size: 1.1, alpha: .35, vrot: .0008 },
     hit: (stage, scene, P, V, k, quiet) => {
-      stage.spawn({ sheet: 'star-gold', x: P.x, y: P.y, size: V * 2.4 * k, size1: V * 1.1 * k, life: 160, alpha: 1, fadeIn: .2, fadeOut: 1, ease: 'out' });
-      stage.spawn({ sheet: 'star-gold', x: P.x, y: P.y, size: V * 1.1 * k, size1: V * 1.3 * k, life: 600, delay: 150, alpha: 1, fadeIn: .01, fadeOut: .5 });
-      flare(stage, 'flare-gold', P, V, k, .5, 2.2, 260, 1, 150);
-      for (let i = 0; i < 7; i++) { const a = -Math.PI / 2 + (i / 7) * Math.PI * 2; stage.spawn({ sheet: 'star-gold', x: P.x, y: P.y, size: V * .26 * k, vx: Math.cos(a) * .35 * k, vy: Math.sin(a) * .35 * k, drag: .005, vrot: .02, life: 760, delay: 150, alpha: 1, fadeIn: .01, fadeOut: .5 }); }
+      stage.spawn({ sheet: 'star-gold', x: P.x, y: P.y - V * .62 * k, size: V * 2 * k, size1: V * .5 * k, rot: -.5, vrot: .5 / 170, life: 170, alpha: 1, fadeIn: .25, fadeOut: 1, ease: 'in' }); // 커다란 별이 돌며 날아와 카드 위쪽에 계급장처럼 박힘(카드 그림은 가리지 않음)
+      stage.spawn({ sheet: 'star-gold', x: P.x, y: P.y - V * .62 * k, size: V * .62 * k, size1: V * .5 * k, life: 760, delay: 165, alpha: 1, fadeIn: .01, fadeOut: .5 });
+      stage.spawn({ sheet: 'flare-gold', x: P.x, y: P.y - V * .62 * k, size: V * .5 * k, size1: V * 1.9 * k, life: 240, delay: 160, alpha: 1, fadeIn: .01, fadeOut: .4, ease: 'out' });
+      for (let i = 0; i < 7; i++) { const a = -Math.PI / 2 + (i / 7) * Math.PI * 2; stage.spawn({ sheet: 'star-gold', x: P.x, y: P.y - V * .62 * k, size: V * .2 * k, vx: Math.cos(a) * .35 * k, vy: Math.sin(a) * .35 * k, drag: .005, vrot: .02, life: 760, delay: 150, alpha: 1, fadeIn: .01, fadeOut: .5 }); }
       sfx(scene, quiet, SYN('crowd-stomp-clap.mp3'), 40);
     },
   },
@@ -328,11 +326,11 @@ const S0 = {
     sheets: ['paw-mint', 'bubble-mint', 'twinkle-mint', 'flare-mint'],
     flash: '210,255,236',
     proj: { sheet: 'paw-mint', size: .3, trail: 'bubble-mint', spin: .01, trailSize: .1 },
-    sigil: { sheet: 'paw-mint', size: .7, alpha: .3, vrot: .0006 },
     hit: (stage, scene, P, V, k, quiet) => {
       flare(stage, 'flare-mint', P, V, k, .4, 1.8, 240);
-      for (let i = 0; i < 5; i++) { const a = -Math.PI / 2 + (i - 2) * .55, r = V * .65 * k; stage.spawn({ sheet: 'paw-mint', x: P.x + Math.cos(a) * r, y: P.y + Math.sin(a) * r * .8, size: V * .5 * k, size1: V * .32 * k, rot: a + Math.PI / 2, life: 560, delay: i * 55, alpha: 1, fadeIn: .02, fadeOut: .5, ease: 'out' }); }
-      stage.spawn({ sheet: 'paw-mint', x: P.x, y: P.y, size: V * 1.2 * k, size1: V * .8 * k, life: 500, alpha: .9, fadeIn: .01, fadeOut: .5, ease: 'out' });
+      // 발도장이 카드 둘레에 콩·콩·콩 차례로 찍히고, 마지막 큰 도장이 카드 아래에 '쿵'
+      for (let i = 0; i < 4; i++) stage.spawn({ sheet: 'paw-mint', x: P.x + [-.78, .72, -.62, .8][i] * V * k, y: P.y + [-.4, -.5, .38, .3][i] * V * k, size: V * .62 * k, size1: V * .44 * k, rot: [-.35, .3, -.2, .25][i], life: 620, delay: i * 65, alpha: .95, fadeIn: .02, fadeOut: .55, ease: 'out' });
+      stage.spawn({ sheet: 'paw-mint', x: P.x, y: P.y + V * .1, size: V * 1.5 * k, size1: V * 1.05 * k, life: 420, delay: 40, alpha: .6, fadeIn: .02, fadeOut: .35, ease: 'out' });
       for (let i = 0; i < n(scene, 14, 7); i++) stage.spawn({ sheet: 'bubble-mint', x: P.x + rand(-.7, .7) * V * k, y: P.y + rand(-.3, .4) * V, size: V * rand(.07, .15) * k, vy: -rand(.08, .2), life: rand(600, 900), delay: rand(0, 200), alpha: 1, fadeIn: .05, fadeOut: .5 });
       for (let i = 0; i < 3; i++) flare(stage, 'twinkle-mint', { x: P.x + rand(-.6, .6) * V * k, y: P.y - rand(.2, .8) * V * k }, V, k, .1, .5, 380, 1, 100 + i * 70);
       sfx(scene, quiet, VENDOR('kenney/interface/bong_001.wav'), 46, 1.2);
@@ -437,7 +435,6 @@ const S0 = {
     sheets: ['pillar-gold', 'bubble-gold', 'twinkle-gold', 'flare-gold', 'foam-gold'],
     flash: '255,240,210',
     proj: { sheet: 'twinkle-gold', size: .6, trail: 'bubble-gold', spin: .02, trailSize: .1 },
-    sigil: { sheet: 'bubble-gold', size: .9, alpha: .3, dy: -.35 },
     hit: (stage, scene, P, V, k, quiet) => {
       for (let i = 0; i < n(scene, 10, 5); i++) { const x = P.x + rand(-1, 1) * V * k, w = rand(10, 16), len = V * rand(.6, 1.1); stage.spawn({ sheet: 'pillar-gold', x, y: P.y - V * 1.4, size: w, sy: len / (w * 4), vy: 1.1, life: 300, delay: i * 25, alpha: .9, fadeIn: .05, fadeOut: .3, ease: 'linear' }); }
       // 떨어진 술이 왕관 모양으로 튀어 오름
@@ -478,12 +475,12 @@ const S0 = {
   },
   /** 라 토마티나: 토마토가 '퍽' 터져 주황 즙이 튐 */
   tomato: {
-    sheets: ['orb-ember', 'blast-ember', 'foam-gold', 'spark-ember', 'fire-ember'],
+    sheets: ['orb-ember', 'blast-ember', 'juice-tomato', 'spark-ember', 'fire-ember'],
     flash: '255,190,120',
     proj: { sheet: 'orb-ember', size: .5, trail: 'spark-ember', frame: 'life' },
     hit: (stage, scene, P, V, k, quiet) => {
       stage.spawn({ sheet: 'blast-ember', x: P.x, y: P.y, size: V * 1.2 * k, size1: V * 2.2 * k, life: 560, alpha: .85, frame: 'life' });
-      for (let i = 0; i < 3; i++) stage.spawn({ sheet: 'foam-gold', frame: i, x: P.x + (i - 1) * V * .3, y: P.y, size: V * 1.1 * k, rot: rand(0, 6.28), life: 480, delay: i * 30, alpha: .8, fadeIn: .02, fadeOut: .6 });
+      for (let i = 0; i < 3; i++) stage.spawn({ sheet: 'juice-tomato', frame: i, x: P.x + (i - 1) * V * .3, y: P.y, size: V * 1.1 * k, rot: rand(0, 6.28), life: 480, delay: i * 30, alpha: .8, fadeIn: .02, fadeOut: .6 });
       radial(stage, n(scene, 12, 6), (a) => ({ sheet: 'orb-ember', frame: Math.floor(rand(0, 8)), x: P.x, y: P.y, size: V * rand(.1, .18) * k, vx: Math.cos(a) * rand(.35, .6) * k, vy: Math.sin(a) * rand(.35, .6) * k - .15, ay: .002, life: rand(600, 850), alpha: 1, fadeIn: .01, fadeOut: .6, ease: 'linear' }));
       burstSparks(stage, scene, P, 'spark-ember', 14, .8 * k);
       sfx(scene, quiet, VENDOR('fx-sfx/fire-impact.mp3'), 56, 1.2);
@@ -714,7 +711,7 @@ const S0 = {
     sigil: { sheet: 'crystal-silver', size: 1.2, alpha: .4, vrot: .0005 },
     hit: (stage, scene, P, V, k, quiet) => {
       // 은빛 결정 여섯 개가 카드 둘레에 크기를 달리해 비스듬히 꽂힘(카드를 덮지 않게 바깥으로)
-      for (let i = 0; i < n(scene, 6, 4); i++) { const d = i - 2.5; stage.spawn({ sheet: 'crystal-silver', x: P.x + d * V * .5 * k, y: P.y + V * (.62 - Math.abs(d) * .08) * k, size: V * .2 * k, size1: V * [.34, .5, .3, .38, .56, .3][i] * k, rot: d * .2, life: 800, delay: Math.abs(d) * 45, alpha: .95, fadeIn: .04, fadeOut: .5, ease: 'out' }); }
+      for (let i = 0; i < n(scene, 6, 4); i++) { const d = i - 2.5; stage.spawn({ sheet: 'crystal-silver', x: P.x + d * V * .5 * k, y: P.y + V * (.36 - Math.abs(d) * .07) * k, size: V * .2 * k, size1: V * [.34, .5, .3, .38, .56, .3][i] * k, rot: d * .2, life: 800, delay: Math.abs(d) * 45, alpha: .95, fadeIn: .04, fadeOut: .5, ease: 'out' }); }
       swing(stage, 'swing-crimson', P, V, k * 1.3, Math.PI / 2 + .3, 60, .85);
       ring(stage, 'ring-steel', { x: P.x, y: P.y + V * .45 }, V, k, 1, 2.8, 700, .85, { flat: .34 });
       flare(stage, 'flare-pale', P, V, k, .6, 2.4, 280);

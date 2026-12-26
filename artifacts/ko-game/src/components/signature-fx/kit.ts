@@ -28,6 +28,8 @@ export class Scene {
   host: HTMLElement | null = null;
   private underNodes = new Set<HTMLElement>();
   private stages = new Map<string, Stage>();
+  /** 카드가 내려앉을 칸: 화면을 어둡게 해도 이 둘레는 무대 조명처럼 밝게 남긴다(카드가 새까맣게 묻히던 문제, 2026-12-27) */
+  spot: Box | null = null;
   constructor(readonly low: boolean) {}
 
   /** 이펙트 그리기 판: over = 화면 맨 위(보드 위), under = 날아오는 카드 뒤 */
@@ -64,7 +66,9 @@ export class Scene {
 
   /** 카드 뒤에 깔 층: 날아오는 카드 연출 층 맨 아래에 넣는다(없으면 보통 층). */
   under(className: string, style: Partial<Record<string, string>> = {}, html = '') {
-    const node = this.el(className, style, html, 0);
+    const s = this.spot;
+    const lit = s && className === 'ko-sig-dim' ? { '--sx': `${s.left + s.width / 2}px`, '--sy': `${s.top + s.height / 2}px`, '--srx': `${s.width * 1.5}px`, '--sry': `${s.height * 1.15}px` } : null;
+    const node = this.el(lit ? 'ko-sig-dim ko-sig-dim--spot' : className, lit ? { ...style, ...lit } : style, html, 0);
     if (this.host?.isConnected) { this.host.prepend(node); this.underNodes.add(node); }
     else node.style.zIndex = '236';
     return node;
@@ -185,7 +189,7 @@ export function rankStamp(scene: Scene, x: number, y: number, text: string, at: 
 /** 화면 전체 번쩍임(한 박자). 투명도만 움직인다. */
 export function screenFlash(scene: Scene, at: number, color = '255,246,228', peak = .75, ms = 110) {
   scene.later(() => {
-    const node = scene.el('ko-sig-flash', { background: `rgb(${color})` }, '', 305);
+    const node = scene.el('ko-sig-flash', { background: `radial-gradient(ellipse 75% 55% at 50% 48%, rgb(${color}), rgba(${color},.35) 55%, rgba(${color},0) 100%)` }, '', 305);
     scene.play(node, [{ opacity: 0 }, { opacity: peak, offset: .15 }, { opacity: 0 }], ms, 0, 'ease-out');
   }, at);
 }

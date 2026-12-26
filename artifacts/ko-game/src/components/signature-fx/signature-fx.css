@@ -5,6 +5,9 @@
 /* 화면 어둡게: 가운데는 조금, 가장자리는 많이 */
 .ko-sig-dim{inset:0;opacity:0;background:radial-gradient(ellipse 70% 60% at 50% 55%,rgba(var(--tint,0,0,0),.55),rgba(var(--tint,0,0,0),.95))}
 
+/* 카드가 내려앉는 칸 둘레만 어둠을 얇게: 주인공 카드가 묻히지 않는다 */
+.ko-sig-dim--spot{--m:radial-gradient(ellipse var(--srx) var(--sry) at var(--sx) var(--sy),rgba(0,0,0,.26) 34%,rgba(0,0,0,.6) 62%,#000 100%);-webkit-mask-image:var(--m);mask-image:var(--m)}
+
 /* 퍼지는 고리 */
 .ko-sig-ring{border-radius:50%;border:3px solid currentColor;opacity:0}
 .ko-sig-ring--violet{color:#9b6ad6}

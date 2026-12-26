@@ -13,16 +13,18 @@ function calm() {
 }
 
 /** 10. 피니셔 준비가 오르면 주변의 빛 알갱이가 게이지로 빨려 들어가고 게이지가 번쩍인다. */
-export function spawnGaugeAbsorb(meter: Element | null | undefined, from?: { x: number; y: number }) {
+export function spawnGaugeAbsorb(meter: Element | null | undefined) {
   if (!meter || calm()) return;
   const r = meter.getBoundingClientRect();
   if (!r.width) return;
   const tx = r.left + r.width / 2, ty = r.top + r.height / 2;
-  const count = 10;
+  // 2026-12-27: 초상화 둘레에서 날아오면 '챔피언에게 이펙트가 생긴' 것처럼 보였다 → 게이지 바로 옆에서만 모인다
+  // 고유 연출이 도는 동안엔 게이지만 번쩍(어두운 화면 구석의 점이 뜬금없었다)
+  const count = document.querySelector('.ko-sig-dim') ? 0 : 5;
   for (let i = 0; i < count; i++) {
     const a = (i / count) * Math.PI * 2 + Math.random() * .5;
-    const dist = 70 + Math.random() * 60;
-    const sx = (from?.x ?? tx) + Math.cos(a) * dist, sy = (from?.y ?? ty) + Math.sin(a) * dist * .7;
+    const dist = 20 + Math.random() * 14;
+    const sx = tx + Math.cos(a) * dist, sy = ty + Math.sin(a) * dist * .7;
     const p = document.createElement('i');
     p.className = 'kv-mote';
     p.style.left = `${sx}px`; p.style.top = `${sy}px`;

@@ -59,17 +59,25 @@ export type Spec = {
   /** 다 쓰면 부를 일 */
   onDone?: () => void;
 };
-type P = Spec & { age: number; vx: number; vy: number; rot: number; seed: number };
+type P = Spec & { debris: boolean; age: number; vx: number; vy: number; rot: number; seed: number };
 
 /** 물건 그림(도는 금화·카드 등)은 장면을 섞으면 겹쳐 보이고, 가장자리를 비우면 모서리가 닳는다 → 그대로 */
 /** 흙먼지 그림은 '바닥에서 솟는 기둥' 모양이라 가운데가 아니라 밑동을 자리에 맞춘다(아래쪽 챔피언 초상화로 흘러내려 보이던 문제) */
 const RISE = .92;
-const OBJECTS = new Set(['coin', 'card', 'page', 'flag', 'bone', 'confetti', 'feather', 'shards', 'glass', 'rubble', 'ink', 'foam', 'spark', 'gear', 'chain', 'sword', 'gift', 'crystal', 'poster', 'paw', 'heart', 'star', 'skull', 'crescent', 'moon', 'bubble', 'reticle', 'circle', 'rune', 'glyph', 'eye', 'twinkle']);
+const OBJECTS = new Set(['coin', 'card', 'page', 'flag', 'bone', 'confetti', 'feather', 'shards', 'glass', 'rubble', 'ink', 'juice', 'foam', 'spark', 'gear', 'chain', 'sword', 'gift', 'crystal', 'poster', 'paw', 'heart', 'star', 'skull', 'crescent', 'moon', 'bubble', 'reticle', 'circle', 'rune', 'glyph', 'eye', 'twinkle']);
 const familyOf = (sheet: SheetKey) => sheet.slice(0, sheet.indexOf('-'));
 
 const easeOut = (t: number) => 1 - (1 - t) * (1 - t) * (1 - t);
 const easeIn = (t: number) => t * t;
 
+/** 챔피언 초상화 자리: 카드에서 튄 작은 조각은 여기 닿기 전에 사라진다(초상화에서 뭔가 터진 것처럼 보이던 문제). 초상화가 직접 맞을 때 난 조각은 그대로 보인다 */
+let shelter: Array<{ left: number; top: number; width: number; height: number }> = [];
+export function setShelter(boxes: Array<{ left: number; top: number; width: number; height: number } | null>) { shelter = boxes.filter((b): b is NonNullable<typeof b> => Boolean(b)); }
+function gap(x: number, y: number) {
+  let near = 1e9;
+  for (const b of shelter) near = Math.min(near, Math.hypot(Math.max(b.left - x, 0, x - b.left - b.width), Math.max(b.top - y, 0, y - b.top - b.height)));
+  return near;
+}
 let rafId = 0;
 let lastT = 0;
 const stages = new Set<Stage>();
@@ -145,7 +153,7 @@ export class Stage {
   spawn(spec: Spec) {
     if (this.destroyed) return;
     if (!spec.sheet && !this.gpu) return;
-    this.list.push({ vx: 0, vy: 0, rot: 0, age: -(spec.delay ?? 0), seed: Math.random() * 7, ...spec });
+    this.list.push({ debris: spec.size < 70 && Boolean(spec.ay || spec.drag) && shelter.length > 0 && gap(spec.x, spec.y) > 0, vx: 0, vy: 0, rot: 0, age: -(spec.delay ?? 0), seed: Math.random() * 7, ...spec });
     if (!rafId) rafId = requestAnimationFrame(tick);
   }
 
@@ -198,7 +206,9 @@ export class Stage {
       if (p.age >= p.life) { p.onDone?.(); continue; }
       next.push(p);
       if (p.age < 0) continue;
-      if (this.gpu && this.drawGpu(p, fadeK)) continue;
+      const veil = p.debris ? Math.min(1, gap(p.x, p.y) / 26) : 1;
+      if (veil <= 0) continue;
+      if (this.gpu && this.drawGpu(p, (fadeK * veil))) continue;
       if (!p.sheet) continue;
       const image = images.get(p.sheet);
       if (!image?.complete || !image.naturalWidth) continue;
@@ -207,7 +217,7 @@ export class Stage {
       const e = p.ease === 'in' ? easeIn(t) : p.ease === 'linear' ? t : easeOut(t);
       const size = p.size + ((p.size1 ?? p.size) - p.size) * e;
       const fi = p.fadeIn ?? 0.08, fo = p.fadeOut ?? 0.6;
-      let a = fadeK * (p.alpha ?? 1) * (t < fi ? t / fi : t > fo ? Math.max(0, (1 - t) / (1 - fo)) : 1);
+      let a = (fadeK * veil) * (p.alpha ?? 1) * (t < fi ? t / fi : t > fo ? Math.max(0, (1 - t) / (1 - fo)) : 1);
       if (a <= 0.003) continue;
       const frame = p.frame === undefined || p.frame === 'life' ? Math.min(info.frames - 1, Math.floor(t * info.frames)) : p.frame;
       const fw = image.naturalWidth / info.cols, fh = image.naturalHeight / info.rows;

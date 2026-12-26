@@ -71,9 +71,9 @@
  },
  "thunder-blood": {
   "file": "thunder-blood.webp",
-  "cols": 1,
+  "cols": 4,
   "rows": 1,
-  "frames": 1,
+  "frames": 4,
   "blend": "add"
  },
  "star-gold": {
@@ -81,7 +81,7 @@
   "cols": 1,
   "rows": 1,
   "frames": 1,
-  "blend": "add"
+  "blend": "normal"
  },
  "spark-gold": {
   "file": "spark-gold.webp",
@@ -253,9 +253,9 @@
  },
  "thunder-steel": {
   "file": "thunder-steel.webp",
-  "cols": 1,
+  "cols": 4,
   "rows": 1,
-  "frames": 1,
+  "frames": 4,
   "blend": "add"
  },
  "smoke-steel": {
@@ -337,9 +337,9 @@
  },
  "thunder-ember": {
   "file": "thunder-ember.webp",
-  "cols": 1,
+  "cols": 4,
   "rows": 1,
-  "frames": 1,
+  "frames": 4,
   "blend": "add"
  },
  "rubble": {
@@ -897,16 +897,16 @@
  },
  "bolt-pale": {
   "file": "bolt-pale.webp",
-  "cols": 1,
+  "cols": 4,
   "rows": 1,
-  "frames": 1,
+  "frames": 4,
   "blend": "add"
  },
  "bolt-gold": {
   "file": "bolt-gold.webp",
-  "cols": 1,
+  "cols": 4,
   "rows": 1,
-  "frames": 1,
+  "frames": 4,
   "blend": "add"
  },
  "orb-ember": {
@@ -1131,7 +1131,7 @@
   "cols": 1,
   "rows": 1,
   "frames": 1,
-  "blend": "normal"
+  "blend": "add"
  },
  "spot-pink": {
   "file": "spot-pink.webp",
@@ -1166,6 +1166,20 @@
   "cols": 1,
   "rows": 1,
   "frames": 1,
+  "blend": "normal"
+ },
+ "juice-tomato": {
+  "file": "juice-tomato.webp",
+  "cols": 2,
+  "rows": 2,
+  "frames": 4,
+  "blend": "normal"
+ },
+ "shards-stone": {
+  "file": "shards-stone.webp",
+  "cols": 2,
+  "rows": 1,
+  "frames": 2,
   "blend": "normal"
  }
 }

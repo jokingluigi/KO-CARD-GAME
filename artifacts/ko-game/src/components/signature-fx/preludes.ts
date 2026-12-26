@@ -76,14 +76,11 @@ R['디 오리진'] = {
     mood(ctx, radialBg('4,14,20,.55', '0,4,8,.96'), .85);
     k.scene.sound(VENDOR('kenney/scifi/force_field_000.ogg'), 40, 40, 6, .6);
     for (const [t, side] of [[k.pre(1000), -1], [k.pre(720), 1], [k.pre(430), -1]] as const) {
-      k.scene.later(() => k.stage.spawn({ sheet: 'thunder-steel', x: k.h.x + side * k.W * .62, y: k.h.y, size: k.W * .34, sy: 2.6, life: 130, alpha: .95, fadeIn: .01, fadeOut: .5 }), t);
+      k.scene.later(() => k.stage.spawn({ sheet: 'thunder-steel', x: k.h.x + side * k.W * .62, y: k.h.y, size: k.W * .7, sy: .85, life: 150, alpha: .95, fadeIn: .01, fadeOut: .5 }), t);
       k.scene.sound(VENDOR('kenney/impact/impact_metal_medium_000.ogg'), 30, t, 5, 1.5);
     }
     // 스캔 광선: 위 → 아래 두 번
     for (const t of [k.pre(900), k.pre(520)]) k.scene.later(() => k.stage.spawn({ sheet: 'streak-pale', x: k.h.x, y: k.h.y - k.H * .7, size: k.W * 1.8, sy: .12, vy: k.H * 1.4 / 360, life: 360, alpha: .7, fadeIn: .1, fadeOut: .3, ease: 'linear' }), t);
-    // 톱니가 천천히 돌며 카드 뒤에 떠오름
-    k.stage.spawn({ sheet: 'gear-steel', x: k.h.x - k.W * .45, y: k.h.y - k.H * .2, size: k.W * .5, vrot: .002, life: k.L + 200, alpha: .55, fadeIn: .3, fadeOut: .2, ease: 'linear' });
-    k.stage.spawn({ sheet: 'gear-steel', x: k.h.x + k.W * .48, y: k.h.y + k.H * .25, size: k.W * .38, vrot: -.003, life: k.L + 200, alpha: .5, fadeIn: .3, fadeOut: .2, ease: 'linear' });
     k.scene.sound(VENDOR('kenney/scifi/force_field_000.ogg'), 54, k.pre(260), 7, 1.2);
   },
 };
@@ -108,8 +105,7 @@ R['떼껄룩(에스페란사)'] = {
   sheets: ['glow-neon', 'glow-cyan', 'streak-pale', 'eye-gold'],
   run: (ctx, k) => {
     mood(ctx, radialBg('20,2,24,.55', '2,0,6,.96'), .86);
-    for (const [t, c] of [[k.pre(1000), '255,60,200'], [k.pre(880), '60,230,255'], [k.pre(560), '255,60,200'], [k.pre(500), '60,230,255']] as const) {
-      screenFlash(k.scene, t, c, .18, 70);
+    for (const t of [k.pre(1000), k.pre(880), k.pre(560), k.pre(500)]) {
       k.scene.later(() => k.wide().spawn({ sheet: 'streak-pale', x: window.innerWidth / 2, y: k.h.y + rand(-.6, .6) * k.H, size: window.innerWidth, sy: .05, life: 90, alpha: .6, fadeIn: .01, fadeOut: .5 }), t);
       k.scene.sound(VENDOR('kenney/interface/error_001.wav'), 18, t, 4, 1.8);
     }
@@ -124,9 +120,8 @@ R['피 스타 세븐'] = {
     mood(ctx, radialBg('16,12,4,.5', '2,1,0,.97'), .9);
     k.scene.sound(SYN('crowd-murmur.wav'), 34, 0, 5);
     for (const side of [-1, 1]) {
-      k.scene.later(() => k.wide().spawn({ sheet: 'pillar-gold', x: k.h.x + side * k.W * 1.4, y: k.h.y - k.H * .2, size: k.W * .7, sy: 3, vx: -side * k.W * 1.4 / Math.max(300, k.L - 300), rot: side * .25, vrot: -side * .0004, life: Math.max(300, k.L - 200), alpha: .55, fadeIn: .2, fadeOut: .15, ease: 'linear' }), 120);
+      k.scene.later(() => k.wide().spawn({ sheet: 'pillar-gold', x: k.h.x + side * k.W * 1.4, y: k.h.y - k.H * .35, size: k.W * .75, sy: 2.6, vx: -side * k.W * 1.4 / Math.max(300, k.L - 300), rot: side * .25, vrot: -side * .0004, life: Math.max(300, k.L - 200), alpha: .55, fadeIn: .2, fadeOut: .15, ease: 'linear' }), 120);
     }
-    k.every(70, () => k.stage.spawn({ sheet: 'twinkle-gold', x: k.h.x + rand(-1.1, 1.1) * k.W, y: k.h.y + rand(-.8, .8) * k.H, size: rand(10, 18), life: 420, alpha: 1, fadeIn: .3, fadeOut: .5 }), 200);
     k.scene.sound(VENDOR('ko-synth/camera-shutters.mp3'), 30, k.pre(700), 5);
     k.scene.sound(SYN('crowd-cheer.mp3'), 52, k.pre(150), 7);
   },
@@ -142,7 +137,7 @@ R['RM우디르'] = {
       k.scene.sound(VENDOR('kenney/impact/impact_wood_heavy_000.ogg'), 60 + i * 12, t, 7, .45);
       k.scene.sound(SFX('summon-bass-heavy.wav'), 30 + i * 10, t, 6, .8);
       ctx.shake(3 + i * 3, k.h.x, k.h.y, t);
-      k.scene.later(() => { for (let j = 0; j < (k.scene.low ? 3 : 6); j++) k.wide().spawn({ sheet: j % 2 ? 'rubble' : 'dust-pale', frame: j % 4, x: k.h.x + rand(-1.6, 1.6) * k.W, y: k.h.y - k.H * rand(.6, .9), size: k.W * rand(.08, .16), vy: rand(.12, .25), ay: .0012, vrot: rand(-.02, .02), life: 700, alpha: .9, fadeIn: .05, fadeOut: .4, ease: 'linear' }); }, t + 30);
+      k.scene.later(() => { for (let j = 0; j < (k.scene.low ? 3 : 6); j++) k.wide().spawn({ sheet: 'rubble', frame: 4 + j % 4, x: k.h.x + rand(-1.6, 1.6) * k.W, y: k.h.y - k.H * rand(.6, .9), size: k.W * rand(.08, .16), vy: rand(.12, .25), ay: .0012, vrot: rand(-.02, .02), life: 700, alpha: .9, fadeIn: .05, fadeOut: .4, ease: 'linear' }); }, t + 30);
     }
     k.scene.sound(SYN('tension-drums.wav'), 40, k.pre(900), 6);
   },
@@ -194,7 +189,6 @@ R['로지양'] = {
       k.stage.spawn({ sheet: 'card-gold', frame: 0, x: k.h.x + Math.cos(a) * r, y: k.h.y + Math.sin(a) * r * .55, size: k.W * .32, vx: -Math.sin(a) * r * 2.2 / T, vy: Math.cos(a) * r * .55 * 2.2 / T, rot: a, vrot: .01, life: T, delay: i * 30, alpha: .95, fadeIn: .15, fadeOut: .25, ease: 'linear' });
     }
     for (let i = 0; i < 4; i++) k.scene.sound(VENDOR('hs-mixes/card-draw.wav'), 32 + i * 4, k.pre(1000 - i * 200), 5, 1.2 + i * .12);
-    k.every(90, () => k.stage.spawn({ sheet: 'twinkle-gold', x: k.h.x + rand(-1, 1) * k.W, y: k.h.y + rand(-.7, .7) * k.H, size: rand(10, 16), life: 380, alpha: 1, fadeIn: .3, fadeOut: .5 }));
   },
 };
 
@@ -235,8 +229,6 @@ R['헬퍼'] = {
       k.scene.later(() => k.wide().spawn({ sheet: 'paw-mint', x, y, size: k.W * .26, rot: dir * 1.57, life: 700, alpha: .95, fadeIn: .05, fadeOut: .6, ease: 'out' }), t);
       k.scene.sound(VENDOR('kenney/interface/drop_001.wav'), 22 + i * 3, t, 4, 1.3 + i * .05);
     }
-    k.every(110, () => k.stage.spawn({ sheet: 'twinkle-mint', x: k.h.x + rand(-1, 1) * k.W, y: k.h.y + rand(-.7, .7) * k.H, size: rand(10, 16), life: 420, alpha: 1, fadeIn: .3, fadeOut: .5 }));
-    k.scene.later(() => k.stage.spawn({ sheet: 'heart-pink', x: k.h.x, y: k.h.y - k.H * .62, size: k.W * .3, size1: k.W * .4, vy: -.05, life: 420, alpha: 1, fadeIn: .1, fadeOut: .5 }), k.pre(300));
   },
 };
 
@@ -260,7 +252,8 @@ R['소버린'] = {
   run: (ctx, k) => {
     mood(ctx, radialBg('18,12,4,.45', '3,2,0,.96'), .86);
     k.scene.sound(SYN('ko-bell.mp3'), 44, 100, 6, .5);
-    k.every(90, () => k.wide().spawn({ sheet: 'dust-pale', frame: Math.floor(rand(0, 4)), x: -20, y: k.s.y + rand(-.3, .6) * k.H, size: k.W * rand(.1, .2), vx: rand(.5, .8), vy: rand(-.02, .02), vrot: .01, life: 900, alpha: .6, fadeIn: .1, fadeOut: .3, ease: 'linear' }));
+    // 바닥을 낮게 훑고 지나가는 흙바람
+    k.every(130, () => k.wide().spawn({ sheet: 'smoke-char', x: -k.W * .4, y: k.s.y + k.H * rand(.25, .5), size: k.W * 1.1, size1: k.W * 1.7, sy: .42, vx: rand(.35, .55), life: 1000, alpha: .5, fadeIn: .2, fadeOut: .4, ease: 'linear' }));
     k.scene.sound(VENDOR('hs-mixes/heartbeat.wav'), 52, k.pre(700), 6, .7);
     k.scene.sound(VENDOR('hs-mixes/heartbeat.wav'), 58, k.pre(380), 6, .72);
     k.scene.later(() => k.stage.spawn({ sheet: 'flare-gold', x: k.h.x + (ctx.mine ? 1 : -1) * k.W * .4, y: k.h.y - k.H * .1, size: k.W * .2, size1: k.W * .7, life: 160, alpha: 1, fadeIn: .1, fadeOut: .4 }), k.pre(140));
@@ -292,7 +285,6 @@ R['하늘을 떨구는 자'] = {
       const t = k.pre(1100 - i * 280), x = k.s.x + (i - 1) * k.W * 1.1;
       k.scene.later(() => {
         k.wide().spawn({ sheet: 'fire-ember', x: x + k.W * .6, y: k.h.y - k.H * 1.2, size: k.W * .5, vx: -k.W * .6 / 260, vy: k.H * 1.6 / 260, rot: 2.5, life: 260, alpha: 1, fadeIn: .05, fadeOut: .3, ease: 'linear' });
-        k.wide().spawn({ sheet: 'streak-pale', x: x + k.W * .3, y: k.h.y - k.H * .6, size: k.H * 1.4, sy: .08, rot: 2.1, life: 200, alpha: .6, fadeIn: .1, fadeOut: .5 });
       }, t);
       k.scene.sound(SYN('dodge-whoosh.mp3'), 34 + i * 6, t, 5, .6);
     }
@@ -380,7 +372,6 @@ R['도적왕 브리간다'] = {
   sheets: ['coin-gold', 'twinkle-gold', 'star-gold'],
   run: (ctx, k) => {
     mood(ctx, radialBg('16,12,2,.45', '2,1,0,.96'), .86);
-    k.every(80, () => k.wide().spawn({ sheet: 'twinkle-gold', x: k.h.x + rand(-2, 2) * k.W, y: k.h.y + rand(-1, 1) * k.H, size: rand(8, 16), life: 380, alpha: 1, fadeIn: .3, fadeOut: .5 }));
     k.scene.sound(VENDOR('kenney/rpg/handle_coins.ogg'), 34, 120, 5, .9);
     k.scene.later(() => { for (let i = 0; i < (k.scene.low ? 8 : 16); i++) k.stage.spawn({ sheet: 'coin-gold', frame: 'life', x: k.h.x + rand(-1, 1) * k.W, y: k.h.y - k.H * rand(.7, 1.1), size: k.W * rand(.12, .18), vy: rand(.2, .35), ay: .0012, vrot: rand(-.02, .02), life: 700, delay: i * 25, alpha: 1, fadeIn: .05, fadeOut: .3, ease: 'linear' }); }, k.pre(650));
     k.scene.sound(VENDOR('kenney/rpg/handle_coins.ogg'), 56, k.pre(550), 6, 1.1);
@@ -392,7 +383,6 @@ R['리브, 지식의 천사'] = {
   sheets: ['pillar-gold', 'page-pale', 'rune-pale', 'feather-pale'],
   run: (ctx, k) => {
     mood(ctx, radialBg('14,14,24,.35', '1,1,4,.94'), .82);
-    k.stage.spawn({ sheet: 'pillar-gold', x: k.h.x, y: k.h.y - k.H * .4, size: k.W * .9, sy: 3, life: k.L + 200, alpha: .5, fadeIn: .3, fadeOut: .2, ease: 'linear' });
     k.stage.spawn({ sheet: 'rune-pale', x: k.h.x, y: k.h.y, size: k.W * 1.3, size1: k.W * 1.6, vrot: .003, life: k.L + 200, alpha: .6, fadeIn: .3, fadeOut: .2, ease: 'linear' });
     k.every(100, () => k.stage.spawn({ sheet: 'page-pale', frame: Math.floor(rand(0, 4)), x: k.h.x + rand(-1, 1) * k.W, y: k.h.y - k.H * rand(.5, .9), size: k.W * .18, vy: .06, vx: rand(-.04, .04), vrot: rand(-.01, .01), life: 900, alpha: .9, fadeIn: .1, fadeOut: .4, ease: 'linear' }));
     for (let i = 0; i < 3; i++) k.scene.sound(VENDOR('hs-mixes/card-draw.wav'), 26, k.pre(1000 - i * 250), 5, .9 + i * .1);
@@ -416,7 +406,7 @@ R['카르자엘, 파괴의 천사'] = {
   run: (ctx, k) => {
     mood(ctx, radialBg('28,4,2,.5', '4,0,0,.97'), .9);
     for (const t of [k.pre(1050), k.pre(560)]) {
-      k.scene.later(() => k.wide().spawn({ sheet: 'thunder-blood', x: k.h.x + rand(-1.2, 1.2) * k.W, y: k.h.y - k.H * .3, size: k.W * .5, sy: 4, life: 140, alpha: 1, fadeIn: .01, fadeOut: .5 }), t);
+      k.scene.later(() => k.wide().spawn({ sheet: 'thunder-blood', x: k.h.x + rand(-1.2, 1.2) * k.W, y: k.h.y - k.H * .3, size: k.W * 1.15, sy: .95, life: 160, alpha: 1, fadeIn: .01, fadeOut: .5 }), t);
       screenFlash(k.scene, t, '255,80,40', .25, 90);
       k.scene.sound(VENDOR('kenney/scifi/low_frequency_explosion_000.ogg'), 52, t, 6, .8);
     }
@@ -431,7 +421,7 @@ R['퍼플레인'] = {
     mood(ctx, radialBg('12,4,20,.5', '1,0,3,.96'), .88);
     k.every(30, () => k.wide().spawn({ sheet: 'rain-violet', x: k.h.x + rand(-2.2, 2.2) * k.W, y: k.h.y - k.H * 1.1, size: k.W * .25, vy: .9, vx: -.08, life: 500, alpha: .7, fadeIn: .05, fadeOut: .2, ease: 'linear' }));
     k.scene.sound(SYN('silence-smear.mp3'), 34, 60, 5, .5);
-    k.scene.later(() => k.wide().spawn({ sheet: 'thunder-steel', x: k.h.x + k.W * 1.2, y: k.h.y - k.H * .4, size: k.W * .4, sy: 4, life: 130, alpha: 1, fadeIn: .01, fadeOut: .5 }), k.pre(600));
+    k.scene.later(() => k.wide().spawn({ sheet: 'thunder-steel', x: k.h.x + k.W * 1.2, y: k.h.y - k.H * .4, size: k.W * 1.1, sy: .95, life: 150, alpha: 1, fadeIn: .01, fadeOut: .5 }), k.pre(600));
     screenFlash(k.scene, k.pre(600), '200,170,255', .22, 90);
     k.scene.sound(VENDOR('kenney/scifi/low_frequency_explosion_000.ogg'), 48, k.pre(600), 6, .7);
   },
@@ -467,7 +457,6 @@ R['플래티넘 구슬마스터'] = {
   run: (ctx, k) => {
     mood(ctx, radialBg('14,12,6,.4', '2,2,1,.95'), .84);
     for (let i = 0; i < 5; i++) { const t = k.pre(1100 - i * 190); k.scene.sound(SYN('coin-tick.mp3'), 32 + i * 4, t, 5, 1 + i * .1); k.scene.later(() => k.stage.spawn({ sheet: 'coin-gold', frame: 'life', x: k.s.x + rand(-.2, .2) * k.W, y: k.s.y + k.H * (.3 - i * .12), size: k.W * .3, life: 1200, alpha: 1, fadeIn: .05, fadeOut: .3 }), t); }
-    k.every(90, () => k.stage.spawn({ sheet: 'twinkle-gold', x: k.h.x + rand(-1, 1) * k.W, y: k.h.y + rand(-.7, .7) * k.H, size: rand(10, 16), life: 380, alpha: 1, fadeIn: .3, fadeOut: .5 }));
   },
 };
 

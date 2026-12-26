@@ -380,13 +380,13 @@ export const FINISHERS: Record<string, Finisher> = {
 
   // 39. 보디가드 호출 — 전화벨 두 번, 금화 하나가 골드 칸으로 쏙(매 턴 +1 골드), 보디가드 도착
   '보디가드 호출': {
-    sheets: ['star-gold', 'glow-gold', 'spark-gold', 'ring-pale', 'dust-ring'],
+    sheets: ['coin-gold', 'star-gold', 'glow-gold', 'spark-gold', 'ring-pale', 'dust-ring'],
     run: (ctx) => {
       const { scene, slot } = ctx, O = center(slot), U = unit(ctx), spot = entered(ctx)[0], gold = ctx.goldBox();
       const stage = scene.vfx('fin', around([slot, spot, gold], U));
       const HIT = T(ctx, 560, 380);
       for (const t of [0, 220]) { scene.later(() => stage.spawn({ sheet: 'ring-pale', x: O.x, y: O.y, size: U, size1: U * 2.2, life: 360, alpha: .35, frame: 'life' }), t); scene.sound(VENDOR('kenney/interface/bong_001.wav'), 50, t, 6, 1.3); }
-      if (gold) scene.later(() => fly(stage, O, center(gold), 360, { sheet: 'star-gold', size: U * .4, size1: U * .3, vrot: .03, alpha: 1 }, -80), HIT - 360);
+      if (gold) scene.later(() => fly(stage, O, center(gold), 360, { sheet: 'coin-gold', frame: 'life', size: U * .34, size1: U * .24, alpha: 1 }, -80), HIT - 360);
       if (spot) scene.later(() => { stage.spawn({ sheet: 'dust-ring', x: center(spot).x, y: spot.top + spot.height * .95, size: spot.width, size1: spot.width * 2, sy: .4, life: 500, alpha: .7, frame: 'life' }); hitAt(stage, scene, 'shades', center(spot), spot.width, 1, true); }, HIT);
       scene.sound(SYN('coin-tick.mp3'), 50, HIT, 7);
       if (gold) popNumber(scene, center(gold).x, gold.top - 6, '+1', HIT, 'gold');
