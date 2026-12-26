@@ -295,7 +295,8 @@ export function ChampionSpriteVisual({
       if (cue.kind === "AWAKEN") { spawnArrivalBlast({ x: at.x, y: at.y, width: rect.width * .8, height: rect.height * .8, kind: "LEGENDARY" }); }
       // 29. 이모트: 챔피언이 앞으로 살짝 튀어나왔다 돌아간다
       // 6·7·12·19: 잔상 돌진, 무게 실린 착지, 피격 실루엣, 턴 시작 다가오기
-      if (["ABILITY", "LEGENDARY_SUMMON", "AWAKEN"].includes(cue.kind)) landingThud(anchor);
+      // 레전더리 소환은 카드 연출이 주인공 — 그 도중 초상화 발밑에 먼지가 피면 뜬금없어 보여서 뺐다(2026-12-26)
+      if (["ABILITY", "AWAKEN"].includes(cue.kind)) landingThud(anchor);
       if (cue.kind === "TURN") turnLean(anchor);
       if (cue.kind === "EMOTE") animate(anchor, [{ scale: "1", filter: "brightness(1)" }, { scale: "1.08", filter: "brightness(1.18)", offset: .22 }, { scale: ".98", offset: .55 }, { scale: "1", filter: "brightness(1)" }], 560);
       if ((cue.kind === "HIT" || cue.kind === "HEAVY_HIT") && !cue.basicAttack) {

@@ -243,7 +243,7 @@ const S0 = {
       flare(stage, 'flare-pale', P, V, k, .6, 2.6, 160);
       flare(stage, 'flare-gold', P, V, k, .4, 1.6, 240, 1, 30);
       radial(stage, n(scene, 10, 6), (a) => ({ sheet: 'smoke-char', x: P.x + Math.cos(a) * V * .3, y: P.y + Math.sin(a) * V * .2, size: V * .5 * k, size1: V * 1.1 * k, vx: Math.cos(a) * .18 * k, vy: Math.sin(a) * .12 * k - .02, drag: .004, rot: rand(0, 6.28), life: 1000, alpha: .7, fadeIn: .02, fadeOut: .5, ease: 'linear' }));
-      stage.spawn({ sheet: 'dust-pale', x: P.x, y: P.y, size: V * .9 * k, size1: V * 2.4 * k, life: 640, alpha: .5, frame: 'life', ease: 'out' });
+      stage.spawn({ sheet: 'dust-pale', x: P.x, y: P.y + V * .55, size: V * .9 * k, size1: V * 2.4 * k, sy: .5, life: 640, alpha: .5, frame: 'life', ease: 'out' });
       burstSparks(stage, scene, P, 'spark-gold', 14, .9 * k, { ay: .002 });
       sfx(scene, quiet, SFX('combat-hit-6-9.wav'), 66);
     },
@@ -471,7 +471,7 @@ const S0 = {
       flare(stage, 'flare-pale', P, V, k, .8, 3, 220);
       stage.spawn({ sheet: 'speedlines', x: P.x, y: P.y, size: V * 2.4 * k, size1: V * 3.4 * k, life: 360, alpha: .6, fadeIn: .01, fadeOut: .5 });
       for (let i = 0; i < 3; i++) ring(stage, 'ring-pale', P, V, k, .8 + i * .3, 2.4 + i * .6, 420, .4 - i * .1, { delay: i * 70 });
-      stage.spawn({ sheet: 'dust-pale', x: P.x, y: P.y, size: V * k, size1: V * 2.6 * k, life: 600, alpha: .5, frame: 'life', ease: 'out' });
+      stage.spawn({ sheet: 'dust-pale', x: P.x, y: P.y + V * .55, size: V * k, size1: V * 2.6 * k, sy: .5, life: 600, alpha: .5, frame: 'life', ease: 'out' });
       burstSparks(stage, scene, P, 'spark-gold', 16, .9 * k);
       sfx(scene, quiet, VENDOR('kenney/impact/impact_punch_heavy_001.ogg'), 70);
     },
@@ -602,7 +602,7 @@ const S0 = {
     hit: (stage, scene, P, V, k, quiet) => {
       stage.spawn({ sheet: 'poster-wanted', x: P.x, y: P.y, size: V * 2.4 * k, size1: V * 1.25 * k, rot: -.12, life: 160, alpha: 1, fadeIn: .2, fadeOut: .05, ease: 'in' });
       stage.spawn({ sheet: 'poster-wanted', x: P.x, y: P.y, size: V * 1.25 * k, rot: -.12, vrot: .0005, life: 700, delay: 160, alpha: 1, fadeIn: .01, fadeOut: .4 });
-      stage.spawn({ sheet: 'dust-pale', x: P.x, y: P.y, size: V * 1 * k, size1: V * 2.6 * k, life: 600, delay: 160, alpha: .5, frame: 'life', ease: 'out' });
+      stage.spawn({ sheet: 'dust-pale', x: P.x, y: P.y + V * .55, size: V * 1 * k, size1: V * 2.6 * k, sy: .5, life: 600, delay: 160, alpha: .5, frame: 'life', ease: 'out' });
       for (let i = 0; i < n(scene, 10, 5); i++) stage.spawn({ sheet: 'page-pale', frame: i % 4, x: P.x + rand(-.4, .4) * V, y: P.y + rand(-.4, .4) * V, size: V * rand(.12, .2) * k, vx: rand(.25, .55) * k, vy: rand(-.25, .05), ay: .0004, vrot: rand(-.04, .04), life: rand(800, 1100), delay: 170, alpha: 1, fadeIn: .02, fadeOut: .6, ease: 'linear' });
       for (let i = 0; i < n(scene, 8, 4); i++) { const y = P.y + rand(-.7, .7) * V * k; stage.spawn({ sheet: 'streak-pale', x: P.x - V * k, y, size: V * rand(.8, 1.2) * k, vx: V * 2.2 * k / 300, life: 300, delay: 160 + i * 25, alpha: .7, fadeIn: .1, fadeOut: .4, ease: 'linear' }); }
       flare(stage, 'twinkle-gold', { x: P.x + V * .3 * k, y: P.y - V * .45 * k }, V, k, .2, .9, 420, 1, 300);

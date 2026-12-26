@@ -62,6 +62,8 @@ export type Spec = {
 type P = Spec & { age: number; vx: number; vy: number; rot: number; seed: number };
 
 /** 물건 그림(도는 금화·카드 등)은 장면을 섞으면 겹쳐 보이고, 가장자리를 비우면 모서리가 닳는다 → 그대로 */
+/** 흙먼지 그림은 '바닥에서 솟는 기둥' 모양이라 가운데가 아니라 밑동을 자리에 맞춘다(아래쪽 챔피언 초상화로 흘러내려 보이던 문제) */
+const RISE = .92;
 const OBJECTS = new Set(['coin', 'card', 'page', 'flag', 'bone', 'confetti', 'feather', 'shards', 'glass', 'rubble', 'ink', 'foam', 'spark', 'gear', 'chain', 'sword', 'gift', 'crystal', 'poster', 'paw', 'heart', 'star', 'skull', 'crescent', 'moon', 'bubble', 'reticle', 'circle', 'rune', 'glyph', 'eye', 'twinkle']);
 const familyOf = (sheet: SheetKey) => sheet.slice(0, sheet.indexOf('-'));
 
@@ -222,7 +224,7 @@ export class Stage {
       g.setTransform(k, 0, 0, k, (p.x - this.ox) * k, (p.y - this.oy) * k);
       if (p.flat) g.scale(1, p.flat);
       if (rot) g.rotate(rot);
-      g.drawImage(image, sxp, syp, fw, fh, -dw / 2, -dh / 2, dw, dh);
+      g.drawImage(image, sxp, syp, fw, fh, -dw / 2, p.sheet === 'dust-pale' ? -dh * RISE : -dh / 2, dw, dh);
     }
     this.list = next;
     if (!next.length && !this.emitters.size && this.closing) this.destroy();
@@ -259,7 +261,7 @@ export class Stage {
     let dh = size * ((image.naturalHeight / info.rows) / (image.naturalWidth / info.cols)) * (p.sy ?? 1), rot = p.rot;
     if (p.stretch) { dh *= 1 + Math.hypot(p.vx, p.vy) * p.stretch; rot = Math.atan2(p.vy, p.vx) + Math.PI / 2; }
     const n = cell(next);
-    gpuSprite(this.layer, { image, x: p.x, y: p.y, w: dw / 2, h: dh / 2, rot, flat: p.flat ?? 1, alpha, add: info.blend === 'add', seed: p.seed, a: cell(f0), bx: n[0], by: n[1], mix, feather: object ? 0 : .03 });
+    gpuSprite(this.layer, { image, x: p.x, y: p.sheet === 'dust-pale' && !rot ? p.y - dh * (RISE - .5) : p.y, w: dw / 2, h: dh / 2, rot, flat: p.flat ?? 1, alpha, add: info.blend === 'add', seed: p.seed, a: cell(f0), bx: n[0], by: n[1], mix, feather: object ? 0 : .03 });
     return true;
   }
 

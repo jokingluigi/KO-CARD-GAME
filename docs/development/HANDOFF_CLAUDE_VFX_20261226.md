@@ -10,6 +10,7 @@
 - 피니셔 도입부 14장 각각 다르게(`finisher-theme.ts`, `persona-cutin.css` 끝부분). 시간표·효과음은 그대로.
 - 그림 칸 끝에서 잘리던 소재 14장 가장자리 마감(`scripts/build-vfx-relief.py`), 결정 면 명암(`scripts/build-signature-vfx.py`).
 - 피니셔 연출 위로 대상 선택 막·연습 안내 상자가 비치던 문제 수정.
+- 레전더리 소환 때 내 챔피언 초상화 발밑에 피던 먼지 제거(`champion-sprite-visual.tsx`, 능력·각성 때는 유지). 흙먼지 그림은 밑동을 칸 바닥에 맞춰 초상화 쪽으로 흘러내리지 않게 함(`vfx.ts` RISE).
 - 일반 공격 타격은 운영과 동일(`impact-burst.*` 원복).
 - 이전 patch5(반격 규칙, 멀리건 음악, 그림 크기 맞추기 버튼) 포함.
 
