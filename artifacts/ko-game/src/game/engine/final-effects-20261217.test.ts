@@ -298,3 +298,25 @@ test("엄청난 현상수배서는 실제 스타킬러 카드를 상대 덱 맨 
   assert.equal(n.players[1].deck[0].definitionId, named("스타킬러").id);
   assert.ok(n.players[1].board[0]?.keywords.includes("WANTED"));
 });
+
+test("엄청난 현상수배서 새 글(2026-12-27)은 스타킬러를 상대 덱에 섞어 넣고, 덱의 다른 카드는 그대로 둔다", () => {
+  const record = (raw.cards as PublishedCardRecord[]).find((c) => c.name === "엄청난 현상수배서")!;
+  const notice = cardRecordToDefinition({ ...record, text: "퇴장:상대 필드의 모든 선수 카드에게 '수배'를 걸고, 상대 덱에 '스타 킬러'를 섞어 넣습니다." });
+  const places = new Set<number>();
+  for (let seed = 1; seed <= 40; seed++) {
+    const s = setup();
+    s.randomSeed = seed * 7919;
+    const source = add(s, 0, 0, false, notice);
+    add(s, 1);
+    s.players[1].deck = Array.from({ length: 6 }, () => card());
+    const before = s.players[1].deck.map((c) => c.instanceId).sort();
+    const n = remove(s, source);
+    const at = n.players[1].deck.findIndex((c) => c.definitionId === named("스타킬러").id);
+    assert.ok(at >= 0);
+    places.add(at);
+    assert.equal(n.players[1].deck.length, 7);
+    assert.deepEqual(n.players[1].deck.filter((_, i) => i !== at).map((c) => c.instanceId).sort(), before);
+    assert.ok(n.players[1].board[0]?.keywords.includes("WANTED"));
+  }
+  assert.ok(places.size > 2, "항상 같은 자리면 섞은 것이 아니다");
+});

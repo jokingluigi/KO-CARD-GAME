@@ -10,6 +10,7 @@ import { attachOnlineMatchWebSocket } from "./online/websocket";
 import { db } from "@workspace/db";
 import { sql } from "drizzle-orm";
 import { ensureApplicationStorage } from "./lib/startup-schema";
+import { applyWantedNoticeText } from "./lib/card-text-fix-20261227";
 
 /**
  * 안전망: 이미 끝난(끊긴) 파일 전송에서 늦게 터지는 '시간 초과·중단' 오류는 기록만 하고 넘어간다.
@@ -43,6 +44,7 @@ if (Number.isNaN(port) || port <= 0) {
 async function start(): Promise<void> {
   await db.execute(sql`ALTER TABLE "decks" ADD COLUMN IF NOT EXISTS "deleted_at" timestamptz`);
   await ensureApplicationStorage();
+  await applyWantedNoticeText();
   await ensureProductionAdmin();
   startDraftWorker();
   startUsageStatisticsWorker();
