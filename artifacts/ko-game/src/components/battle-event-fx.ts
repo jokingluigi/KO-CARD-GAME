@@ -403,7 +403,7 @@ export function runEventFx(list: EventFx[], at: FxLocator, baseDelay = 220) {
     try {
       switch (fx.kind) {
         case 'fired': { const r = at.card(fx.cardId); if (r) { const step = firedIndex++; fxFired(r, fx.label, at.cardElement(fx.cardId), baseDelay + 140 * step, step); } break; }
-        case 'ko': { const r = at.card(fx.cardId); if (r) koFromEffect(r, fx.excess, fx.from ?? null, baseDelay + 120); break; }
+        case 'ko': { const r = at.card(fx.cardId); if (r) koFromEffect(r, fx.excess, fx.from ?? null, baseDelay + 420); break; }
         case 'hand-gain': {
           const from = (fx.fromBoardCardId && at.card(fx.fromBoardCardId)) || (fx.sourceCardId && at.card(fx.sourceCardId)) || null;
           fxHandGain(from, at.handCard(fx.cardId) ?? at.hand(fx.playerId), baseDelay + 120); break;

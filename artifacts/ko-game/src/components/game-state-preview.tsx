@@ -159,6 +159,8 @@ import { TargetingArrow } from './targeting-arrow';
 import { combatHitSound } from '../audio/combat-hit-sound';
 import { MatchTutorial } from './match-tutorial';
 import { prefersReducedMotion } from './presentation-config';
+/** 연출 허용 시간이 지난 뒤에 온 효과(늦게 고른 대상 등)를 보여 줄 시간 */
+const LATE_CUES_MS = 2400;
 import { displayHealth } from './match-display-utils';
 import { getCardRuntimeRulesText, getVisibleCardKeywords } from '../lib/card-display-state';
 import { getActiveCardKeywords } from '../game/cards/granted-text';
@@ -508,6 +510,8 @@ export function GameStatePreview({
     setLandedPlayIds(current=>{if(![...current].some(id=>!flying.has(id)))return current;return new Set([...current].filter(id=>flying.has(id)));});
   },[playAnimation,generatedPlayAnimations]);
   const [cardLeaveAnimations, setCardLeaveAnimations] = React.useState<CardLeaveAnimationState[]>([]);
+  const lateCuesUntilRef=React.useRef(0);
+  const [lateCuesTick,setLateCuesTick]=React.useState(0);
   const [burntSpells,setBurntSpells]=React.useState<ReadonlySet<CardPlayAnimationState>>(()=>new Set());
   const [readableSpells,setReadableSpells]=React.useState<Set<CardPlayAnimationState>>(()=>new Set());
   // 2026-12-18: 고유 연출 카드가 효과로 다른 카드를 소환하면(레인보우 라이더 → 덱의 히어로) 그 카드는 '쾅' 뒤에 날아온다.
@@ -534,7 +538,8 @@ export function GameStatePreview({
   const activeGeneratedPlays = React.useMemo(() => finisherGeneratedPlay ? [finisherGeneratedPlay] : signatureSummonHold ? [] : [...generatedPlayAnimations.filter(a=>readableSpells.has(a)),...generatedPlayBatch(generatedPlayAnimations.filter(a=>!readableSpells.has(a)))], [generatedPlayAnimations,readableSpells,signatureSummonHold,finisherGeneratedPlay]);
   const playBlocksInput=!!playAnimation&&!readableSpells.has(playAnimation);
   // 주문 카드가 판을 가리고 있는 동안에는 효과(숫자·파괴)를 미뤘다가 카드가 타서 사라지는 순간 보여 준다. 입력 잠금은 예전 그대로.
-  const spellCovers=playAnimation?.kind==='TECHNIQUE'&&!burntSpells.has(playAnimation)&&!prefersReducedMotion()&&!isFinisherSpell(playAnimation.card,getCardDefinition(playAnimation.card.definitionId));
+  const spellCovers=!prefersReducedMotion()&&[playAnimation,...activeGeneratedPlays].some(a=>a?.kind==='TECHNIQUE'&&!burntSpells.has(a)&&!isFinisherSpell(a.card,getCardDefinition(a.card.definitionId)));
+  const noteBurnt=React.useCallback((a:CardPlayAnimationState)=>setBurntSpells(current=>new Set([...[...current].slice(-6),a])),[]);
   const generatedBlocksInput=generatedPlayAnimations.some(a=>!readableSpells.has(a));
   React.useEffect(()=>setReadableSpells(current=>{const valid=new Set([...generatedPlayAnimations,...playAnimation?[playAnimation]:[]]);const next=new Set([...current].filter(a=>valid.has(a)));return next.size===current.size?current:next;}),[playAnimation,generatedPlayAnimations]);
   const opponentAttackPresentationRef = React.useRef(onOpponentAttackPresentation);
@@ -1314,6 +1319,12 @@ export function GameStatePreview({
         presentedQuestCompletionsRef.current.add(key);
         return true;
       });
+      // 2026-12-29: 대상을 고르는 사이 '연출 허용 시간'이 끝나 버리면, 뒤이어 온 데미지·강화 연출이 나오자마자 통째로 지워졌다
+      // (투사체만 날아가고 숫자·타격이 없던 문제). 늦게 온 연출에는 짧은 시간을 따로 준다. 입력은 예전처럼 막지 않는다.
+      if (onceCues.length) {
+        lateCuesUntilRef.current = Date.now() + LATE_CUES_MS;
+        window.setTimeout(() => setLateCuesTick(tick => tick + 1), LATE_CUES_MS + 30);
+      }
       setPresentationQueue(current => {
         const existingIds = new Set(current.map(cue => cue.id));
         const fresh = onceCues.filter(cue => !existingIds.has(cue.id));
@@ -1329,11 +1340,14 @@ export function GameStatePreview({
   const handScrollRef=React.useRef<HTMLDivElement>(null);
   const releasedWindow=React.useRef('');
   React.useEffect(()=>{
-    const key=[state.gameId,state.presentationDeadlineAt,playAnimation?presentationIdentity(playAnimation):0,attackAnimation?presentationIdentity(attackAnimation):0,presentationQueue.length,generatedPlayAnimations.length,cardLeaveAnimations.length,pendingEffectFinisher,effectFinisher].join(':');
+    const key=[lateCuesTick,state.gameId,state.presentationDeadlineAt,playAnimation?presentationIdentity(playAnimation):0,attackAnimation?presentationIdentity(attackAnimation):0,presentationQueue.length,generatedPlayAnimations.length,cardLeaveAnimations.length,pendingEffectFinisher,effectFinisher].join(':');
     if(!presentationWindowExpired||releasedWindow.current===key)return;
-    releasedWindow.current=key;setPresentationQueue([]);setGeneratedPlayAnimations([]);setCardLeaveAnimations([]);setPendingEffectFinisher(false);setEffectFinisher(false);
+    releasedWindow.current=key;
+    // 방금 들어온 효과 숫자·리타이어는 마저 보여 주고(최대 2.4초), 나머지 밀린 연출만 정리한다
+    if(Date.now()>=lateCuesUntilRef.current){setPresentationQueue([]);setCardLeaveAnimations([]);}
+    setGeneratedPlayAnimations([]);setPendingEffectFinisher(false);setEffectFinisher(false);
     if(playAnimation)onPlayAnimationComplete();if(attackAnimation)onAttackAnimationComplete();
-  },[presentationWindowExpired,state.gameId,state.presentationDeadlineAt,playAnimation,attackAnimation,presentationQueue.length,generatedPlayAnimations.length,cardLeaveAnimations.length,pendingEffectFinisher,effectFinisher,onPlayAnimationComplete,onAttackAnimationComplete]);
+  },[lateCuesTick,presentationWindowExpired,state.gameId,state.presentationDeadlineAt,playAnimation,attackAnimation,presentationQueue.length,generatedPlayAnimations.length,cardLeaveAnimations.length,pendingEffectFinisher,effectFinisher,onPlayAnimationComplete,onAttackAnimationComplete]);
   const visualInputBusy=!presentationWindowExpired&&Boolean(cutin||!presentationSettled||playBlocksInput||attackAnimation||generatedBlocksInput||cardLeaveAnimations.length||presentationBlocksActions(activePresentationCues)||pendingEffectFinisher||effectFinisher);
   const interactionStatus=providedInteractionStatus??(visualInputBusy?'전투 연출 중이에요. 이 시간은 턴 시간에서 빠져요.':null);
   const me = state.players[0];
@@ -2558,7 +2572,7 @@ export function GameStatePreview({
           animation={playAnimation.playerId?playAnimation:{...playAnimation,playerId:me.id}}
           hapticsEnabled={hapticsEnabled}
           onLand={onPlayLanded}
-          onBurn={()=>{if(playAnimation)setBurntSpells(new Set([playAnimation]));}}
+          onBurn={()=>{if(playAnimation)noteBurnt(playAnimation);}}
           onReadable={()=>{if(playAnimation)setReadableSpells(current=>new Set([...current,playAnimation]));}}
           onComplete={onPlayAnimationComplete}
           viewerPlayerId={me.id}
@@ -2571,6 +2585,7 @@ export function GameStatePreview({
           hapticsEnabled={hapticsEnabled}
           viewerPlayerId={me.id}
           onLand={onPlayLanded}
+          onBurn={()=>noteBurnt(animation)}
           onReadable={()=>setReadableSpells(current=>new Set([...current,animation]))}
           onComplete={() => {
             setGeneratedPlayAnimations((current) => current.filter(entry => entry !== animation));

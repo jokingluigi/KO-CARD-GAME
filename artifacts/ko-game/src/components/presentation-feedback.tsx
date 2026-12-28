@@ -8,6 +8,7 @@ import {spawnImpactBurst} from './impact-burst';
 import {missileTravelMs,spawnEffectMissile} from './effect-missile';
 import {signatureCovered} from './signature-fx/gate';
 import {impactFx} from './fx-particles';
+import {noteStrike} from './strike-model';
 import {effectStrikeKind,strikeEffectHit,strikeEffectLaunch} from './signature-fx/strikes';
 import {prefersReducedMotion} from './presentation-config';
 import {juiceForCue} from './battle-juice-cues';
@@ -96,6 +97,8 @@ export function PresentationFeedback({
     if(!ready)return;
     completedRef.current = false;
     if(!cue.quiet&&cue.kind==='DAMAGE'&&!cue.combat&&!spriteDamage&&!cue.selfDamage)screenRef.current.request({id:'effect-impact:'+cue.id,profile:damageImpact(cue.value??0,lethal),x:cue.left,y:cue.top,radial:true});
+    // 효과 데미지로 쓰러지는 카드도 맞은 것에 어울리게 부서지도록 적어 둔다(주문 = 불)
+    if(cue.kind==='DAMAGE'&&!cue.combat&&cue.cardInstanceId&&(cue.value??0)>0)noteStrike(cue.cardInstanceId,strike??'fire',cue.left-(cue.sourceLeft??cue.left),cue.top-(cue.sourceTop??cue.top+1),cue.value??0);
     // Effect damage gets the same hit burst as combat, scaled by damage (finisher-class at 10+).
     // 투사체가 날아온 효과 데미지는 입자 엔진이 터짐을 그린다. 출처가 없는 효과 데미지만 기존 폭발을 쓴다.
     if(!cue.quiet&&cue.kind==='DAMAGE'&&!cue.combat&&!cue.selfDamage&&(travel<=0||strike)&&(cue.value??0)>0&&!document.hidden){spawnImpactBurst({plain:covered||Boolean(strike),x:cue.left,y:cue.top,dx:0,dy:1,damage:cue.value??0,finisher:(cue.value??0)>=10,crackAt:(cue.value??0)>=6?{x:cue.left,y:cue.top}:undefined});if(strike)strikeEffectHit(strike,cue);else if(!covered)impactFx('DAMAGE',cue.left,cue.top,Math.min(2.4,0.8+(cue.value??0)*0.12));}

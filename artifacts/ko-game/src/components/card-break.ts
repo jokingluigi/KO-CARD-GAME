@@ -197,7 +197,7 @@ export function breakCard({ source, box, style, tone, dx = 0, dy = -1, damage = 
         g.save(); g.beginPath(); q.poly.forEach(([x, y], i) => (i ? g.lineTo(x - q.cx, y - q.cy) : g.moveTo(x - q.cx, y - q.cy))); g.closePath(); g.clip();
         g.globalAlpha = f < .6 ? 1 : 1 - (f - .6) / .4; g.drawImage(face, -q.cx, -q.cy, w, h);
         g.fillStyle = `rgba(8,7,8,${.55 * f})`; g.fillRect(-w, -h, w * 2, h * 2); g.restore();
-        const lip = clamp(1 - f * 2.4); if (lip > 0) { g.globalAlpha = lip; g.lineWidth = soft ? 1 : 1.8; g.strokeStyle = T.line; g.stroke(); g.globalAlpha = 1; }
+        const lip = clamp(1 - f * 5); if (lip > 0) { g.globalAlpha = lip * .8; g.lineWidth = soft ? .7 : 1; g.strokeStyle = T.line; g.stroke(); g.globalAlpha = 1; }
       }
       drawBits(t);
     };
