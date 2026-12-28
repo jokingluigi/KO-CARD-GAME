@@ -1,3 +1,4 @@
+import { resolveCardArt, useArtVersion } from "../lib/card-art-view";
 import {cardPlayConditionFromText} from '@workspace/game-engine/card-play-condition';
 import {CardIntroduction} from "./card-introduction";
 import {saveAdminCardImage} from '@/lib/admin-card-image-save';
@@ -203,6 +204,10 @@ export function AdminCardManager({
   const [imageDisplaySettings, setImageDisplaySettings] = useState<ImageDisplaySettings>({
     ...DEFAULT_IMAGE_DISPLAY_SETTINGS,
   });
+  // 새 그림은 크기가 자동으로 맞춰진다. 막대를 움직이면 '지금 보이는 크기'에서 이어서 조절한다.
+  useArtVersion();
+  const shownArt = resolveCardArt(localPreviewUrl ?? imageUrl, imageDisplaySettings);
+  const adjustArt = (patch: Partial<ImageDisplaySettings>) => setImageDisplaySettings((current) => ({ ...resolveCardArt(localPreviewUrl ?? imageUrl, current), ...patch }));
   const [isUploadingImage, setIsUploadingImage] = useState(false);
   const [entranceAudio, setEntranceAudio] = useState({
     assetId: null as string | null,
@@ -305,7 +310,7 @@ export function AdminCardManager({
     setImageUrl(card.imageUrl);
     setImageUploadToken(null);
     setLocalPreviewUrl(null);
-    setImageDisplaySettings(normalizeImageDisplaySettings(card));
+    setImageDisplaySettings(resolveCardArt(card.imageUrl, normalizeImageDisplaySettings(card), false));
     setEntranceAudio({
       assetId: card.entranceAudioAssetId,
       url: card.entranceAudioUrl,
@@ -669,7 +674,7 @@ export function AdminCardManager({
                         <button
                           key={mode}
                           type="button"
-                          onClick={() => setImageDisplaySettings((current) => ({ ...current, imageDisplayMode: mode }))}
+                          onClick={() => adjustArt({ imageDisplayMode: mode })}
                           className={`rounded border px-2 py-2 text-xs font-bold ${
                             imageDisplaySettings.imageDisplayMode === mode
                               ? "border-primary bg-primary/15 text-primary"
@@ -683,32 +688,32 @@ export function AdminCardManager({
                     </div>
                     <ImageDisplaySlider
                       label="확대/축소"
-                      value={imageDisplaySettings.imageScale}
+                      value={shownArt.imageScale}
                       min={0.5}
                       max={2}
                       step={0.01}
-                      displayValue={`${Math.round(imageDisplaySettings.imageScale * 100)}%`}
-                      onChange={(value) => setImageDisplaySettings((current) => ({ ...current, imageScale: value }))}
+                      displayValue={`${Math.round(shownArt.imageScale * 100)}%`}
+                      onChange={(value) => adjustArt({ imageScale: value })}
                       testId="input-image-scale"
                     />
                     <ImageDisplaySlider
                       label="좌우 위치"
-                      value={imageDisplaySettings.imagePositionX}
+                      value={shownArt.imagePositionX}
                       min={0}
                       max={100}
                       step={1}
-                      displayValue={`${Math.round(imageDisplaySettings.imagePositionX)}`}
-                      onChange={(value) => setImageDisplaySettings((current) => ({ ...current, imagePositionX: value }))}
+                      displayValue={`${Math.round(shownArt.imagePositionX)}`}
+                      onChange={(value) => adjustArt({ imagePositionX: value })}
                       testId="input-image-position-x"
                     />
                     <ImageDisplaySlider
                       label="상하 위치"
-                      value={imageDisplaySettings.imagePositionY}
+                      value={shownArt.imagePositionY}
                       min={0}
                       max={100}
                       step={1}
-                      displayValue={`${Math.round(imageDisplaySettings.imagePositionY)}`}
-                      onChange={(value) => setImageDisplaySettings((current) => ({ ...current, imagePositionY: value }))}
+                      displayValue={`${Math.round(shownArt.imagePositionY)}`}
+                      onChange={(value) => adjustArt({ imagePositionY: value })}
                       testId="input-image-position-y"
                     />
                     <div className="flex flex-wrap gap-2">
@@ -776,7 +781,7 @@ export function AdminCardManager({
                   rarity={preview.rarity}
                  imageUrl={localPreviewUrl ?? imageUrl}
                   imageDisplaySettings={imageDisplaySettings}
-                  onImagePositionChange={(position) => setImageDisplaySettings((current) => ({ ...current, ...position }))}
+                  onImagePositionChange={(position) => adjustArt(position)}
                />
                <CardIntroduction lore={preview.lore}/>
                {imageUploadError&&<div role="alert" className="mt-3 rounded border border-red-800 p-3 text-sm text-red-200"><p>{imageUploadError} 선택한 이미지의 로컬 미리보기는 유지됩니다.</p><button type="button" className="mt-2 min-h-11 rounded border px-3" disabled={isUploadingImage} onClick={()=>{if(selectedImageFile.current)void uploadImage(selectedImageFile.current);}}>이미지 다시 업로드</button></div>}

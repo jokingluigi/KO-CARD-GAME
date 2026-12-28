@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent } from "react";
 import { isResizableImage, sizedImage, sizedSrcSet } from "../lib/sized-image";
+import { fieldArt, noteArtImage, resolveCardArt, useArtVersion } from "../lib/card-art-view";
 import {
   normalizeImageDisplaySettings,
   type ImageDisplaySettings,
@@ -24,8 +25,11 @@ function CardArtworkRequest({
   showHint = false,
   loading = "eager",
   maxImageScale = 2,
+  artFit,
 }: {
   maxImageScale?: 2 | 3;
+  /** 선수 카드 그림: 인물 크기를 자동으로 맞춘다. field = 테두리 없는 필드 카드, card = 인쇄 테두리 카드 */
+  artFit?: "field" | "card";
   src?: string | null;
   displayOverride?: Partial<ImageDisplaySettings>;
   fallbackSrc?: string | null;
@@ -59,13 +63,15 @@ function CardArtworkRequest({
     startPositionX: number;
     startPositionY: number;
   } | null>(null);
-  const settings = normalizeImageDisplaySettings({
+  useArtVersion();
+  const settings = resolveCardArt(displaySrc, normalizeImageDisplaySettings({
     imageDisplayMode,
     imageScale,
     imagePositionX,
     imagePositionY,
     ...(!failed ? displayOverride : {}),
-  }, maxImageScale);
+  }, maxImageScale), artFit === "card");
+  const field = artFit === "field" ? fieldArt(displaySrc) : null;
 
   useEffect(() => {setFailed(false);setFallbackFailed(false);}, [src,fallbackSrc]);
 
@@ -133,7 +139,10 @@ function CardArtworkRequest({
   }
 
 
-  const imageStyle = {
+  // 필드 카드: 그림을 통째로 넣은 뒤 인물 자리에 맞춰 키운다. 아직 못 잰 새 그림은 칸을 꽉 채워 보여 준다.
+  const imageStyle = artFit === "field" ? (field
+    ? { objectFit: "contain", objectPosition: "50% 50%", transform: `translate(${field.x}%, ${field.y}%) scale(${field.scale})`, transformOrigin: "50% 50%" } as const
+    : { objectFit: "cover", objectPosition: "50% 18%" } as const) : {
     objectFit: settings.imageDisplayMode === "CONTAIN" ? "contain" : "cover",
     objectPosition: `${settings.imagePositionX}% ${settings.imagePositionY}%`,
     transform: `scale(${settings.imageScale})`,
@@ -175,10 +184,10 @@ function CardArtworkRequest({
       {(!resizable || boxW > 0) && <img
         key={`${displaySrc}:${retry}`}
         data-art-loading={!loaded}
-        onLoad={()=>{lastLoaded.current=displaySrc??null;setLoadedSrc(displaySrc??null);}}
+        onLoad={event=>{if(artFit)noteArtImage(displaySrc,event.currentTarget);lastLoaded.current=displaySrc??null;setLoadedSrc(displaySrc??null);}}
         src={displaySrc}
         srcSet={resizable ? sizedSrcSet(displaySrc) : undefined}
-        sizes={resizable ? `${Math.ceil(boxW * Math.max(1, settings.imageScale))}px` : undefined}
+        sizes={resizable ? `${Math.ceil(boxW * Math.max(1, field ? field.scale : settings.imageScale))}px` : undefined}
         loading={loading}
         decoding="async"
         alt={alt}

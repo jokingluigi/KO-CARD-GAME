@@ -39,8 +39,7 @@
 :is(.ko-game-shell,.ko-field-proxy) .ko-card-depth[data-kfx] div:has(>[data-card-stat=health]){right:2.5%!important;background:radial-gradient(circle at 36% 28%,#c04a38,#7a1f18 46%,#360b08 82%);border:1.5px solid #ec8a74}
 /* keyword names sit just above the name */
 :is(.ko-game-shell,.ko-field-proxy) .ko-card-depth[data-kfx] .kfx-names{bottom:30%!important}
-/* art: always fill the whole card (no letterbox) */
-:is(.ko-game-shell,.ko-field-proxy) .ko-card-depth[data-kfx]>.absolute.inset-0>div>img{object-fit:cover!important;transform:none!important;object-position:50% 18%!important}
+/* 그림 크기·위치는 card-artwork.tsx의 artFit="field"가 인물 자리에 맞춰 정한다 (2026-12-29: 여기 있던 '꽉 채우기' 규칙은 카드 구조가 바뀐 뒤 듣지 않고 있었다) */
 :is(.ko-game-shell,.ko-field-proxy) .ko-card-depth[data-kfx] [data-card-stat=attack] *{color:#fff3cf!important}
 :is(.ko-game-shell,.ko-field-proxy) .ko-card-depth[data-kfx] [data-card-stat=health] *{color:#fff1ec!important}
 :is(.ko-game-shell,.ko-field-proxy) .ko-card-depth[data-kfx] [data-card-stat]{font-weight:900;text-shadow:0 1px 0 #000,0 0 3px #000,1px 0 1px #000,-1px 0 1px #000}

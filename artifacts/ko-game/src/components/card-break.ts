@@ -35,8 +35,9 @@ function paintFace(node: Element | null | undefined, w: number, h: number, k: nu
   const at = (el: Element) => { const r = el.getBoundingClientRect(); return { x: (r.left - base!.left) * sx, y: (r.top - base!.top) * sy, w: r.width * sx, h: r.height * sy }; };
   const img = node?.querySelector<HTMLImageElement>('.ko-card-art-depth img, img');
   if (img?.complete && img.naturalWidth && base?.width) {
-    const b = at(img), cover = Math.max(b.w / img.naturalWidth, b.h / img.naturalHeight), iw = img.naturalWidth * cover, ih = img.naturalHeight * cover;
-    try { g.save(); g.beginPath(); g.rect(b.x, b.y, b.w, b.h); g.clip(); g.drawImage(img, b.x + (b.w - iw) * .5, b.y + (b.h - ih) * .18, iw, ih); g.restore(); } catch { g.restore(); }
+    // 필드 카드 그림은 '통째로 넣고 키우기'(contain), 아직 못 잰 새 그림만 '꽉 채우기'(cover)
+    const whole = img.style.objectFit === 'contain', b = at(img), cover = Math[whole ? 'min' : 'max'](b.w / img.naturalWidth, b.h / img.naturalHeight), iw = img.naturalWidth * cover, ih = img.naturalHeight * cover;
+    try { g.save(); g.beginPath(); g.rect(b.x, b.y, b.w, b.h); g.clip(); g.drawImage(img, b.x + (b.w - iw) * .5, b.y + (b.h - ih) * (whole ? .5 : .18), iw, ih); g.restore(); } catch { g.restore(); }
   }
   // 필드 카드와 같은 조명(field-frame.css): 검은 바탕을 짙은 녹색 무대로 밝힌다
   g.globalCompositeOperation = 'lighten';

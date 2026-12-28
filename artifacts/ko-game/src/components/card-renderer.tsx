@@ -460,6 +460,7 @@ export function CardRenderer({
         <CardArtwork
           src={cosmetic.src} fallbackSrc={fallbackImageUrl ?? imageUrl}
           displayOverride={cosmetic.display ?? artworkDisplayOverride}
+          artFit={cardType !== "WRESTLER" ? undefined : fieldFx ? "field" : cosmetic.display ?? artworkDisplayOverride ? undefined : "card"}
           loading={artworkLoading}
           alt={name || "카드 이미지"}
           className={`ko-card-art-depth absolute inset-0 h-full w-full ${isSilenced ? "ko-card-artwork-muted" : ""}`}
