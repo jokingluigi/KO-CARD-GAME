@@ -7,7 +7,6 @@ import { boundsFromPixels, fieldFit, printedFit, type ArtBounds, type FieldFit }
 type Seen = { bounds: ArtBounds | null; aspect: number };
 const seen = new Map<string, Seen>();
 const listeners = new Set<() => void>();
-let version = 0;
 
 /** 그림 파일 이름(업로드마다 새로 생김). 그림을 바꾸면 이름도 바뀌므로 옛 값이 새 그림에 잘못 붙지 않는다. */
 export const artKey = (src: string | null | undefined) => src ? /\/([^/?#]+?)(?:\.\w+)?(?:[?#].*)?$/.exec(src)?.[1] ?? src : '';
@@ -29,7 +28,6 @@ export function noteArtImage(src: string | null | undefined, image: HTMLImageEle
   } catch { /* 다른 곳에서 온 그림은 잴 수 없다: 칸을 꽉 채워 보여 준다 */ }
   if (seen.size > 600) seen.clear();
   seen.set(key, { bounds, aspect });
-  version++;
   listeners.forEach((fn) => fn());
 }
 const boundsOfRow = ({ b: [t, b, l, r, hx], full }: ArtRow): ArtBounds => ({ t, b, l, r, hx, full: Boolean(full) });
@@ -59,5 +57,8 @@ export function resolveCardArt(src: string | null | undefined, now: ImageDisplay
 }
 
 const subscribe = (fn: () => void) => { listeners.add(fn); return () => { listeners.delete(fn); }; };
-/** 새 그림의 인물 자리를 재면 다시 그리게 한다 */
-export const useArtVersion = () => useSyncExternalStore(subscribe, () => version, () => version);
+/** 이 그림의 인물 자리를 재면 '이 그림을 쓰는 카드만' 다시 그린다(도감 200장이 함께 다시 그려지지 않게) */
+export function useArtBounds(src: string | null | undefined): void {
+  const key = artKey(src), read = () => seen.get(key);
+  useSyncExternalStore(subscribe, read, read);
+}

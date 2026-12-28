@@ -1,4 +1,4 @@
-import { resolveCardArt, useArtVersion } from "../lib/card-art-view";
+import { resolveCardArt, useArtBounds } from "../lib/card-art-view";
 import {cardPlayConditionFromText} from '@workspace/game-engine/card-play-condition';
 import {CardIntroduction} from "./card-introduction";
 import {saveAdminCardImage} from '@/lib/admin-card-image-save';
@@ -205,7 +205,7 @@ export function AdminCardManager({
     ...DEFAULT_IMAGE_DISPLAY_SETTINGS,
   });
   // 새 그림은 크기가 자동으로 맞춰진다. 막대를 움직이면 '지금 보이는 크기'에서 이어서 조절한다.
-  useArtVersion();
+  useArtBounds(localPreviewUrl ?? imageUrl);
   const shownArt = resolveCardArt(localPreviewUrl ?? imageUrl, imageDisplaySettings);
   const adjustArt = (patch: Partial<ImageDisplaySettings>) => setImageDisplaySettings((current) => ({ ...resolveCardArt(localPreviewUrl ?? imageUrl, current), ...patch }));
   const [isUploadingImage, setIsUploadingImage] = useState(false);

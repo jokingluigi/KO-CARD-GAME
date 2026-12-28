@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent } from "react";
 import { isResizableImage, sizedImage, sizedSrcSet } from "../lib/sized-image";
-import { fieldArt, noteArtImage, resolveCardArt, useArtVersion } from "../lib/card-art-view";
+import { fieldArt, noteArtImage, resolveCardArt, useArtBounds } from "../lib/card-art-view";
 import {
   normalizeImageDisplaySettings,
   type ImageDisplaySettings,
@@ -63,7 +63,7 @@ function CardArtworkRequest({
     startPositionX: number;
     startPositionY: number;
   } | null>(null);
-  useArtVersion();
+  useArtBounds(artFit ? displaySrc : null);
   const settings = resolveCardArt(displaySrc, normalizeImageDisplaySettings({
     imageDisplayMode,
     imageScale,

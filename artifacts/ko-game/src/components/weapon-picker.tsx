@@ -55,7 +55,7 @@ export function WeaponPicker({ value, auto, autoReason, onChange, emptyLabel, pi
       <div className="kwp-now">
         {now ? <Shot kind={now} size="big" /> : <span className="kwp-shot kwp-none" data-size="big" aria-hidden="true">?</span>}
         <div>
-          <b>{now ? WEAPON_NAMES[now] : emptyLabel ?? '정하지 않음'}<i data-auto={!value || undefined}>{value ? '직접 고름' : '자동'}</i></b>
+          <b>{now ? WEAPON_NAMES[now] : emptyLabel ?? '정하지 않음'}{now && <i data-auto={!value || undefined}>{value ? '직접 고름' : '자동'}</i>}</b>
           <small>{value ? pickedNote : autoReason}</small>
         </div>
         <button type="button" aria-expanded={open} onClick={() => setOpen((v) => !v)}>{open ? '닫기' : '바꾸기'}</button>
