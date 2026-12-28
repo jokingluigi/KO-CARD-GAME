@@ -6,6 +6,9 @@ import {
   type ImageDisplaySettings,
 } from "../game/cards/types";
 
+/** 이번 접속에서 이미 받은 그림의 실제 주소. 같은 그림이 손패 → 낸 카드 → 필드로 옮겨 갈 때 한순간 비지 않게 바로 깔아 준다 */
+const received = new Map<string, string>();
+
 export function CardArtwork(props: Parameters<typeof CardArtworkRequest>[0]) {
   return <CardArtworkRequest key={JSON.stringify([props.src,props.fallbackSrc])} {...props}/>;
 }
@@ -140,6 +143,7 @@ function CardArtworkRequest({
 
 
   // 필드 카드: 그림을 통째로 넣은 뒤 인물 자리에 맞춰 키운다. 아직 못 잰 새 그림은 칸을 꽉 채워 보여 준다.
+  const warm = !loaded && !previousSrc && displaySrc ? received.get(displaySrc) : undefined;
   const imageStyle = artFit === "field" ? (field
     ? { objectFit: "contain", objectPosition: "50% 50%", transform: `translate(${field.x}%, ${field.y}%) scale(${field.scale})`, transformOrigin: "50% 50%" } as const
     : { objectFit: "cover", objectPosition: "50% 18%" } as const) : {
@@ -178,13 +182,14 @@ function CardArtworkRequest({
     >
       {/* 불러오는 중: 빛이 지나가는 자리 표시. 실패하면 위의 '이미지 없음'으로 구분된다 (V12). */}
       {!loaded&&previousSrc&&<img aria-hidden="true" src={previousSrc} alt="" draggable={false} className="absolute inset-0 h-full w-full select-none" style={imageStyle}/>}
-      {!loaded&&!previousSrc&&<span aria-hidden="true" data-art-placeholder className="ko-art-loading pointer-events-none absolute inset-0 border border-neutral-800 bg-neutral-950/40"/>}
+      {!loaded&&!previousSrc&&!warm&&<span aria-hidden="true" data-art-placeholder className="ko-art-loading pointer-events-none absolute inset-0 border border-neutral-800 bg-neutral-950/40"/>}
       {/* 2026-12-20: 크게 보여 주는 카드(주문 사용·피니셔)는 큰 그림이 올 때까지 손패에서 이미 받아 둔 작은 그림을 먼저 깔아 둔다(검은 빈 칸 방지) */}
-      {!loaded&&!previousSrc&&resizable&&boxW>=150&&<img aria-hidden="true" src={sizedImage(displaySrc,256)} alt="" draggable={false} decoding="async" className="absolute inset-0 h-full w-full select-none" style={imageStyle}/>}
+      {warm&&<img aria-hidden="true" src={warm} alt="" draggable={false} decoding="sync" className="absolute inset-0 h-full w-full select-none" style={imageStyle}/>}
+      {!loaded&&!previousSrc&&!warm&&resizable&&boxW>=150&&<img aria-hidden="true" src={sizedImage(displaySrc,256)} alt="" draggable={false} decoding="async" className="absolute inset-0 h-full w-full select-none" style={imageStyle}/>}
       {(!resizable || boxW > 0) && <img
         key={`${displaySrc}:${retry}`}
         data-art-loading={!loaded}
-        onLoad={event=>{if(artFit)noteArtImage(displaySrc,event.currentTarget);lastLoaded.current=displaySrc??null;setLoadedSrc(displaySrc??null);}}
+        onLoad={event=>{if(artFit)noteArtImage(displaySrc,event.currentTarget);if(displaySrc&&event.currentTarget.currentSrc){if(received.size>600)received.clear();received.set(displaySrc,event.currentTarget.currentSrc);}lastLoaded.current=displaySrc??null;setLoadedSrc(displaySrc??null);}}
         src={displaySrc}
         srcSet={resizable ? sizedSrcSet(displaySrc) : undefined}
         sizes={resizable ? `${Math.ceil(boxW * Math.max(1, field ? field.scale : settings.imageScale))}px` : undefined}
