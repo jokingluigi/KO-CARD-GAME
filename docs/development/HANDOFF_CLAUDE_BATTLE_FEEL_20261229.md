@@ -19,7 +19,7 @@
 - `body:has(.kpc-fin)`(7749106b, Claude가 넣음)이 조각 하나마다 화면 전체 스타일을 다시 계산 → `html[data-ko-finisher-card]`. 재발 방지 시험 `css-has-guard.test.ts`.
 
 ## 확인
-- 자동 시험 679개 중 678개 통과. 실패 1건은 이전부터 있던 `existing menu layouts stay valid…`.
+- 자동 시험 680개 중 679개 통과. 실패 1건은 이전부터 있던 `existing menu layouts stay valid…`.
 - 타입 검사, ko-game 빌드 통과.
 - 성능(느린 폰 흉내 CPU 4배, GPU 없음, 2회씩): 스타일 계산 7.1·7.3초 → 2.2·2.2초, 전체 작업 18.4·19.2초 → 13.9·14.2초.
 - 폰 390×844·PC 1280×800 녹화로 공격 16장, 주문, 등장 효과, 턴 넘기기, 카르자엘 등장, 피니셔 대폭주 확인.
