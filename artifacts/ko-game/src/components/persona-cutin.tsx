@@ -210,6 +210,8 @@ export function FinisherSplash({ championName, finisherName, cardArt, card, onDo
     const timers = [window.setTimeout(() => setPhase("crack"), FINISHER_CRACK_MS), window.setTimeout(() => setPhase("burst"), FINISHER_BURST_MS)];
     return () => { stopSfx(); timers.forEach(t => window.clearTimeout(t)); };
   }, [ready]);
+  // 피니셔 카드가 떠 있는 동안 표시(persona-cutin.css 맨 아래에서 씀)
+  useEffect(() => { const root = document.documentElement; if (!ready) return; root.dataset.koFinisherCard = ""; return () => { delete root.dataset.koFinisherCard; }; }, [ready]);
   const theme = finisherTheme(finisherName);
   const vars = { "--slam": `${FINISHER_SLAM_MS}ms`, "--charge": `${FINISHER_CHARGE_MS}ms`, "--crack": `${FINISHER_CRACK_MS}ms`, "--fx": `${FX}%`, "--fy": `${FY}%`, "--g": theme.main, "--h": theme.hot, "--e": theme.ember, "--bg1": theme.bg[0], "--bg2": theme.bg[1] } as CSSProperties;
   const plainCard = cardArt ? <div className="kf-card__art" style={{ backgroundImage: `url("${cardArt}")` }} /> : null;

@@ -344,4 +344,6 @@
 .kf .kf-card__hot{background:radial-gradient(ellipse at 50% 50%,#fffdf6 0%,rgb(var(--h)) 62%,rgba(var(--h),.82) 84%,rgba(var(--g),.95) 118%)}
 .kf .kpc-fin__burst-flash{background:radial-gradient(circle at var(--fx) var(--fy),#fffdf3 0%,rgb(var(--h)) 30%,rgba(var(--g),.28) 60%,transparent 85%)}
 /* 대상 고르기 초점 막(밝은 띠로 보임)·연습의 '여기!' 강조 상자·안내 줄이 피니셔 연출 위로 비치지 않게, 연출이 도는 동안만 숨김 */
-body:has(.kpc-fin) :is(.ko-effect-target-focus,.kt-spot,.kt-coach){visibility:hidden}
+/* 2026-12-29 렉: 여기에 body:has(.kpc-fin)을 쓰면 어디서든 조각 하나가 생기고 사라질 때마다 화면 전체 스타일을 다시 계산한다(공격 한 번에 30번).
+   → 연출이 도는 동안만 html에 표시를 달아 고른다. body·html에는 :has()를 쓰지 말 것 */
+html[data-ko-finisher-card] :is(.ko-effect-target-focus,.kt-spot,.kt-coach){visibility:hidden}
