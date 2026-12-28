@@ -28,9 +28,16 @@
 @keyframes ko-hs-draw{
   0%{opacity:0;transform:translate(calc(var(--draw-from-x) - 50%),calc(var(--draw-from-y) - 50%)) scale(.8) rotate(-10deg) perspective(600px) rotateY(0deg)}
   10%{opacity:1;transform:translate(calc(var(--draw-from-x) - 50%),calc(var(--draw-from-y) - 50% - 14px)) scale(1) rotate(-6deg) perspective(600px) rotateY(40deg)}
-  50%{opacity:1;transform:translate(calc(var(--draw-mid-x) - 50%),calc(var(--draw-mid-y) - 50% - 40px)) scale(1.35) rotate(3deg) perspective(600px) rotateY(200deg)}
-  85%{opacity:1;transform:translate(calc(var(--draw-to-x) - 50%),calc(var(--draw-to-y) - 50% - 6px)) scale(1.02) rotate(0deg) perspective(600px) rotateY(360deg)}
-  100%{opacity:0;transform:translate(calc(var(--draw-to-x) - 50%),calc(var(--draw-to-y) - 50%)) scale(.95) rotate(0deg) perspective(600px) rotateY(360deg)}}
+  48%{opacity:1;transform:translate(calc(var(--draw-mid-x) - 50%),calc(var(--draw-mid-y) - 50% - 34px)) scale(calc(var(--draw-scale,1)*1.18)) rotate(4deg) perspective(600px) rotateY(16deg)}
+  84%{opacity:1;transform:translate(calc(var(--draw-to-x) - 50%),calc(var(--draw-to-y) - 50% - 5px)) scale(calc(var(--draw-scale,1)*1.06)) rotate(0deg) perspective(600px) rotateY(0deg)}
+  99%{opacity:1;transform:translate(calc(var(--draw-to-x) - 50%),calc(var(--draw-to-y) - 50%)) scale(calc(var(--draw-scale,1)*1.04)) rotate(0deg) perspective(600px) rotateY(90deg)}
+  100%{opacity:0;transform:translate(calc(var(--draw-to-x) - 50%),calc(var(--draw-to-y) - 50%)) scale(var(--draw-scale,1)) rotate(0deg) perspective(600px) rotateY(90deg)}}
+/* 기본 카드 뒷면: 파란 빗금 → 우리 게임 색(검정 바탕 + 금 문양) */
+.ko-draw-flight{overflow:hidden;border:1.5px solid #c39a4e!important;background:#100d0a url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 52 72'%3E%3Cg fill='none' stroke='%23c39a4e'%3E%3Crect x='4' y='4' width='44' height='64' rx='3' stroke-width='1' opacity='.8'/%3E%3Cpath d='M26 12 42 36 26 60 10 36Z' stroke-width='1.6'/%3E%3Cpath d='M26 21 36 36 26 51 16 36Z' stroke-width='1' opacity='.7'/%3E%3Cpath d='M4 16 16 4M48 16 36 4M4 56l12 12M48 56 36 68' stroke-width='1' opacity='.6'/%3E%3C/g%3E%3Cpath d='M26 29 30.5 36 26 43 21.5 36Z' fill='%23e6c47c'/%3E%3C/svg%3E") center/100% 100% no-repeat!important}
+.ko-draw-flight>*{position:absolute!important;inset:0!important;width:100%!important;height:100%!important}
+/* 연출이 도는 동안 버튼이 꺼졌다 켜졌다 깜빡이지 않게: 색은 그대로, 살짝만 눌린 느낌 */
+.ko-game-shell .ko-game-controls .ko-turn-end:disabled[data-busy=true]{background:linear-gradient(#e9d091,#c79c44 55%,#a4772a)!important;color:#2a1704!important;border-color:#7a5214!important;opacity:.92}
+.ko-game-shell .ko-champion-ability[aria-disabled=true][data-busy=true]{background:#15120d!important;border-color:#8c7044!important;color:#d9cba8!important}
 @media (prefers-reduced-motion:reduce){.ko-draw-flight{animation-name:ko-draw-reduced!important;animation-duration:40ms!important}}
 
 /* Champion speech / emotes: the bubble pops in with a little overshoot. */

@@ -106,10 +106,13 @@ import {
 import { AttackAnimation } from './attack-animation';
 import { hasCommittedFusion } from '../game/engine/fusion';
 import { CardLeaveAnimation, type CardLeaveAnimationState } from './card-leave-animation';
-import { landingImpactLevel, rectSnapshot, type CardAnimationRect, type CardPlayAnimationState } from './card-play-animation-utils';
+import { isFinisherSpell, landingImpactLevel, spellTiming, rectSnapshot, type CardAnimationRect, type CardPlayAnimationState } from './card-play-animation-utils';
 import { SignatureShakeBridge } from './signature-fx/shake-bridge';
 import { noteSignatureBoard, setSignatureCutinActive } from './signature-fx';
 import { warmGpu } from './signature-fx/gpu';
+import { noteStriker, preloadStrike } from './signature-fx/strikes';
+import { strikeKindOf, strikeMotionOf, strikeOn } from './strike-model';
+import { combatContact } from './combat-contact';
 import { appendSignatureEffects, finisherActive, hasFinisherSignature, hasSignature, hasSignatureTrigger, isTriggerEvent, signatureShake, startSignatureTrigger, heldStatShift, preloadSignature, signatureHoldActive, signatureStatVersion, stashSignatureEffects, subscribeSignatureHold, whenSignatureHit } from './signature-fx';
 import type {
   AttackAnimationState,
@@ -149,9 +152,9 @@ import { CinematicProvider, CinematicCue, CinematicIntro, CardRevealPresentation
 import { QuestPresentation } from './quest-presentation';
 import { canPresentBattleQuest } from './quest-presentation-policy';
 import { audioManager } from '../audio/audio-manager';
-import { installBoardTaps, spawnCoinToss, startDangerPulse } from './battle-moments';
+import { installBoardTaps, preloadTurnBands, spawnCoinToss, startDangerPulse } from './battle-moments';
 import { useBattleAtmosphere } from './battle-atmosphere';
-import { noteHit, pressButton, springHandReflow } from './battle-juice';
+import { noteHit, pressButton, revealDrawnCard, springHandReflow } from './battle-juice';
 import { TargetingArrow } from './targeting-arrow';
 import { combatHitSound } from '../audio/combat-hit-sound';
 import { MatchTutorial } from './match-tutorial';
@@ -505,6 +508,7 @@ export function GameStatePreview({
     setLandedPlayIds(current=>{if(![...current].some(id=>!flying.has(id)))return current;return new Set([...current].filter(id=>flying.has(id)));});
   },[playAnimation,generatedPlayAnimations]);
   const [cardLeaveAnimations, setCardLeaveAnimations] = React.useState<CardLeaveAnimationState[]>([]);
+  const [burntSpells,setBurntSpells]=React.useState<ReadonlySet<CardPlayAnimationState>>(()=>new Set());
   const [readableSpells,setReadableSpells]=React.useState<Set<CardPlayAnimationState>>(()=>new Set());
   // 2026-12-18: 고유 연출 카드가 효과로 다른 카드를 소환하면(레인보우 라이더 → 덱의 히어로) 그 카드는 '쾅' 뒤에 날아온다.
   // 2026-12-20: 피니셔 주문이 소환하는 카드(전설의 드래곤 → 본모습, 프로젝트 P → 폭주)도 주문 카드 위로 먼저 튀어나오지 않게,
@@ -529,6 +533,8 @@ export function GameStatePreview({
     (playAnimation.kind === 'TECHNIQUE' && hasFinisherSignature(playAnimation.card.definitionId)))));
   const activeGeneratedPlays = React.useMemo(() => finisherGeneratedPlay ? [finisherGeneratedPlay] : signatureSummonHold ? [] : [...generatedPlayAnimations.filter(a=>readableSpells.has(a)),...generatedPlayBatch(generatedPlayAnimations.filter(a=>!readableSpells.has(a)))], [generatedPlayAnimations,readableSpells,signatureSummonHold,finisherGeneratedPlay]);
   const playBlocksInput=!!playAnimation&&!readableSpells.has(playAnimation);
+  // 주문 카드가 판을 가리고 있는 동안에는 효과(숫자·파괴)를 미뤘다가 카드가 타서 사라지는 순간 보여 준다. 입력 잠금은 예전 그대로.
+  const spellCovers=playAnimation?.kind==='TECHNIQUE'&&!burntSpells.has(playAnimation)&&!prefersReducedMotion()&&!isFinisherSpell(playAnimation.card,getCardDefinition(playAnimation.card.definitionId));
   const generatedBlocksInput=generatedPlayAnimations.some(a=>!readableSpells.has(a));
   React.useEffect(()=>setReadableSpells(current=>{const valid=new Set([...generatedPlayAnimations,...playAnimation?[playAnimation]:[]]);const next=new Set([...current].filter(a=>valid.has(a)));return next.size===current.size?current:next;}),[playAnimation,generatedPlayAnimations]);
   const opponentAttackPresentationRef = React.useRef(onOpponentAttackPresentation);
@@ -546,10 +552,10 @@ export function GameStatePreview({
     const timer = window.setTimeout(() => setDestroyBursts([]), 560);
     return () => window.clearTimeout(timer);
   }, [destroyBursts]);
-  const [drawFlights, setDrawFlights] = React.useState<Array<{ id: string; fromX: number; fromY: number; toX: number; toY: number; opponent: boolean }>>([]);
+  const [drawFlights, setDrawFlights] = React.useState<Array<{ id: string; wait: number; cardId?: string; owner?: string; width: number; fromX: number; fromY: number; toX: number; toY: number; opponent: boolean }>>([]);
   React.useEffect(() => {
     if (!drawFlights.length) return;
-    const timer = window.setTimeout(() => setDrawFlights([]), 720);
+    const timer = window.setTimeout(() => setDrawFlights([]), 720 + Math.min(5, drawFlights.length) * 110 + Math.max(...drawFlights.map(f => f.wait)));
     return () => window.clearTimeout(timer);
   }, [drawFlights]);
   const [presentationQueue, setPresentationQueue] = React.useState<PresentationCue[]>([]);
@@ -623,6 +629,18 @@ export function GameStatePreview({
       }
     }
   },[state]);
+  // 반격 데미지 숫자는 비어 있는 칸이 아니라 '지금 상대 앞에 가 있는' 공격 카드 위에 띄운다
+  const counterSpots = React.useRef(new Map<string, { dx: number; dy: number }>());
+  const placedCue = (cue: (typeof presentationQueue)[number]) => {
+    if (cue.combat && attackAnimation && cue.cardInstanceId === attackAnimation.attacker.instanceId && !counterSpots.current.has(cue.id)) {
+      const motionKind = strikeMotionOf(strikeKindOf(getCardDefinition(attackAnimation.attacker.definitionId)));
+      const c = motionKind === 'shoot' || motionKind === 'cast' ? { dx: 0, dy: 0 } : combatContact(attackAnimation.geometry.source, attackAnimation.geometry.target);
+      counterSpots.current.set(cue.id, { dx: c.dx * .92, dy: c.dy * .92 });
+      if (counterSpots.current.size > 12) counterSpots.current.delete(counterSpots.current.keys().next().value!);
+    }
+    const spot = counterSpots.current.get(cue.id);
+    return spot ? { ...cue, front: true, left: cue.left + spot.dx, top: cue.top + spot.dy } : cue;
+  };
   // 묶음과 묶음 사이 0.25초 쉬는 동안엔 아무것도 재생하지 않는다 (대표 결정 E-1)
   const [cueResting, setCueResting] = React.useState(false);
   // 공격이 맞는 순간엔 그 공격 피해(와 앞에 밀린 연출)를 기다리지 않고 바로 재생
@@ -634,7 +652,9 @@ export function GameStatePreview({
   React.useSyncExternalStore(subscribeSignatureHold, signatureStatVersion, () => 0);
   // 고유 연출 카드가 손·필드에 보이면 그 이펙트 그림을 미리 받아 둔다.
   const signatureDefs = state.players.flatMap((p) => [...p.hand, ...p.board]).map((c) => c?.definitionId).filter(Boolean).join('|');
-  React.useEffect(() => { for (const id of new Set(signatureDefs.split('|'))) preloadSignature(id); }, [signatureDefs]);
+  React.useEffect(() => { for (const id of new Set(signatureDefs.split('|'))) { preloadSignature(id); preloadStrike(id); } }, [signatureDefs]);
+  // 효과 데미지도 그 카드의 무기로 보이게: 어떤 카드가 준 효과인지 카드 번호로 찾을 수 있게 적어 둔다
+  React.useEffect(() => { for (const p of state.players) for (const c of [...p.hand, ...p.board]) if (c) noteStriker(c.instanceId, c.definitionId); }, [state.players]);
   // 타격·고유 연출용 그래픽 준비(쉬는 시간에 조금씩)
   React.useEffect(() => { warmGpu(); }, []);
   const activePresentationCues = React.useMemo(() => (cueResting || cutin || signatureHold) && !impactGroup ? [] as typeof presentationBatchNow : presentationBatchNow, [cueResting, cutin, signatureHold, impactGroup, presentationBatchNow]);
@@ -790,7 +810,7 @@ export function GameStatePreview({
 
   },[state.gameId,state.status,hapticsEnabled,motion.react]);
 
-  React.useEffect(()=>{preloadFx();},[]); // 효과 그림 미리 받기(약 110KB, 한 번)
+  React.useEffect(()=>{preloadFx();preloadTurnBands();},[]); // 효과 그림 미리 받기(약 110KB, 한 번)
   // 광역 물결: 같은 출처가 여러 장을 맞히면 가까운 카드부터 차례로(12-09)
   const presentationWave=React.useMemo(()=>waveDelays(activePresentationCues as never),[activePresentationCues]);
   const presentationDeadlineReached=useDeadlineReached(state.presentationDeadlineAt??null,serverOffset);
@@ -888,6 +908,10 @@ export function GameStatePreview({
       .filter(({ key }) => !processedEventKeysRef.current.has(key))
       .filter(({ event }) => questPresentationAllowed || (!['CHAMPION_QUEST_COMPLETED', 'CHAMPION_QUEST_PROGRESS'].includes(event.type) && event.reason !== 'CHAMPION_QUEST_REWARD' && !(event.type === 'ENTER_FIELD' && 'entryCause' in event && event.entryCause === 'CHAMPION_DEPLOY')));
     const newEvents = newEventEntries.map(({ event }) => event);
+    // 주문과 함께 일어난 일(뽑기·표시)도 주문 카드가 사라진 뒤에 보여 준다
+    const cast = newEvents.find(event => event.type === 'CARD_PLAYED' && getCardDefinition((currentCardSnapshot.get(event.cardInstanceId ?? '') ?? previousCardsRef.current.get(event.cardInstanceId ?? ''))?.definitionId ?? '')?.cardType === 'TECHNIQUE');
+    const castCard = cast ? currentCardSnapshot.get(cast.cardInstanceId ?? '') ?? previousCardsRef.current.get(cast.cardInstanceId ?? '') : undefined;
+    const spellWait = cast && castCard && !prefersReducedMotion() && !isFinisherSpell(castCard, getCardDefinition(castCard.definitionId)) ? spellTiming(cast.playerId === state.players[0]?.id, false, 0).burn : 0;
     const flights = newEventEntries.flatMap(({ event, key }) => {
       if (event.type !== 'CARD_DRAWN' || event.reason==='OVERDRAW' || !event.playerId) return [];
       const opponent = event.playerId !== state.players[0]?.id;
@@ -895,13 +919,17 @@ export function GameStatePreview({
       const destination = !opponent && event.cardInstanceId ? handCardRefs.current.get(event.cardInstanceId) ?? playerHandRef.current : opponentHandRef.current;
       const to = destination?.getBoundingClientRect();
       motion.react((opponent ? opponentDeckRef : playerDeckRef).current,"ZONE");
-      return [{ id: key, fromX: from ? from.left + from.width / 2 : viewportWidth() * .9,
+      return [{ id: key, wait: spellWait, cardId: event.cardInstanceId, owner: event.playerId, width: to && !opponent && handCardRefs.current.has(event.cardInstanceId ?? '') ? to.width : 0, fromX: from ? from.left + from.width / 2 : viewportWidth() * .9,
         fromY: from ? from.top + from.height / 2 : viewportHeight() * .45,
         toX: to ? to.left + to.width / 2 : viewportWidth() * .4,
         toY: to ? to.top + to.height / 2 : opponent ? viewportHeight() * .1 : viewportHeight() * .85,
         opponent }];
     });
-    if (flights.length) setDrawFlights(current=>[...current,...flights].slice(-12));
+    if (flights.length) {
+      setDrawFlights(current=>[...current,...flights].slice(-12));
+      // 날아오는 동안 손패의 진짜 카드는 감춰 두었다가, 도착하는 순간 뒤집히며 앞면을 보인다(예전엔 도착 전에 이미 앞면이 보였다)
+      flights.forEach((flight, index) => { if (!flight.opponent && flight.cardId) revealDrawnCard(handCardRefs.current.get(flight.cardId), spellWait + (index % 6) * 110); });
+    }
     // 이펙트 묶음 2(2026-12-12): 능력 발동 반짝, 손패에 생긴 카드, 금화, 수배, 버리기, 변신, 업그레이드, 기절·침묵, 카운트다운, 연속 KO, 오버킬, 능력 변경, 항복
     {
       const nextZoneCards = zoneCards(state);
@@ -957,7 +985,7 @@ export function GameStatePreview({
         });
         // 피니셔는 카드 화면(2.6초) + '필살기 직전' 장면 + 본 연출까지 4초를 넘길 수 있어 더 오래 기다린다(2026-12-23)
         const finisherHit = signatureIds.some((id) => hasFinisherSignature((currentCardSnapshot.get(id) ?? previousCardsRef.current.get(id))?.definitionId));
-        if (signatureIds.length) whenSignatureHit(signatureIds[0]!, runPlan, finisherHit ? 7500 : undefined); else runPlan();
+        if (signatureIds.length) whenSignatureHit(signatureIds[0]!, runPlan, finisherHit ? 7500 : undefined); else if (spellWait) window.setTimeout(runPlan, spellWait); else runPlan();
       }
     }
     const incomingSpeech:WrestlerSpeech[]=[];
@@ -2031,6 +2059,7 @@ export function GameStatePreview({
               type="button"
               disabled={!canEndTurn || !endTurnAllowed}
               data-actions-remain={Boolean(remainingActions.length&&isMyTurn)}
+              data-busy={(isMyTurn && Boolean(interactionStatus)) || undefined}
               data-turn-state={!isMyTurn?undefined:(remainingActions.length||legalActions.some(action=>action.type==='PLAY_WRESTLER'||action.type==='PLAY_TECHNIQUE'))?'moves':'done'}
               aria-label={confirmEndTurn?'남은 행동이 있지만 턴 종료 확정':`턴 종료${remainingActions.length&&isMyTurn?' · 사용 가능한 공격 또는 능력 남음':''}`}
               onClick={(event) => {
@@ -2455,6 +2484,7 @@ export function GameStatePreview({
                  >
                    <button
                      aria-disabled={!championActionReady}
+                     data-busy={(isMyTurn && Boolean(interactionStatus) && canUseChampion) || undefined}
                      onClick={()=>{if(championActionReady)onUseChampionAbility();else explainAt(me.id,interactionStatus ?? championUnavailableReason);}}
                      className={`ko-champion-ability w-full rounded border py-1.5 text-[9px] font-bold uppercase tracking-wider transition-all md:py-2 md:text-[11px] ${
                        championActionReady
@@ -2497,6 +2527,7 @@ export function GameStatePreview({
                           isSelected={isSelected}
                           useAction={isSelected ? techniqueUseAction : null}
                           canAfford={canAfford}
+                          settling={!canAfford && isMyTurn && playableHandIds.has(card.instanceId) && !introActive}
                            targetingActive={!!effectTargeting}
                            presentationActive={activePresentationCardId === card.instanceId}
                            targetable={!!effectTargeting && validEffectTargetIds.has(card.instanceId)}
@@ -2527,6 +2558,7 @@ export function GameStatePreview({
           animation={playAnimation.playerId?playAnimation:{...playAnimation,playerId:me.id}}
           hapticsEnabled={hapticsEnabled}
           onLand={onPlayLanded}
+          onBurn={()=>{if(playAnimation)setBurntSpells(new Set([playAnimation]));}}
           onReadable={()=>{if(playAnimation)setReadableSpells(current=>new Set([...current,playAnimation]));}}
           onComplete={onPlayAnimationComplete}
           viewerPlayerId={me.id}
@@ -2555,9 +2587,11 @@ export function GameStatePreview({
           animation={animation}
           // 2026-11-26: 예전엔 맞기 전·카드 내는 연출 중에 아예 숨겨서 카드가 잠깐 사라졌다 다시 나타났다.
           // 이제 차례가 올 때까지 제자리에 가만히 서 있다가(held) 그때 쓰러진다.
-          held={Boolean((attackAnimation && !attackImpactTriggered) || playBlocksInput || (generatedBlocksInput && !finisherReleaseRef.current) || signatureHold ||
+          held={Boolean((attackAnimation && !attackImpactTriggered) || playBlocksInput || spellCovers || (generatedBlocksInput && !finisherReleaseRef.current) || signatureHold ||
             (animation.card && presentationQueue.some(cue =>
-              cue.cardInstanceId === animation.card!.instanceId && !activePresentationCues.some(active => active.id === cue.id))))}
+              cue.cardInstanceId === animation.card!.instanceId && !activePresentationCues.some(active => active.id === cue.id)
+              // 공격에 쓰러진 카드는 '리타이어' 글자 차례를 기다리지 않고 맞은 여운(약 0.25초) 뒤 바로 부서진다
+              && !(cue.kind === 'RETIRE' && strikeOn(animation.card!.instanceId)))))}
           onComplete={() => {
             setCardLeaveAnimations((current) => current.filter((entry) => entry.id !== animation.id));
           }}
@@ -2567,7 +2601,7 @@ export function GameStatePreview({
         style={{ left: burst.left, top: burst.top, width: burst.width, height: burst.height }} />)}
       {drawFlights.map((flight,index) => <div key={flight.id} aria-hidden="true" className={`ko-draw-flight ${flight.opponent ? 'ko-draw-flight--opponent' : ''}`}
         style={{ '--draw-from-x': `${flight.fromX}px`, '--draw-from-y': `${flight.fromY}px`,
-          '--draw-to-x': `${flight.toX}px`, '--draw-to-y': `${flight.toY}px`, '--draw-mid-x': `${(flight.fromX+flight.toX)/2}px`, '--draw-mid-y': `${(flight.fromY+flight.toY)/2-28}px`, '--draw-delay': `${(index%4)*35}ms` } as React.CSSProperties} />)}
+          '--draw-to-x': `${flight.toX}px`, '--draw-to-y': `${flight.toY}px`, '--draw-mid-x': `${(flight.fromX+flight.toX)/2}px`, '--draw-mid-y': `${(flight.fromY+flight.toY)/2-28}px`, '--draw-scale': flight.width ? (flight.width/52).toFixed(3) : '1', '--draw-delay': `${flight.wait + (index%6)*110}ms` } as React.CSSProperties}><CosmeticBack loadout={flight.owner ? cosmetics[flight.owner] : undefined} /></div>)}
       {attackAnimation && (
         <AttackAnimation key={presentationIdentity(attackAnimation)}
           animation={attackAnimation}
@@ -2624,11 +2658,12 @@ export function GameStatePreview({
         !state.openingMulligan &&
         !canMulligan(state, me.id) &&
         !playBlocksInput &&
+        !spellCovers &&
         !generatedBlocksInput &&
         (!attackAnimation || attackImpactTriggered) && (
         cue.kind === "QUEST_COMPLETE"
           ? <QuestPresentation key={cue.id} cue={cue} state={state} viewerPlayerId={presentationPlayerId ?? me.id} onComplete={() => handlePresentationQueueComplete(cue.id)} />
-          : <PresentationFeedback key={cue.id} delay={presentationWave.get(cue.id)??0} lethal={state.status==='FINISHED' && cue.playerId===state.loserId} cue={cue} onStart={handlePresentationCueStart} onComplete={() => handlePresentationQueueComplete(cue.id)} />
+          : <PresentationFeedback key={cue.id} delay={presentationWave.get(cue.id)??0} lethal={state.status==='FINISHED' && cue.playerId===state.loserId} cue={placedCue(cue)} onStart={handlePresentationCueStart} onComplete={() => handlePresentationQueueComplete(cue.id)} />
       ))}
     </div>
     </AltInspectProvider></CinematicProvider></RenderCardCatalog.Provider></BattleCosmeticsContext.Provider>
@@ -2643,6 +2678,7 @@ function HandCard(props:Parameters<typeof HandCardVisual>[0]) {
 }
 const MemoHandCard=React.memo(HandCardVisual);
 function HandCardVisual({
+  settling=false,
   pending=false,
   cosmeticOwnerId,
   card,
@@ -2657,6 +2693,8 @@ function HandCardVisual({
   useAction,
   cardRef,
 }: {
+  /** 연출이 도는 동안만 잠긴 카드: 어두워졌다 밝아졌다 깜빡이지 않게 그대로 둔다 */
+  settling?:boolean;
   pending?:boolean;
   cosmeticOwnerId?:string;
   card: CardInstance;
@@ -2689,7 +2727,7 @@ function HandCardVisual({
   } else if (targetingActive) {
     containerClass += "ko-hand-card--unavailable cursor-not-allowed";
   } else if (!canAfford) {
-    containerClass += "ko-hand-card--unavailable cursor-not-allowed";
+    containerClass += settling ? "cursor-not-allowed" : "ko-hand-card--unavailable cursor-not-allowed";
   } else {
     containerClass += "hover:-translate-y-4 hover:scale-[1.04] cursor-pointer";
   }
@@ -2905,7 +2943,6 @@ function BoardSlot({
          tabIndex={0}
          overlay={
            <>
-             <div className="absolute inset-0 bg-gradient-to-t from-black/55 to-transparent" />
              {targetable && !animating && <span className="pointer-events-none absolute left-1/2 top-[28%] z-30 -translate-x-1/2 whitespace-nowrap rounded border border-amber-300 bg-amber-950/95 px-1 py-0.5 text-[7px] font-black text-amber-100 shadow-lg md:text-[9px]">
                {targetable ? targetingActive ? '효과 대상' : '공격 대상' : '공격 가능'}
              </span>}

@@ -1,5 +1,5 @@
 import { readCombatPreferences } from './combat-preferences';
-import { spawnLandingDust } from './impact-burst';
+import { landSweep } from './signature-fx/strikes';
 import './champion-life.css';
 import { fxRoot } from '../lib/fx-root';
 
@@ -50,7 +50,7 @@ export function landingThud(host: HTMLElement | null) {
   ], { duration: 620, composite: 'add' });
   window.setTimeout(() => {
     const r = host.getBoundingClientRect();
-    if (r.width) try { spawnLandingDust({ left: r.left + r.width * .15, top: r.bottom - r.height * .25, width: r.width * .7, height: r.height * .25, weight: 3 }); } catch { /* visual only */ }
+    if (r.width) try { landSweep({ left: r.left, top: r.top, width: r.width, height: r.height }, 1); } catch { /* visual only */ }
   }, 350);
 }
 

@@ -8,6 +8,7 @@ import {spawnImpactBurst} from './impact-burst';
 import {missileTravelMs,spawnEffectMissile} from './effect-missile';
 import {signatureCovered} from './signature-fx/gate';
 import {impactFx} from './fx-particles';
+import {effectStrikeKind,strikeEffectHit,strikeEffectLaunch} from './signature-fx/strikes';
 import {prefersReducedMotion} from './presentation-config';
 import {juiceForCue} from './battle-juice-cues';
 import {panAt} from './battle-juice';
@@ -69,11 +70,14 @@ export function PresentationFeedback({
   // 효과 데미지: 먼저 투사체가 날아가고, 닿는 순간 숫자·타격이 터진다(12-09).
   // 레전더리 고유 연출이 이미 출처→대상을 날아가 보여 줬으면 기본 투사체는 생략하고 바로 터진다
   const travel=signatureCovered((cue as {sourceCardInstanceId?:string}).sourceCardInstanceId)?0:missileTravelMs(cue,prefersReducedMotion());
+  const covered=signatureCovered((cue as {sourceCardInstanceId?:string}).sourceCardInstanceId);
+  const strike=cue.kind==='DAMAGE'&&!cue.combat&&!cue.selfDamage&&!covered?effectStrikeKind(cue as {sourceCardInstanceId?:string}):null;
   const [ready,setReady]=useState(delay<=0&&travel<=0);
   useEffect(()=>{
     if(delay<=0&&travel<=0){setReady(true);return;}
     setReady(false);
-    const launch=window.setTimeout(()=>spawnEffectMissile(cue,travel),Math.max(0,delay));
+    // 카드가 준 효과 데미지는 그 카드의 무기로 날아간다(주문·챔피언 능력은 예전 투사체)
+    const launch=window.setTimeout(()=>{if(strike)strikeEffectLaunch(strike,cue,travel);else spawnEffectMissile(cue,travel);},Math.max(0,delay));
     const t=window.setTimeout(()=>setReady(true),Math.max(0,delay)+travel);
     return()=>{window.clearTimeout(launch);window.clearTimeout(t);};
   // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -94,13 +98,13 @@ export function PresentationFeedback({
     if(!cue.quiet&&cue.kind==='DAMAGE'&&!cue.combat&&!spriteDamage&&!cue.selfDamage)screenRef.current.request({id:'effect-impact:'+cue.id,profile:damageImpact(cue.value??0,lethal),x:cue.left,y:cue.top,radial:true});
     // Effect damage gets the same hit burst as combat, scaled by damage (finisher-class at 10+).
     // 투사체가 날아온 효과 데미지는 입자 엔진이 터짐을 그린다. 출처가 없는 효과 데미지만 기존 폭발을 쓴다.
-    if(!cue.quiet&&cue.kind==='DAMAGE'&&!cue.combat&&!cue.selfDamage&&travel<=0&&(cue.value??0)>0&&!document.hidden){spawnImpactBurst({x:cue.left,y:cue.top,dx:0,dy:1,damage:cue.value??0,finisher:(cue.value??0)>=10,crackAt:(cue.value??0)>=6?{x:cue.left,y:cue.top}:undefined});impactFx('DAMAGE',cue.left,cue.top,Math.min(2.4,0.8+(cue.value??0)*0.12));}
+    if(!cue.quiet&&cue.kind==='DAMAGE'&&!cue.combat&&!cue.selfDamage&&(travel<=0||strike)&&(cue.value??0)>0&&!document.hidden){spawnImpactBurst({plain:covered||Boolean(strike),x:cue.left,y:cue.top,dx:0,dy:1,damage:cue.value??0,finisher:(cue.value??0)>=10,crackAt:(cue.value??0)>=6?{x:cue.left,y:cue.top}:undefined});if(strike)strikeEffectHit(strike,cue);else if(!covered)impactFx('DAMAGE',cue.left,cue.top,Math.min(2.4,0.8+(cue.value??0)*0.12));}
     if(startedCueRef.current!==cue.id){startedCueRef.current=cue.id;
       const sound:Partial<Record<PresentationCue['kind'],string>>={ARMOR:'../hs-mixes/armor.wav',BLOCK:'../hs-mixes/armor.wav',DESTROY:'../hs-mixes/card-destroy.wav',RETIRE:'../hs-mixes/card-retire.wav',HEAL:'../hs-mixes/heal.wav',BUFF:'../hs-mixes/heal.wav',DRAW:'../hs-mixes/card-draw.wav',TURN:'../hs-mixes/turn-start.wav',GOLD:'rpg/handle_coins.ogg'};
       const volume:Partial<Record<PresentationCue['kind'],number>>={TURN:46,DESTROY:56,RETIRE:55,DRAW:34,HEAL:40,BUFF:32};
       if(!cue.quiet&&sound[cue.kind])audioManager.playImpactOverlay(import.meta.env.BASE_URL+'vendor/kenney/'+sound[cue.kind],volume[cue.kind]??40,cue.kind==='TURN'||cue.kind==='DESTROY'?6:4,{pan:cue.kind==='TURN'?undefined:panAt(cue.left)});
       // 효과 데미지가 닿는 순간 불꽃 폭발음(기존 타격음 위에 겹침, 데미지가 클수록 크게)
-      if(!cue.quiet&&cue.kind==='DAMAGE'&&!cue.combat&&!cue.selfDamage&&(cue.value??0)>0)audioManager.playImpactOverlay(import.meta.env.BASE_URL+'vendor/fx-sfx/fire-impact.mp3',Math.min(62,34+(cue.value??0)*3),4,{pan:panAt(cue.left)});
+      if(!cue.quiet&&cue.kind==='DAMAGE'&&!cue.combat&&!cue.selfDamage&&(!strike||strike==='fire'||strike==='crimson'||strike==='cannon'||strike==='firework')&&(cue.value??0)>0)audioManager.playImpactOverlay(import.meta.env.BASE_URL+'vendor/fx-sfx/fire-impact.mp3',Math.min(62,34+(cue.value??0)*3),4,{pan:panAt(cue.left)});
       if(!cue.quiet)try{juiceForCue(cue,lethal);}catch{/* visual only */}
       if(!cue.quiet&&cue.kind==='HEAL')spawnHealGlow({x:cue.left,y:cue.top,size:Math.max(80,Math.min(160,cue.targetWidth??110))});
       if(!cue.quiet&&cue.kind==='TURN')spawnTurnBanner(cue.label==='YOUR TURN',cue.label==='YOUR TURN'?'내 턴':'상대 턴');
@@ -122,6 +126,8 @@ export function PresentationFeedback({
     "--presentation-source-y": `${(cue.sourceTop ?? cue.top) - cue.top}px`,
     // 4차 10: 데미지 숫자 기울기를 매번 조금씩 다르게 (-7°~7°, 같은 숫자 안에서는 고정)
     "--dn-tilt": `${tiltRef.current}deg`,
+    // 반격 데미지: 앞으로 나와 있는 공격 카드보다 위에 보이게
+    ...((cue as {front?:boolean}).front?{zIndex:246}:{}),
   } as CSSProperties;
 
   if(!ready)return null;

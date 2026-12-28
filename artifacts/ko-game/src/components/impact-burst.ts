@@ -29,10 +29,12 @@ type Dust = { x: number; y: number; vx: number; vy: number; r: number; grow: num
 type Chip = { x: number; y: number; vx: number; vy: number; size: number; angle: number; spin: number; life: number; age: number; tone: string };
 type Spark = { x: number; y: number; vx: number; vy: number; life: number; age: number };
 
-export function spawnImpactBurst({ x, y, dx, dy, damage, finisher = false, reduced = false, crackAt }: {
+export function spawnImpactBurst({ x, y, dx, dy, damage, finisher = false, reduced = false, crackAt, plain = false }: {
   x: number; y: number; dx: number; dy: number; damage: number; finisher?: boolean; reduced?: boolean;
   /** Where the floor cracks spread from (the struck card's centre). Defaults to the contact point. */
   crackAt?: { x: number; y: number };
+  /** 무기별 타격 그림이 따로 있으면(일반 공격) 가운데 별·고리·불티는 빼고 먼지와 바닥 금만 */
+  plain?: boolean;
 }): () => void {
   const profile = profileFor(damage, finisher, reduced);
   if (!profile || typeof document === 'undefined') return () => {};
@@ -52,8 +54,10 @@ export function spawnImpactBurst({ x, y, dx, dy, damage, finisher = false, reduc
   const canvas = document.createElement('canvas');
   canvas.className = 'ko-impact-burst__particles';
   root.appendChild(canvas);
-  root.appendChild(Object.assign(document.createElement('div'), { className: 'ko-impact-burst__flash' }));
-  root.appendChild(Object.assign(document.createElement('div'), { className: 'ko-impact-burst__ring' }));
+  if (!plain) {
+    root.appendChild(Object.assign(document.createElement('div'), { className: 'ko-impact-burst__flash' }));
+    root.appendChild(Object.assign(document.createElement('div'), { className: 'ko-impact-burst__ring' }));
+  }
 
   fxRoot().appendChild(root);
 
@@ -75,7 +79,7 @@ export function spawnImpactBurst({ x, y, dx, dy, damage, finisher = false, reduc
     const speed = profile.speed * rand(.45, 1);
     return { x, y, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed - rand(.15, .45), size: rand(3, 7) + (profile.tier === 'LIGHT' ? 0 : 2), angle: rand(0, Math.PI), spin: rand(-.025, .025), life: profile.life * rand(.55, .85), age: 0, tone: Math.random() < .5 ? '#7d6a55' : '#a08b70' };
   });
-  const sparks: Spark[] = Array.from({ length: profile.sparks }, () => {
+  const sparks: Spark[] = Array.from({ length: plain ? 0 : profile.sparks }, () => {
     const angle = travel + rand(-1.2, 1.2);
     const speed = profile.speed * rand(.9, 1.6);
     return { x, y, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed, life: rand(120, 260), age: 0 };

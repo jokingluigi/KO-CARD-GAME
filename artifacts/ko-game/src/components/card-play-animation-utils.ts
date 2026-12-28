@@ -18,6 +18,15 @@ export type CardPlayGeometry = {
 export type LandingImpactLevel = "LIGHT" | "NORMAL" | "HEAVY" | "VERY_HEAVY";
 
 /** Keep public spell art and rules fully inside narrow and landscape viewports. */
+/**
+ * 주문 카드가 화면 가운데 떠 있는 시간(2026-12-29). 예전엔 2초 동안 카드가 판을 가린 채 그 뒤에서 효과가 먼저 끝나 버렸다.
+ * → 카드를 보여 주고(내 주문은 짧게, 상대 주문은 읽을 만큼), 타서 사라지는 순간(burn)부터 효과가 보인다. 피니셔는 전용 연출이 있어 예전 그대로.
+ */
+export function spellTiming(mine: boolean, finisher: boolean, finisherMs: number) {
+  const total = finisher ? finisherMs : mine ? 1000 : 1450;
+  return { total, burn: Math.round(total * .78) };
+}
+
 export function techniqueStageGeometry(source: CardAnimationRect, viewport: {width:number;height:number}) {
   // Big enough to read, small enough to leave the board visible (phones get a smaller stage).
   const compact=viewport.width<700;

@@ -85,14 +85,15 @@ export function isMyChampionAt(x: number, y: number) {
 
 // ─────────────────────────────── 6. 쓰러뜨림 확인 (K.O.)
 let lastKo = 0;
-export function spawnKoStamp(x: number, y: number) {
+export function spawnKoStamp(x: number, y: number, excess = 0) {
   if (!live()) return;
   const now = Date.now();
   // 광역으로 여러 장이 한꺼번에 쓰러지면 소리는 한 번만
   if (now - lastKo > 250) { juiceSound(SYN('ko-bell.mp3'), 34, 3, x); killConfirm(x); if (Math.random() < .7) shout('ko'); audience({ type: 'hype', amount: 1 }); }
   lastKo = now;
   const { reduced } = prefs();
-  const el = layer('kh-ko', { left: px(x), top: px(y) }, '<b>K.O.</b>');
+  // 넘친 데미지는 따로 'OVERKILL'을 띄우지 않고 도장 안에 같이 적는다(글자 다섯 개가 한자리에 겹치던 문제)
+  const el = layer('kh-ko', { left: px(x), top: px(y) }, `<b>K.O.${excess > 0 ? `<i>+${Math.floor(excess)}</i>` : ''}</b>`);
   play(el, reduced
     ? [{ opacity: 0 }, { opacity: 1, offset: .15 }, { opacity: 1, offset: .75 }, { opacity: 0 }]
     : [{ opacity: 0, transform: 'translate(-50%,-50%) rotate(-12deg) scale(2.6)' },

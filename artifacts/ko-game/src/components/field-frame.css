@@ -10,17 +10,17 @@
 :is(.ko-game-shell,.ko-field-proxy) .ko-card-depth[data-kfx] div:has(>[data-card-stat=cost]){display:none!important}
 /* art fills the card; clipped to the rounded frame */
 /* 2026-12-09: 새까만 바탕이 '카드를 낸 자리가 검게 변한' 것처럼 보였다 → 판(초록 펠트) 색을 어둡게 누른 불투명 바탕 + 위쪽 은은한 조명 */
-:is(.ko-game-shell,.ko-field-proxy) .ko-card-depth[data-kfx]>.absolute.inset-0{border-radius:9px;overflow:hidden!important;background-color:#141b17;
-  background-image:radial-gradient(ellipse 90% 75% at 50% 30%,#34453b 0%,#1e2a23 50%,#111813 100%)}
+:is(.ko-game-shell,.ko-field-proxy) .ko-card-depth[data-kfx]>.absolute.inset-0{border-radius:9px;overflow:hidden!important;background-color:#000}
+/* 2026-12-29: 바탕을 검정으로 통일한다. 그림(검은 바탕 포함)과 바탕이 같은 색이어야 아래 조명이 한 장처럼 덮여 네모난 그림 테두리가 안 보인다 */
 /* 카드 그림 자체에 새까만 바탕이 들어 있어 필드에 내면 '검은 구멍'처럼 보였다.
    그림보다 밝은 쪽만 남기는 'lighten'으로 은은한 판색 조명을 깔아, 검은 바탕만 어두운 녹회색 무대로 바뀌고
    캐릭터의 밝은 부분은 그대로 보이게 한다(움직이지 않는 작은 층이라 가볍다). */
 :is(.ko-game-shell,.ko-field-proxy) .ko-card-depth[data-kfx]>.absolute.inset-0::before{content:"";position:absolute;inset:0;z-index:5;pointer-events:none;border-radius:9px;
-  background:radial-gradient(ellipse 80% 62% at 50% 40%,#000 0%,#000 42%,#18211c 70%,#223029 100%);mix-blend-mode:lighten}
+  background:radial-gradient(ellipse 95% 78% at 50% 36%,#1a2721 0%,#17221d 38%,#1b2822 70%,#26362e 100%);mix-blend-mode:lighten}
 /* the frame itself: dark metal edge + quiet inner line */
 :is(.ko-game-shell,.ko-field-proxy) .ko-card-depth[data-kfx]>.absolute.inset-0::after{content:"";position:absolute;inset:0;z-index:15;pointer-events:none;border-radius:9px;
   box-shadow:inset 0 0 0 1.5px #4a4336,inset 0 0 0 3px #0b0a09,inset 0 0 0 3.6px rgba(200,168,101,.28);
-  background:linear-gradient(180deg,transparent 52%,rgba(8,7,6,.6) 68%,rgba(8,7,6,.94) 100%)}
+  background:linear-gradient(180deg,transparent 56%,rgba(8,7,6,.5) 70%,rgba(8,7,6,.88) 100%)}
 :is(.ko-game-shell,.ko-field-proxy) .ko-card-depth[data-kfx][data-rarity=LEGENDARY]>.absolute.inset-0::after,
 :is(.ko-game-shell,.ko-field-proxy) .ko-card-depth[data-kfx][data-rarity=CHAMPION]>.absolute.inset-0::after{
   box-shadow:inset 0 0 0 1.5px #a88a4f,inset 0 0 0 3px #0b0a09,inset 0 0 0 3.6px rgba(200,168,101,.55)}
@@ -29,26 +29,30 @@
 /* name: one line on the bottom shade, in its own full-width band just above the two stat gems
    (between the gems it only had 44% of the width and shrank to unreadable sizes). */
 :is(.ko-game-shell,.ko-field-proxy) .ko-card-depth[data-kfx] [data-card-name]{top:auto!important;bottom:20.5%!important;left:6%!important;right:6%!important;height:9%!important;z-index:21}
-:is(.ko-game-shell,.ko-field-proxy) .ko-card-depth[data-kfx] [data-card-name] *{color:#ece6da!important}
+:is(.ko-game-shell,.ko-field-proxy) .ko-card-depth[data-kfx] [data-card-name] *{color:#fbf5e8!important}
 /* attack / health gems drawn in CSS since the printed frame is gone */
 :is(.ko-game-shell,.ko-field-proxy) .ko-card-depth[data-kfx] div:has(>[data-card-stat=attack]),
 :is(.ko-game-shell,.ko-field-proxy) .ko-card-depth[data-kfx] div:has(>[data-card-stat=health]){
   left:auto!important;right:auto!important;top:auto!important;bottom:3%!important;transform:none!important;translate:none!important;width:26%!important;
   border-radius:50%;z-index:22;box-shadow:0 2px 4px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.18)}
-:is(.ko-game-shell,.ko-field-proxy) .ko-card-depth[data-kfx] div:has(>[data-card-stat=attack]){left:3%!important;background:radial-gradient(circle at 35% 30%,#6b5a35,#2a2214 70%);border:1.5px solid #c8a865}
-:is(.ko-game-shell,.ko-field-proxy) .ko-card-depth[data-kfx] div:has(>[data-card-stat=health]){right:3%!important;background:radial-gradient(circle at 35% 30%,#7a2a24,#2d0d0b 70%);border:1.5px solid #c25a4c}
+:is(.ko-game-shell,.ko-field-proxy) .ko-card-depth[data-kfx] div:has(>[data-card-stat=attack]){left:2.5%!important;background:radial-gradient(circle at 36% 28%,#a8823a,#5b421a 46%,#2b1d0a 82%);border:1.5px solid #e6c47c}
+:is(.ko-game-shell,.ko-field-proxy) .ko-card-depth[data-kfx] div:has(>[data-card-stat=health]){right:2.5%!important;background:radial-gradient(circle at 36% 28%,#c04a38,#7a1f18 46%,#360b08 82%);border:1.5px solid #ec8a74}
 /* keyword names sit just above the name */
 :is(.ko-game-shell,.ko-field-proxy) .ko-card-depth[data-kfx] .kfx-names{bottom:30%!important}
 /* art: always fill the whole card (no letterbox) */
 :is(.ko-game-shell,.ko-field-proxy) .ko-card-depth[data-kfx]>.absolute.inset-0>div>img{object-fit:cover!important;transform:none!important;object-position:50% 18%!important}
-:is(.ko-game-shell,.ko-field-proxy) .ko-card-depth[data-kfx] [data-card-stat=attack] *{color:#f3dfa8!important}
-:is(.ko-game-shell,.ko-field-proxy) .ko-card-depth[data-kfx] [data-card-stat=health] *{color:#ffd9d2!important}
-:is(.ko-game-shell,.ko-field-proxy) .ko-card-depth[data-kfx] [data-card-stat]{font-weight:900;text-shadow:0 1px 2px #000}
+:is(.ko-game-shell,.ko-field-proxy) .ko-card-depth[data-kfx] [data-card-stat=attack] *{color:#fff3cf!important}
+:is(.ko-game-shell,.ko-field-proxy) .ko-card-depth[data-kfx] [data-card-stat=health] *{color:#fff1ec!important}
+:is(.ko-game-shell,.ko-field-proxy) .ko-card-depth[data-kfx] [data-card-stat]{font-weight:900;text-shadow:0 1px 0 #000,0 0 3px #000,1px 0 1px #000,-1px 0 1px #000}
+/* 2026-12-29: 전장에서 가장 자주 읽는 공격력·체력 숫자를 키운다(휴대폰 11→15px) */
+:is(.ko-game-shell,.ko-field-proxy) .ko-card-depth[data-kfx] [data-card-stat] *{font-size:clamp(15px,1.25vw,20px)!important;line-height:1!important}
 /* Phones: board cards are ~56px wide, so 9% of the card height left a 7px name.
    Give the name band more height there (same rule as the phone battle layout). */
 @media (orientation:landscape) and (max-height:600px), (max-width:999px) and (orientation:portrait) {
   :is(.ko-game-shell,.ko-field-proxy) .ko-card-depth[data-kfx] [data-card-name]{bottom:22%!important;height:14%!important;left:3%!important;right:3%!important}
   :is(.ko-game-shell,.ko-field-proxy) .ko-card-depth[data-kfx] .kfx-names{bottom:37%!important}
+  :is(.ko-game-shell,.ko-field-proxy) .ko-card-depth[data-kfx] div:has(>[data-card-stat=attack]),
+  :is(.ko-game-shell,.ko-field-proxy) .ko-card-depth[data-kfx] div:has(>[data-card-stat=health]){width:29%!important;bottom:2%!important}
 }
 /* 2026-12-12 등급 장식(하스스톤의 레전더리 용 장식 같은 역할, 가볍게): 위쪽 두 모서리에 꺾쇠 + 윗변 가운데 작은 보석.
    레전더리·챔피언 = 금, 에픽 = 보라. 일반·토큰은 장식 없음. 그림 위를 거의 가리지 않는 얇은 선만. */

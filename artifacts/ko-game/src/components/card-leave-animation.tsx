@@ -7,7 +7,8 @@ import { CardRenderer } from "./card-renderer";
 import { getActiveCardKeywords } from "../game/cards/granted-text";
 import { getCardRuntimeRulesText } from "../lib/card-display-state";
 import { PRESENTATION_CONFIG, prefersReducedMotion } from "./presentation-config";
-import { spawnCardShatter, spawnRetirePuff } from "./battle-moments";
+import { breakCard } from "./card-break";
+import { breakStyleOf, strikeOn } from "./strike-model";
 
 
 export type CardLeaveKind = "RETIRE" | "DESTROY" | "REMOVE" | "FUSION" | "VANISH" | "RETURN_HAND" | "RETURN_DECK" | "GENERATE";
@@ -84,10 +85,14 @@ export function CardLeaveAnimation({
     completedRef.current = false;
     // Destroyed cards shatter into pieces of their own face; retired cards crumble into dust.
     const g=animation.geometry;
+    const struck=animation.kind==='RETIRE'?strikeOn(card?.instanceId):null;
     const moment=(animation.kind==='DESTROY'||animation.kind==='RETIRE')&&!animation.concealed?window.setTimeout(()=>{
-      if(animation.kind==='DESTROY')spawnCardShatter({source:nodeRef.current?.firstElementChild,...g});
-      else spawnRetirePuff(g);
-    },animation.delay+(animation.kind==='DESTROY'?110:Math.round(duration*.46))):null;
+      // 2026-12-29: 리타이어는 맞은 무기에 따라(칼=두 동강, 불=타서 재, 주먹=장외), 파괴는 언제나 산산조각.
+      // 예전엔 납작하게 눌리며 사라졌고, 큰 데미지면 빈 테두리만 날아가고 진짜 카드는 제자리에 남았다.
+      const hit=struck,look=hit?breakStyleOf(hit.kind):null;
+      const node=nodeRef.current;
+      if(node&&breakCard({source:node.firstElementChild,box:g,style:animation.kind==='DESTROY'?'shatter':look?.style??'dissolve',tone:animation.kind==='DESTROY'?'gold':look?.tone??'ember',dx:hit?.dx,dy:hit?.dy,damage:hit?.damage}))node.style.visibility='hidden';
+    },animation.delay+(animation.kind==='DESTROY'?70:struck?Math.max(0,250-(Date.now()-struck.at)):0)):null;
     const timeoutId = window.setTimeout(() => {
       if (completedRef.current) return;
       completedRef.current = true;

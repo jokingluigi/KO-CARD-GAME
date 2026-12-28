@@ -13,12 +13,13 @@ import { getCardRuntimeRulesText } from "../lib/card-display-state";
 import type { AttackAnimationState } from "./attack-animation-utils";
 import { readCombatPreferences } from './combat-preferences';
 import { combatTimeline, attackFrames, targetReactionFrames, targetWeight, smearFrames } from './battle-vfx-model';
-import { artRecoil, overkillFling } from './hit-feel-4';
+import { artRecoil } from './hit-feel-4';
+import { noteStrike, strikeFlight, strikeFrames, strikeKindOf, strikeMotionOf } from './strike-model';
+import { strikeHit, strikeLaunch } from './signature-fx/strikes';
 
 import { audioManager } from '../audio/audio-manager';
 import { prefersReducedMotion } from "./presentation-config";
 import { spawnDamageBadge, spawnImpactBurst } from './impact-burst';
-import { impactFx } from './fx-particles';
 import { spawnPortraitCracks } from './battle-moments';
 import { hitForce, kickBoard } from './card-physics';
 import { attackJuice } from './battle-juice-cues';
@@ -75,6 +76,8 @@ export function AttackAnimation({
     : baseTimeline;
   const {duration,impact:impactDelay} = timeline;
   const {dx,dy,x:contactX,y:contactY} = combatContact(source,target);
+  // 무기별 타격(2026-12-29): 카드 그림이 든 무기에 맞춘 동작·타격 모양
+  const kind = strikeKindOf(definition), motionKind = strikeMotionOf(kind);
   const style = {
     "--attack-source-x": `${source.left}px`,
     "--attack-source-y": `${source.top}px`,
@@ -108,7 +111,9 @@ export function AttackAnimation({
     let shudder:Animation|undefined;
     let healthPop:Animation|undefined;
     if (animation.finishingBlow) audioManager.duckForPresentation(.4, 500);
-    let soundPlayed=false,vacuumed=false,inhaled=false;
+    let soundPlayed=false,vacuumed=false,inhaled=false,launched=false;
+    const strikeAt={contact:{x:contactX,y:contactY},target,source,damage:animation.damage,finisher:Boolean(animation.finishingBlow)};
+    const flight=strikeFlight(kind)*(slow?2.4:1);
     // 3차 5. 공격력 6 이상: 예비 동작 동안 주변이 어두워지고 공격자·대상에만 빛
     const closeSpot=animation.currentAttack>=6&&!document.hidden
       ? attackSpotlight(
@@ -129,15 +134,16 @@ export function AttackAnimation({
       if(phaseRef.current)phaseRef.current.dataset.attackPhase='HITSTOP';
       // Slam layers outlive this portal (dust settles, badge holds) so they are spawned on <body>.
       if(!document.hidden&&animation.damage>0){
-        spawnImpactBurst({x:contactX,y:contactY,dx,dy,damage:animation.damage,finisher:Boolean(animation.finishingBlow),reduced,crackAt:{x:target.left+target.width/2,y:target.top+target.height/2}});
-        // 12-09: 하스스톤식 불꽃·불티·연기 입자(Kenney CC0)를 함께 터뜨린다
-        if(!reduced)impactFx('DAMAGE',contactX,contactY,Math.min(2.4,0.8+animation.damage*0.12)*(animation.finishingBlow?1.3:1));
+        spawnImpactBurst({x:contactX,y:contactY,dx,dy,plain:true,damage:animation.damage,finisher:Boolean(animation.finishingBlow),reduced,crackAt:{x:target.left+target.width/2,y:target.top+target.height/2}});
+        // 2026-12-29: 누가 때려도 같던 주황 불덩이 → 무기별 타격(칼자국·주먹·총알·불…)
+        strikeHit(kind,strikeAt);
+        if(animation.targetKind==='CARD')noteStrike(animation.target?.instanceId,kind,dx,dy,animation.damage);
+        if((animation.counterDamage??0)>0)noteStrike(animation.attacker.instanceId,animation.target?strikeKindOf(getCardDefinition(animation.target.definitionId)):'fist',-dx,-dy,animation.counterDamage??0);
         // The struck card's own number sits under this portal's copy of it; show the badge on top.
         if(animation.targetKind==='CHAMPION'&&!championNode?.querySelector('.ko-sprite-visual'))spawnPortraitCracks(whiteNode??null,animation.damage);
         if(animation.targetKind==='CARD')spawnDamageBadge({x:target.left+target.width/2,y:target.top+target.height/2,damage:animation.damage,finisher:Boolean(animation.finishingBlow),reduced});
-        // 타격감 4차: 맞은 카드의 그림만 액자 안에서 출렁 / 남는 데미지가 5 이상이면 판 밖으로 튕겨 날아감
+        // 타격감 4차: 맞은 카드의 그림만 액자 안에서 출렁
         artRecoil(championNode?.querySelector<HTMLElement>('.ko-portrait-window')??targetRef.current,dx,dy,animation.damage);
-        if(kills&&animation.damage-(animation.target?.currentHealth??0)>=5)overkillFling(target,dx,dy,targetRef.current);
       }
       const burst=impactBurstProfile(animation.damage,Boolean(animation.finishingBlow),{flash:readCombatPreferences().flash,reduced});
       if(burst&&whiteNode)try{
@@ -185,7 +191,7 @@ export function AttackAnimation({
     };
     const animate=(node:HTMLElement|null,frames:Keyframe[])=>{try{return node?.animate?.(frames,{duration,fill:'both',easing:'linear'});}catch{return undefined;}};
     const element=attackerRef.current;
-    const motion=animate(element,attackFrames(dx,dy,timeline,reduced,animation.currentAttack));
+    const motion=animate(element,reduced?attackFrames(dx,dy,timeline,true,animation.currentAttack):strikeFrames(motionKind,dx,dy,timeline,animation.currentAttack));
     // Shadow grows while the card lifts toward the camera, then snaps tight on contact.
     let lift:Animation|undefined;
     if(!reduced)try{
@@ -211,7 +217,7 @@ export function AttackAnimation({
     const targetMotion=championNode?.querySelector(".ko-sprite-visual")?undefined:animate(championNode??targetRef.current,targetReactionFrames(dx,dy,animation.damage,timeline,reduced,targetWeight(animation.targetKind,animation.target?.currentHealth),.7+Math.random()*.6));
     // 4차 8(새 목록): 공격 카드가 가장 빠른 순간 길쭉 → 부딪히며 납작
     let smear:Animation|undefined;
-    if(!reduced)try{smear=element?.animate(smearFrames(dx,dy,timeline,animation.currentAttack),{duration,fill:'both',easing:'linear'});}catch{}
+    if(!reduced&&motionKind!=='shoot'&&motionKind!=='cast')try{smear=element?.animate(smearFrames(dx,dy,timeline,animation.currentAttack),{duration,fill:'both',easing:'linear'});}catch{}
     // Committed attack only: a short visual focus during existing anticipation,
     // without moving hit areas or adding any timing to the battle.
     const focusNode=championNode?.querySelector<HTMLElement>('.ko-portrait-window')??targetRef.current;
@@ -235,6 +241,8 @@ export function AttackAnimation({
       if(!vacuumed&&!animation.finishingBlow&&time>=impactDelay-120&&time<impactDelay){vacuumed=true;preImpactVacuum(animation.damage);}
       // 1. 휴대폰 소리 지연만큼 '퍽' 소리를 먼저
       if(lead>0&&time>=impactDelay-lead)playImpactSound();
+      // 쏘거나 던지는 무기: 맞기 직전에 날아가는 것을 띄운다(맞는 시각은 그대로)
+      if(!launched&&flight>0&&!reduced&&!document.hidden&&animation.damage>0&&time>=impactDelay-flight&&time<impactDelay-20){launched=true;try{strikeLaunch(kind,strikeAt,impactDelay-time);}catch{/* 연출 */}}
       if(time>=impactDelay) impact();
       // 같은 값을 매 프레임 다시 쓰면 스타일 재계산이 반복되므로 바뀔 때만 쓴다.
       else if(phaseRef.current){const phase=time<100?'ANTICIPATION':'ACCELERATION';if(phaseRef.current.dataset.attackPhase!==phase)phaseRef.current.dataset.attackPhase=phase;}
@@ -301,7 +309,6 @@ export function AttackAnimation({
             isToken={animation.target.isToken}
             isSilenceImmune={animation.target.isSilenceImmune}
             messenger={messengerKind(animation.target)}
-            overlay={<div className="absolute inset-0 bg-gradient-to-t from-black/55 to-transparent" />}
             className="h-full w-full"
           />
         ) : (
@@ -336,7 +343,6 @@ export function AttackAnimation({
           isToken={animation.attacker.isToken}
           isSilenceImmune={animation.attacker.isSilenceImmune}
           messenger={messengerKind(animation.attacker)}
-          overlay={<div className="absolute inset-0 bg-gradient-to-t from-black/55 to-transparent" />}
           className="h-full w-full"
         />
       </div>

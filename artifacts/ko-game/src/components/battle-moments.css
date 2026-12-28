@@ -19,17 +19,13 @@
 
 /* The turn banner replaces the small floating "YOUR TURN" label. */
 .presentation-feedback--turn{display:none}
-.ko-turn-banner{position:fixed;left:50%;top:46%;z-index:310;pointer-events:none;transform:translate(-50%,-50%)}
-/* 2026-12-12: 상대 턴 배너가 가운데 턴 표시줄(제 n턴·턴 종료)을 가렸다 → 상대 판 쪽(위)으로 */
-.ko-turn-banner:not(.ko-turn-banner--mine){top:31%}
-.ko-turn-banner__plate{position:relative;overflow:hidden;padding:clamp(10px,2.2vh,20px) clamp(36px,8vw,90px);
-  background:linear-gradient(90deg,transparent,rgba(12,10,8,.88) 18%,rgba(18,14,10,.94) 50%,rgba(12,10,8,.88) 82%,transparent);
-  border-top:1px solid rgba(230,190,110,.55);border-bottom:1px solid rgba(230,190,110,.55)}
-.ko-turn-banner__text{font-family:var(--font-display);font-weight:900;letter-spacing:.14em;white-space:nowrap;font-size:clamp(28px,6vw,72px);
-  background:linear-gradient(#fff6d6,#f3c766 55%,#b9792a);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
-  filter:drop-shadow(0 2px 0 #3a2208) drop-shadow(0 0 12px rgba(255,190,80,.45))}
-.ko-turn-banner:not(.ko-turn-banner--mine) .ko-turn-banner__text{font-size:clamp(16px,3vw,28px);background:linear-gradient(#e8e2d8,#a59f96);-webkit-background-clip:text;background-clip:text;filter:drop-shadow(0 2px 0 #111)}
-.ko-turn-banner__sweep{position:absolute;top:0;bottom:0;left:0;width:30%;background:linear-gradient(90deg,transparent,rgba(255,240,200,.22),transparent)}
+.ko-turn-banner{position:fixed;left:50%;top:41%;z-index:310;pointer-events:none;width:min(96vw,780px);aspect-ratio:1024/220;translate:-50% -50%;display:grid;place-items:center}
+.ko-turn-banner--foe{width:min(78vw,600px)}
+.ko-turn-banner__band{position:absolute;inset:0;background:center/100% 100% no-repeat;transform-origin:50% 50%}
+.ko-turn-banner__text{position:relative;display:flex;font-family:var(--font-display);font-weight:900;letter-spacing:.12em;padding-left:.12em;white-space:nowrap;font-size:clamp(34px,6.2vw,64px);line-height:1;color:#ffe3a0;
+  text-shadow:0 2px 0 #7a4c12,0 4px 0 #2a1806,0 0 2px #000}
+.ko-turn-banner__text span{display:inline-block}
+.ko-turn-banner--foe .ko-turn-banner__text{font-size:clamp(24px,4.4vw,44px);color:#ffd9cf;text-shadow:0 2px 0 #7c1a1a,0 4px 0 #22070a,0 0 2px #000}
 
 /* Match-result stinger (Hearthstone-style): framed portrait cracks and explodes, then the ribbon. */
 .ko-result-stinger{position:fixed;inset:0;z-index:320;pointer-events:none;overflow:hidden;
@@ -62,7 +58,7 @@
 .ko-result-stinger__flash{position:fixed;inset:0;pointer-events:none}
 .ko-result-stinger__flash--victory{background:radial-gradient(circle at 50% 42%,#fff 0,rgba(255,220,140,.6) 30%,transparent 70%)}
 .ko-result-stinger__flash--defeat{background:rgba(120,20,10,.55)}
-@media (prefers-reduced-motion:reduce){.ko-result-stinger__rays,.ko-turn-banner__sweep{display:none}}
+@media (prefers-reduced-motion:reduce){.ko-result-stinger__rays{display:none}}
 
 /* Champion ability flare and portrait cracks. */
 .ko-ability-ring{position:fixed;z-index:245;pointer-events:none;border-radius:50%;border:3px solid rgba(200,230,255,.95);

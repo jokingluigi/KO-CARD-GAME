@@ -157,30 +157,38 @@ export function spawnTurnBanner(mine: boolean, label: string) {
   currentTurnBanner?.remove();
   lastTurnBanner = now;
   lastTurnBannerMine = mine;
-  const banner = add(`ko-turn-banner${mine ? ' ko-turn-banner--mine' : ''}`);
+  const banner = add(`ko-turn-banner ko-turn-banner--${mine ? 'mine' : 'foe'}`);
   currentTurnBanner = banner;
-  // 2026-12-12: '상대 턴' 글자가 상대 카드 줄(31%)을 가렸다 → 판 가운데의 턴 정보 줄 위에 띄운다
-  if (!mine) {
-    const strip = document.querySelector('.ko-battle-time');
-    const r = strip?.getBoundingClientRect();
-    if (r && r.height > 0) banner.style.top = `${Math.round(r.top + r.height / 2)}px`;
-  }
-  const plate = document.createElement('div'); plate.className = 'ko-turn-banner__plate';
-  const text = document.createElement('div'); text.className = 'ko-turn-banner__text'; text.textContent = label;
-  const sweep = document.createElement('div'); sweep.className = 'ko-turn-banner__sweep';
-  plate.append(text, sweep); banner.append(plate);
-  const life = p.reduced ? 700 : mine ? 1250 : 900;
-  run(banner, p.reduced
-    ? [{ opacity: 0 }, { offset: .15, opacity: 1 }, { offset: .8, opacity: 1 }, { opacity: 0 }]
-    : [
-      { opacity: 0, transform: 'translate(-50%,-50%) scale(1.6)' },
-      { offset: .12, opacity: 1, transform: 'translate(-50%,-50%) scale(.96)', easing: 'ease-out' },
-      { offset: .2, transform: 'translate(-50%,-50%) scale(1)' },
-      { offset: .78, opacity: 1, transform: 'translate(-50%,-50%) scale(1.02)' },
-      { opacity: 0, transform: 'translate(-50%,-50%) scale(1.08)' },
-    ], { duration: life, easing: 'linear' });
-  if (!p.reduced) run(sweep, [{ transform: 'translateX(-120%) skewX(-20deg)' }, { offset: .25, transform: 'translateX(-120%) skewX(-20deg)' }, { offset: .6, transform: 'translateX(220%) skewX(-20deg)' }, { transform: 'translateX(220%) skewX(-20deg)' }], { duration: life }, false);
+  // 판 가운데의 턴 정보 줄 위에 띄운다(위·아래 카드 줄을 가리지 않게)
+  const r = document.querySelector('.ko-battle-time')?.getBoundingClientRect();
+  if (r && r.height > 0) banner.style.top = `${Math.round(r.top + r.height / 2)}px`;
+  // 2026-12-29: 작은 검은 네모 → 붓으로 한 획 그은 띠가 쓸고 지나가고, 글자가 한 자씩 박힌다
+  const band = document.createElement('div'); band.className = 'ko-turn-banner__band';
+  band.style.backgroundImage = `url("${turnBandUrl(mine)}")`;
+  const text = document.createElement('div'); text.className = 'ko-turn-banner__text';
+  banner.append(band, text);
+  const life = p.reduced ? 700 : mine ? 1150 : 860, from = mine ? -1 : 1, k = (ms: number) => ms / life;
+  const chars = [...label].map((ch) => { const s = document.createElement('span'); s.textContent = ch === ' ' ? '\u00a0' : ch; text.append(s); return s; });
+  if (p.reduced) { run(banner, [{ opacity: 0 }, { offset: .15, opacity: 1 }, { offset: .8, opacity: 1 }, { opacity: 0 }], { duration: life }); return; }
+  run(band, [
+    { opacity: 1, transform: `translateX(${from * 46}%) scaleX(.04)`, easing: 'cubic-bezier(.1,.85,.25,1)' },
+    { offset: k(190), opacity: 1, transform: 'translateX(0) scaleX(1.03)', easing: 'ease-out' },
+    { offset: k(life - 210), opacity: 1, transform: `translateX(${-from * 1.2}%) scaleX(1)`, easing: 'cubic-bezier(.6,0,.9,.4)' },
+    { opacity: 0, transform: `translateX(${-from * 40}%) scaleX(.5)` },
+  ], { duration: life, easing: 'linear' }, false);
+  chars.forEach((s, i) => {
+    const at = 90 + i * 55;
+    run(s, [
+      { opacity: 0, transform: `translateY(-26%) scale(2.1) rotate(${from * 7}deg)` }, { offset: k(at), opacity: 0, transform: `translateY(-26%) scale(2.1) rotate(${from * 7}deg)`, easing: 'cubic-bezier(.5,0,.9,.5)' },
+      { offset: k(at + 110), opacity: 1, transform: 'translateY(0) scale(.92)', easing: 'ease-out' }, { offset: k(at + 170), opacity: 1, transform: 'scale(1.04)' }, { offset: k(at + 220), opacity: 1, transform: 'scale(1)' },
+      { offset: k(life - 190), opacity: 1, transform: 'scale(1)', easing: 'ease-in' }, { offset: k(life - 60), opacity: 0, transform: `translateX(${-from * 60}%)` }, { opacity: 0 },
+    ], { duration: life, easing: 'linear' }, false);
+  });
+  window.setTimeout(() => banner.remove(), life + 80);
 }
+const turnBandUrl = (mine: boolean) => `${(import.meta.env?.BASE_URL ?? '/').replace(/\/?$/, '/')}vendor/ui/turn-${mine ? 'mine' : 'foe'}.webp`;
+/** 첫 턴 전환에서 그림이 늦게 뜨지 않게 */
+export function preloadTurnBands() { if (typeof Image !== 'undefined') for (const mine of [true, false]) new Image().src = turnBandUrl(mine); }
 
 // ------------------------------------------------------------------ match result stinger
 

@@ -127,8 +127,6 @@ export function spawnClashSparks(x: number, y: number, power: number) {
   if (!live()) return;
   const { reduced, low } = prefs();
   const count = reduced ? 0 : low ? 6 : 14;
-  const ring = layer('kj-clash', { left: px(x), top: px(y) });
-  play(ring, [{ opacity: 1, transform: 'translate(-50%,-50%) scale(.2)' }, { opacity: 0, transform: 'translate(-50%,-50%) scale(1.6)' }], { duration: 360, easing: 'ease-out' });
   for (let i = 0; i < count; i++) {
     const a = Math.random() * Math.PI * 2, d = 40 + Math.random() * (50 + power * 6);
     const s = layer('kj-spark', { left: px(x), top: px(y), '--kj-rot': `${a}rad` });
@@ -260,14 +258,6 @@ export function spawnBossIntro(name: string, subtitle = 'BOSS BATTLE') {
   juiceSound('boss-siren.mp3', 42, 7);
 }
 
-// ─────────────────────────────── 35. 턴 넘김 금빛 띠
-export function spawnTurnSweep(mine: boolean) {
-  if (!live() || prefs().reduced) return;
-  const el = layer(`kj-sweep ${mine ? '' : 'kj-sweep--foe'}`);
-  play(el, [{ transform: `translateX(${mine ? '-110%' : '110%'}) skewX(-18deg)`, opacity: 0 }, { opacity: 1, offset: .2 }, { opacity: 1, offset: .7 }, { transform: `translateX(${mine ? '110%' : '-110%'}) skewX(-18deg)`, opacity: 0 }],
-    { duration: 820, easing: 'cubic-bezier(.5,0,.3,1)' });
-}
-
 // ─────────────────────────────── 47. 오늘의 첫 승리 / 44. 연승 기록 (이 기기에만 저장)
 const RECORD_KEY = 'ko-juice-record-v1';
 export type JuiceRecord = { streak: number; best: number; lastWinDay: string; lastGame: string };
@@ -303,6 +293,20 @@ export function pressButton(el: HTMLElement | null) {
   if (!prefs().reduced) try { el.animate([{ scale: '1', filter: 'brightness(1)' }, { scale: '.9', filter: 'brightness(.8)', offset: .3 }, { scale: '1.04', filter: 'brightness(1.25)', offset: .7 }, { scale: '1', filter: 'brightness(1)' }], { duration: 260, easing: 'ease-out' }); } catch { /* visual only */ }
   const r = el.getBoundingClientRect();
   juiceSound('button-clunk.mp3', 44, 3, r.left + r.width / 2);
+}
+
+/** 뽑은 카드: 날아온 뒷면이 옆으로 서는 순간(560ms) 앞면이 이어서 뒤집혀 나온다 */
+export const DRAW_FLIGHT_MS = 560;
+export function revealDrawnCard(card: HTMLElement | null | undefined, delay = 0) {
+  if (!card || prefs().reduced || !live()) return;
+  const wait = DRAW_FLIGHT_MS + delay, flip = 240, total = wait + flip;
+  try {
+    card.animate([
+      { opacity: 0, rotate: '0 1 0 -90deg', scale: '1.04' }, { opacity: 0, rotate: '0 1 0 -90deg', scale: '1.04', offset: (wait - 1) / total },
+      { opacity: 1, rotate: '0 1 0 -88deg', scale: '1.05', offset: wait / total, easing: 'cubic-bezier(.2,.8,.3,1)' },
+      { opacity: 1, rotate: '0 1 0 8deg', scale: '1.05', offset: (wait + flip * .7) / total }, { opacity: 1, rotate: '0 1 0 0deg', scale: '1' },
+    ], { duration: total, fill: 'backwards' });
+  } catch { /* 연출 */ }
 }
 
 // ─────────────────────────────── 37. 손패 카드가 빠지면 나머지가 출렁이며 자리를 메움

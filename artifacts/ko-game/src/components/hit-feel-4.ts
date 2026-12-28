@@ -173,11 +173,7 @@ export function koFromEffect(rect: { left: number; top: number; width: number; h
   window.setTimeout(() => {
     if (!live()) return;
     const cx = rect.left + rect.width / 2, cy = rect.top + rect.height / 2;
-    spawnKoStamp(cx, cy + rect.height * .2);
-    if (excess >= 5) {
-      const ox = from?.x ?? viewportWidth() / 2, oy = from?.y ?? (cy < viewportHeight() / 2 ? viewportHeight() : 0);
-      overkillFling(rect, cx - ox, cy - oy);
-    }
+    spawnKoStamp(cx, cy + rect.height * .4, excess);
   }, delay);
 }
 

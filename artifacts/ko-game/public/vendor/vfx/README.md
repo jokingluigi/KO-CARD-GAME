@@ -20,3 +20,5 @@
 - `../ko-synth/sleigh-bell.wav`: 직접 합성.
 
 2026-12-27: 불꽃·발톱·번개·번쩍·충격파·눈·먹물·거품·발도장·하트·별 등은 `scripts/build-vfx-materials.py`로 직접 그린 자체 제작 그림이다(외부 소재 없음).
+
+2026-12-29: `cut-*`·`rake-*`·`punch-*`·`pierce-*`·`mark-*`·`land-dust`는 `scripts/build-vfx-strikes.py`로 직접 그린 자체 제작 그림이다(외부 소재 없음). 일반 공격의 무기별 타격(`strikes.ts`)이 쓴다.

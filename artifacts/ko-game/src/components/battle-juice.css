@@ -5,7 +5,10 @@
 .kj-combo{position:fixed;top:30%;z-index:247;display:flex;align-items:baseline;gap:.15em;font-family:var(--font-display);font-style:italic;font-weight:900;line-height:1;
   font-size:calc(clamp(34px,6vw,64px) * var(--kj-size,1));transform:translate(-50%,-50%) rotate(-5deg);
   color:#f1e5cb;text-shadow:3px 3px 0 #120d07,-1px -1px 0 #120d07}
-.kj-combo--mine{left:30%}.kj-combo--foe{left:70%;color:#e9dcc2;text-shadow:3px 3px 0 #120d07,-1px -1px 0 #120d07}
+.kj-combo--mine{left:30%}
+/* 휴대폰: 카드 위가 아니라 상대 챔피언 왼쪽 빈 나무 바닥(골드 아래) */
+@media (max-width:767px){.kj-combo{top:134px;font-size:calc(26px * var(--kj-size,1))}.kj-combo.kj-combo--mine,.kj-combo.kj-combo--foe{left:62px}}
+.kj-combo--foe{left:70%;color:#e9dcc2;text-shadow:3px 3px 0 #120d07,-1px -1px 0 #120d07}
 .kj-combo b{font-size:1.3em;color:#e2c27a;text-shadow:3px 3px 0 #120d07,-2px -2px 0 #120d07,2px -2px 0 #120d07,-2px 2px 0 #120d07}
 .kj-combo span{font-size:.55em;letter-spacing:.06em}
 
@@ -87,9 +90,6 @@
 @keyframes kj-boss-blink{50%{opacity:.35}}
 
 /* 35. 턴 넘김 띠 */
-.kj-sweep{position:fixed;top:0;bottom:0;left:0;width:100%;z-index:150;
-  background:linear-gradient(90deg,transparent 30%,rgba(255,220,140,.0) 40%,rgba(255,226,150,.32) 48%,rgba(255,250,220,.5) 50%,rgba(255,226,150,.32) 52%,transparent 62%);mix-blend-mode:screen}
-.kj-sweep--foe{background:linear-gradient(90deg,transparent 38%,rgba(255,140,120,.28) 48%,rgba(255,210,200,.42) 50%,rgba(255,140,120,.28) 52%,transparent 62%)}
 
 @media (prefers-reduced-motion:reduce){.kj-boss__bar,.kj-boss small,.kj-ink circle{animation:none}}
 

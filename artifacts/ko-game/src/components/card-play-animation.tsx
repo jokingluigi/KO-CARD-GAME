@@ -3,6 +3,7 @@ import { spawnCostCoins } from './battle-juice';
 import { haptic } from "@/lib/haptics";
 import './battle-atmosphere.css';
 import {spawnLandingDust,spawnImpactBurst} from './impact-burst';
+import {landFx} from './signature-fx/strikes';
 import {spawnSpellDissolve,spellBurnFrames} from './spell-dissolve';
 import {spawnArrivalBuildup,spawnArrivalBlast,arrivalAuraFrames,arrivalTremorFrames,ARRIVAL_SKIPPED} from './card-arrival';
 import {useCosmeticImage} from './cosmetic-battle';
@@ -16,7 +17,7 @@ import { getCardDefinition } from "@/game";
 import { getActiveCardKeywords } from "../game/cards/granted-text";
 import { getCardRuntimeRulesText } from "../lib/card-display-state";
 import type { CardPlayAnimationState } from "./card-play-animation-utils";
-import {isFinisherSpell} from './card-play-animation-utils';
+import {isFinisherSpell,spellTiming} from './card-play-animation-utils';
 import { techniqueRevealRect, techniqueStageGeometry, wrestlerPlayRect, summonShadowFrames } from "./card-play-animation-utils";
 import { PRESENTATION_CONFIG, prefersReducedMotion } from "./presentation-config";
 import { audioManager } from '../audio/audio-manager';
@@ -44,12 +45,15 @@ export function CardPlayAnimation({
   onComplete,
   onLand,
   onReadable,
+  onBurn,
   viewerPlayerId,
   hapticsEnabled=true,
 }: {
   animation: CardPlayAnimationState;
   onComplete: () => void;
   onLand?: (instanceId:string) => void;
+  /** 주문 카드가 타서 사라지기 시작하는 순간(이때부터 효과를 보여 준다) */
+  onBurn?: () => void;
   onReadable?:()=>void;
   viewerPlayerId?: string;
   hapticsEnabled?: boolean;
@@ -73,6 +77,7 @@ export function CardPlayAnimation({
   onCompleteRef.current = onComplete;
   const onLandRef=useRef(onLand);onLandRef.current=onLand;
   const readableRef=useRef(onReadable);readableRef.current=onReadable;
+  const onBurnRef=useRef(onBurn);onBurnRef.current=onBurn;
   const [reading,setReading]=useState(false);
   const definition = getCardDefinition(animation.card.definitionId);
   const finisherSpell=animation.kind==='TECHNIQUE'&&isFinisherSpell(animation.card,definition);
@@ -91,7 +96,8 @@ export function CardPlayAnimation({
   const impactCost=definition?.cost??animation.card.currentCost;
   const profile=summonImpact(impactCost,animation.card.isChampionToken?'CHAMPION':definition?.rarity);
   const timing=summonTimeline(impactCost,profile.rarity,reduced);
-  const duration=animation.kind==='WRESTLER'?timing.duration:animationDuration(animation);
+  const spell=spellTiming(animation.playerId===undefined||animation.playerId===viewerPlayerId,finisherSpell,TECHNIQUE_REVEAL_TOTAL_MS);
+  const duration=animation.kind==='WRESTLER'?timing.duration:reduced?animationDuration(animation):spell.total;
   useCinematicEvent(animation.kind==='TECHNIQUE'?null:{id:`play:${animation.card.instanceId}:${animation.kind}:${occurrenceId}`,kind:'SUMMON',title:definition?.name??'KO',art:cosmeticArtwork.src,artFallback:definition?.imageUrl,artDisplay:cosmeticArtwork.display,strength:impactCost});
   // Legendary and champion wrestlers get their own arrival instead of the banner panel.
   const arrival=animation.kind==='WRESTLER'&&(profile.rarity==='LEGENDARY'||profile.rarity==='CHAMPION')?profile.rarity:null;
@@ -206,7 +212,12 @@ export function CardPlayAnimation({
       }
       // 고유 연출 카드는 소환 연출이 끝나 자리 잡는 순간에 직접 흔들고 먼지를 낸다
       if(signature)return;
-      if(animation.kind==='WRESTLER'&&!reduced)spawnLandingDust({left:targetLeft,top:targetTop,width:source.width*targetScale,height:source.height*targetScale,weight:profile.rarity==='CHAMPION'||profile.rarity==='LEGENDARY'?5:impactRank(profile)+(impactCost>=3?.5:0)});
+      if(animation.kind==='WRESTLER'&&!reduced){
+        const box={left:targetLeft,top:targetTop,width:source.width*targetScale,height:source.height*targetScale},weight=profile.rarity==='CHAMPION'||profile.rarity==='LEGENDARY'?5:impactRank(profile)+(impactCost>=3?.5:0);
+        // 2026-12-29: 발밑에서 밀려나는 만화풍 먼지 + 그 카드다운 부스러기, 진짜 카드는 눌렸다 펴진다
+        if(!landFx(animation.card.definitionId,box,weight))spawnLandingDust({...box,weight});
+        window.requestAnimationFrame(()=>{try{document.querySelector<HTMLElement>(`[data-card-instance-id="${CSS.escape(animation.card.instanceId)}"]`)?.animate([{scale:'1.07 .9',transformOrigin:'50% 100%'},{scale:'.97 1.045',transformOrigin:'50% 100%',offset:.38},{scale:'1.012 .985',transformOrigin:'50% 100%',offset:.7},{scale:'1 1',transformOrigin:'50% 100%'}],{duration:260+weight*24,easing:'ease-out'});}catch{/* 연출 */}});
+      }
       const accepted=screenRef.current.request({id:'landing:'+occurrenceId+':'+animation.card.instanceId,profile,x,y,direction:{x:0,y:1},nearby:impactRank(profile)>=3});
       if(!accepted&&screenRef.current.isActive())return;
       const file=impactRank(profile)>=4?'very-heavy':impactRank(profile)>=3?'heavy':impactRank(profile)>=2?'normal':'light';
@@ -236,10 +247,11 @@ export function CardPlayAnimation({
     const spellImpact=animation.kind==='TECHNIQUE'&&!finisherSpell&&hasBoardWideImpact(definition?.abilities)?window.setTimeout(()=>{audioManager.playImpactOverlay(import.meta.env.BASE_URL+'sfx/spell-impact.wav',40,6);screenRef.current.request({id:'spell-impact:'+occurrenceId,profile:summonImpact(Math.max(5,impactCost)),x:viewportWidth()/2,y:viewportHeight()*.45,radial:true,nearby:true});},Math.min(360,Math.round(duration*.28))):null;
     // Spells burn away into arcane dust once they have been read.
     let burn:Animation|undefined;
-    const burnAt=Math.round(duration*.78);
+    const burnAt=reduced?Math.round(duration*.78):spell.burn;
     // 피니셔 예열(불 꺼짐·FINISHER 띠·붉은 번개·떨림)은 화면 가득 피니셔 카드 연출이 대신한다(2026-12-19)
     if(animation.kind==='TECHNIQUE'&&reduced&&hasFinisherSignature(animation.card.definitionId))signalSignatureHit(animation.card.instanceId);
     const burnTimer=animation.kind==='TECHNIQUE'&&!reduced?window.setTimeout(()=>{
+      onBurnRef.current?.();
       const node=cardRef.current;if(!node||document.hidden){if(hasFinisherSignature(animation.card.definitionId))signalSignatureHit(animation.card.instanceId);return;}
       const r=node.getBoundingClientRect();
       if(!finisherSpell)spawnSpellDissolve({left:r.left,top:r.top,width:r.width,height:r.height,finisher:false});
@@ -286,7 +298,7 @@ export function CardPlayAnimation({
       aria-hidden={animation.kind === "WRESTLER"}
       className={`card-play-animation ${animation.kind==='WRESTLER'?'ko-summon-motion':''} ${animation.kind==='WRESTLER'&&(animation.card.currentCost>=6||definition?.rarity==='CHAMPION'||definition?.rarity==='LEGENDARY')?'ko-summon-heavy':''} ${animationClass} card-play-animation--rarity-${rarity.toLowerCase()}`}
       // 닿는 순간 진짜 필드 카드가 그 자리에 나타나므로, 날아온 손패 모양 카드는 짧게 사라진다(겹쳐서 자연스럽게 바뀜)
-      style={animation.kind==='WRESTLER'&&landed?{...style,opacity:0,transition:'opacity 160ms ease-out'}:style}
+      style={animation.kind==='WRESTLER'&&landed?{...style,opacity:0,transition:'opacity 90ms ease-out'}:style}
     >
       {target && <div ref={shadowRef} className="ko-summon-shadow" data-testid="summon-landing-shadow" aria-hidden="true" style={{left:target.left+target.width*.08,top:target.top+target.height-10,width:target.width*.84,height:Math.max(8,Math.min(22,target.height*.09))}}/>}
       {animation.kind === "TECHNIQUE" && (
