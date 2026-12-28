@@ -4,7 +4,7 @@ import {audioManager} from '../audio/audio-manager';
 import {useScreenImpact} from './screen-impact';
 import {damageImpact} from './screen-impact-policy';
 import {spawnHealGlow,spawnTurnBanner} from './battle-moments';
-import {spawnImpactBurst} from './impact-burst';
+import {spawnDamageBadge,spawnImpactBurst} from './impact-burst';
 import {missileTravelMs,spawnEffectMissile} from './effect-missile';
 import {signatureCovered} from './signature-fx/gate';
 import {impactFx} from './fx-particles';
@@ -73,6 +73,10 @@ export function PresentationFeedback({
   const travel=signatureCovered((cue as {sourceCardInstanceId?:string}).sourceCardInstanceId)?0:missileTravelMs(cue,prefersReducedMotion());
   const covered=signatureCovered((cue as {sourceCardInstanceId?:string}).sourceCardInstanceId);
   const strike=cue.kind==='DAMAGE'&&!cue.combat&&!cue.selfDamage&&!covered?effectStrikeKind(cue as {sourceCardInstanceId?:string}):null;
+  // 카드가 받는 데미지 숫자는 공격이든 효과든 반격이든 같은 큰 숫자로, 읽을 수 있을 만큼(약 1초) 남긴다.
+  // 다음 연출은 예전처럼 cue.duration만 기다리므로 게임이 느려지지는 않는다.
+  // (공격으로 맞은 카드의 숫자는 공격 연출이 이미 띄우므로 겹치지 않게 뺀다)
+  const asBadge=!cue.quiet&&cue.kind==='DAMAGE'&&Boolean(cue.cardInstanceId)&&(cue.value??0)>0&&(!cue.combat||Boolean((cue as {front?:boolean}).front));
   const [ready,setReady]=useState(delay<=0&&travel<=0);
   useEffect(()=>{
     if(delay<=0&&travel<=0){setReady(true);return;}
@@ -103,6 +107,7 @@ export function PresentationFeedback({
     // 투사체가 날아온 효과 데미지는 입자 엔진이 터짐을 그린다. 출처가 없는 효과 데미지만 기존 폭발을 쓴다.
     if(!cue.quiet&&cue.kind==='DAMAGE'&&!cue.combat&&!cue.selfDamage&&(travel<=0||strike)&&(cue.value??0)>0&&!document.hidden){spawnImpactBurst({plain:covered||Boolean(strike),x:cue.left,y:cue.top,dx:0,dy:1,damage:cue.value??0,finisher:(cue.value??0)>=10,crackAt:(cue.value??0)>=6?{x:cue.left,y:cue.top}:undefined});if(strike)strikeEffectHit(strike,cue);else if(!covered)impactFx('DAMAGE',cue.left,cue.top,Math.min(2.4,0.8+(cue.value??0)*0.12));}
     if(startedCueRef.current!==cue.id){startedCueRef.current=cue.id;
+      if(asBadge)spawnDamageBadge({x:cue.left,y:cue.top,damage:cue.value??0,finisher:lethal,reduced:prefersReducedMotion(),glide:(cue as {glide?:{dx:number;dy:number}}).glide});
       const sound:Partial<Record<PresentationCue['kind'],string>>={ARMOR:'../hs-mixes/armor.wav',BLOCK:'../hs-mixes/armor.wav',DESTROY:'../hs-mixes/card-destroy.wav',RETIRE:'../hs-mixes/card-retire.wav',HEAL:'../hs-mixes/heal.wav',BUFF:'../hs-mixes/heal.wav',DRAW:'../hs-mixes/card-draw.wav',TURN:'../hs-mixes/turn-start.wav',GOLD:'rpg/handle_coins.ogg'};
       const volume:Partial<Record<PresentationCue['kind'],number>>={TURN:46,DESTROY:56,RETIRE:55,DRAW:34,HEAL:40,BUFF:32};
       if(!cue.quiet&&sound[cue.kind])audioManager.playImpactOverlay(import.meta.env.BASE_URL+'vendor/kenney/'+sound[cue.kind],volume[cue.kind]??40,cue.kind==='TURN'||cue.kind==='DESTROY'?6:4,{pan:cue.kind==='TURN'?undefined:panAt(cue.left)});
@@ -131,6 +136,7 @@ export function PresentationFeedback({
     "--dn-tilt": `${tiltRef.current}deg`,
     // 반격 데미지: 앞으로 나와 있는 공격 카드보다 위에 보이게
     ...((cue as {front?:boolean}).front?{zIndex:246}:{}),
+    ...(asBadge?{visibility:'hidden'}:{}),
   } as CSSProperties;
 
   if(!ready)return null;

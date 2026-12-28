@@ -644,7 +644,7 @@ export function GameStatePreview({
       if (counterSpots.current.size > 12) counterSpots.current.delete(counterSpots.current.keys().next().value!);
     }
     const spot = counterSpots.current.get(cue.id);
-    return spot ? { ...cue, front: true, left: cue.left + spot.dx, top: cue.top + spot.dy } : cue;
+    return spot ? { ...cue, front: true, glide: { dx: -spot.dx, dy: -spot.dy }, left: cue.left + spot.dx, top: cue.top + spot.dy } : cue;
   };
   // 묶음과 묶음 사이 0.25초 쉬는 동안엔 아무것도 재생하지 않는다 (대표 결정 E-1)
   const [cueResting, setCueResting] = React.useState(false);

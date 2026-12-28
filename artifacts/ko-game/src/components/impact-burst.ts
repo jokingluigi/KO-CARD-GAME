@@ -248,8 +248,10 @@ export function spawnImpactBurst({ x, y, dx, dy, damage, finisher = false, reduc
 }
 
 /** Fiery orange damage splash with the number, slammed onto the struck card. */
-export function spawnDamageBadge({ x, y, damage, finisher = false, reduced = false }: {
+export function spawnDamageBadge({ x, y, damage, finisher = false, reduced = false, glide }: {
   x: number; y: number; damage: number; finisher?: boolean; reduced?: boolean;
+  /** 반격 데미지: 맞은 뒤 제자리로 돌아가는 공격 카드를 따라 숫자도 이만큼 옮겨 간다 */
+  glide?: { dx: number; dy: number };
 }): () => void {
   const profile = profileFor(damage, finisher, reduced);
   if (!profile || typeof document === 'undefined') return () => {};
@@ -272,6 +274,7 @@ export function spawnDamageBadge({ x, y, damage, finisher = false, reduced = fal
     </svg>
     <span>-${Math.max(0, Math.round(damage))}</span>`;
   fxRoot().appendChild(badge);
+  if (glide && !reduced) try { badge.animate([{ translate: '0 0' }, { translate: `${glide.dx}px ${glide.dy}px` }], { delay: 190, duration: 300, easing: 'cubic-bezier(.45,0,.2,1)', fill: 'forwards' }); } catch { /* 숫자는 제자리에 남는다 */ }
   let done = false;
   const finish = () => { if (!done) { done = true; badge.remove(); } };
   badge.addEventListener('animationend', event => { if (event.target === badge) finish(); });
