@@ -43,6 +43,12 @@ export function viewportDpr(): number {
   return dpr;
 }
 
+/** 가운데 기준으로 띄우는 글자가 화면 밖으로 잘리지 않게 중심 x를 안쪽으로 민다. */
+export function keepInside(x: number, itemWidth: number, screen = viewportWidth(), margin = 6): number {
+  const half = itemWidth / 2 + margin;
+  return half * 2 >= screen ? screen / 2 : Math.min(screen - half, Math.max(half, x));
+}
+
 /** 테스트용: 캐시를 지금 값으로 다시 읽는다. */
 export function refreshViewportSize() {
   if (typeof window === "undefined") return;

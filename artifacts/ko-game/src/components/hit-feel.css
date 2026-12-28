@@ -12,7 +12,7 @@
 .kh-hurt--cb{background:radial-gradient(ellipse 75% 70% at 50% 50%,transparent 55%,rgba(240,120,0,.55) 85%,rgba(170,80,0,.85) 100%)}
 
 /* 6. K.O. 도장 */
-.kh-ko{position:fixed;z-index:250;pointer-events:none}
+.kh-ko{position:fixed;z-index:250;pointer-events:none;width:max-content;white-space:nowrap}
 .kh-ko b{display:block;padding:4px 12px;border:3px solid #ffd76a;background:rgba(40,8,0,.82);color:#ffe9a8;font-weight:900;font-size:clamp(20px,3vw,30px);letter-spacing:.06em;
   text-shadow:0 2px 0 #7a1a00,0 0 12px rgba(255,170,60,.7);box-shadow:0 0 0 2px #5a1200,0 0 22px rgba(255,140,40,.45)}
 
@@ -22,7 +22,7 @@
 .kh-shield-break{position:fixed;z-index:215;width:90px;height:90px;border-radius:50%;pointer-events:none;border:3px solid rgba(200,230,255,.9);box-shadow:0 0 18px rgba(160,210,255,.7)}
 
 /* 12. 누적 피해 */
-.kh-total{position:fixed;z-index:250;pointer-events:none;display:flex;align-items:baseline;gap:4px;padding:2px 10px;
+.kh-total{position:fixed;width:max-content;white-space:nowrap;z-index:250;pointer-events:none;display:flex;align-items:baseline;gap:4px;padding:2px 10px;
   background:linear-gradient(#3a0d05,#1a0502);border:2px solid #ff8a3c;clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%)}
 .kh-total small{color:#ffc79a;font-weight:800;font-size:12px}
 .kh-total b{color:#fff1d6;font-weight:900;font-size:22px;text-shadow:0 0 8px #ff6a1a}

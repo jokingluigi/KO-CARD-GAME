@@ -1104,6 +1104,8 @@
   z-index: 240;
   pointer-events: none;
   min-width: 3.5rem;
+  /* 맨 오른쪽 칸에서 남은 폭만큼만 넓어져 글자가 세로로 뭉개지던 문제 */
+  width: max-content;
   text-align: center;
   font-family: var(--font-display);
   font-size: clamp(1rem, 2vw, 1.7rem);

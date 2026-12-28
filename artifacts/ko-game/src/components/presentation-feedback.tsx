@@ -13,8 +13,9 @@ import {effectStrikeKind,strikeEffectHit,strikeEffectLaunch} from './signature-f
 import {prefersReducedMotion} from './presentation-config';
 import {juiceForCue} from './battle-juice-cues';
 import {panAt} from './battle-juice';
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { CSSProperties } from "react";
+import { keepInside } from "../lib/viewport-size";
 
 import type { PresentationCueDraft } from "./presentation-feedback-utils";
 import { damageNumberTier } from './presentation-policy';
@@ -139,11 +140,20 @@ export function PresentationFeedback({
     ...(asBadge?{visibility:'hidden'}:{}),
   } as CSSProperties;
 
+  // 맨 왼쪽·오른쪽 칸 카드의 글자가 화면 밖으로 잘리지 않게, 뜨기 직전에 안쪽으로 밀어 넣는다
+  const boxRef=useRef<HTMLDivElement>(null);
+  useLayoutEffect(()=>{
+    const box=boxRef.current;if(!ready||asBadge||!box)return;
+    const left=keepInside(cue.left,box.offsetWidth);
+    if(Math.abs(left-cue.left)>.5)box.style.left=`${left}px`;
+  },[asBadge,cue.id,cue.left,ready]);
+
   if(!ready)return null;
   return (
     <>
 
     <div
+      ref={boxRef}
       aria-hidden="true"
       className={`presentation-feedback ${toneClass[cue.kind]}`}
       data-impact={cue.kind==='DAMAGE' ? damageNumberTier(cue.value??0) : undefined}

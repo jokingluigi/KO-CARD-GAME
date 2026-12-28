@@ -45,12 +45,12 @@
 .kj-shard{position:fixed;z-index:245;width:10px;height:14px;clip-path:polygon(50% 0,100% 40%,70% 100%,0 70%);background:linear-gradient(160deg,#f3f8ff,#8aa4bd)}
 
 /* 23. MISS */
-.kj-miss{position:fixed;z-index:247;font-family:var(--font-display);font-weight:900;font-style:italic;font-size:clamp(22px,3.4vw,36px);letter-spacing:.08em;
+.kj-miss{position:fixed;width:max-content;white-space:nowrap;z-index:247;font-family:var(--font-display);font-weight:900;font-style:italic;font-size:clamp(22px,3.4vw,36px);letter-spacing:.08em;
   color:#e8f6ff;text-shadow:2px 2px 0 #07192a,-1px -1px 0 #07192a,0 0 14px rgba(110,200,255,.9)}
 .kj-ghost{position:fixed;z-index:235;border-radius:10px;background:linear-gradient(180deg,rgba(160,220,255,.35),rgba(120,180,255,.12));box-shadow:0 0 12px rgba(130,200,255,.5)}
 
 /* 24. OVERKILL */
-.kj-overkill{position:fixed;z-index:247;display:flex;flex-direction:column;align-items:center;line-height:.95;font-family:var(--font-display);font-weight:900;
+.kj-overkill{position:fixed;width:max-content;z-index:247;display:flex;flex-direction:column;align-items:center;line-height:.95;font-family:var(--font-display);font-weight:900;
   color:#f4e6cc;text-shadow:3px 3px 0 #120d07,-1px -1px 0 #120d07}
 .kj-overkill small{font-size:12px;letter-spacing:.22em;padding:2px 7px;background:#14110d;border:1px solid #b49a5f;color:#e2c27a;text-shadow:none;transform:skewX(-10deg)}
 .kj-overkill b{font-size:clamp(26px,4vw,40px)}

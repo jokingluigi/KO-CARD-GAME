@@ -3,7 +3,7 @@ import { readCombatPreferences } from './combat-preferences';
 import { juiceSound } from './battle-juice';
 import './hit-feel.css';
 import { audience, shout } from './audience-bus';
-import { viewportHeight, viewportWidth } from "../lib/viewport-size";
+import { keepInside, viewportHeight, viewportWidth } from "../lib/viewport-size";
 import { killConfirm, quakeDustCanvas } from './hit-feel-4';
 import { fxRoot } from '../lib/fx-root';
 
@@ -93,7 +93,7 @@ export function spawnKoStamp(x: number, y: number, excess = 0) {
   lastKo = now;
   const { reduced } = prefs();
   // 넘친 데미지는 따로 'OVERKILL'을 띄우지 않고 도장 안에 같이 적는다(글자 다섯 개가 한자리에 겹치던 문제)
-  const el = layer('kh-ko', { left: px(x), top: px(y) }, `<b>K.O.${excess > 0 ? `<i>+${Math.floor(excess)}</i>` : ''}</b>`);
+  const el = layer('kh-ko', { left: px(keepInside(x, excess > 0 ? 112 : 84)), top: px(y) }, `<b>K.O.${excess > 0 ? `<i>+${Math.floor(excess)}</i>` : ''}</b>`);
   play(el, reduced
     ? [{ opacity: 0 }, { opacity: 1, offset: .15 }, { opacity: 1, offset: .75 }, { opacity: 0 }]
     : [{ opacity: 0, transform: 'translate(-50%,-50%) rotate(-12deg) scale(2.6)' },
