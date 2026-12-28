@@ -134,6 +134,8 @@ export interface CardDefinition {
   summonLine?: string | null;
   retireLine?: string | null;
   destroyLine?: string | null;
+  /** 공격 무기(연출 전용). 비어 있으면 자동 */
+  attackWeapon?: string | null;
   isToken: boolean;
   isChampionToken: boolean;
   keywords: CardKeyword[];

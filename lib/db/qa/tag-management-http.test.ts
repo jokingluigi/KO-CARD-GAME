@@ -147,3 +147,33 @@ test('legacy whitespace tags can be detached and deleted without resurfacing',as
  const deleted=await request('/admin/tags/'+encodeURIComponent('옛 태그'),'DELETE');assert.equal(deleted.status,200);assert.equal(deleted.body.affectedCards,1);
  const after=await request('/admin/tags');assert.ok(!after.body.tags.includes('옛 태그'));assert.deepEqual(after.body.cards.find((c:any)=>c.id===card.id).tags,['기타']);
 });
+test('attack weapons: card pick and tag default are display-only, validated, public, and kept by older editors',async()=>{
+ const base={...cardInput,name:'무기 검사',tags:['무기 태그']};
+ const created=(await request('/admin/cards','POST',base)).body.card;assert.equal(created.attackWeapon,null);
+ const path='/admin/cards/'+created.id,tagPath='/admin/tags/'+encodeURIComponent('무기 태그')+'/weapon';
+ const picked=await request(path,'PATCH',{...base,attackWeapon:'scythe'});assert.equal(picked.status,200,JSON.stringify(picked.body));assert.equal(picked.body.card.attackWeapon,'scythe');
+ for(const field of ['cardType','cost','attack','health','text','effectConfig','status','tags','keywords'])assert.deepEqual(picked.body.card[field],created[field]);
+ // 무기 칸이 없는 화면(자세히 편집 등)에서 저장해도 고른 무기는 남는다
+ assert.equal((await request(path,'PATCH',base)).body.card.attackWeapon,'scythe');
+ assert.equal((await request(path,'PATCH',{...base,attackWeapon:'umbrella'})).status,400);
+ assert.equal((await request(path+'/duplicate','POST')).body.card.attackWeapon,'scythe');
+ assert.equal((await request(path,'PATCH',{...base,attackWeapon:null})).body.card.attackWeapon,null);
+ // 태그 기본 무기: 등록 안 된 옛 태그에도 정할 수 있고 카드 내용은 그대로다
+ const before=(await request('/admin/cards')).body.cards;
+ assert.deepEqual((await request(tagPath,'PATCH',{weapon:'dagger',priority:1})).body,{name:'무기 태그',weapon:'dagger',priority:1});
+ assert.deepEqual((await request('/admin/cards')).body.cards,before);
+ assert.deepEqual((await request('/admin/tags')).body.weapons,{'무기 태그':{weapon:'dagger',priority:1}});
+ const open=await request('/card-tags');assert.deepEqual(open.body.weapons,{'무기 태그':{weapon:'dagger',priority:1}});assert.equal(open.body.labels['무기 태그'],'무기 태그');
+ // 이름만 바꿔도 무기는 남는다
+ assert.equal((await request('/admin/tags/'+encodeURIComponent('무기 태그'),'PATCH',{displayName:'새 이름'})).status,200);assert.equal((await request('/card-tags')).body.weapons['무기 태그'].weapon,'dagger');
+ for(const bad of [{weapon:'x'},{weapon:'gun',priority:5},{weapon:3}])assert.equal((await request(tagPath,'PATCH',bad)).status,400);
+ assert.equal((await request('/admin/tags/missing/weapon','PATCH',{weapon:'gun'})).status,404);
+ assert.equal((await request(tagPath,'PATCH',{weapon:null})).status,200);assert.deepEqual((await request('/card-tags')).body.weapons,{});
+ const admin=cookie;cookie='';assert.equal((await request(tagPath,'PATCH',{weapon:'gun'})).status,401);cookie=admin;
+});
+test('attack weapon migration only adds empty columns and is safe to repeat',async()=>{
+ const legacy=new PGlite();try{await legacy.exec("CREATE TABLE cards(id text PRIMARY KEY,tags text[],cost int); INSERT INTO cards VALUES('old',ARRAY['a'],4); CREATE TABLE card_tags(name text PRIMARY KEY,display_name text); INSERT INTO card_tags VALUES('a','에이');");
+ const migration=await readFile(new URL('../migrations/0064_attack_weapon.sql',import.meta.url),'utf8');await legacy.exec(migration);await legacy.exec(migration);
+ assert.deepEqual((await legacy.query('SELECT * FROM cards')).rows,[{id:'old',tags:['a'],cost:4,attack_weapon:null}]);assert.deepEqual((await legacy.query('SELECT * FROM card_tags')).rows,[{name:'a',display_name:'에이',attack_weapon:null,weapon_priority:0}]);
+ }finally{await legacy.close();}
+});

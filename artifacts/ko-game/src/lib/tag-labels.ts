@@ -1,4 +1,5 @@
 import { useEffect, useSyncExternalStore } from "react";
+import { setTagWeapons } from "../components/strike-model";
 let labels: Record<string, string> = {},
   pending: Promise<void> | null = null,
   loadedAt = 0;
@@ -21,6 +22,8 @@ async function load() {
     .then(async (r) => {
       if (r.ok) {
         const body = await r.json();
+        // 태그의 기본 공격 무기(관리자 태그 화면). 예전 서버는 보내지 않으므로 없으면 처음 값을 쓴다
+        setTagWeapons(body.weapons);
         if (
           body.labels &&
           typeof body.labels === "object" &&

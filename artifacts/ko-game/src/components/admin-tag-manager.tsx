@@ -1,10 +1,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { adminConfirm } from "./admin-confirm";
 import { tagLabel, updateTagLabels } from "@/lib/tag-labels";
+import { defaultTagWeapon, setTagWeapons, strikeChoice } from "./strike-model";
+import { WeaponPicker } from "./weapon-picker";
+import type { AttackWeapon, TagWeapon } from "@workspace/game-engine/attack-weapon";
 import { adminFetch, Button, Chip, EditorPane, errorText, Field, ListPane, ListRow, Notice, Panel, RARITY_KO, SaveLine, Split, STATUS_KO, useAutosave, useMobileEditing } from "./admin-kit";
 
-type Card = { id: string; name: string; cardType: "WRESTLER" | "TECHNIQUE"; tags: string[]; status: string; rarity: string; cost: number; attack: number; health: number; imageUrl?: string | null };
-type TagData = { tags: string[]; cards: Card[]; labels?: Record<string, string> };
+type Card = { id: string; name: string; cardType: "WRESTLER" | "TECHNIQUE"; tags: string[]; status: string; rarity: string; cost: number; attack: number; health: number; imageUrl?: string | null; keywords?: string[]; attackWeapon?: string | null };
+type TagData = { tags: string[]; cards: Card[]; labels?: Record<string, string>; weapons?: Record<string, TagWeapon> };
 
 /** 태그 — 태그 이름을 고치고, 카드 여러 장에 한 번에 붙이거나 떼요. */
 export function AdminTagManager({ onUnauthorized }: { onUnauthorized: () => void }) {
@@ -25,7 +28,7 @@ export function AdminTagManager({ onUnauthorized }: { onUnauthorized: () => void
 
   const load = useCallback(async () => {
     const body = await adminFetch<TagData>("/tags", { cache: "no-store" }, onUnauthorized);
-    setData(body); updateTagLabels(body.labels ?? {});
+    setTagWeapons(body.weapons); setData(body); updateTagLabels(body.labels ?? {});
     return body;
   }, [onUnauthorized]);
   useEffect(() => { void load().then((b) => setSelected((s) => s || b.tags[0] || "")).catch((e) => setNotice({ tone: "error", text: errorText(e, "태그를 불러오지 못했어요.") })); }, [load]);
@@ -46,6 +49,9 @@ export function AdminTagManager({ onUnauthorized }: { onUnauthorized: () => void
     try { const result = await task(); await load(); setNotice({ tone: "ok", text: ok + (result && typeof result === "object" && "affectedCards" in result ? ` (${(result as { affectedCards: number }).affectedCards}장 바뀜)` : "") }); return true; }
     catch (e) { setNotice({ tone: "error", text: errorText(e) }); return false; }
     finally { busy.current = false; }
+  }
+  async function saveWeapon(weapon: AttackWeapon | null, priority: TagWeapon["priority"]) {
+    await run(() => adminFetch(`/tags/${encodeURIComponent(selected)}/weapon`, { method: "PATCH", json: { weapon, priority } }, onUnauthorized), weapon ? "기본 무기를 저장했어요." : "기본 무기를 비웠어요.");
   }
   async function addTag() {
     const name = window.prompt("새 태그 이름을 써 주세요.");
@@ -91,6 +97,16 @@ export function AdminTagManager({ onUnauthorized }: { onUnauthorized: () => void
               <Field label="태그 이름" hint="이름만 바뀌어요. 붙어 있는 카드와 카드 효과는 그대로 작동해요."><input value={rename.name} maxLength={30} onChange={(e) => setRename({ ...rename, name: e.target.value })} /></Field>
             </Panel>
             {notice && <Notice tone={notice.tone}>{notice.text}</Notice>}
+            {(() => {
+              const mine = data.weapons?.[selected] ?? null, basic = defaultTagWeapon(selected);
+              const wrestlers = data.cards.filter((c) => c.cardType === "WRESTLER" && c.tags.includes(selected));
+              const using = wrestlers.filter((c) => { const choice = strikeChoice(c); return choice.from === "tag" && choice.hint === selected; }).length;
+              return <Panel title="이 태그의 기본 무기" hint="무기를 따로 정하지 않은 선수가 공격할 때 쓰는 이펙트예요. 보이는 모습만 바뀌고 공격력·효과는 그대로예요.">
+                <WeaponPicker value={mine?.weapon ?? null} auto={basic} pickedNote="이 태그가 붙은 새 카드는 자동으로 이 무기를 써요" emptyLabel="정하지 않음" autoReason={basic ? "처음부터 정해져 있는 무기예요" : "무기를 정해 두면 새 카드가 자동으로 따라 써요"} onChange={(weapon) => void saveWeapon(weapon, mine?.priority ?? 0)} />
+                {mine && <Field label="한 카드에 태그가 여러 개일 때"><select value={mine.priority} onChange={(e) => void saveWeapon(mine.weapon, Number(e.target.value) as TagWeapon["priority"])}><option value={1}>이 태그 무기를 먼저 써요</option><option value={0}>보통</option><option value={-1}>다른 태그 무기에 양보해요</option></select></Field>}
+                <p className="ak-hint">이 태그 선수 {wrestlers.length}장 중 {using}장이 이 무기를 쓰고 있어요.{wrestlers.length > using ? " 나머지는 카드 그림에 맞춰 이미 정해진 무기를 써요. 바꾸려면 카드 화면에서 골라 주세요." : ""}</p>
+              </Panel>;
+            })()}
             <Panel title="카드에 붙이기 · 떼기" hint="카드를 하나씩 눌러 바로 붙이거나 떼요. 여러 장은 체크한 뒤 아래 버튼을 누르세요.">
               <div className="ak-row-actions">
                 <input className="ak-search" style={{ flex: 1, minWidth: 160 }} placeholder="카드 이름·태그 찾기 (여러 단어 가능)" value={cardSearch} onChange={(e) => setCardSearch(e.target.value)} />

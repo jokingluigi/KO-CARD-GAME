@@ -2,7 +2,8 @@ import { Router, type IRouter } from "express";
 import { and, asc, eq, inArray, sql } from "drizzle-orm";
 import { cardsTable, cardTagsTable, db } from "@workspace/db";
 import { getAuthenticatedUser } from "../lib/auth";
-import { availableCardTags, cardTagLabels } from "../lib/card-tag-catalog";
+import { availableCardTags, cardTagLabels, cardTagWeapons } from "../lib/card-tag-catalog";
+import { isAttackWeapon, isWeaponPriority } from "@workspace/game-engine/attack-weapon";
 const router: IRouter = Router();
 router.use(async (request, response, next) => {
   try {
@@ -26,7 +27,7 @@ function tagName(value: unknown): string | null {
 }
 router.get("/", async (_request, response, next) => {
   try {
-    const [tags, cards, labels] = await Promise.all([
+    const [tags, cards, labels, weapons] = await Promise.all([
       availableCardTags(),
       db
         .select({
@@ -40,15 +41,19 @@ router.get("/", async (_request, response, next) => {
           attack: cardsTable.attack,
           health: cardsTable.health,
           imageUrl: cardsTable.imageUrl,
+          keywords: cardsTable.keywords,
+          attackWeapon: cardsTable.attackWeapon,
         })
         .from(cardsTable)
         .where(inArray(cardsTable.cardType, ["WRESTLER", "TECHNIQUE"]))
         .orderBy(asc(cardsTable.name)),
       cardTagLabels(),
+      cardTagWeapons(),
     ]);
     response.json({
       tags,
       labels,
+      weapons,
       cards: cards.map((card) => ({
         ...card,
         tags: [...new Set(card.tags.map((tag) => tag.trim()).filter(Boolean))],
@@ -171,6 +176,34 @@ router.patch("/:name", async (request, response, next) => {
       return;
     }
     response.json(result);
+  } catch (error) {
+    next(error);
+  }
+});
+/** 이 태그가 붙은 카드의 기본 공격 무기(연출 전용). 카드 내용은 바꾸지 않는다. */
+router.patch("/:name/weapon", async (request, response, next) => {
+  try {
+    const name = tagName(request.params.name);
+    const weapon = request.body?.weapon ?? null;
+    const priority = request.body?.priority ?? 0;
+    if (
+      !name ||
+      (weapon !== null && !isAttackWeapon(weapon)) ||
+      !isWeaponPriority(priority)
+    ) {
+      response.status(400).json({ message: "무기 종류를 확인해 주세요." });
+      return;
+    }
+    if (!(await availableCardTags()).includes(name)) {
+      response.status(404).json({ message: "태그를 찾을 수 없습니다." });
+      return;
+    }
+    const values = { attackWeapon: weapon, weaponPriority: weapon ? priority : 0 };
+    await db
+      .insert(cardTagsTable)
+      .values({ name, ...values })
+      .onConflictDoUpdate({ target: cardTagsTable.name, set: values });
+    response.json({ name, weapon, priority: values.weaponPriority });
   } catch (error) {
     next(error);
   }

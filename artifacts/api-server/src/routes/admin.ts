@@ -1,3 +1,4 @@
+import { isAttackWeapon, type AttackWeapon } from "@workspace/game-engine/attack-weapon";
 import {validChampionSwapLine} from '@workspace/game-engine';
 import {cardPlayConditionFromText} from '@workspace/game-engine/card-play-condition';
 import {removeObserverImage} from '../lib/observer-media';
@@ -167,6 +168,8 @@ type CardInput = {
   entranceAudioUploadToken: string | null;
   summonLine: string | null;
   retireLine: string | null; destroyLine: string | null;
+  /** 보내지 않으면 저장된 값을 그대로 둔다 */
+  attackWeapon?: AttackWeapon | null;
 };
 
 type ChampionInput = {
@@ -771,6 +774,7 @@ export function parseCardInput(value: unknown): CardInput | null {
 
   if (
     (input.lore !== undefined && (typeof input.lore !== "string" || input.lore.length > 5000)) ||
+    (input.attackWeapon !== undefined && input.attackWeapon !== null && !isAttackWeapon(input.attackWeapon)) ||
     !name ||
     name.length > 120 ||
     !CARD_TYPES.includes(input.cardType as (typeof CARD_TYPES)[number]) ||
@@ -839,6 +843,7 @@ export function parseCardInput(value: unknown): CardInput | null {
     entranceAudioUploadToken,
     summonLine: summonLine || null,
     ...exitLines,
+    ...(input.attackWeapon !== undefined ? { attackWeapon: input.attackWeapon as AttackWeapon | null } : {}),
   };
 }
 

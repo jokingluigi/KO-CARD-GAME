@@ -77,6 +77,7 @@ export type PublishedCardRecord = {
   summonLine?: string | null;
   retireLine?: string | null;
   destroyLine?: string | null;
+  attackWeapon?: string | null;
 };
 
 function amount(config: Record<string, unknown>): number {
@@ -416,6 +417,7 @@ export function cardRecordToDefinitionFromText(card: PublishedCardRecord): CardD
        entranceAudioEnabled: card.entranceAudioEnabled,
        summonLine: card.summonLine ?? null,
        retireLine: card.retireLine ?? null, destroyLine: card.destroyLine ?? null,
+      ...(card.attackWeapon ? { attackWeapon: card.attackWeapon } : {}),
       isToken: card.isToken || card.rarity === 'TOKEN',
       isChampionToken: card.isChampionToken,
       ...(card.effectConfig.questExclusive === true ? { questExclusive: true } : {}),

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { breakStyleOf, namedStrikes, noteStrike, strikeFlight, strikeFrames, strikeKindOf, strikeMotionOf, strikeOn, type StrikeKind } from './strike-model';
+import { breakStyleOf, defaultTagWeapon, namedStrikes, setTagWeapons, strikeChoice, noteStrike, strikeFlight, strikeFrames, strikeKindOf, strikeMotionOf, strikeOn, type StrikeKind } from './strike-model';
 
 test('cards strike with the weapon their art holds', () => {
   assert.equal(strikeKindOf({ name: '베테랑 모험가' }), 'great');
@@ -11,11 +11,36 @@ test('cards strike with the weapon their art holds', () => {
   assert.equal(strikeKindOf({ name: '네브라, 어둠의 천사' }), 'feather');
   assert.ok(!namedStrikes().some((n) => n.startsWith(' ') || n === '지식의 천사'));
 });
-test('unknown cards fall back: base name, then tag, then fists', () => {
+test('new cards need no code: base name, tag, word in the name, keyword, then bare hands', () => {
   assert.equal(strikeKindOf({ name: '화염술사(각성)' }), 'fire');
   assert.equal(strikeKindOf({ name: '새 병사', tags: ['솔져'] }), 'gun');
-  assert.equal(strikeKindOf({ name: '처음 보는 카드', tags: [] }), 'fist');
+  assert.deepEqual(strikeChoice({ name: '그림자 암살자', tags: [] }), { kind: 'dagger', from: 'word', hint: '암살' });
+  assert.equal(strikeKindOf({ name: '얼음 궁전의 여왕' }), 'ice');
+  assert.equal(strikeKindOf({ name: '택배기사' }), 'coin');
+  assert.deepEqual(strikeChoice({ name: '밤손님', keywords: ['RUSH', 'LIFESTEAL'] }), { kind: 'blood', from: 'keyword', hint: '흡혈' });
+  assert.deepEqual(strikeChoice({ name: '뭔가 큰 것', attack: 7 }), { kind: 'smash', from: 'body' });
+  const plain = strikeChoice({ name: '처음 보는 것', tags: [], attack: 2 });
+  assert.ok(plain.from === 'body' && ['fist', 'kick'].includes(plain.kind));
+  assert.deepEqual(strikeChoice({ name: '처음 보는 것', tags: [], attack: 2 }), plain, '같은 카드는 늘 같은 무기');
   assert.equal(strikeKindOf(undefined), 'fist');
+});
+test('the weapon picked in the admin screen wins over everything and survives a rename', () => {
+  assert.deepEqual(strikeChoice({ name: '화염술사', tags: ['솔져'], attackWeapon: 'ice' }), { kind: 'ice', from: 'chosen' });
+  assert.equal(strikeKindOf({ name: '이름을 바꾼 화염술사', attackWeapon: 'fire' }), 'fire');
+  assert.equal(strikeKindOf({ name: '화염술사', attackWeapon: '없는무기' }), 'fire', '모르는 값은 무시한다');
+});
+test('tag weapons from the admin screen: priority, then chosen tags, then tag order; named cards keep theirs', () => {
+  setTagWeapons({ 닌자단: { weapon: 'dagger', priority: 0 }, 해적단: { weapon: 'water', priority: 1 }, 솔져: { weapon: 'cannon', priority: 0 }, 나중: { weapon: 'star', priority: -1 }, 이상함: { weapon: 'x', priority: 0 } });
+  try {
+    assert.equal(strikeKindOf({ name: '새얼굴', tags: ['닌자단'] }), 'dagger');
+    assert.equal(strikeKindOf({ name: '새얼굴', tags: ['닌자단', '해적단'] }), 'water');
+    assert.equal(strikeKindOf({ name: '새얼굴', tags: ['솔져'] }), 'cannon', '관리자가 정하면 처음 값 대신 쓴다');
+    assert.equal(strikeKindOf({ name: '새얼굴', tags: ['기계', '닌자단'] }), 'dagger', '관리자가 정한 태그가 먼저');
+    assert.equal(strikeKindOf({ name: '새얼굴', tags: ['나중', '기계'] }), 'gear');
+    assert.equal(strikeKindOf({ name: '용병', tags: ['해적단'] }), 'gun', '이미 무기가 정해진 카드는 태그를 붙여도 그대로');
+    assert.equal(strikeKindOf({ name: '새얼굴2', tags: ['이상함'], attack: 9 }), 'smash');
+  } finally { setTagWeapons({}); }
+  assert.equal(defaultTagWeapon('솔져'), 'gun'); assert.equal(defaultTagWeapon('toString'), null);
 });
 test('every motion keeps the shared clock: ordered offsets, starts and ends at home', () => {
   const t = { duration: 680, impact: 325, release: 410 };

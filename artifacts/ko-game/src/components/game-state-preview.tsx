@@ -87,6 +87,7 @@ import { matchTurnNumber } from '@workspace/game-engine/rules';
 import { EntranceVolumeControl, SfxVolumeControl } from './sfx-volume-control';
 import { CardRenderer } from './card-renderer';
 import { CardArtwork } from './card-artwork';
+import { useTagLabels } from '../lib/tag-labels';
 import {
   getCardDefinition as defaultCardDefinition,
   getLegalActions,
@@ -634,6 +635,8 @@ export function GameStatePreview({
       }
     }
   },[state]);
+  // 태그 이름·태그별 기본 무기를 받아 둔다
+  useTagLabels();
   // 반격 데미지 숫자는 비어 있는 칸이 아니라 '지금 상대 앞에 가 있는' 공격 카드 위에 띄운다
   const counterSpots = React.useRef(new Map<string, { dx: number; dy: number }>());
   const placedCue = (cue: (typeof presentationQueue)[number]) => {

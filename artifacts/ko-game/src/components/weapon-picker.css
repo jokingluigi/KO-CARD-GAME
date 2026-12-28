@@ -1,0 +1,20 @@
+/* 관리자: 공격 무기 고르기 */
+.kwp{display:flex;flex-direction:column;gap:10px;min-width:0}
+.kwp-now{display:flex;align-items:center;gap:12px;padding:10px;border:1px solid #2f343c;border-radius:10px;background:#0a0c0f}
+.kwp-now>div{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.kwp-now b{display:flex;flex-wrap:wrap;align-items:center;gap:7px;font-size:15px;font-weight:900;color:#ece9e2}
+.kwp-now i{font-style:normal;font-size:11px;font-weight:800;padding:2px 7px;border-radius:999px;color:#f3e6c2;background:#221c0e;border:1px solid #6d5827}
+.kwp-now i[data-auto]{color:#aeb4bd;background:#11151a;border-color:#333944}
+.kwp-now small{font-size:12px;line-height:1.45;color:#9aa1aa;word-break:keep-all}
+.kwp-now>button,.kwp-auto{min-height:44px;padding:0 14px;border-radius:8px;border:1px solid #6d5827;background:#221c0e;color:#f3e6c2;font-size:13px;font-weight:900;flex:none}
+.kwp-shot{display:block;width:100%;aspect-ratio:1;border-radius:7px;background-color:#0c1210;background-size:1000% 500%;box-shadow:inset 0 0 0 1px #2f343c}
+.kwp-shot[data-size=big]{width:56px;flex:none}
+.kwp-none{display:grid;place-items:center;color:#59606a;font-weight:900;font-size:22px}
+.kwp-list{display:flex;flex-direction:column;gap:12px;max-height:min(62vh,560px);overflow-y:auto;overscroll-behavior:contain;padding:12px;border:1px solid #2f343c;border-radius:10px;background:#0d1014}
+.kwp-auto{width:100%}
+.kwp-auto[aria-pressed=false]{border-color:#333944;background:#11151a;color:#aeb4bd}
+.kwp-list h4{margin:0 0 6px;font-size:12px;font-weight:900;color:#c8a865}
+.kwp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:8px}
+.kwp-grid button{display:flex;flex-direction:column;gap:5px;align-items:center;padding:5px 5px 7px;border-radius:9px;border:1px solid transparent;background:#11151a;color:#c9ced5;font-size:12px;font-weight:800;line-height:1.2;text-align:center;word-break:keep-all}
+.kwp-grid button[aria-pressed=true]{border-color:#e3b341;background:#221c0e;color:#f3e6c2}
+@media (hover:hover){.kwp-grid button:hover{border-color:#6d5827}}

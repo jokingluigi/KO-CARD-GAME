@@ -11,6 +11,9 @@ import { cardRecordToDefinition, type PublishedCardRecord } from "../game/cards/
 import { allowedCardRarities, CARD_RARITY_LABELS, isTokenCard } from "../game/cards/types";
 import { useTagLabels } from "../lib/tag-labels";
 import "./admin-card-studio.css";
+import { strikeChoice } from "./strike-model";
+import { WeaponPicker, weaponReason } from "./weapon-picker";
+import { isAttackWeapon } from "@workspace/game-engine/attack-weapon";
 import { autoFixedText, SpellingHelper, useSpellingAuto } from "./spelling-helper";
 import { checkCardText } from "@/lib/card-text-spelling";
 import { saveAdminCardImage } from "@/lib/admin-card-image-save";
@@ -183,6 +186,13 @@ export function AdminCardStudio({ onUnauthorized, advancedEditor, onTestGame }: 
       timer.current = window.setTimeout(() => { timer.current = null; pending.current = null; check(next); }, delay);
       return next;
     });
+  }
+
+  /** 이름으로 무기가 정해져 있던 카드는, 이름을 바꿔도 쓰던 무기가 그대로 남게 함께 적어 둔다. */
+  function rename(name: string, delay?: number) {
+    const before = saved.current, was = before ? strikeChoice(before) : null;
+    const keep = draft && !draft.attackWeapon && was?.from === "name" && strikeChoice({ ...draft, name }).kind !== was.kind;
+    change({ name, ...(keep ? { attackWeapon: was.kind } : {}) }, delay);
   }
 
   async function decide(mode: "follow" | "keep") {
@@ -461,9 +471,9 @@ export function AdminCardStudio({ onUnauthorized, advancedEditor, onTestGame }: 
             </div>
 
             <div className="kst-fields">
-              <label className="kst-field"><span>이름</span><input value={draft.name} onChange={(e) => change({ name: e.target.value })} /></label>
+              <label className="kst-field"><span>이름</span><input value={draft.name} onChange={(e) => rename(e.target.value)} /></label>
               {/* 2026-12-12: 이름·카드 소개도 맞춤법 검사(대표님 요청). 이름은 다른 카드 글이 부르는 이름이라 자동으로 바꾸지 않고 제안만 한다. */}
-              {checkCardText(draft.name, spellNames, "name").length > 0 && <SpellingHelper kind="name" title="이름 맞춤법" text={draft.name} names={spellNames} onApply={(name) => change({ name }, 300)}
+              {checkCardText(draft.name, spellNames, "name").length > 0 && <SpellingHelper kind="name" title="이름 맞춤법" text={draft.name} names={spellNames} onApply={(name) => rename(name, 300)}
                 note="이름을 바꾸면, 이 이름을 적어 둔 다른 카드·챔피언 글도 함께 고쳐 주세요(그 글이 이 카드를 찾지 못할 수 있어요)." />}
               <div className="kst-row">
                 <label className="kst-field"><span>종류</span><select value={draft.cardType} onChange={(e) => change({ cardType: e.target.value as CardRow["cardType"] }, 0)}><option value="WRESTLER">선수</option><option value="TECHNIQUE">기술</option></select></label>
@@ -537,6 +547,15 @@ export function AdminCardStudio({ onUnauthorized, advancedEditor, onTestGame }: 
               <div className="kst-field"><span>태그</span>
                 <div className="kst-chips">{Object.entries(tagLabels).map(([id, label]) => { const on = (draft.tags ?? []).some((t) => t === id || t === label); return <button key={id} type="button" aria-pressed={on} onClick={() => change({ tags: on ? (draft.tags ?? []).filter((t) => t !== id && t !== label) : [...(draft.tags ?? []), id] }, 300)}>{label}</button>; })}</div>
               </div>
+
+              {draft.cardType === "WRESTLER" && (() => {
+                const auto = strikeChoice({ ...draft, attackWeapon: null });
+                return <div className="kst-field"><span>공격 무기 (공격할 때 나오는 이펙트)</span>
+                  <WeaponPicker value={isAttackWeapon(draft.attackWeapon) ? draft.attackWeapon : null} auto={auto.kind} pickedNote="이름이나 태그를 바꿔도 이 무기를 계속 써요" autoReason={weaponReason(auto, (tag) => tagLabels[tag] ?? tag)}
+                    onChange={(attackWeapon) => change({ attackWeapon }, 200)} />
+                  <small className="kst-note">보이는 모습만 바뀌어요. 공격력과 효과는 그대로예요. 카드 고유 이펙트가 있는 레전더리는 등장 연출은 그대로이고 공격 모습만 바뀌어요.</small>
+                </div>;
+              })()}
 
               <label className="kst-field"><span>카드 소개 (선택)</span><textarea rows={3} value={String(draft.lore ?? "")} onChange={(e) => { setLoreUndo(null); change({ lore: e.target.value } as Partial<CardRow>, 1100); }} onBlur={() => {
                 if (!spellAuto) return;

@@ -8,7 +8,8 @@
     "./rules": "./src/rules.ts",
     "./online-action": "./src/online-action.ts",
     "./online-catalog": "./src/online-catalog.ts",
-    "./card-play-condition": "./src/card-play-condition.ts"
+    "./card-play-condition": "./src/card-play-condition.ts",
+    "./attack-weapon": "./src/attack-weapon.ts"
   },
   "dependencies": {
     "@workspace/effect-registry": "workspace:*"

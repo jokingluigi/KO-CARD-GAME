@@ -1,7 +1,7 @@
 import {observerRouter,adminObserverRouter} from './observer';
 import {adminBattlefieldsRouter,battlefieldPoolRouter} from './admin-battlefields';
 import { adminBossesRouter, bossesRouter } from "./bosses";
-import {cardTagLabels} from "../lib/card-tag-catalog";
+import {cardTagLabels,cardTagWeapons} from "../lib/card-tag-catalog";
 import claimAllRewardsRouter from "./claim-all-rewards";
 import tutorialRouter from "./tutorial";
 import playerJournalRouter from './player-journal';
@@ -67,7 +67,7 @@ router.use("/admin/battle-sprites", adminBattleSpritesRouter);
 router.use(cosmeticsRouter);
 router.use("/admin/usage-statistics", adminUsageStatisticsRouter);
 router.use("/admin/server-keepalive", adminRenderKeepaliveRouter);
-router.get('/card-tags',async (_request,response,next)=>{try{response.setHeader('Cache-Control','no-store');response.json({labels:await cardTagLabels()});}catch(error){next(error);}});
+router.get('/card-tags',async (_request,response,next)=>{try{response.setHeader('Cache-Control','no-store');const [labels,weapons]=await Promise.all([cardTagLabels(),cardTagWeapons()]);response.json({labels,weapons});}catch(error){next(error);}});
 router.use("/admin/tags", adminTagsRouter);
 router.use("/admin/home-menu",adminHomeMenuRouter);
 router.use("/observer",observerRouter);

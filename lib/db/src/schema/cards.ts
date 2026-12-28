@@ -48,6 +48,8 @@ export const cardsTable = pgTable("cards", {
   summonLine: text("summon_line"),
   retireLine: text("retire_line"),
   destroyLine: text("destroy_line"),
+  /** 공격 무기(연출 전용). null = 자동 */
+  attackWeapon: text("attack_weapon"),
   status: text("status").notNull().default("DRAFT"),
   version: integer("version").notNull().default(1),
   createdAt: timestamp("created_at", { withTimezone: true })
