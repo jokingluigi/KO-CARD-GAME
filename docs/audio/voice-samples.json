@@ -1,0 +1,106 @@
+[
+ {
+  "id": "belmort",
+  "text": "이 끔찍한 세상에... 아름다운 끝을...",
+  "voice": "A mature woman, a demon queen. Low, velvety, weary contralto voice. Speaks very slowly and softly with cold elegance and deep melancholy, breathy, solemn, like whispering a curse at a funeral. Ominous and regal. Native Korean voice actor performing a video game character line, studio quality, no background music.",
+  "n": 3
+ },
+ {
+  "id": "belmort-m",
+  "text": "이 끔찍한 세상에... 아름다운 끝을...",
+  "voice": "A mature man, a demon king. Deep, velvety, weary bass voice. Speaks very slowly and softly with cold elegance and deep melancholy, breathy, solemn. Ominous and regal. Native Korean voice actor performing a video game character line, studio quality, no background music.",
+  "n": 3
+ },
+ {
+  "id": "lion",
+  "text": "모두들! 마지막으로 내게 힘을 줘!",
+  "voice": "A young adult male anime hero in his early twenties. Bright, powerful tenor, shouting at the top of his lungs with burning determination and desperate hope, heroic battle cry, slightly hoarse at the peak. Native Korean voice actor performing a video game character line, studio quality, no background music.",
+  "n": 3
+ },
+ {
+  "id": "macaron",
+  "text": "내 구역을 침범했다는 건... 각오했겠지?",
+  "voice": "A middle-aged male mafia boss in his fifties. Very deep, gravelly, thick chest voice. Speaks slowly and quietly with heavy menace and absolute confidence, a long pause before the threat. Native Korean voice actor performing a video game character line, studio quality, no background music.",
+  "n": 3
+ },
+ {
+  "id": "nebra",
+  "text": "히히히... 내 장난감이 필요하긴 했다구...",
+  "voice": "A creepy young girl spirit, high thin whispery voice, giggling madly, playful but unhinged and sinister, sing-song tone, starts with a chilling giggle. Native Korean voice actor performing a video game character line, studio quality, no background music.",
+  "n": 3
+ },
+ {
+  "id": "starkiller",
+  "text": "왜 그러죠? 주마등이... 스쳐 지나가는지요?",
+  "voice": "A male assassin in his thirties. Smooth, soft, low voice, unnervingly polite, almost whispering right next to the ear, slow, with a cruel smile, like a serial killer savoring the moment. Native Korean voice actor performing a video game character line, studio quality, no background music.",
+  "n": 3
+ },
+ {
+  "id": "sky",
+  "text": "다가오지 않는 게... 좋음.",
+  "voice": "A brooding muscular young man. Low, flat, husky, monotone voice, extremely taciturn and cold, speaks curtly with a quiet threat. Native Korean voice actor performing a video game character line, studio quality, no background music.",
+  "n": 3
+ },
+ {
+  "id": "briganda",
+  "text": "다 내 거얏!",
+  "voice": "A bold woman bandit queen around thirty. Husky, loud, greedy and gleeful, laughing arrogantly while shouting, strong and rough. Native Korean voice actor performing a video game character line, studio quality, no background music.",
+  "n": 3
+ },
+ {
+  "id": "wimari",
+  "text": "헤헤, 걱정 마요! 치료도 하고, 마시기도 하고, 다 할 수 있으니까아.",
+  "voice": "A cheerful tipsy young woman, a drunk nun healer. Sweet warm voice, slurred and giggly, stretching the ends of words, happily drunk and friendly. Native Korean voice actor performing a video game character line, studio quality, no background music.",
+  "n": 3
+ },
+ {
+  "id": "luna",
+  "text": "나를? 네놈들이? 하하... 하하하하하하!",
+  "voice": "An arrogant female robot empress. Cold, powerful, resonant voice, first incredulous and mocking, then bursting into loud maniacal villain laughter that grows bigger and bigger. Native Korean voice actor performing a video game character line, studio quality, no background music.",
+  "n": 3
+ },
+ {
+  "id": "natomato",
+  "text": "두려워하지 마! 내가 여기 있으니까!",
+  "voice": "A booming male superhero wrestler in his forties. Huge, bright, warm baritone, extremely confident and reassuring, theatrical superhero announcement, shouting proudly with a smile. Native Korean voice actor performing a video game character line, studio quality, no background music.",
+  "n": 3
+ },
+ {
+  "id": "purplein",
+  "text": "두려워하지 마십시오. 고통은... 그대를 해치러 온 것이 아닙니다.",
+  "voice": "A male cult leader in his forties. Calm, gentle, hypnotic deep voice, slow preaching tone, unsettlingly kind, serene and reverent, like delivering a dark sermon. Native Korean voice actor performing a video game character line, studio quality, no background music.",
+  "n": 3
+ },
+ {
+  "id": "liv",
+  "text": "난 지금 바빠! 아직 천칠백팔십육 페이지밖에 못 읽었다구!",
+  "voice": "A grumpy little boy bookworm, childlike high voice, annoyed and hurried, pouting, talking fast. Native Korean voice actor performing a video game character line, studio quality, no background music.",
+  "n": 3
+ },
+ {
+  "id": "joking",
+  "text": "모르는 게 약이야!",
+  "voice": "A flamboyant sly male trickster magician in his thirties. Nasal, theatrical, exaggerated showman voice, mocking and playful, smirking, with a rising teasing intonation. Native Korean voice actor performing a video game character line, studio quality, no background music.",
+  "n": 3
+ },
+ {
+  "id": "wolf",
+  "text": "크르르... 더는 못 참아!",
+  "voice": "A female werewolf losing control. Starts with a low animal growl, then a hoarse, savage, enraged scream, raspy and monstrous. Native Korean voice actor performing a video game character line, studio quality, no background music.",
+  "n": 3
+ },
+ {
+  "id": "briganda2",
+  "text": "다 내 거야!!",
+  "voice": "A bold bandit queen around thirty, husky strong female voice. Greedy and gleeful, shouting triumphantly with an arrogant laugh in her voice, clear pronunciation. Native Korean voice actor performing a video game character line, studio quality, no background music.",
+  "n": 5,
+  "seed": 31
+ },
+ {
+  "id": "wolf2",
+  "text": "크르르르... 더는 못 참아!!",
+  "voice": "A female werewolf losing control. Low hoarse guttural female voice, growling through clenched teeth, then roaring in rage. Clear Korean pronunciation, raspy and monstrous. Native Korean voice actor performing a video game character line, studio quality, no background music.",
+  "n": 5,
+  "seed": 41
+ }
+]

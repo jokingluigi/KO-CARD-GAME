@@ -17,10 +17,36 @@ export type BufferPlayOptions = { level: number; pan?: number; pitch?: number; r
 
 /** 겹쳐 울리는 소리 하나. 멈출 때 '뚝' 끊기지 않게 짧게 줄였다가 끈다. */
 type Voice = { node: AudioScheduledSourceNode; gain: GainNode | null };
-type Bus = { input: GainNode; filter: BiquadFilterNode; master: GainNode; reverb: ConvolverNode | null; reverbSend: GainNode | null };
+type Bus = { input: GainNode; filter: BiquadFilterNode; master: GainNode; reverb: ConvolverNode | null; reverbSend: GainNode | null; end: AudioNode };
 
 /** 예전 8 → 20: 때릴 때마다 앞 소리의 꼬리가 잘려 '퍽'이 가볍게 들리던 문제 */
 const MAX_VOICES = 20;
+
+/**
+ * 겹친 소리를 한 덩어리로 눌러 준다: 컴프레서(맞는 첫 순간은 4ms 살려 보냄) → 부드러운 천장(0.92 를 절대 안 넘음 = 찢어지지 않음).
+ * 오래된 브라우저에 없는 부품은 건너뛴다.
+ */
+export function glueTo(ctx: AudioContext): AudioNode {
+  if (typeof ctx.createDynamicsCompressor !== 'function') return ctx.destination;
+  const comp = ctx.createDynamicsCompressor(), out = ctx.createGain();
+  comp.threshold.value = -4; comp.knee.value = 5; comp.ratio.value = 3; comp.attack.value = 0.004; comp.release.value = 0.11;
+  out.gain.value = 1.08;
+  let end: AudioNode = out;
+  if (typeof ctx.createWaveShaper === 'function') {
+    const roof = ctx.createWaveShaper(), curve = new Float32Array(4097);
+    // 입력 ±2 까지를 받아 0.66 부터 둥글게 눌러 0.92 에 멈춘다(등장 노래와 겹칠 자리를 남긴다)
+    for (let i = 0; i < curve.length; i++) {
+      const x = (i / 2048 - 1) * 2, m = Math.abs(x);
+      curve[i] = Math.sign(x) * (m <= 0.66 ? m : 0.66 + 0.26 * Math.tanh((m - 0.66) / 0.26));
+    }
+    roof.curve = curve;
+    const half = ctx.createGain(); half.gain.value = 0.5;
+    out.connect(half).connect(roof); end = roof;
+  }
+  comp.connect(out);
+  end.connect(ctx.destination);
+  return comp;
+}
 
 export class WebAudioSfx {
   private buffers = new Map<string, AudioBuffer>();
@@ -70,7 +96,8 @@ export class WebAudioSfx {
     filter.frequency.value = 20000;
     filter.Q.value = 0.7;
     const master = ctx.createGain();
-    input.connect(filter).connect(master).connect(this.glue(ctx));
+    const end = glueTo(ctx);
+    input.connect(filter).connect(master).connect(end);
     let reverb: ConvolverNode | null = null;
     let reverbSend: GainNode | null = null;
     try {
@@ -80,35 +107,9 @@ export class WebAudioSfx {
       reverbSend.gain.value = 1;
       reverbSend.connect(reverb).connect(master);
     } catch { reverb = null; reverbSend = null; }
-    this.bus = { input, filter, master, reverb, reverbSend };
+    this.bus = { input, filter, master, reverb, reverbSend, end };
     this.busContext = ctx;
     return this.bus;
-  }
-
-  /**
-   * 겹친 소리를 한 덩어리로 눌러 준다: 컴프레서(맞는 첫 순간은 4ms 살려 보냄) → 부드러운 천장(0.92 를 절대 안 넘음 = 찢어지지 않음).
-   * 오래된 브라우저에 없는 부품은 건너뛴다.
-   */
-  private glue(ctx: AudioContext): AudioNode {
-    if (typeof ctx.createDynamicsCompressor !== 'function') return ctx.destination;
-    const comp = ctx.createDynamicsCompressor(), out = ctx.createGain();
-    comp.threshold.value = -4; comp.knee.value = 5; comp.ratio.value = 3; comp.attack.value = 0.004; comp.release.value = 0.11;
-    out.gain.value = 1.08;
-    let end: AudioNode = out;
-    if (typeof ctx.createWaveShaper === 'function') {
-      const roof = ctx.createWaveShaper(), curve = new Float32Array(4097);
-      // 입력 ±2 까지를 받아 0.66 부터 둥글게 눌러 0.92 에 멈춘다(등장 노래와 겹칠 자리를 남긴다)
-      for (let i = 0; i < curve.length; i++) {
-        const x = (i / 2048 - 1) * 2, m = Math.abs(x);
-        curve[i] = Math.sign(x) * (m <= 0.66 ? m : 0.66 + 0.26 * Math.tanh((m - 0.66) / 0.26));
-      }
-      roof.curve = curve;
-      const half = ctx.createGain(); half.gain.value = 0.5;
-      out.connect(half).connect(roof); end = roof;
-    }
-    comp.connect(out);
-    end.connect(ctx.destination);
-    return comp;
   }
 
   /** 넓은 경기장 같은 짧은 울림. 소음을 점점 줄여 만든다. */
@@ -166,6 +167,9 @@ export class WebAudioSfx {
     this.leads.set(buffer, seconds);
     return seconds;
   }
+
+  /** 다른 곳(피니셔 화면 연출)에서 만든 소리도 같은 '눌러 주는 줄'로 모으는 입구 */
+  output(): AudioNode | null { const ctx = this.context(); return ctx ? this.ensureBus(ctx).end : null; }
 
   has(url: string) { return this.buffers.has(url); }
 

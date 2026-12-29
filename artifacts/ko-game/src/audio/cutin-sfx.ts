@@ -7,34 +7,15 @@ import { readStoredSfxVolume } from "./audio-settings";
 import { audioManager } from "./audio-manager";
 import { externalSound } from "./external-assets";
 
-let context: AudioContext | null = null;
+/** 다른 효과음과 같은 소리 줄을 쓴다(따로 쓰면 겹칠 때 찢어진다). */
 function ctx() {
-  if (typeof window === "undefined") return null;
-  if (!context) {
-    const Ctor = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-    if (!Ctor) return null;
-    context = new Ctor();
-  }
-  if (context.state === "suspended") void context.resume().catch(() => {});
-  return context;
+  return typeof window === "undefined" ? null : audioManager.sharedOutput()?.context ?? null;
 }
 const level = () => Math.max(0, Math.min(1, readStoredSfxVolume() / 100));
 
 /** 모든 컷인 소리가 지나가는 출구: 크게 때려도 찢어지지 않게 눌러 준다. */
-let bus: AudioNode | null = null;
-function out(audio: AudioContext) {
-  if (bus && bus.context === audio) return bus;
-  const comp = audio.createDynamicsCompressor();
-  comp.threshold.value = -6;
-  comp.knee.value = 8;
-  comp.ratio.value = 4;
-  comp.attack.value = 0.002;
-  comp.release.value = 0.25;
-  const makeup = audio.createGain();
-  makeup.gain.value = 1.0;
-  comp.connect(makeup).connect(audio.destination);
-  bus = comp;
-  return bus;
+function out(audio: AudioContext): AudioNode {
+  return audioManager.sharedOutput()?.node ?? audio.destination;
 }
 
 /** 게임에 있는 효과음 파일을 미리 받아 두고, 정확한 시각에 겹쳐 튼다. */

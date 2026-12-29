@@ -391,6 +391,15 @@ class AudioManager {
     };
   }
 
+  /**
+   * 피니셔 화면 연출 소리도 같은 줄로 모은다. 예전엔 줄이 둘이라 각각은 괜찮아도 합치면 천장을 1.7배 넘어 찢어졌다(2026-12-29).
+   */
+  sharedOutput(): { context: AudioContext; node: AudioNode } | null {
+    this.ensureSpatial();
+    const node = this.spatial && this.fxBank.output();
+    return this.spatial && node ? { context: this.spatial, node } : null;
+  }
+
   private sfxLevel(level: number) { return safeVolume(level * this.sfxVolume / 100); }
 
   /** 큰 타격 직후 귀가 멍해졌다 돌아오는 느낌: 효과음은 먹먹하게, 배경음악은 푹 꺼졌다 차오른다. */
