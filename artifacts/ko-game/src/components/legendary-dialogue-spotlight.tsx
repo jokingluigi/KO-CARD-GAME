@@ -18,15 +18,18 @@ export function LegendaryDialogueSpotlight({
   definition,
   cosmetics,
   selfId,
+  durationMs = 0,
   onComplete,
 }: {
   speech: WrestlerSpeech;
   definition: CardDefinition;
   cosmetics: MatchCosmetics;
   selfId: string;
+  /** 목소리가 더 길면 그만큼 오래 보여 준다 */
+  durationMs?: number;
   onComplete: () => void;
 }) {
-  const duration = legendaryDialogueDuration(speech.text);
+  const duration = Math.max(durationMs, legendaryDialogueDuration(speech.text));
   const own = speech.playerId === selfId;
   const root = useRef<HTMLDivElement>(null),
     done = useRef(onComplete);

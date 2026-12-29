@@ -1,3 +1,4 @@
+import { noteVoiceMoment } from '../audio/voice-moments';
 import {createPortal} from 'react-dom';
 import { hitHaptic } from "@/lib/haptics";
 import {combatContact} from './combat-contact';
@@ -98,6 +99,9 @@ export function AttackAnimation({
   } as CSSProperties;
 
   useEffect(() => {
+    // 쓰러지는 카드의 대사 목소리는 맞는 순간에 나온다(맞기도 전에 비명이 나오지 않게)
+    noteVoiceMoment(animation.attacker.instanceId,impactDelay);
+    if(animation.targetKind==='CARD')noteVoiceMoment(animation.target?.instanceId,impactDelay);
 
     impactedRef.current = false;
     completedRef.current = false;

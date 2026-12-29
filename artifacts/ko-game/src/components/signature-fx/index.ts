@@ -12,6 +12,7 @@ import { warmSignatureGpu } from './gpu';
 import { finisherBooms, FINISHERS } from './finishers';
 import { startFinisherPrelude, startPrelude, PRELUDE_SHEETS } from './preludes2';
 import { preloadSheets, setShelter, type SheetKey } from './vfx';
+import { noteVoiceMoment } from '../../audio/voice-moments';
 import './signature-fx.css';
 
 export { isTriggerEvent, signatureCovered } from './gate';
@@ -151,6 +152,8 @@ export function startSignature(options: {
     // 착지하면 날아온 카드 층이 곧 투명해진다 → 카드 뒤에 깔았던 어둠·망토를 화면 층으로 옮겨 마저 보인다.
     scene.rescue();
     entrance.land?.({ ...ctx, landing: 0 });
+    // '쿵' 바로 뒤(0.09초)에 말해야 첫 글자가 묻히지 않는다
+    if (entrance.settle) noteVoiceMoment(id, entrance.settle({ ...ctx, landing: 0 }) + 90);
     window.setTimeout(() => { if (!released && !scene.cleared && (!posted || (hitAt ?? 0) > performance.now())) window.addEventListener('pointerdown', skip, true); }, 120);
     if (sourced()) { post(); return; }
     onSignatureEffects(id, () => { if (sourced()) post(); });

@@ -19,6 +19,9 @@ export const MIRRORED_TABLES = [
   "quest_seasons", "quest_platform_settings", "draft_settings",
 ] as const;
 
+/** 새로 생긴 표: 운영에 아직 배포되지 않은 동안에는 사본에 없다. 그때만 빈 표로 본다(다른 표가 빠지면 여전히 멈춘다). */
+export const NEWLY_ADDED_TABLES: ReadonlySet<string> = new Set(["line_voices"]);
+
 export const EXCLUDED_TABLES = [
   // 계정·세션·개인 기록
   "users", "sessions", "password_reset_tokens", "player_journals",

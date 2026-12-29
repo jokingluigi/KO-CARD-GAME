@@ -7,7 +7,7 @@
  */
 import { readFile } from "node:fs/promises";
 import { getTableColumns, sql } from "drizzle-orm";
-import { MIRRORED_TABLES, schemaTables } from "../../artifacts/api-server/src/lib/content-mirror";
+import { MIRRORED_TABLES, NEWLY_ADDED_TABLES, schemaTables } from "../../artifacts/api-server/src/lib/content-mirror";
 
 export type Mirror = { generatedAt: string; revision: string | null; tables: Record<string, Record<string, unknown>[]> };
 type Pg = { exec(sql: string): Promise<unknown>; query(sql: string, params?: unknown[]): Promise<{ rows: any[] }> };
@@ -21,6 +21,7 @@ export function validateMirror(value: unknown): Mirror {
       !mirror.tables || typeof mirror.tables !== "object")
     throw new Error("운영 사본의 시각·버전·표 정보를 확인할 수 없습니다.");
   for (const name of MIRRORED_TABLES) {
+    if (mirror.tables[name] === undefined && NEWLY_ADDED_TABLES.has(name)) mirror.tables[name] = [];
     const rows = mirror.tables[name];
     if (!Array.isArray(rows) || rows.some(row => !row || typeof row !== "object" || Array.isArray(row)))
       throw new Error(`운영 사본에 필요한 표가 없거나 올바르지 않습니다: ${name}`);

@@ -3,7 +3,7 @@ import { FormEvent, useEffect, useRef, useState } from "react";
 import { Link } from "wouter";
 import { CombatSettings } from "@/components/combat-settings";
 import { DesktopWindowSettings } from "@/components/desktop-window-settings";
-import { SfxVolumeControl } from "@/components/sfx-volume-control";
+import { SfxVolumeControl, VoiceVolumeControl } from "@/components/sfx-volume-control";
 import { GamePageHeader } from "@/components/game-page-header";
 import { fetchCurrentUser, clearLocalSession, type AuthUser } from "@/lib/auth-client";
 import { audioManager } from "@/audio/audio-manager";
@@ -139,6 +139,7 @@ export default function Settings() {
               />
             </label>
             <SfxVolumeControl />
+            <VoiceVolumeControl />
           </section>
         )}
         {tab === "account" && (

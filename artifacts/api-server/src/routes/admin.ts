@@ -19,7 +19,7 @@ import { ensureAwakeningCards } from '../lib/awakening-card-service';
 import { createHmac, randomUUID, timingSafeEqual } from "node:crypto";
 import { and, asc, desc, eq, ilike, inArray, or, sql } from "drizzle-orm";
 import {
-  cardsTable,
+  cardsTable, lineVoicesTable,
   cosmeticItemsTable,
   cardFrameDefinitionsTable,
   championsTable,
@@ -546,7 +546,7 @@ async function removeLineVoices(ownerKind: "CARD" | "CHAMPION", ownerId: string)
   const removed = await db.delete(lineVoicesTable)
     .where(and(eq(lineVoicesTable.ownerKind, ownerKind), eq(lineVoicesTable.ownerId, ownerId)))
     .returning({ assetId: lineVoicesTable.audioAssetId });
-  await Promise.all([...new Set(removed.map((row) => row.assetId))].map(removeAudioIfUnreferenced));
+  await Promise.all([...new Set(removed.flatMap((row) => row.assetId ? [row.assetId] : []))].map(removeAudioIfUnreferenced));
 }
 
 const imageCleanupGate=new AssetCleanupGate();

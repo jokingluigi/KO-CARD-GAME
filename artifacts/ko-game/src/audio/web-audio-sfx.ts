@@ -221,7 +221,49 @@ export class WebAudioSfx {
     } catch { return false; }
   }
 
+  private speech: Voice | null = null;
+  /** 받아 둔 목소리의 길이(ms). 아직이면 0 */
+  lengthMs(url: string) { return Math.round((this.buffers.get(url)?.duration ?? 0) * 1000); }
+
+  /**
+   * 대사 목소리 한 줄. 효과음과 다른 길로 튼다: 먹먹해지는 필터를 거치지 않고, 효과음이 많이 겹쳐도 잘리지 않는다.
+   * 말하는 동안 효과음 줄만 살짝 낮춘다. 앞 사람 말은 부드럽게 끊는다. 돌려주는 값 = 길이(ms), 못 틀면 0.
+   */
+  speak(url: string, level: number): number {
+    const ctx = this.context(), buffer = this.buffers.get(url);
+    if (!ctx || ctx.state !== 'running' || !buffer) { void this.load(url); return 0; }
+    try {
+      const bus = this.ensureBus(ctx), source = ctx.createBufferSource(), gain = ctx.createGain();
+      this.hushSpeech(0.12);
+      source.buffer = buffer;
+      gain.gain.value = Math.max(0, Math.min(1.5, level));
+      source.connect(gain).connect(bus.end);
+      const voice: Voice = { node: source, gain }, now = ctx.currentTime, end = now + buffer.duration;
+      source.onended = () => { if (this.speech === voice) this.speech = null; };
+      source.start(now);
+      this.speech = voice;
+      const under = bus.input.gain;
+      under.cancelScheduledValues(now);
+      under.setValueAtTime(under.value, now);
+      under.linearRampToValueAtTime(0.66, now + 0.08);
+      under.setValueAtTime(0.66, Math.max(now + 0.09, end - 0.12));
+      under.linearRampToValueAtTime(1, end + 0.12);
+      return Math.round(buffer.duration * 1000);
+    } catch { return 0; }
+  }
+
+  hushSpeech(seconds = 0.08) {
+    const voice = this.speech, ctx = this.context();
+    this.speech = null;
+    if (!voice) return;
+    this.release(voice, seconds);
+    if (!ctx || !this.bus) return;
+    const under = this.bus.input.gain, now = ctx.currentTime;
+    try { under.cancelScheduledValues(now); under.setValueAtTime(under.value, now); under.linearRampToValueAtTime(1, now + 0.12); } catch { /* 지원 안 하면 생략 */ }
+  }
+
   stopAll() {
+    this.hushSpeech();
     for (const v of this.voices) this.release(v, 0.04);
     this.voices = [];
   }

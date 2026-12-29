@@ -24,12 +24,14 @@ export function WrestlerDialogue({
   definition,
   cosmetics,
   selfId,
+  durationMs,
   onComplete,
 }: {
   speech: WrestlerSpeech;
   definition?: CardDefinition;
   cosmetics: MatchCosmetics;
   selfId: string;
+  durationMs?: number;
   onComplete: () => void;
 }) {
   // A soft pop as a speech bubble appears (once per line, when it is ready to show).
@@ -45,6 +47,7 @@ export function WrestlerDialogue({
         definition={definition}
         cosmetics={cosmetics}
         selfId={selfId}
+        durationMs={durationMs}
         onComplete={onComplete}
       />
     );

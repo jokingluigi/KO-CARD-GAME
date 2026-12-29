@@ -78,6 +78,7 @@ class AudioManager {
   private bgmVolume = 100;
   private sfxVolume = 100;
   private entranceVolume = 100;
+  private voiceVolume = 100;
   private needsAudioUnlock = false;
   private musicContext: MusicContext = "NON_BATTLE";
   private attackAudio: HTMLAudioElement | null = null;
@@ -320,6 +321,51 @@ class AudioManager {
     void audio.play().catch(release);
   }
 
+  /** 대사 목소리를 미리 받아 둔다(내 손패·필드에 있는 카드만). */
+  prepareVoices(urls: readonly string[]) {
+    if (!hasBrowserAudio() || !urls.length) return;
+    this.ensureSpatial();
+    for (const url of urls) void this.fxBank.load(url);
+  }
+
+  /** 목소리 길이(ms). 아직 안 받았으면 0 */
+  voiceMs(url: string) { return this.fxBank.lengthMs(url); }
+
+  private speechTurn = 0;
+  /** 대사 목소리(더빙) 한 줄. 말하는 동안 음악과 효과음을 살짝 낮춘다. 한 번에 한 사람만 말한다. */
+  playVoice(url: string, volume = 100) {
+    if (!hasBrowserAudio() || !url || this.voiceVolume <= 0) return;
+    const level = Math.min(1.5, Math.max(0, volume) / 100) * this.voiceVolume / 100, turn = ++this.speechTurn, revision = this.stopRevision, wanted = Date.now();
+    const speak = () => {
+      const ms = this.fxBank.speak(url, level);
+      if (ms) this.duckForVoice(ms);
+      return ms > 0;
+    };
+    if (speak()) return;
+    if (this.spatial?.state !== 'running') return;
+    // 아직 못 받은 목소리: 받는 즉시 말한다. 너무 늦으면(1.2초) 장면과 어긋나므로 이번에는 넘어간다.
+    void this.fxBank.load(url).then((buffer) => { if (buffer && turn === this.speechTurn && revision === this.stopRevision && Date.now() - wanted < 1200) speak(); });
+  }
+
+  private voiceDuck = 1;
+  private voiceDuckTimer: number | null = null;
+  private duckForVoice(ms: number) {
+    this.duckBgmForImpact(.55, ms);
+    if (this.voiceDuckTimer !== null) window.clearTimeout(this.voiceDuckTimer);
+    this.voiceDuck = .6;
+    this.applyEntranceLevel();
+    this.voiceDuckTimer = window.setTimeout(() => { this.voiceDuckTimer = null; this.voiceDuck = 1; this.applyEntranceLevel(); }, ms);
+  }
+  /** 등장 노래의 지금 알맞은 크기(설정 × 말하는 동안 낮춤) */
+  private entranceLevel(request: AudioRequest) {
+    return safeVolume(request.volume * (request.kind === 'PREVIEW' ? this.sfxVolume : this.entranceVolume) / 100) * (request.kind === 'PREVIEW' ? 1 : this.voiceDuck);
+  }
+  private applyEntranceLevel() {
+    const song = this.current;
+    if (!song || song.request.kind === 'PREVIEW' || song.fadeOutTimerId !== null || song.audio.volume === 0) return;
+    song.audio.volume = this.entranceLevel(song.request);
+  }
+
   /** 등장 노래가 나오는 중에 '쾅'이 겹치면 노래만 0.26초 살짝 낮춘다(둘이 더해져 찢어지던 것 방지). */
   private duckEntranceForImpact() {
     const song = this.current;
@@ -330,7 +376,7 @@ class AudioManager {
     song.audio.volume = before * .55;
     window.setTimeout(() => {
       this.entranceDucked = null;
-      if (this.current === song && song.fadeTimerId === null && song.fadeOutTimerId === null) song.audio.volume = before;
+      if (this.current === song && song.fadeTimerId === null && song.fadeOutTimerId === null) song.audio.volume = this.entranceLevel(song.request);
     }, 260);
   }
   private entranceDucked: HTMLAudioElement | null = null;
@@ -569,8 +615,14 @@ class AudioManager {
   setEntranceVolume(volume: number) {
     this.entranceVolume = Math.min(100, Math.max(0, Number.isFinite(volume) ? volume : 100));
     if (this.current && this.current.request.kind !== 'PREVIEW') {
-      this.current.audio.volume = safeVolume(this.current.request.volume * this.entranceVolume / 100);
+      this.current.audio.volume = this.entranceLevel(this.current.request);
     }
+  }
+
+  /** 캐릭터 목소리(더빙) 크기 */
+  setVoiceVolume(volume: number) {
+    this.voiceVolume = Math.min(100, Math.max(0, Number.isFinite(volume) ? volume : 100));
+    if (this.voiceVolume === 0) this.fxBank.hushSpeech();
   }
 
   /** 배경음악 음소거는 승리·패배 음악(RESULT)에는 적용하지 않는다 (사용자 요청 2026-11-26) */
@@ -881,7 +933,7 @@ class AudioManager {
         current.awaitingUnlock = false;
         window.clearTimeout(current.timeoutId);
         current.timeoutId = window.setTimeout(finish, Math.max(0, durationMs - fadeOutMs));
-        this.startFade(audio, () => safeVolume(request.volume * (request.kind === 'PREVIEW' ? this.sfxVolume : this.entranceVolume) / 100), (timerId) => {
+        this.startFade(audio, () => this.entranceLevel(request), (timerId) => {
           if (this.current === current) current.fadeTimerId = timerId;
         });
       };

@@ -27,7 +27,7 @@ import {
   Router as WouterRouter,
 } from 'wouter';
 import { audioManager } from '@/audio/audio-manager';
-import { readStoredBgmMute, readStoredBgmVolume, readStoredSfxVolume, readStoredEntranceVolume } from '@/audio/audio-settings';
+import { readStoredBgmMute, readStoredBgmVolume, readStoredSfxVolume, readStoredEntranceVolume, readStoredVoiceVolume } from '@/audio/audio-settings';
 import { musicContextForPath, shouldLoadMainBgm } from '@/audio/music-route';
 import { fetchMainContent } from '@/lib/main-content-client';
 import { GamepadNavigation } from '@/components/gamepad-navigation';
@@ -103,6 +103,7 @@ function GlobalAudioBridge() {
     audioManager.setBgmVolume(readStoredBgmVolume());
     audioManager.setSfxVolume(readStoredSfxVolume());
     audioManager.setEntranceVolume(readStoredEntranceVolume());
+    audioManager.setVoiceVolume(readStoredVoiceVolume());
     audioManager.setBgmMuted(readStoredBgmMute());
   }, []);
 

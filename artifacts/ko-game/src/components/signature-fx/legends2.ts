@@ -357,6 +357,7 @@ function make(L: Legend): Signature {
   const pal: Pal = { ...L.pal, style: L.style };
   const st = STYLES[L.style];
   return {
+    settle,
     ...(L.start ? { start: L.start } : {}),
     preShort: Boolean(L.hideUntilLand),
     pre: (ctx) => {

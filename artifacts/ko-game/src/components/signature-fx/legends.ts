@@ -85,6 +85,7 @@ export function knightStage(ctx: SigCtx, ally: Box, hit: number, tint: string) {
 const nebraSettle = (ctx: SigCtx) => T(ctx, 900, 420);
 const NEBRA_SHEETS: SheetKey[] = ['wing-night', 'crest-knight', 'tornado-violet', 'aura-violet', 'ring-violet', 'feather-dark', 'smoke-violet', 'shock-violet', 'burst-violet', 'spark-gold', 'flash-white', 'plume-violet'];
 const nebra: Signature = {
+  settle: nebraSettle,
   pre: (ctx) => hoverAura(ctx, '10,4,18', .64, (u, h, W, box) => {
     wings(u, 'wing-night', h.x, h.y, W * 2.9, { shut: 260, open: 620, hold: 5000 });
     u.spawn({ sheet: 'aura-violet', x: h.x, y: h.y, size: W * 1.5, size1: W * 1.7, life: 6000, alpha: .9, fadeIn: .03, fadeOut: .97, frame: 'life', vrot: .0004, ease: 'linear' });
@@ -206,6 +207,7 @@ export function groundCrack(stage: Stage, cx: number, cy: number, a: number, len
   stage.spawn({ sheet: 'thunder-ember', x: cx + dx * len / 2, y: cy + dy * len / 2, size: w, sy: L / (w * 8), rot: Math.atan2(dy, dx) + Math.PI / 2, life, delay, alpha, fadeIn: .04, fadeOut: .55, ease: 'linear' });
 }
 const karzael: Signature = {
+  settle: karzaelSettle,
   pre: (ctx) => hoverAura(ctx, '22,8,2', .66, (u, h, W, box) => { wings(u, 'wing-ash', h.x, h.y, W * 2.9, { open: 340, hold: 5000 }); return [
     u.emit(ctx.scene.low ? 150 : 80, () => u.spawn({ sheet: 'fire-ember', x: h.x + rand(-.5, .5) * W, y: box.top + box.height * rand(.75, 1), size: W * rand(.45, .6), vy: -rand(.04, .08), rot: -Math.PI / 2 + rand(-.3, .3), life: rand(500, 700), alpha: .85, frame: 'life' })),
     u.emit(ctx.scene.low ? 220 : 120, () => u.spawn({ sheet: 'smoke-char', x: h.x + rand(-.5, .5) * W, y: box.top + box.height * rand(.6, 1), size: W * rand(.5, .7), size1: W * rand(1, 1.3), vy: -rand(.05, .08), rot: rand(0, 6.28), life: rand(900, 1200), alpha: .45, fadeIn: .15, fadeOut: .5, ease: 'linear' })),
@@ -344,6 +346,7 @@ const karzael: Signature = {
 const macaronSettle = (ctx: SigCtx) => T(ctx, 900, 420);
 const MACARON_SHEETS: SheetKey[] = ['smoke-ink', 'smoke-char', 'shock-gold', 'spark-gold', 'star-gold', 'dust-ring', 'flash-white'];
 const macaron: Signature = {
+  settle: macaronSettle,
   pre: (ctx) => hoverAura(ctx, '4,3,2', .66, (u, h, W, box) => [
     u.emit(ctx.scene.low ? 240 : 140, () => u.spawn({
       sheet: 'smoke-ink', x: h.x + rand(-.55, .55) * W, y: box.top + box.height * rand(.75, 1), size: W * rand(.6, .8), size1: W * rand(1.2, 1.5),
@@ -432,6 +435,7 @@ const macaron: Signature = {
 const lunaSettle = (ctx: SigCtx) => T(ctx, 820, 400);
 const LUNA_SHEETS: SheetKey[] = ['ring-steel', 'shock-steel', 'spark-steel', 'thunder-steel', 'smoke-steel', 'flash-white'];
 const luna: Signature = {
+  settle: lunaSettle,
   pre: (ctx) => hoverAura(ctx, '2,8,10', .62, (u, h, W, box) => [
     u.emit(ctx.scene.low ? 520 : 360, () => u.spawn({ sheet: 'ring-steel', x: h.x, y: h.y, size: W * 1.4, size1: W * 2, life: 700, alpha: .6, frame: 'life' })),
     u.emit(ctx.scene.low ? 220 : 120, () => u.spawn({ sheet: 'spark-steel', x: box.left + rand(0, 1) * box.width, y: box.top + rand(0, 1) * box.height, size: rand(7, 11), life: rand(240, 420), alpha: .9, fadeIn: .2, fadeOut: .5 })),
@@ -551,6 +555,7 @@ function rainOver(stage: Stage, box: Box, every: number, ms: number) {
   }, ms);
 }
 const purplerain: Signature = {
+  settle: purpleSettle,
   pre: (ctx) => hoverAura(ctx, '12,4,18', .58, (u, h, W, box) => {
     u.spawn({ sheet: 'aura-violet', x: h.x, y: h.y, size: W * 1.4, size1: W * 1.6, life: 6000, alpha: .7, fadeIn: .03, fadeOut: .97, frame: 'life', vrot: .0003, ease: 'linear' });
     return [rainOver(u, { left: box.left - W * .3, top: box.top - box.height * .3, width: W * 1.6, height: box.height * 1.6 }, ctx.scene.low ? 90 : 45, 6000)];
@@ -638,6 +643,7 @@ const RIDER_SHEETS: SheetKey[] = ['smoke-char', 'dust-ring', 'spark-rainbow', 's
 const riderHeroHidden = new WeakMap<Scene, { id: string; shown: boolean }>();
 const riderHero = (ctx: SigCtx) => targets(ctx, (e) => (e.type === 'ENTER_FIELD' && e.cardInstanceId !== ctx.instanceId ? e.cardInstanceId : undefined))[0];
 const rider: Signature = {
+  settle: riderSettle,
   pre: (ctx) => {
     const hero = riderHero(ctx);
     if (hero) {
@@ -750,6 +756,7 @@ const rider: Signature = {
 const platinumSettle = (ctx: SigCtx) => T(ctx, 760, 400);
 const PLATINUM_SHEETS: SheetKey[] = ['coin-gold', 'shards-stone', 'ring-pale', 'dust-pale', 'shock-pale', 'shards-obsidian', 'spark-gold', 'star-gold', 'shock-gold', 'flash-white'];
 const platinum: Signature = {
+  settle: platinumSettle,
   pre: (ctx) => hoverAura(ctx, '8,8,8', .56, (u, h, W, box) => [
     u.emit(ctx.scene.low ? 260 : 150, () => u.spawn({ sheet: 'dust-pale', x: h.x + rand(-.5, .5) * W, y: box.top + box.height * rand(.8, 1), size: W * rand(.6, .8), size1: W * rand(1, 1.3), vy: -rand(.03, .06), life: rand(800, 1000), alpha: .45, fadeIn: .15, fadeOut: .5, frame: 'life', ease: 'linear' })),
     u.emit(ctx.scene.low ? 300 : 170, () => u.spawn({ sheet: 'spark-gold', x: h.x + rand(-.55, .55) * W, y: box.top + box.height * rand(.6, 1), size: rand(8, 11), vy: -rand(.08, .14), life: rand(600, 900), alpha: .9, fadeIn: .1, fadeOut: .5, stretch: 1.3 })),

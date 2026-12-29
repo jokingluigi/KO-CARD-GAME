@@ -1,3 +1,4 @@
+import { AdminLineVoice, useCardLineVoices } from "./admin-line-voice";
 import {prepareAdminCardTextSave,cardDraftStorage,readLocalCardDraft,writeLocalCardDraft,cardDraftMatches,clearLocalCardDraft,type LocalCardDraft} from '../lib/admin-card-autosave';
 import { EMPTY_FILTERS, filterCards, type CardFilters, type ListCard } from "../lib/admin-card-list";
 import { MISSING_LABEL, missingOf, rememberOpened, type MissingKind } from "../lib/admin-items";
@@ -63,6 +64,7 @@ export function AdminCardStudio({ onUnauthorized, advancedEditor, onTestGame }: 
   const embedded = useEmbeddedEditor();
   const advanced = embedded.section;
   const [cards, setCards] = useState<CardRow[] | null>(null);
+  const voices = useCardLineVoices(onUnauthorized);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [draft, setDraft] = useState<CardRow | null>(null);
   const [save, setSave] = useState<SaveState>({ kind: "idle" });
@@ -468,7 +470,10 @@ export function AdminCardStudio({ onUnauthorized, advancedEditor, onTestGame }: 
   const config = (draft?.effectConfig ?? {}) as Record<string, unknown>;
   const saveText = isUploadingImage && save.kind !== "error" ? "그림 올리는 중…" : save.kind === "saving" ? (save.message ?? "저장 중…") : save.kind === "saved" ? `✓ ${save.message ?? "저장됨"}` : save.kind === "error" ? `⚠ ${save.message}` : save.kind === "check" ? `● ${save.message}` : (save.message ?? "고치면 바로 저장돼요");
   const line = (key: "summonLine" | "retireLine" | "destroyLine", label: string, hint: string) => (
-    <label className="ak-field"><span>{label}</span><input maxLength={140} value={String(draft![key] ?? "")} placeholder={hint} onChange={(e) => change({ [key]: e.target.value || null } as Partial<CardRow>, 1000)} /></label>
+    <div>
+      <label className="ak-field"><span>{label}</span><input maxLength={140} value={String(draft![key] ?? "")} placeholder={hint} onChange={(e) => change({ [key]: e.target.value || null } as Partial<CardRow>, 1000)} /></label>
+      {draft!.cardType === "WRESTLER" && <AdminLineVoice key={`${draft!.id}:${key}`} cardId={draft!.id} slot={key} line={String(draft![key] ?? "")} label={label} data={voices.data} onVoices={voices.update} onUnauthorized={onUnauthorized} />}
+    </div>
   );
 
   return (

@@ -84,7 +84,8 @@ import {BattlefieldIndicator} from './battlefield-indicator';
 import { battlefieldDefinition } from '@/game/engine/battlefield';
 import { battlefieldTone } from './battlefield-cinematic-policy';
 import { matchTurnNumber } from '@workspace/game-engine/rules';
-import { EntranceVolumeControl, SfxVolumeControl } from './sfx-volume-control';
+import { useLineVoices } from '../audio/line-voices';
+import { EntranceVolumeControl, SfxVolumeControl, VoiceVolumeControl } from './sfx-volume-control';
 import { CardRenderer } from './card-renderer';
 import { CardArtwork } from './card-artwork';
 import { useTagLabels } from '../lib/tag-labels';
@@ -1578,14 +1579,18 @@ export function GameStatePreview({
   const visibleWrestlerSpeech=speechScreenFree && headIsLegendary && !playError && !attackHint && !effectTargeting && !selectedCardId && !selectedAttackerId && !confirmEndTurn ? wrestlerSpeech[0] : null;
   const bubbleWrestlerSpeech=speechScreenFree && !headIsLegendary ? wrestlerSpeech[0] : null;
   const headSpeech=wrestlerSpeech[0];
-  const speechDuration=headSpeech && getCardDefinition(headSpeech.definitionId)?.rarity==='LEGENDARY' ? legendaryDialogueDuration(headSpeech.text) : 2600;
+  // 목소리가 있는 대사는 말이 끝날 때까지 글도 같이 보여 준다
+  const voiceHold=useLineVoices(state,me.id,headSpeech,id=>!!getCardDefinition(id)?.destroyLine?.trim());
+  const speechDuration=Math.max(voiceHold,headSpeech && getCardDefinition(headSpeech.definitionId)?.rarity==='LEGENDARY' ? legendaryDialogueDuration(headSpeech.text) : 2600);
+  const speechShownAt=React.useRef({id:'',at:0});
   React.useEffect(()=>{
     if(!headSpeech?.ready)return;
-    const id=headSpeech.id, deadline=Date.now()+speechDuration;
+    if(speechShownAt.current.id!==headSpeech.id)speechShownAt.current={id:headSpeech.id,at:Date.now()};
+    const id=headSpeech.id, deadline=speechShownAt.current.at+speechDuration;
     // The queue owns expiry. Hiding/remounting a presentation must not restart it.
     const expire=()=>setWrestlerSpeech(lines=>lines.filter(line=>line.id!==id));
     const resume=()=>{if(Date.now()>=deadline)expire();};
-    const timer=window.setTimeout(expire,speechDuration);
+    const timer=window.setTimeout(expire,Math.max(0,deadline-Date.now()));
     document.addEventListener('visibilitychange',resume);
     window.addEventListener('pageshow',resume);
     return()=>{window.clearTimeout(timer);document.removeEventListener('visibilitychange',resume);window.removeEventListener('pageshow',resume);};
@@ -1594,7 +1599,7 @@ export function GameStatePreview({
   const [observerVisible,setObserverVisible]=React.useState(false);
   const observerCommandAvailable=!tutorialGuide&&!playError&&!interactionStatus&&!attackHint&&!confirmEndTurn&&!effectTargeting&&!otherEffectTargeting&&!selectedUpgradeHint&&!contextGuide.text&&!selectedAttackerId&&!selectedHandCard&&(controlsSeen||!isMyTurn);
   const observerBlocked=state.status!=='IN_PROGRESS'||!!(introActive||mulliganOpen||mulliganExit||tutorialGuide||settingsOpen||historyOpen||emoteOpen||openGraveyardPlayerId||effectTargeting||otherEffectTargeting||selectedCardId||selectedAttackerId||cardChoiceDialogOpen||abilityDetails||effectDetails||confirmEndTurn||playError||attackHint||visibleWrestlerSpeech||bubbleWrestlerSpeech||koSpeechActive||Object.keys(championCaptions.lines).length);
-  const wrestlerDialogue=visibleWrestlerSpeech ? <WrestlerDialogue key={visibleWrestlerSpeech.id} speech={visibleWrestlerSpeech} definition={getCardDefinition(visibleWrestlerSpeech.definitionId)} cosmetics={cosmetics} selfId={me.id} onComplete={()=>setWrestlerSpeech(lines=>lines.filter(line=>line.id!==visibleWrestlerSpeech.id))} /> : null;
+  const wrestlerDialogue=visibleWrestlerSpeech ? <WrestlerDialogue key={visibleWrestlerSpeech.id} speech={visibleWrestlerSpeech} definition={getCardDefinition(visibleWrestlerSpeech.definitionId)} cosmetics={cosmetics} selfId={me.id} durationMs={speechDuration} onComplete={()=>setWrestlerSpeech(lines=>lines.filter(line=>line.id!==visibleWrestlerSpeech.id))} /> : null;
   // 피니셔 준비 후 그림이 바뀌지 않으므로(12-09) 각성 그림을 미리 받지 않는다.
 
   function closeSettings() {
@@ -2302,6 +2307,7 @@ export function GameStatePreview({
                      </label>
                        <SfxVolumeControl />
                        <EntranceVolumeControl />
+                       <VoiceVolumeControl />
                        <label className="flex items-center justify-between gap-2 text-xs font-bold text-neutral-300">
                        모바일 진동
                        <input type="checkbox" checked={hapticsEnabled} className="h-4 w-4 accent-amber-400"
