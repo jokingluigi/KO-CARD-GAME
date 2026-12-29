@@ -133,7 +133,7 @@ export function spawnClashSparks(x: number, y: number, power: number) {
     play(s, [{ opacity: 1, transform: `translate(-50%,-50%) rotate(${a}rad) translateX(0) scaleX(1.6)` }, { opacity: 0, transform: `translate(-50%,-50%) rotate(${a}rad) translateX(${d}px) scaleX(.4)` }],
       { duration: 260 + Math.random() * 220, easing: 'cubic-bezier(.1,.8,.3,1)' });
   }
-  juiceSound('armor-ting.mp3', 22, 3, x, 1.25);
+  // 소리는 반격한 카드의 무기 소리가 맡는다(attack-animation.tsx)
 }
 
 // ─────────────────────────────── 22. 아머로 막음: 팅!

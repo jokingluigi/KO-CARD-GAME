@@ -1,0 +1,2978 @@
+{
+ "note": "KO CARD GAME 효과음 묶음. 아래 CC0 녹음들을 겹치고 다듬어 만들었다. 만드는 코드: docs/audio/ko-mix",
+ "sources": {
+  "freesound:171255": {
+   "title": "Sliding Trailer Woosh",
+   "author": "qubodup",
+   "license": [
+    "CC0"
+   ],
+   "url": "https://freesound.org/s/171255/"
+  },
+  "freesound:178886": {
+   "title": "red whoosh gladiator 04.wav",
+   "author": "martian",
+   "license": [
+    "CC0"
+   ],
+   "url": "https://freesound.org/s/178886/"
+  },
+  "freesound:182571": {
+   "title": "Short Crowd Cheer.flac",
+   "author": "qubodup",
+   "license": [
+    "CC0"
+   ],
+   "url": "https://freesound.org/s/182571/"
+  },
+  "freesound:184833": {
+   "title": "Crowd",
+   "author": "Gauraa",
+   "license": [
+    "CC0"
+   ],
+   "url": "https://freesound.org/s/184833/"
+  },
+  "freesound:221567": {
+   "title": "cheering and clapping crowd 2",
+   "author": "AlaskaRobotics",
+   "license": [
+    "CC0"
+   ],
+   "url": "https://freesound.org/s/221567/"
+  },
+  "freesound:222517": {
+   "title": "Dramatic Hit",
+   "author": "qubodup",
+   "license": [
+    "CC0"
+   ],
+   "url": "https://freesound.org/s/222517/"
+  },
+  "freesound:237402": {
+   "title": "Match Sizzle 01",
+   "author": "squareal",
+   "license": [
+    "CC0"
+   ],
+   "url": "https://freesound.org/s/237402/"
+  },
+  "freesound:237407": {
+   "title": "Match Sizzle 02",
+   "author": "squareal",
+   "license": [
+    "CC0"
+   ],
+   "url": "https://freesound.org/s/237407/"
+  },
+  "freesound:274516": {
+   "title": "Stadium Crowd",
+   "author": "stomachache",
+   "license": [
+    "CC0"
+   ],
+   "url": "https://freesound.org/s/274516/"
+  },
+  "freesound:323526": {
+   "title": "Bloody Blade 2.wav",
+   "author": "Kreastricon62",
+   "license": [
+    "CC0"
+   ],
+   "url": "https://freesound.org/s/323526/"
+  },
+  "freesound:353925": {
+   "title": "boo.wav",
+   "author": "dr_skitz",
+   "license": [
+    "CC0"
+   ],
+   "url": "https://freesound.org/s/353925/"
+  },
+  "freesound:370204": {
+   "title": "samurai slash",
+   "author": "nekoninja",
+   "license": [
+    "CC0"
+   ],
+   "url": "https://freesound.org/s/370204/"
+  },
+  "freesound:376205": {
+   "title": "Camera shutter.wav",
+   "author": "jdaniel1999",
+   "license": [
+    "CC0"
+   ],
+   "url": "https://freesound.org/s/376205/"
+  },
+  "freesound:403060": {
+   "title": "boooh.wav",
+   "author": "valeriebbb96",
+   "license": [
+    "CC0"
+   ],
+   "url": "https://freesound.org/s/403060/"
+  },
+  "freesound:408141": {
+   "title": "Cinematic Low Pitch Impact",
+   "author": "Jofae",
+   "license": [
+    "CC0"
+   ],
+   "url": "https://freesound.org/s/408141/"
+  },
+  "freesound:420674": {
+   "title": "Deep Cut / Slash / Gash",
+   "author": "SypherZent",
+   "license": [
+    "CC0"
+   ],
+   "url": "https://freesound.org/s/420674/"
+  },
+  "freesound:427592": {
+   "title": "9mm pistol shot",
+   "author": "michorvath",
+   "license": [
+    "CC0"
+   ],
+   "url": "https://freesound.org/s/427592/"
+  },
+  "freesound:427594": {
+   "title": "22 magnum pistol shot",
+   "author": "michorvath",
+   "license": [
+    "CC0"
+   ],
+   "url": "https://freesound.org/s/427594/"
+  },
+  "freesound:427803": {
+   "title": "Cinematic Hit With Horns.wav",
+   "author": "DeVern",
+   "license": [
+    "CC0"
+   ],
+   "url": "https://freesound.org/s/427803/"
+  },
+  "freesound:442903": {
+   "title": "Slash",
+   "author": "qubodup",
+   "license": [
+    "CC0"
+   ],
+   "url": "https://freesound.org/s/442903/"
+  },
+  "freesound:457043": {
+   "title": "Busy Room Ambience / Small crowd / People talking in background",
+   "author": "Breviceps",
+   "license": [
+    "CC0"
+   ],
+   "url": "https://freesound.org/s/457043/"
+  },
+  "freesound:494362": {
+   "title": "Soccer stadium Oehh.wav",
+   "author": "Sandermotions",
+   "license": [
+    "CC0"
+   ],
+   "url": "https://freesound.org/s/494362/"
+  },
+  "freesound:540770": {
+   "title": "door knock",
+   "author": "SubwaySandwitch420",
+   "license": [
+    "CC0"
+   ],
+   "url": "https://freesound.org/s/540770/"
+  },
+  "freesound:554208": {
+   "title": "cardsound32562",
+   "author": "memes_hodachy",
+   "license": [
+    "CC0"
+   ],
+   "url": "https://freesound.org/s/554208/"
+  },
+  "freesound:559529": {
+   "title": "Cinematic Boom",
+   "author": "Rizzard",
+   "license": [
+    "CC0"
+   ],
+   "url": "https://freesound.org/s/559529/"
+  },
+  "freesound:569109": {
+   "title": "Short Wind/Air Woosh | A gust of wind",
+   "author": "NIKOKnecht",
+   "license": [
+    "CC0"
+   ],
+   "url": "https://freesound.org/s/569109/"
+  },
+  "freesound:57587": {
+   "title": "applause.wav",
+   "author": "cognito perceptu",
+   "license": [
+    "CC0"
+   ],
+   "url": "https://freesound.org/s/57587/"
+  },
+  "freesound:61059": {
+   "title": "350d shutter.wav",
+   "author": "xef6",
+   "license": [
+    "CC0"
+   ],
+   "url": "https://freesound.org/s/61059/"
+  },
+  "freesound:629987": {
+   "title": "Knocking on Wood Door (1)",
+   "author": "Flem0527",
+   "license": [
+    "CC0"
+   ],
+   "url": "https://freesound.org/s/629987/"
+  },
+  "freesound:643876": {
+   "title": "Smoke Poof",
+   "author": "sushiman2000",
+   "license": [
+    "CC0"
+   ],
+   "url": "https://freesound.org/s/643876/"
+  },
+  "freesound:674292": {
+   "title": "Reversed Crash Cymbal - Low",
+   "author": "TheEndOfACycle",
+   "license": [
+    "CC0"
+   ],
+   "url": "https://freesound.org/s/674292/"
+  },
+  "freesound:678671": {
+   "title": "AF Crowd Suprised Murmur 1.wav",
+   "author": "mglennsound",
+   "license": [
+    "CC0"
+   ],
+   "url": "https://freesound.org/s/678671/"
+  },
+  "freesound:683101": {
+   "title": "quick woosh",
+   "author": "florianreichelt",
+   "license": [
+    "CC0"
+   ],
+   "url": "https://freesound.org/s/683101/"
+  },
+  "freesound:72191": {
+   "title": "whip03.wav",
+   "author": "snowflakes",
+   "license": [
+    "CC0"
+   ],
+   "url": "https://freesound.org/s/72191/"
+  },
+  "freesound:752707": {
+   "title": "Voice_Crowd_Small_Expression_Boo_Stereo",
+   "author": "Nox_Sound",
+   "license": [
+    "CC0"
+   ],
+   "url": "https://freesound.org/s/752707/"
+  },
+  "freesound:766544": {
+   "title": "coin flip",
+   "author": "MrGungus",
+   "license": [
+    "CC0"
+   ],
+   "url": "https://freesound.org/s/766544/"
+  },
+  "freesound:778104": {
+   "title": "Crowd boo",
+   "author": "YannSauvin",
+   "license": [
+    "CC0"
+   ],
+   "url": "https://freesound.org/s/778104/"
+  },
+  "freesound:789596": {
+   "title": "Chimes 1 - Short",
+   "author": "13712885766",
+   "license": [
+    "CC0"
+   ],
+   "url": "https://freesound.org/s/789596/"
+  },
+  "freesound:880771": {
+   "title": "Sparkle Burst",
+   "author": "Qvantor",
+   "license": [
+    "CC0"
+   ],
+   "url": "https://freesound.org/s/880771/"
+  },
+  "freesound:9509": {
+   "title": "whoosh.wav",
+   "author": "petenice",
+   "license": [
+    "CC0"
+   ],
+   "url": "https://freesound.org/s/9509/"
+  },
+  "oga:10-book-page-flips": {
+   "title": "10 Book Page Flips",
+   "author": "StarNinjas",
+   "license": [
+    "CC0"
+   ],
+   "url": "https://opengameart.org/content/10-book-page-flips"
+  },
+  "oga:10-impactshield-blocks": {
+   "title": "10 Impact/Shield Blocks",
+   "author": "StarNinjas",
+   "license": [
+    "CC0"
+   ],
+   "url": "https://opengameart.org/content/10-impactshield-blocks"
+  },
+  "oga:100-cc0-metal-and-wood-sfx": {
+   "title": "100 CC0 metal and wood SFX",
+   "author": "rubberduck",
+   "license": [
+    "CC0"
+   ],
+   "url": "https://opengameart.org/content/100-cc0-metal-and-wood-sfx"
+  },
+  "oga:100-cc0-sfx": {
+   "title": "100 CC0 SFX",
+   "author": "rubberduck",
+   "license": [
+    "CC0"
+   ],
+   "url": "https://opengameart.org/content/100-cc0-sfx"
+  },
+  "oga:100-cc0-sfx-2": {
+   "title": "100 CC0 SFX #2",
+   "author": "rubberduck",
+   "license": [
+    "CC0"
+   ],
+   "url": "https://opengameart.org/content/100-cc0-sfx-2"
+  },
+  "oga:20-sword-sound-effects-attacks-and-clashes": {
+   "title": "20 Sword Sound Effects (Attacks and Clashes)",
+   "author": "StarNinjas",
+   "license": [
+    "CC0"
+   ],
+   "url": "https://opengameart.org/content/20-sword-sound-effects-attacks-and-clashes"
+  },
+  "oga:25-cc0-bang-firework-sfx": {
+   "title": "25 CC0 bang / firework SFX",
+   "author": "rubberduck",
+   "license": [
+    "CC0"
+   ],
+   "url": "https://opengameart.org/content/25-cc0-bang-firework-sfx"
+  },
+  "oga:25-cc0-mud-sfx": {
+   "title": "25 CC0 mud sfx",
+   "author": "rubberduck",
+   "license": [
+    "CC0"
+   ],
+   "url": "https://opengameart.org/content/25-cc0-mud-sfx"
+  },
+  "oga:35-wooden-crackshitsdestructions": {
+   "title": "35 wooden cracks/hits/destructions",
+   "author": "qubodup",
+   "license": [
+    "CC0"
+   ],
+   "url": "https://opengameart.org/content/35-wooden-crackshitsdestructions"
+  },
+  "oga:37-hitspunches": {
+   "title": "37 hits/punches",
+   "author": "qubodup",
+   "license": [
+    "CC0"
+   ],
+   "url": "https://opengameart.org/content/37-hitspunches"
+  },
+  "oga:40-cc0-water-splash-slime-sfx": {
+   "title": "40 CC0 water / splash / slime SFX",
+   "author": "rubberduck",
+   "license": [
+    "CC0"
+   ],
+   "url": "https://opengameart.org/content/40-cc0-water-splash-slime-sfx"
+  },
+  "oga:5-break-crunch-impacts": {
+   "title": "5 break, crunch impacts",
+   "author": "qubodup",
+   "license": [
+    "CC0"
+   ],
+   "url": "https://opengameart.org/content/5-break-crunch-impacts"
+  },
+  "oga:54-casino-sound-effects-cards-dice-chips": {
+   "title": "54 Casino sound effects (cards, dice, chips)",
+   "author": "Kenney",
+   "license": [
+    "CC0"
+   ],
+   "url": "https://opengameart.org/content/54-casino-sound-effects-cards-dice-chips"
+  },
+  "oga:75-cc0-breaking-falling-hit-sfx": {
+   "title": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": [
+    "CC0"
+   ],
+   "url": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  "oga:8-wet-squish-slurp-impacts": {
+   "title": "8 wet squish, slurp impacts",
+   "author": "qubodup",
+   "license": [
+    "CC0"
+   ],
+   "url": "https://opengameart.org/content/8-wet-squish-slurp-impacts"
+  },
+  "oga:80-cc0-creature-sfx": {
+   "title": "80 CC0 creature SFX",
+   "author": "rubberduck",
+   "license": [
+    "CC0"
+   ],
+   "url": "https://opengameart.org/content/80-cc0-creature-sfx"
+  },
+  "oga:80-cc0-rpg-sfx": {
+   "title": "80 CC0 RPG SFX",
+   "author": "rubberduck",
+   "license": [
+    "CC0"
+   ],
+   "url": "https://opengameart.org/content/80-cc0-rpg-sfx"
+  },
+  "oga:apple-bite": {
+   "title": "Apple Bite",
+   "author": "AntumDeluge",
+   "license": [
+    "CC0"
+   ],
+   "url": "https://opengameart.org/content/apple-bite"
+  },
+  "oga:battle-at-sea": {
+   "title": "Battle at sea",
+   "author": "Thimras",
+   "license": [
+    "CC0"
+   ],
+   "url": "https://opengameart.org/content/battle-at-sea"
+  },
+  "oga:chunky-explosion": {
+   "title": "Chunky Explosion",
+   "author": "Joth",
+   "license": [
+    "CC0"
+   ],
+   "url": "https://opengameart.org/content/chunky-explosion"
+  },
+  "oga:energy-drain": {
+   "title": "Energy Drain",
+   "author": "qubodup",
+   "license": [
+    "CC0"
+   ],
+   "url": "https://opengameart.org/content/energy-drain"
+  },
+  "oga:explosions-4": {
+   "title": "Explosions",
+   "author": "EZduzziteh",
+   "license": [
+    "CC0"
+   ],
+   "url": "https://opengameart.org/content/explosions-4"
+  },
+  "oga:fantasy-accessory-sfx-library": {
+   "title": "Fantasy Accessory SFX Library",
+   "author": "Vehicle",
+   "license": [
+    "CC0"
+   ],
+   "url": "https://opengameart.org/content/fantasy-accessory-sfx-library"
+  },
+  "oga:ghost-breath": {
+   "title": "Ghost breath",
+   "author": "qubodup",
+   "license": [
+    "CC0"
+   ],
+   "url": "https://opengameart.org/content/ghost-breath"
+  },
+  "oga:ghost-monster-voice-moaning-growling": {
+   "title": "Ghost Monster Voice Moaning & Growling",
+   "author": "qubodup",
+   "license": [
+    "CC0"
+   ],
+   "url": "https://opengameart.org/content/ghost-monster-voice-moaning-growling"
+  },
+  "oga:ice-breakingshattering": {
+   "title": "Ice breaking/shattering",
+   "author": "IgnasD",
+   "license": [
+    "CC0"
+   ],
+   "url": "https://opengameart.org/content/ice-breakingshattering"
+  },
+  "oga:impact": {
+   "title": "Impact",
+   "author": "qubodup",
+   "license": [
+    "CC0"
+   ],
+   "url": "https://opengameart.org/content/impact"
+  },
+  "oga:sack-of-gold": {
+   "title": "Sack of Gold",
+   "author": "Amarikah",
+   "license": [
+    "CC0"
+   ],
+   "url": "https://opengameart.org/content/sack-of-gold"
+  },
+  "oga:thwack-sounds": {
+   "title": "Thwack Sounds",
+   "author": "AntumDeluge",
+   "license": [
+    "CC0"
+   ],
+   "url": "https://opengameart.org/content/thwack-sounds"
+  },
+  "oga:various-paper-sound-effects": {
+   "title": "Various Paper Sound Effects",
+   "author": "Luckius",
+   "license": [
+    "CC0"
+   ],
+   "url": "https://opengameart.org/content/various-paper-sound-effects"
+  },
+  "vcsl": {
+   "title": "Versilian Community Sample Library",
+   "author": "Versilian Studios",
+   "license": [
+    "CC0"
+   ],
+   "url": "https://github.com/sgossner/VCSL"
+  },
+  "vsco-2-ce": {
+   "title": "VSCO 2: Community Edition",
+   "author": "Versilian Studios",
+   "license": [
+    "CC0"
+   ],
+   "url": "https://github.com/sgossner/VSCO-2-CE"
+  }
+ },
+ "files": [
+  {
+   "file": "ability-cast.mp3",
+   "sha256": "fe35bb14fd3b7bb560bb63130a9615ef6f46209a9450a508e2b417e6d0791182",
+   "bytes": 18411,
+   "license": "CC0-1.0",
+   "sources": [
+    "freesound:880771",
+    "oga:37-hitspunches"
+   ]
+  },
+  {
+   "file": "aim-tension.mp3",
+   "sha256": "00872b925b1f0c1327ffe2fc1aba1f1a7302d854261d6c0fb4d6f1fc0ee1322f",
+   "bytes": 47743,
+   "license": "CC0-1.0",
+   "sources": []
+  },
+  {
+   "file": "arena-tail.mp3",
+   "sha256": "74f49f3fc76178e3679d342e4261bee17ebfbb38b1d976762fb952fd0b49556e",
+   "bytes": 34323,
+   "license": "CC0-1.0",
+   "sources": [
+    "freesound:559529",
+    "vcsl"
+   ]
+  },
+  {
+   "file": "armor-shatter.mp3",
+   "sha256": "08b945116352a8dfedfb6012d21f35b89ee085c6ac153e18bed1393710aa9bbd",
+   "bytes": 20917,
+   "license": "CC0-1.0",
+   "sources": [
+    "oga:100-cc0-metal-and-wood-sfx",
+    "oga:37-hitspunches",
+    "oga:5-break-crunch-impacts",
+    "oga:75-cc0-breaking-falling-hit-sfx",
+    "oga:80-cc0-rpg-sfx",
+    "oga:thwack-sounds"
+   ]
+  },
+  {
+   "file": "armor-ting-b.mp3",
+   "sha256": "d1505552b4d692daee96acbf40eb31b2ab6e60d65e70eba2eeaaba9d3d07eedd",
+   "bytes": 10376,
+   "license": "CC0-1.0",
+   "sources": [
+    "oga:10-impactshield-blocks",
+    "oga:100-cc0-metal-and-wood-sfx",
+    "oga:37-hitspunches"
+   ]
+  },
+  {
+   "file": "armor-ting.mp3",
+   "sha256": "f69b2fa8d6f97cf084bb8084f342d0c6c0d5e97da0713a88919d170da549112a",
+   "bytes": 9018,
+   "license": "CC0-1.0",
+   "sources": [
+    "oga:10-impactshield-blocks",
+    "oga:100-cc0-metal-and-wood-sfx",
+    "oga:37-hitspunches"
+   ]
+  },
+  {
+   "file": "armor.mp3",
+   "sha256": "59a442540f703af4e6770646a37486345a1a213ce301286a7104051f7eafd378",
+   "bytes": 11731,
+   "license": "CC0-1.0",
+   "sources": [
+    "oga:10-impactshield-blocks",
+    "oga:100-cc0-metal-and-wood-sfx",
+    "oga:37-hitspunches"
+   ]
+  },
+  {
+   "file": "board-knock-b.mp3",
+   "sha256": "f4579a80c7e0ce8131eb049ad7edc7b06f9471c245aa84dc1d7617175e18275f",
+   "bytes": 5157,
+   "license": "CC0-1.0",
+   "sources": [
+    "freesound:540770",
+    "oga:100-cc0-metal-and-wood-sfx",
+    "oga:37-hitspunches"
+   ]
+  },
+  {
+   "file": "board-knock.mp3",
+   "sha256": "fe530b1185ed78d9d543bbd715321fc693bbd3ab910223b0268658c7fe89ae36",
+   "bytes": 5261,
+   "license": "CC0-1.0",
+   "sources": [
+    "freesound:629987",
+    "oga:100-cc0-metal-and-wood-sfx",
+    "oga:37-hitspunches"
+   ]
+  },
+  {
+   "file": "boom-crunch-b.mp3",
+   "sha256": "e51751886f8cfe95579b4f4fcfde0f4884b52467a34da41077148480f6b899c7",
+   "bytes": 22898,
+   "license": "CC0-1.0",
+   "sources": [
+    "oga:25-cc0-bang-firework-sfx",
+    "oga:5-break-crunch-impacts",
+    "oga:80-cc0-rpg-sfx",
+    "oga:explosions-4",
+    "oga:thwack-sounds"
+   ]
+  },
+  {
+   "file": "boom-crunch.mp3",
+   "sha256": "597bf26265e91d9caa5e1522affde7932a302eee1c4d34196fcb874224b29e0e",
+   "bytes": 23315,
+   "license": "CC0-1.0",
+   "sources": [
+    "oga:25-cc0-bang-firework-sfx",
+    "oga:5-break-crunch-impacts",
+    "oga:80-cc0-rpg-sfx",
+    "oga:explosions-4",
+    "oga:thwack-sounds"
+   ]
+  },
+  {
+   "file": "boom-deep.mp3",
+   "sha256": "4bbff3d9e9ab3b194f68fcca89794e15fcb54fe4138235568721863f4eee31fd",
+   "bytes": 29497,
+   "license": "CC0-1.0",
+   "sources": [
+    "freesound:408141",
+    "oga:37-hitspunches",
+    "oga:battle-at-sea"
+   ]
+  },
+  {
+   "file": "boss-siren.mp3",
+   "sha256": "443b7f88bf925dbf2f9eafb855e027bf53c2d1b4fa61be348bc556824d33e8c8",
+   "bytes": 72924,
+   "license": "CC0-1.0",
+   "sources": [
+    "oga:37-hitspunches",
+    "oga:80-cc0-creature-sfx",
+    "vcsl"
+   ]
+  },
+  {
+   "file": "button-clunk.mp3",
+   "sha256": "c97b29cfab88f96a40c736be90c9d49a0518b1c0b0d21b18191bf004211309b5",
+   "bytes": 10533,
+   "license": "CC0-1.0",
+   "sources": [
+    "oga:100-cc0-metal-and-wood-sfx",
+    "oga:37-hitspunches",
+    "oga:80-cc0-rpg-sfx"
+   ]
+  },
+  {
+   "file": "camera-shutters.mp3",
+   "sha256": "c6f2f7b13d6c8a6dd5812138ae067190db31ea52c1d23141e4e4b3afcde8ecbd",
+   "bytes": 32094,
+   "license": "CC0-1.0",
+   "sources": [
+    "freesound:376205",
+    "freesound:61059"
+   ]
+  },
+  {
+   "file": "card-burn.mp3",
+   "sha256": "9152d96240bd2aec8ed211a129b0d9f0377d5dc751d4cd8876afefb5caf05102",
+   "bytes": 24725,
+   "license": "CC0-1.0",
+   "sources": [
+    "freesound:178886",
+    "freesound:237407",
+    "oga:80-cc0-rpg-sfx",
+    "oga:various-paper-sound-effects"
+   ]
+  },
+  {
+   "file": "card-destroy-b.mp3",
+   "sha256": "fd6822eb0023d7c2834dd4e489d0cc73dcb590a695afe8d54a8011b5cf71f4ac",
+   "bytes": 19819,
+   "license": "CC0-1.0",
+   "sources": [
+    "oga:100-cc0-metal-and-wood-sfx",
+    "oga:100-cc0-sfx",
+    "oga:37-hitspunches",
+    "oga:5-break-crunch-impacts",
+    "oga:75-cc0-breaking-falling-hit-sfx",
+    "oga:80-cc0-rpg-sfx",
+    "oga:thwack-sounds"
+   ]
+  },
+  {
+   "file": "card-destroy.mp3",
+   "sha256": "c8c22db3bcf5b29e59cfc0afaf160c7450e30e29916df8ecd382fb16d8ba782f",
+   "bytes": 20994,
+   "license": "CC0-1.0",
+   "sources": [
+    "oga:100-cc0-metal-and-wood-sfx",
+    "oga:100-cc0-sfx",
+    "oga:37-hitspunches",
+    "oga:5-break-crunch-impacts",
+    "oga:75-cc0-breaking-falling-hit-sfx",
+    "oga:80-cc0-rpg-sfx",
+    "oga:thwack-sounds"
+   ]
+  },
+  {
+   "file": "card-draw-b.mp3",
+   "sha256": "a6e8335d2a7f3eb49cf300848167fd302a4f0c48ceb463077ed9ed20cbb277d6",
+   "bytes": 7036,
+   "license": "CC0-1.0",
+   "sources": [
+    "oga:54-casino-sound-effects-cards-dice-chips"
+   ]
+  },
+  {
+   "file": "card-draw-c.mp3",
+   "sha256": "b1ff1d4d3de85439e644124aaa6aab32e2d2d3cd44a3d19c22c5bfe2b4162a6c",
+   "bytes": 7453,
+   "license": "CC0-1.0",
+   "sources": [
+    "oga:54-casino-sound-effects-cards-dice-chips"
+   ]
+  },
+  {
+   "file": "card-draw.mp3",
+   "sha256": "5b414db8065e0e3a908bb188d317c4360f69f346b071e4554890d32ae2d1d934",
+   "bytes": 8602,
+   "license": "CC0-1.0",
+   "sources": [
+    "oga:54-casino-sound-effects-cards-dice-chips"
+   ]
+  },
+  {
+   "file": "card-lift-b.mp3",
+   "sha256": "07c29ecf9987a38ee91e974816ff750dc82083f5ec6617722a25f92c107236b2",
+   "bytes": 5079,
+   "license": "CC0-1.0",
+   "sources": [
+    "freesound:554208",
+    "oga:37-hitspunches",
+    "oga:54-casino-sound-effects-cards-dice-chips"
+   ]
+  },
+  {
+   "file": "card-lift.mp3",
+   "sha256": "4eef105fd5f98cf0c1b0012117c761f745704beb096ad5e9d9f2205c4adff691",
+   "bytes": 5079,
+   "license": "CC0-1.0",
+   "sources": [
+    "freesound:554208",
+    "oga:37-hitspunches",
+    "oga:54-casino-sound-effects-cards-dice-chips"
+   ]
+  },
+  {
+   "file": "card-retire.mp3",
+   "sha256": "bb16af5269365df1f992c19a602af61a43f2bfd3c634a94e499db5b7d7d09dab",
+   "bytes": 16325,
+   "license": "CC0-1.0",
+   "sources": [
+    "freesound:171255",
+    "freesound:643876",
+    "oga:10-book-page-flips",
+    "oga:37-hitspunches"
+   ]
+  },
+  {
+   "file": "champion-glass-shatter.mp3",
+   "sha256": "9f610dfbda18a82d2d221ec9d1b44f1f0357d3adefa089cbfb13b5363d30bbd2",
+   "bytes": 46830,
+   "license": "CC0-1.0",
+   "sources": [
+    "oga:37-hitspunches",
+    "oga:75-cc0-breaking-falling-hit-sfx",
+    "oga:battle-at-sea",
+    "oga:ice-breakingshattering",
+    "oga:thwack-sounds"
+   ]
+  },
+  {
+   "file": "champion-riser.mp3",
+   "sha256": "80394cbd85a28a34b63121019ca6998ebfc0e523be621c9304661d72695805c3",
+   "bytes": 27699,
+   "license": "CC0-1.0",
+   "sources": [
+    "freesound:674292",
+    "vsco-2-ce"
+   ]
+  },
+  {
+   "file": "champion-slam.mp3",
+   "sha256": "a2eeab183163e26a412e39f9aca7736ff3f684358a22b9cfd12a8c9f10c995ce",
+   "bytes": 51279,
+   "license": "CC0-1.0",
+   "sources": [
+    "freesound:427803",
+    "freesound:674292",
+    "oga:37-hitspunches",
+    "oga:5-break-crunch-impacts",
+    "oga:battle-at-sea",
+    "oga:thwack-sounds",
+    "vcsl",
+    "vsco-2-ce"
+   ]
+  },
+  {
+   "file": "cloth-b.mp3",
+   "sha256": "9848af9079888d8f0a9fc2bd61312ce96543ea9938d0f78904bcf9c8dca278f4",
+   "bytes": 10794,
+   "license": "CC0-1.0",
+   "sources": [
+    "oga:10-book-page-flips",
+    "oga:37-hitspunches"
+   ]
+  },
+  {
+   "file": "cloth.mp3",
+   "sha256": "af729288aa888006378283da09c6a394af90b2844944311e1c68cb16f66e3b6a",
+   "bytes": 11107,
+   "license": "CC0-1.0",
+   "sources": [
+    "oga:10-book-page-flips",
+    "oga:37-hitspunches"
+   ]
+  },
+  {
+   "file": "coin-flip.mp3",
+   "sha256": "4586531b2d2ebf7dd6fe0725706b4fe5aa1364556f9a64088ff35d2046dc97fe",
+   "bytes": 14970,
+   "license": "CC0-1.0",
+   "sources": [
+    "freesound:766544",
+    "oga:37-hitspunches",
+    "oga:fantasy-accessory-sfx-library"
+   ]
+  },
+  {
+   "file": "coin-tick-b.mp3",
+   "sha256": "53f9643d33249e4be9463c8a7fd183522d8d51c2f81406ce74d38da588947845",
+   "bytes": 7612,
+   "license": "CC0-1.0",
+   "sources": [
+    "oga:37-hitspunches",
+    "oga:80-cc0-rpg-sfx"
+   ]
+  },
+  {
+   "file": "coin-tick.mp3",
+   "sha256": "dff7cb10c9f98271d86757e4ce3f6742cb29857e1f58c65f60743eaa615de26e",
+   "bytes": 7820,
+   "license": "CC0-1.0",
+   "sources": [
+    "oga:37-hitspunches",
+    "oga:80-cc0-rpg-sfx"
+   ]
+  },
+  {
+   "file": "coins.mp3",
+   "sha256": "032c233c3061733f35d5424f4f41a996eff4b4d1b4d34d748518d384fbaf9417",
+   "bytes": 17345,
+   "license": "CC0-1.0",
+   "sources": [
+    "oga:80-cc0-rpg-sfx",
+    "oga:fantasy-accessory-sfx-library",
+    "oga:sack-of-gold"
+   ]
+  },
+  {
+   "file": "combat-movement-b.mp3",
+   "sha256": "64305ed173c738aee08abbc5e836a58d927fb11bc85ca9d8520c7e932c0f9ea2",
+   "bytes": 7611,
+   "license": "CC0-1.0",
+   "sources": [
+    "freesound:683101",
+    "oga:54-casino-sound-effects-cards-dice-chips"
+   ]
+  },
+  {
+   "file": "combat-movement-c.mp3",
+   "sha256": "837427849f1d8438c472f5d27be4060b26751534e207633d87c806b00cf809fe",
+   "bytes": 8186,
+   "license": "CC0-1.0",
+   "sources": [
+    "freesound:9509",
+    "oga:54-casino-sound-effects-cards-dice-chips"
+   ]
+  },
+  {
+   "file": "combat-movement.mp3",
+   "sha256": "652395132de1d4b2d37e91ff223e8505d29efeb8d8728cd0a88179ab4b9dbdde",
+   "bytes": 7664,
+   "license": "CC0-1.0",
+   "sources": [
+    "freesound:9509",
+    "oga:54-casino-sound-effects-cards-dice-chips"
+   ]
+  },
+  {
+   "file": "combo-hit-b.mp3",
+   "sha256": "20166d1987fadec28923864f03142cf4bd18b3cdd00454b4a9a43840e576cab1",
+   "bytes": 7035,
+   "license": "CC0-1.0",
+   "sources": [
+    "oga:37-hitspunches",
+    "oga:thwack-sounds"
+   ]
+  },
+  {
+   "file": "combo-hit.mp3",
+   "sha256": "99dd347c42d581767a785ee3345645cd0b03818f15791c3bc3eeedcccf7cf178",
+   "bytes": 6932,
+   "license": "CC0-1.0",
+   "sources": [
+    "oga:37-hitspunches",
+    "oga:thwack-sounds"
+   ]
+  },
+  {
+   "file": "crowd-boo.mp3",
+   "sha256": "3a6ae0ff140c0023fe9b49595764ae3082f14a86f23932a70a7d5fefe6b721e5",
+   "bytes": 57417,
+   "license": "CC0-1.0",
+   "sources": [
+    "freesound:353925",
+    "freesound:403060",
+    "freesound:752707",
+    "freesound:778104"
+   ]
+  },
+  {
+   "file": "crowd-cheer.mp3",
+   "sha256": "16b784b9ad1c6479c72bfe8f06082d76ddd3299964ee51f223905fa655a44761",
+   "bytes": 93994,
+   "license": "CC0-1.0",
+   "sources": [
+    "freesound:182571",
+    "freesound:184833",
+    "freesound:221567",
+    "freesound:57587"
+   ]
+  },
+  {
+   "file": "crowd-murmur.mp3",
+   "sha256": "73a03dc7f92eee8b6620368b99a0f6bcf3f84ab054f1dcfb091a165d68e95c33",
+   "bytes": 206771,
+   "license": "CC0-1.0",
+   "sources": [
+    "freesound:274516",
+    "freesound:457043",
+    "freesound:678671"
+   ]
+  },
+  {
+   "file": "crowd-roar.mp3",
+   "sha256": "849da929e1920b5001632b457ff95fcc6f8f8e2cc1bafa9bb652bf74ae32352d",
+   "bytes": 68295,
+   "license": "CC0-1.0",
+   "sources": [
+    "freesound:182571",
+    "freesound:184833",
+    "freesound:494362"
+   ]
+  },
+  {
+   "file": "crowd-stomp-clap.mp3",
+   "sha256": "171b2307ae620e764a861a77d9081bb2a30e64a6f7a1214ae450a00e14018f38",
+   "bytes": 23890,
+   "license": "CC0-1.0",
+   "sources": [
+    "oga:37-hitspunches",
+    "vcsl",
+    "vsco-2-ce"
+   ]
+  },
+  {
+   "file": "defeat-stinger.mp3",
+   "sha256": "1d73aeb4f4f6df703ae9d578db8d5b1ffedfbd07e5ad51a3f6f406eea0b76c3f",
+   "bytes": 56223,
+   "license": "CC0-1.0",
+   "sources": [
+    "oga:37-hitspunches",
+    "vcsl"
+   ]
+  },
+  {
+   "file": "dialogue-pop.mp3",
+   "sha256": "3717ee0120a403817bba8134796d7b69b6c81e438b27644aa5f904f3b78bcd4e",
+   "bytes": 4426,
+   "license": "CC0-1.0",
+   "sources": [
+    "oga:37-hitspunches",
+    "oga:54-casino-sound-effects-cards-dice-chips"
+   ]
+  },
+  {
+   "file": "dodge-whoosh-b.mp3",
+   "sha256": "3c4f9922e1dddfe922b38bec3a5f61b3c7b2a7bc87e54aa7f15442335d089d43",
+   "bytes": 12359,
+   "license": "CC0-1.0",
+   "sources": [
+    "freesound:72191",
+    "oga:10-book-page-flips"
+   ]
+  },
+  {
+   "file": "dodge-whoosh.mp3",
+   "sha256": "a362ed84cf2fae399508663b91f29985836f60709a2cb66c9f51ee3e8c633a99",
+   "bytes": 14658,
+   "license": "CC0-1.0",
+   "sources": [
+    "freesound:9509",
+    "oga:10-book-page-flips"
+   ]
+  },
+  {
+   "file": "field-b.mp3",
+   "sha256": "179c7361e4c2a76ffc5def90a55dee155504814faaa59b02e4973bbcceb56269",
+   "bytes": 17106,
+   "license": "CC0-1.0",
+   "sources": [
+    "oga:37-hitspunches",
+    "oga:energy-drain"
+   ]
+  },
+  {
+   "file": "field.mp3",
+   "sha256": "de59aee0446cd871926f2383b803a0e43649c5f907f9d6e311c335815ead815d",
+   "bytes": 17079,
+   "license": "CC0-1.0",
+   "sources": [
+    "oga:37-hitspunches",
+    "oga:energy-drain"
+   ]
+  },
+  {
+   "file": "finisher-ready.mp3",
+   "sha256": "75c7f5492debc5191ba335b6b472324328fd749bbd991834b25c86fd0e80433d",
+   "bytes": 30776,
+   "license": "CC0-1.0",
+   "sources": [
+    "freesound:674292",
+    "oga:37-hitspunches",
+    "oga:80-cc0-rpg-sfx",
+    "vcsl"
+   ]
+  },
+  {
+   "file": "fire-impact-b.mp3",
+   "sha256": "21fb99e70b3318aa1ebdce86f8844e6665a63991453f009c0a662e6e6b135a47",
+   "bytes": 18776,
+   "license": "CC0-1.0",
+   "sources": [
+    "freesound:178886",
+    "oga:80-cc0-rpg-sfx",
+    "oga:explosions-4",
+    "oga:thwack-sounds"
+   ]
+  },
+  {
+   "file": "fire-impact.mp3",
+   "sha256": "577826acdff259f3153e95ee57a830d2adfb7af9e1abdb2ea23f6415923d1423",
+   "bytes": 18413,
+   "license": "CC0-1.0",
+   "sources": [
+    "freesound:178886",
+    "oga:80-cc0-rpg-sfx",
+    "oga:explosions-4",
+    "oga:thwack-sounds"
+   ]
+  },
+  {
+   "file": "fire-launch.mp3",
+   "sha256": "6efdb0d89eb168465bd8c52db2b66a368e012ba7174313b8f3bfd4d640f235db",
+   "bytes": 21284,
+   "license": "CC0-1.0",
+   "sources": [
+    "freesound:178886",
+    "oga:80-cc0-rpg-sfx"
+   ]
+  },
+  {
+   "file": "glass-tick-b.mp3",
+   "sha256": "afc032d7cb28adba100b545b6f750b4a949a542c9381f83bc8e7fc6e89312d5b",
+   "bytes": 8915,
+   "license": "CC0-1.0",
+   "sources": [
+    "oga:75-cc0-breaking-falling-hit-sfx",
+    "oga:ice-breakingshattering",
+    "oga:thwack-sounds"
+   ]
+  },
+  {
+   "file": "glass-tick.mp3",
+   "sha256": "2ac436f385114a90901d9f30532d20c3d5c52589c3c270f0761839a90a334524",
+   "bytes": 11108,
+   "license": "CC0-1.0",
+   "sources": [
+    "oga:75-cc0-breaking-falling-hit-sfx",
+    "oga:ice-breakingshattering",
+    "oga:thwack-sounds"
+   ]
+  },
+  {
+   "file": "heal.mp3",
+   "sha256": "4038726b900f3599880b2874b9256a493d578158134b8669b37262b06c844e9d",
+   "bytes": 20085,
+   "license": "CC0-1.0",
+   "sources": [
+    "freesound:880771"
+   ]
+  },
+  {
+   "file": "heartbeat.mp3",
+   "sha256": "85cc2cb906019abd843afc95e0aa8c9db813536293f657e61f81223e6e2030e8",
+   "bytes": 7920,
+   "license": "CC0-1.0",
+   "sources": [
+    "oga:37-hitspunches"
+   ]
+  },
+  {
+   "file": "hit-1-b.mp3",
+   "sha256": "df0afc5342d00c45a736001c54ec3972879c9b6c5c707d5d399170fc9fd134dc",
+   "bytes": 5574,
+   "license": "CC0-1.0",
+   "sources": [
+    "oga:37-hitspunches",
+    "oga:thwack-sounds"
+   ]
+  },
+  {
+   "file": "hit-1-c.mp3",
+   "sha256": "552e10ec09e6ce106dc4b2c7c798f1f31523afd0aa93544aec2609ee8a7d6f7b",
+   "bytes": 6359,
+   "license": "CC0-1.0",
+   "sources": [
+    "oga:37-hitspunches",
+    "oga:thwack-sounds"
+   ]
+  },
+  {
+   "file": "hit-1.mp3",
+   "sha256": "726f1a39844899ba131a1136043da0315669bf0185f0180bc6d263a7f3b3a18f",
+   "bytes": 5653,
+   "license": "CC0-1.0",
+   "sources": [
+    "oga:37-hitspunches",
+    "oga:thwack-sounds"
+   ]
+  },
+  {
+   "file": "hit-2-b.mp3",
+   "sha256": "d835d559753099428d58243d05dcc5088fad8be08373e301ceef39f360d416b6",
+   "bytes": 6383,
+   "license": "CC0-1.0",
+   "sources": [
+    "oga:100-cc0-metal-and-wood-sfx",
+    "oga:37-hitspunches",
+    "oga:thwack-sounds"
+   ]
+  },
+  {
+   "file": "hit-2-c.mp3",
+   "sha256": "b734e1ea33e0bb254a78d32d2a9f942426a9a811fcd5ccd466469b759d8b6003",
+   "bytes": 8706,
+   "license": "CC0-1.0",
+   "sources": [
+    "oga:100-cc0-metal-and-wood-sfx",
+    "oga:37-hitspunches",
+    "oga:thwack-sounds"
+   ]
+  },
+  {
+   "file": "hit-2.mp3",
+   "sha256": "978709211b7c6e44ba88bc53ab6e1874b0eeacba0f129974b69a0bf542d7d655",
+   "bytes": 9333,
+   "license": "CC0-1.0",
+   "sources": [
+    "oga:100-cc0-metal-and-wood-sfx",
+    "oga:37-hitspunches",
+    "oga:thwack-sounds"
+   ]
+  },
+  {
+   "file": "hit-3-b.mp3",
+   "sha256": "37f6ae36c8c6dc6e715332fe29633adec31f151674b0b9438148974d7362307d",
+   "bytes": 19481,
+   "license": "CC0-1.0",
+   "sources": [
+    "oga:100-cc0-metal-and-wood-sfx",
+    "oga:37-hitspunches",
+    "oga:5-break-crunch-impacts",
+    "oga:thwack-sounds",
+    "vcsl"
+   ]
+  },
+  {
+   "file": "hit-3-c.mp3",
+   "sha256": "23421dfb25b63bb308127e32d7abb97087554061314d1f3821f0ef986d1ccb6c",
+   "bytes": 19923,
+   "license": "CC0-1.0",
+   "sources": [
+    "oga:100-cc0-metal-and-wood-sfx",
+    "oga:37-hitspunches",
+    "oga:5-break-crunch-impacts",
+    "oga:thwack-sounds",
+    "vcsl"
+   ]
+  },
+  {
+   "file": "hit-3.mp3",
+   "sha256": "e1b271ea55910ecf36cab95578eb563ccf8e81b445134caf6897d85a3ff674ba",
+   "bytes": 20627,
+   "license": "CC0-1.0",
+   "sources": [
+    "oga:100-cc0-metal-and-wood-sfx",
+    "oga:37-hitspunches",
+    "oga:5-break-crunch-impacts",
+    "oga:thwack-sounds",
+    "vcsl"
+   ]
+  },
+  {
+   "file": "hit-4-b.mp3",
+   "sha256": "d33a7874d500c1a94ede624c6ad29e187af0b49e6e44ba256f38071adb6941a5",
+   "bytes": 23679,
+   "license": "CC0-1.0",
+   "sources": [
+    "oga:37-hitspunches",
+    "oga:5-break-crunch-impacts",
+    "oga:battle-at-sea",
+    "oga:explosions-4",
+    "oga:thwack-sounds",
+    "vcsl",
+    "vsco-2-ce"
+   ]
+  },
+  {
+   "file": "hit-4.mp3",
+   "sha256": "6c36dfab2741fdfb825565221e1f0e56e17732fc4c0913b3342e428862b56fba",
+   "bytes": 24044,
+   "license": "CC0-1.0",
+   "sources": [
+    "oga:37-hitspunches",
+    "oga:5-break-crunch-impacts",
+    "oga:battle-at-sea",
+    "oga:explosions-4",
+    "oga:thwack-sounds",
+    "vcsl",
+    "vsco-2-ce"
+   ]
+  },
+  {
+   "file": "hit-finish.mp3",
+   "sha256": "407436863894207c5540efe5b826f30fc57f591f0799eb1ce76f0b55565c7d26",
+   "bytes": 59082,
+   "license": "CC0-1.0",
+   "sources": [
+    "oga:37-hitspunches",
+    "oga:5-break-crunch-impacts",
+    "oga:battle-at-sea",
+    "oga:chunky-explosion",
+    "oga:thwack-sounds",
+    "vcsl",
+    "vsco-2-ce"
+   ]
+  },
+  {
+   "file": "impact-finisher.mp3",
+   "sha256": "8b6eb61342857d952802f23d9908a2f9f5f09509cddabf3ca4beee3f2c8db0db",
+   "bytes": 41241,
+   "license": "CC0-1.0",
+   "sources": [
+    "oga:37-hitspunches",
+    "oga:5-break-crunch-impacts",
+    "oga:battle-at-sea",
+    "oga:thwack-sounds",
+    "vcsl",
+    "vsco-2-ce"
+   ]
+  },
+  {
+   "file": "impact-heavy-b.mp3",
+   "sha256": "95eb1dc93d1fc7705468f32ea96ba7c4c0b5c5cf20a67f69995d2a46f2ba8b61",
+   "bytes": 17365,
+   "license": "CC0-1.0",
+   "sources": [
+    "oga:100-cc0-metal-and-wood-sfx",
+    "oga:37-hitspunches",
+    "oga:80-cc0-rpg-sfx",
+    "oga:thwack-sounds",
+    "vcsl"
+   ]
+  },
+  {
+   "file": "impact-heavy.mp3",
+   "sha256": "46609c59ff94a5a975d3aa7c1d12c78095d674cc0454ac3c632c4da4bf3775eb",
+   "bytes": 17315,
+   "license": "CC0-1.0",
+   "sources": [
+    "oga:100-cc0-metal-and-wood-sfx",
+    "oga:37-hitspunches",
+    "oga:80-cc0-rpg-sfx",
+    "oga:thwack-sounds",
+    "vcsl"
+   ]
+  },
+  {
+   "file": "impact-light-b.mp3",
+   "sha256": "c43b897e6edc44c99bbea4cdff689a322184cf4ab4eb9055af7f4db373b8fb58",
+   "bytes": 5732,
+   "license": "CC0-1.0",
+   "sources": [
+    "oga:100-cc0-metal-and-wood-sfx",
+    "oga:37-hitspunches",
+    "oga:54-casino-sound-effects-cards-dice-chips"
+   ]
+  },
+  {
+   "file": "impact-light-c.mp3",
+   "sha256": "07363339dde426be058a5dca91572847c7a6ac20fc261f630b20ff2a98c19fb7",
+   "bytes": 6150,
+   "license": "CC0-1.0",
+   "sources": [
+    "oga:100-cc0-metal-and-wood-sfx",
+    "oga:37-hitspunches",
+    "oga:54-casino-sound-effects-cards-dice-chips"
+   ]
+  },
+  {
+   "file": "impact-light.mp3",
+   "sha256": "ad9042c236170a2a776a7bf2bf3f4bec142b6d7d0e8bdb02a0c0fcd8cad57ac3",
+   "bytes": 6202,
+   "license": "CC0-1.0",
+   "sources": [
+    "oga:100-cc0-metal-and-wood-sfx",
+    "oga:37-hitspunches",
+    "oga:54-casino-sound-effects-cards-dice-chips"
+   ]
+  },
+  {
+   "file": "impact-normal-b.mp3",
+   "sha256": "68f9dcb8c87a690ca52a0534eb7fd39838d3565fc7f51ceeecbc992808453d9c",
+   "bytes": 9776,
+   "license": "CC0-1.0",
+   "sources": [
+    "oga:100-cc0-metal-and-wood-sfx",
+    "oga:37-hitspunches",
+    "oga:54-casino-sound-effects-cards-dice-chips"
+   ]
+  },
+  {
+   "file": "impact-normal-c.mp3",
+   "sha256": "6b3ba29404018da0ec4cd0c65a3c62494dbe1502c6e5bcc11454db2385bbd63d",
+   "bytes": 10454,
+   "license": "CC0-1.0",
+   "sources": [
+    "oga:100-cc0-metal-and-wood-sfx",
+    "oga:37-hitspunches",
+    "oga:54-casino-sound-effects-cards-dice-chips"
+   ]
+  },
+  {
+   "file": "impact-normal.mp3",
+   "sha256": "d7f518cfa42d51dabb27e66bf54844cb785d79821128ee5e24656b204888265c",
+   "bytes": 11290,
+   "license": "CC0-1.0",
+   "sources": [
+    "oga:100-cc0-metal-and-wood-sfx",
+    "oga:37-hitspunches",
+    "oga:54-casino-sound-effects-cards-dice-chips"
+   ]
+  },
+  {
+   "file": "impact-very-heavy-b.mp3",
+   "sha256": "6ea0dc38f5870deb9c2489ea2a7676579f6c5b55e25062189d934c8ac470ede7",
+   "bytes": 26235,
+   "license": "CC0-1.0",
+   "sources": [
+    "oga:37-hitspunches",
+    "oga:5-break-crunch-impacts",
+    "oga:80-cc0-rpg-sfx",
+    "oga:battle-at-sea",
+    "oga:thwack-sounds",
+    "vcsl"
+   ]
+  },
+  {
+   "file": "impact-very-heavy.mp3",
+   "sha256": "9ec437aaded82af96c23e6e96eb0298e920b39624799bcf94cbcb20305df52fb",
+   "bytes": 26287,
+   "license": "CC0-1.0",
+   "sources": [
+    "oga:37-hitspunches",
+    "oga:5-break-crunch-impacts",
+    "oga:80-cc0-rpg-sfx",
+    "oga:battle-at-sea",
+    "oga:thwack-sounds",
+    "vcsl"
+   ]
+  },
+  {
+   "file": "ko-bell.mp3",
+   "sha256": "0b7de5fec02339d0df3bdb6abe19cad1217cc420d5484b74bf242805742ca434",
+   "bytes": 29391,
+   "license": "CC0-1.0",
+   "sources": [
+    "oga:100-cc0-metal-and-wood-sfx",
+    "oga:37-hitspunches",
+    "oga:5-break-crunch-impacts",
+    "oga:thwack-sounds",
+    "vcsl",
+    "vsco-2-ce"
+   ]
+  },
+  {
+   "file": "legendary-riser.mp3",
+   "sha256": "621a2b8cb1db81b515f0dedd8b96beb920c25a166816191cd18b277e5b74be23",
+   "bytes": 23733,
+   "license": "CC0-1.0",
+   "sources": [
+    "freesound:674292"
+   ]
+  },
+  {
+   "file": "legendary-slam.mp3",
+   "sha256": "06f6f6145a538d1d9830f2b2c3880a3d52c272efa45f604cd31703ba3dff6ed1",
+   "bytes": 38940,
+   "license": "CC0-1.0",
+   "sources": [
+    "freesound:427803",
+    "freesound:674292",
+    "oga:37-hitspunches",
+    "oga:5-break-crunch-impacts",
+    "oga:80-cc0-rpg-sfx",
+    "oga:battle-at-sea",
+    "oga:thwack-sounds",
+    "vcsl"
+   ]
+  },
+  {
+   "file": "low-toll-b.mp3",
+   "sha256": "524921568e8a0980b9e9e6c00675f8e3487b93602f33f737755d83e6aba35650",
+   "bytes": 22374,
+   "license": "CC0-1.0",
+   "sources": [
+    "oga:37-hitspunches",
+    "vcsl",
+    "vsco-2-ce"
+   ]
+  },
+  {
+   "file": "low-toll.mp3",
+   "sha256": "69a806b43181bb04e2713c841ea37b0b3c08deb58b0025262901c037ed72f2d9",
+   "bytes": 21903,
+   "license": "CC0-1.0",
+   "sources": [
+    "oga:37-hitspunches",
+    "vcsl",
+    "vsco-2-ce"
+   ]
+  },
+  {
+   "file": "magic-launch.mp3",
+   "sha256": "0f5b9512e46f53781a245c14703a739526ba142537ab521a0b4b1d5361e124bb",
+   "bytes": 14969,
+   "license": "CC0-1.0",
+   "sources": [
+    "freesound:880771"
+   ]
+  },
+  {
+   "file": "metal-hit-b.mp3",
+   "sha256": "e3e337d8c2e87855d0d0e7a69751b7cf96778fe49a2384030e2c87604be05ab2",
+   "bytes": 12202,
+   "license": "CC0-1.0",
+   "sources": [
+    "oga:10-impactshield-blocks",
+    "oga:100-cc0-metal-and-wood-sfx",
+    "oga:37-hitspunches"
+   ]
+  },
+  {
+   "file": "metal-hit.mp3",
+   "sha256": "3e6c3d0929bf3d7edb96727eb291e117bcea3b8c3d2097a4b1705d5b16d08b3f",
+   "bytes": 11994,
+   "license": "CC0-1.0",
+   "sources": [
+    "oga:10-impactshield-blocks",
+    "oga:100-cc0-metal-and-wood-sfx",
+    "oga:37-hitspunches"
+   ]
+  },
+  {
+   "file": "reversal-sting.mp3",
+   "sha256": "df9d425696b09b195ab1525a728310d76a7e598ea4ce2c7ca6b38e91b34a9e19",
+   "bytes": 35601,
+   "license": "CC0-1.0",
+   "sources": [
+    "freesound:674292",
+    "oga:25-cc0-bang-firework-sfx",
+    "oga:37-hitspunches",
+    "vcsl"
+   ]
+  },
+  {
+   "file": "rope-ignite.mp3",
+   "sha256": "4e48520149773c81b63cd5f91010b0b295ff6fc2528b941295091447cc5d8910",
+   "bytes": 34231,
+   "license": "CC0-1.0",
+   "sources": [
+    "freesound:237402",
+    "oga:80-cc0-rpg-sfx"
+   ]
+  },
+  {
+   "file": "rope-tick.mp3",
+   "sha256": "f85f28f1667b01c94554b61c2a118a30487329bd697ce3bf7d0c944e405e6540",
+   "bytes": 4010,
+   "license": "CC0-1.0",
+   "sources": [
+    "oga:100-cc0-metal-and-wood-sfx",
+    "oga:37-hitspunches",
+    "oga:thwack-sounds"
+   ]
+  },
+  {
+   "file": "scratch-b.mp3",
+   "sha256": "ff0e4bf902d0a10931a296c234295522b709769473a6d804faf9b3967d6b4aaf",
+   "bytes": 9752,
+   "license": "CC0-1.0",
+   "sources": [
+    "oga:100-cc0-metal-and-wood-sfx",
+    "oga:80-cc0-rpg-sfx"
+   ]
+  },
+  {
+   "file": "scratch.mp3",
+   "sha256": "d892f13a7155ece9d8908ceb0e38eff190c11bacc71918f27dc0a77af8a3993f",
+   "bytes": 10430,
+   "license": "CC0-1.0",
+   "sources": [
+    "oga:100-cc0-metal-and-wood-sfx",
+    "oga:80-cc0-rpg-sfx"
+   ]
+  },
+  {
+   "file": "shadow-launch.mp3",
+   "sha256": "1033063ee5abd9e7fd287261d1b62cdc34752dd6fe1bbbb2dc945ef85a1f1814",
+   "bytes": 14133,
+   "license": "CC0-1.0",
+   "sources": [
+    "oga:energy-drain"
+   ]
+  },
+  {
+   "file": "silence-smear.mp3",
+   "sha256": "a7070476dfc3e40a0086da20ffa739ab977f09b189f424d0f4b333e31cdab707",
+   "bytes": 17211,
+   "license": "CC0-1.0",
+   "sources": [
+    "oga:37-hitspunches",
+    "oga:energy-drain"
+   ]
+  },
+  {
+   "file": "sleigh-bell.mp3",
+   "sha256": "759c5f9890a91aa634a24baba8c1687c45bf0c16877b605e08522f884225a1cd",
+   "bytes": 19668,
+   "license": "CC0-1.0",
+   "sources": [
+    "freesound:789596"
+   ]
+  },
+  {
+   "file": "slice-b.mp3",
+   "sha256": "71860c082142594a0e36bec206171d2c27dc9d436922a2fa4e763f4eb8ca1c5d",
+   "bytes": 10350,
+   "license": "CC0-1.0",
+   "sources": [
+    "freesound:442903",
+    "oga:37-hitspunches"
+   ]
+  },
+  {
+   "file": "slice-c.mp3",
+   "sha256": "bf2dcee040a87400ab97853a4d0520f976531816a30740a0a183f397b7b235e8",
+   "bytes": 10323,
+   "license": "CC0-1.0",
+   "sources": [
+    "freesound:323526",
+    "oga:37-hitspunches"
+   ]
+  },
+  {
+   "file": "slice.mp3",
+   "sha256": "9dda720af19ec778a7d04b1e13e3dcfc613a3499c6d94acfae98046063263d60",
+   "bytes": 10845,
+   "license": "CC0-1.0",
+   "sources": [
+    "freesound:420674",
+    "oga:37-hitspunches"
+   ]
+  },
+  {
+   "file": "soft-hit-b.mp3",
+   "sha256": "9f2cc3ed968fac5ea8e149d88ef85ec415d9f3e34ab80b8917523266ffebb722",
+   "bytes": 13663,
+   "license": "CC0-1.0",
+   "sources": [
+    "oga:37-hitspunches",
+    "oga:54-casino-sound-effects-cards-dice-chips"
+   ]
+  },
+  {
+   "file": "soft-hit.mp3",
+   "sha256": "ce9bf988297512c0cfdd23a992055232cc0d645a2d0dab02e5d557cf9212f639",
+   "bytes": 13088,
+   "license": "CC0-1.0",
+   "sources": [
+    "oga:37-hitspunches",
+    "oga:54-casino-sound-effects-cards-dice-chips"
+   ]
+  },
+  {
+   "file": "spell-cast.mp3",
+   "sha256": "56eaabba5b3937cd3b8ad463e15556b3828cb24005515d683fba02219db0b3e2",
+   "bytes": 21492,
+   "license": "CC0-1.0",
+   "sources": [
+    "freesound:880771",
+    "oga:10-book-page-flips",
+    "oga:37-hitspunches"
+   ]
+  },
+  {
+   "file": "spell-dissolve.mp3",
+   "sha256": "eb72e6353d149b6d7391c60c7cc1c47ca6e81c5c7f8648973e5ea933578051e3",
+   "bytes": 22906,
+   "license": "CC0-1.0",
+   "sources": [
+    "freesound:237407"
+   ]
+  },
+  {
+   "file": "spell-impact.mp3",
+   "sha256": "2d90d0b3c382a4715e768000e69af162add19e9905551569735c2808d1381432",
+   "bytes": 21282,
+   "license": "CC0-1.0",
+   "sources": [
+    "oga:37-hitspunches",
+    "oga:energy-drain",
+    "oga:explosions-4",
+    "oga:thwack-sounds"
+   ]
+  },
+  {
+   "file": "stat-down.mp3",
+   "sha256": "51a4fd821ccabad05923dd5cdcdc13fb0ddd4daad410b99e27edd9acff2875b5",
+   "bytes": 11682,
+   "license": "CC0-1.0",
+   "sources": []
+  },
+  {
+   "file": "stat-up.mp3",
+   "sha256": "946d08d2d5c2531e434761db26d61966be5feac86affa0ca8e0b2b1cfffd09f8",
+   "bytes": 10271,
+   "license": "CC0-1.0",
+   "sources": [
+    "oga:37-hitspunches"
+   ]
+  },
+  {
+   "file": "summon-bass-champion.mp3",
+   "sha256": "cea2e92bae903343b00c18aa0351f9c04916e85c4e97f1eaa5d4355523dddc64",
+   "bytes": 28913,
+   "license": "CC0-1.0",
+   "sources": [
+    "freesound:222517",
+    "vcsl",
+    "vsco-2-ce"
+   ]
+  },
+  {
+   "file": "summon-bass-heavy.mp3",
+   "sha256": "46c8719c9a5c43a71a1fcc5bcaaf3ef7ea32ff0462621542f8360385ee35fb7f",
+   "bytes": 12015,
+   "license": "CC0-1.0",
+   "sources": [
+    "freesound:559529",
+    "vcsl"
+   ]
+  },
+  {
+   "file": "summon-bass-massive.mp3",
+   "sha256": "2ead72ec8cf4ffb0baaa26bfee4f40628a142605caeeca4ba3e280d30f0a3e41",
+   "bytes": 18350,
+   "license": "CC0-1.0",
+   "sources": [
+    "freesound:408141",
+    "vcsl",
+    "vsco-2-ce"
+   ]
+  },
+  {
+   "file": "tension-drums.mp3",
+   "sha256": "2865e546b36910fb743c5578f08b61335819d450efcdd2c964c4751faa1e17ae",
+   "bytes": 40727,
+   "license": "CC0-1.0",
+   "sources": [
+    "vcsl",
+    "vsco-2-ce"
+   ]
+  },
+  {
+   "file": "turn-start.mp3",
+   "sha256": "ef397534821288e3ac5514d2dc543a707d21340c234e16e9caa2d7874f6fe400",
+   "bytes": 22715,
+   "license": "CC0-1.0",
+   "sources": [
+    "oga:37-hitspunches",
+    "vcsl",
+    "vsco-2-ce"
+   ]
+  },
+  {
+   "file": "ui-click.mp3",
+   "sha256": "dc506e576f8ed6e9bee2d891b6361bfb2f9e8d0286be932f5148f29039b6dc93",
+   "bytes": 3071,
+   "license": "CC0-1.0",
+   "sources": [
+    "oga:100-cc0-metal-and-wood-sfx",
+    "oga:54-casino-sound-effects-cards-dice-chips",
+    "oga:thwack-sounds"
+   ]
+  },
+  {
+   "file": "ui-confirm.mp3",
+   "sha256": "bcfea85fcc982c67efc5cd2546a98fb122881121dbbd07b8c3577ec4dcb548cd",
+   "bytes": 7531,
+   "license": "CC0-1.0",
+   "sources": [
+    "oga:100-cc0-metal-and-wood-sfx",
+    "oga:37-hitspunches"
+   ]
+  },
+  {
+   "file": "ui-error.mp3",
+   "sha256": "36c53934014d1e320ed33fe28bd605da5332a2e323a54e57762897c0cd22ce52",
+   "bytes": 7610,
+   "license": "CC0-1.0",
+   "sources": [
+    "oga:100-cc0-metal-and-wood-sfx"
+   ]
+  },
+  {
+   "file": "victory-stinger.mp3",
+   "sha256": "9937b12426e6d21d98fb72c0b36779cf40ad96ada6a2dcf311832ed79cb06eaf",
+   "bytes": 82617,
+   "license": "CC0-1.0",
+   "sources": [
+    "freesound:182571",
+    "freesound:184833",
+    "freesound:221567",
+    "freesound:57587",
+    "freesound:674292",
+    "oga:37-hitspunches",
+    "oga:5-break-crunch-impacts",
+    "oga:80-cc0-rpg-sfx",
+    "oga:battle-at-sea",
+    "oga:thwack-sounds",
+    "vcsl"
+   ]
+  },
+  {
+   "file": "vs-slam.mp3",
+   "sha256": "06874d8279a31e9451cf391399eb3928f5475e78b9f446ba4bb0e138118fac5a",
+   "bytes": 30833,
+   "license": "CC0-1.0",
+   "sources": [
+    "freesound:370204",
+    "freesound:674292",
+    "oga:100-cc0-metal-and-wood-sfx",
+    "oga:37-hitspunches",
+    "oga:5-break-crunch-impacts",
+    "oga:80-cc0-rpg-sfx",
+    "oga:battle-at-sea",
+    "oga:thwack-sounds",
+    "vcsl"
+   ]
+  },
+  {
+   "file": "w-arrow-b.mp3",
+   "sha256": "50004e4a9b0e31866bf875e26584008d6512f8ebe7514fa3aaf50acfbb46a252",
+   "bytes": 7768,
+   "license": "CC0-1.0",
+   "sources": [
+    "oga:100-cc0-metal-and-wood-sfx",
+    "oga:37-hitspunches",
+    "oga:thwack-sounds"
+   ]
+  },
+  {
+   "file": "w-arrow.mp3",
+   "sha256": "565f32f98e2203560e800e8a749b2dd41ceddcb8456c5ea1fa59a53e33f2bb93",
+   "bytes": 8497,
+   "license": "CC0-1.0",
+   "sources": [
+    "oga:100-cc0-metal-and-wood-sfx",
+    "oga:37-hitspunches",
+    "oga:thwack-sounds"
+   ]
+  },
+  {
+   "file": "w-beam-b.mp3",
+   "sha256": "af1084827dde89a98713820b6591453f4f55e50bd2e8a3f17638067946083d0f",
+   "bytes": 12645,
+   "license": "CC0-1.0",
+   "sources": [
+    "oga:37-hitspunches",
+    "oga:explosions-4"
+   ]
+  },
+  {
+   "file": "w-beam.mp3",
+   "sha256": "fcb7876ec507cc9ff4b138e5dabbd9feb5690039e3007458e466f8ee27a822f2",
+   "bytes": 12618,
+   "license": "CC0-1.0",
+   "sources": [
+    "oga:37-hitspunches",
+    "oga:explosions-4"
+   ]
+  },
+  {
+   "file": "w-bite-b.mp3",
+   "sha256": "422447ed04e20ddeda061392b242b9c5265dc1f9371ade838bf4b4d521672758",
+   "bytes": 16276,
+   "license": "CC0-1.0",
+   "sources": [
+    "oga:37-hitspunches",
+    "oga:5-break-crunch-impacts",
+    "oga:80-cc0-creature-sfx",
+    "oga:apple-bite"
+   ]
+  },
+  {
+   "file": "w-bite.mp3",
+   "sha256": "9b359e05eb4d840df5ed423ece87452a565dfe4a515e4d803e30874be7652477",
+   "bytes": 19252,
+   "license": "CC0-1.0",
+   "sources": [
+    "oga:37-hitspunches",
+    "oga:5-break-crunch-impacts",
+    "oga:80-cc0-creature-sfx",
+    "oga:apple-bite"
+   ]
+  },
+  {
+   "file": "w-blade-b.mp3",
+   "sha256": "5d88161da6326b77270272b9d7c4bc890bef074142b7a7dac9ac831854fc417d",
+   "bytes": 10975,
+   "license": "CC0-1.0",
+   "sources": [
+    "freesound:442903",
+    "oga:20-sword-sound-effects-attacks-and-clashes",
+    "oga:37-hitspunches",
+    "oga:thwack-sounds"
+   ]
+  },
+  {
+   "file": "w-blade-c.mp3",
+   "sha256": "fa078c4c98a7cad8db1584893833a125592df245bc8eb86424b44ab1525e6414",
+   "bytes": 11577,
+   "license": "CC0-1.0",
+   "sources": [
+    "freesound:370204",
+    "oga:20-sword-sound-effects-attacks-and-clashes",
+    "oga:37-hitspunches",
+    "oga:thwack-sounds"
+   ]
+  },
+  {
+   "file": "w-blade.mp3",
+   "sha256": "41a5da83849332638e2a6770c6ce9862e8ac7ab51b37402ee110be719515e3ab",
+   "bytes": 11523,
+   "license": "CC0-1.0",
+   "sources": [
+    "freesound:420674",
+    "oga:20-sword-sound-effects-attacks-and-clashes",
+    "oga:37-hitspunches",
+    "oga:thwack-sounds"
+   ]
+  },
+  {
+   "file": "w-blood-b.mp3",
+   "sha256": "0cedbf93794de9c5edf1729efc34cc16a2ee9530997089c23771555485c6c3b6",
+   "bytes": 13559,
+   "license": "CC0-1.0",
+   "sources": [
+    "oga:100-cc0-metal-and-wood-sfx",
+    "oga:37-hitspunches",
+    "oga:40-cc0-water-splash-slime-sfx",
+    "oga:8-wet-squish-slurp-impacts",
+    "oga:thwack-sounds"
+   ]
+  },
+  {
+   "file": "w-blood.mp3",
+   "sha256": "99e485fb936642adc23b22ccdf53568cc02da2f433fa57ace37463ce1ac7697c",
+   "bytes": 14500,
+   "license": "CC0-1.0",
+   "sources": [
+    "oga:100-cc0-metal-and-wood-sfx",
+    "oga:37-hitspunches",
+    "oga:40-cc0-water-splash-slime-sfx",
+    "oga:8-wet-squish-slurp-impacts",
+    "oga:thwack-sounds"
+   ]
+  },
+  {
+   "file": "w-cannon-b.mp3",
+   "sha256": "6c728a3a9ad4e921938b9efe1e3fa83694000b0ba7f38fcb2f6d28dfcc46d67a",
+   "bytes": 21514,
+   "license": "CC0-1.0",
+   "sources": [
+    "oga:25-cc0-bang-firework-sfx",
+    "oga:5-break-crunch-impacts",
+    "oga:80-cc0-rpg-sfx",
+    "oga:battle-at-sea",
+    "oga:explosions-4",
+    "oga:thwack-sounds"
+   ]
+  },
+  {
+   "file": "w-cannon.mp3",
+   "sha256": "99b59a01ab6f809ccb2433486c04426c77e923ecf3e6deb9911f8df2614ad7d0",
+   "bytes": 22638,
+   "license": "CC0-1.0",
+   "sources": [
+    "oga:25-cc0-bang-firework-sfx",
+    "oga:5-break-crunch-impacts",
+    "oga:80-cc0-rpg-sfx",
+    "oga:battle-at-sea",
+    "oga:explosions-4",
+    "oga:thwack-sounds"
+   ]
+  },
+  {
+   "file": "w-card-b.mp3",
+   "sha256": "384a558e8c4626340405edd6573f1ebb34885c157df9d5f6d41956c7d5386d6b",
+   "bytes": 7453,
+   "license": "CC0-1.0",
+   "sources": [
+    "oga:37-hitspunches",
+    "oga:54-casino-sound-effects-cards-dice-chips",
+    "oga:thwack-sounds"
+   ]
+  },
+  {
+   "file": "w-card.mp3",
+   "sha256": "91c16abba8f8f90202d1d45b78844f7d057decd187f1aacc50b7ed4307503a62",
+   "bytes": 7298,
+   "license": "CC0-1.0",
+   "sources": [
+    "oga:37-hitspunches",
+    "oga:54-casino-sound-effects-cards-dice-chips",
+    "oga:thwack-sounds"
+   ]
+  },
+  {
+   "file": "w-chain-b.mp3",
+   "sha256": "d7afa3a5850a1100878131744caeae63e0079a2a5e44952d565cc7b349d942d4",
+   "bytes": 14344,
+   "license": "CC0-1.0",
+   "sources": [
+    "oga:100-cc0-metal-and-wood-sfx",
+    "oga:37-hitspunches",
+    "oga:80-cc0-rpg-sfx",
+    "oga:thwack-sounds"
+   ]
+  },
+  {
+   "file": "w-chain.mp3",
+   "sha256": "5482f44c047467ee2143d7bf64b60c393a31cff60863545ef4f9690bc6b1ad5e",
+   "bytes": 13874,
+   "license": "CC0-1.0",
+   "sources": [
+    "oga:100-cc0-metal-and-wood-sfx",
+    "oga:37-hitspunches",
+    "oga:80-cc0-rpg-sfx",
+    "oga:thwack-sounds"
+   ]
+  },
+  {
+   "file": "w-claw-b.mp3",
+   "sha256": "3da6c8d44e71b05ebd5cc8363b94e621745156b98145d024fc7787ca14ceb5a7",
+   "bytes": 11995,
+   "license": "CC0-1.0",
+   "sources": [
+    "oga:100-cc0-metal-and-wood-sfx",
+    "oga:37-hitspunches",
+    "oga:8-wet-squish-slurp-impacts",
+    "oga:80-cc0-creature-sfx"
+   ]
+  },
+  {
+   "file": "w-claw-c.mp3",
+   "sha256": "5dbf1515fb849ebc5e77bd3c2dce5d8ee8afc1c63a267d883c598e664fd9fbb8",
+   "bytes": 12778,
+   "license": "CC0-1.0",
+   "sources": [
+    "oga:100-cc0-metal-and-wood-sfx",
+    "oga:37-hitspunches",
+    "oga:8-wet-squish-slurp-impacts",
+    "oga:80-cc0-creature-sfx"
+   ]
+  },
+  {
+   "file": "w-claw.mp3",
+   "sha256": "2f9106159a0a86f9172c7a3b4baa0958bb24eeff5706a41d69aeef661e5ba83e",
+   "bytes": 12463,
+   "license": "CC0-1.0",
+   "sources": [
+    "oga:100-cc0-metal-and-wood-sfx",
+    "oga:37-hitspunches",
+    "oga:8-wet-squish-slurp-impacts",
+    "oga:80-cc0-creature-sfx"
+   ]
+  },
+  {
+   "file": "w-coin-b.mp3",
+   "sha256": "a15f43ee37e15f7c0f98eb8a71a33d33b80678709cc7a8e12309210bd26c89f9",
+   "bytes": 15700,
+   "license": "CC0-1.0",
+   "sources": [
+    "oga:37-hitspunches",
+    "oga:80-cc0-rpg-sfx",
+    "oga:fantasy-accessory-sfx-library",
+    "oga:sack-of-gold"
+   ]
+  },
+  {
+   "file": "w-coin.mp3",
+   "sha256": "f21bea56903b6e00ef4876ad48fb55d22c367ea529d4ec44b9ece590dbf43ca5",
+   "bytes": 15597,
+   "license": "CC0-1.0",
+   "sources": [
+    "oga:37-hitspunches",
+    "oga:80-cc0-rpg-sfx",
+    "oga:fantasy-accessory-sfx-library",
+    "oga:sack-of-gold"
+   ]
+  },
+  {
+   "file": "w-crimson-b.mp3",
+   "sha256": "3db0d96b96018f2995c2fd9e42138bfd995c8bb21aa2a2e06112d583c11dcdb7",
+   "bytes": 22956,
+   "license": "CC0-1.0",
+   "sources": [
+    "oga:37-hitspunches",
+    "oga:8-wet-squish-slurp-impacts",
+    "oga:80-cc0-creature-sfx",
+    "oga:80-cc0-rpg-sfx"
+   ]
+  },
+  {
+   "file": "w-crimson.mp3",
+   "sha256": "1f01e5b3e99eb59b7ce446e3f63df9abe94150f9bcf756548e907ddacb03e845",
+   "bytes": 18829,
+   "license": "CC0-1.0",
+   "sources": [
+    "oga:37-hitspunches",
+    "oga:8-wet-squish-slurp-impacts",
+    "oga:80-cc0-creature-sfx",
+    "oga:80-cc0-rpg-sfx"
+   ]
+  },
+  {
+   "file": "w-crystal-b.mp3",
+   "sha256": "c827b5c88f63c6595eb1647b17a04ba5b8688c81f53e6c946bb78be147519038",
+   "bytes": 15804,
+   "license": "CC0-1.0",
+   "sources": [
+    "oga:100-cc0-sfx",
+    "oga:37-hitspunches",
+    "oga:5-break-crunch-impacts",
+    "oga:80-cc0-rpg-sfx",
+    "oga:ice-breakingshattering"
+   ]
+  },
+  {
+   "file": "w-crystal.mp3",
+   "sha256": "bf37938df8b8030d41a6e9cb00759a47750f5d98e9556d52355a9a6d9d138291",
+   "bytes": 19878,
+   "license": "CC0-1.0",
+   "sources": [
+    "oga:100-cc0-sfx",
+    "oga:37-hitspunches",
+    "oga:5-break-crunch-impacts",
+    "oga:80-cc0-rpg-sfx",
+    "oga:ice-breakingshattering"
+   ]
+  },
+  {
+   "file": "w-dagger-b.mp3",
+   "sha256": "8116a2842838d377cfcaf0d5e4a4f8cf041f7942407879d34b632441ba178b39",
+   "bytes": 7662,
+   "license": "CC0-1.0",
+   "sources": [
+    "oga:37-hitspunches",
+    "oga:thwack-sounds"
+   ]
+  },
+  {
+   "file": "w-dagger.mp3",
+   "sha256": "635139678630f4718073548715ecd9cef141f01fee6d53babde5630886e03fa1",
+   "bytes": 7559,
+   "license": "CC0-1.0",
+   "sources": [
+    "oga:37-hitspunches",
+    "oga:thwack-sounds"
+   ]
+  },
+  {
+   "file": "w-dark-b.mp3",
+   "sha256": "6e62096310463bcef18df35e41ff481e465843b0d7c2c42958c725e36e2a8db9",
+   "bytes": 21489,
+   "license": "CC0-1.0",
+   "sources": [
+    "oga:37-hitspunches",
+    "oga:80-cc0-creature-sfx",
+    "oga:energy-drain"
+   ]
+  },
+  {
+   "file": "w-dark.mp3",
+   "sha256": "0a3dd6caa074fa11309f869eb5bc2bc13568478a981180e5e37768b72de68e39",
+   "bytes": 20499,
+   "license": "CC0-1.0",
+   "sources": [
+    "oga:37-hitspunches",
+    "oga:80-cc0-creature-sfx",
+    "oga:energy-drain"
+   ]
+  },
+  {
+   "file": "w-feather-b.mp3",
+   "sha256": "4af44bb5cdf0912a2284e23c6f5ad0021934fbcd4456b9866b382e82043955b7",
+   "bytes": 14134,
+   "license": "CC0-1.0",
+   "sources": [
+    "oga:10-book-page-flips",
+    "oga:37-hitspunches",
+    "oga:thwack-sounds"
+   ]
+  },
+  {
+   "file": "w-feather.mp3",
+   "sha256": "21f1bb2eec0424416e95bc74a0ccec186ee9447237f4194fcbb38152f5a8f8c1",
+   "bytes": 14631,
+   "license": "CC0-1.0",
+   "sources": [
+    "oga:10-book-page-flips",
+    "oga:37-hitspunches",
+    "oga:thwack-sounds"
+   ]
+  },
+  {
+   "file": "w-fire-b.mp3",
+   "sha256": "21fb99e70b3318aa1ebdce86f8844e6665a63991453f009c0a662e6e6b135a47",
+   "bytes": 18776,
+   "license": "CC0-1.0",
+   "sources": [
+    "freesound:178886",
+    "oga:80-cc0-rpg-sfx",
+    "oga:explosions-4",
+    "oga:thwack-sounds"
+   ]
+  },
+  {
+   "file": "w-fire-c.mp3",
+   "sha256": "476af7c555eb8bcb7ba91d6aa64ceef0726d364bbcb3775be543d622225125aa",
+   "bytes": 19039,
+   "license": "CC0-1.0",
+   "sources": [
+    "freesound:178886",
+    "oga:80-cc0-rpg-sfx",
+    "oga:explosions-4",
+    "oga:thwack-sounds"
+   ]
+  },
+  {
+   "file": "w-fire.mp3",
+   "sha256": "577826acdff259f3153e95ee57a830d2adfb7af9e1abdb2ea23f6415923d1423",
+   "bytes": 18413,
+   "license": "CC0-1.0",
+   "sources": [
+    "freesound:178886",
+    "oga:80-cc0-rpg-sfx",
+    "oga:explosions-4",
+    "oga:thwack-sounds"
+   ]
+  },
+  {
+   "file": "w-firework-b.mp3",
+   "sha256": "543c4de1dee04dc7347a6fda868ac53414a8a800d41166b849b32af890f64f3b",
+   "bytes": 23424,
+   "license": "CC0-1.0",
+   "sources": [
+    "oga:25-cc0-bang-firework-sfx"
+   ]
+  },
+  {
+   "file": "w-firework.mp3",
+   "sha256": "57be34b7e7554d02073f926ce30d57f75314ca3a7f728366a1493613c96e4b7f",
+   "bytes": 21597,
+   "license": "CC0-1.0",
+   "sources": [
+    "oga:25-cc0-bang-firework-sfx"
+   ]
+  },
+  {
+   "file": "w-fist-b.mp3",
+   "sha256": "b96100f728455db8a9c600a45914ae5d78827d2d4655cdc6277e0967c2513d39",
+   "bytes": 8498,
+   "license": "CC0-1.0",
+   "sources": [
+    "oga:10-impactshield-blocks",
+    "oga:37-hitspunches",
+    "oga:impact",
+    "oga:thwack-sounds"
+   ]
+  },
+  {
+   "file": "w-fist-c.mp3",
+   "sha256": "1c55b064ea2eb10a40091a218e3a666d47658e9de5dd71ad33ac0f15da992240",
+   "bytes": 8499,
+   "license": "CC0-1.0",
+   "sources": [
+    "oga:10-impactshield-blocks",
+    "oga:37-hitspunches",
+    "oga:impact",
+    "oga:thwack-sounds"
+   ]
+  },
+  {
+   "file": "w-fist.mp3",
+   "sha256": "56795c9a94cf616903ee2741ef1cc4a4ff55ec97cbe8f8e7b08025ff905c1178",
+   "bytes": 6984,
+   "license": "CC0-1.0",
+   "sources": [
+    "oga:10-impactshield-blocks",
+    "oga:37-hitspunches",
+    "oga:impact",
+    "oga:thwack-sounds"
+   ]
+  },
+  {
+   "file": "w-forge-b.mp3",
+   "sha256": "b22e6eaf7f96a4c72d396450137e90265b31103402ad23e176fe297c562502db",
+   "bytes": 15280,
+   "license": "CC0-1.0",
+   "sources": [
+    "oga:100-cc0-metal-and-wood-sfx",
+    "oga:37-hitspunches",
+    "oga:80-cc0-rpg-sfx",
+    "oga:thwack-sounds"
+   ]
+  },
+  {
+   "file": "w-forge.mp3",
+   "sha256": "63965dc8ea45238abb09e0af4eb1b56a0f78f4186b99f4bad45e9e9181551a32",
+   "bytes": 14861,
+   "license": "CC0-1.0",
+   "sources": [
+    "oga:100-cc0-metal-and-wood-sfx",
+    "oga:37-hitspunches",
+    "oga:80-cc0-rpg-sfx",
+    "oga:thwack-sounds"
+   ]
+  },
+  {
+   "file": "w-gear-b.mp3",
+   "sha256": "df7436128a687adb1eab961cb01fe52d2178d0a8d686b176acb5b113ecd92d9e",
+   "bytes": 13925,
+   "license": "CC0-1.0",
+   "sources": [
+    "oga:100-cc0-metal-and-wood-sfx",
+    "oga:37-hitspunches",
+    "oga:80-cc0-rpg-sfx"
+   ]
+  },
+  {
+   "file": "w-gear.mp3",
+   "sha256": "5e86a4ec49c261e7cf99d5eb1c3d508a634db3eebe625b160b3764ee79422ae0",
+   "bytes": 14370,
+   "license": "CC0-1.0",
+   "sources": [
+    "oga:100-cc0-metal-and-wood-sfx",
+    "oga:37-hitspunches",
+    "oga:80-cc0-rpg-sfx"
+   ]
+  },
+  {
+   "file": "w-glass-b.mp3",
+   "sha256": "bc0b82f7ac86ac825fc5e7d006299bd0b7f90839dbc826ffe26e59a8dabd69ff",
+   "bytes": 15644,
+   "license": "CC0-1.0",
+   "sources": [
+    "oga:100-cc0-sfx",
+    "oga:37-hitspunches",
+    "oga:75-cc0-breaking-falling-hit-sfx"
+   ]
+  },
+  {
+   "file": "w-glass.mp3",
+   "sha256": "931a391416d25f01120d4abb73a221ac7f8cb64d23a2cbc8fcd4d13faeb8048f",
+   "bytes": 18311,
+   "license": "CC0-1.0",
+   "sources": [
+    "oga:100-cc0-sfx",
+    "oga:37-hitspunches",
+    "oga:75-cc0-breaking-falling-hit-sfx"
+   ]
+  },
+  {
+   "file": "w-great-b.mp3",
+   "sha256": "b75102b86f77fd0278a89e2fb86fbb43300799008e809d34208980a6db0c0336",
+   "bytes": 14238,
+   "license": "CC0-1.0",
+   "sources": [
+    "oga:100-cc0-metal-and-wood-sfx",
+    "oga:20-sword-sound-effects-attacks-and-clashes",
+    "oga:37-hitspunches"
+   ]
+  },
+  {
+   "file": "w-great.mp3",
+   "sha256": "47e4fee2da0d18147c4cd55bc604ecc45a94f183eb695e0802c50ed6fc9c6ad1",
+   "bytes": 15231,
+   "license": "CC0-1.0",
+   "sources": [
+    "oga:100-cc0-metal-and-wood-sfx",
+    "oga:20-sword-sound-effects-attacks-and-clashes",
+    "oga:37-hitspunches"
+   ]
+  },
+  {
+   "file": "w-gun-b.mp3",
+   "sha256": "eded0b85fceb643b466a90379500bb10e83dd622cde7b63bf148d8beafe554c0",
+   "bytes": 14706,
+   "license": "CC0-1.0",
+   "sources": [
+    "freesound:427592",
+    "oga:100-cc0-metal-and-wood-sfx",
+    "oga:25-cc0-bang-firework-sfx",
+    "oga:thwack-sounds"
+   ]
+  },
+  {
+   "file": "w-gun.mp3",
+   "sha256": "2b5f00497a01592f549a216db1fee5c3cee1fa9e7a7be3c908a0737aecad4f52",
+   "bytes": 14966,
+   "license": "CC0-1.0",
+   "sources": [
+    "freesound:427594",
+    "oga:100-cc0-metal-and-wood-sfx",
+    "oga:25-cc0-bang-firework-sfx",
+    "oga:thwack-sounds"
+   ]
+  },
+  {
+   "file": "w-hammer-b.mp3",
+   "sha256": "af10c34c709a91145f9ce9284a9401ab91dd04d6d82395ae42809d5bb0a429a0",
+   "bytes": 14392,
+   "license": "CC0-1.0",
+   "sources": [
+    "oga:100-cc0-metal-and-wood-sfx",
+    "oga:37-hitspunches",
+    "oga:5-break-crunch-impacts",
+    "oga:80-cc0-rpg-sfx",
+    "oga:thwack-sounds"
+   ]
+  },
+  {
+   "file": "w-hammer.mp3",
+   "sha256": "a054e7f1d1a14b1ebbe19c635dbf9b9f75d22d9978d573c5c6cba87df969687a",
+   "bytes": 15804,
+   "license": "CC0-1.0",
+   "sources": [
+    "oga:100-cc0-metal-and-wood-sfx",
+    "oga:37-hitspunches",
+    "oga:5-break-crunch-impacts",
+    "oga:80-cc0-rpg-sfx",
+    "oga:thwack-sounds"
+   ]
+  },
+  {
+   "file": "w-holy-b.mp3",
+   "sha256": "61c30efc45696f2cb334fcbd5f9716460bd142ae3086750873d9a57f7b9118b9",
+   "bytes": 19402,
+   "license": "CC0-1.0",
+   "sources": [
+    "oga:37-hitspunches",
+    "oga:thwack-sounds",
+    "vcsl"
+   ]
+  },
+  {
+   "file": "w-holy.mp3",
+   "sha256": "0df618b79a364eae12f4d893cc56c35431882ec1e0293441e9bb55d014491d05",
+   "bytes": 19453,
+   "license": "CC0-1.0",
+   "sources": [
+    "oga:37-hitspunches",
+    "oga:thwack-sounds",
+    "vcsl"
+   ]
+  },
+  {
+   "file": "w-ice-b.mp3",
+   "sha256": "915f6a295e4d8755cbac3e72bed0b38a6ed10ea4b368f1d5bf9e57f252bd1429",
+   "bytes": 15177,
+   "license": "CC0-1.0",
+   "sources": [
+    "oga:37-hitspunches",
+    "oga:5-break-crunch-impacts",
+    "oga:75-cc0-breaking-falling-hit-sfx",
+    "oga:ice-breakingshattering"
+   ]
+  },
+  {
+   "file": "w-ice-c.mp3",
+   "sha256": "59a7df01b0e748ffc519d98ec707dc0ae0bc7858205056cf0adb987e0d280fe7",
+   "bytes": 15489,
+   "license": "CC0-1.0",
+   "sources": [
+    "oga:37-hitspunches",
+    "oga:5-break-crunch-impacts",
+    "oga:75-cc0-breaking-falling-hit-sfx",
+    "oga:ice-breakingshattering"
+   ]
+  },
+  {
+   "file": "w-ice.mp3",
+   "sha256": "66e93e5b26594dc4576c4dd10d202051fa1566332c1e3fa75a76efc4799420f4",
+   "bytes": 15385,
+   "license": "CC0-1.0",
+   "sources": [
+    "oga:37-hitspunches",
+    "oga:5-break-crunch-impacts",
+    "oga:75-cc0-breaking-falling-hit-sfx",
+    "oga:ice-breakingshattering"
+   ]
+  },
+  {
+   "file": "w-ink-b.mp3",
+   "sha256": "64e6388f7e84653bdb985507fb43b652d0c8168a9a5ef2a8053a34ad52bbf5d4",
+   "bytes": 12881,
+   "license": "CC0-1.0",
+   "sources": [
+    "oga:25-cc0-mud-sfx",
+    "oga:37-hitspunches",
+    "oga:40-cc0-water-splash-slime-sfx"
+   ]
+  },
+  {
+   "file": "w-ink.mp3",
+   "sha256": "8e4d4fc37a2267ed9ac7b98d802fc2d56e0f0a837596b4621f47c8469b40b61c",
+   "bytes": 13715,
+   "license": "CC0-1.0",
+   "sources": [
+    "oga:25-cc0-mud-sfx",
+    "oga:37-hitspunches",
+    "oga:40-cc0-water-splash-slime-sfx"
+   ]
+  },
+  {
+   "file": "w-kick-b.mp3",
+   "sha256": "1cafb3b50063583818bfce61206e392b61dc690dcad9535306d28b0cbdce339f",
+   "bytes": 10793,
+   "license": "CC0-1.0",
+   "sources": [
+    "oga:37-hitspunches",
+    "oga:thwack-sounds"
+   ]
+  },
+  {
+   "file": "w-kick.mp3",
+   "sha256": "1976c330be4da9f16526b6c228cf8eeba86762db6db4377c6c232a3bf23b47f5",
+   "bytes": 11629,
+   "license": "CC0-1.0",
+   "sources": [
+    "oga:37-hitspunches",
+    "oga:thwack-sounds"
+   ]
+  },
+  {
+   "file": "w-nature-b.mp3",
+   "sha256": "c0026c2b4e405cb6fc2e074adfc2056529d07f2637194e1a9cc076b0c3ab64e2",
+   "bytes": 13978,
+   "license": "CC0-1.0",
+   "sources": [
+    "oga:100-cc0-metal-and-wood-sfx",
+    "oga:37-hitspunches"
+   ]
+  },
+  {
+   "file": "w-nature.mp3",
+   "sha256": "af7b8feca1edefe7e0ae53d4411ac45fb9f66844394b9e871093ee813eac62b0",
+   "bytes": 13664,
+   "license": "CC0-1.0",
+   "sources": [
+    "oga:100-cc0-metal-and-wood-sfx",
+    "oga:37-hitspunches"
+   ]
+  },
+  {
+   "file": "w-orb-b.mp3",
+   "sha256": "f705a54933ac4127aaea9246fbbc371fe42a633267b726d88fd348457578b8f6",
+   "bytes": 10114,
+   "license": "CC0-1.0",
+   "sources": [
+    "oga:100-cc0-sfx-2",
+    "oga:37-hitspunches",
+    "oga:40-cc0-water-splash-slime-sfx",
+    "oga:thwack-sounds"
+   ]
+  },
+  {
+   "file": "w-orb.mp3",
+   "sha256": "49b9fdd8abaf5eefd3ab717989cd8802acfeb2d0039186f6ad9de851ded1e271",
+   "bytes": 10166,
+   "license": "CC0-1.0",
+   "sources": [
+    "oga:100-cc0-sfx-2",
+    "oga:37-hitspunches",
+    "oga:40-cc0-water-splash-slime-sfx",
+    "oga:thwack-sounds"
+   ]
+  },
+  {
+   "file": "w-page-b.mp3",
+   "sha256": "e78e2bb56ebebd8318b896bdedc602773ff46e399951370d60009d6fdb14361f",
+   "bytes": 14446,
+   "license": "CC0-1.0",
+   "sources": [
+    "oga:10-book-page-flips",
+    "oga:100-cc0-sfx",
+    "oga:37-hitspunches",
+    "oga:thwack-sounds"
+   ]
+  },
+  {
+   "file": "w-page.mp3",
+   "sha256": "9af9bd403ab75b75ec841811844f33b9365e203559ae32f036802797ea11437c",
+   "bytes": 14107,
+   "license": "CC0-1.0",
+   "sources": [
+    "oga:10-book-page-flips",
+    "oga:100-cc0-sfx",
+    "oga:37-hitspunches",
+    "oga:thwack-sounds"
+   ]
+  },
+  {
+   "file": "w-poison-b.mp3",
+   "sha256": "8715198f8ffc9c709ea4ce36f57f86db57e5d6a654eae09d772957356ea5f227",
+   "bytes": 15490,
+   "license": "CC0-1.0",
+   "sources": [
+    "oga:25-cc0-mud-sfx",
+    "oga:37-hitspunches",
+    "oga:40-cc0-water-splash-slime-sfx"
+   ]
+  },
+  {
+   "file": "w-poison.mp3",
+   "sha256": "640dc0876644b82c4b0f16457bceb1f43e774fe9cfd34dc30624cee5821c8d92",
+   "bytes": 16065,
+   "license": "CC0-1.0",
+   "sources": [
+    "oga:25-cc0-mud-sfx",
+    "oga:37-hitspunches",
+    "oga:40-cc0-water-splash-slime-sfx"
+   ]
+  },
+  {
+   "file": "w-pop-b.mp3",
+   "sha256": "f73a205a4ec99de84aa9735380fc6d39240549240ed96cf7551a1049b138fe04",
+   "bytes": 6332,
+   "license": "CC0-1.0",
+   "sources": [
+    "oga:100-cc0-sfx",
+    "oga:37-hitspunches",
+    "oga:thwack-sounds"
+   ]
+  },
+  {
+   "file": "w-pop.mp3",
+   "sha256": "d6f03cc78834e0ab472ba18814c253d27f8e9fa5f87af4dba888a3e9cfceb6c4",
+   "bytes": 6566,
+   "license": "CC0-1.0",
+   "sources": [
+    "oga:100-cc0-sfx",
+    "oga:37-hitspunches",
+    "oga:thwack-sounds"
+   ]
+  },
+  {
+   "file": "w-scythe-b.mp3",
+   "sha256": "d84cd8d8c386951a3284f3323ec33227c608df4cefb5abfa2047b9dfdc5f5936",
+   "bytes": 14550,
+   "license": "CC0-1.0",
+   "sources": [
+    "oga:20-sword-sound-effects-attacks-and-clashes",
+    "oga:37-hitspunches",
+    "oga:8-wet-squish-slurp-impacts"
+   ]
+  },
+  {
+   "file": "w-scythe.mp3",
+   "sha256": "0f201a7a8ce66d090ea064f13b3a28a6a2b9d2fb51061829c212835ab166a664",
+   "bytes": 14708,
+   "license": "CC0-1.0",
+   "sources": [
+    "oga:20-sword-sound-effects-attacks-and-clashes",
+    "oga:37-hitspunches",
+    "oga:8-wet-squish-slurp-impacts"
+   ]
+  },
+  {
+   "file": "w-shield-b.mp3",
+   "sha256": "e3e337d8c2e87855d0d0e7a69751b7cf96778fe49a2384030e2c87604be05ab2",
+   "bytes": 12202,
+   "license": "CC0-1.0",
+   "sources": [
+    "oga:10-impactshield-blocks",
+    "oga:100-cc0-metal-and-wood-sfx",
+    "oga:37-hitspunches"
+   ]
+  },
+  {
+   "file": "w-shield.mp3",
+   "sha256": "3e6c3d0929bf3d7edb96727eb291e117bcea3b8c3d2097a4b1705d5b16d08b3f",
+   "bytes": 11994,
+   "license": "CC0-1.0",
+   "sources": [
+    "oga:10-impactshield-blocks",
+    "oga:100-cc0-metal-and-wood-sfx",
+    "oga:37-hitspunches"
+   ]
+  },
+  {
+   "file": "w-smash-b.mp3",
+   "sha256": "06a2b96a0c29de7e4e4ce69f197ef0d189ad21e2fefba78f7548cac6eefd0356",
+   "bytes": 16795,
+   "license": "CC0-1.0",
+   "sources": [
+    "oga:37-hitspunches",
+    "oga:5-break-crunch-impacts",
+    "oga:80-cc0-rpg-sfx",
+    "vcsl"
+   ]
+  },
+  {
+   "file": "w-smash.mp3",
+   "sha256": "ef079c7a44f0628bd9f4e8157942ff4018d8ee1d21267e97258cae4badefd159",
+   "bytes": 16218,
+   "license": "CC0-1.0",
+   "sources": [
+    "oga:37-hitspunches",
+    "oga:5-break-crunch-impacts",
+    "oga:80-cc0-rpg-sfx",
+    "vcsl"
+   ]
+  },
+  {
+   "file": "w-soul-b.mp3",
+   "sha256": "458bbcea658ca85e975a1c9c7934f0034399aefbf2ad5fba26dbc6a1197a462d",
+   "bytes": 19613,
+   "license": "CC0-1.0",
+   "sources": [
+    "oga:37-hitspunches",
+    "oga:ghost-breath",
+    "oga:ghost-monster-voice-moaning-growling"
+   ]
+  },
+  {
+   "file": "w-soul.mp3",
+   "sha256": "dfa76d04f6c6906df7b807d10ffcbe3d9e7e719c0d81841a10abad6be1d82d36",
+   "bytes": 22170,
+   "license": "CC0-1.0",
+   "sources": [
+    "oga:37-hitspunches",
+    "oga:ghost-breath",
+    "oga:ghost-monster-voice-moaning-growling"
+   ]
+  },
+  {
+   "file": "w-stab-b.mp3",
+   "sha256": "b8aa9d09d533f41cf25e15bd249ee77cd69ba7a99807ae7addb5127a42b0a9fa",
+   "bytes": 11106,
+   "license": "CC0-1.0",
+   "sources": [
+    "oga:37-hitspunches",
+    "oga:8-wet-squish-slurp-impacts",
+    "oga:thwack-sounds"
+   ]
+  },
+  {
+   "file": "w-stab.mp3",
+   "sha256": "fdb35aa4d07e7a571b3e2f508ec3d4f479c69eac804899f1aca8073df8b359d6",
+   "bytes": 11734,
+   "license": "CC0-1.0",
+   "sources": [
+    "oga:37-hitspunches",
+    "oga:8-wet-squish-slurp-impacts",
+    "oga:thwack-sounds"
+   ]
+  },
+  {
+   "file": "w-stone-b.mp3",
+   "sha256": "7dfec46590b7b63f7859185fef472a1d65fec00abcb4cf325fe83ef835d1f79f",
+   "bytes": 11105,
+   "license": "CC0-1.0",
+   "sources": [
+    "oga:37-hitspunches",
+    "oga:5-break-crunch-impacts",
+    "oga:80-cc0-rpg-sfx"
+   ]
+  },
+  {
+   "file": "w-stone.mp3",
+   "sha256": "991328d610a5a310b696df9c10657bf65db9f22d61ddccd4c1e6750fdd93d6cb",
+   "bytes": 13614,
+   "license": "CC0-1.0",
+   "sources": [
+    "oga:37-hitspunches",
+    "oga:5-break-crunch-impacts",
+    "oga:80-cc0-rpg-sfx"
+   ]
+  },
+  {
+   "file": "w-string-b.mp3",
+   "sha256": "93d1c73e7c14e8d7b97e2dea45be69333288ad64f728a0aa70a78c001401d3fd",
+   "bytes": 8655,
+   "license": "CC0-1.0",
+   "sources": [
+    "oga:37-hitspunches",
+    "oga:thwack-sounds"
+   ]
+  },
+  {
+   "file": "w-string.mp3",
+   "sha256": "37a673ecb704143e5f13180fc7674a0a0043a124580525664100170109066102",
+   "bytes": 9019,
+   "license": "CC0-1.0",
+   "sources": [
+    "oga:37-hitspunches",
+    "oga:thwack-sounds"
+   ]
+  },
+  {
+   "file": "w-sweep-b.mp3",
+   "sha256": "d6b45486341207d4673201a13d64e3a99de2754b867069735a27034bbf86222b",
+   "bytes": 10845,
+   "license": "CC0-1.0",
+   "sources": [
+    "oga:100-cc0-metal-and-wood-sfx",
+    "oga:37-hitspunches"
+   ]
+  },
+  {
+   "file": "w-sweep.mp3",
+   "sha256": "0b2149b1e06c8a258c0eb0f40c6c5b557f325fb7b576e828615ffc74ed0eb86b",
+   "bytes": 11630,
+   "license": "CC0-1.0",
+   "sources": [
+    "oga:100-cc0-metal-and-wood-sfx",
+    "oga:37-hitspunches"
+   ]
+  },
+  {
+   "file": "w-thunder-b.mp3",
+   "sha256": "eea3b90ce7629fc8d08e0c0a2354b1771cdbbc4ce8278d75f7f2aa64099841f3",
+   "bytes": 30696,
+   "license": "CC0-1.0",
+   "sources": [
+    "oga:100-cc0-sfx-2",
+    "oga:25-cc0-bang-firework-sfx",
+    "oga:thwack-sounds"
+   ]
+  },
+  {
+   "file": "w-thunder.mp3",
+   "sha256": "65e6ba8f9d8299bbc6999e1a7670cc14d40472a4414b538d2b66f4e7ddbaa988",
+   "bytes": 30251,
+   "license": "CC0-1.0",
+   "sources": [
+    "oga:100-cc0-sfx-2",
+    "oga:25-cc0-bang-firework-sfx",
+    "oga:thwack-sounds"
+   ]
+  },
+  {
+   "file": "w-tomato-b.mp3",
+   "sha256": "ff71daeb77ecfc81fbe9fa4223fdb2f44fc4632e4e88e2cc39b61d253fb1d506",
+   "bytes": 14240,
+   "license": "CC0-1.0",
+   "sources": [
+    "oga:25-cc0-mud-sfx",
+    "oga:37-hitspunches",
+    "oga:40-cc0-water-splash-slime-sfx",
+    "oga:8-wet-squish-slurp-impacts"
+   ]
+  },
+  {
+   "file": "w-tomato.mp3",
+   "sha256": "d66541f6fb9007f06f7a01101cf6ed23b3f194f54c5869e00e9c62c233e10917",
+   "bytes": 12648,
+   "license": "CC0-1.0",
+   "sources": [
+    "oga:25-cc0-mud-sfx",
+    "oga:37-hitspunches",
+    "oga:40-cc0-water-splash-slime-sfx",
+    "oga:8-wet-squish-slurp-impacts"
+   ]
+  },
+  {
+   "file": "w-water-b.mp3",
+   "sha256": "d37d9c302fc0ba99dc1cf7ddb68d6d31aae61a2f8d1f08a8e02ffd870b252b24",
+   "bytes": 17053,
+   "license": "CC0-1.0",
+   "sources": [
+    "oga:37-hitspunches",
+    "oga:40-cc0-water-splash-slime-sfx",
+    "oga:battle-at-sea"
+   ]
+  },
+  {
+   "file": "w-water.mp3",
+   "sha256": "f54bbc070f3d75cd55ec56f8c5dd996f0179936dc3b50ffe39e6da65a4d2d666",
+   "bytes": 17837,
+   "license": "CC0-1.0",
+   "sources": [
+    "oga:37-hitspunches",
+    "oga:40-cc0-water-splash-slime-sfx",
+    "oga:battle-at-sea"
+   ]
+  },
+  {
+   "file": "w-wind-b.mp3",
+   "sha256": "83e1020a402c4daf16963e101a506fabe828c3b7ed6f20e07234fc9605f9cd64",
+   "bytes": 13819,
+   "license": "CC0-1.0",
+   "sources": [
+    "freesound:171255",
+    "oga:37-hitspunches"
+   ]
+  },
+  {
+   "file": "w-wind.mp3",
+   "sha256": "52f4ec722cf132f44ac492eecb365db88b831f8b6a8f828478e25b4c61ad82ec",
+   "bytes": 14447,
+   "license": "CC0-1.0",
+   "sources": [
+    "freesound:569109",
+    "oga:37-hitspunches"
+   ]
+  },
+  {
+   "file": "wood-hit-b.mp3",
+   "sha256": "5bd7b68dba854897df3d41e8b12e095fc5d9ef29105e07e21176165e4db61287",
+   "bytes": 11367,
+   "license": "CC0-1.0",
+   "sources": [
+    "oga:100-cc0-metal-and-wood-sfx",
+    "oga:35-wooden-crackshitsdestructions",
+    "oga:37-hitspunches"
+   ]
+  },
+  {
+   "file": "wood-hit.mp3",
+   "sha256": "ab551f29af51338dd52122181251042ce8ad9be9c32e1f951dbe05bc102b6c3a",
+   "bytes": 11419,
+   "license": "CC0-1.0",
+   "sources": [
+    "oga:100-cc0-metal-and-wood-sfx",
+    "oga:35-wooden-crackshitsdestructions",
+    "oga:37-hitspunches"
+   ]
+  }
+ ]
+}

@@ -6,7 +6,8 @@
  *
  * - 준비가 안 됐으면(아직 안 받았거나, 화면을 한 번도 안 눌렀으면) false 를 돌려주고
  *   부르는 쪽이 예전 방식(<audio>)으로 튼다. 그래서 소리가 '안 나는' 경우는 생기지 않는다.
- * - 모든 소리는 한 줄(버스)로 모인다: 소리 → 저역 필터(먹먹함) → 전체 볼륨 → 스피커.
+ * - 모든 소리는 한 줄(버스)로 모인다: 소리 → 저역 필터(먹먹함) → 전체 볼륨 → 눌러주기(컴프레서) → 스피커.
+ *   눌러주기 덕분에 큰 소리가 여러 개 겹쳐도 찢어지지 않고 한 덩어리로 단단하게 들린다(2026-12-29).
  *   큰 타격 때 필터를 잠깐 내려 '귀가 멍한' 느낌을 주고, 결정타 정적 때 볼륨을 0 으로 내린다.
  * - 울림(잔향)은 파일 없이 코드로 만든 짧은 울림을 쓴다.
  * - 연타 '틱', 처치 '퉁', 큰 공격 직전 '숨 들이마시기'는 소리 파일 없이 코드로 만든다(외부 라이선스 없음).
@@ -14,9 +15,12 @@
 
 export type BufferPlayOptions = { level: number; pan?: number; pitch?: number; reverb?: number; delayMs?: number };
 
+/** 겹쳐 울리는 소리 하나. 멈출 때 '뚝' 끊기지 않게 짧게 줄였다가 끈다. */
+type Voice = { node: AudioScheduledSourceNode; gain: GainNode | null };
 type Bus = { input: GainNode; filter: BiquadFilterNode; master: GainNode; reverb: ConvolverNode | null; reverbSend: GainNode | null };
 
-const MAX_VOICES = 8;
+/** 예전 8 → 20: 때릴 때마다 앞 소리의 꼬리가 잘려 '퍽'이 가볍게 들리던 문제 */
+const MAX_VOICES = 20;
 
 export class WebAudioSfx {
   private buffers = new Map<string, AudioBuffer>();
@@ -24,7 +28,8 @@ export class WebAudioSfx {
   private failed = new Set<string>();
   private bus: Bus | null = null;
   private busContext: AudioContext | null = null;
-  private voices: AudioScheduledSourceNode[] = [];
+  private voices: Voice[] = [];
+  private leads = new WeakMap<AudioBuffer, number>();
   private noise: AudioBuffer | null = null;
 
   constructor(private context: () => AudioContext | null) {}
@@ -65,7 +70,7 @@ export class WebAudioSfx {
     filter.frequency.value = 20000;
     filter.Q.value = 0.7;
     const master = ctx.createGain();
-    input.connect(filter).connect(master).connect(ctx.destination);
+    input.connect(filter).connect(master).connect(this.glue(ctx));
     let reverb: ConvolverNode | null = null;
     let reverbSend: GainNode | null = null;
     try {
@@ -78,6 +83,32 @@ export class WebAudioSfx {
     this.bus = { input, filter, master, reverb, reverbSend };
     this.busContext = ctx;
     return this.bus;
+  }
+
+  /**
+   * 겹친 소리를 한 덩어리로 눌러 준다: 컴프레서(맞는 첫 순간은 4ms 살려 보냄) → 부드러운 천장(0.98 을 절대 안 넘음 = 찢어지지 않음).
+   * 오래된 브라우저에 없는 부품은 건너뛴다.
+   */
+  private glue(ctx: AudioContext): AudioNode {
+    if (typeof ctx.createDynamicsCompressor !== 'function') return ctx.destination;
+    const comp = ctx.createDynamicsCompressor(), out = ctx.createGain();
+    comp.threshold.value = -4; comp.knee.value = 5; comp.ratio.value = 3; comp.attack.value = 0.004; comp.release.value = 0.11;
+    out.gain.value = 1.08;
+    let end: AudioNode = out;
+    if (typeof ctx.createWaveShaper === 'function') {
+      const roof = ctx.createWaveShaper(), curve = new Float32Array(4097);
+      // 입력 ±2 까지를 받아 0.7 부터 둥글게 눌러 0.98 에 멈춘다
+      for (let i = 0; i < curve.length; i++) {
+        const x = (i / 2048 - 1) * 2, m = Math.abs(x);
+        curve[i] = Math.sign(x) * (m <= 0.7 ? m : 0.7 + 0.28 * Math.tanh((m - 0.7) / 0.28));
+      }
+      roof.curve = curve;
+      const half = ctx.createGain(); half.gain.value = 0.5;
+      out.connect(half).connect(roof); end = roof;
+    }
+    comp.connect(out);
+    end.connect(ctx.destination);
+    return comp;
   }
 
   /** 넓은 경기장 같은 짧은 울림. 소음을 점점 줄여 만든다. */
@@ -101,14 +132,62 @@ export class WebAudioSfx {
     return buffer;
   }
 
-  private track(node: AudioScheduledSourceNode) {
-    this.voices.push(node);
-    if (this.voices.length > MAX_VOICES) { try { this.voices.shift()?.stop(); } catch { /* 이미 끝남 */ } }
-    node.onended = () => { this.voices = this.voices.filter((v) => v !== node); };
+  private track(node: AudioScheduledSourceNode, gain: GainNode | null = null) {
+    const voice: Voice = { node, gain };
+    this.voices.push(voice);
+    if (this.voices.length > MAX_VOICES) this.release(this.voices.shift()!, 0.05);
+    node.onended = () => { this.voices = this.voices.filter((v) => v !== voice); };
+    return voice;
+  }
+
+  private release(voice: Voice, seconds: number) {
+    const ctx = this.context();
+    try {
+      if (!voice.gain || !ctx) { voice.node.stop(); return; }
+      const now = ctx.currentTime, g = voice.gain.gain;
+      g.cancelScheduledValues(now);
+      g.setValueAtTime(g.value, now);
+      g.linearRampToValueAtTime(0, now + seconds);
+      voice.node.stop(now + seconds + 0.01);
+    } catch { /* 이미 끝남 */ }
+  }
+
+  /** MP3 앞에 붙는 아주 짧은 빈칸(기기마다 0~50ms)을 재서 건너뛴다 → 맞는 순간과 소리가 딱 붙는다. */
+  private lead(buffer: AudioBuffer) {
+    const known = this.leads.get(buffer);
+    if (known !== undefined) return known;
+    let start = 0;
+    try {
+      const data = buffer.getChannelData(0), end = Math.min(data.length, Math.floor(buffer.sampleRate * 0.06));
+      while (start < end && Math.abs(data[start]!) < 0.004) start++;
+      start = start >= end ? 0 : Math.max(0, start - Math.floor(buffer.sampleRate * 0.001));
+    } catch { start = 0; }
+    const seconds = start / buffer.sampleRate;
+    this.leads.set(buffer, seconds);
+    return seconds;
+  }
+
+  has(url: string) { return this.buffers.has(url); }
+
+  /** 이음매 없이 도는 배경 소리(웅성거림·북). length = 원래 한 바퀴 길이(초). 준비가 안 됐으면 null. */
+  loop(url: string, length: number): { gain: GainNode; stop: () => void } | null {
+    const ctx = this.context(), buffer = this.buffers.get(url);
+    if (!ctx || ctx.state !== 'running' || !buffer) return null;
+    try {
+      const source = ctx.createBufferSource(), gain = ctx.createGain();
+      source.buffer = buffer; source.loop = true;
+      // MP3 앞뒤 빈칸을 안 떼어 주는 기기(아이폰 등): 앞 1105칸이 빈칸이다
+      const padded = buffer.duration > length + 0.012, from = padded ? 1105 / 44100 : 0;
+      source.loopStart = from; source.loopEnd = Math.min(buffer.duration, from + length);
+      gain.gain.value = 0;
+      source.connect(gain).connect(ctx.destination);
+      source.start(ctx.currentTime, from);
+      return { gain, stop: () => { try { source.stop(); } catch { /* 이미 끝남 */ } } };
+    } catch { return null; }
   }
 
   /** 미리 풀어 둔 소리를 즉시 튼다. 준비가 안 됐으면 false. */
-  play(url: string, options: BufferPlayOptions): boolean {
+  play(url: string, options: BufferPlayOptions): Voice | false {
     const ctx = this.context();
     const buffer = this.buffers.get(url);
     if (!ctx || ctx.state !== 'running' || !buffer) { void this.load(url); return false; }
@@ -133,16 +212,18 @@ export class WebAudioSfx {
         send.gain.value = Math.min(0.6, options.reverb);
         out.connect(send).connect(bus.reverbSend);
       }
-      source.start(ctx.currentTime + Math.max(0, (options.delayMs ?? 0) / 1000));
-      this.track(source);
-      return true;
+      source.start(ctx.currentTime + Math.max(0, (options.delayMs ?? 0) / 1000), this.lead(buffer));
+      return this.track(source, gain);
     } catch { return false; }
   }
 
   stopAll() {
-    for (const v of this.voices) { try { v.stop(); } catch { /* 이미 끝남 */ } }
+    for (const v of this.voices) this.release(v, 0.04);
     this.voices = [];
   }
+
+  /** 소리 하나만 부드럽게 줄인다(다음 공격 소리가 묻히지 않게). */
+  fade(voice: Voice, seconds: number) { if (this.voices.includes(voice)) this.release(voice, seconds); }
 
   /** 큰 타격 직후 귀가 멍해졌다가 돌아오는 느낌. 효과음 줄 전체에 저역 필터를 잠깐 건다. */
   muffle(ms: number, depth = 1) {
@@ -150,13 +231,16 @@ export class WebAudioSfx {
     if (!ctx || ctx.state !== 'running') return;
     const { filter } = this.ensureBus(ctx);
     const now = ctx.currentTime;
-    const low = 900 + (1 - Math.max(0, Math.min(1, depth))) * 2500;
+    const low = 1700 + (1 - Math.max(0, Math.min(1, depth))) * 2500;
+    // 맞는 첫 0.1초는 또렷하게 두고, 그 뒤 여운만 먹먹하게(2026-12-29: 새 타격음의 '딱'이 같이 묻혔다)
+    const from = now + 0.1;
     try {
       filter.frequency.cancelScheduledValues(now);
       filter.frequency.setValueAtTime(filter.frequency.value, now);
-      filter.frequency.exponentialRampToValueAtTime(low, now + 0.03);
-      filter.frequency.setValueAtTime(low, now + Math.max(0.04, ms / 1000 * 0.45));
-      filter.frequency.exponentialRampToValueAtTime(20000, now + ms / 1000);
+      filter.frequency.setValueAtTime(20000, from);
+      filter.frequency.exponentialRampToValueAtTime(low, from + 0.05);
+      filter.frequency.setValueAtTime(low, from + Math.max(0.06, ms / 1000 * 0.45));
+      filter.frequency.exponentialRampToValueAtTime(20000, from + ms / 1000);
     } catch { /* 지원 안 하면 생략 */ }
   }
 

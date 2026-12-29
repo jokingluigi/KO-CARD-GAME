@@ -350,7 +350,9 @@ export function GameStatePreview({
     const B=import.meta.env.BASE_URL;
     audioManager.preloadImpactBuffers(['light','normal','heavy','very-heavy','finisher'].map(t=>`${B}sfx/impact-${t}.wav`).concat(
       ['fire-impact.mp3','fire-launch.mp3','magic-launch.mp3','shadow-launch.mp3'].map(f=>`${B}vendor/fx-sfx/${f}`),
-      ['armor','card-destroy','card-retire','heal','card-draw','board-knock','card-burn','dialogue-pop'].map(f=>`${B}vendor/kenney/../hs-mixes/${f}.wav`)));
+      ['armor','card-destroy','card-retire','heal','card-draw','card-lift','board-knock','card-burn','dialogue-pop','combat-movement','spell-cast','spell-impact','spell-dissolve','turn-start','ability-cast','summon-bass-heavy'].map(f=>`${B}sfx/${f}.wav`),
+      ['stat-up.mp3','stat-down.mp3','armor-ting.mp3','combo-hit.mp3','dodge-whoosh.mp3','ko-bell.mp3','crowd-roar.mp3','crowd-cheer.mp3','armor-shatter.mp3','arena-tail.mp3','silence-smear.mp3'].map(f=>`${B}vendor/ko-synth/${f}`),
+      [`${B}vendor/kenney/scifi/low_frequency_explosion_000.ogg`,`${B}vendor/kenney/interface/click_001.wav`,`${B}vendor/kenney/rpg/handle_coins.ogg`]));
   }, []);
   const [wrestlerSpeech,setWrestlerSpeech]=React.useState<WrestlerSpeech[]>([]);
   const markSpeechLanding=React.useCallback((instanceId:string)=>setWrestlerSpeech(lines=>{

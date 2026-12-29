@@ -113,7 +113,7 @@ export function PresentationFeedback({
       const volume:Partial<Record<PresentationCue['kind'],number>>={TURN:46,DESTROY:56,RETIRE:55,DRAW:34,HEAL:40,BUFF:32};
       if(!cue.quiet&&sound[cue.kind])audioManager.playImpactOverlay(import.meta.env.BASE_URL+'vendor/kenney/'+sound[cue.kind],volume[cue.kind]??40,cue.kind==='TURN'||cue.kind==='DESTROY'?6:4,{pan:cue.kind==='TURN'?undefined:panAt(cue.left)});
       // 효과 데미지가 닿는 순간 불꽃 폭발음(기존 타격음 위에 겹침, 데미지가 클수록 크게)
-      if(!cue.quiet&&cue.kind==='DAMAGE'&&!cue.combat&&!cue.selfDamage&&(!strike||strike==='fire'||strike==='crimson'||strike==='cannon'||strike==='firework')&&(cue.value??0)>0)audioManager.playImpactOverlay(import.meta.env.BASE_URL+'vendor/fx-sfx/fire-impact.mp3',Math.min(62,34+(cue.value??0)*3),4,{pan:panAt(cue.left)});
+      if(!cue.quiet&&cue.kind==='DAMAGE'&&!cue.combat&&!cue.selfDamage&&!strike&&(cue.value??0)>0)audioManager.playImpactOverlay(import.meta.env.BASE_URL+'vendor/fx-sfx/fire-impact.mp3',Math.min(62,34+(cue.value??0)*3),4,{pan:panAt(cue.left)});
       if(!cue.quiet)try{juiceForCue(cue,lethal);}catch{/* visual only */}
       if(!cue.quiet&&cue.kind==='HEAL')spawnHealGlow({x:cue.left,y:cue.top,size:Math.max(80,Math.min(160,cue.targetWidth??110))});
       if(!cue.quiet&&cue.kind==='TURN')spawnTurnBanner(cue.label==='YOUR TURN',cue.label==='YOUR TURN'?'내 턴':'상대 턴');

@@ -1,6 +1,6 @@
 import {createPortal} from 'react-dom';
 import React from 'react';
-import { audioManager } from '../audio/audio-manager';
+import { audioManager, type LoopSound } from '../audio/audio-manager';
 import { readCombatPreferences } from './combat-preferences';
 import { onAudience, type AudienceMood, type AudienceSignal } from './audience-bus';
 import './audience-layer.css';
@@ -146,14 +146,13 @@ export function AudienceLayer({ gameId, tension, finished, captionHost, captions
 
   React.useEffect(()=>{captionQueue.current=[];setCaption(null);captionBusy.current=false;if(captionTimer.current)clearTimeout(captionTimer.current);return()=>{if(captionTimer.current)clearTimeout(captionTimer.current);};},[gameId,captionsAllowed]);
   // 2. 웅성거림
-  const murmur = React.useRef<HTMLAudioElement | null>(null);
+  const murmur = React.useRef<LoopSound | null>(null);
   const swell = React.useRef(0);
   React.useEffect(() => {
     if (!enabled || finished) return;
-    const audio = new Audio(SYN('crowd-murmur.wav'));
-    audio.loop = true; audio.volume = 0;
+    const audio = audioManager.loopSound(SYN('crowd-murmur.wav'));
     murmur.current = audio;
-    const start = () => { void audio.play().catch(() => undefined); };
+    const start = () => { audio.play(); };
     start();
     window.addEventListener('pointerdown', start, { once: true });
     const hidden = () => { if (document.hidden) audio.pause(); else start(); };

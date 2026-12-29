@@ -1,4 +1,4 @@
-import { audioManager } from '../audio/audio-manager';
+import { audioManager, type LoopSound } from '../audio/audio-manager';
 import { readCombatPreferences } from './combat-preferences';
 import { juiceSound } from './battle-juice';
 import './hit-feel.css';
@@ -89,7 +89,7 @@ export function spawnKoStamp(x: number, y: number, excess = 0) {
   if (!live()) return;
   const now = Date.now();
   // 광역으로 여러 장이 한꺼번에 쓰러지면 소리는 한 번만
-  if (now - lastKo > 250) { juiceSound(SYN('ko-bell.mp3'), 34, 3, x); killConfirm(x); if (Math.random() < .7) shout('ko'); audience({ type: 'hype', amount: 1 }); }
+  if (now - lastKo > 250) { juiceSound(SYN('ko-bell.mp3'), 56, 5, x); killConfirm(x); if (Math.random() < .7) shout('ko'); audience({ type: 'hype', amount: 1 }); }
   lastKo = now;
   const { reduced } = prefs();
   // 넘친 데미지는 따로 'OVERKILL'을 띄우지 않고 도장 안에 같이 적는다(글자 다섯 개가 한자리에 겹치던 문제)
@@ -107,7 +107,7 @@ export function spawnKoStamp(x: number, y: number, excess = 0) {
 // ─────────────────────────────── 9. 아머가 깨지는 순간
 export function spawnArmorShatter(x: number, y: number) {
   if (!live()) return;
-  juiceSound(SYN('armor-shatter.mp3'), 42, 4, x);
+  juiceSound(SYN('armor-shatter.mp3'), 60, 5, x);
   const { reduced, low } = prefs();
   if (reduced) return;
   const count = low ? 6 : 12;
@@ -178,20 +178,19 @@ export function noteTargetDamage(key: string | undefined, damage: number, x: num
 }
 
 // ─────────────────────────────── 7. 조준할 때 긴장감
-let aim: { audio: HTMLAudioElement | null; card: HTMLElement | null; fade: number | null } | null = null;
+let aim: { audio: LoopSound | null; card: HTMLElement | null; fade: number | null } | null = null;
 export function startAimTension(card: HTMLElement | null) {
   if (!live()) return;
   if (aim?.card === card && aim) return;
   stopAimTension();
   const { reduced } = prefs();
   card?.classList.toggle('kh-aiming', !reduced);
-  let audio: HTMLAudioElement | null = null;
+  let audio: LoopSound | null = null;
   try {
-    const target = Math.min(1, .14 * audioManager.getSfxVolume() / 100);
+    const target = Math.min(1, .3 * audioManager.getSfxVolume() / 100);
     if (target > 0) {
-      audio = new Audio(SYN('aim-tension.wav'));
-      audio.loop = true; audio.volume = 0;
-      void audio.play().catch(() => undefined);
+      audio = audioManager.loopSound(SYN('aim-tension.wav'));
+      audio.play();
     }
     aim = { audio, card, fade: null };
     // 1.5초에 걸쳐 서서히 커진다

@@ -5,6 +5,7 @@
  */
 import { readStoredSfxVolume } from "./audio-settings";
 import { audioManager } from "./audio-manager";
+import { externalSound } from "./external-assets";
 
 let context: AudioContext | null = null;
 function ctx() {
@@ -41,7 +42,7 @@ const buffers = new Map<string, Promise<AudioBuffer | null>>();
 function loadBuffer(audio: AudioContext, name: string) {
   let p = buffers.get(name);
   if (!p) {
-    p = fetch(import.meta.env.BASE_URL + (name.includes("/") ? name : "sfx/" + name)).then(r => r.arrayBuffer()).then(b => audio.decodeAudioData(b)).catch(() => null);
+    p = fetch(externalSound(import.meta.env.BASE_URL + (name.includes("/") ? name : "sfx/" + name))).then(r => r.arrayBuffer()).then(b => audio.decodeAudioData(b)).catch(() => null);
     buffers.set(name, p);
   }
   return p;
@@ -64,6 +65,8 @@ const F = {
   crunch: "vendor/kenney/scifi/explosion_crunch_000.ogg",
   crowd: "vendor/ko-synth/crowd-roar.mp3",
   championBass: "sfx/summon-bass-champion.wav",
+  slice: "vendor/ko-mix/slice.mp3",
+  crack: "vendor/ko-mix/glass-tick.mp3",
 };
 const FINISHER_FILES = Object.values(F);
 export function preloadCutinSfx() {
@@ -125,30 +128,10 @@ function thump(audio: AudioContext, at: number, gain: number, from = 140, to = 4
 }
 
 
-/** 금속 칼날이 번쩍이는 '스링' (높은 울림 두 개 + 밝은 잡음). */
+/** 칼날이 스치는 '챡' + 유리가 갈라지는 '짝'. 예전엔 높은 음 세 개로 '띵~' 울리게 만들었는데 쇳소리라 뺐다(2026-12-29). */
 function shing(audio: AudioContext, at: number, gain: number) {
-  for (const [freq, g, len] of [[2350, 1, 0.5], [3720, 0.55, 0.35], [5100, 0.3, 0.22]] as const) {
-    const osc = audio.createOscillator();
-    osc.type = "sine";
-    osc.frequency.setValueAtTime(freq, at);
-    const og = audio.createGain();
-    og.gain.setValueAtTime(0.0001, at);
-    og.gain.exponentialRampToValueAtTime(gain * g, at + 0.006);
-    og.gain.exponentialRampToValueAtTime(0.0001, at + len);
-    osc.connect(og).connect(out(audio));
-    osc.start(at);
-    osc.stop(at + len);
-  }
-  const src = audio.createBufferSource();
-  src.buffer = noiseBuffer(audio, 0.12);
-  const high = audio.createBiquadFilter();
-  high.type = "highpass";
-  high.frequency.value = 4500;
-  const ng = audio.createGain();
-  ng.gain.setValueAtTime(gain * 0.9, at);
-  ng.gain.exponentialRampToValueAtTime(0.0001, at + 0.12);
-  src.connect(high).connect(ng).connect(out(audio));
-  src.start(at);
+  sample(audio, F.slice, at, gain * 2.4, 1.12);
+  sample(audio, F.crack, at + 0.012, gain * 1.8);
 }
 
 /** 긴장이 차오르는 소리: 낮은 울림 + 점점 높아지는 바람이 갈라지는 순간까지 커진다. */
@@ -352,17 +335,18 @@ export function playFinisherSplashSfx(crackMs: number, burstMs: number): () => v
   // 5) 터짐
   const b = now + burst;
   braam(audio, b, 2.2, 0.75 * v, big);
-  sample(audio, F.slam, b, 1.0 * v, 1, big);
-  sample(audio, F.finisher, b, 1.0 * v, 0.92, big);
-  sample(audio, F.impactFin, b, 0.9 * v, 0.8);
-  sample(audio, F.boom, b, 1.0 * v, 0.85, big);
-  sample(audio, F.crunch, b, 0.7 * v, 0.8);
-  sample(audio, F.armorShatter, b + 0.01, 0.8 * v);
-  sample(audio, F.glass, b + 0.02, 0.9 * v);
-  sample(audio, F.glass, b + 0.14, 0.5 * v, 0.75, big);
+  // 새 소리는 하나하나가 이미 꽉 차 있어서, 겹칠 때는 역할을 나눠 작게 섞는다(큰 타격 1 + 폭발 + 깨짐)
+  sample(audio, F.slam, b, 0.95 * v, 1, big);
+  sample(audio, F.finisher, b, 0.8 * v, 0.94);
+  sample(audio, F.impactFin, b + 0.02, 0.4 * v, 0.82);
+  sample(audio, F.boom, b, 0.6 * v, 0.85, big);
+  sample(audio, F.crunch, b + 0.03, 0.45 * v, 0.85);
+  sample(audio, F.armorShatter, b + 0.01, 0.45 * v);
+  sample(audio, F.glass, b + 0.02, 0.6 * v);
+  sample(audio, F.glass, b + 0.16, 0.28 * v, 0.75, big);
   thump(audio, b, 1.0 * v, 60, 20, 2.2);
   blast(audio, b, 0.6 * v);
   rumble(audio, b + 0.05, 2.4, 0.3 * v);
-  sample(audio, F.crowd, b + 0.35, 0.75 * v);
+  sample(audio, F.crowd, b + 0.35, 0.9 * v);
   return () => {};
 }

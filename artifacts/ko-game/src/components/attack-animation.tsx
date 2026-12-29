@@ -15,7 +15,7 @@ import { readCombatPreferences } from './combat-preferences';
 import { combatTimeline, attackFrames, targetReactionFrames, targetWeight, smearFrames } from './battle-vfx-model';
 import { artRecoil } from './hit-feel-4';
 import { noteStrike, strikeFlight, strikeFrames, strikeKindOf, strikeMotionOf } from './strike-model';
-import { strikeHit, strikeLaunch } from './signature-fx/strikes';
+import { strikeHit, strikeLaunch, strikeSound } from './signature-fx/strikes';
 
 import { audioManager } from '../audio/audio-manager';
 import { prefersReducedMotion } from "./presentation-config";
@@ -112,7 +112,7 @@ export function AttackAnimation({
     let healthPop:Animation|undefined;
     if (animation.finishingBlow) audioManager.duckForPresentation(.4, 500);
     let soundPlayed=false,vacuumed=false,inhaled=false,launched=false;
-    const strikeAt={contact:{x:contactX,y:contactY},target,source,damage:animation.damage,finisher:Boolean(animation.finishingBlow)};
+    const strikeAt={contact:{x:contactX,y:contactY},target,source,damage:animation.damage,finisher:Boolean(animation.finishingBlow),silent:true};
     const flight=strikeFlight(kind)*(slow?2.4:1);
     // 3차 5. 공격력 6 이상: 예비 동작 동안 주변이 어두워지고 공격자·대상에만 빛
     const closeSpot=animation.currentAttack>=6&&!document.hidden
@@ -122,7 +122,7 @@ export function AttackAnimation({
           Math.max(120,impactDelay*.7))
       : ()=>{};
     const lead=reduced?0:soundLead();
-    const playImpactSound=()=>{if(soundPlayed)return;soundPlayed=true;try{onImpactSoundRef.current?.();}catch{/* 소리 */}};
+    const playImpactSound=()=>{if(soundPlayed)return;soundPlayed=true;try{onImpactSoundRef.current?.();}catch{/* 소리 */}strikeSound(kind,target.left+target.width/2,animation.damage,Boolean(animation.finishingBlow));};
     const impact = () => {
       if (impactedRef.current) return;
       impactedRef.current = true;
@@ -138,7 +138,12 @@ export function AttackAnimation({
         // 2026-12-29: 누가 때려도 같던 주황 불덩이 → 무기별 타격(칼자국·주먹·총알·불…)
         strikeHit(kind,strikeAt);
         if(animation.targetKind==='CARD')noteStrike(animation.target?.instanceId,kind,dx,dy,animation.damage);
-        if((animation.counterDamage??0)>0)noteStrike(animation.attacker.instanceId,animation.target?strikeKindOf(getCardDefinition(animation.target.definitionId)):'fist',-dx,-dy,animation.counterDamage??0);
+        if((animation.counterDamage??0)>0){
+          const back=animation.target?strikeKindOf(getCardDefinition(animation.target.definitionId)):'fist';
+          noteStrike(animation.attacker.instanceId,back,-dx,-dy,animation.counterDamage??0);
+          // 되받아친 카드의 무기 소리: 내 '퍽' 바로 뒤에 조금 작게
+          window.setTimeout(()=>strikeSound(back,source.left+source.width/2,Math.max(1,Math.min(4,(animation.counterDamage??0)*.5))),95);
+        }
         // The struck card's own number sits under this portal's copy of it; show the badge on top.
         if(animation.targetKind==='CHAMPION'&&!championNode?.querySelector('.ko-sprite-visual'))spawnPortraitCracks(whiteNode??null,animation.damage);
         if(animation.targetKind==='CARD')spawnDamageBadge({x:target.left+target.width/2,y:target.top+target.height/2,damage:animation.damage,finisher:Boolean(animation.finishingBlow),reduced});
@@ -233,7 +238,7 @@ export function AttackAnimation({
       // The swing whoosh peaks just before contact (it rises over ~200ms), not during the lift.
       if(!movementPlayed && time>=Math.max(60,impactDelay-200) && time<impactDelay && !reduced && !document.hidden) {
         movementPlayed=true;
-        audioManager.playImpactOverlay(import.meta.env.BASE_URL+"sfx/combat-movement.wav", 22, 4);
+        audioManager.playImpactOverlay(import.meta.env.BASE_URL+"sfx/combat-movement.wav", 40, 4, {pan:Math.max(-.6,Math.min(.6,(contactX/Math.max(1,window.innerWidth)-.5)*1.2))});
       }
       // 4차 15. 공격력 6 이상: 맞기 직전 '숨 들이마시는' 바람 소리가 차오른다
       if(!inhaled&&animation.currentAttack>=6&&!reduced&&!document.hidden&&time>=impactDelay-360&&time<impactDelay-60){inhaled=true;try{audioManager.inhale(Math.max(150,impactDelay-time),62,Math.max(-.6,Math.min(.6,(contactX/Math.max(1,window.innerWidth)-.5)*1.2)));}catch{/* 소리 */}}
