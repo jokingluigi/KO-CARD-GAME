@@ -7,7 +7,7 @@
 귀로 듣는 것을 대신하지는 못한다. 마지막 선택은 사람이 한다.
 코랩 메모리(12GB) 때문에 목소리 프로그램과 채점 프로그램은 번갈아 켠다(같이 켜면 꺼진다).
 """
-import base64, html, json, os, re, shutil, subprocess, sys, time, wave
+import base64, html, json, math, os, re, shutil, subprocess, sys, time, wave
 
 SPEECH_VERSION = '0.20.3'
 AUDITIONS, SHOWN, TAKES = 18, 7, 3
@@ -146,8 +146,11 @@ def main(spec_path, choice=None):
         w.close()
         marks = score({path_of(t): line for t in tags if os.path.exists(path_of(t))}, root + '/auditions.json')
         outside = lambda m: max(0, low - m['pitch'], m['pitch'] - high) / 30
-        worth = lambda p: marks[p]['cer'] * 6 + outside(marks[p]) + max(0, marks[p]['seconds'] - 5) - marks[p].get('mos', 3) * .6 - min(5, marks[p]['spread']) * .3
-        ranked = sorted(marks, key=worth); tag_of = lambda p: os.path.basename(p)[9:-4]
+        tag_of = lambda p: os.path.basename(p)[9:-4]; calm = base.get('pitches', {})
+        # 자연스러움 점수는 차분할수록 높다. 그것만 보면 평온한 연기가 뽑히므로, 차분할 때보다 얼마나 올라갔는지(반음)를 같이 본다
+        rise = lambda p: min(9, max(0, 12 * math.log2(max(1, marks[p]['pitch']) / calm[tag_of(p).split('a')[0]]))) if tag_of(p).split('a')[0] in calm else 0
+        worth = lambda p: marks[p]['cer'] * 6 + outside(marks[p]) + max(0, marks[p]['seconds'] - 5) - marks[p].get('mos', 3) * .6 - min(5, marks[p]['spread']) * .2 - rise(p) * .25
+        ranked = sorted(marks, key=worth)
         for p in ranked: print(tag_of(p), {k: v for k, v in marks[p].items() if k != 'heard'}, marks[p]['heard'], flush=True)
         acted, new, voices = [], [], set()
         for p in ranked:
