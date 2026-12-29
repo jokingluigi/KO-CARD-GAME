@@ -206,9 +206,9 @@ try {
     await ctx.clearCookies();
     await login(p, "admin");
     await p.goto(origin + "/admin/cards");
-    await p.locator(".kst-search").fill("상점 검증 선수 0");
+    await p.getByRole("searchbox", { name: "카드 찾기" }).fill("상점 검증 선수 0");
     await p
-      .locator(".kst-list li button")
+      .locator(".kcb-list li button")
       .filter({ hasText: "상점 검증 선수 0" })
       .click();
     const fields = p.locator(".kst-fields");
@@ -232,12 +232,17 @@ try {
     assert.equal(after.text, wording);
     for (const key of ["cost", "attack", "health", "rarity", "status", "name"])
       assert.deepEqual(after[key], before[key]);
+    // 새로고침하면 고치던 카드가 그대로 다시 열리고, 목록에서 새로 들어가도 저장한 글이 보여야 한다.
     await p.reload();
-    await p.locator(".kst-search").fill("상점 검증 선수 0");
+    await text.waitFor();
+    assert.equal(await text.inputValue(), wording);
+    await p.goto(origin + "/admin/cards");
+    await p.getByRole("searchbox", { name: "카드 찾기" }).fill("상점 검증 선수 0");
     await p
-      .locator(".kst-list li button")
+      .locator(".kcb-list li button")
       .filter({ hasText: "상점 검증 선수 0" })
       .click();
+    await text.waitFor();
     await fields.scrollIntoViewIfNeeded();
     assert.equal(await text.inputValue(), wording);
     await p.screenshot({
