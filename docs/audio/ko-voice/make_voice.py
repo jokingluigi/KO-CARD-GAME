@@ -10,7 +10,7 @@
 import base64, html, json, os, re, shutil, subprocess, sys, time, wave
 
 SPEECH_VERSION = '0.20.3'
-AUDITIONS, SHOWN, TAKES = 14, 6, 3
+AUDITIONS, SHOWN, TAKES = 20, 6, 3
 S = os.path.expanduser('~/.local/bin/speech')
 os.environ.update(SPEECH_NO_UPDATE_CHECK='1', LD_LIBRARY_PATH='/usr/lib64-nvidia:' + os.environ.get('LD_LIBRARY_PATH', ''))
 
@@ -122,15 +122,17 @@ def main(spec_path, choice=None):
     spec = json.load(open(spec_path)); slug = os.path.splitext(os.path.basename(spec_path))[0]
     root = f'/content/ko/{slug}'; os.makedirs(root + '/raw', exist_ok=True); setup()
     low, high = spec['pitch']; audition = spec['audition']; said = lambda l: l.get('say', l['line'])
+    # 목소리 설명을 여러 개 적으면 돌아가며 써서 후보가 서로 다르게 나온다(seed 가 같으면 설명도 같다)
+    kinds = spec['direction'] if isinstance(spec['direction'], list) else [spec['direction']]; direction = lambda seed: kinds[seed % len(kinds)]
     path_of = lambda seed: f'{root}/raw/audition-{seed}.wav'
-    speak = lambda w, seed: w.say(path_of(seed), f"[{spec['direction']}] [{audition['cue']}] {audition['line']}", seed)
+    speak = lambda w, seed: w.say(path_of(seed), f"[{direction(seed)}] [{audition['cue']}] {audition['line']}", seed)
 
     if choice is None:
         w = Worker()
         for seed in range(701, 701 + AUDITIONS): speak(w, seed)
         w.close()
         marks = score({path_of(s): audition['line'] for s in range(701, 701 + AUDITIONS) if os.path.exists(path_of(s))}, root + '/auditions.json')
-        outside = lambda m: max(0, low - m['pitch'], m['pitch'] - high) / 40
+        outside = lambda m: max(0, low - m['pitch'], m['pitch'] - high) / 25
         ranked = sorted(marks, key=lambda p: marks[p]['cer'] * 6 + outside(marks[p]) - marks[p].get('mos', 3) * .8 - min(4, marks[p]['spread']) * .1)
         for p in ranked: print(os.path.basename(p), marks[p], flush=True)
         shown = ranked[:SHOWN]
