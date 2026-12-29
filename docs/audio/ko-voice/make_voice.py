@@ -10,7 +10,7 @@
 import base64, html, json, os, re, shutil, subprocess, sys, time, wave
 
 SPEECH_VERSION = '0.20.3'
-AUDITIONS, SHOWN, TAKES = 20, 6, 3
+AUDITIONS, SHOWN, TAKES = 18, 7, 3
 S = os.path.expanduser('~/.local/bin/speech')
 os.environ.update(SPEECH_NO_UPDATE_CHECK='1', LD_LIBRARY_PATH='/usr/lib64-nvidia:' + os.environ.get('LD_LIBRARY_PATH', ''))
 
@@ -121,43 +121,61 @@ def finish(root, slug, files, marks, page, extra):
 def main(spec_path, choice=None):
     spec = json.load(open(spec_path)); slug = os.path.splitext(os.path.basename(spec_path))[0]
     root = f'/content/ko/{slug}'; os.makedirs(root + '/raw', exist_ok=True); setup()
-    low, high = spec['pitch']; audition = spec['audition']; said = lambda l: l.get('say', l['line'])
-    # 목소리 설명을 여러 개 적으면 돌아가며 써서 후보가 서로 다르게 나온다(seed 가 같으면 설명도 같다)
-    kinds = spec['direction'] if isinstance(spec['direction'], list) else [spec['direction']]; direction = lambda seed: kinds[seed % len(kinds)]
-    path_of = lambda seed: f'{root}/raw/audition-{seed}.wav'
-    speak = lambda w, seed: w.say(path_of(seed), f"[{direction(seed)}] [{audition['cue']}] {audition['line']}", seed)
+    low, high = spec['pitch']; audition = spec['audition']; line = audition['line']; said = lambda l: l.get('say', l['line'])
+    kinds, cues = spec['direction'], audition['cues']; base = spec.get('base', {'seeds': {}, 'line': ''})
+    # 후보 이름표: '801' = 새 목소리(seed 801), '719a2' = 전에 들려준 목소리 719 에게 2번 연기를 시킨 것
+    path_of = lambda tag: f'{root}/raw/audition-{tag}.wav'
+    fresh = lambda w, seed: w.say(path_of(seed), f"[{kinds[seed % len(kinds)]}] [{cues[seed // len(kinds) % len(cues)]}] {line}", seed)
+
+    def voice_file(seed):
+        if not os.path.exists(path_of(seed)): raise SystemExit(f'처음 후보 {seed} 의 소리가 없습니다. 그때 판의 도구로 다시 만드세요.')
+        sh(f"{S} voice drama-3 '{path_of(seed)}' --transcript '{base['line']}' {root}/base-{seed}.gguf"); return f'{root}/base-{seed}.gguf'
 
     if choice is None:
-        w = Worker()
-        for seed in range(701, 701 + AUDITIONS): speak(w, seed)
+        old = {n: seed for n, seed in base['seeds'].items() if os.path.exists(path_of(seed))}; files = {seed: voice_file(seed) for seed in old.values()}
+        w = Worker(); tags = []
+        for n, seed in old.items():
+            end, _ = w.ask(dict(type='add_voice', id=f'v{seed}', name=str(seed), path=files[seed]))
+            if end['type'] != 'end': print('목소리 등록 실패', end, flush=True); continue
+            for k, cue in enumerate(cues):
+                tag = f'{seed}a{k}'; w.say(path_of(tag), f'[{cue}] {line}', 40 + k, voice=str(seed)); tags.append(tag)
+        for seed in range(801, 801 + AUDITIONS): fresh(w, seed); tags.append(str(seed))
         w.close()
-        marks = score({path_of(s): audition['line'] for s in range(701, 701 + AUDITIONS) if os.path.exists(path_of(s))}, root + '/auditions.json')
-        outside = lambda m: max(0, low - m['pitch'], m['pitch'] - high) / 25
-        ranked = sorted(marks, key=lambda p: marks[p]['cer'] * 6 + outside(marks[p]) - marks[p].get('mos', 3) * .8 - min(4, marks[p]['spread']) * .1)
-        for p in ranked: print(os.path.basename(p), marks[p], flush=True)
-        shown = ranked[:SHOWN]
-        finish(root, slug, [(f"{n}-{os.path.basename(p)[:-4]}", p) for n, p in enumerate(shown, 1)], marks,
-               player([(f'{n}번', p) for n, p in enumerate(shown, 1)], f"{spec['name']} 목소리 후보", f"모두 같은 대사입니다: {audition['line']}"), dict(shown=[os.path.basename(p) for p in shown]))
-        print('후보 번호 → seed', {n: int(os.path.basename(p)[9:-4]) for n, p in enumerate(shown, 1)}, flush=True)
+        marks = score({path_of(t): line for t in tags if os.path.exists(path_of(t))}, root + '/auditions.json')
+        outside = lambda m: max(0, low - m['pitch'], m['pitch'] - high) / 30
+        worth = lambda p: marks[p]['cer'] * 6 + outside(marks[p]) + max(0, marks[p]['seconds'] - 5) - marks[p].get('mos', 3) * .6 - min(5, marks[p]['spread']) * .3
+        ranked = sorted(marks, key=worth); tag_of = lambda p: os.path.basename(p)[9:-4]
+        for p in ranked: print(tag_of(p), {k: v for k, v in marks[p].items() if k != 'heard'}, marks[p]['heard'], flush=True)
+        acted, new, voices = [], [], set()
+        for p in ranked:
+            t = tag_of(p)
+            if 'a' not in t: new.append(p)
+            elif t.split('a')[0] not in voices: voices.add(t.split('a')[0]); acted.append(p)
+        shown = new[:SHOWN - min(3, len(acted))] + acted[:3]; before = {str(seed): n for n, seed in old.items()}
+        label = lambda n, p: f"{n}번" + (f" (아까 {before[tag_of(p).split('a')[0]]}번 목소리가 다시 연기)" if 'a' in tag_of(p) else '')
+        finish(root, slug, [(f'{n}-{tag_of(p)}', p) for n, p in enumerate(shown, 1)], marks,
+               player([(label(n, p), p) for n, p in enumerate(shown, 1)], f"{spec['name']} 목소리 후보", f'모두 같은 대사입니다: {line}'), dict(shown=[tag_of(p) for p in shown]))
+        print('후보 번호 → 이름표', {n: tag_of(p) for n, p in enumerate(shown, 1)}, flush=True)
         return
 
-    seed = int(choice); voice = f'{root}/voice-{seed}.gguf'
-    w = Worker(); speak(w, seed); w.close()
-    sh(f"{S} voice drama-3 '{path_of(seed)}' --transcript '{audition['line']}' {voice}")
+    tag = str(choice); voice = f'{root}/voice-{tag}.gguf'; refs = [(tag, line)]
+    if 'a' in tag: refs.insert(0, (tag.split('a')[0], base['line']))
+    elif not os.path.exists(path_of(tag)): w = Worker(); fresh(w, int(tag)); w.close()
+    sh(f"{S} voice drama-3 " + ' '.join(f"'{path_of(t)}' --transcript '{text}'" for t, text in refs) + f' {voice}')
     w = Worker(); jobs = {}; end, _ = w.ask(dict(type='add_voice', id='v', name='me', path=voice))
     if end['type'] != 'end': raise SystemExit('목소리 등록 실패 ' + str(end))
-    for n, line in enumerate(spec['lines']):
+    for n, row in enumerate(spec['lines']):
         for take in range(1, TAKES + 1):
-            path = f"{root}/raw/{seed}-{line['slot'].replace(':', '_')}-{take}.wav"
-            w.say(path, f"[{line['cue']}] {said(line)}", 1000 * take + n, voice='me')
-            if os.path.exists(path): jobs[path] = said(line)
+            path = f"{root}/raw/{tag}-{row['slot'].replace(':', '_')}-{take}.wav"
+            w.say(path, f"[{row['cue']}] {said(row)}", 1000 * take + n, voice='me')
+            if os.path.exists(path): jobs[path] = said(row)
     w.close(); marks = score(jobs, root + '/takes.json'); files, rows = [('voice', voice)], []
-    for line in spec['lines']:
-        slot = line['slot'].replace(':', '_'); takes = [p for p in jobs if os.path.basename(p).startswith(f'{seed}-{slot}-')]
-        takes.sort(key=lambda p: marks[p]['cer'] * 5 - marks[p].get('mos', 3) + max(0, marks[p]['seconds'] - 9))
+    for row in spec['lines']:
+        slot = row['slot'].replace(':', '_'); takes = [p for p in jobs if os.path.basename(p).startswith(f'{tag}-{slot}-')]
+        takes.sort(key=lambda p: marks[p]['cer'] * 5 - marks[p].get('mos', 3) * .6 - min(5, marks[p]['spread']) * .3 + max(0, marks[p]['seconds'] - 9))
         for place, p in enumerate(takes): files.append((f"{slot}{'' if place == 0 else f'-alt{place}'}", p)); print(slot, place, marks[p], flush=True)
-        if takes: rows.append((line['line'], takes[0]))
-    finish(root, slug, files, marks, player(rows, f"{spec['name']} 대사 전체", '한 대사에 여러 번 연기시켜 가장 잘 된 것입니다.'), dict(seed=seed, spec=spec))
+        if takes: rows.append((row['line'], takes[0]))
+    finish(root, slug, files, marks, player(rows, f"{spec['name']} 대사 전체", '한 대사에 여러 번 연기시켜 가장 잘 된 것입니다.'), dict(tag=tag, spec=spec))
 
 
 if __name__ == '__main__': main(*sys.argv[1:3])
