@@ -36,7 +36,7 @@
 ## 배포 기록 (2026-12-29)
 - `quality:release --live` 첫 실행은 관리자 카드 자동 저장 검사가 옛 검색칸(`.kst-search`)을 찾다가 멈춤 → `scripts/quality/browser.mjs`를 새 화면 기준으로 고치고(새로고침하면 고치던 카드가 다시 열리는지도 확인) 전체 통과.
 - 운영 17fe5cb4 → 254327f3 빨리감기. GitHub 두 검사 통과, API·정적 사이트 모두 live, healthz revision 일치, 서버 오류 로그 0건.
-- 카드 246·챔피언 17 등 콘텐츠 표 23개를 배포 전후로 값 하나씩 비교: 바뀐 값 0. 새로 생긴 칸은 `cards.attack_weapon`=null, `card_tags.attack_weapon`=null, `card_tags.weapon_priority`=0 뿐.
+- 카드 246·챔피언 17 등 콘텐츠 표 24개를 배포 전후로 값 하나씩 비교: 바뀐 값 0. 새로 생긴 칸은 `cards.attack_weapon`=null, `card_tags.attack_weapon`=null, `card_tags.weapon_priority`=0 뿐.
 - 새·바뀐 공개 파일 252개가 운영에서 저장소와 똑같이 내려옴. 지운 예전 소리 118개를 부르는 곳 없음(코드·운영 콘텐츠).
 - 운영 사이트에서 로그인 없이 되는 튜토리얼 전투로 공격 1회 확인(쓰기 요청은 막고 진행). 관리자 화면 로그인 후 모습은 운영에서 확인 못 함(운영 관리자 계정 없음).
 - 테스트 서버 `ko-sprite-preview`도 같은 커밋.
