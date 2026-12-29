@@ -1,7 +1,7 @@
 # 인계 — 전투 타격감·애니메이션 전면 손질 (Claude, 2026-12-29)
 
 - 브랜치: `claude/battle-feel-20261229` (운영 `17fe5cb4` + 인계 문서 `609d317b` 위에서 작업, 운영 최신 포함)
-- 코드 마지막 커밋: `4b6280989e24e12061c672ca316571f4788adabe`
+- 코드 마지막 커밋: 효과음까지 `0dce0dc4`
 - **배포하지 않음.** 운영·개발 서버, DB, 환경변수, 카드·챔피언 내용 모두 그대로.
 - 게임 규칙 변경 없음. 아래 '공격 무기 고르기'에서 API 서버와 DB 칸 3개(추가만)가 바뀐다.
 
@@ -28,6 +28,15 @@
 - 새 그림은 뜰 때 자동으로 잰다(약 1ms). DB는 바꾸지 않는다.
 - 카드가 손패 → 필드로 넘어갈 때 그림이 한순간 비던 문제도 수정(`card-artwork.tsx` `received`).
 
+### 효과음 전면 교체 (대표님 요청 2026-12-29)
+- 예전 소리 파일 118개(5.6MB: `public/sfx`, `vendor/hs-mixes`, `ko-synth`, `fx-sfx`, `impact-mixes`, `kenney`)를 지우고 `public/vendor/ko-mix/` MP3 213개(3.9MB)로 바꿈. 전부 CC0 녹음을 겹쳐 만든 것, 파일별 출처·해시는 `manifest.json`, 만드는 코드는 `docs/audio/ko-mix/`.
+- 부르는 쪽 코드는 옛 이름 그대로다. `audio/external-assets.ts`가 새 파일로 이어 주고, 같은 소리의 변주(-b, -c)를 돌아가며 고른다. **관리자가 올린 소리 주소는 건드리지 않는다.**
+- **버그: 무기 소리가 한 번도 안 들렸다.** 공격음(우선순위 5 이상)이 0.18초 동안 덜 중요한 소리를 막았는데 무기 소리가 우선순위 3이었다. 이제 결정타(9)만 다른 소리를 막는다. 무기 소리는 `strikeSound`로 '퍽'과 같은 순간에 튼다(휴대폰 소리 지연 보정 포함).
+- **버그: 때릴 때마다 앞 소리의 여운이 전부 잘렸다**(`playAttack` → `stopAll`). 이제 앞 공격 소리만 0.16초에 걸쳐 줄인다. 동시에 울리는 소리 8 → 20개.
+- `web-audio-sfx.ts`: 겹친 소리를 눌러 주는 컴프레서 + 천장, MP3 앞 빈칸 건너뛰기, 이음매 없는 반복(`loopSound`: 관중 웅성거림·긴장 북·조준).
+- `cutin-sfx.ts`: 높은 음 세 개로 만들던 '띵~' 쇳소리를 빼고 베는 소리 + 유리 갈라지는 소리로.
+- 새 카드: 따로 할 일 없음(무기가 정해지면 그 무기 소리가 난다).
+
 ## 고친 버그 (운영에도 있음)
 - 효과 대상을 약 2초 이상 고르면 뒤이은 피해 숫자·타격이 통째로 지워짐 → `LATE_CUES_MS`.
 - `body:has(.kpc-fin)`(7749106b, Claude가 넣음)이 조각 하나마다 화면 전체 스타일을 다시 계산 → `html[data-ko-finisher-card]`. 재발 방지 시험 `css-has-guard.test.ts`.
@@ -41,8 +50,8 @@
 - 폰 390×844·PC 1280×800 녹화로 공격 16장, 주문, 등장 효과, 턴 넘기기, 카르자엘 등장, 피니셔 대폭주 확인.
 
 ## 못 한 것
-- 실제 휴대폰, 온라인 대전(두 사람), 새 소리 귀로 듣기, 멀리건 화면.
+- 실제 휴대폰, 온라인 대전(두 사람), 새 소리를 사람 귀로 듣기(크기·음역·소리 인식 모델 점수로만 확인), 멀리건 화면.
 - `quality:release --live`는 배포 직전에 실행할 것.
 
 ## 겹치기 쉬운 파일
-`game-state-preview.tsx`, `presentation-feedback.tsx`, `attack-animation.tsx`, `field-frame.css`
+`game-state-preview.tsx`, `presentation-feedback.tsx`, `attack-animation.tsx`, `field-frame.css`, `audio/audio-manager.ts`, `audio/web-audio-sfx.ts`

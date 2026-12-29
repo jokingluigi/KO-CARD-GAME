@@ -181,7 +181,7 @@ node --import ./docs/qa/checkpoints/20261006/qa-loader.mjs --test --test-reporte
 - 효과 연출 엔진(2026-12):
   - `components/fx-particles.ts` — 화면 캔버스 1장, 효과가 있을 때만 동작. 그림은 `public/vendor/kenney-particles/`(Kenney Particle Pack, CC0).
   - `components/effect-missile*.ts` — 데미지(불꽃)·회복(민트)·강화(호박)·약화/상태(보라)가 **출처 → 대상**으로 날아가고 닿는 순간 숫자·타격음이 나온다.
-  - 효과음 `public/vendor/fx-sfx/`, 기존 타격음 `public/vendor/hs-mixes/`.
+  - 효과음은 전부 `public/vendor/ko-mix/`(CC0, 출처 `manifest.json`, 만드는 법 `docs/audio/ko-mix/`). 코드는 예전 이름으로 불러도 `src/audio/external-assets.ts` 이름표가 새 파일로 바꿔 준다.
   - 모든 연출은 "움직임 줄이기" 설정과 그래픽 품질(LOW/MEDIUM/HIGH)을 존중해야 한다.
 - 모바일 우선. 탭 대상은 최소 44px. 폰 세로 화면에서 글자 겹침·잘림 확인.
 - **플레이어 화면 문구는 한국어.** 영어는 로고(KO CARD GAME)·상징 도장(K.O.!·WANTED·VICTORY·DEFEAT) 정도만. 카드 등급 표시는 '일반·에픽·레전더리·챔피언·토큰'.
