@@ -110,7 +110,7 @@ export function AdminLineVoice({ cardId, slot, line, label, data, onVoices, onUn
   };
   if (!data) return null;
   if (!textless && !line.trim()) return row?.audioAssetId ? <p className="alv-note">대사를 비워서 목소리도 나오지 않아요.</p> : null;
-  const state = recording ? `녹음 중 ${seconds.toFixed(1)}초` : busy || (stale ? "대사가 바뀌어 소리가 안 나와요" : muted ? "소리 끔" : row ? `직접 넣은 ${thing}` : own ? `기본 ${thing}` : `${thing} 없음`);
+  const state = recording ? `녹음 중 ${seconds.toFixed(1)}초` : busy || (stale ? "대사가 바뀌어 소리가 안 나와요" : muted ? "소리 끔" : row ? textless ? `${label.slice(-1)}번 소리` : "직접 넣은 목소리" : own ? `기본 ${thing}` : textless ? `${label.slice(-1)}번 비어 있음` : "목소리 없음");
   return (
     <div className="alv" data-on={(!!url && !stale) || undefined} aria-label={textless ? label : `${label} 목소리`} role="group">
       <span className="alv-state" data-tone={stale ? "warn" : recording ? "rec" : undefined} role="status">{state}</span>

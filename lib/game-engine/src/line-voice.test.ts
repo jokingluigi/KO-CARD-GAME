@@ -40,4 +40,6 @@ test("공격 대사는 글이 있어야, 피격음은 글이 없어도 나온다
   assert.deepEqual(resolveLineVoices([{ id: "a", attackLine: "받아라" }], rows).map((voice) => voice.slot), ["attackLine", "hitSound"]);
   assert.deepEqual(resolveLineVoices([{ id: "a", attackLine: null }], rows).map((voice) => voice.slot), ["hitSound"]);
   assert.deepEqual(resolveLineVoices([{ id: "a" }], [row({ slot: "hitSound", audioAssetId: "" })]), []);
+  assert.deepEqual(resolveLineVoices([{ id: "a" }], ["hitSound", "hitSound2", "hitSound3"].map((slot) => row({ slot, lineText: "" }))).length, 3);
+  assert.ok(isLineVoiceSlot("hitSound3")); assert.ok(!isLineVoiceSlot("hitSound4"));
 });

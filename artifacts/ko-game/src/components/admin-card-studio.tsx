@@ -1,3 +1,4 @@
+import { HIT_SOUND_SLOTS } from "@workspace/game-engine/line-voice";
 import { AdminLineVoice, AdminVoiceRequest, useCardLineVoices } from "./admin-line-voice";
 import {prepareAdminCardTextSave,cardDraftStorage,readLocalCardDraft,writeLocalCardDraft,cardDraftMatches,clearLocalCardDraft,type LocalCardDraft} from '../lib/admin-card-autosave';
 import { EMPTY_FILTERS, filterCards, type CardFilters, type ListCard } from "../lib/admin-card-list";
@@ -608,8 +609,13 @@ export function AdminCardStudio({ onUnauthorized, advancedEditor, onTestGame }: 
                 <h3>대사</h3>
                 {line("summonLine", "등장할 때", "손에서 내거나 효과로 필드에 나올 때 하는 말")}
                 <div className="kst-row">{line("attackLine", "공격할 때", "공격할 때마다 하는 말. 비워 두면 말없이 공격해요")}{line("retireLine", "쓰러질 때", "리타이어하거나 파괴될 때 하는 말")}</div>
-                <div className="kst-hit"><b>피격음</b><small>맞는 순간 내는 “윽!” “크헉!” 같은 짧은 신음. 글은 안 나와요</small>
-                  <AdminLineVoice key={`${draft.id}:hitSound`} cardId={draft.id} slot="hitSound" line="" label="피격음" data={voices.data} onVoices={voices.update} onUnauthorized={onUnauthorized} /></div>
+                <div className="kst-hit"><b>피격음</b><small>맞는 순간 내는 “윽!” “크헉!” 같은 짧은 신음. 3개까지 넣으면 맞을 때마다 바꿔 가며 나와요</small>
+                  {HIT_SOUND_SLOTS.map((slot, index) => {
+                    // 앞 칸을 채우면 다음 칸이 나온다(빈 칸 3개가 늘 떠 있지 않게)
+                    const has = (name: string | undefined) => !!voices.data?.voices.some((voice) => voice.cardId === draft.id && voice.slot === name);
+                    return index === 0 || has(slot) || has(HIT_SOUND_SLOTS[index - 1])
+                      ? <AdminLineVoice key={`${draft.id}:${slot}`} cardId={draft.id} slot={slot} line="" label={`피격음 ${index + 1}`} data={voices.data} onVoices={voices.update} onUnauthorized={onUnauthorized} /> : null;
+                  })}</div>
                 {voices.data && <AdminVoiceRequest key={draft.id} cardId={draft.id} data={voices.data} onRequests={voices.updateRequests} onUnauthorized={onUnauthorized} />}
               </>}
               <AdminAudioField title="등장 음악" autoSave

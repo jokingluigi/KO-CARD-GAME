@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import type { LineVoiceSlot, PublicLineVoice } from "@workspace/game-engine/line-voice";
+import { HIT_SOUND_SLOTS, type LineVoiceSlot, type PublicLineVoice } from "@workspace/game-engine/line-voice";
 import type { GameState } from "../game/types/game-state";
 import { audioManager } from "./audio-manager";
 import { isSpeaking, noteSpeaking, speechLeft, voiceWait } from "./voice-moments";
@@ -61,19 +61,24 @@ export function speakAttack(definitionId: string, instanceId: string): number {
 export type Hit = { instanceId: string; definitionId: string; /** 이어서 쓰러지는 대사를 말할 카드 */ falling?: boolean };
 const HIT_GAP = 320, HIT_CROWD = 150;
 const lastHits = new Map<string, number>();
+/** 카드마다 바로 전에 낸 피격음. 넣어 둔 소리가 여러 개면 같은 소리를 연달아 내지 않는다 */
+const lastGrunt = new Map<string, string>();
 let crowd: number[] = [];
 /**
  * 이번에 피격음을 낼지 정한다. 광역 공격에 온 필드가 한꺼번에 소리 지르지 않게 0.15초 안에는 두 명까지만,
  * 같은 카드는 0.3초에 한 번만. 말하고 있거나 곧 쓰러지는 대사를 말할 카드는 내지 않는다.
  */
-export function hitVoice(map: LineVoiceMap, hit: Hit, now: number) {
-  const voice = map.get(`${hit.definitionId}:hitSound`);
-  if (!voice || isSpeaking(hit.instanceId, now) || (hit.falling && map.has(`${hit.definitionId}:retireLine`))) return null;
+export function hitVoice(map: LineVoiceMap, hit: Hit, now: number, random: () => number = Math.random) {
+  const all = HIT_SOUND_SLOTS.flatMap((slot) => map.get(`${hit.definitionId}:${slot}`) ?? []);
+  if (!all.length || isSpeaking(hit.instanceId, now) || (hit.falling && map.has(`${hit.definitionId}:retireLine`))) return null;
   if (now - (lastHits.get(hit.instanceId) ?? -HIT_GAP) < HIT_GAP) return null;
   crowd = crowd.filter((at) => now - at < HIT_CROWD);
   if (crowd.length >= 2) return null;
   crowd.push(now); lastHits.delete(hit.instanceId); lastHits.set(hit.instanceId, now);
   if (lastHits.size > 24) lastHits.delete(lastHits.keys().next().value!);
+  const fresh = all.filter((voice) => voice.url !== lastGrunt.get(hit.definitionId)), pool = fresh.length ? fresh : all;
+  const voice = pool[Math.min(pool.length - 1, Math.floor(random() * pool.length))]!;
+  lastGrunt.set(hit.definitionId, voice.url);
   return voice;
 }
 export function playHitVoice(hit: Hit, x?: number) {

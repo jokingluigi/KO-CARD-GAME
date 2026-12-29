@@ -62,3 +62,11 @@ test("쓰러지는 대사를 말할 카드와 공격하며 말하는 카드는 �
   assert.equal(hitVoice(map, { instanceId: "r2", definitionId: "rozi" }, 30_500), null);
   assert.ok(hitVoice(map, { instanceId: "r2", definitionId: "rozi" }, 31_000));
 });
+test("피격음을 3개 넣으면 골고루 나오고 같은 소리가 연달아 나오지 않는다", () => {
+  const three = lineVoiceMap(["hitSound", "hitSound2", "hitSound3"].map((slot, i) => ({ cardId: "tri", slot: slot as "hitSound", url: `/v/${i}.mp3`, volume: 100 })), "");
+  const heard = Array.from({ length: 60 }, (_, i) => hitVoice(three, { instanceId: `t${i % 2}`, definitionId: "tri" }, 50_000 + i * 400, () => ((i * 7) % 10) / 10)!.url);
+  assert.ok(heard.every((url, i) => i === 0 || url !== heard[i - 1]));
+  assert.equal(new Set(heard).size, 3);
+  // 하나만 넣었으면 그 소리를 계속 낸다
+  assert.ok(hitVoice(map, { instanceId: "one", definitionId: "mute" }, 90_000)); assert.ok(hitVoice(map, { instanceId: "one", definitionId: "mute" }, 91_000));
+});

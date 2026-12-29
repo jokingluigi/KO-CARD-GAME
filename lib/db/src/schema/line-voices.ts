@@ -4,7 +4,7 @@ export const lineVoicesTable = pgTable("line_voices", {
   /** CARD (챔피언은 나중에 같은 표를 쓴다) */
   ownerKind: text("owner_kind").notNull(),
   ownerId: text("owner_id").notNull(),
-  /** 어느 대사 칸인지 (summonLine, attackLine, retireLine, hitSound=피격음) */
+  /** 어느 대사 칸인지 (summonLine, attackLine, retireLine, hitSound·hitSound2·hitSound3=피격음 3개까지) */
   slot: text("slot").notNull(),
   /** 목소리를 정할 때의 대사 글. 나중에 대사를 고치면 옛 목소리가 나오지 않게 비교한다 */
   lineText: text("line_text").notNull(),

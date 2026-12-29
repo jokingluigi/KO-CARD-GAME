@@ -1,11 +1,13 @@
 /** 대사 목소리(더빙) 공통 규칙: 서버·게임·관리자 화면이 같이 쓴다. */
 /** 글이 있는 대사 칸 */
 export const LINE_TEXT_SLOTS = ["summonLine", "attackLine", "retireLine"] as const;
-/** 소리를 넣을 수 있는 칸. hitSound(피격음)는 글 없이 맞을 때 소리만 난다 */
-export const LINE_VOICE_SLOTS = [...LINE_TEXT_SLOTS, "hitSound"] as const;
+/** 피격음 칸(카드마다 3개까지). 글 없이 맞을 때 소리만 나고, 맞을 때마다 그중 하나가 나온다 */
+export const HIT_SOUND_SLOTS = ["hitSound", "hitSound2", "hitSound3"] as const;
+/** 소리를 넣을 수 있는 칸 */
+export const LINE_VOICE_SLOTS = [...LINE_TEXT_SLOTS, ...HIT_SOUND_SLOTS] as const;
 export type LineVoiceSlot = (typeof LINE_VOICE_SLOTS)[number];
 export const isLineVoiceSlot = (value: unknown): value is LineVoiceSlot => LINE_VOICE_SLOTS.some((slot) => slot === value);
-export const isTextlessSlot = (slot: string) => slot === "hitSound";
+export const isTextlessSlot = (slot: string): slot is (typeof HIT_SOUND_SLOTS)[number] => HIT_SOUND_SLOTS.some((hit) => hit === slot);
 export const isLineVoiceVolume = (value: unknown): value is number => typeof value === "number" && Number.isInteger(value) && value >= 0 && value <= 150;
 
 /**
@@ -38,7 +40,7 @@ export type PublicLineVoice = { cardId: string; slot: LineVoiceSlot; url: string
 export function resolveLineVoices(cards: readonly LineVoiceCard[], rows: readonly LineVoiceRow[], builtIns: readonly BuiltInLineVoice[] = BUILT_IN_LINE_VOICES): PublicLineVoice[] {
   const chosen = new Map(rows.map((row) => [`${row.cardId}:${row.slot}`, row]));
   return cards.flatMap((card) => LINE_VOICE_SLOTS.flatMap((slot): PublicLineVoice[] => {
-    const now = slot === "hitSound" ? "" : lineKey(card[slot]);
+    const now = isTextlessSlot(slot) ? "" : lineKey(card[slot]);
     if (!now && !isTextlessSlot(slot)) return [];
     const row = chosen.get(`${card.id}:${slot}`);
     if (row) return row.audioAssetId && lineKey(row.lineText) === now ? [{ cardId: card.id, slot, url: `/api/storage${row.audioAssetId}`, volume: row.volume }] : [];
