@@ -54,3 +54,15 @@ test("챔피언 목소리: 시작·고유 능력·교대·감정표현·승패 �
   assert.deepEqual(resolveLineVoices([{ id: "c", summonLine: "시작이다" }], [voiced("introLineOne", "시작이다")]), []);
   assert.ok(isChampionVoiceSlot("ABILITY")); assert.ok(!isChampionVoiceSlot("hitSound")); assert.ok(!isLineVoiceSlot("ABILITY"));
 });
+test("피니셔 달성 목소리는 피니셔마다 따로 있고, 다른 피니셔의 대사에는 나오지 않는다", () => {
+  const champion = { id: "c", questCondition: { finisherChoices: [{ id: "1", cardDefinitionId: "f-1" }, { id: "2", cardDefinitionId: "f-2" }] }, presentationLines: { FINISHER_LINES: { "f-1": "다들 모여요!", "f-2": "저도 따라 할래요!" } } };
+  const voiced = (slot: string, lineText: string) => ({ ownerKind: "CHAMPION" as const, ownerId: "c", slot, lineText, audioAssetId: `/objects/uploads/audio/${lineKey(lineText)}.wav`, volume: 100 });
+  assert.equal(championLineText(champion, "FINISHER:f-2"), "저도 따라 할래요!"); assert.equal(championLineText(champion, "FINISHER:f-9"), "");
+  assert.deepEqual(resolveChampionVoices([champion], [voiced("FINISHER:f-1", "다들 모여요"), voiced("FINISHER:f-2", "옛 대사"), voiced("FINISHER:f-9", "연결 안 된 피니셔")]).map((voice) => voice.text), ["다들 모여요!"]);
+  // 피니셔 카드가 연결되지 않은 챔피언은 공통 칸을 쓴다
+  const plain = { id: "c", questCondition: { event: "FUSION" }, presentationLines: { QUEST_COMPLETE: "초월했다!" } };
+  assert.deepEqual(resolveChampionVoices([plain], [voiced("QUEST_COMPLETE", "초월했다")]).map((voice) => voice.text), ["초월했다!"]);
+  assert.equal(championLineText({ ...champion, presentationLines: { QUEST_COMPLETE: "예전 공통" } }, "FINISHER:f-1"), "예전 공통");
+  assert.ok(isChampionVoiceSlot("FINISHER:0785ff4f-ce7c-4ab0")); assert.ok(!isChampionVoiceSlot("FINISHER:")); assert.ok(!isChampionVoiceSlot("FINISHER:a/b")); assert.ok(!isLineVoiceSlot("FINISHER:a"));
+});
+

@@ -35,8 +35,10 @@ const at = (p: { ownerKind: string; ownerId: string; slot: string }) =>
 
 router.get("/", async (_request, response, next) => {
   try {
-    const [voices, requests] = await Promise.all([lineVoiceRows(), voiceRequests()]);
-    response.json({ voices, requests, builtIn: BUILT_IN_LINE_VOICES });
+    const [voices, requests, finishers] = await Promise.all([lineVoiceRows(), voiceRequests(),
+      db.select({ id: cardsTable.id, name: cardsTable.name }).from(cardsTable).where(and(eq(cardsTable.cardType, "TECHNIQUE"), eq(cardsTable.rarity, "CHAMPION")))]);
+    // finishers: 피니셔마다 따로 적는 달성 대사 칸의 이름표
+    response.json({ voices, requests, builtIn: BUILT_IN_LINE_VOICES, finishers });
   } catch (error) { next(error); }
 });
 

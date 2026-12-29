@@ -108,7 +108,7 @@ export function captionFromEvent(
     text = ability ? ability.description : null; // 고유 능력 이름은 표시하지 않는다(12-09)
     kind = "START_ABILITY";
   } else if (event.type === "CHAMPION_QUEST_COMPLETED" && allowQuest) {
-    text = null; // 12-09: 피니셔 준비 순간의 외침 대사도 쓰지 않는다(음악은 유지)
+    text = null; // 달성 대사는 말풍선이 아니라 화면 가운데 '피니셔 준비 완료' 연출이 보여 준다(quest-presentation)
     kind = "QUEST_COMPLETE";
   }
   if (!text?.trim()) return null;

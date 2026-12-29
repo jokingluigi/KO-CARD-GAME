@@ -62,6 +62,8 @@ export async function prepareChampionVoices(ids: readonly (string | null | undef
   const urls = [...champions].flatMap(([key, voice]) => (ids.some((id) => id && key.startsWith(`${id}:`)) ? [voice.url] : []));
   if (urls.length) audioManager.prepareVoices(urls);
 }
+/** 이 대사의 목소리 길이(ms). 목소리가 없거나 아직 받지 못했으면 0 */
+export const championVoiceMs = (championId: string | null | undefined, text: string | null | undefined) => { const voice = championVoice(champions, championId, text); return voice ? audioManager.voiceMs(voice.url) || 0 : 0; };
 const POLITE_WAIT = 700;
 let sayRevision = 0;
 /** 하던 말과 기다리던 말을 모두 그만둔다(소개·승패 대사 건너뛰기). */

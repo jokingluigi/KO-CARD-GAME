@@ -1,6 +1,6 @@
 export {parseMatchMode,type MatchMode} from './match-mode';
 export {enableBattlefield,battlefieldRevealed} from '../../../artifacts/ko-game/src/game/engine/battlefield';
-export {validChampionLine} from './champion-presentation-lines';
+export {finisherReadyLine, linkedFinisherIds, validChampionLine, validFinisherLines} from './champion-presentation-lines';
 export * from './champion-usage';
 export {hasPendingProgram,hasPendingFinisherCast} from '../../../artifacts/ko-game/src/game/engine/program';
 export { actionUnavailableReason } from '../../../artifacts/ko-game/src/game/actions/action-availability';

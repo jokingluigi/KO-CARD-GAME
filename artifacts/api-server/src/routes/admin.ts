@@ -1,5 +1,5 @@
 import { isAttackWeapon, type AttackWeapon } from "@workspace/game-engine/attack-weapon";
-import {validChampionLine} from '@workspace/game-engine';
+import {validChampionLine, validFinisherLines} from '@workspace/game-engine';
 import {cardPlayConditionFromText} from '@workspace/game-engine/card-play-condition';
 import {removeObserverImage} from '../lib/observer-media';
 import {validChampionUsageType, type ChampionUsageType} from '@workspace/game-engine';
@@ -230,6 +230,7 @@ function parseChampionInput(value: unknown, existing: Record<string, unknown> = 
   if(sprite!==undefined&&!parseBattleSprite(sprite))return null;
   const completionLine = (result.presentationLines as Record<string, unknown> | null)?.QUEST_COMPLETE;
   for (const key of ['SWAP_IN', 'ABILITY']) if (!validChampionLine((result.presentationLines as Record<string, unknown> | null)?.[key])) return null;
+  if (!validFinisherLines((result.presentationLines as Record<string, unknown> | null)?.FINISHER_LINES)) return null;
   if (completionLine !== undefined && (typeof completionLine !== 'string' || completionLine.length > 120 || /<[^>]*>/.test(completionLine))) return null;
   const entranceMusic = (result.presentationLines as Record<string, unknown> | null)?.ENTRANCE_MUSIC as Record<string, unknown> | undefined;
   if (entranceMusic !== undefined && (!entranceMusic || typeof entranceMusic !== 'object' || Array.isArray(entranceMusic)
@@ -254,6 +255,7 @@ function championInputError(value: unknown): string {
     const lines = (value as Record<string,unknown>).presentationLines;
     for (const [key, name] of [['SWAP_IN', '교대 등장 대사'], ['ABILITY', '고유 능력 대사']] as const)
       if (lines && typeof lines === 'object' && !validChampionLine((lines as Record<string,unknown>)[key])) return `${name}는 120자 이내의 일반 텍스트로 입력해 주세요.`;
+    if (lines && typeof lines === 'object' && !validFinisherLines((lines as Record<string,unknown>).FINISHER_LINES)) return '피니셔 달성 대사는 피니셔마다 120자 이내의 일반 텍스트로 입력해 주세요.';
   }
   return '챔피언 등장 용도(일반·퀘스트 변신 전용·NPC 전용)와 설정을 확인하세요. 피니셔 선택지는 서로 다른 ID의 2~8개 항목과 유효한 조건·카드 참조가 필요합니다.'; }
 

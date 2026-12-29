@@ -1,3 +1,5 @@
+import { finisherReadyLine, linkedFinisherIds } from "./champion-presentation-lines";
+
 /** 대사 목소리(더빙) 공통 규칙: 서버·게임·관리자 화면이 같이 쓴다. */
 /** 글이 있는 대사 칸 */
 export const LINE_TEXT_SLOTS = ["summonLine", "attackLine", "retireLine"] as const;
@@ -7,10 +9,13 @@ export const HIT_SOUND_SLOTS = ["hitSound", "hitSound2", "hitSound3"] as const;
 export const LINE_VOICE_SLOTS = [...LINE_TEXT_SLOTS, ...HIT_SOUND_SLOTS] as const;
 export type LineVoiceSlot = (typeof LINE_VOICE_SLOTS)[number];
 export const isLineVoiceSlot = (value: unknown): value is LineVoiceSlot => LINE_VOICE_SLOTS.some((slot) => slot === value);
-/** 챔피언의 대사 칸. 앞의 둘은 챔피언 표의 시작 대사, 나머지는 대사 묶음(presentationLines)의 이름 그대로다. ABILITY = 고유 능력을 쓸 때 */
-export const CHAMPION_VOICE_SLOTS = ["introLineOne", "introLineTwo", "ABILITY", "SWAP_IN", "HELLO", "THANKS", "WELL_PLAYED", "SORRY", "OOPS", "THREATEN", "VICTORY", "DEFEAT"] as const;
-export type ChampionVoiceSlot = (typeof CHAMPION_VOICE_SLOTS)[number];
-export const isChampionVoiceSlot = (value: unknown): value is ChampionVoiceSlot => CHAMPION_VOICE_SLOTS.some((slot) => slot === value);
+/** 챔피언의 대사 칸. 앞의 둘은 챔피언 표의 시작 대사, 나머지는 대사 묶음(presentationLines)의 이름 그대로다. ABILITY = 고유 능력을 쓸 때, QUEST_COMPLETE = 연결한 피니셔 카드가 없는 챔피언이 준비를 마쳤을 때 */
+export const CHAMPION_VOICE_SLOTS = ["introLineOne", "introLineTwo", "ABILITY", "SWAP_IN", "HELLO", "THANKS", "WELL_PLAYED", "SORRY", "OOPS", "THREATEN", "VICTORY", "DEFEAT", "QUEST_COMPLETE"] as const;
+/** 피니셔를 달성한 순간의 대사는 피니셔 카드마다 칸이 따로 있다 */
+export type FinisherVoiceSlot = `FINISHER:${string}`;
+export const finisherVoiceSlot = (cardId: string): FinisherVoiceSlot => `FINISHER:${cardId}`;
+export type ChampionVoiceSlot = (typeof CHAMPION_VOICE_SLOTS)[number] | FinisherVoiceSlot;
+export const isChampionVoiceSlot = (value: unknown): value is ChampionVoiceSlot => CHAMPION_VOICE_SLOTS.some((slot) => slot === value) || (typeof value === "string" && /^FINISHER:[\w-]{1,200}$/.test(value));
 /** 목소리 주인: 카드 또는 챔피언 */
 export type VoiceOwnerKind = "CARD" | "CHAMPION";
 export const isVoiceOwnerKind = (value: unknown): value is VoiceOwnerKind => value === "CARD" || value === "CHAMPION";
@@ -56,11 +61,13 @@ export function resolveLineVoices(cards: readonly LineVoiceCard[], rows: readonl
   }));
 }
 
-export type VoicedChampion = { id: string; introLineOne?: string | null; introLineTwo?: string | null; presentationLines?: Record<string, unknown> | null };
+export type VoicedChampion = { id: string; introLineOne?: string | null; introLineTwo?: string | null; presentationLines?: Record<string, unknown> | null; /** 연결한 피니셔(관리자 기록 그대로) */ questCondition?: unknown };
 /** 챔피언이 그 칸에서 실제로 하는 말(게임이 쓰는 곳과 같은 자리) */
 export function championLineText(champion: VoicedChampion, slot: ChampionVoiceSlot): string {
   if (slot === "introLineOne" || slot === "introLineTwo") return champion[slot]?.trim() ?? "";
   const lines = champion.presentationLines ?? {}, basic = lines.BEFORE_QUEST as Record<string, unknown> | undefined;
+  if (slot.startsWith("FINISHER:")) return finisherReadyLine(lines, slot.slice(9));
+  if (slot === "QUEST_COMPLETE") return linkedFinisherIds(champion.questCondition).length ? "" : finisherReadyLine(lines);
   const text = slot === "ABILITY" || slot === "SWAP_IN" ? lines[slot] : basic?.[slot];
   return typeof text === "string" ? text.trim() : "";
 }
@@ -68,7 +75,7 @@ export function championLineText(champion: VoicedChampion, slot: ChampionVoiceSl
 export type PublicChampionVoice = { championId: string; text: string; url: string; volume: number };
 export function resolveChampionVoices(champions: readonly VoicedChampion[], rows: readonly LineVoiceRow[], builtIns: readonly BuiltInLineVoice[] = BUILT_IN_LINE_VOICES): PublicChampionVoice[] {
   const chosen = new Map(rows.flatMap((row) => row.ownerKind === "CHAMPION" ? [[`${row.ownerId}:${row.slot}`, row] as const] : []));
-  return champions.flatMap((champion) => CHAMPION_VOICE_SLOTS.flatMap((slot): PublicChampionVoice[] => {
+  return champions.flatMap((champion) => [...CHAMPION_VOICE_SLOTS, ...linkedFinisherIds(champion.questCondition).map(finisherVoiceSlot)].flatMap((slot): PublicChampionVoice[] => {
     const text = championLineText(champion, slot), now = lineKey(text);
     if (!now) return [];
     const row = chosen.get(`${champion.id}:${slot}`);

@@ -159,7 +159,9 @@ export type ChampionPresentationLines = {
   /** 고유 능력을 쓸 때마다 하는 말. 비어 있으면 말하지 않는다. */
   ABILITY?: string;
   BATTLE_SPRITE?: import("@workspace/cosmetics").BattleSprite;
-  /** Spoken once at the quest completion event, distinct from post-quest emotes. */
+  /** 피니셔를 달성한 순간 한 번 하는 말(피니셔 카드 id → 대사). 2026-12-30 대표님 요청으로 다시 쓴다. */
+  FINISHER_LINES?: Record<string, string>;
+  /** 피니셔 달성 대사의 예전 공통 칸. FINISHER_LINES 에 정한 것이 없을 때 쓴다. */
   QUEST_COMPLETE?: string;
   /** Optional theme played when this champion is swapped in mid-match. */
   ENTRANCE_MUSIC?: { name: string; assetUrl: string; volume: number };
