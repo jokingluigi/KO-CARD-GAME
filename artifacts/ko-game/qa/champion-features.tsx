@@ -18,7 +18,7 @@ import {drawCard} from '../src/game/engine/draw-card';
 import {silenceCard} from '../src/game/engine/card-status';
 import {destroyCard} from '../src/game/engine/destroy-card';
 import {executeAction} from '../src/game/actions/engine-actions';
-const def:CardDefinition={id:'master-qa',name:'연출 검증 선수',cardType:'WRESTLER',cost:1,attack:4,health:20,summonLine:'등장 대사',retireLine:'리타이어 대사',destroyLine:'파괴 대사',rulesText:'아머 2.',keywords:['ARMOR'],effectConfig:{armor:2},abilities:[],rarity:'COMMON'};
+const def:CardDefinition={id:'master-qa',name:'연출 검증 선수',cardType:'WRESTLER',cost:1,attack:4,health:20,summonLine:'등장 대사',retireLine:'리타이어 대사',attackLine:'공격 대사',rulesText:'아머 2.',keywords:['ARMOR'],effectConfig:{armor:2},abilities:[],rarity:'COMMON'};
 setRuntimeCardDefinitions([def, TEST_CHAMPION_TOKEN_DEFINITION]);
 function initial(){
  const s=createInitialGameState(undefined,[def]);s.status='IN_PROGRESS';s.turn=2;s.activePlayerId='player-1';s.events=[];

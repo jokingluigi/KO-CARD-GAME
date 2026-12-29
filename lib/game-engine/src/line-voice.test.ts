@@ -24,7 +24,8 @@ test("끄면 기본 목소리도 나오지 않고, 대사가 바뀌면 옛 목�
   assert.deepEqual(resolveLineVoices([{ id: "a", summonLine: null }], [row()], builtIn), []);
 });
 test("칸 이름과 크기 검사", () => {
-  assert.ok(isLineVoiceSlot("retireLine")); assert.ok(!isLineVoiceSlot("name"));
+  assert.ok(isLineVoiceSlot("retireLine")); assert.ok(isLineVoiceSlot("attackLine")); assert.ok(isLineVoiceSlot("hitSound"));
+  assert.ok(!isLineVoiceSlot("name")); assert.ok(!isLineVoiceSlot("destroyLine"));
   assert.ok(isLineVoiceVolume(150)); assert.ok(!isLineVoiceVolume(151)); assert.ok(!isLineVoiceVolume(50.5));
 });
 test("기본 목소리 파일이 실제로 들어 있고 대사 하나에 하나뿐이다", () => {
@@ -33,4 +34,10 @@ test("기본 목소리 파일이 실제로 들어 있고 대사 하나에 하나
     assert.ok(existsSync(new URL(`../../../artifacts/ko-game/public${voice.url}`, import.meta.url)), voice.url);
     assert.ok(lineKey(voice.line)); assert.ok(!seen.has(voice.cardId + voice.slot)); seen.add(voice.cardId + voice.slot);
   }
+});
+test("공격 대사는 글이 있어야, 피격음은 글이 없어도 나온다", () => {
+  const rows = [row({ slot: "attackLine", lineText: "받아라!" }), row({ slot: "hitSound", lineText: "" })];
+  assert.deepEqual(resolveLineVoices([{ id: "a", attackLine: "받아라" }], rows).map((voice) => voice.slot), ["attackLine", "hitSound"]);
+  assert.deepEqual(resolveLineVoices([{ id: "a", attackLine: null }], rows).map((voice) => voice.slot), ["hitSound"]);
+  assert.deepEqual(resolveLineVoices([{ id: "a" }], [row({ slot: "hitSound", audioAssetId: "" })]), []);
 });

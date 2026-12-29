@@ -167,7 +167,9 @@ type CardInput = {
   entranceAudioEnabled: boolean;
   entranceAudioUploadToken: string | null;
   summonLine: string | null;
-  retireLine: string | null; destroyLine: string | null;
+  retireLine: string | null;
+  /** 보내지 않으면 저장된 값을 그대로 둔다 */
+  attackLine?: string | null;
   /** 보내지 않으면 저장된 값을 그대로 둔다 */
   attackWeapon?: AttackWeapon | null;
 };
@@ -761,12 +763,12 @@ export function parseCardInput(value: unknown): CardInput | null {
   const entranceAudioVolume = boundedNumber(input.entranceAudioVolume, 100, 0, 100);
   const entranceAudioEnabled = input.entranceAudioEnabled === true;
   const summonLine = typeof input.summonLine === "string" ? input.summonLine.trim() : "";
-  const exitLines: Record<'retireLine' | 'destroyLine', string | null> = { retireLine: null, destroyLine: null };
-  for (const key of ['retireLine', 'destroyLine'] as const) {
+  const spokenLines: Record<'retireLine' | 'attackLine', string | null> = { retireLine: null, attackLine: null };
+  for (const key of ['retireLine', 'attackLine'] as const) {
     if (input[key] != null && typeof input[key] !== 'string') return null;
     const line = typeof input[key] === 'string' ? (input[key] as string).trim() : '';
     if (line.length > 140 || /<[^>]*>|javascript:/i.test(line)) return null;
-    exitLines[key] = line || null;
+    spokenLines[key] = line || null;
   }
   if (summonLine.length > 140 || /<[^>]*>|javascript:/i.test(summonLine)) return null;
   const entranceAudioUploadToken =
@@ -856,7 +858,8 @@ export function parseCardInput(value: unknown): CardInput | null {
     entranceAudioEnabled,
     entranceAudioUploadToken,
     summonLine: summonLine || null,
-    ...exitLines,
+    retireLine: spokenLines.retireLine,
+    ...(input.attackLine !== undefined ? { attackLine: spokenLines.attackLine } : {}),
     ...(input.attackWeapon !== undefined ? { attackWeapon: input.attackWeapon as AttackWeapon | null } : {}),
   };
 }

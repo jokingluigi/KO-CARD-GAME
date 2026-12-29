@@ -133,7 +133,7 @@ export interface CardDefinition {
   entranceAudioEnabled?: boolean;
   summonLine?: string | null;
   retireLine?: string | null;
-  destroyLine?: string | null;
+  attackLine?: string | null;
   /** 공격 무기(연출 전용). 비어 있으면 자동 */
   attackWeapon?: string | null;
   isToken: boolean;

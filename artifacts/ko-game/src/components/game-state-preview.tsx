@@ -84,7 +84,8 @@ import {BattlefieldIndicator} from './battlefield-indicator';
 import { battlefieldDefinition } from '@/game/engine/battlefield';
 import { battlefieldTone } from './battlefield-cinematic-policy';
 import { matchTurnNumber } from '@workspace/game-engine/rules';
-import { useLineVoices } from '../audio/line-voices';
+import { playHitVoice, speakAttack, useLineVoices } from '../audio/line-voices';
+import { correctCopySpelling } from '../lib/korean-copy-display';
 import { EntranceVolumeControl, SfxVolumeControl, VoiceVolumeControl } from './sfx-volume-control';
 import { CardRenderer } from './card-renderer';
 import { CardArtwork } from './card-artwork';
@@ -357,6 +358,7 @@ export function GameStatePreview({
       [`${B}vendor/kenney/scifi/low_frequency_explosion_000.ogg`,`${B}vendor/kenney/interface/click_001.wav`,`${B}vendor/kenney/rpg/handle_coins.ogg`]));
   }, []);
   const [wrestlerSpeech,setWrestlerSpeech]=React.useState<WrestlerSpeech[]>([]);
+  const wrestlerSpeechRef=React.useRef(wrestlerSpeech);wrestlerSpeechRef.current=wrestlerSpeech;
   const markSpeechLanding=React.useCallback((instanceId:string)=>setWrestlerSpeech(lines=>{
     const index=lines.findIndex(line=>line.instanceId===instanceId&&!line.ready);
     return index<0?lines:lines.map((line,i)=>i===index?{...line,ready:true}:line);
@@ -712,6 +714,16 @@ export function GameStatePreview({
     const target=a.targetKind==='CHAMPION'?(state.players.find(p=>p.id===a.targetPlayerId)?.champion?.name??'챔피언'):(a.target?getCardDefinition(a.target.definitionId)?.name??'카드':'카드');
     noteHit(state.gameId,{damage:a.damage,attacker:def?.name??'카드',art:cosmeticImage(owner?cosmetics[owner]:undefined,'CARD_SKIN',a.attacker.definitionId,'art',def?.imageUrl),target,finisher:Boolean(a.finishingBlow)});
   },[attackAnimation?.soundKey]);
+  // 공격 대사: 공격을 시작하는 순간 카드 위 작은 말풍선 + 목소리. 게임 진행은 기다리지 않는다.
+  const [attackSpeech,setAttackSpeech]=React.useState<WrestlerSpeech|null>(null);
+  React.useEffect(()=>{
+    const a=attackAnimation,def=a&&getCardDefinition(a.attacker.definitionId),text=def?.attackLine?.trim();
+    if(!a||!def||!text)return;
+    const playerId=a.attackerPlayerId??state.players.find(p=>[...p.board,...p.graveyard].some(c=>c?.instanceId===a.attacker.instanceId))?.id??state.activePlayerId??me.id;
+    const ms=speakAttack(def.id,a.attacker.instanceId),id='attack-line:'+a.soundKey;
+    setAttackSpeech({id,text:correctCopySpelling(text),speaker:def.name,playerId,instanceId:a.attacker.instanceId,definitionId:def.id,phase:'ATTACK',ready:true});
+    window.setTimeout(()=>setAttackSpeech(line=>line?.id===id?null:line),Math.max(1500,ms+350));
+  },[attackAnimation?.soundKey]);
   const lethalStrike=Boolean(attackAnimation&&attackAnimation.targetKind==='CHAMPION'&&state.status==='FINISHED'&&attackAnimation.damage>0&&(attackAnimation.targetPlayerId===undefined||attackAnimation.targetPlayerId===state.loserId));
   const aimFinalCamera=React.useCallback((x:number,y:number,strike:boolean)=>{
     const shell=shellRef.current;
@@ -795,6 +807,10 @@ export function GameStatePreview({
     if(cue.kind==='QUEST_COMPLETE'){
       const who=cue.playerId===liveMe.id?(audienceNamesRef.current.me||liveMe.champion?.name):(audienceNamesRef.current.opp||liveOpp.champion?.name);
       audience({type:'caption',text:`${who??'챔피언'}, 피니셔 준비 완료!`,tone:'hype'});audience({type:'mood',mood:'excited'});audience({type:'hype',amount:3});
+    }
+    if(cue.kind==='DAMAGE'&&(cue.value??0)>0&&cue.cardInstanceId){
+      const id=cue.cardInstanceId,definitionId=(currentCards(live).get(id)??previousCardsRef.current.get(id))?.definitionId;
+      if(definitionId)playHitVoice({instanceId:id,definitionId,falling:wrestlerSpeechRef.current.some(line=>line.instanceId===id&&line.phase!=='ENTER_FIELD')},cue.left);
     }
     if(cue.kind==='DAMAGE'&&(cue.value??0)>0){
       if(!firstBloodRef.current.has(live.gameId)){firstBloodRef.current.add(live.gameId);audience({type:'caption',text:'선제공격! 경기가 달아올라요',tone:'info'});}
@@ -1574,13 +1590,15 @@ export function GameStatePreview({
   };
   // 대사 표시(J): 일반 선수 대사는 말한 카드 위 작은 말풍선이라 가운데 안내를 가리지 않으므로,
   // 선택·대상 지정 중에도 보인다. 레전더리 스포트라이트는 기존 조건 그대로.
-  const speechScreenFree=wrestlerSpeech[0]?.ready && !koSpeechActive && state.status!=='FINISHED' && !introActive && !settingsOpen && !historyOpen && !emoteOpen && !openGraveyardPlayerId;
+  // 공격에 쓰러지는 카드(맞은 쪽·반격당한 쪽)의 대사는 실제로 맞는 순간부터. 때리기도 전에 비명 글이 먼저 뜨지 않게 한다.
+  const speechHeld=!!attackAnimation && !attackImpactTriggered && !!wrestlerSpeech[0] && wrestlerSpeech[0].phase!=='ENTER_FIELD' && [attackAnimation.attacker.instanceId,attackAnimation.target?.instanceId].includes(wrestlerSpeech[0].instanceId);
+  const speechScreenFree=wrestlerSpeech[0]?.ready && !speechHeld && !koSpeechActive && state.status!=='FINISHED' && !introActive && !settingsOpen && !historyOpen && !emoteOpen && !openGraveyardPlayerId;
   const headIsLegendary=!!wrestlerSpeech[0] && getCardDefinition(wrestlerSpeech[0].definitionId)?.rarity==='LEGENDARY';
   const visibleWrestlerSpeech=speechScreenFree && headIsLegendary && !playError && !attackHint && !effectTargeting && !selectedCardId && !selectedAttackerId && !confirmEndTurn ? wrestlerSpeech[0] : null;
   const bubbleWrestlerSpeech=speechScreenFree && !headIsLegendary ? wrestlerSpeech[0] : null;
-  const headSpeech=wrestlerSpeech[0];
+  const headSpeech=speechHeld && wrestlerSpeech[0] ? {...wrestlerSpeech[0],ready:false} : wrestlerSpeech[0];
   // 목소리가 있는 대사는 말이 끝날 때까지 글도 같이 보여 준다
-  const voiceHold=useLineVoices(state,me.id,headSpeech,id=>!!getCardDefinition(id)?.destroyLine?.trim());
+  const voiceHold=useLineVoices(state,me.id,headSpeech);
   const speechDuration=Math.max(voiceHold,headSpeech && getCardDefinition(headSpeech.definitionId)?.rarity==='LEGENDARY' ? legendaryDialogueDuration(headSpeech.text) : 2600);
   const speechShownAt=React.useRef({id:'',at:0});
   React.useEffect(()=>{
@@ -2665,6 +2683,12 @@ export function GameStatePreview({
         <FloatingSpeech key={bubbleWrestlerSpeech.id} kind="card" side={bubbleWrestlerSpeech.playerId===me.id?'self':'opponent'} order={['card-top']} protect={false}
           getAnchor={()=>{const element=boardCardRefs.current.get(bubbleWrestlerSpeech.instanceId);if(element?.isConnected){const r=element.getBoundingClientRect();if(r.width>0)return r;}return lastCardPositionsRef.current.get(bubbleWrestlerSpeech.instanceId)??null;}}>
           <WrestlerBubble speech={bubbleWrestlerSpeech} definition={getCardDefinition(bubbleWrestlerSpeech.definitionId)} selfId={me.id}/>
+        </FloatingSpeech>
+      )}
+      {attackSpeech && bubbleWrestlerSpeech?.instanceId!==attackSpeech.instanceId && (
+        <FloatingSpeech key={attackSpeech.id} kind="card" side={attackSpeech.playerId===me.id?'self':'opponent'} order={['card-top']} protect={false}
+          getAnchor={()=>lastCardPositionsRef.current.get(attackSpeech.instanceId)??null}>
+          <WrestlerBubble speech={attackSpeech} definition={getCardDefinition(attackSpeech.definitionId)} selfId={me.id}/>
         </FloatingSpeech>
       )}
       {/* 휴대폰 일반 대사와 교대 대사: 화자의 초상화 옆에서 표시하고 기존 판 배치는 유지한다. */}

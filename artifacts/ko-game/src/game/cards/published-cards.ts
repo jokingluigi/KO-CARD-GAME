@@ -76,7 +76,7 @@ export type PublishedCardRecord = {
   entranceAudioEnabled?: boolean;
   summonLine?: string | null;
   retireLine?: string | null;
-  destroyLine?: string | null;
+  attackLine?: string | null;
   attackWeapon?: string | null;
 };
 
@@ -416,7 +416,7 @@ export function cardRecordToDefinitionFromText(card: PublishedCardRecord): CardD
        entranceAudioVolume: card.entranceAudioVolume,
        entranceAudioEnabled: card.entranceAudioEnabled,
        summonLine: card.summonLine ?? null,
-       retireLine: card.retireLine ?? null, destroyLine: card.destroyLine ?? null,
+       retireLine: card.retireLine ?? null, attackLine: card.attackLine ?? null,
       ...(card.attackWeapon ? { attackWeapon: card.attackWeapon } : {}),
       isToken: card.isToken || card.rarity === 'TOKEN',
       isChampionToken: card.isChampionToken,

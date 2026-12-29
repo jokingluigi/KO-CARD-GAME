@@ -12,5 +12,8 @@
 .alv-volume b{min-width:38px;color:#e4e0d6}
 .alv-note{flex-basis:100%;margin:2px 0 0;font-size:12.5px;color:#99958b}
 .alv-note[data-tone=warn]{color:#f0b46a}
+.kst-hit{margin:2px 0 12px}
+.kst-hit>b{display:block;font-size:12px;font-weight:900;color:#a5a197}
+.kst-hit>small{font-size:11.5px;color:#918d84}
 .avr{display:flex;flex-direction:column;gap:5px;margin:4px 0 14px}
 @media (max-width:900px){.alv-btn{min-height:44px;padding:0 13px}.alv-volume{min-height:44px}.alv-volume input{width:120px}}

@@ -2,10 +2,10 @@ import { useEffect, useRef, useState } from "react";
 import type { LineVoiceSlot, PublicLineVoice } from "@workspace/game-engine/line-voice";
 import type { GameState } from "../game/types/game-state";
 import { audioManager } from "./audio-manager";
-import { voiceWait } from "./voice-moments";
+import { isSpeaking, noteSpeaking, speechLeft, voiceWait } from "./voice-moments";
 
 /** 대사 목소리(더빙)를 받아 두고, 카드가 말하는 순간에 튼다. 목소리가 없는 대사는 지금처럼 글만 나온다. */
-type Phase = "ENTER_FIELD" | "CARD_RETIRED" | "CARD_DESTROYED";
+type Phase = "ENTER_FIELD" | "ATTACK" | "CARD_RETIRED" | "CARD_DESTROYED";
 type Speech = { id: string; definitionId: string; instanceId: string; phase: Phase; ready: boolean };
 export type LineVoiceMap = ReadonlyMap<string, { url: string; volume: number }>;
 
@@ -17,9 +17,9 @@ export function lineVoiceMap(voices: readonly PublicLineVoice[], base = BASE()):
   return new Map(voices.map((voice) => [`${voice.cardId}:${voice.slot}`, { url: `${base}${voice.url}`, volume: voice.volume }]));
 }
 
-/** 파괴 대사가 따로 없으면 리타이어 대사를 쓰는 규칙(wrestler-event-line)과 똑같이 고른다. */
-export function voiceForSpeech(map: LineVoiceMap, speech: Pick<Speech, "definitionId" | "phase">, hasDestroyLine: boolean) {
-  const slot: LineVoiceSlot = speech.phase === "ENTER_FIELD" ? "summonLine" : speech.phase === "CARD_DESTROYED" && hasDestroyLine ? "destroyLine" : "retireLine";
+/** 글을 고르는 규칙(wrestler-event-line)과 똑같이 고른다: 리타이어와 파괴는 같은 대사. */
+export function voiceForSpeech(map: LineVoiceMap, speech: Pick<Speech, "definitionId" | "phase">) {
+  const slot: LineVoiceSlot = speech.phase === "ENTER_FIELD" ? "summonLine" : speech.phase === "ATTACK" ? "attackLine" : "retireLine";
   return map.get(`${speech.definitionId}:${slot}`) ?? null;
 }
 
@@ -48,6 +48,40 @@ async function loadLineVoices(): Promise<LineVoiceMap> {
     .finally(() => { pending = null; });
   return pending;
 }
+/** 공격을 시작하는 순간 하는 말. 게임은 기다리지 않는다. 돌려주는 값 = 말 길이(ms), 목소리가 없으면 0 */
+export function speakAttack(definitionId: string, instanceId: string): number {
+  const voice = cached.get(`${definitionId}:attackLine`);
+  if (!voice || document.hidden) return 0;
+  audioManager.playVoice(voice.url, voice.volume);
+  const ms = audioManager.voiceMs(voice.url);
+  if (ms) noteSpeaking(instanceId, ms);
+  return ms;
+}
+
+export type Hit = { instanceId: string; definitionId: string; /** 이어서 쓰러지는 대사를 말할 카드 */ falling?: boolean };
+const HIT_GAP = 320, HIT_CROWD = 150;
+const lastHits = new Map<string, number>();
+let crowd: number[] = [];
+/**
+ * 이번에 피격음을 낼지 정한다. 광역 공격에 온 필드가 한꺼번에 소리 지르지 않게 0.15초 안에는 두 명까지만,
+ * 같은 카드는 0.3초에 한 번만. 말하고 있거나 곧 쓰러지는 대사를 말할 카드는 내지 않는다.
+ */
+export function hitVoice(map: LineVoiceMap, hit: Hit, now: number) {
+  const voice = map.get(`${hit.definitionId}:hitSound`);
+  if (!voice || isSpeaking(hit.instanceId, now) || (hit.falling && map.has(`${hit.definitionId}:retireLine`))) return null;
+  if (now - (lastHits.get(hit.instanceId) ?? -HIT_GAP) < HIT_GAP) return null;
+  crowd = crowd.filter((at) => now - at < HIT_CROWD);
+  if (crowd.length >= 2) return null;
+  crowd.push(now); lastHits.delete(hit.instanceId); lastHits.set(hit.instanceId, now);
+  if (lastHits.size > 24) lastHits.delete(lastHits.keys().next().value!);
+  return voice;
+}
+export function playHitVoice(hit: Hit, x?: number) {
+  if (document.hidden) return;
+  const voice = hitVoice(cached, hit, performance.now());
+  if (voice) audioManager.playGrunt(voice.url, voice.volume, x);
+}
+
 /** 관리자 화면에서 목소리를 바꾸면 다음 경기에서 바로 새로 받는다. */
 export function forgetLineVoices() { loadedAt = 0; }
 
@@ -55,7 +89,7 @@ export function forgetLineVoices() { loadedAt = 0; }
  * 맨 앞 대사를 그 카드의 목소리로 말하게 한다. 돌려주는 값 = 말이 끝날 때까지 글을 보여 줄 시간(ms, 목소리가 없으면 0).
  * 말풍선이 먼저 닫혀도(화면을 누르거나 공격을 시작해도) 하던 말은 끝까지 한다.
  */
-export function useLineVoices(state: GameState | null | undefined, selfId: string, head: Speech | undefined, hasDestroyLine: (definitionId: string) => boolean): number {
+export function useLineVoices(state: GameState | null | undefined, selfId: string, head: Speech | undefined): number {
   const [map, setMap] = useState<LineVoiceMap>(cached);
   const [hold, setHold] = useState<{ id: string; ms: number } | null>(null);
   const spoken = useRef(new Set<string>()), timers = useRef(new Set<number>());
@@ -72,13 +106,14 @@ export function useLineVoices(state: GameState | null | undefined, selfId: strin
   useEffect(() => {
     if (!head?.ready || spoken.current.has(head.id)) return;
     spoken.current.add(head.id);
-    const voice = voiceForSpeech(map, head, hasDestroyLine(head.definitionId));
+    const voice = voiceForSpeech(map, head);
     if (!voice || document.hidden) return;
     const { id, instanceId } = head;
     const later = (run: () => void, ms: number) => { const timer = window.setTimeout(() => { timers.current.delete(timer); run(); }, ms); timers.current.add(timer); };
     audioManager.prepareVoices([voice.url]);
     later(() => {
-      const wait = voiceWait(instanceId);
+      // 공격한 쪽이 아직 말하는 중이면 그 말이 거의 끝난 뒤에 말한다
+      const wait = Math.max(voiceWait(instanceId), Math.min(900, speechLeft() - 120));
       setHold({ id, ms: CUE_GAP + wait + (audioManager.voiceMs(voice.url) || 1800) + 300 });
       later(() => audioManager.playVoice(voice.url, voice.volume), wait);
     }, CUE_GAP);

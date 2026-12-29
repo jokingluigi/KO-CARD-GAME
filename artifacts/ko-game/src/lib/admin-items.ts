@@ -5,7 +5,7 @@ export type AdminItemKind = "card" | "champion";
 export type AdminItem = {
   kind: AdminItemKind; id: string; name: string; status: string; imageUrl: string | null; updatedAt?: string;
   text: string; tags: string[]; cardType?: string; rarity?: string; cost?: number; attack?: number; health?: number;
-  isToken?: boolean; maxHealth?: number; summonLine?: string | null; retireLine?: string | null; destroyLine?: string | null;
+  isToken?: boolean; maxHealth?: number; summonLine?: string | null; attackLine?: string | null; retireLine?: string | null;
   entranceAudioUrl?: string | null; abilityName?: string; introLineOne?: string | null;
 };
 

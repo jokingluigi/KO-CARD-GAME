@@ -80,12 +80,13 @@ test('administrator saves separate game-start ability, roundtrips it, and preser
  const saved=await request('/admin/champions/'+id,'PATCH',{...championInput,version:record.version,gameStartAbilityName:'개정 시작 능력'});assert.equal(saved.status,200,JSON.stringify(saved.body));record=saved.body.champion;
  const fetched=await request('/admin/champions');assert.equal(fetched.body.champions.find((c:any)=>c.id===id).gameStartAbilityName,'개정 시작 능력');assert.deepEqual(record.abilityEffects,{});
 });
-test('administrator saves independent retire/destroy dialogue and rejects invalid text',async()=>{
- const cardInput={name:'Exit Speaker',cardType:'WRESTLER',rarity:'NORMAL',cost:2,attack:2,health:3,text:'',keywords:[],tags:[],isToken:false,isChampionToken:false,effectId:null,effectConfig:{},summonLine:'등장!',retireLine:'다음에 보자',destroyLine:'이럴 수가'};
+test('administrator saves independent attack/retire dialogue and rejects invalid text',async()=>{
+ const cardInput={name:'Exit Speaker',cardType:'WRESTLER',rarity:'NORMAL',cost:2,attack:2,health:3,text:'',keywords:[],tags:[],isToken:false,isChampionToken:false,effectId:null,effectConfig:{},summonLine:'등장!',retireLine:'다음에 보자',attackLine:'받아라'};
  const created=await request('/admin/cards','POST',cardInput);assert.equal(created.status,201,JSON.stringify(created.body));const c=created.body.card;
- assert.equal(cardRecordToDefinition(c).retireLine,cardInput.retireLine);assert.equal(c.destroyLine,cardInput.destroyLine);
- const updated=await request('/admin/cards/'+c.id,'PATCH',{...cardInput,retireLine:'수정된 퇴장',version:c.version});assert.equal(updated.status,200,JSON.stringify(updated.body));assert.equal(updated.body.card.retireLine,'수정된 퇴장');assert.equal(updated.body.card.destroyLine,cardInput.destroyLine);
- for(const line of ['a'.repeat(141),'<script>bad</script>'])assert.equal((await request('/admin/cards/'+c.id,'PATCH',{...cardInput,destroyLine:line,version:updated.body.card.version})).status,400);
+ assert.equal(cardRecordToDefinition(c).retireLine,cardInput.retireLine);assert.equal(c.attackLine,cardInput.attackLine);
+ const updated=await request('/admin/cards/'+c.id,'PATCH',{...cardInput,retireLine:'수정된 퇴장',version:c.version});assert.equal(updated.status,200,JSON.stringify(updated.body));assert.equal(updated.body.card.retireLine,'수정된 퇴장');assert.equal(updated.body.card.attackLine,cardInput.attackLine);
+ const {attackLine:_unsent,...older}=cardInput,kept=await request('/admin/cards/'+c.id,'PATCH',{...older,version:updated.body.card.version});assert.equal(kept.status,200,JSON.stringify(kept.body));assert.equal(kept.body.card.attackLine,cardInput.attackLine);
+ for(const line of ['a'.repeat(141),'<script>bad</script>'])assert.equal((await request('/admin/cards/'+c.id,'PATCH',{...cardInput,attackLine:line,version:kept.body.card.version})).status,400);
 });
 test('authoritative PvP allows reward selection on opposing turn, concurrent retry, and reconnect exactly once',async()=>{
  const {directDeployChampionToken}=await import('../../../artifacts/ko-game/src/game/engine/champion-token');

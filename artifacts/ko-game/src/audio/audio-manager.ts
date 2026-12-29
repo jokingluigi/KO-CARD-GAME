@@ -347,6 +347,13 @@ class AudioManager {
     void this.fxBank.load(url).then((buffer) => { if (buffer && turn === this.speechTurn && revision === this.stopRevision && Date.now() - wanted < 1200) speak(); });
   }
 
+  /** 피격음: 맞은 사람이 내는 짧은 소리. 대사와 달리 여러 명이 겹칠 수 있고 음악을 낮추지 않는다. 매번 높낮이를 아주 조금 바꿔 똑같이 들리지 않게 한다. */
+  playGrunt(url: string, volume = 100, x?: number) {
+    if (!hasBrowserAudio() || !url || this.voiceVolume <= 0) return;
+    const level = Math.min(1.5, Math.max(0, volume) / 100) * this.voiceVolume / 100 * .9;
+    this.fxBank.play(url, { level, pitch: .97 + Math.random() * .06, ...(x === undefined ? {} : { pan: (x / Math.max(1, window.innerWidth) - .5) * .9 }) });
+  }
+
   private voiceDuck = 1;
   private voiceDuckTimer: number | null = null;
   private duckForVoice(ms: number) {

@@ -1,7 +1,7 @@
 import { Router, type IRouter } from "express";
 import { and, eq, sql } from "drizzle-orm";
 import { cardsTable, db, lineVoicesTable, voiceRequestsTable } from "@workspace/db";
-import { BUILT_IN_LINE_VOICES, isLineVoiceSlot, isLineVoiceVolume, lineKey, VOICE_REQUEST_MAX } from "@workspace/game-engine/line-voice";
+import { BUILT_IN_LINE_VOICES, isLineVoiceSlot, isLineVoiceVolume, isTextlessSlot, lineKey, VOICE_REQUEST_MAX } from "@workspace/game-engine/line-voice";
 import { getAuthenticatedUser } from "../lib/auth";
 import { cardLineVoiceRows, cardVoiceRequests } from "../lib/line-voice-catalog";
 import { removeAudioIfUnreferenced, validNewAudioAsset } from "./admin";
@@ -53,8 +53,8 @@ router.put("/request", async (request, response, next) => {
 router.put("/", async (request, response, next) => {
   try {
     const input = body(request.body), p = place(input), volume = input.volume ?? 100;
-    const lineText = typeof input.lineText === "string" ? input.lineText.trim() : "", assetId = typeof input.audioAssetId === "string" ? input.audioAssetId : "";
-    if (!p || !lineKey(lineText) || lineText.length > 300 || !isLineVoiceVolume(volume)) {
+    const lineText = p && !isTextlessSlot(p.slot) && typeof input.lineText === "string" ? input.lineText.trim() : "", assetId = typeof input.audioAssetId === "string" ? input.audioAssetId : "";
+    if (!p || (!lineKey(lineText) && !isTextlessSlot(p.slot)) || lineText.length > 300 || !isLineVoiceVolume(volume)) {
       response.status(400).json({ message: "목소리 정보가 올바르지 않습니다. 대사를 먼저 적어 주세요." }); return;
     }
     const [current] = await db.select().from(lineVoicesTable).where(at(p)).limit(1);

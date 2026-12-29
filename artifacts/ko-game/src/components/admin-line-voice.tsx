@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { lineKey, VOICE_REQUEST_MAX, type BuiltInLineVoice, type LineVoiceRow, type LineVoiceSlot, type VoiceRequestRow } from "@workspace/game-engine/line-voice";
+import { isTextlessSlot, lineKey, VOICE_REQUEST_MAX, type BuiltInLineVoice, type LineVoiceRow, type LineVoiceSlot, type VoiceRequestRow } from "@workspace/game-engine/line-voice";
 import { forgetLineVoices } from "../audio/line-voices";
 import { prepareVoiceFile } from "../lib/voice-file";
 import { adminFetch, errorText, SaveLine, useAutosave } from "./admin-kit";
@@ -52,6 +52,7 @@ export function AdminLineVoice({ cardId, slot, line, label, data, onVoices, onUn
 }) {
   const row = data?.voices.find((voice) => voice.cardId === cardId && voice.slot === slot);
   const own = data?.builtIn.find((voice) => voice.cardId === cardId && voice.slot === slot && lineKey(voice.line) === lineKey(line));
+  const textless = isTextlessSlot(slot), thing = textless ? "소리" : "목소리";
   const muted = !!row && !row.audioAssetId;
   const stale = !!row?.audioAssetId && lineKey(row.lineText) !== lineKey(line);
   const url = row ? (row.audioAssetId ? `${base}/api/storage${row.audioAssetId}` : null) : own ? `${base}${own.url}` : null;
@@ -108,17 +109,17 @@ export function AdminLineVoice({ cardId, slot, line, label, data, onVoices, onUn
     void audio.play().catch(() => setOn(false));
   };
   if (!data) return null;
-  if (!line.trim()) return row?.audioAssetId ? <p className="alv-note">대사를 비워서 목소리도 나오지 않아요.</p> : null;
-  const state = recording ? `녹음 중 ${seconds.toFixed(1)}초` : busy || (stale ? "대사가 바뀌어 소리가 안 나와요" : muted ? "소리 끔" : row ? "직접 넣은 목소리" : own ? "기본 목소리" : "목소리 없음");
+  if (!textless && !line.trim()) return row?.audioAssetId ? <p className="alv-note">대사를 비워서 목소리도 나오지 않아요.</p> : null;
+  const state = recording ? `녹음 중 ${seconds.toFixed(1)}초` : busy || (stale ? "대사가 바뀌어 소리가 안 나와요" : muted ? "소리 끔" : row ? `직접 넣은 ${thing}` : own ? `기본 ${thing}` : `${thing} 없음`);
   return (
-    <div className="alv" data-on={(!!url && !stale) || undefined} aria-label={`${label} 목소리`} role="group">
+    <div className="alv" data-on={(!!url && !stale) || undefined} aria-label={textless ? label : `${label} 목소리`} role="group">
       <span className="alv-state" data-tone={stale ? "warn" : recording ? "rec" : undefined} role="status">{state}</span>
       {recording ? <button type="button" className="alv-btn" data-kind="rec" onClick={recording.stop}>녹음 끝내기</button> : <>
         {url && <button type="button" className="alv-btn" disabled={!!busy} onClick={listen}>{on ? "■ 멈춤" : "▶ 듣기"}</button>}
         {stale && <button type="button" className="alv-btn" disabled={!!busy} onClick={() => void run("저장 중…", () => put({ audioAssetId: row!.audioAssetId }))}>이 목소리 그대로 쓰기</button>}
         <button type="button" className="alv-btn" disabled={!!busy} onClick={() => input.current?.click()}>{url ? "바꾸기" : "파일 올리기"}</button>
         {canRecord() && <button type="button" className="alv-btn" disabled={!!busy} onClick={() => void record()}>● 녹음</button>}
-        {url && <button type="button" className="alv-btn" disabled={!!busy} onClick={() => void run("저장 중…", () => { stopPlaying(); return put({ audioAssetId: "" }); })}>끄기</button>}
+        {url && own && <button type="button" className="alv-btn" disabled={!!busy} onClick={() => void run("저장 중…", () => { stopPlaying(); return put({ audioAssetId: "" }); })}>끄기</button>}
         {row && <button type="button" className="alv-btn" disabled={!!busy} onClick={() => void run("저장 중…", async () => { stopPlaying(); onVoices((await adminFetch<{ voices: LineVoiceRow[] }>("/line-voices", { method: "DELETE", json: { cardId, slot } }, onUnauthorized)).voices); })}>{own ? "기본 목소리로" : muted ? "되돌리기" : "지우기"}</button>}
         {row?.audioAssetId && !stale && <label className="alv-volume">크기 <input type="range" min={20} max={150} step={5} value={volume} aria-label={`${label} 목소리 크기`} onChange={(event) => {
           const next = Number(event.target.value); setVolume(next);

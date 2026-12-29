@@ -20,3 +20,10 @@ export function voiceWait(instanceId: string, now = clock()) {
   if (at === undefined) return 0;
   return Math.max(0, Math.min(MAX_WAIT, at - now));
 }
+
+/** 공격하면서 말하는 중인 카드. 말이 끝나기 전에 다른 대사가 끊지 않게, 같은 카드가 동시에 피격음을 내지 않게 한다. */
+let speaking: { instanceId: string; until: number } | null = null;
+export function noteSpeaking(instanceId: string, ms: number, now = clock()) { speaking = { instanceId, until: now + Math.min(MAX_WAIT, Math.max(0, ms)) }; }
+export const isSpeaking = (instanceId: string, now = clock()) => speaking?.instanceId === instanceId && now < speaking.until;
+/** 공격 대사가 끝나기까지 남은 시간(ms) */
+export const speechLeft = (now = clock()) => (speaking ? Math.max(0, speaking.until - now) : 0);

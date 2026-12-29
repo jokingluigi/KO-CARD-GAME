@@ -1,7 +1,11 @@
 /** 대사 목소리(더빙) 공통 규칙: 서버·게임·관리자 화면이 같이 쓴다. */
-export const LINE_VOICE_SLOTS = ["summonLine", "retireLine", "destroyLine"] as const;
+/** 글이 있는 대사 칸 */
+export const LINE_TEXT_SLOTS = ["summonLine", "attackLine", "retireLine"] as const;
+/** 소리를 넣을 수 있는 칸. hitSound(피격음)는 글 없이 맞을 때 소리만 난다 */
+export const LINE_VOICE_SLOTS = [...LINE_TEXT_SLOTS, "hitSound"] as const;
 export type LineVoiceSlot = (typeof LINE_VOICE_SLOTS)[number];
 export const isLineVoiceSlot = (value: unknown): value is LineVoiceSlot => LINE_VOICE_SLOTS.some((slot) => slot === value);
+export const isTextlessSlot = (slot: string) => slot === "hitSound";
 export const isLineVoiceVolume = (value: unknown): value is number => typeof value === "number" && Number.isInteger(value) && value >= 0 && value <= 150;
 
 /**
@@ -21,7 +25,7 @@ export function lineKey(text: string | null | undefined): string {
 export type BuiltInLineVoice = { cardId: string; slot: LineVoiceSlot; line: string; url: string };
 export const BUILT_IN_LINE_VOICES: readonly BuiltInLineVoice[] = [];
 
-export type LineVoiceCard = { id: string } & Partial<Record<LineVoiceSlot, string | null>>;
+export type LineVoiceCard = { id: string } & Partial<Record<(typeof LINE_TEXT_SLOTS)[number], string | null>>;
 /** 관리자가 정한 것. audioAssetId 가 비어 있으면 '이 대사는 소리 끄기' */
 export type LineVoiceRow = { cardId: string; slot: string; lineText: string; audioAssetId: string; volume: number };
 /** 카드마다 적어 두는 목소리 요청사항. 비어 있으면 줄이 없다. 관리자 화면에서만 쓴다. */
@@ -34,8 +38,8 @@ export type PublicLineVoice = { cardId: string; slot: LineVoiceSlot; url: string
 export function resolveLineVoices(cards: readonly LineVoiceCard[], rows: readonly LineVoiceRow[], builtIns: readonly BuiltInLineVoice[] = BUILT_IN_LINE_VOICES): PublicLineVoice[] {
   const chosen = new Map(rows.map((row) => [`${row.cardId}:${row.slot}`, row]));
   return cards.flatMap((card) => LINE_VOICE_SLOTS.flatMap((slot): PublicLineVoice[] => {
-    const now = lineKey(card[slot]);
-    if (!now) return [];
+    const now = slot === "hitSound" ? "" : lineKey(card[slot]);
+    if (!now && !isTextlessSlot(slot)) return [];
     const row = chosen.get(`${card.id}:${slot}`);
     if (row) return row.audioAssetId && lineKey(row.lineText) === now ? [{ cardId: card.id, slot, url: `/api/storage${row.audioAssetId}`, volume: row.volume }] : [];
     const own = builtIns.find((voice) => voice.cardId === card.id && voice.slot === slot && lineKey(voice.line) === now);

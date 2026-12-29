@@ -47,6 +47,9 @@ export const cardsTable = pgTable("cards", {
   entranceAudioEnabled: boolean("entrance_audio_enabled").notNull().default(false),
   summonLine: text("summon_line"),
   retireLine: text("retire_line"),
+  /** 공격할 때 하는 말 */
+  attackLine: text("attack_line"),
+  /** 안 씀(2026-12-29 파괴 대사 삭제). 운영 표를 건드리지 않으려고 칸만 남겨 둔다 */
   destroyLine: text("destroy_line"),
   /** 공격 무기(연출 전용). null = 자동 */
   attackWeapon: text("attack_weapon"),

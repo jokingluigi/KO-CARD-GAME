@@ -15,7 +15,7 @@ const router: IRouter = Router();
 const OMIT = new Set([
   "imageUrl", "imageAssetId", "questCompletedPortraitUrl", "questCompletedPortraitAssetId",
   "entranceAudioUrl", "entranceAudioAssetId", "abilityAudioUrl", "abilityAudioAssetId",
-  "questCompleteAudioUrl", "questCompleteAudioAssetId", "lore", "summonLine", "retireLine", "destroyLine",
+  "questCompleteAudioUrl", "questCompleteAudioAssetId", "lore", "summonLine", "attackLine", "retireLine",
   "presentationLines", "introLineOne", "introLineTwo",
 ]);
 const slim = (row: Record<string, unknown>) =>

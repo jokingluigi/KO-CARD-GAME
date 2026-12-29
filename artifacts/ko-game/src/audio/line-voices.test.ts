@@ -1,28 +1,30 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { lineVoiceMap, neededVoiceUrls, voiceForSpeech } from "./line-voices";
-import { noteVoiceMoment, voiceWait } from "./voice-moments";
+import { hitVoice, lineVoiceMap, neededVoiceUrls, voiceForSpeech } from "./line-voices";
+import { isSpeaking, noteSpeaking, noteVoiceMoment, speechLeft, voiceWait } from "./voice-moments";
 import { speechSpan, voiceGain, wavBlob } from "../lib/voice-file";
 
 const map = lineVoiceMap([
   { cardId: "rozi", slot: "summonLine", url: "/vendor/ko-voice/in.mp3", volume: 100 },
   { cardId: "rozi", slot: "retireLine", url: "/vendor/ko-voice/out.mp3", volume: 90 },
+  { cardId: "rozi", slot: "attackLine", url: "/v/hit-you.mp3", volume: 100 },
+  { cardId: "rozi", slot: "hitSound", url: "/v/ouch.mp3", volume: 80 },
+  { cardId: "mute", slot: "hitSound", url: "/v/ugh.mp3", volume: 100 },
   { cardId: "foe", slot: "summonLine", url: "/api/storage/objects/uploads/audio/f.wav", volume: 100 },
 ], "/game");
 
 test("말하는 상황에 맞는 목소리를 고른다", () => {
-  assert.equal(voiceForSpeech(map, { definitionId: "rozi", phase: "ENTER_FIELD" }, false)?.url, "/game/vendor/ko-voice/in.mp3");
-  assert.equal(voiceForSpeech(map, { definitionId: "rozi", phase: "CARD_RETIRED" }, false)?.volume, 90);
-  // 파괴 대사가 따로 없으면 글과 똑같이 리타이어 목소리
-  assert.equal(voiceForSpeech(map, { definitionId: "rozi", phase: "CARD_DESTROYED" }, false)?.url, "/game/vendor/ko-voice/out.mp3");
-  // 파괴 대사가 따로 있는데 목소리가 없으면 엉뚱한 목소리를 내지 않는다
-  assert.equal(voiceForSpeech(map, { definitionId: "rozi", phase: "CARD_DESTROYED" }, true), null);
-  assert.equal(voiceForSpeech(map, { definitionId: "없는 카드", phase: "ENTER_FIELD" }, false), null);
+  assert.equal(voiceForSpeech(map, { definitionId: "rozi", phase: "ENTER_FIELD" })?.url, "/game/vendor/ko-voice/in.mp3");
+  assert.equal(voiceForSpeech(map, { definitionId: "rozi", phase: "CARD_RETIRED" })?.volume, 90);
+  // 파괴도 글과 똑같이 리타이어 목소리
+  assert.equal(voiceForSpeech(map, { definitionId: "rozi", phase: "CARD_DESTROYED" })?.url, "/game/vendor/ko-voice/out.mp3");
+  assert.equal(voiceForSpeech(map, { definitionId: "rozi", phase: "ATTACK" })?.url, "/game/v/hit-you.mp3");
+  assert.equal(voiceForSpeech(map, { definitionId: "없는 카드", phase: "ENTER_FIELD" }), null);
 });
 test("내 손패와 필드의 목소리만 미리 받고 상대 손패는 보지 않는다", () => {
   const card = (definitionId: string) => ({ definitionId });
   const state = { players: [{ id: "me", hand: [card("rozi")], board: [null] }, { id: "op", hand: [card("foe")], board: [null] }] } as never;
-  assert.deepEqual(neededVoiceUrls(map, state, "me"), ["/game/vendor/ko-voice/in.mp3", "/game/vendor/ko-voice/out.mp3"]);
+  assert.deepEqual(neededVoiceUrls(map, state, "me"), ["/game/vendor/ko-voice/in.mp3", "/game/vendor/ko-voice/out.mp3", "/game/v/hit-you.mp3", "/game/v/ouch.mp3"]);
   assert.deepEqual(neededVoiceUrls(new Map(), state, "me"), []);
 });
 test("쿵 하는 순간까지 기다렸다가 말하고, 지났으면 바로 말한다", () => {
@@ -42,4 +44,21 @@ test("올린 목소리는 앞뒤 조용한 곳을 자르고 크기를 맞춘다"
   assert.ok(gain > 2 && gain <= 12); assert.ok(0.05 * gain <= 0.951);
   assert.deepEqual(speechSpan(new Float32Array(100), rate), [0, 0]);
   assert.equal(wavBlob(cut, rate).size, 44 + cut.length * 2);
+});
+test("피격음: 같은 카드는 잠깐 한 번만, 한꺼번에 두 명까지만", () => {
+  const hit = (instanceId: string, definitionId = "mute", falling = false) => ({ instanceId, definitionId, falling });
+  assert.equal(hitVoice(map, hit("a"), 10_000)?.url, "/game/v/ugh.mp3");
+  assert.equal(hitVoice(map, hit("a"), 10_100), null);
+  assert.ok(hitVoice(map, hit("b"), 10_050));
+  assert.equal(hitVoice(map, hit("c"), 10_060), null);
+  assert.ok(hitVoice(map, hit("c"), 10_300)); assert.ok(hitVoice(map, hit("a"), 10_400));
+  assert.equal(hitVoice(map, hit("d", "foe"), 11_000), null);
+});
+test("쓰러지는 대사를 말할 카드와 공격하며 말하는 카드는 피격음을 내지 않는다", () => {
+  assert.equal(hitVoice(map, { instanceId: "r1", definitionId: "rozi", falling: true }, 20_000), null);
+  assert.ok(hitVoice(map, { instanceId: "m1", definitionId: "mute", falling: true }, 20_000));
+  noteSpeaking("r2", 900, 30_000);
+  assert.ok(isSpeaking("r2", 30_500)); assert.ok(!isSpeaking("r2", 30_901)); assert.equal(speechLeft(30_500), 400);
+  assert.equal(hitVoice(map, { instanceId: "r2", definitionId: "rozi" }, 30_500), null);
+  assert.ok(hitVoice(map, { instanceId: "r2", definitionId: "rozi" }, 31_000));
 });

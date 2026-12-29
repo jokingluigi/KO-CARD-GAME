@@ -469,7 +469,7 @@ export function AdminCardStudio({ onUnauthorized, advancedEditor, onTestGame }: 
   const missing = draft && draft.status !== "DISABLED" ? missingOf(draft as unknown as ListCard) : [];
   const config = (draft?.effectConfig ?? {}) as Record<string, unknown>;
   const saveText = isUploadingImage && save.kind !== "error" ? "그림 올리는 중…" : save.kind === "saving" ? (save.message ?? "저장 중…") : save.kind === "saved" ? `✓ ${save.message ?? "저장됨"}` : save.kind === "error" ? `⚠ ${save.message}` : save.kind === "check" ? `● ${save.message}` : (save.message ?? "고치면 바로 저장돼요");
-  const line = (key: "summonLine" | "retireLine" | "destroyLine", label: string, hint: string) => (
+  const line = (key: "summonLine" | "attackLine" | "retireLine", label: string, hint: string) => (
     <div>
       <label className="ak-field"><span>{label}</span><input maxLength={140} value={String(draft![key] ?? "")} placeholder={hint} onChange={(e) => change({ [key]: e.target.value || null } as Partial<CardRow>, 1000)} /></label>
       {draft!.cardType === "WRESTLER" && <AdminLineVoice key={`${draft!.id}:${key}`} cardId={draft!.id} slot={key} line={String(draft![key] ?? "")} label={label} data={voices.data} onVoices={voices.update} onUnauthorized={onUnauthorized} />}
@@ -607,7 +607,9 @@ export function AdminCardStudio({ onUnauthorized, advancedEditor, onTestGame }: 
               {draft.cardType === "WRESTLER" && <>
                 <h3>대사</h3>
                 {line("summonLine", "등장할 때", "손에서 내거나 효과로 필드에 나올 때 하는 말")}
-                <div className="kst-row">{line("retireLine", "리타이어할 때", "쓰러질 때 하는 말")}{line("destroyLine", "파괴될 때", "비워 두면 리타이어 대사를 써요")}</div>
+                <div className="kst-row">{line("attackLine", "공격할 때", "공격할 때마다 하는 말. 비워 두면 말없이 공격해요")}{line("retireLine", "쓰러질 때", "리타이어하거나 파괴될 때 하는 말")}</div>
+                <div className="kst-hit"><b>피격음</b><small>맞는 순간 내는 “윽!” “크헉!” 같은 짧은 신음. 글은 안 나와요</small>
+                  <AdminLineVoice key={`${draft.id}:hitSound`} cardId={draft.id} slot="hitSound" line="" label="피격음" data={voices.data} onVoices={voices.update} onUnauthorized={onUnauthorized} /></div>
                 {voices.data && <AdminVoiceRequest key={draft.id} cardId={draft.id} data={voices.data} onRequests={voices.updateRequests} onUnauthorized={onUnauthorized} />}
               </>}
               <AdminAudioField title="등장 음악" autoSave

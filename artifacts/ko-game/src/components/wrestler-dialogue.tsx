@@ -16,7 +16,7 @@ export type WrestlerSpeech = {
   playerId: string;
   definitionId: string;
   instanceId: string;
-  phase: "ENTER_FIELD" | "CARD_RETIRED" | "CARD_DESTROYED";
+  phase: "ENTER_FIELD" | "ATTACK" | "CARD_RETIRED" | "CARD_DESTROYED";
   ready: boolean;
 };
 export function WrestlerDialogue({
@@ -127,7 +127,9 @@ export function WrestlerBubble({
       ? "리타이어"
       : speech.phase === "CARD_DESTROYED"
         ? "파괴"
-        : definition?.isChampionToken
+        : speech.phase === "ATTACK"
+          ? "공격"
+          : definition?.isChampionToken
           ? "토큰 등장"
           : "등장";
   return (
