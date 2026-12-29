@@ -1,3 +1,4 @@
+import { findByCardName } from '../../lib/card-name-lookup';
 import type { SigCtx } from './cards';
 import { rand, screenFlash, SFX, SYN, VENDOR, type Box } from './kit';
 import { kit, mood, R as LEGEND, radialBg, type Kit, type Prelude } from './preludes';
@@ -447,8 +448,8 @@ FINISHER['프로젝트 P'] = {
 let championBusyUntil = 0;
 export function startPrelude(name: string | undefined, ctx: SigCtx) {
   if (!name || ctx.landing < 450) return;
-  const champion = CHAMPION[name];
-  const scene = champion ?? (ctx.short ? undefined : LEGEND[name] ?? MORE[name]);
+  const champion = findByCardName(CHAMPION, name);
+  const scene = champion ?? (ctx.short ? undefined : findByCardName(LEGEND, name) ?? findByCardName(MORE, name));
   if (!scene) return;
   if (champion) {
     const now = performance.now();
@@ -459,7 +460,7 @@ export function startPrelude(name: string | undefined, ctx: SigCtx) {
 }
 /** 피니셔 '필살기 직전' 장면. 돌려주는 값(ms) 뒤에 본 연출을 시작한다(장면이 없으면 0). */
 export function startFinisherPrelude(name: string | undefined, ctx: SigCtx): number {
-  const p = name ? FINISHER[name] : undefined;
+  const p = findByCardName(FINISHER, name);
   if (!p) return 0;
   try {
     const hit = (ctx.effects()?.events ?? []).find((e) => (e.type === 'DAMAGE_DEALT' || e.type === 'CARD_DESTROYED') && e.cardInstanceId && e.cardInstanceId !== ctx.instanceId);

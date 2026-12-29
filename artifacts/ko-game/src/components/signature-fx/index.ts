@@ -1,4 +1,5 @@
 import { getCardDefinition } from '../../game';
+import { findByCardName } from '../../lib/card-name-lookup';
 import { readCombatPreferences } from '../combat-preferences';
 import { prefersReducedMotion } from '../presentation-config';
 import { SIGNATURES, type SigCtx, type Signature } from './cards';
@@ -24,12 +25,12 @@ for (const [n, keys] of Object.entries(PRELUDE_SHEETS)) SHEETS_BY_NAME[n] = [...
 // 같은 이름의 선수·피니셔(예: 프로젝트 P)는 그림을 합쳐 둔다
 for (const [n, f] of Object.entries(FINISHERS)) SHEETS_BY_NAME[n] = [...new Set([...(SHEETS_BY_NAME[n] ?? []), ...f.sheets, ...finisherBooms(n)])];
 /** 이름이 같은 선수 카드와 피니셔(기술)가 있을 수 있어서, 선수 연출은 선수 카드에만·피니셔 연출은 기술 카드에만 붙인다 */
-const sigOf = (definitionId: string | null | undefined) => { const d = definitionId ? getCardDefinition(definitionId) : undefined; return d && d.cardType !== 'TECHNIQUE' ? SIGNATURES[d.name] : undefined; };
-const finOf = (definitionId: string | null | undefined) => { const d = definitionId ? getCardDefinition(definitionId) : undefined; return d && d.cardType === 'TECHNIQUE' ? FINISHERS[d.name] : undefined; };
+const sigOf = (definitionId: string | null | undefined) => { const d = definitionId ? getCardDefinition(definitionId) : undefined; return d && d.cardType !== 'TECHNIQUE' ? findByCardName(SIGNATURES, d.name) : undefined; };
+const finOf = (definitionId: string | null | undefined) => { const d = definitionId ? getCardDefinition(definitionId) : undefined; return d && d.cardType === 'TECHNIQUE' ? findByCardName(FINISHERS, d.name) : undefined; };
 /** 고유 연출 카드가 손·필드에 보이면 그 카드의 이펙트 그림을 미리 받아 둔다(낼 때 바로 보이게). */
 export function preloadSignature(definitionId: string | undefined | null) {
   const name = definitionId ? getCardDefinition(definitionId)?.name : undefined;
-  const keys = name ? SHEETS_BY_NAME[name] : undefined;
+  const keys = findByCardName(SHEETS_BY_NAME, name);
   if (keys) { preloadSheets(keys); warmSignatureGpu(); }
 }
 

@@ -1,4 +1,5 @@
 import { isAttackWeapon, type AttackWeapon, type TagWeapon } from '@workspace/game-engine/attack-weapon';
+import { cardReferenceNameKey } from '@workspace/game-engine/rules';
 
 /**
  * 일반 공격의 '무기' (2026-12-29, 화면 표시 전용 — 데미지·규칙과 무관).
@@ -65,6 +66,8 @@ const BY_KIND: Partial<Record<StrikeKind, string>> = {
 };
 const BY_NAME = new Map<string, StrikeKind>();
 for (const [kind, names] of Object.entries(BY_KIND) as Array<[StrikeKind, string]>) for (const name of names.split('|')) if (name) BY_NAME.set(name, kind);
+/** 띄어쓰기만 고친 이름도 같은 카드로 본다 */
+const BY_SPACELESS = new Map([...BY_NAME].map(([name, kind]) => [cardReferenceNameKey(name), kind]));
 /** 관리자가 정하지 않은 태그의 처음 값 */
 const BY_TAG: Record<string, StrikeKind> = { 솔져: 'gun', 언데드: 'bite', 천사: 'holy', 악마: 'crimson', 기계: 'gear', 파츠: 'gear', 헌터: 'arrow', 마피아: 'ink', 구슬마스터: 'orb', 군주: 'great' };
 export const defaultTagWeapon = (tag: string): StrikeKind | null => (Object.hasOwn(BY_TAG, tag) ? BY_TAG[tag]! : null);
@@ -142,7 +145,7 @@ export function strikeChoice(card: StrikeCard | null | undefined): StrikeChoice 
   if (isAttackWeapon(card?.attackWeapon)) return { kind: card.attackWeapon, from: 'chosen' };
   const name = card?.name?.trim() ?? '';
   // 새 모습 카드('이름(무엇)')는 원래 카드의 무기를 물려받는다
-  const known = BY_NAME.get(name) ?? BY_NAME.get(name.replace(/\s*\([^)]*\)\s*$/, ''));
+  const known = BY_SPACELESS.get(cardReferenceNameKey(name)) ?? BY_SPACELESS.get(cardReferenceNameKey(name.replace(/\s*\([^)]*\)\s*$/, '')));
   if (known) return { kind: known, from: 'name' };
   const tags = (card?.tags ?? []).map((tag) => tag.trim());
   // 태그가 여러 개면: 우선순위가 높은 것 → 관리자가 정한 것 → 처음 값 → 카드에 붙은 순서

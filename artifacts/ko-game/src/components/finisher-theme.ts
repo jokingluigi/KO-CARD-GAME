@@ -1,3 +1,4 @@
+import { findByCardName } from '../lib/card-name-lookup';
 /**
  * 피니셔 도입부(카드가 날아와 꽂히고 → 깨지는 연출)의 카드별 개성 (2026-12-26)
  * 예전에는 14장이 전부 '금빛 빛살 + 금색 번개 + 바닥 고리'로 똑같았다. 시간표·효과음은 그대로 두고 색·배경 장치·날아오는 길·떠다니는 조각만 카드마다 다르게 한다.
@@ -33,4 +34,4 @@ export const FINISHER_THEMES: Record<string, FinisherTheme> = {
   '전설의 드래곤': { main: '204,52,36', hot: '255,218,196', ember: '255,96,40', bg: ['#34100a', '#140604'], back: 'fog', enter: 'drop', bit: 'ember', bolts: true },
   '프로젝트 P': { main: '206,60,64', hot: '255,226,222', ember: '150,214,214', bg: ['#0f2224', '#070f10'], back: 'pulse', enter: 'rise', bit: 'bubble' },
 };
-export const finisherTheme = (name: string): FinisherTheme => FINISHER_THEMES[name] ?? GOLD;
+export const finisherTheme = (name: string): FinisherTheme => findByCardName(FINISHER_THEMES, name) ?? GOLD;
