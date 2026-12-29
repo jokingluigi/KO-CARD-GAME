@@ -1,0 +1,476 @@
+[
+ {
+  "cardId": "358ac04a-d921-4e77-b5ad-a2c516408e82",
+  "name": "블랙 마카롱(로마니 마피아)",
+  "voice": "50대 남자, 아주 낮고 굵음, 여유로운 두목",
+  "direction": "Korean male mafia boss, about fifty, very deep gravelly chest voice",
+  "summon": {
+   "cue": "slow, quiet menace",
+   "line": "내 구역을 침범했다는 건... 각오했겠지?"
+  },
+  "retire": {
+   "cue": "pained but smirking",
+   "line": "제법이군, 애송이!"
+  },
+  "text": "[Korean male mafia boss, about fifty, very deep gravelly chest voice] [slow, quiet menace] 내 구역을 침범했다는 건... 각오했겠지?\n[pained but smirking] 제법이군, 애송이!"
+ },
+ {
+  "cardId": "6cc900a9-b1b6-4b83-b777-353d5c985b8f",
+  "name": "마왕 벨모르트",
+  "voice": "낮고 우아한 여자, 지치고 차가움",
+  "direction": "Korean woman, demon queen, low velvety mature voice, regal",
+  "summon": {
+   "cue": "weary, cold, slow and breathy",
+   "line": "이 끔찍한 세상에... 아름다운 끝을..."
+  },
+  "retire": {
+   "cue": "shocked and desperate",
+   "line": "이럴 수가...! 세상의 끝이 눈앞에 있었는데...!"
+  },
+  "text": "[Korean woman, demon queen, low velvety mature voice, regal] [weary, cold, slow and breathy] 이 끔찍한 세상에... 아름다운 끝을...\n[shocked and desperate] 이럴 수가...! 세상의 끝이 눈앞에 있었는데...!"
+ },
+ {
+  "cardId": "bba1d3a2-57e8-4ca7-8a68-391589cd3ae5",
+  "name": "네브라, 어둠의 천사",
+  "voice": "높고 가는 여자, 히히 웃는 광기",
+  "direction": "Korean young woman, high thin whispery voice, sing-song and unhinged",
+  "summon": {
+   "cue": "creepy giggle",
+   "line": "히히히... 내 장난감이 필요하긴 했다구..."
+  },
+  "retire": {
+   "cue": "giggling madly",
+   "line": "내 장난감이랑 잘 놀아보라구... 히히히히히히!"
+  },
+  "text": "[Korean young woman, high thin whispery voice, sing-song and unhinged] [creepy giggle] 히히히... 내 장난감이 필요하긴 했다구...\n[giggling madly] 내 장난감이랑 잘 놀아보라구... 히히히히히히!"
+ },
+ {
+  "cardId": "e5a60a4a-b683-45f6-a6fe-4e5739d93edd",
+  "name": "스타킬러",
+  "voice": "30대 남자, 부드럽고 소름 돋게 공손함",
+  "direction": "Korean man in his thirties, smooth low silky voice, polite killer",
+  "summon": {
+   "cue": "almost whispering, unnervingly polite",
+   "line": "왜 그러죠? 주마등이 스쳐 지나가는지요?"
+  },
+  "retire": {
+   "cue": "quietly amused, fading",
+   "line": "그럼 언젠가 다시 만날 때까지..."
+  },
+  "text": "[Korean man in his thirties, smooth low silky voice, polite killer] [almost whispering, unnervingly polite] 왜 그러죠? 주마등이 스쳐 지나가는지요?\n[quietly amused, fading] 그럼 언젠가 다시 만날 때까지..."
+ },
+ {
+  "cardId": "862936b1-9a54-494e-88d1-b0ffbde83528",
+  "name": "나토마토(에스페란사)",
+  "voice": "30대 남자, 밝고 힘찬 히어로",
+  "direction": "Korean man, about thirty, bright powerful heroic voice",
+  "summon": {
+   "cue": "warm and confident",
+   "line": "이제 안심해도 되. 내가 왔으니까!"
+  },
+  "retire": {
+   "cue": "grunts in pain",
+   "line": "크윽..."
+  },
+  "text": "[Korean man, about thirty, bright powerful heroic voice] [warm and confident] 이제 안심해도 되. 내가 왔으니까!\n[grunts in pain] 크윽..."
+ },
+ {
+  "cardId": "3d11ff5a-f21c-4e89-9c68-fc7bb8f2a6b9",
+  "name": "도적왕 브리간다",
+  "voice": "30대 여자, 허스키하고 욕심 많음",
+  "direction": "Korean woman, about thirty, bold husky bandit queen voice",
+  "summon": {
+   "cue": "greedy triumphant shout",
+   "line": "다 내 거얏!"
+  },
+  "retire": {
+   "cue": "panicked wail",
+   "line": "안돼 내 보물들!"
+  },
+  "text": "[Korean woman, about thirty, bold husky bandit queen voice] [greedy triumphant shout] 다 내 거얏!\n[panicked wail] 안돼 내 보물들!"
+ },
+ {
+  "cardId": "69d757c0-4dad-4406-9126-9fc01426fc59",
+  "name": "위마리",
+  "voice": "20대 후반 여자, 술 취한 다정한 목소리",
+  "direction": "Korean woman, late twenties, warm sweet tipsy voice",
+  "summon": {
+   "cue": "drunk, slurring, giggly",
+   "line": "헤헤, 걱정 마요. 치료도 하고, 마시기도 하고, 다 할 수 있으니까아."
+  },
+  "retire": {
+   "cue": "groggy groan",
+   "line": "으으... 술이 덜 깼나 봐요오..."
+  },
+  "text": "[Korean woman, late twenties, warm sweet tipsy voice] [drunk, slurring, giggly] 헤헤, 걱정 마요. 치료도 하고, 마시기도 하고, 다 할 수 있으니까아.\n[groggy groan] 으으... 술이 덜 깼나 봐요오..."
+ },
+ {
+  "cardId": "crisis-awakening-healer",
+  "name": "위마리(각성)",
+  "voice": "같은 사람, 진지하고 힘겨움",
+  "direction": "Korean woman, late twenties, warm low voice, exhausted but strong",
+  "summon": {
+   "cue": "tired smile, straining",
+   "line": "이런 모습을 보이곤 싶진 않았는데 말이야...!"
+  },
+  "retire": {
+   "cue": "dying, gentle",
+   "line": "썩... 괜찮은 인생이었다...!"
+  },
+  "text": "[Korean woman, late twenties, warm low voice, exhausted but strong] [tired smile, straining] 이런 모습을 보이곤 싶진 않았는데 말이야...!\n[dying, gentle] 썩... 괜찮은 인생이었다...!"
+ },
+ {
+  "cardId": "199de5ac-4645-4f45-8996-bf3ae909dfce",
+  "name": "하늘을 떨구는 자",
+  "voice": "낮고 무뚝뚝한 남자, 말이 짧음",
+  "direction": "Korean young man, deep husky monotone voice, extremely taciturn",
+  "summon": {
+   "cue": "flat and deadpan",
+   "line": "...다가오지 않는 게 좋음."
+  },
+  "retire": {
+   "cue": "irritated mutter",
+   "line": "...기분 더러움."
+  },
+  "text": "[Korean young man, deep husky monotone voice, extremely taciturn] [flat and deadpan] ...다가오지 않는 게 좋음.\n[irritated mutter] ...기분 더러움."
+ },
+ {
+  "cardId": "crisis-awakening-tank",
+  "name": "하늘을 떨구는 자(각성)",
+  "voice": "같은 사람, 결심한 목소리",
+  "direction": "Korean young man, deep husky voice, resolute",
+  "summon": {
+   "cue": "low, firm resolve",
+   "line": "...동료들은 내가 지키겠음."
+  },
+  "retire": {
+   "cue": "weak but relieved",
+   "line": "...당한 게 나라서 다행임."
+  },
+  "text": "[Korean young man, deep husky voice, resolute] [low, firm resolve] ...동료들은 내가 지키겠음.\n[weak but relieved] ...당한 게 나라서 다행임."
+ },
+ {
+  "cardId": "0c41841a-94a2-47e8-875f-7db653828728",
+  "name": "헌터 에델바이스",
+  "voice": "거칠고 사나운 여자",
+  "direction": "Korean woman, fierce raspy huntress voice",
+  "summon": {
+   "cue": "fierce roar",
+   "line": "방해하지 마!"
+  },
+  "retire": {
+   "cue": "long scream of pain",
+   "line": "크아아아아악..."
+  },
+  "text": "[Korean woman, fierce raspy huntress voice] [fierce roar] 방해하지 마!\n[long scream of pain] 크아아아아악..."
+ },
+ {
+  "cardId": "34016ea5-8a1e-431a-8e47-9c6c7bf8e572",
+  "name": "리브, 지식의 천사",
+  "voice": "작고 똘똘한 책벌레, 높고 빠름",
+  "direction": "Korean, tiny bookish angel, high quick nasal voice",
+  "summon": {
+   "cue": "annoyed and fast",
+   "line": "난 지금 바빠. 아직 천칠백팔십육 페이지밖에 못 읽었다구!"
+  },
+  "retire": {
+   "cue": "sleepy and smug",
+   "line": "좋아 이제 재밌는 이야기들을 가져와 보라구..."
+  },
+  "text": "[Korean, tiny bookish angel, high quick nasal voice] [annoyed and fast] 난 지금 바빠. 아직 천칠백팔십육 페이지밖에 못 읽었다구!\n[sleepy and smug] 좋아 이제 재밌는 이야기들을 가져와 보라구..."
+ },
+ {
+  "cardId": "8aeb73b2-f4be-44ad-837e-4ac66641ab62",
+  "name": "리온",
+  "voice": "20대 초반 남자, 밝고 뜨거운 소년 영웅",
+  "direction": "Korean man in his early twenties, bright energetic tenor, anime hero",
+  "summon": {
+   "cue": "bright heroic shout",
+   "line": "걱정 마! 내가 왔어!"
+  },
+  "retire": {
+   "cue": "heartbroken and weak",
+   "line": "젠장... 모두들 지키지 못했어..."
+  },
+  "text": "[Korean man in his early twenties, bright energetic tenor, anime hero] [bright heroic shout] 걱정 마! 내가 왔어!\n[heartbroken and weak] 젠장... 모두들 지키지 못했어..."
+ },
+ {
+  "cardId": "crisis-awakening-dealer",
+  "name": "리온(각성)",
+  "voice": "같은 사람, 온 힘을 다해 외침",
+  "direction": "Korean man in his early twenties, bright powerful tenor, anime hero",
+  "summon": {
+   "cue": "gathering strength, then shouting at the top of his lungs",
+   "line": "모두들...! 마지막으로 내게 힘을 줘!!!"
+  },
+  "retire": null,
+  "text": "[Korean man in his early twenties, bright powerful tenor, anime hero] [gathering strength, then shouting at the top of his lungs] 모두들...! 마지막으로 내게 힘을 줘!!!"
+ },
+ {
+  "cardId": "21e9e816-4d5f-461d-8cf8-b57749a33753",
+  "name": "퍼플레인",
+  "voice": "40대 남자, 차분하고 소름 돋는 설교",
+  "direction": "Korean man in his forties, deep resonant calm preacher voice",
+  "summon": {
+   "cue": "solemn and sinister",
+   "line": "고통이 여러분을 인도할 겁니다..."
+  },
+  "retire": {
+   "cue": "ecstatic whisper",
+   "line": "...좋아요..."
+  },
+  "text": "[Korean man in his forties, deep resonant calm preacher voice] [solemn and sinister] 고통이 여러분을 인도할 겁니다...\n[ecstatic whisper] ...좋아요..."
+ },
+ {
+  "cardId": "df532c95-0e4d-4b17-8200-a86e6a682341",
+  "name": "조킹루이지",
+  "voice": "30대 남자, 능글맞은 쇼맨",
+  "direction": "Korean man in his thirties, slick mischievous showman voice",
+  "summon": {
+   "cue": "playful and teasing",
+   "line": "모르는 게 약이야!"
+  },
+  "retire": {
+   "cue": "frustrated yell",
+   "line": "운빨 꼬라지!"
+  },
+  "text": "[Korean man in his thirties, slick mischievous showman voice] [playful and teasing] 모르는 게 약이야!\n[frustrated yell] 운빨 꼬라지!"
+ },
+ {
+  "cardId": "96bad223-bd08-407e-a7c4-1fc1c18e79dd",
+  "name": "조킹루이지(로마니 마피아)",
+  "voice": "같은 사람, 겁먹고 빠르게 협상",
+  "direction": "Korean man in his thirties, slick nervous talker voice",
+  "summon": {
+   "cue": "nervous, negotiating fast",
+   "line": "잠깐만! 우리 동료들이 올 때까지 말로 해결할 순 없을까?"
+  },
+  "retire": {
+   "cue": "whiny and pitiful",
+   "line": "나처럼 약해빠진 사람을 괴롭히다니 너무해~"
+  },
+  "text": "[Korean man in his thirties, slick nervous talker voice] [nervous, negotiating fast] 잠깐만! 우리 동료들이 올 때까지 말로 해결할 순 없을까?\n[whiny and pitiful] 나처럼 약해빠진 사람을 괴롭히다니 너무해~"
+ },
+ {
+  "cardId": "b6b6247d-4e98-4cfb-8fa6-5479afec48f3",
+  "name": "늑대인간 판도라",
+  "voice": "거친 여자, 으르렁거리다 폭발",
+  "direction": "Korean woman turning into a werewolf, hoarse monstrous voice",
+  "summon": {
+   "cue": "low growl, losing control",
+   "line": "크르르... 더는 못 참아!"
+  },
+  "retire": {
+   "cue": "long mournful wolf howl",
+   "line": "아우우우우우우..."
+  },
+  "text": "[Korean woman turning into a werewolf, hoarse monstrous voice] [low growl, losing control] 크르르... 더는 못 참아!\n[long mournful wolf howl] 아우우우우우우..."
+ },
+ {
+  "cardId": "4ad681e3-6ed6-4651-8107-4b24adddd753",
+  "name": "하녀 판도라",
+  "voice": "20대 여자, 벌벌 떨며 울먹임",
+  "direction": "Korean woman, about twenty, timid fragile voice",
+  "summon": {
+   "cue": "trembling, sobbing, rapid",
+   "line": "잘못했어요, 잘못했어요, 잘못했어요..."
+  },
+  "retire": {
+   "cue": "broken whisper",
+   "line": "어째서..."
+  },
+  "text": "[Korean woman, about twenty, timid fragile voice] [trembling, sobbing, rapid] 잘못했어요, 잘못했어요, 잘못했어요...\n[broken whisper] 어째서..."
+ },
+ {
+  "cardId": "eaefcf6c-575d-4482-aaad-98b54561b49a",
+  "name": "판도라(폭주)",
+  "voice": "낮고 강한 여자, 미친 웃음",
+  "direction": "Korean woman, powerful deep villain voice, insane",
+  "summon": {
+   "cue": "maniacal laughter",
+   "line": "하하하하하하하하!"
+  },
+  "retire": {
+   "cue": "disbelief turning to fury",
+   "line": "말도 안돼...! 이 내가...!"
+  },
+  "text": "[Korean woman, powerful deep villain voice, insane] [maniacal laughter] 하하하하하하하하!\n[disbelief turning to fury] 말도 안돼...! 이 내가...!"
+ },
+ {
+  "cardId": "b2eb2ae3-5808-4f9d-994d-efa22c988955",
+  "name": "떼껄룩",
+  "voice": "20대 여자, 쿨하고 낮은 복서",
+  "direction": "Korean woman in her twenties, cool husky boxer voice",
+  "summon": {
+   "cue": "calm and confident",
+   "line": "한방에 끝내줄게."
+  },
+  "retire": {
+   "cue": "short grunt of pain",
+   "line": "크앍!"
+  },
+  "text": "[Korean woman in her twenties, cool husky boxer voice] [calm and confident] 한방에 끝내줄게.\n[short grunt of pain] 크앍!"
+ },
+ {
+  "cardId": "9cccd7c5-e603-4cf0-8b30-22ccf8c0bdf0",
+  "name": "떼껄룩(에스페란사)",
+  "voice": "같은 사람, 과장된 히어로 말투",
+  "direction": "Korean woman in her twenties, cool husky voice",
+  "summon": {
+   "cue": "over-the-top heroic",
+   "line": "악은 용서하지 않겠어!"
+  },
+  "retire": {
+   "cue": "comic yelp",
+   "line": "끄악!"
+  },
+  "text": "[Korean woman in her twenties, cool husky voice] [over-the-top heroic] 악은 용서하지 않겠어!\n[comic yelp] 끄악!"
+ },
+ {
+  "cardId": "1e0bbdb3-9304-46b0-81b8-d30bb9954fc3",
+  "name": "RM우디르",
+  "voice": "40대 남자, 천둥 같은 고함",
+  "direction": "Korean man in his forties, huge wild warrior, thunderous rough voice",
+  "summon": {
+   "cue": "roaring rage",
+   "line": "넌 지금 자연을 적으로 돌렸다!"
+  },
+  "retire": {
+   "cue": "through gritted teeth",
+   "line": "지금은 후퇴하겠다!"
+  },
+  "text": "[Korean man in his forties, huge wild warrior, thunderous rough voice] [roaring rage] 넌 지금 자연을 적으로 돌렸다!\n[through gritted teeth] 지금은 후퇴하겠다!"
+ },
+ {
+  "cardId": "58ffdf86-9375-4f41-82e1-3d7c43209542",
+  "name": "가람 바르케인",
+  "voice": "20대 남자, 멋 부리는 검사",
+  "direction": "Korean man in his twenties, cool cocky swordsman voice",
+  "summon": {
+   "cue": "stylish and cocky",
+   "line": "바람처럼, 가람 등장!"
+  },
+  "retire": {
+   "cue": "bitter",
+   "line": "망할...!"
+  },
+  "text": "[Korean man in his twenties, cool cocky swordsman voice] [stylish and cocky] 바람처럼, 가람 등장!\n[bitter] 망할...!"
+ },
+ {
+  "cardId": "da7ebda6-269a-4dbb-a84b-2e283564e470",
+  "name": "레인보우 라이더",
+  "voice": "30대 남자, 침착한 프로",
+  "direction": "Korean man in his thirties, calm steady professional voice",
+  "summon": {
+   "cue": "crisp and calm",
+   "line": "신속하게 출동한다."
+  },
+  "retire": {
+   "cue": "choked cough",
+   "line": "커헉...!"
+  },
+  "text": "[Korean man in his thirties, calm steady professional voice] [crisp and calm] 신속하게 출동한다.\n[choked cough] 커헉...!"
+ },
+ {
+  "cardId": "152011c5-5d5d-4c8c-946d-eaf69c2d6442",
+  "name": "소버린",
+  "voice": "20대 남자, 차갑고 쉰 목소리, 복수심",
+  "direction": "Korean man in his twenties, cold hoarse demon hunter voice",
+  "summon": {
+   "cue": "vengeful, through clenched teeth",
+   "line": "악마 놈들을 없앨 때까지는...!"
+  },
+  "retire": {
+   "cue": "scream",
+   "line": "아아아악!"
+  },
+  "text": "[Korean man in his twenties, cold hoarse demon hunter voice] [vengeful, through clenched teeth] 악마 놈들을 없앨 때까지는...!\n[scream] 아아아악!"
+ },
+ {
+  "cardId": "5361339a-fd72-47e2-bbcb-f5a193a64ea3",
+  "name": "피 스타 세븐",
+  "voice": "40대 남자, 우렁찬 해병 교관",
+  "direction": "Korean man in his forties, booming gravelly marine drill sergeant",
+  "summon": {
+   "cue": "barking",
+   "line": "새끼... 기열!"
+  },
+  "retire": {
+   "cue": "manly comical sob",
+   "line": "따흐흑!"
+  },
+  "text": "[Korean man in his forties, booming gravelly marine drill sergeant] [barking] 새끼... 기열!\n[manly comical sob] 따흐흑!"
+ },
+ {
+  "cardId": "5f1fd584-7129-4f39-91a4-22f02ba677e5",
+  "name": "헬퍼",
+  "voice": "20대 여자, 귀엽고 통통 튐",
+  "direction": "Korean woman in her early twenties, bubbly cute voice",
+  "summon": {
+   "cue": "cheerful and energetic",
+   "line": "헬퍼 등장이야!"
+  },
+  "retire": {
+   "cue": "cute cry",
+   "line": "으앙!"
+  },
+  "text": "[Korean woman in her early twenties, bubbly cute voice] [cheerful and energetic] 헬퍼 등장이야!\n[cute cry] 으앙!"
+ },
+ {
+  "cardId": "acdbe25d-f066-4c91-ae22-f612749ee20f",
+  "name": "여울의 보디가드",
+  "voice": "30대 여자, 냉정한 경호원",
+  "direction": "Korean woman in her thirties, cold professional bodyguard voice",
+  "summon": {
+   "cue": "cold and polite",
+   "line": "거리 두시죠."
+  },
+  "retire": null,
+  "text": "[Korean woman in her thirties, cold professional bodyguard voice] [cold and polite] 거리 두시죠."
+ },
+ {
+  "cardId": "683e07f7-d9f8-47f7-8142-779cab01e9b8",
+  "name": "플래티넘 구슬마스터",
+  "voice": "40대 남자, 묵직하고 과묵함",
+  "direction": "Korean man in his forties, very deep calm giant voice",
+  "summon": {
+   "cue": "thoughtful low hum",
+   "line": "흠..."
+  },
+  "retire": {
+   "cue": "held-back grunt",
+   "line": "큭..."
+  },
+  "text": "[Korean man in his forties, very deep calm giant voice] [thoughtful low hum] 흠...\n[held-back grunt] 큭..."
+ },
+ {
+  "cardId": "bcf2ac9b-1afd-41a3-a653-5f9af1e033bf",
+  "name": "플래티넘 구슬마스터(좀비)",
+  "voice": "같은 사람, 좀비 신음",
+  "direction": "huge male zombie, broken rasping voice",
+  "summon": {
+   "cue": "slow zombie groan",
+   "line": "으어..."
+  },
+  "retire": {
+   "cue": "gurgling death rattle",
+   "line": "크어얽...!"
+  },
+  "text": "[huge male zombie, broken rasping voice] [slow zombie groan] 으어...\n[gurgling death rattle] 크어얽...!"
+ },
+ {
+  "cardId": "c651644e-de3b-4e28-b925-a4c9f9bcd29c",
+  "name": "로지양",
+  "voice": "20대 여자, 울먹이는 덜렁이 막내",
+  "direction": "Korean woman in her early twenties, light bright youthful voice, timid clumsy rookie always about to cry",
+  "summon": {
+   "cue": "shouting recklessly, fast, close to tears",
+   "line": "젠장 어떻게든 되라~~!!"
+  },
+  "retire": {
+   "cue": "gasps, then bursts into tears",
+   "line": "따흐앙!"
+  },
+  "text": "[Korean woman in her early twenties, light bright youthful voice, timid clumsy rookie always about to cry] [shouting recklessly, fast, close to tears] 젠장 어떻게든 되라~~!!\n[gasps, then bursts into tears] 따흐앙!"
+ }
+]
