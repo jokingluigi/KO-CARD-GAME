@@ -306,7 +306,7 @@ function DialogueEditor({ title, lines, onChange, onPreview }: { title?: string;
         <Button onClick={() => onChange([...lines, newLine("BOSS")])}>+ 대사 추가</Button>
         <Button kind="ghost" onClick={onPreview}>▶ 미리 보기</Button>
       </div>
-      <p className="ak-hint">대사는 보스 혼자 해요 (도전자 챔피언은 뭐가 나올지 몰라서 대사가 없어요). 표정은 ‘대전 스프라이트’에 그 표정 그림이 있을 때만 바뀌어요. 없으면 기본 그림이 나와요.</p>
+      <p className="ak-hint">대사는 보스 혼자 해요 (도전자 챔피언은 뭐가 나올지 몰라서 대사가 없어요). 표정은 ‘대전 그림 · 표정’에 그 표정 그림이 있을 때만 바뀌어요. 없으면 기본 그림이 나와요.</p>
     </div>
   );
 }

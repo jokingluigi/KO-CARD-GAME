@@ -9,6 +9,7 @@ import {
 import { FinisherPresentationEditor } from "./finisher-presentation-editor";
 import { AdminEmbedContext, useAdminMutableDraft } from "./admin-editor-sections";
 import "./admin-battle-sprites.css";
+import "./admin-card-studio.css";
 type Target = {
   key: string;
   kind: "default" | "skin";
@@ -117,7 +118,7 @@ export function AdminBattleSprites({ championId, onClose }: { championId?: strin
     draft.markSaved();
     setUncertain(false);
     setError("");
-    setMessage("스프라이트 설정을 저장했습니다.");
+    setMessage("저장했어요. 다음 대전부터 나와요.");
   }
   async function confirmSaved(target: Target, expected: BattleSprite | null) {
     const result = await cosmeticsRequest<{ targets: Target[] }>(
@@ -207,14 +208,6 @@ export function AdminBattleSprites({ championId, onClose }: { championId?: strin
       aria-label="대전 스프라이트 관리"
       aria-busy={saving || uploading}
     >
-      <header>
-        <div>
-          <p>
-            챔피언·선택 스킨의 이미지와 표정 반응을 큰 화면에서 등록하고
-            확인합니다.
-          </p>
-        </div>
-      </header>
       <div className="ko-sprite-workspace-toolbar">
         {onClose && !embed && (
           <button type="button" className="ko-sprite-back" disabled={saving || uploading}
@@ -273,7 +266,7 @@ export function AdminBattleSprites({ championId, onClose }: { championId?: strin
               );
           }}
         >
-          실제 테스트 게임
+          테스트 게임
         </button>
         <button
           type="button"
@@ -285,7 +278,7 @@ export function AdminBattleSprites({ championId, onClose }: { championId?: strin
             ? "이미지 업로드 중…"
             : saving
               ? "저장 중…"
-              : "스프라이트 저장"}
+              : "저장"}
         </button>
       </div>
       {saving && (
@@ -316,7 +309,7 @@ export function AdminBattleSprites({ championId, onClose }: { championId?: strin
         </p>
       )}
       {loading ? (
-        <p role="status">스프라이트 목록을 불러오는 중…</p>
+        <p role="status">그림을 불러오는 중…</p>
       ) : !selected ? (
         <p>등록된 챔피언이 없습니다. 챔피언 관리에서 먼저 등록해 주세요.</p>
       ) : (
@@ -326,11 +319,7 @@ export function AdminBattleSprites({ championId, onClose }: { championId?: strin
               {selected.championName} · {selected.name}
             </strong>{" "}
             {draft.dirty ? "· 저장하지 않은 변경 있음" : ""}
-            <span>
-              다른 스킨의 표정을 가져오지 않습니다. 변경 사항은 저장 후 새
-              대전에 적용됩니다. 실제 테스트 게임은 현재 장착한 스킨을
-              사용합니다.
-            </span>
+            <span>고친 뒤 저장을 눌러야 게임에 나와요. 지금 고른 스킨에만 저장돼요.</span>
           </p>
           <fieldset disabled={saving} className="min-w-0">
             <FinisherPresentationEditor
@@ -357,6 +346,7 @@ export function AdminBattleSprites({ championId, onClose }: { championId?: strin
               }}
             />
           </fieldset>
+          {draft.dirty && !saving && <div className="kcb-float"><b>저장을 눌러야 게임에 나와요</b><button type="button" className="ko-sprite-save" disabled={uploading} onClick={() => void save()}>{uploading ? "올리는 중…" : "저장"}</button></div>}
         </>
       )}
     </section>

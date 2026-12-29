@@ -32,7 +32,7 @@ function IntroRow({ item, me, champions, onUnauthorized, onSaved, onDelete }: {
   const iSpeakFirst = (row.firstSpeaker === "ONE") === meIsOne;
 
   return (
-    <div className="ak-panel" style={{ background: "#0f1216" }}>
+    <div className="ak-panel" style={{ background: "#161514" }}>
       <header style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap", marginBottom: 10 }}>
         <b style={{ fontSize: 14 }}>{me.name} ↔ {other?.name ?? otherRef?.name ?? "지워진 챔피언"}</b>
         <span style={{ marginLeft: "auto" }}><SaveLine state={autosave.state} idle="" /></span>

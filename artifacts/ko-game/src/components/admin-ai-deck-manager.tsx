@@ -9,7 +9,7 @@ import {
 import { ROUTES } from "@/lib/routes";
 import { AIDeckCodeImport } from "./ai-deck-code-import";
 import { AIDeckSkinEditor } from "./ai-deck-skin-editor";
-import { Button, Chip, EditorPane, errorText, Field, Grid, ListPane, ListRow, Notice, NumberInput, Panel, RARITY_KO, SaveLine, Split, Tabs, Toggle, useAutosave, useMobileEditing, matchesSearch } from "./admin-kit";
+import { Thumb, Button, Chip, EditorPane, errorText, Field, Grid, ListPane, ListRow, Notice, NumberInput, Panel, RARITY_KO, SaveLine, Split, Tabs, Toggle, useAutosave, useMobileEditing, matchesSearch } from "./admin-kit";
 
 type Draft = { id: string; name: string; description: string; championDefinitionId: string | null; cardDefinitionIds: string[]; cosmeticIds: string[]; difficulty: AIDeck["difficulty"]; enabled: boolean; displayOrder: number };
 const toDraft = (d: AIDeck): Draft => ({ id: d.id, name: d.name, description: d.description, championDefinitionId: d.championDefinitionId, cardDefinitionIds: d.cardDefinitionIds, cosmeticIds: d.cosmeticIds ?? [], difficulty: "BOSS", enabled: d.enabled, displayOrder: d.displayOrder });
@@ -123,7 +123,7 @@ export function AdminAIDeckManager({ onUnauthorized }: { onUnauthorized: () => v
               <div className="ak-pick-grid">
                 {(options?.champions ?? []).filter((c) => c.status !== "DISABLED").map((c) => (
                   <button key={c.id} type="button" aria-pressed={c.id === draft.championDefinitionId} onClick={() => set({ championDefinitionId: c.id, cosmeticIds: options ? compatibleAISkins(draft.cosmeticIds, options, c.id, draft.cardDefinitionIds) : draft.cosmeticIds })}>
-                    <span className="ak-thumb" style={c.imageUrl ? { backgroundImage: `url(${c.imageUrl})` } : undefined} /><b>{c.name}</b><small>체력 {c.maxHealth}{c.status !== "PUBLISHED" ? " · 미공개" : ""}</small>
+                    <Thumb src={c.imageUrl} /><b>{c.name}</b><small>체력 {c.maxHealth}{c.status !== "PUBLISHED" ? " · 미공개" : ""}</small>
                   </button>
                 ))}
               </div>

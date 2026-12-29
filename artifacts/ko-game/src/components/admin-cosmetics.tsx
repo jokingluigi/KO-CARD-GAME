@@ -266,7 +266,7 @@ export function AdminCosmetics() {
                 const imageUrl = key === "art" && form.type === "CHAMPION_SKIN" ? championSkinArtwork(form.imageAssets) : form.imageAssets[key];
                 const title = ({ art: form.type === "CHAMPION_SKIN" ? "챔피언 일러스트" : "그림", portrait: "전투 초상화", intro: "VS 화면" } as Record<string, string>)[key] ?? `토큰 · ${tokenCard(String(key).slice(6))?.name ?? "알 수 없는 토큰"}${relatedTokens.includes(String(key).slice(6)) ? "" : " (지금은 관련 없음 · 빼 주세요)"}`;
                 return (
-                  <div key={key} className="ak-panel" style={{ background: "#0f1216" }}><div className="ak-panel-body">
+                  <div key={key} className="ak-panel" style={{ background: "#161514" }}><div className="ak-panel-body">
                     <b style={{ fontSize: 13 }}>{title}</b>
                     {key.startsWith("token:") && !imageUrl && tokenCard(String(key).slice(6))?.imageUrl && <img src={tokenCard(String(key).slice(6))!.imageUrl!} alt="원래 그림" title="원래 그림" className="cosmetics-token-original" />}
                     <ImagePick label={imageUrl ? "다른 그림으로 바꾸기" : "그림 올리기"} busy={busy} onFile={(f) => void upload(f, key)} />

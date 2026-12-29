@@ -1,10 +1,10 @@
 import {confirmDiscardAdminDraft} from './admin-editor-sections';
 import {AdminObserverManager} from './admin-observer-manager';
-import { Notice, Tabs } from "./admin-kit";
+import { Button, Notice, Panel, Tabs, Toggle } from "./admin-kit";
+import { sizedImage } from "@/lib/sized-image";
 import {SavedAudioStartControl} from './audio-start-control';
 import {AdminHomeMenuArt} from "./admin-home-menu-art";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Image as ImageIcon, Music2, Play, Power, Square, Trash2, Upload } from "lucide-react";
 import { audioManager } from "../audio/audio-manager";
 
 type MediaType =
@@ -320,18 +320,19 @@ export function AdminGameMediaManager({ onUnauthorized }: Props) {
   };
 
   const [observerDirty,setObserverDirty]=useState(false);
-  const [mediaTab, setMediaTab] = useState<"home" | "bg" | "bgm" | "hit" | "result" | "observer">("home");
+  type MediaTab = "home" | "bg" | "bgm" | "hit" | "result" | "observer";
+  const [mediaTab, setTab] = useState<MediaTab>(() => { const tab = new URLSearchParams(window.location.search).get("tab"); return ["home", "bg", "bgm", "hit", "result", "observer"].includes(tab ?? "") ? tab as MediaTab : "bgm"; });
+  const setMediaTab = (tab: MediaTab) => { setTab(tab); history.replaceState(history.state, "", `${window.location.pathname}?tab=${tab}`); };
   return (
     <div className="ak-page">
-      <Tabs<"home" | "bg" | "bgm" | "hit" | "result" | "observer"> value={mediaTab} onChange={tab=>{void confirmDiscardAdminDraft(observerDirty).then(ok=>{if(ok)setMediaTab(tab);});}} tabs={[["observer", "관찰자"], ["home", "홈 메뉴 그림"], ["bg", "게임 배경 그림"], ["bgm", "배경 음악"], ["hit", "공격 타격음"], ["result", "승리·패배 음악"]] as const} />
+      <Tabs<MediaTab> value={mediaTab} onChange={tab=>{void confirmDiscardAdminDraft(observerDirty).then(ok=>{if(ok)setMediaTab(tab);});}} tabs={[["bgm", "배경 음악"], ["result", "승리·패배 음악"], ["hit", "공격 소리"], ["bg", "게임 배경 그림"], ["home", "홈 화면"], ["observer", "관찰자"]] as const} />
       {(errorMessage || message) && <Notice tone={errorMessage ? "error" : "ok"}>{errorMessage || message}</Notice>}
-      {loading && mediaTab !== "home" && <p className="text-xs text-neutral-500">불러오는 중…</p>}
+      {loading && mediaTab !== "home" && <p className="ak-hint">불러오는 중…</p>}
       {mediaTab === "observer" && <AdminObserverManager onDirty={setObserverDirty}/>}
       {mediaTab === "home" && <AdminHomeMenuArt onUnauthorized={onUnauthorized}/>}
-      {mediaTab === "bg" && <><><MediaSection
-        title="배경 이미지"
-        description="PNG / JPG / JPEG / WEBP · 권장 비율이 달라도 업로드할 수 있으며 경고만 표시합니다."
-        icon={<ImageIcon className="h-5 w-5" />}
+      {mediaTab === "bg" && <MediaSection
+        title="게임 배경 그림"
+        description="가로로 긴 그림(1920×1080 이상)이 좋아요. 화면에 따라 가장자리가 조금 잘릴 수 있으니 중요한 건 가운데에 두세요."
         items={backgrounds}
         name={backgroundName}
         setName={setBackgroundName}
@@ -341,12 +342,10 @@ export function AdminGameMediaManager({ onUnauthorized }: Props) {
         onPatch={patchItem}
         onDelete={deleteItem}
         ratioWarning={ratioWarning}
-        viewportRatio={viewportRatio}
-      /></><p className="ak-hint">가로로 긴 그림(1920×1080 이상)이 좋아요. 화면 비율에 따라 가장자리가 조금 잘릴 수 있으니 중요한 건 가운데에 두세요.</p></>}
+      />}
       {mediaTab === "bgm" && <><MediaSection
         title="배경 음악"
-        description="MP3·OGG·WAV 파일. 켜 둔 음악 중 하나가 경기마다 골라져서 계속 반복돼요."
-        icon={<Music2 className="h-5 w-5" />}
+        description="켜 둔 음악 중 하나가 경기마다 골라져서 계속 반복돼요. MP3·OGG·WAV"
         items={bgms}
         name={bgmName}
         setName={setBgmName}
@@ -356,21 +355,13 @@ export function AdminGameMediaManager({ onUnauthorized }: Props) {
         onPatch={patchItem}
         onDelete={deleteItem}
         ratioWarning={() => null}
-        viewportRatio={viewportRatio}
       /></>}
-      {mediaTab === "hit" && <><section className="space-y-4 rounded-lg border border-red-950/70 bg-red-950/10 p-4">
-        <div>
-          <h3 className="text-lg font-black text-red-200">공격 타격음</h3>
-          <p className="mt-1 text-xs text-neutral-500">
-            공격 성공 시 현재 공격력 구간에 맞는 효과음을 재생합니다. MP3 / OGG / WAV · 최대 20MB
-          </p>
-        </div>
+      {mediaTab === "hit" && <>
+        <Notice>공격력에 맞는 소리가 골라져요. 아무것도 안 올리면 게임에 들어 있는 타격음을 써요. MP3·OGG·WAV, 최대 20MB</Notice>
         {attackSoundConfig.map(({ type, title }) => (
           <MediaSection
             key={type}
             title={title}
-            description="공격 충돌 순간에 재생되는 효과음입니다."
-            icon={<Music2 className="h-5 w-5" />}
             items={media.filter((item) => item.mediaType === type)}
             name={attackNames[type]}
             setName={(value) => setAttackNames((current) => ({ ...current, [type]: value }))}
@@ -380,199 +371,69 @@ export function AdminGameMediaManager({ onUnauthorized }: Props) {
             onPatch={patchItem}
             onDelete={deleteItem}
             ratioWarning={() => null}
-            viewportRatio={viewportRatio}
           />
         ))}
-      </section></>}
-      {mediaTab === "result" && <><section className="space-y-4">
+      </>}
+      {mediaTab === "result" && <>
   {resultSoundConfig.map(({type,title}) => <MediaSection key={type}
-    title={title} description="결과 화면에서 한 번 재생하며 화면을 나가면 멈춥니다. 종류별 한 곡만 활성화할 수 있고 게임 음악 음소거·볼륨 설정을 따릅니다."
-    icon={<Music2 className="h-5 w-5" />} items={media.filter(item => item.mediaType === type)}
+    title={title} description="결과 화면에서 한 번 나와요. 한 곡만 켤 수 있어요." items={media.filter(item => item.mediaType === type)}
     name={resultNames[type]} setName={value => setResultNames(current => ({...current,[type]:value}))}
     accept={audioAccept} uploading={uploading === type} onUpload={file => void upload(file,type)}
-    onPatch={patchItem} onDelete={deleteItem} ratioWarning={() => null} viewportRatio={viewportRatio}
+    onPatch={patchItem} onDelete={deleteItem} ratioWarning={() => null}
   />)}
-</section></>}
+</>}
     </div>
   );
 }
 
-function MediaSection({
-  title,
-  description,
-  icon,
-  items,
-  name,
-  setName,
-  accept,
-  uploading,
-  onUpload,
-  onPatch,
-  onDelete,
-  ratioWarning,
-  viewportRatio,
-}: {
-  title: string;
-  description: string;
-  icon: React.ReactNode;
-  items: MediaRecord[];
-  name: string;
-  setName: (value: string) => void;
-  accept: string;
-  uploading: boolean;
-  onUpload: (file: File) => void;
-  onPatch: (item: MediaRecord, patch: Partial<Pick<MediaRecord, "name" | "gameEnabled" | "titleEnabled" | "volume">> & {startSeconds?:number}) => Promise<void>;
-  onDelete: (item: MediaRecord) => Promise<void>;
-  ratioWarning: (item: MediaRecord) => boolean | null;
-  viewportRatio: number;
+type Patch = Partial<Pick<MediaRecord, "name" | "gameEnabled" | "titleEnabled" | "volume">> & { startSeconds?: number };
+function MediaSection({ title, description, items, name, setName, accept, uploading, onUpload, onPatch, onDelete, ratioWarning, empty = "올린 것이 없어서 기본 것을 쓰고 있어요." }: {
+  title: string; description?: string; items: MediaRecord[]; name: string; setName: (value: string) => void; accept: string; uploading: boolean; empty?: string;
+  onUpload: (file: File) => void; onPatch: (item: MediaRecord, patch: Patch) => Promise<void>; onDelete: (item: MediaRecord) => Promise<void>; ratioWarning: (item: MediaRecord) => boolean | null;
 }) {
-  const inputRef = useRef<HTMLInputElement>(null);
-
   return (
-    <section className="rounded-lg border border-neutral-800 bg-black/20 p-4">
-      <div className="flex items-start gap-3">
-        <div className="rounded border border-primary/40 bg-primary/10 p-2 text-primary">{icon}</div>
-        <div>
-          <h3 className="text-lg font-black">{title}</h3>
-          <p className="mt-1 text-xs text-neutral-500">{description}</p>
+    <Panel title={title} hint={description} right={<span className="ak-count">{items.length ? `${items.length}개 · 쓰는 중 ${items.filter((i) => i.gameEnabled || i.titleEnabled).length}개` : ""}</span>}>
+      <div className="ak-upload">
+        <input value={name} onChange={(event) => setName(event.target.value)} placeholder="이름 (안 적으면 파일 이름)" aria-label={`${title} 이름`} />
+        <label className="ak-image-pick" data-busy={uploading || undefined}>{uploading ? "올리는 중…" : "파일 올리기"}<input type="file" accept={accept} disabled={uploading} onChange={(event) => { const file = event.target.files?.[0]; if (file) onUpload(file); event.currentTarget.value = ""; }} /></label>
+      </div>
+      {items.length === 0 ? <p className="ak-hint" style={{ margin: 0 }}>{empty}</p> : <ul className="ak-media">{items.map((item) => <MediaRow key={item.id} item={item} onPatch={onPatch} onDelete={onDelete} warning={ratioWarning(item)} />)}</ul>}
+    </Panel>
+  );
+}
+
+function MediaRow({ item, onPatch, onDelete, warning }: { item: MediaRecord; onPatch: (item: MediaRecord, patch: Patch) => Promise<void>; onDelete: (item: MediaRecord) => Promise<void>; warning: boolean | null }) {
+  const [volume, setVolume] = useState(item.volume);
+  const [more, setMore] = useState(false);
+  const wait = useRef<number | null>(null);
+  useEffect(() => setVolume(item.volume), [item.volume]);
+  useEffect(() => () => { if (wait.current) window.clearTimeout(wait.current); }, []);
+  const image = item.mediaType === "BACKGROUND", music = isMusic(item.mediaType);
+  return (
+    <li data-image={image || undefined}>
+      {image && <img src={sizedImage(item.assetUrl, 384)} alt="" loading="lazy" />}
+      <div className="ak-media__main">
+        <input defaultValue={item.name} aria-label="이름" onBlur={(event) => { const next = event.target.value.trim(); if (next && next !== item.name) void onPatch(item, { name: next }); }} />
+        {image && <small>{item.width}×{item.height}{warning ? " · 지금 화면과 비율이 달라서 가장자리가 잘려요" : ""}</small>}
+        <div className="ak-media__use">
+          <Toggle label={image || item.mediaType === "BGM" ? "경기 중에 쓰기" : "쓰기"} checked={item.gameEnabled} onChange={(gameEnabled) => void onPatch(item, { gameEnabled })} />
+          {(image || item.mediaType === "BGM") && <Toggle label="첫 화면에 쓰기" checked={item.titleEnabled} onChange={(titleEnabled) => void onPatch(item, { titleEnabled })} />}
         </div>
       </div>
-
-      <div className="mt-4 flex flex-col gap-2 sm:flex-row">
-        <input
-          value={name}
-          onChange={(event) => setName(event.target.value)}
-          placeholder={`${title} 이름`}
-          className="min-w-0 flex-1 rounded border border-neutral-700 bg-neutral-900 px-3 py-2 text-sm outline-none focus:border-primary"
-        />
-        <button
-          type="button"
-          disabled={uploading}
-          onClick={(event) => {
-            event.preventDefault();
-            event.stopPropagation();
-            inputRef.current?.click();
-          }}
-          className="flex items-center justify-center gap-2 rounded border border-primary/60 px-4 py-2 text-xs font-black text-primary hover:bg-primary/10 disabled:opacity-50"
-        >
-          <Upload className="h-4 w-4" /> {uploading ? "업로드 중..." : "파일 업로드"}
-        </button>
-        <input
-          ref={inputRef}
-          type="file"
-          accept={accept}
-          className="hidden"
-          onChange={(event) => {
-            const file = event.target.files?.[0];
-            if (file) onUpload(file);
-            event.currentTarget.value = "";
-          }}
-        />
+      <div className="ak-media__tools">
+        {!image && <>
+          <Button onClick={() => (music ? audioManager.previewBgm(item.assetUrl, volume) : audioManager.previewAttack(item.assetUrl, volume))}>▶ 듣기</Button>
+          <Button onClick={() => (music ? audioManager.stopBgm() : audioManager.stopAttack())}>■</Button>
+          <label className="ak-media__volume">소리 {volume}%<input type="range" min="0" max="100" aria-label={`${item.name} 소리 크기`} value={volume} onChange={(event) => {
+            const next = Number(event.target.value); setVolume(next);
+            if (wait.current) window.clearTimeout(wait.current); // 막대를 끄는 동안 저장 요청이 수십 번 나가지 않게
+            wait.current = window.setTimeout(() => void onPatch(item, { volume: next }), 450);
+          }} /></label>
+        </>}
+        {music && <Button onClick={() => setMore((v) => !v)}>{more ? "접기" : "시작 위치"}</Button>}
+        <Button kind="danger" onClick={() => void onDelete(item)}>지우기</Button>
       </div>
-
-      {items.length === 0 ? (
-        <p className="mt-5 rounded border border-dashed border-neutral-800 px-3 py-6 text-center text-xs text-neutral-600">
-          등록된 {title}이 없습니다. 활성 항목이 없으면 기존 게임 설정을 사용합니다.
-        </p>
-      ) : (
-        <div className="mt-5 grid gap-3">
-          {items.map((item) => {
-            const warning = ratioWarning(item);
-            return (
-              <article key={item.id} className="grid gap-4 rounded border border-neutral-800 bg-neutral-950/70 p-3 md:grid-cols-[180px_1fr]">
-                {item.mediaType === "BACKGROUND" ? (
-                  <div className="aspect-video overflow-hidden rounded border border-neutral-800 bg-black">
-                    <img src={item.assetUrl} alt={item.name} className="h-full w-full object-cover" />
-                  </div>
-                ) : (
-                  <div className="flex aspect-video items-center justify-center rounded border border-neutral-800 bg-neutral-900 text-neutral-600">
-                    <Music2 className="h-8 w-8" />
-                  </div>
-                )}
-                <div className="min-w-0 space-y-3">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div className="min-w-0 flex-1">
-                      <input
-                        defaultValue={item.name}
-                        onBlur={(event) => {
-                          if (event.target.value.trim() && event.target.value.trim() !== item.name) {
-                            void onPatch(item, { name: event.target.value.trim() });
-                          }
-                        }}
-                        className="w-full min-w-0 rounded border border-transparent bg-transparent px-1 py-1 text-sm font-black outline-none hover:border-neutral-700 focus:border-primary"
-                      />
-                      <p className="truncate px-1 text-[10px] text-neutral-600">{item.fileName}</p>
-                    </div>
-                     <div className="flex flex-wrap items-center gap-3 text-xs font-bold text-neutral-300">
-                     <label className="flex shrink-0 items-center gap-2">
-                      <input
-                        type="checkbox"
-                        checked={item.gameEnabled}
-                        onChange={(event) => void onPatch(item, { gameEnabled: event.target.checked })}
-                      />
-                      <Power className="h-3.5 w-3.5" /> 게임 중에 쓰기
-                    </label>
-                     {(item.mediaType === "BACKGROUND" || item.mediaType === "BGM") && (
-                       <label className="flex shrink-0 items-center gap-2 text-amber-300">
-                         <input
-                           type="checkbox"
-                           checked={item.titleEnabled}
-                           onChange={(event) => void onPatch(item, { titleEnabled: event.target.checked })}
-                         />
-                         타이틀 화면에 쓰기
-                       </label>
-                     )}
-                     </div>
-                  </div>
-                  {item.mediaType === "BACKGROUND" && (
-                    <p className={`text-[11px] ${warning ? "text-amber-300" : "text-neutral-500"}`}>
-                      {item.width}×{item.height}px · {(item.width! / item.height!).toFixed(2)}:1
-                      {warning ? ` · 현재 viewport ${viewportRatio.toFixed(2)}:1과 달라 cover crop 경고` : " · 지금 화면 비율과 비슷해요"}
-                    </p>
-                  )}
-                  {item.mediaType !== "BACKGROUND" && (
-                    <div className="flex flex-wrap items-center gap-2">
-                      <button
-                        type="button"
-                        onClick={() => isMusic(item.mediaType)
-                          ? audioManager.previewBgm(item.assetUrl, item.volume)
-                          : audioManager.previewAttack(item.assetUrl, item.volume)}
-                        className="flex items-center gap-1.5 rounded border border-emerald-800 px-2.5 py-1.5 text-[11px] font-bold text-emerald-300"
-                      >
-                        <Play className="h-3.5 w-3.5" /> 미리듣기
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => isMusic(item.mediaType)
-                          ? audioManager.stopBgm()
-                          : audioManager.stopAttack()}
-                        className="flex items-center gap-1.5 rounded border border-neutral-700 px-2.5 py-1.5 text-[11px] font-bold text-neutral-300"
-                      >
-                        <Square className="h-3.5 w-3.5" /> 정지
-                      </button>
-                      <label className="flex min-w-[180px] flex-1 items-center gap-2 text-[11px] text-neutral-400">
-                        볼륨 {item.volume}%
-                        <input
-                          type="range"
-                          min="0"
-                          max="100"
-                          value={item.volume}
-                          onChange={(event) => void onPatch(item, { volume: Number(event.target.value) })}
-                          className="min-w-0 flex-1 accent-primary"
-                        />
-                      </label>
-                    </div>
-                  )}
-                  {isMusic(item.mediaType) && <SavedAudioStartControl url={item.assetUrl} volume={item.volume} label={item.name} onSave={startSeconds=>onPatch(item,{startSeconds})}/>}
-                  <button type="button" onClick={() => void onDelete(item)} className="flex items-center gap-1.5 text-[11px] font-bold text-red-400 hover:text-red-300">
-                    <Trash2 className="h-3.5 w-3.5" /> 삭제
-                  </button>
-                </div>
-              </article>
-            );
-          })}
-        </div>
-      )}
-    </section>
+      {more && <div className="ak-media__more"><SavedAudioStartControl url={item.assetUrl} volume={volume} label={item.name} onSave={(startSeconds) => onPatch(item, { startSeconds })} /></div>}
+    </li>
   );
 }

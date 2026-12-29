@@ -1,0 +1,51 @@
+/* 관리 홈 */
+.ad { display: flex; flex-direction: column; gap: 16px; }
+.ad h2 { margin: 0; }
+.ad-alert { padding: 11px 14px; border-radius: 11px; border: 1px solid #a4761c; background: #2a1f08; color: #ffdf94; font-size: 14px; text-align: left; }
+.ad-quick { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
+.ko-admin .ad-quick button { display: flex; flex-direction: column; justify-content: center; gap: 1px; min-height: 58px; padding: 8px 13px; border: 1px solid var(--a-line); border-radius: 11px; background: var(--a-panel); text-align: left; }
+.ad-quick button:hover { border-color: var(--a-gold); background: var(--a-panel-2); }
+.ad-quick b { font-size: 14.5px; color: #f7dc94; }
+.ad-quick small { font-size: 12px; color: var(--a-dim); }
+.ad-columns { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 12px; }
+.ad-box { display: flex; flex-direction: column; gap: 12px; padding: 14px 16px; border: 1px solid var(--a-line); border-radius: 13px; background: var(--a-panel); }
+.ad-box header { display: flex; justify-content: space-between; align-items: center; }
+.ko-admin .ad-box header button { min-height: 30px; color: var(--a-gold); font-size: 13px; }
+.ad-numbers { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.ad-numbers div { display: flex; flex-direction: column; }
+.ad-numbers small { font-size: 12px; color: var(--a-dim); }
+.ad-numbers b { font-size: 27px; font-weight: 800; line-height: 1.35; font-variant-numeric: tabular-nums; }
+.ad-bars { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; height: 96px; margin-top: auto; }
+.ad-bars > div { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; min-height: 0; font-size: 11.5px; color: #99958b; }
+.ad-bars i { width: 100%; max-width: 46px; flex: 0 1 auto; border-radius: 4px 4px 0 0; background: #57513f; }
+.ad-bars [data-today] i { background: var(--a-gold); }
+.ad-bars [data-today] span { color: #f7dc94; font-weight: 700; }
+.ad-bars small { font-size: 11.5px; line-height: 1.6; font-variant-numeric: tabular-nums; }
+.ad-todo p { margin: 0 0 6px; font-size: 14px; }
+.ad-todo p b { color: var(--a-warn); }
+.ad-todo p small { margin-left: 4px; font-size: 12px; color: var(--a-dim); }
+.ad-todo > div { display: flex; flex-wrap: wrap; gap: 5px; }
+.ko-admin .ad-todo button { min-height: 30px; padding: 0 10px; border: 1px solid #57461d; border-radius: 8px; background: #1a160c; color: #f1ddab; font-size: 13px; }
+.ad-todo button:hover { border-color: var(--a-gold); }
+.ad-empty { margin: 0; font-size: 14px; color: var(--a-dim); }
+.ad-counts { display: grid; gap: 4px; margin: auto 0 0; padding-top: 10px; border-top: 1px solid var(--a-line); font-size: 13px; }
+.ad-counts div { display: flex; gap: 12px; }
+.ad-counts dt { width: 44px; color: var(--a-dim); }
+.ad-counts dd { margin: 0; }
+.ad-head { display: flex; align-items: center; margin-bottom: 8px; }
+.ad-items { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(268px, 100%), 1fr)); gap: 8px; }
+.ko-admin .ad-item { display: flex; align-items: center; gap: 11px; min-height: 68px; padding: 7px 11px 7px 8px; border: 1px solid var(--a-line); border-radius: 11px; background: var(--a-panel); text-align: left; }
+.ad-item:hover { border-color: var(--a-gold); }
+.ad-item .ak-thumb { width: 42px; height: 54px; }
+.ad-item > span:not(.ak-thumb) { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.4; }
+.ad-item b { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 14.5px; }
+.ad-item small { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 12px; color: var(--a-dim); }
+.ad-item .ad-ago { color: #858178; }
+.ad-item em { font-style: normal; }
+@media (max-width: 1100px) { .ad-quick { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 900px) {
+  .ad-columns { grid-template-columns: minmax(0, 1fr); }
+  .ad-numbers { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ko-admin .ad-todo button { min-height: 38px; }
+  .ko-admin .ad-box header button { min-height: 40px; }
+}

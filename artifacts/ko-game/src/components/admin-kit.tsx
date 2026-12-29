@@ -1,5 +1,6 @@
 import { useCallback, useContext, useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { AdminDirtyContext } from "./admin-editor-sections";
+import { sizedImage } from "../lib/sized-image";
 import "./admin-kit.css";
 
 /**
@@ -186,25 +187,6 @@ export function useAdminSaveGuards(kind: string, saveNow: () => void, active = t
   }, [active]);
 }
 
-/**
- * The tab strip at the top of 카드·챔피언 편집: "기본" is this screen (saves by itself); the other
- * tabs open the full editor on that section (it saves with its button, so half-made effects never go live).
- */
-export function EditorSectionTabs({ sections, onOpen, active = null,sectionHints={} }: { sections: readonly string[]; onOpen: (label: string | null) => void; /** null = 기본 */ active?: string | null;sectionHints?:Readonly<Record<string,string>> }) {
-  return (
-    <nav className="ak-section-tabs" aria-label="편집할 내용 고르기">
-      <button type="button" className="ak-section-tab" aria-current={active === null ? "page" : undefined} onClick={() => active !== null && onOpen(null)}>
-        <b>기본</b><small>고치면 바로 저장</small>
-      </button>
-      {sections.map((label) => (
-        <button key={label} type="button" className="ak-section-tab" aria-current={active === label ? "page" : undefined} onClick={() => active !== label && onOpen(label)}>
-          <b>{label}</b><small>{sectionHints[label]??'저장 버튼으로 반영'}</small>
-        </button>
-      ))}
-    </nav>
-  );
-}
-
 /** List search used by every admin list: ignores spaces and letter case, matches any of the given texts. */
 export function matchesSearch(query: string, ...texts: Array<string | null | undefined>) {
   const q = query.replace(/\s+/g, "").toLowerCase();
@@ -219,15 +201,49 @@ export function Split({ list, editor, editing, className }: { list: ReactNode; e
 export function ListPane({ children, actions, search, onSearch, placeholder = "이름으로 찾기", filters, count }: {
   children: ReactNode; actions?: ReactNode; search?: string; onSearch?: (value: string) => void; placeholder?: string; filters?: ReactNode; count?: string;
 }) {
+  // 편집을 열면 고른 줄이 목록에서 보이는 자리로 옮겨 준다
+  const list = useRef<HTMLUListElement>(null);
+  const shownRow = useRef<Element | null>(null);
+  useEffect(() => {
+    const box = list.current, row = box?.querySelector<HTMLElement>("[aria-current]")?.closest("li") ?? null;
+    if (row === shownRow.current) return; // 같은 것을 고치는 동안에는 직접 옮긴 자리를 건드리지 않는다
+    shownRow.current = row;
+    if (!box || !row || box.scrollHeight <= box.clientHeight + 4) return;
+    const at = row.offsetTop - box.offsetTop;
+    if (at < box.scrollTop || at + row.offsetHeight > box.scrollTop + box.clientHeight) box.scrollTop = at - box.clientHeight / 2 + row.offsetHeight / 2;
+  });
   return (
     <aside className="ak-list">
       {actions && <div className="ak-list-actions">{actions}</div>}
       {onSearch && <input className="ak-search" value={search ?? ""} placeholder={placeholder} onChange={(e) => onSearch(e.target.value)} />}
       {filters && <div className="ak-chips">{filters}</div>}
       {count && <p className="ak-count">{count}</p>}
-      <ul>{children}</ul>
+      <ul ref={list}>{children}</ul>
     </aside>
   );
+}
+
+/** 화면 가까이 온 그림만 받는다. 브라우저의 lazy는 수천 px 앞까지 미리 받아서, 카드 수백 장 목록에서는 서버가 그림을 줄이느라 저장까지 밀렸다. */
+const waiting = new WeakMap<Element, () => void>();
+let watcher: IntersectionObserver | null = null;
+function whenNear(element: Element, show: () => void) {
+  if (typeof IntersectionObserver === "undefined") { show(); return () => {}; }
+  watcher ??= new IntersectionObserver((entries) => {
+    for (const entry of entries) if (entry.isIntersecting) { waiting.get(entry.target)?.(); waiting.delete(entry.target); watcher?.unobserve(entry.target); }
+  }, { rootMargin: "160px" });
+  waiting.set(element, show);
+  watcher.observe(element);
+  return () => { waiting.delete(element); watcher?.unobserve(element); };
+}
+/** 목록에 쓰는 작은 그림. 작은 크기로 줄인 그림을, 화면에 보일 때만 받는다. */
+export function Thumb({ src }: { src?: string | null }) {
+  const box = useRef<HTMLSpanElement>(null);
+  const [near, setNear] = useState(false);
+  const picture = useRef<HTMLImageElement>(null);
+  useEffect(() => (!near && src && box.current ? whenNear(box.current, () => setNear(true)) : undefined), [near, src]);
+  // 목록이 사라지면 아직 받는 중인 그림은 그만 받는다(저장 요청이 그림 뒤에 줄 서지 않게)
+  useEffect(() => { const img = picture.current; return () => { if (img && !img.complete) img.src = ""; }; }, [near, src]);
+  return <span className="ak-thumb" ref={box}>{near && src && <img ref={picture} src={sizedImage(src, 120)} alt="" decoding="async" onError={(e) => { e.currentTarget.style.visibility = "hidden"; }} />}</span>;
 }
 
 export function ListRow({ selected, onClick, title, sub, badge, tone, thumb }: {
@@ -236,7 +252,7 @@ export function ListRow({ selected, onClick, title, sub, badge, tone, thumb }: {
   return (
     <li>
       <button type="button" aria-current={selected || undefined} onClick={onClick}>
-        {thumb !== undefined && <span className="ak-thumb" style={thumb ? { backgroundImage: `url(${thumb})` } : undefined} />}
+        {thumb !== undefined && <Thumb src={thumb} />}
         <span className="ak-row-main"><b>{title}</b>{sub && <small>{sub}</small>}</span>
         {badge && <span className="ak-badge" data-tone={tone}>{badge}</span>}
       </button>
@@ -318,6 +334,55 @@ export function Tabs<T extends string>({ value, onChange, tabs }: { value: T; on
   );
 }
 
+/** 가끔 쓰는 단추(복제·숨기기·지우기)를 모아 둔 "더 보기". */
+export function MoreMenu({ children, label = "더 보기" }: { children: ReactNode; label?: string }) {
+  const [open, setOpen] = useState(false);
+  const root = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const away = (e: Event) => { if (!root.current?.contains(e.target as Node)) setOpen(false); };
+    const key = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(false); };
+    document.addEventListener("pointerdown", away); document.addEventListener("keydown", key);
+    return () => { document.removeEventListener("pointerdown", away); document.removeEventListener("keydown", key); };
+  }, [open]);
+  return (
+    <div className="ak-more" ref={root}>
+      <button type="button" className="ak-btn" aria-haspopup="menu" aria-expanded={open} aria-label={label} title={label} onClick={() => setOpen((v) => !v)}>⋯</button>
+      {open && <div role="menu" onClick={(e) => { if ((e.target as HTMLElement).closest("button")) setOpen(false); }}>{children}</div>}
+    </div>
+  );
+}
+
+/** 긴 편집 화면에서 원하는 칸으로 바로 뛰어가는 줄. 지금 보고 있는 칸이 켜진다. */
+export function SectionJump({ items, prefix }: { items: ReadonlyArray<readonly [string, string]>; prefix: string }) {
+  const [active, setActive] = useState(items[0]?.[0]);
+  const bar = useRef<HTMLElement>(null);
+  useEffect(() => {
+    let frame = 0;
+    const look = () => {
+      frame = 0;
+      const line = (bar.current?.getBoundingClientRect().bottom ?? 100) + 24;
+      let now: string | undefined = items[0]?.[0];
+      for (const [id] of items) { const el = document.getElementById(prefix + id); if (el && el.getBoundingClientRect().top <= line) now = id; }
+      if (window.scrollY > 40 && window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) now = items.filter(([id]) => document.getElementById(prefix + id)).at(-1)?.[0];
+      if (now) setActive(now);
+    };
+    const onScroll = () => { if (!frame) frame = window.requestAnimationFrame(look); };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => { window.removeEventListener("scroll", onScroll); window.cancelAnimationFrame(frame); };
+  }, [items, prefix]);
+  useEffect(() => { const on = bar.current?.querySelector<HTMLElement>("[aria-current]"); if (on && bar.current) bar.current.scrollTo({ left: on.offsetLeft - 60, behavior: "smooth" }); }, [active]);
+  return (
+    <nav className="ak-jump" ref={bar} aria-label="바로 가기">
+      {items.map(([id, label]) => <button key={id} type="button" aria-current={active === id || undefined} onClick={() => {
+        const target = document.getElementById(prefix + id); if (!target || !bar.current) return;
+        const top = target.getBoundingClientRect().top + window.scrollY - bar.current.getBoundingClientRect().height - parseFloat(getComputedStyle(bar.current).top || "0") - 10;
+        window.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
+      }}>{label}</button>)}
+    </nav>
+  );
+}
+
 /** Picks an image file and uploads it through the shared card-image storage; returns the asset. */
 export async function uploadAdminImage(file: File, onUnauthorized?: () => void) {
   if (!/^image\/(png|jpeg|webp)$/.test(file.type)) throw new Error("PNG, JPG, WEBP 그림만 올릴 수 있어요.");
@@ -337,9 +402,50 @@ export function ImagePick({ label = "그림 올리기", onFile, busy }: { label?
   );
 }
 
-export function useMobileEditing() {
+/**
+ * 목록 ↔ 편집 오가기. 편집을 열면 맨 위부터 보이고, "← 목록"이나 폰의 뒤로 단추를 누르면
+ * 관리 사이트 밖으로 나가지 않고 보던 목록 자리로 돌아온다. `param`을 주면 주소에 어떤 것을
+ * 열었는지 남아서 새로고침해도 그대로 열린다.
+ */
+export function useMobileEditing(param?: string, onClose?: () => void) {
   const [editing, setEditing] = useState(false);
-  return { editing, open: () => setEditing(true), back: () => setEditing(false) };
+  const live = useRef({ editing: false, pushed: false, top: 0 });
+  const closeRef = useRef(onClose); closeRef.current = onClose;
+  const address = (id?: string) => {
+    const url = new URL(window.location.href);
+    if (param) { if (id) url.searchParams.set(param, id); else url.searchParams.delete(param); }
+    return url.pathname + url.search;
+  };
+  const close = useCallback(() => {
+    if (!live.current.editing) return;
+    const top = live.current.top;
+    live.current = { editing: false, pushed: false, top: 0 };
+    setEditing(false);
+    closeRef.current?.();
+    window.requestAnimationFrame(() => window.requestAnimationFrame(() => window.scrollTo(0, top)));
+  }, []);
+  /** fromLink: 다른 화면(홈·찾기)에서 바로 연 것. 이때 뒤로 가기는 원래 있던 화면으로 간다. */
+  const open = (id?: string, fromLink = false) => {
+    if (!live.current.editing) {
+      live.current = { editing: true, pushed: !fromLink, top: window.scrollY };
+      if (fromLink) history.replaceState(history.state, "", address(id));
+      else history.pushState({ ...history.state, koAdminEditor: true }, "", address(id));
+      setEditing(true);
+    } else if (param) history.replaceState(history.state, "", address(id));
+    window.requestAnimationFrame(() => window.scrollTo(0, 0));
+  };
+  const back = useCallback(() => {
+    if (!live.current.editing) return;
+    if (live.current.pushed) history.back();
+    else { history.replaceState(history.state, "", address()); close(); }
+  }, [close]);
+  useEffect(() => {
+    const pop = () => { if (live.current.editing && live.current.pushed && !history.state?.koAdminEditor) close(); };
+    window.addEventListener("popstate", pop);
+    window.addEventListener("ko-admin-home-list", back);
+    return () => { window.removeEventListener("popstate", pop); window.removeEventListener("ko-admin-home-list", back); };
+  }, [close, back]);
+  return { editing, open, back };
 }
 
 /** Local datetime-local value ⇄ ISO string. */

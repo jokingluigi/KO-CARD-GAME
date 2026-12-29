@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { RARITY_KO, Thumb } from "./admin-kit";
 import "./admin-usage-statistics.css";
 type Kind = "cards" | "champions";
 type Item = Record<string, any> & {
@@ -40,10 +41,11 @@ const questRateLabel = (item: Item) =>
     : percent(item.questRate);
 function Win({ item }: { item: Item }) {
   return (
-    <span>
+    <span className="usage-win">
       {percent(item.winRate)}
+      {item.winRate != null && <i aria-hidden="true"><b style={{ width: `${Math.max(0, Math.min(100, Number(item.winRate)))}%` }} /></i>}
       <small>
-        표본 {count(item.samples)}경기 · 무승부 {count(item.draws)}
+        {count(item.samples)}경기{Number(item.draws) ? ` · 무승부 ${count(item.draws)}` : ""}
       </small>
       {item.sampleLabel && (
         <small className="usage-sample">{item.sampleLabel}</small>
@@ -252,11 +254,11 @@ export function AdminUsageStatistics({
         </label>
         {!selected && (
           <label>
-            이름 또는 ID 검색
+            이름으로 찾기
             <input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder={cards ? "카드 검색" : "챔피언 검색"}
+              placeholder={cards ? "카드 이름" : "챔피언 이름"}
             />
           </label>
         )}
@@ -264,18 +266,10 @@ export function AdminUsageStatistics({
           새로고침
         </button>
       </div>
-      <p className="usage-policy">
-        실제 유저 경기만 세요. 기록을 모으기 시작한 뒤의 경기부터 들어가요.
-      </p>
       {data && (
         <div className="usage-meta">
           <p>
-            마지막으로 센 때: {time(data.lastAggregatedAt)}
-            <br />
-            기간: {time(data.from)} ~ {time(data.to)}
-          </p>
-          <p>
-            센 경기 참가 {count(data.totals.participants)}번
+            실제 유저 경기만 {count(data.totals.participants)}번 셌어요 · {time(data.from).slice(0, 13)}부터 · 마지막으로 센 때 {time(data.lastAggregatedAt).replace(" (한국 시간)", "")}
           </p>
           {data.lastErrorAt && (
             <p role="status">
@@ -295,24 +289,22 @@ export function AdminUsageStatistics({
         <>
           {data.totals.participants === 0 && (
             <p className="usage-empty">
-              선택한 기간에 수집된 서버 확정 종료 경기가 없습니다. 아래 콘텐츠의
-              수치는 아직 표본이 없습니다.
+              이 기간에는 끝난 경기가 없어서 아래 숫자가 비어 있어요.
             </p>
           )}
           {selected && item ? (
             <>
-              <button onClick={() => setSelected(null)}>← 목록으로</button>
+              <div className="usage-detail-actions"><button onClick={() => setSelected(null)}>← 목록</button><a className="ak-btn" data-kind="primary" href={cards ? `/admin/cards?card=${encodeURIComponent(item.id)}` : `/admin/champions?champion=${encodeURIComponent(item.id)}`}>이 {cards ? "카드" : "챔피언"} 고치러 가기 →</a></div>
               <header className="usage-detail-header">
                 {item.imageUrl && (
                   <img src={item.imageUrl} alt={item.name + " 일러스트"} />
                 )}
                 <div>
                   <h2>{item.name}</h2>
-                  <p className="usage-id">{item.id}</p>
                   {cards ? (
                     <>
                       <p>
-                        {item.rarity} · 비용 {item.cost}
+                        {RARITY_KO[item.rarity] ?? item.rarity} · 비용 {item.cost}
                       </p>
                       <p>{item.text || "효과 없음"}</p>
                     </>
@@ -525,16 +517,14 @@ export function AdminUsageStatistics({
                             className="usage-content-button"
                             onClick={() => setSelected(row.id)}
                           >
-                            {row.imageUrl && (
-                              <img loading="lazy" src={row.imageUrl} alt="" />
-                            )}
+                            <Thumb src={row.imageUrl} />
                             <span>{row.name}</span>
                           </button>
                         </td>
                         {cards ? (
                           <>
                             <td>
-                              {row.rarity ?? "—"} / {row.cost ?? "—"}
+                              {RARITY_KO[row.rarity] ?? row.rarity ?? "—"} / {row.cost ?? "—"}
                             </td>
                             <td>
                               {percent(row.adoptionRate)}

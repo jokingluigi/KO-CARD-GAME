@@ -20,6 +20,8 @@ type Props = {
   onChange: (value: AudioValue) => void;
   onError: (message: string) => void;
   onMessage: (message: string) => void;
+  /** 이 화면은 바꾸면 바로 저장된다: "저장하면 적용됩니다" 안내를 하지 않는다. */
+  autoSave?: boolean;
 };
 
 const apiBase = `${import.meta.env.BASE_URL.replace(/\/$/, "")}/api/admin`;
@@ -38,7 +40,7 @@ function isSupportedAudio(file: File) {
   return extension === "mp3" || extension === "ogg" || extension === "wav";
 }
 
-export function AdminAudioField({ title, value, onChange, onError, onMessage }: Props) {
+export function AdminAudioField({ title, value, onChange, onError, onMessage, autoSave }: Props) {
   const inputRef = useRef<HTMLInputElement>(null);
   const valueRef = useRef(value);
   const [localUrl, setLocalUrl] = useState<string | null>(null);
@@ -104,7 +106,7 @@ export function AdminAudioField({ title, value, onChange, onError, onMessage }: 
         fileName: asset.audioFileName,
         enabled: true,
       });
-      onMessage(`${title}을 업로드했습니다. 저장하면 적용됩니다.`);
+      onMessage(autoSave ? `${title}을 올렸어요.` : `${title}을 업로드했습니다. 저장하면 적용됩니다.`);
     } catch (reason) {
       URL.revokeObjectURL(nextLocalUrl);
       setLocalUrl(null);
@@ -120,7 +122,7 @@ export function AdminAudioField({ title, value, onChange, onError, onMessage }: 
     if (localUrl?.startsWith("blob:")) URL.revokeObjectURL(localUrl);
     setLocalUrl(null);
     onChange({ assetId: null, url: null, volume: value.volume, enabled: false, uploadToken: null, fileName: null });
-    onMessage(`${title}을 제거했습니다. 저장하면 적용됩니다.`);
+    onMessage(autoSave ? `${title}을 뺐어요.` : `${title}을 제거했습니다. 저장하면 적용됩니다.`);
     if (inputRef.current) inputRef.current.value = "";
   }
 

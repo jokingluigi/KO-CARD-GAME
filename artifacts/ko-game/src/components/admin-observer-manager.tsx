@@ -1,3 +1,5 @@
+import { Button, Chip, Field, Grid, Notice, NumberInput, Panel, Tabs, Toggle } from "./admin-kit";
+import "./admin-card-studio.css";
 import { useContext, useEffect, useId, useRef, useState } from "react";
 import {
   OBSERVER_KINDS,
@@ -217,7 +219,7 @@ export function AdminObserverManager({
       setImages((list) => [...list, result.media]);
       patch({ imageId: result.media.id });
       setMessage(
-        "그림을 등록했습니다. 미리보기를 확인하고 관찰자 설정 저장을 눌러 적용하세요.",
+        "그림을 등록했습니다. 미리보기를 확인하고 저장을 눌러 주세요.",
       );
     } catch (e) {
       if (alive.current)
@@ -254,250 +256,42 @@ export function AdminObserverManager({
   }
   const reaction = config.reactions[kind],
     image = images.find((i) => i.id === reaction.imageId);
+  const inUse = !!image && !!saved && OBSERVER_KINDS.some((k) => saved.config.reactions[k].imageId === image.id);
   return (
-    <section className="ko-observer-editor space-y-4" aria-label="관찰자 관리">
-      <header>
-        <h3 className="text-xl font-bold text-amber-200">
-          관찰자 · 대사와 스프라이트
-        </h3>
-        <p className="mt-2 text-sm text-neutral-300">
-          표정별 대사와 그림을 바꿉니다. 한 줄에 대사 하나씩 적으면 번갈아
-          표시합니다. 빈 원고는 표정만 보여줍니다.
-        </p>
-        <p className="mt-1 text-xs text-neutral-400">
-          모바일은 필수 안내가 없는 때 안내칸을 공유합니다. 그림 등록 후 아래
-          저장을 눌러야 적용됩니다.
-        </p>
-      </header>
-      {!saved && busy && <p role="status">설정 불러오는 중…</p>}
-      <fieldset disabled={busy || !saved} className="space-y-4">
+    <section className="ak-page" aria-label="관찰자 관리">
+      {error && <Notice tone="error">{error}</Notice>}
+      {message && <Notice tone="ok">{message}</Notice>}
+      {!saved && busy && <p role="status">불러오는 중…</p>}
+      {!saved && !busy && <Button onClick={() => void load()}>설정 다시 불러오기</Button>}
+      <fieldset disabled={busy || !saved} className="ak-page">
         <legend className="sr-only">관찰자 설정</legend>
-        <label className="flex min-h-11 items-center gap-3">
-          <input
-            aria-label="관찰자 켜기"
-            type="checkbox"
-            checked={config.enabled}
-            onChange={(e) =>
-              setConfig((c) => ({ ...c, enabled: e.target.checked }))
-            }
-          />
-          게임에서 관찰자 표시
-        </label>
-        <label className="block">
-          표시 이름{" "}
-          <input
-            aria-label="관찰자 표시 이름"
-            maxLength={24}
-            value={config.name}
-            onChange={(e) => setConfig((c) => ({ ...c, name: e.target.value }))}
-          />
-        </label>
-        <div className="grid gap-3 sm:grid-cols-2">
-          <label>
-            큰 사건 최소 간격(초)
-            <input
-              aria-label="큰 사건 최소 간격"
-              className="ml-2 w-24"
-              type="number"
-              min={12}
-              max={120}
-              value={config.majorInterval}
-              onChange={(e) =>
-                setConfig((c) => ({
-                  ...c,
-                  majorInterval: Number(e.target.value),
-                }))
-              }
-            />
-          </label>
-          <label>
-            일반 반응 최소 간격(초)
-            <input
-              aria-label="일반 반응 최소 간격"
-              className="ml-2 w-24"
-              type="number"
-              min={35}
-              max={300}
-              value={config.ordinaryInterval}
-              onChange={(e) =>
-                setConfig((c) => ({
-                  ...c,
-                  ordinaryInterval: Number(e.target.value),
-                }))
-              }
-            />
-          </label>
-        </div>
-        <label className="block">
-          편집할 반응
-          <select
-            aria-label="편집할 반응"
-            className="mt-1 block w-full"
-            value={kind}
-            onChange={(e) => setKind(e.target.value as ObserverKind)}
-          >
-            {OBSERVER_KINDS.map((k) => (
-              <option key={k} value={k}>
-                {OBSERVER_LABELS[k]}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="flex items-center gap-3">
-          <input
-            aria-label="이 반응 사용"
-            type="checkbox"
-            checked={reaction.enabled}
-            onChange={(e) => patch({ enabled: e.target.checked })}
-          />
-          이 반응 사용
-        </label>
-        <label className="block">
-          대사 목록 · 한 줄에 하나
-          <textarea
-            aria-label="관찰자 대사 목록"
-            value={reaction.lines.join("\n")}
-            onChange={(e) => patch({ lines: e.target.value.split("\n") })}
-            onBlur={() =>
-              patch({ lines: reaction.lines.filter((l) => l.trim()) })
-            }
-          />
-        </label>
-        <p className="text-xs text-neutral-400">
-          대사 한 개 60자·표정당 12개까지. 긴 대사는 모바일 안전 공간에 들어갈
-          때만 표시합니다.
-        </p>
-        <label className="block">
-          스프라이트 그림
-          <select
-            aria-label="관찰자 스프라이트"
-            className="mt-1 block w-full"
-            value={reaction.imageId ?? ""}
-            onChange={(e) => patch({ imageId: e.target.value || null })}
-          >
-            <option value="">기본 {OBSERVER_LABELS[kind]} 그림</option>
-            {images.map((i) => (
-              <option key={i.id} value={i.id}>
-                {i.name}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="block">
-          새 스프라이트 업로드
-          <input
-            aria-label="관찰자 그림 업로드"
-            className="mt-1 block"
-            type="file"
-            accept="image/png,image/webp,.png,.webp"
-            onChange={(e) => {
-              const f = e.target.files?.[0];
-              if (f) void upload(f);
-              e.target.value = "";
-            }}
-          />
-        </label>
-        <p className="text-xs text-neutral-400">
-          표정별 한 장짜리 투명 PNG·WebP를 넣으세요. 시트가 아닌 개별
-          그림입니다. 최대 10MB·4096px.
-        </p>
-        {image && (
-          <div className="grid gap-3 sm:grid-cols-2">
-            {(
-              [
-                ["focusX", "모바일 얼굴 가로 기준점"],
-                ["focusY", "모바일 얼굴 세로 기준점"],
-              ] as const
-            ).map(([k, label]) => (
-              <label key={k}>
-                {label} {reaction[k]}%
-                <input
-                  aria-label={label}
-                  type="range"
-                  min={0}
-                  max={100}
-                  value={reaction[k]}
-                  onChange={(e) => patch({ [k]: Number(e.target.value) })}
-                />
-              </label>
-            ))}
-            <button
-              type="button"
-              className="border border-red-800 px-3"
-              onClick={() => void remove()}
-              disabled={
-                !!saved &&
-                OBSERVER_KINDS.some(
-                  (k) => saved.config.reactions[k].imageId === image.id,
-                )
-              }
-            >
-              미사용 그림 삭제
-            </button>
+        <Panel title="관찰자" hint="경기를 구경하면서 한마디씩 하는 캐릭터예요.">
+          <Toggle label="게임에 관찰자 나오기" checked={config.enabled} onChange={(enabled) => setConfig((c) => ({ ...c, enabled }))} />
+          <Grid cols={3}>
+            <Field label="이름"><input aria-label="관찰자 표시 이름" maxLength={24} value={config.name} onChange={(e) => setConfig((c) => ({ ...c, name: e.target.value }))} /></Field>
+            <Field label="큰 일에 말하는 간격" hint="12~120초"><NumberInput ariaLabel="큰 사건 최소 간격" min={12} max={120} suffix="초" value={config.majorInterval} onChange={(majorInterval) => setConfig((c) => ({ ...c, majorInterval }))} /></Field>
+            <Field label="보통 일에 말하는 간격" hint="35~300초"><NumberInput ariaLabel="일반 반응 최소 간격" min={35} max={300} suffix="초" value={config.ordinaryInterval} onChange={(ordinaryInterval) => setConfig((c) => ({ ...c, ordinaryInterval }))} /></Field>
+          </Grid>
+        </Panel>
+        <Panel title="언제 무슨 말을 할까요?" hint="상황을 고르고 대사를 적어 주세요. 여러 줄이면 번갈아 말해요.">
+          <div className="ak-chips" role="group" aria-label="편집할 반응">{OBSERVER_KINDS.map((k) => <Chip key={k} on={kind === k} onClick={() => setKind(k)}>{OBSERVER_LABELS[k]}{config.reactions[k].enabled ? "" : " (꺼짐)"}</Chip>)}</div>
+          <Toggle label="이 상황에 말하기" checked={reaction.enabled} onChange={(enabled) => patch({ enabled })} />
+          <Field label="대사 (한 줄에 하나씩)" hint="한 줄 60자, 12줄까지. 비워 두면 표정만 나와요."><textarea rows={4} aria-label="관찰자 대사 목록" value={reaction.lines.join("\n")} onChange={(e) => patch({ lines: e.target.value.split("\n") })} onBlur={() => patch({ lines: reaction.lines.filter((l) => l.trim()) })} /></Field>
+          <Grid>
+            <Field label="표정 그림"><select aria-label="관찰자 스프라이트" value={reaction.imageId ?? ""} onChange={(e) => patch({ imageId: e.target.value || null })}><option value="">기본 그림</option>{images.map((i) => <option key={i.id} value={i.id}>{i.name}</option>)}</select></Field>
+            <Field label="새 그림" hint="배경이 투명한 PNG·WebP 한 장, 10MB까지"><label className="ak-image-pick">그림 올리기<input aria-label="관찰자 그림 업로드" type="file" accept="image/png,image/webp,.png,.webp" onChange={(e) => { const f = e.target.files?.[0]; if (f) void upload(f); e.target.value = ""; }} /></label></Field>
+          </Grid>
+          {image && <>
+            <Grid>{([["focusX", "폰에서 얼굴 좌우 위치"], ["focusY", "폰에서 얼굴 위아래 위치"]] as const).map(([k, label]) => <Field key={k} label={`${label} ${reaction[k]}%`}><input aria-label={label} type="range" min={0} max={100} value={reaction[k]} onChange={(e) => patch({ [k]: Number(e.target.value) })} /></Field>)}</Grid>
+            <div className="ak-row-actions"><Button kind="danger" disabled={inUse} onClick={() => void remove()}>이 그림 지우기</Button>{inUse && <small className="ak-hint" style={{ margin: 0 }}>쓰고 있는 그림은 지울 수 없어요.</small>}</div>
+          </>}
+          <Tabs<"phone" | "pc"> value={compact ? "phone" : "pc"} onChange={(v) => setCompact(v === "phone")} tabs={[["phone", "폰 미리보기"], ["pc", "PC 미리보기"]] as const} />
+          <div className="ko-observer-preview">
+            <ObserverMessage key={kind + String(compact)} kind={kind} config={config} imageUrl={image?.assetUrl} line={reaction.lines.find((l) => l.trim()) ?? ""} compact={compact} narrow={compact} />
           </div>
-        )}
-        <div className="flex gap-2">
-          <button
-            type="button"
-            className="border px-3"
-            aria-pressed={compact}
-            onClick={() => setCompact(true)}
-          >
-            모바일 미리보기
-          </button>
-          <button
-            type="button"
-            className="border px-3"
-            aria-pressed={!compact}
-            onClick={() => setCompact(false)}
-          >
-            PC 미리보기
-          </button>
-        </div>
-        <div className="ko-observer-preview">
-          <ObserverMessage
-            key={kind + String(compact)}
-            kind={kind}
-            config={config}
-            imageUrl={image?.assetUrl}
-            line={reaction.lines.find((l) => l.trim()) ?? ""}
-            compact={compact}
-            narrow={compact}
-          />
-        </div>
-        <button
-          type="button"
-          className="border border-amber-600 bg-amber-950 px-5 disabled:opacity-40"
-          disabled={!dirty}
-          onClick={() => void save()}
-        >
-          관찰자 설정 저장
-        </button>
-        <p className="text-xs text-neutral-400">
-          {dirty ? "저장하지 않은 변경이 있습니다." : "저장된 설정입니다."} 저장
-          후 새 경기부터 적용됩니다.
-        </p>
+        </Panel>
+        {dirty && <div className="kcb-float"><b>저장을 눌러야 다음 경기부터 나와요</b><Button kind="primary" onClick={() => void save()}>관찰자 설정 저장</Button></div>}
       </fieldset>
-      {!saved && !busy && (
-        <button
-          type="button"
-          className="min-h-11 border px-4"
-          onClick={() => void load()}
-        >
-          설정 다시 불러오기
-        </button>
-      )}
-      {busy && <p role="status">처리 중…</p>}
-      {message && (
-        <p role="status" className="text-amber-200">
-          {message}
-        </p>
-      )}
-      {error && (
-        <p role="alert" className="text-red-200">
-          {error}
-        </p>
-      )}
     </section>
   );
 }

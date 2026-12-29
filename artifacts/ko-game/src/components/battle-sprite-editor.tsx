@@ -30,6 +30,8 @@ import {
   SPRITE_MOTION_PRESETS,
 } from "@workspace/cosmetics";
 import { cosmeticsRequest } from "@/lib/cosmetics-client";
+import { sizedImage } from "@/lib/sized-image";
+import "./admin-kit.css";
 export function BattleSpriteEditor({
   value,
   onChange: save,
@@ -586,65 +588,42 @@ export function BattleSpriteEditor({
       className={`ko-sprite-editor my-4 min-w-0 space-y-3 border border-neutral-700 p-3 [&_select]:max-w-full [&_input[type=number]]:w-20 ${workspace ? "ko-sprite-editor--workspace" : ""}`}
       disabled={busy}
     >
-      <legend>현재 외형 스킨의 대전 스프라이트 {busy&&<button type="button" onClick={()=>uploadRef.current?.abort()} className="ml-2 min-h-11 rounded border border-neutral-600 px-3 text-xs">업로드 취소</button>}</legend>
-      <p className="text-xs">
-        이 설정은 현재 편집 중인 스킨에만 저장됩니다. 챔피언 편집 화면은 기본
-        외형 스킨입니다. 다른 스킨의 표정을 가져오지 않습니다.
-      </p>
-      <p className="text-xs">
-        기본·공격·피격·승패 등 전투 상황별 표정을 등록합니다. 피격 1~4 · 강한 피격 5 이상 · 저체력 1~5.
-        안도(회복)는 실제 체력이 증가했을 때입니다. 공격은 선수 공격·주문·고유능력 사용
-        확정에 반응합니다. 놀람은 내 레전더리 선수의 리타이어·파괴·소멸, 상대의
-        레전더리·챔피언 토큰 소환, 기본 6코스트 이상 선수 소환·주문 사용, 상대
-        퀘스트 완료에 반응합니다. 퀘스트를 완료해도 내 챔피언의 외형과 표정 세트는 바뀌지 않습니다. 누락
-        표정은 현재 세트의 기본 이미지를 사용합니다.
-      </p>
+      {busy&&<button type="button" onClick={()=>uploadRef.current?.abort()} className="min-h-11 rounded border border-neutral-600 px-3 text-xs">업로드 취소</button>}
+      <details className="ko-sprite-help">
+        <summary>어떤 때 어떤 표정이 나오나요?</summary>
+        <p>기본 그림을 먼저 올려 주세요. 표정 그림이 없으면 기본 그림이 나와요. 상대 자리에서는 저절로 좌우가 뒤집혀요. 이 설정은 지금 고른 스킨에만 저장돼요.</p>
+        <ul>
+          <li><b>피격</b> 1~4 데미지 · <b>강한 피격</b> 5 이상 · <b>저체력</b> 체력 1~5</li>
+          <li><b>안도</b> 실제로 체력이 늘었을 때</li>
+          <li><b>공격</b> 선수 공격, 주문, 고유능력을 쓸 때</li>
+          <li><b>놀람</b> 내 레전더리 선수가 쓰러지거나 사라질 때, 상대가 레전더리·챔피언 토큰을 부를 때, 상대가 6코스트 이상을 낼 때, 상대가 퀘스트를 끝냈을 때</li>
+        </ul>
+      </details>
       <div className="ko-sprite-editor-layout">
         {workspace && reactionPreview}
         <div className="ko-sprite-editor-controls space-y-3">
-          <p className="text-xs text-neutral-400">
-            기본(default)을 먼저 등록하세요. 표정이 없으면 같은 세트의 기본
-            이미지로 표시됩니다. 내 위치는 원본 방향, 상대 위치는 좌우 반전으로
-            자동 적용됩니다.
-          </p>
-          <label>
-            표정
-            <select
-              aria-label="스프라이트 표정"
-              value={expression}
-              onChange={(e) => setExpression(e.target.value)}
-              className="ml-2 bg-neutral-900 p-2"
-            >
-              {editableExpressions.map(([key, label]) => (
-                <option key={key} value={key}>
-                  {label}
-                </option>
-              ))}
-            </select>
-          </label>
           <div
-            className="grid grid-cols-2 gap-2 sm:grid-cols-5"
+            className="ko-sprite-expressions"
             role="group"
-            aria-label="등록할 스프라이트 표정"
+            aria-label="등록할 표정"
           >
             {editableExpressions.map(([key, label]) => (
               <button
                 type="button"
                 key={key}
                 aria-pressed={expression === key}
-                className={`min-h-11 border p-2 text-left text-sm ${expression === key ? "border-amber-400 text-amber-200" : "border-neutral-700"}`}
                 onClick={() => {
                   setExpression(key);
                   setPreviewMode("FRAME");
                 }}
               >
+                <i>{config.frames[key] ? <img src={sizedImage(config.frames[key]!.url, 120)} alt="" loading="lazy" /> : <span>없음</span>}</i>
                 {label}
-                <span className="ml-2 text-xs text-neutral-400">
-                  {config.frames[key] ? "등록됨" : "미등록"}
-                </span>
               </button>
             ))}
           </div>
+          <label className="ak-image-pick">
+            {`'${editableExpressions.find(([key]) => key === expression)?.[1] ?? "기본"}' 그림 ${config.frames[expression as keyof typeof config.frames] ? "바꾸기" : "올리기"} (PNG · WebP)`}
           <input
             aria-label="대전 스프라이트 업로드"
             type="file"
@@ -656,6 +635,7 @@ export function BattleSpriteEditor({
               e.currentTarget.value = "";
             }}
           />
+          </label>
           {uploadNote&&<p role="status" className="text-sm text-neutral-300">{uploadNote}</p>}
           {busy&&<p role="status" aria-live="polite">{uploadPhase} 느린 연결에서는 잠시 걸릴 수 있어요.</p>}
       {error && <p role="alert">{error}</p>}
@@ -905,8 +885,8 @@ export function BattleSpriteEditor({
               </button>
             </>
           )}
-          <details className="ko-sprite-motion-settings" open>
-            <summary>현재 세트의 움직임 성격·강도</summary>
+          <details className="ko-sprite-motion-settings">
+            <summary>움직임 세기 (자세한 설정)</summary>
             <p className="text-xs text-neutral-400">
               미설정 항목은 챔피언 기본 → 선택 스킨 일반 → 현재 세트 순서로
               상속합니다. 그림만 움직이며 표정·판정은 바뀌지 않습니다.
@@ -1007,7 +987,7 @@ export function BattleSpriteEditor({
             </button>
           </details>
           <details className="ko-sprite-effects-settings">
-            <summary>현재 세트의 강조색·효과 출발점</summary>
+            <summary>색과 효과가 나오는 자리 (자세한 설정)</summary>
             <label>
               강조색{" "}
               <input
@@ -1065,7 +1045,7 @@ export function BattleSpriteEditor({
             ))}
           </details>
           <details className="ko-sprite-emote-settings">
-            <summary>감정표현과 현재 세트의 표정 연결</summary>
+            <summary>감정표현마다 나올 표정</summary>
             <p className="text-xs">
               등록한 기존 표정을 사용합니다. 약 1초 뒤 현재 기본·저체력으로 돌아오며
               전투 반응이 우선합니다.
@@ -1115,7 +1095,7 @@ export function BattleSpriteEditor({
             className="ko-sprite-advanced"
             open={!workspace || undefined}
           >
-            <summary>상태·사건별 표정 연결과 반응 시간</summary>
+            <summary>상황마다 나올 표정과 시간</summary>
             {!workspace && reactionPreview}
             {(["IDLE", "LOW", "VICTORY", "DEFEAT"] as const).map((state) => (
               <label key={state}>

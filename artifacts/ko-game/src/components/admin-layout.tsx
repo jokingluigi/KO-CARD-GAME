@@ -7,31 +7,26 @@ import {
 } from "react";
 import { useLocation } from "wouter";
 import {
-  BarChart3,
-  LayoutDashboard,
-  Layers,
-  Shield,
-  Swords,
   Coins,
-  Image,
-  Users,
   FlaskConical,
-  Settings,
-  Menu,
-  X,
-  ChevronDown,
-  PanelLeftClose,
-  PanelLeftOpen,
-  Search,
-  Star,
+  Image,
+  Layers,
+  LayoutDashboard,
   LogOut,
+  Menu,
+  Search,
+  Shield,
+  Star,
+  Swords,
+  UserRound,
+  Users,
+  X,
 } from "lucide-react";
 import {
   ADMIN_GROUPS,
   ADMIN_PAGES,
   ADMIN_MENU_PAGES,
   adminPageForPath,
-  searchAdminPages,
   validAdminPageIds,
   type AdminPageId,
 } from "@/lib/admin-navigation";
@@ -41,18 +36,18 @@ import {
 } from "./admin-editor-sections";
 import { AdminConfirmHost } from "./admin-confirm";
 import { installAdminFileDrop } from "./admin-file-drop";
-const icons = {
-  BarChart3,
-  LayoutDashboard,
-  Layers,
-  Shield,
-  Swords,
-  Coins,
-  Image,
-  Users,
-  FlaskConical,
-  Settings,
-};
+import { AdminFinder } from "./admin-finder";
+import "./admin-kit.css";
+import "./admin-shell.css";
+
+const icons = { LayoutDashboard, Layers, Swords, Coins, Image, Users };
+/** 폰 아래쪽 메뉴: 가장 자주 쓰는 네 화면. 나머지는 '전체'에서 고른다. */
+const BOTTOM: ReadonlyArray<readonly [AdminPageId, string, typeof Layers]> = [
+  ["dashboard", "홈", LayoutDashboard],
+  ["cards", "카드", Layers],
+  ["champions", "챔피언", Shield],
+  ["users", "유저", UserRound],
+];
 function stored(key: string) {
   try {
     return validAdminPageIds(JSON.parse(localStorage.getItem(key) || "[]"));
@@ -75,15 +70,11 @@ export function AdminLayout({
   const [location, navigate] = useLocation();
   const [displayLocation, setDisplayLocation] = useState(location);
   const current = adminPageForPath(displayLocation);
-  const [drawer, setDrawer] = useState(false),
-    [collapsed, setCollapsed] = useState(false),
-    [query, setQuery] = useState(""),
-    [expanded, setExpanded] = useState<string[]>(() => ADMIN_GROUPS.map((g) => g.id)),
-    [recent, setRecent] = useState(() => stored("ko-admin-recent")),
+  const [menuOpen, setMenuOpen] = useState(false),
+    [finding, setFinding] = useState(false),
     [favorites, setFavorites] = useState(() => stored("ko-admin-favorites"));
   const [maintenance, setMaintenance] = useState<boolean | null>(null),
     [statusFailed, setStatusFailed] = useState(false);
-  const searchInput = useRef<HTMLInputElement>(null);
   const [dirty, setDirty] = useState<Record<string, boolean>>({}),
     dirtyRef = useRef(false),
     lastPath = useRef(location),
@@ -102,30 +93,20 @@ export function AdminLayout({
       if (path === location) return;
       if (!(await confirmDiscardAdminDraft(dirtyRef.current))) return;
       setDirty({});
-      setDrawer(false);
-      setQuery("");
+      setMenuOpen(false);
+      setFinding(false);
       historyIndex.current++;
       navigate(path, { state: { koAdminIndex: historyIndex.current } });
     },
     [location, navigate],
   );
   const go = useCallback((id:AdminPageId)=>{const page=ADMIN_PAGES.find(p=>p.id===id);if(page)goPath(page.path);},[goPath]);
+  useEffect(() => { const before = document.title; return () => { document.title = before; }; }, []);
   useEffect(() => {
     if (!current) return;
-    setExpanded((old) =>
-      old.includes(current.group) ? old : [...old, current.group],
-    );
-    if (!("hidden" in current && current.hidden)) setRecent((old) => {
-      const next = [current.id, ...old.filter((id) => id !== current.id)].slice(
-        0,
-        6,
-      );
-      try {
-        localStorage.setItem("ko-admin-recent", JSON.stringify(next));
-      } catch {}
-      return next;
-    });
     lastPath.current = displayLocation;
+    document.title = current.id === "dashboard" ? "KO 게임 관리" : `${current.label} · KO 게임 관리`;
+    window.scrollTo(0, 0);
   }, [displayLocation, current?.id]);
   // Drag a file onto any upload field in the admin screens (and over open editors) to upload it.
   useEffect(() => installAdminFileDrop(document.body), []);
@@ -166,7 +147,7 @@ export function AdminLayout({
       }
       setDirty({});
       if (typeof next === "number") historyIndex.current = next;
-      setDrawer(false);
+      setMenuOpen(false);
     };
     window.addEventListener("beforeunload", before);
     window.addEventListener("popstate", pop, true);
@@ -176,33 +157,13 @@ export function AdminLayout({
     };
   }, [navigate]);
   useEffect(() => {
-    if (!drawer) return;
-    const previousFocus = document.activeElement as HTMLElement | null;
-    searchInput.current?.focus();
-    const key = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setDrawer(false);
-      if (e.key !== "Tab") return;
-      const nodes = Array.from(
-        document.querySelectorAll<HTMLElement>(
-          ".admin-sidebar button,.admin-sidebar a,.admin-sidebar input",
-        ),
-      ).filter((n) => n.getClientRects().length && !n.hasAttribute("disabled"));
-      const first = nodes[0],
-        last = nodes.at(-1);
-      if (e.shiftKey && document.activeElement === first) {
-        e.preventDefault();
-        last?.focus();
-      } else if (!e.shiftKey && document.activeElement === last) {
-        e.preventDefault();
-        first?.focus();
-      }
-    };
+    if (!menuOpen) return;
+    const key = (e: KeyboardEvent) => { if (e.key === "Escape") setMenuOpen(false); };
     document.addEventListener("keydown", key);
-    return () => {
-      document.removeEventListener("keydown", key);
-      previousFocus?.focus();
-    };
-  }, [drawer]);
+    const overflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => { document.removeEventListener("keydown", key); document.body.style.overflow = overflow; };
+  }, [menuOpen]);
   useEffect(() => {
     let alive = true;
     const refresh = () => {
@@ -231,289 +192,118 @@ export function AdminLayout({
       window.removeEventListener("ko-admin-maintenance-changed", refresh);
     };
   }, []);
-  useEffect(()=>{
-    const key=(event:KeyboardEvent)=>{
-      if(!(event.ctrlKey||event.metaKey)||event.key.toLowerCase()!=='k'||document.querySelector('[data-admin-workbench]'))return;
-      event.preventDefault();setCollapsed(false);
-      if(matchMedia('(max-width:900px)').matches)setDrawer(true);
-      requestAnimationFrame(()=>searchInput.current?.focus());
+  useEffect(() => {
+    const key = (event: KeyboardEvent) => {
+      if (!(event.ctrlKey || event.metaKey) || event.key.toLowerCase() !== "k") return;
+      event.preventDefault();
+      setMenuOpen(false);
+      setFinding((v) => !v);
     };
-    window.addEventListener('keydown',key);return()=>window.removeEventListener('keydown',key);
-  },[]);
-  function favorite() {
-    if (!current) return;
-    const next = favorites.includes(current.id)
-      ? favorites.filter((x) => x !== current.id)
-      : [...favorites, current.id].slice(-10);
+    window.addEventListener("keydown", key);
+    return () => window.removeEventListener("keydown", key);
+  }, []);
+  const closeFinder = useCallback(() => setFinding(false), []);
+  function favorite(id: AdminPageId) {
+    const next = favorites.includes(id) ? favorites.filter((x) => x !== id) : [...favorites, id].slice(-10);
     setFavorites(next);
-    try {
-      localStorage.setItem("ko-admin-favorites", JSON.stringify(next));
-    } catch {}
+    try { localStorage.setItem("ko-admin-favorites", JSON.stringify(next)); } catch {}
   }
-  const group = ADMIN_GROUPS.find((g) => g.id === current?.group),
-    matches = query ? searchAdminPages(query) : null;
+  const serverText = statusFailed ? "서버 확인 실패" : maintenance === null ? "서버 확인 중" : maintenance ? "점검 중" : "서버 정상";
+  const serverTone = statusFailed ? "bad" : maintenance === null ? "wait" : maintenance ? "warn" : "ok";
+  const pageLink = (p: (typeof ADMIN_MENU_PAGES)[number], extra?: ReactNode) => (
+    <a
+      href={p.path}
+      key={p.id}
+      aria-current={current?.id === p.id ? "page" : undefined}
+      onClick={(e) => {
+        if (e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        e.preventDefault();
+        if (current?.id === p.id) { setMenuOpen(false); return; }
+        go(p.id);
+      }}
+    >
+      {p.label}{extra}
+    </a>
+  );
+  const testGame = async () => { if (await confirmDiscardAdminDraft(dirtyRef.current)) navigate("/?source=admin"); };
+  const leave = async () => { if (await confirmDiscardAdminDraft(dirtyRef.current)) onLogout(); };
+  const favoritePages = favorites.map((id) => ADMIN_MENU_PAGES.find((p) => p.id === id)).filter((p): p is (typeof ADMIN_MENU_PAGES)[number] => !!p);
   return (
     <AdminDirtyContext.Provider value={{ register }}>
       <AdminConfirmHost />
-      <div
-        className={"ko-admin " + (collapsed ? "admin-sidebar-collapsed" : "")}
-      >
-        <a className="admin-skip-link" href="#admin-content">
-          본문으로 이동
-        </a>
-        {drawer && (
-          <button
-            className="admin-drawer-backdrop"
-            aria-label="메뉴 닫기"
-            onClick={() => setDrawer(false)}
-          />
-        )}
-        <aside
-          className={"admin-sidebar " + (drawer ? "is-open" : "")}
-          aria-label="관리자 탐색"
-        >
-          <div className="admin-brand">
-            <span>KO</span>
-            <div>
-              <strong>OPERATIONS</strong>
-              <small>게임 운영 콘솔</small>
-            </div>
-            <button
-              className="admin-drawer-close"
-              onClick={() => setDrawer(false)}
-              aria-label="메뉴 닫기"
-            >
-              <X />
-            </button>
-          </div>
-          <label className="admin-menu-search">
-            <Search size={16} />
-            <input
-              ref={searchInput}
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="관리 메뉴 검색"
-              aria-label="관리 메뉴 검색"
-            />
-          </label>
-          <nav aria-label="관리 메뉴">
-            {matches ? (
-              <div className="admin-search-results">
-                {matches.map((p) => (
-                  <button key={p.id} onClick={() => go(p.id)}>
-                    {p.label}
-                    <small>
-                      {ADMIN_GROUPS.find((g) => g.id === p.group)?.label}
-                    </small>
-                  </button>
-                ))}
-                {!matches.length && <p>일치하는 관리 화면이 없습니다.</p>}
-              </div>
-            ) : (
-              <>
-                {ADMIN_GROUPS.map((g) => {
-                  const Icon = icons[g.icon],
-                    open = expanded.includes(g.id),
-                    groupPages = ADMIN_MENU_PAGES.filter((p) => p.group === g.id),
-                    single = groupPages.length === 1 ? groupPages[0] : null;
-                  return (
-                    <div className="admin-nav-group" key={g.id}>
-                      <button
-                        className={
-                          "admin-nav-heading " +
-                          (current?.group === g.id ? "is-current" : "") +
-                          (single ? " is-single" : "")
-                        }
-                        aria-expanded={single ? undefined : open}
-                        aria-current={single && current?.id === single.id ? "page" : undefined}
-                        title={g.label}
-                        onClick={() => {
-                          if (single) { go(single.id); return; }
-                          if (collapsed) {
-                            setCollapsed(false);
-                            setExpanded((old) => [...new Set([...old, g.id])]);
-                          } else
-                            setExpanded((old) =>
-                              open
-                                ? old.filter((id) => id !== g.id)
-                                : [...old, g.id],
-                            );
-                        }}
-                      >
-                        <Icon size={18} />
-                        <span>{g.label}</span>
-                        <ChevronDown size={14} />
-                      </button>
-                      {open && !collapsed && !single && (
-                        <div className="admin-nav-children">
-                          {ADMIN_MENU_PAGES.filter((p) => p.group === g.id).map(
-                            (p) => (
-                              <a
-                                href={p.path}
-                                key={p.id}
-                                aria-current={
-                                  current?.id === p.id ? "page" : undefined
-                                }
-                                onClick={(e) => {
-                                  if (
-                                    e.button ||
-                                    e.metaKey ||
-                                    e.ctrlKey ||
-                                    e.shiftKey ||
-                                    e.altKey
-                                  )
-                                    return;
-                                  e.preventDefault();
-                                  go(p.id);
-                                }}
-                              >
-                                {p.label}
-                              </a>
-                            ),
-                          )}
-                        </div>
-                      )}
-                    </div>
-                  );
-                })}
-                {favorites.length > 0 && !collapsed && (
-                  <div className="admin-saved-links">
-                    <h3>즐겨찾기</h3>
-                    {favorites.map((id) => (
-                      <button key={id} onClick={() => go(id)}>
-                        {ADMIN_PAGES.find((p) => p.id === id)?.label}
-                      </button>
-                    ))}
-                  </div>
-                )}
-                {recent.length > 0 && !collapsed && (
-                  <div className="admin-saved-links">
-                    <h3>최근 사용</h3>
-                    {recent.slice(0, 4).map((id) => (
-                      <button key={id} onClick={() => go(id)}>
-                        {ADMIN_PAGES.find((p) => p.id === id)?.label}
-                      </button>
-                    ))}
-                  </div>
-                )}
-              </>
-            )}
+      <div className="ko-admin">
+        <a className="as-skip" href="#admin-content">본문으로 이동</a>
+        <aside className="as-side" aria-label="관리 메뉴">
+          <button type="button" className="as-brand" onClick={() => go("dashboard")}><b>KO</b><span>게임 관리</span></button>
+          <nav>
+            {favoritePages.length > 0 && <section><h2>즐겨찾기</h2>{favoritePages.map((p) => pageLink(p))}</section>}
+            {ADMIN_GROUPS.map((g) => {
+              const Icon = icons[g.icon], pages = ADMIN_MENU_PAGES.filter((p) => p.group === g.id);
+              return (
+                <section key={g.id} data-single={pages.length === 1 || undefined}>
+                  {pages.length > 1 && <h2><Icon size={13} aria-hidden="true" />{g.label}</h2>}
+                  {pages.map((p) => pageLink(p))}
+                </section>
+              );
+            })}
           </nav>
-          <button
-            className="admin-collapse-toggle"
-            onClick={() => setCollapsed((v) => !v)}
-            aria-label={collapsed ? "사이드바 펼치기" : "사이드바 접기"}
-          >
-            {collapsed ? (
-              <PanelLeftOpen size={18} />
-            ) : (
-              <PanelLeftClose size={18} />
-            )}
-            <span>메뉴 접기</span>
-          </button>
         </aside>
-        <div className="admin-main" inert={drawer}>
-          <header className="admin-topbar">
-            <button
-              className="admin-mobile-menu"
-              aria-expanded={drawer}
-              aria-label="관리 메뉴 열기"
-              onClick={() => setDrawer(true)}
-            >
-              <Menu />
-            </button>
-            <div className="admin-breadcrumb">
-              <span>KO ADMIN</span>
-              {group?.label !== current?.label && (
-                <>
-                  <i>/</i>
-                  <span>{group?.label ?? "관리자"}</span>
-                </>
-              )}
-              {current && (
-                <>
-                  <i>/</i>
-                  <strong>{current.label}</strong>
-                </>
-              )}
-            </div>
-            <button
-              className="admin-header-search"
-              aria-label="관리 메뉴 검색 열기"
-              onClick={() => {
-                setCollapsed(false);
-                if (matchMedia("(max-width:900px)").matches) setDrawer(true);
-                requestAnimationFrame(() => searchInput.current?.focus());
-              }}
-            >
-              <Search size={16} />
-              <span>메뉴 검색</span><kbd aria-hidden="true">Ctrl / ⌘ K</kbd>
-            </button>
-            <button
-              className="admin-test-game"
-              onClick={async () => { if (await confirmDiscardAdminDraft(dirtyRef.current)) navigate("/?source=admin"); }}
-              title="관리자 테스트 게임을 열어요"
-            >
-              <FlaskConical size={16} />
-              <span>테스트 게임</span>
-            </button>
-            <button
-              className="admin-server-status"
-              onClick={() => go("system")}
-              title="서버 점검 설정으로 이동"
-            >
-              <span className={maintenance ? "is-maintenance" : ""} />
-              {statusFailed
-                ? "상태 확인 실패"
-                : maintenance === null
-                  ? "상태 확인 중"
-                  : maintenance
-                    ? "점검 중"
-                    : "정상 운영"}
-            </button>
-            {dirtyRef.current && (
-              <span className="admin-dirty-status" role="status">
-                저장되지 않은 변경사항
-              </span>
-            )}
-            <button
-              className="admin-logout"
-              onClick={async () => {
-                if (await confirmDiscardAdminDraft(dirtyRef.current)) onLogout();
-              }}
-            >
-              <LogOut size={16} />
-              <span>로그아웃</span>
-            </button>
-          </header>
-          <main id="admin-content" className="admin-content">
-            <div className="admin-page-heading">
-              <div>
-                {group?.label !== current?.label && <p>{group?.label ?? "관리자"}</p>}
-                <h1>{current?.label ?? "관리 화면을 찾을 수 없습니다"}</h1>
-                <span>
-                  {current?.description ??
-                    "메뉴에서 관리 화면을 선택해 주세요."}
-                </span>
-              </div>
-              {current && (
-                <button
-                  aria-label="현재 메뉴 즐겨찾기"
-                  aria-pressed={favorites.includes(current.id)}
-                  onClick={favorite}
-                >
-                  <Star
-                    size={18}
-                    fill={
-                      favorites.includes(current.id) ? "currentColor" : "none"
-                    }
-                  />
+        <div className="as-main">
+          <header className="as-top">
+            <div className="as-title">
+              <h1>{current?.label ?? "없는 화면이에요"}</h1>
+              {current && !("hidden" in current && current.hidden) && (
+                <button type="button" className="as-star" aria-label="즐겨찾기" aria-pressed={favorites.includes(current.id)} title="왼쪽 메뉴 맨 위에 두기" onClick={() => favorite(current.id)}>
+                  <Star size={15} fill={favorites.includes(current.id) ? "currentColor" : "none"} />
                 </button>
               )}
+              <p>{current?.description ?? "메뉴에서 화면을 골라 주세요."}</p>
             </div>
+            {dirtyRef.current && <span className="as-dirty" role="status">저장 안 된 내용이 있어요</span>}
+            <button type="button" className="as-find" onClick={() => setFinding(true)} aria-label="카드·챔피언·화면 찾기">
+              <Search size={16} /><span>카드 · 챔피언 · 화면 찾기</span><kbd aria-hidden="true">Ctrl K</kbd>
+            </button>
+            <button type="button" className="as-top-btn" onClick={() => void testGame()} title="관리자 테스트 게임을 열어요" aria-label="테스트 게임">
+              <FlaskConical size={16} /><span>테스트 게임</span>
+            </button>
+            <button type="button" className="as-server" data-tone={serverTone} onClick={() => go("system")} title="서버 점검 화면으로" aria-label={serverText}>
+              <i /><span>{serverText}</span>
+            </button>
+            <button type="button" className="as-top-btn as-logout" onClick={() => void leave()} title="로그아웃" aria-label="로그아웃"><LogOut size={16} /></button>
+          </header>
+          <main id="admin-content" className="admin-content" data-page={current?.id}>
             {children(go, current, displayLocation, goPath)}
           </main>
         </div>
+        <nav className="as-bottom" aria-label="자주 쓰는 화면">
+          {BOTTOM.map(([id, label, Icon]) => (
+            <button type="button" key={id} aria-current={!menuOpen && current?.id === id ? "page" : undefined} onClick={() => { setMenuOpen(false); if (current?.id !== id) go(id); else window.dispatchEvent(new CustomEvent("ko-admin-home-list")); }}>
+              <Icon size={20} aria-hidden="true" /><span>{label}</span>
+            </button>
+          ))}
+          <button type="button" aria-expanded={menuOpen} aria-current={menuOpen || !BOTTOM.some(([id]) => id === current?.id) ? "page" : undefined} onClick={() => setMenuOpen((v) => !v)}>
+            {menuOpen ? <X size={20} aria-hidden="true" /> : <Menu size={20} aria-hidden="true" />}<span>전체</span>
+          </button>
+        </nav>
+        {menuOpen && (
+          <div className="as-sheet" role="dialog" aria-modal="true" aria-label="전체 메뉴">
+            <button type="button" className="as-sheet__find" onClick={() => { setMenuOpen(false); setFinding(true); }}><Search size={17} />카드 · 챔피언 · 화면 · 유저 찾기</button>
+            {ADMIN_GROUPS.filter((g) => g.id !== "home").map((g) => {
+              const Icon = icons[g.icon];
+              return (
+                <section key={g.id}>
+                  <h2><Icon size={15} aria-hidden="true" />{g.label}</h2>
+                  <div>{ADMIN_MENU_PAGES.filter((p) => p.group === g.id).map((p) => pageLink(p, <small>{p.description}</small>))}</div>
+                </section>
+              );
+            })}
+            <div className="as-sheet__end">
+              <button type="button" onClick={() => void testGame()}><FlaskConical size={17} />테스트 게임</button>
+              <button type="button" onClick={() => void leave()}><LogOut size={17} />로그아웃</button>
+            </div>
+          </div>
+        )}
+        {finding && <AdminFinder page={current?.id} onClose={closeFinder} go={go} goPath={goPath} />}
       </div>
     </AdminDirtyContext.Provider>
   );

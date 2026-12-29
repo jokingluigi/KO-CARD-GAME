@@ -1,3 +1,5 @@
+import "@/styles/admin-console.css";
+import "@/components/admin-workspace.css";
 import {
   lazy,
   Suspense,
@@ -13,8 +15,6 @@ import { fetchAdminSession } from '@/lib/admin-session-client';
 import { AuthRecovery } from "@/components/auth-page";
 import { ROUTES } from "@/lib/routes";
 import { AdminLayout } from "@/components/admin-layout";
-import "@/styles/admin-console.css";
-import "@/components/admin-workspace.css";
 const AdminChampionStudio = lazy(() => import("@/components/admin-champion-studio").then((m) => ({ default: m.AdminChampionStudio })));
 const AdminSystem = lazy(() => import("@/components/admin-system").then((m) => ({ default: m.AdminSystem })));
 const AdminCosmetics = lazy(() => import("@/components/admin-cosmetics").then((m) => ({ default: m.AdminCosmetics })));

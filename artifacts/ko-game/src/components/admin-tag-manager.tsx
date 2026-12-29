@@ -4,7 +4,7 @@ import { tagLabel, updateTagLabels } from "@/lib/tag-labels";
 import { defaultTagWeapon, setTagWeapons, strikeChoice } from "./strike-model";
 import { WeaponPicker } from "./weapon-picker";
 import type { AttackWeapon, TagWeapon } from "@workspace/game-engine/attack-weapon";
-import { adminFetch, Button, Chip, EditorPane, errorText, Field, ListPane, ListRow, Notice, Panel, RARITY_KO, SaveLine, Split, STATUS_KO, useAutosave, useMobileEditing } from "./admin-kit";
+import { Thumb, adminFetch, Button, Chip, EditorPane, errorText, Field, ListPane, ListRow, Notice, Panel, RARITY_KO, SaveLine, Split, STATUS_KO, useAutosave, useMobileEditing } from "./admin-kit";
 
 type Card = { id: string; name: string; cardType: "WRESTLER" | "TECHNIQUE"; tags: string[]; status: string; rarity: string; cost: number; attack: number; health: number; imageUrl?: string | null; keywords?: string[]; attackWeapon?: string | null };
 type TagData = { tags: string[]; cards: Card[]; labels?: Record<string, string>; weapons?: Record<string, TagWeapon> };
@@ -129,7 +129,7 @@ export function AdminTagManager({ onUnauthorized }: { onUnauthorized: () => void
                   return (
                     <li key={c.id} data-on={on || undefined}>
                       <input type="checkbox" aria-label={`${c.name} 체크`} checked={checked.has(c.id)} onChange={() => setChecked((s) => { const n = new Set(s); if (n.has(c.id)) n.delete(c.id); else n.add(c.id); return n; })} />
-                      <span className="ak-thumb" style={c.imageUrl ? { backgroundImage: `url(${c.imageUrl})`, width: 30, height: 38 } : { width: 30, height: 38 }} />
+                      <Thumb src={c.imageUrl} />
                       <span className="ak-row-main"><b>{c.name}</b><small>{c.cardType === "TECHNIQUE" ? "주문" : "선수"} · {c.cost}골드{c.cardType === "TECHNIQUE" ? "" : ` · ${c.attack}/${c.health}`} · {RARITY_KO[c.rarity] ?? c.rarity}{c.status !== "PUBLISHED" ? ` · ${STATUS_KO[c.status] ?? c.status}` : ""} · {c.tags.map(label).join(", ") || "태그 없음"}</small></span>
                       <Chip on={on} onClick={() => void toggleOne(c)}>{on ? "붙어 있음" : "붙이기"}</Chip>
                     </li>

@@ -1,5 +1,6 @@
 import { lazy, useEffect, useRef, useState, type ReactNode } from "react";
 import { adminConfirm } from "./admin-confirm";
+import { EditorPane, ListPane, ListRow, Panel, Split, Tabs, useMobileEditing } from "./admin-kit";
 
 const api = `${import.meta.env.BASE_URL.replace(/\/$/, "")}/api/admin`;
 
@@ -63,8 +64,10 @@ async function call<T>(path: string, init?: RequestInit): Promise<T> {
 export function AdminUserAssets({ onUnauthorized }: { onUnauthorized: () => void }) {
   const [users, setUsers] = useState<Account[]>([]);
   const [packs, setPacks] = useState<Pack[]>([]);
-  const [search, setSearch] = useState("");
-  const [page, setPage] = useState(0);
+  const [search, setSearch] = useState(() => new URLSearchParams(window.location.search).get("q") ?? "");
+  const [limit, setLimit] = useState(60);
+  const [loaded, setLoaded] = useState(false);
+  const mobile = useMobileEditing();
   const [selectedId, setSelectedId] = useState("");
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
@@ -75,7 +78,6 @@ export function AdminUserAssets({ onUnauthorized }: { onUnauthorized: () => void
   const [revokeKind, setRevokeKind] = useState<"CARD" | "CHAMPION">("CARD");
   const [reason, setReason] = useState("");
   const requestRef = useRef<{ signature: string; id: string } | null>(null);
-  const panelRef = useRef<HTMLElement>(null);
 
   async function load() {
     try {
@@ -90,7 +92,7 @@ export function AdminUserAssets({ onUnauthorized }: { onUnauthorized: () => void
     } catch (error) {
       if (error instanceof Error && error.message.includes("권한")) onUnauthorized();
       setMessage({ ok: false, text: error instanceof Error ? error.message : "유저 목록을 불러오지 못했어요." });
-    }
+    } finally { setLoaded(true); }
   }
   useEffect(() => { void load(); }, []);
 
@@ -129,58 +131,38 @@ export function AdminUserAssets({ onUnauthorized }: { onUnauthorized: () => void
     } finally { setBusy(false); }
   }
 
-  return (
-    <div className="admin-user-assets">
-      <section className="admin-user-assets-list">
-        <div className="admin-directory-toolbar">
-          <label>유저 찾기<input value={search} onChange={(e) => { setSearch(e.target.value); setPage(0); }} placeholder="닉네임 또는 이메일" /></label>
-          <span>{filtered.length}명</span>
-        </div>
-        <div className="admin-table-scroll">
-          <table>
-            <thead><tr><th>닉네임</th><th>이메일</th><th>{currencyName}</th><th>프리즘</th><th>챔피언 프리즘</th></tr></thead>
-            <tbody>
-              {filtered.slice(page * 25, (page + 1) * 25).map((u) => (
-                <tr key={u.id} aria-selected={u.id === selectedId} className={u.id === selectedId ? "is-selected" : ""} onClick={() => { setSelectedId(u.id); setMessage(null); if (matchMedia("(max-width:1000px)").matches) requestAnimationFrame(() => panelRef.current?.scrollIntoView({ behavior: "smooth", block: "start" })); }} style={{ cursor: "pointer" }}>
-                  <td>{u.nickname}</td><td>{u.email}</td><td>{u.currencyBalance?.toLocaleString() ?? "—"}</td><td>{u.prismBalance?.toLocaleString() ?? "—"}</td><td>{u.championPrismBalance?.toLocaleString() ?? "—"}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-        <div className="admin-pagination">
-          <button disabled={!page} onClick={() => setPage((p) => p - 1)}>이전</button>
-          <span>{page + 1} / {Math.max(1, Math.ceil(filtered.length / 25))}</span>
-          <button disabled={(page + 1) * 25 >= filtered.length} onClick={() => setPage((p) => p + 1)}>다음</button>
-        </div>
-      </section>
+  const n = Number(amount) || 0;
+  const balance = selected ? (kind === "credit" ? selected.currencyBalance : kind === "prism" || (kind === "revoke" && revokeKind === "CARD") ? selected.prismBalance : kind === "champion-prism" || kind === "revoke" ? selected.championPrismBalance : undefined) : undefined;
+  const after = balance === undefined ? null : kind === "revoke" ? balance - n : balance + n;
+  const quick = kind === "pack" ? [1, 3, 5, 10] : kind === "champion-prism" || (kind === "revoke" && revokeKind === "CHAMPION") ? [1, 2, 5, 10] : [100, 500, 1000, 5000];
+  const money = (value: number | undefined) => value?.toLocaleString() ?? "—";
 
-      <section ref={panelRef} className="admin-user-assets-panel" aria-label="자산 지급">
-        <h2>자산 주기 · 회수</h2>
-        {!selected ? <p className="admin-muted">유저 목록에서 이름을 눌러 주세요.</p> : (
-          <>
-            <p className="admin-user-assets-who"><b>{selected.nickname}</b><small>{selected.email}</small></p>
-            <div className="admin-tabs" role="tablist">
-              {([["credit", currencyName], ["pack", "카드팩"], ["prism", "프리즘"], ["champion-prism", "챔피언 프리즘"], ["revoke", "프리즘 회수"]] as const).map(([id, label]) => (
-                <button key={id} type="button" role="tab" aria-selected={kind === id} onClick={() => { setKind(id); setMessage(null); }}>{label}</button>
-              ))}
-            </div>
-            <div className="admin-user-assets-form">
-              {kind === "pack" && (
-                <label>카드팩<select value={packId} onChange={(e) => setPackId(e.target.value)}><option value="">카드팩 고르기</option>{packs.map((p) => <option key={p.id} value={p.id}>{p.name}{p.status !== "PUBLISHED" ? " (미공개)" : ""}</option>)}</select></label>
-              )}
-              {kind === "revoke" && (
-                <label>종류<select value={revokeKind} onChange={(e) => setRevokeKind(e.target.value as "CARD" | "CHAMPION")}><option value="CARD">일반 프리즘</option><option value="CHAMPION">챔피언 프리즘</option></select></label>
-              )}
-              <label>{kind === "pack" ? "개수" : "수량"}<input type="number" min="1" max="1000000" inputMode="numeric" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="숫자" /></label>
-              {kind === "revoke" && <label>이유 (기록에 남아요)<input value={reason} onChange={(e) => setReason(e.target.value)} placeholder="예) 잘못 지급해서 회수" /></label>}
-              <button type="button" className={kind === "revoke" ? "is-danger" : "is-primary"} disabled={busy} onClick={() => void submit()}>{busy ? "처리 중…" : kind === "revoke" ? "회수하기" : "지급하기"}</button>
-            </div>
-          </>
-        )}
-        {message && <p role="status" className={message.ok ? "admin-ok" : "admin-error"}>{message.text}</p>}
-        <p className="admin-muted">스킨·이모티콘 지급은 ‘스킨 · 이모티콘’ 화면에서 해요.</p>
-      </section>
+  return (
+    <div className="ak-page">
+      {!loaded && <p className="ak-hint">유저를 불러오는 중…</p>}
+      {message && !mobile.editing && <p role="status" className={message.ok ? "admin-ok" : "admin-error"}>{message.text}</p>}
+      <Split editing={mobile.editing && !!selected}
+        list={<ListPane search={search} onSearch={(value) => { setSearch(value); setLimit(60); }} placeholder="닉네임이나 이메일로 찾기" count={loaded ? `${filtered.length}명${filtered.length !== users.length ? ` (전체 ${users.length}명)` : ""}` : ""}>
+          {filtered.slice(0, limit).map((u) => <ListRow key={u.id} selected={u.id === selectedId && mobile.editing} title={u.nickname} sub={`${u.email} · ${currencyName} ${money(u.currencyBalance)}`} onClick={() => { setSelectedId(u.id); setMessage(null); setAmount(""); mobile.open(); }} />)}
+          {filtered.length > limit && <li><button type="button" onClick={() => setLimit((v) => v + 120)}>더 보기 ({filtered.length - limit}명 남음)</button></li>}
+        </ListPane>}
+        editor={<EditorPane onBack={() => mobile.back()} status={selected && <div className="kst-title"><b>{selected.nickname}</b><small className="ak-user-mail">{selected.email}</small></div>}>
+          {selected && <>
+            <dl className="ak-balances"><div><dt>{currencyName}</dt><dd>{money(selected.currencyBalance)}</dd></div><div><dt>프리즘</dt><dd>{money(selected.prismBalance)}</dd></div><div><dt>챔피언 프리즘</dt><dd>{money(selected.championPrismBalance)}</dd></div></dl>
+            <Panel title="주기 · 회수">
+              <Tabs value={kind} onChange={(id) => { setKind(id); setMessage(null); setAmount(""); }} tabs={[["credit", currencyName], ["pack", "카드팩"], ["prism", "프리즘"], ["champion-prism", "챔피언 프리즘"], ["revoke", "프리즘 회수"]] as const} />
+              {kind === "pack" && <label className="ak-field"><span>카드팩</span><select value={packId} onChange={(e) => setPackId(e.target.value)}><option value="">카드팩 고르기</option>{packs.map((p) => <option key={p.id} value={p.id}>{p.name}{p.status !== "PUBLISHED" ? " (미공개)" : ""}</option>)}</select></label>}
+              {kind === "revoke" && <label className="ak-field"><span>종류</span><select value={revokeKind} onChange={(e) => setRevokeKind(e.target.value as "CARD" | "CHAMPION")}><option value="CARD">일반 프리즘</option><option value="CHAMPION">챔피언 프리즘</option></select></label>}
+              <label className="ak-field"><span>{kind === "pack" ? "몇 개" : "얼마"}</span><input inputMode="numeric" value={amount} onChange={(e) => setAmount(e.target.value.replace(/\D/g, "").slice(0, 7))} placeholder="숫자" /></label>
+              <div className="ak-chips">{quick.map((value) => <button key={value} type="button" className="ak-chip" onClick={() => setAmount(String((Number(amount) || 0) + value))}>+{value.toLocaleString()}</button>)}{amount && <button type="button" className="ak-chip" onClick={() => setAmount("")}>지우기</button>}</div>
+              {kind === "revoke" && <label className="ak-field"><span>이유 (기록에 남아요)</span><input value={reason} onChange={(e) => setReason(e.target.value)} placeholder="예) 잘못 줘서 회수" /></label>}
+              {after !== null && n > 0 && <p className="ak-hint" style={{ margin: 0 }}>{money(balance)} → <b style={{ color: after < 0 ? "var(--a-bad)" : "#ffe08a" }}>{after.toLocaleString()}</b></p>}
+              <button type="button" className="ak-btn" data-kind={kind === "revoke" ? "danger" : "primary"} disabled={busy || !n} onClick={() => void submit()}>{busy ? "처리 중…" : kind === "revoke" ? "회수하기" : "주기"}</button>
+              {message && <p role="status" className={message.ok ? "admin-ok" : "admin-error"}>{message.text}</p>}
+            </Panel>
+            <p className="ak-hint">스킨과 이모티콘은 ‘스킨 · 이모티콘’ 화면에서 줄 수 있어요.</p>
+          </>}
+        </EditorPane>} />
     </div>
   );
 }

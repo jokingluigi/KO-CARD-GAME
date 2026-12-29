@@ -252,7 +252,7 @@ function QuestSettings({ data, catalog, onUnauthorized, reload }: { data: Data; 
           {!data.seasons.length && <p className="ak-hint">아직 시즌이 없어요.</p>}
         </div>
         {season && (
-          <div className="ak-panel" style={{ background: "#0f1216" }}><div className="ak-panel-body">
+          <div className="ak-panel" style={{ background: "#161514" }}><div className="ak-panel-body">
             <Grid>
               <Field label="시즌 이름"><input value={season.name} onChange={(e) => setSeason({ ...season, name: e.target.value })} /></Field>
               <Field label="상태"><select value={season.status} onChange={(e) => setSeason({ ...season, status: e.target.value })}>{Object.entries(SEASON_STATUS_KO).map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></Field>

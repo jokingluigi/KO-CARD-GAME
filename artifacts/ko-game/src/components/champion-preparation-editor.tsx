@@ -154,7 +154,7 @@ export function ChampionPreparationEditor({
                 <h5>준비 완료 효과</h5>
                 {q.finisher ? (
                   <p>
-                    ‘피니셔 연결’ 탭에서 완료 시 받을 카드와 손패 추가·즉시
+                    ‘완료하면 받을 피니셔’에서 완료 시 받을 카드와 손패 추가·즉시
                     발동을 설정합니다.
                   </p>
                 ) : (

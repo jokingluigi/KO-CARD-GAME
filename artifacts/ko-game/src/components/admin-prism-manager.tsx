@@ -70,7 +70,7 @@ export function AdminPrismManager({ onUnauthorized }: { onUnauthorized: () => vo
           <Field label="중복 챔피언 보상"><NumberInput value={values.champion.duplicateReward} step={5} onChange={(duplicateReward) => setValues((v) => v && ({ ...v, champion: { duplicateReward, craftCost: v.champion.craftCost ?? 0 } }))} /></Field>
         </Grid>
       </Panel>
-      <p className="ak-hint">프리즘을 유저에게 주거나 회수하는 건 ‘유저 · 자산 지급’ 화면에서 해요.</p>
+      <p className="ak-hint">프리즘을 유저에게 주거나 회수하는 건 ‘유저 · 지급’ 화면에서 해요.</p>
     </div>
   );
 }

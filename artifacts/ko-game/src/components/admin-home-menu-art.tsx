@@ -1,4 +1,6 @@
 import {AdminHomeBackground} from "./admin-home-background";
+import { Button, Field, Grid, Notice, Panel, Tabs, Toggle } from "./admin-kit";
+import "./admin-card-studio.css";
 import { useEffect, useRef, useState } from "react";
 import {
   defaultHomeMenuLayout,
@@ -244,232 +246,67 @@ export function AdminHomeMenuArt({
       }
     }
   }
+  const deviceTabs = (
+    <Tabs<"mobile" | "desktop"> value={device} onChange={setDevice} tabs={[["mobile", "폰에서 보일 때"], ["desktop", "PC에서 보일 때"]] as const} />
+  );
   return (
-    <section
-      className="space-y-4 border border-neutral-700 bg-neutral-950 p-4"
-      aria-label="홈 메뉴 이미지 관리"
-    >
-      <header>
-        <h3 className="text-xl text-amber-200">홈 메뉴 이미지 · 대전 모드</h3>
-        <p className="mt-2 text-sm text-neutral-300">
-          버튼 오른쪽에 넣을 캐릭터 그림을 등록합니다. 제목·버튼 프레임은
-          이미지에 넣지 마세요. 투명 PNG·WebP 권장. 기본 그림 한 장으로 PC와
-          모바일을 각각 조정합니다.
-        </p>
-      </header>
-      {loading ? (
-        <p role="status">설정 확인 중…</p>
-      ) : (
-        <>
-          <fieldset disabled={busy || !saved} className="space-y-4">
-            <legend className="sr-only">등록과 배치</legend>
-            <label className="block">
-              그림 업로드{" "}
-              <input
-                type="file"
-                accept="image/png,image/webp,.png,.webp"
-                aria-label="홈 메뉴 그림 업로드"
-                onChange={(e) => {
-                  const f = e.target.files?.[0];
-                  if (f) void upload(f);
-                  e.target.value = "";
-                }}
-              />
-            </label>
-            <label className="block">
-              등록 이미지
-              <select
-                aria-label="홈 메뉴 등록 이미지"
-                className="ml-3 min-h-11 max-w-full border border-neutral-600 bg-black p-2"
-                value={layout.imageId ?? ""}
-                onChange={(e) =>
-                  setLayout((x) => ({ ...x, imageId: e.target.value || null }))
-                }
-              >
-                <option value="">등록 안 함 · 글자 버튼</option>
-                {images.map((i) => (
-                  <option key={i.id} value={i.id}>
-                    {i.name}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <div className="flex flex-wrap gap-2">
-              <button
-                type="button"
-                className="min-h-11 border px-3"
-                onClick={() => setLayout((x) => ({ ...x, imageId: null }))}
-              >
-                등록 해제
-              </button>
-              <button
-                type="button"
-                disabled={!image || saved?.imageId === image.id || saved?.battlefieldImageId === image.id}
-                className="min-h-11 border border-red-800 px-3 disabled:opacity-40"
-                onClick={() => setDeleting(image!.id)}
-              >
-                선택 이미지 삭제
-              </button>
-            </div>
-            {deleting && (
-              <div role="alert" className="border border-red-800 p-3">
-                <p>
-                  {images.find((i) => i.id === deleting)?.name} 이미지를
-                  삭제할까요?
-                </p>
-                <button
-                  type="button"
-                  className="min-h-11 px-4 text-red-200"
-                  onClick={() => void remove(deleting)}
-                >
-                  삭제 확인
-                </button>
-                <button
-                  type="button"
-                  className="min-h-11 px-4"
-                  onClick={() => setDeleting(null)}
-                >
-                  취소
-                </button>
-              </div>
-            )}
-            <label className="block">
-              배치 화면
-              <select
-                aria-label="메뉴 그림 배치 화면"
-                value={device}
-                onChange={(e) => setDevice(e.target.value as typeof device)}
-                className="ml-3 min-h-11 bg-black p-2"
-              >
-                <option value="mobile">모바일</option>
-                <option value="desktop">PC</option>
-              </select>
-            </label>
-            <div className="grid gap-3 sm:grid-cols-3">
-              {(
-                [
-                  ["scale", "확대·축소", 0.25, 3, 0.05],
-                  ["x", "가로 기준점", 0, 100, 1],
-                  ["y", "세로 기준점", 0, 100, 1],
-                ] as const
-              ).map(([key, label, min, max, step]) => (
-                <label key={key}>
-                  {label} <output>{layout[device][key]}</output>
-                  <input
-                    type="range"
-                    className="min-h-11 w-full"
-                    aria-label={label}
-                    value={layout[device][key]}
-                    min={min}
-                    max={max}
-                    step={step}
-                    onChange={(e) => patch({ [key]: Number(e.target.value) })}
-                  />
-                </label>
-              ))}
-            </div>
-            <div className="flex flex-wrap items-center gap-4">
-              <label className="flex min-h-11 items-center gap-2">
-                <input
-                  type="checkbox"
-                  checked={layout[device].flip}
-                  onChange={(e) => patch({ flip: e.target.checked })}
-                />
-                좌우 반전
-              </label>
-              <label>
-                그림 맞춤
-                <select
-                  aria-label="메뉴 그림 맞춤"
-                  className="ml-2 min-h-11 bg-black p-2"
-                  value={layout[device].fit}
-                  onChange={(e) =>
-                    patch({ fit: e.target.value as HomeArtPlacement["fit"] })
-                  }
-                >
-                  <option value="contain">전체 보기</option>
-                  <option value="cover">여백 없이 채우기</option>
-                </select>
-              </label>
-              <button
-                type="button"
-                className="min-h-11 border px-3"
-                onClick={() => patch(defaultHomeMenuLayout()[device])}
-              >
-                현재 화면 배치 초기화
-              </button>
-            </div>
-            <p className="text-xs text-neutral-400">
-              아래는 실제 홈과 같은 버튼입니다. PC·모바일 표본 크기로 미리
-              봅니다. 변경 사항은 저장 후 적용됩니다.
-            </p>
-            <div className="overflow-x-auto border border-neutral-700 p-2">
-              <div style={{ width: device === "mobile" ? 366 : 700 }}>
-                <BattleModeButton
-                  artwork={{ ...layout, imageUrl: image?.assetUrl ?? null }}
-                  onClick={() =>
-                    setMessage(
-                      "버튼 미리보기입니다. 실제 홈에서는 대전 모드 선택창이 열립니다.",
-                    )
-                  }
-                  previewDevice={device}
-                />
-              </div>
-            </div>
-            <section className="space-y-4 border-t border-neutral-700 pt-5" aria-label="전장 모드 일러스트">
-              <h3 className="text-lg font-bold">전장 모드 일러스트</h3>
-              <p className="text-sm text-neutral-400">대전 선택 화면에서 빠른 대전 바로 아래에 표시되는 그림입니다. 등록하지 않으면 기존 챔피언 일러스트를 사용합니다. 변경 후 ‘홈 메뉴 저장’을 눌러 주세요.</p>
-              <label className="block">전장 그림 업로드 <input type="file" accept="image/png,image/webp" aria-label="전장 모드 그림 업로드" onChange={e=>{const file=e.target.files?.[0];if(file)void upload(file,"battlefield");e.target.value="";}}/></label>
-              <label className="block">전장 등록 이미지 <select aria-label="전장 등록 이미지" className="min-h-11 max-w-full border border-neutral-600 bg-black p-2" value={layout.battlefieldImageId??""} onChange={e=>setLayout(x=>({...x,battlefieldImageId:e.target.value||null}))}><option value="">자동 · 챔피언 일러스트</option>{images.map(item=><option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
-              {battlefieldImage&&<div className="relative overflow-hidden rounded-lg border border-amber-800"><img src={battlefieldImage.assetUrl} alt="전장 모드 일러스트 미리보기" className="h-36 w-full object-cover object-[center_25%]"/><span className="absolute inset-x-0 bottom-0 bg-black/75 p-3 font-bold text-amber-100">전장 모드</span></div>}
-            </section>
-            <AdminHomeBackground value={layout.background} onChange={background=>setLayout(x=>({...x,background}))}/>
-            <button
-              type="button"
-              disabled={!dirty}
-              className="min-h-11 border border-amber-600 bg-amber-950 px-5 disabled:opacity-40"
-              onClick={() => void save()}
-            >
-              홈 메뉴 저장
-            </button>
-          </fieldset>
-        </>
-      )}
-      {!loading && !saved && (
-        <button
-          type="button"
-          className="min-h-11 border px-3"
-          onClick={() => setReload((x) => x + 1)}
-        >
-          설정 다시 불러오기
-        </button>
-      )}
+    <section className="ak-page" aria-label="홈 메뉴 이미지 관리">
+      {error && <Notice tone="error">{error}</Notice>}
+      {message && <Notice tone="ok">{message}</Notice>}
       {busy && (
-        <div role="status">
-          처리 중…{" "}
-          <button
-            type="button"
-            className="min-h-11 border px-3"
-            onClick={() => {
-              request.current?.abort();
-              setMessage(
-                "응답 대기를 취소했습니다. 저장 요청은 반영됐을 수 있으니 다시 불러와 확인하세요.",
-              );
-            }}
-          >
-            응답 대기 취소
-          </button>
+        <div role="status" className="ak-row-actions">
+          처리 중…
+          <Button onClick={() => { request.current?.abort(); setMessage("기다리기를 멈췄어요. 저장은 됐을 수 있으니 다시 불러와 확인해 주세요."); }}>그만 기다리기</Button>
         </div>
       )}
-      {message && (
-        <p role="status" className="text-amber-200">
-          {message}
-        </p>
-      )}
-      {error && (
-        <p role="alert" className="text-red-200">
-          {error}
-        </p>
+      {!loading && !saved && <Button onClick={() => setReload((x) => x + 1)}>설정 다시 불러오기</Button>}
+      {loading ? <p role="status">불러오는 중…</p> : (
+        <fieldset disabled={busy || !saved} className="ak-page">
+          <legend className="sr-only">등록과 배치</legend>
+          <Panel title="'대전 모드' 버튼 그림" hint="버튼 오른쪽에 들어갈 캐릭터 그림이에요. 배경이 투명한 PNG·WebP가 좋아요. 제목과 테두리는 넣지 마세요.">
+            <Grid>
+              <Field label="쓸 그림">
+                <select aria-label="홈 메뉴 등록 이미지" value={layout.imageId ?? ""} onChange={(e) => setLayout((x) => ({ ...x, imageId: e.target.value || null }))}>
+                  <option value="">그림 없이 글자만</option>
+                  {images.map((i) => <option key={i.id} value={i.id}>{i.name}</option>)}
+                </select>
+              </Field>
+              <Field label="새 그림"><label className="ak-image-pick">그림 올리기<input type="file" accept="image/png,image/webp,.png,.webp" aria-label="홈 메뉴 그림 업로드" onChange={(e) => { const f = e.target.files?.[0]; if (f) void upload(f); e.target.value = ""; }} /></label></Field>
+            </Grid>
+            {image && <>
+              {deviceTabs}
+              <div className="ak-home-preview"><div style={{ width: device === "mobile" ? 366 : 700 }}>
+                <BattleModeButton artwork={{ ...layout, imageUrl: image?.assetUrl ?? null }} onClick={() => setMessage("미리보기예요. 게임에서는 대전 모드 고르는 창이 열려요.")} previewDevice={device} />
+              </div></div>
+              <Grid cols={3}>
+                {([["scale", "크기", 0.25, 3, 0.05], ["x", "좌우", 0, 100, 1], ["y", "위아래", 0, 100, 1]] as const).map(([key, label, min, max, step]) => (
+                  <Field key={key} label={`${label} ${layout[device][key]}`}><input type="range" aria-label={label} value={layout[device][key]} min={min} max={max} step={step} onChange={(e) => patch({ [key]: Number(e.target.value) })} /></Field>
+                ))}
+              </Grid>
+              <div className="ak-row-actions">
+                <Toggle label="좌우 뒤집기" checked={layout[device].flip} onChange={(flip) => patch({ flip })} />
+                <select aria-label="메뉴 그림 맞춤" value={layout[device].fit} onChange={(e) => patch({ fit: e.target.value as HomeArtPlacement["fit"] })}><option value="contain">그림 전체 보기</option><option value="cover">여백 없이 채우기</option></select>
+                <Button onClick={() => patch(defaultHomeMenuLayout()[device])}>처음 위치로</Button>
+                <Button kind="danger" disabled={saved?.imageId === image.id || saved?.battlefieldImageId === image.id} onClick={() => setDeleting(image.id)}>이 그림 지우기</Button>
+              </div>
+              {(saved?.imageId === image.id || saved?.battlefieldImageId === image.id) && <p className="ak-hint" style={{ margin: 0 }}>지금 쓰고 있는 그림은 지울 수 없어요. 다른 그림으로 바꾸고 저장한 뒤 지워 주세요.</p>}
+            </>}
+            {deleting && <Notice tone="warn">'{images.find((i) => i.id === deleting)?.name}' 그림을 지울까요? <span className="ak-row-actions" style={{ marginTop: 8 }}><Button kind="danger" onClick={() => void remove(deleting)}>지우기</Button><Button onClick={() => setDeleting(null)}>취소</Button></span></Notice>}
+          </Panel>
+
+          <Panel title="'전장 모드' 그림" hint="대전 고르는 화면에서 빠른 대전 바로 아래에 나와요. 안 고르면 챔피언 그림을 저절로 써요.">
+            <Grid>
+              <Field label="쓸 그림"><select aria-label="전장 등록 이미지" value={layout.battlefieldImageId ?? ""} onChange={(e) => setLayout((x) => ({ ...x, battlefieldImageId: e.target.value || null }))}><option value="">자동 (챔피언 그림)</option>{images.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select></Field>
+              <Field label="새 그림"><label className="ak-image-pick">그림 올리기<input type="file" accept="image/png,image/webp" aria-label="전장 모드 그림 업로드" onChange={(e) => { const file = e.target.files?.[0]; if (file) void upload(file, "battlefield"); e.target.value = ""; }} /></label></Field>
+            </Grid>
+            {battlefieldImage && <div className="ak-battlefield-preview"><img src={battlefieldImage.assetUrl} alt="전장 모드 그림 미리보기" /><span>전장 모드</span></div>}
+          </Panel>
+
+          <Panel title="홈 화면 배경 위치" hint="배경 그림 자체는 '게임 배경 그림' 칸에서 바꿔요.">
+            <AdminHomeBackground value={layout.background} onChange={(background) => setLayout((x) => ({ ...x, background }))} />
+          </Panel>
+          {dirty && <div className="kcb-float"><b>저장을 눌러야 홈 화면에 나와요</b><Button kind="primary" onClick={() => void save()}>홈 메뉴 저장</Button></div>}
+        </fieldset>
       )}
     </section>
   );

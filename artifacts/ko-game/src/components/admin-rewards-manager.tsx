@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { TutorialRewardsAdmin } from "./tutorial/tutorial-rewards-admin";
+import { TutorialRewardsAdmin } from "./admin-tutorial-rewards";
 import { Button, errorText, Field, Grid, Notice, NumberInput, Panel, SaveLine, Toggle, useAutosave } from "./admin-kit";
 import {
   fetchRewardAdminData, fetchRewardCatalogs, saveMatchRewardSettings, updateAttendanceReward, upsertAttendanceReward,
@@ -96,7 +96,7 @@ export function AdminRewardsManager({ onUnauthorized }: { onUnauthorized: () => 
           {!days.length && <p className="ak-hint">아직 출석 보상이 없어요. "+ 하루 추가"를 눌러 보세요.</p>}
         </div>
         {day && (
-          <div className="ak-panel" style={{ background: "#0f1216" }}>
+          <div className="ak-panel" style={{ background: "#161514" }}>
             <header style={{ display: "flex", justifyContent: "space-between", marginBottom: 10 }}><h3 style={{ margin: 0 }}>{day.dayIndex}일차</h3><SaveLine state={daySave.state} idle="" /></header>
             <div className="ak-panel-body">
               <Toggle checked={day.enabled} onChange={(enabled) => setDay({ enabled })} label={day.enabled ? "이 날 보상 줌" : "이 날 보상 꺼짐"} />

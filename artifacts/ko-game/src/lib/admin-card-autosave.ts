@@ -19,7 +19,7 @@ export function prepareAdminCardTextSave<T extends PublishedCardRecord>(before:T
 }
 
 type Store=Pick<Storage,'getItem'|'setItem'|'removeItem'>;
-const fields=['name','text','lore','cardType','rarity','cost','attack','health','keywords','tags','isToken','isChampionToken','effectConfig','attackWeapon'] as const;
+const fields=['name','text','lore','cardType','rarity','cost','attack','health','keywords','tags','isToken','isChampionToken','effectConfig','attackWeapon','summonLine','retireLine','destroyLine','isStarterGrant','imageDisplayMode','imageScale','imagePositionX','imagePositionY'] as const;
 type Input={id:string;version:number;[key:string]:unknown};
 export type LocalCardDraft={cardId:string;baseVersion:number;editId:string;values:Record<string,unknown>};
 const key=(id:string)=>'ko-admin-card-draft-v1:'+id;

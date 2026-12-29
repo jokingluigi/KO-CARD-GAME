@@ -2,6 +2,7 @@ import { db } from "@workspace/db";
 import { sql } from "drizzle-orm";
 import { queryRows } from "../lib/usage-statistics-store";
 import { Router, type IRouter } from "express";
+import { readAdminOverview } from "../lib/admin-overview";
 import { getAuthenticatedUser } from "../lib/auth";
 import {
   readUsageStatistics,
@@ -22,6 +23,14 @@ router.use(async (request, response, next) => {
     }
     response.setHeader("Cache-Control", "no-store");
     next();
+  } catch (error) {
+    next(error);
+  }
+});
+// 관리 홈의 오늘 숫자 (읽기 전용)
+router.get("/overview", async (_request, response, next) => {
+  try {
+    response.json(await readAdminOverview((query) => queryRows(db, query)));
   } catch (error) {
     next(error);
   }

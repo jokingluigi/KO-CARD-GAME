@@ -1,4 +1,9 @@
 import {compareCreation} from '../lib/admin-creation-sort';
+import { rememberOpened } from "../lib/admin-items";
+import { AdminAudioField } from "./admin-audio-field";
+import { MusicTrackEditor } from "./music-track-editor";
+import { ImageDisplaySlider } from "./image-display-slider";
+import { DEFAULT_IMAGE_DISPLAY_SETTINGS, type ImageDisplaySettings } from "../game/cards/types";
 import {NEW_CHAMPION_PORTRAIT_DISPLAY} from '../lib/champion-portrait-display';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { CHAMPION_USAGE_LABELS, CHAMPION_USAGE_TYPES, championUsageType, type ChampionUsageType } from "@workspace/game-engine";
@@ -12,8 +17,8 @@ import { checkCardText } from "@/lib/card-text-spelling";
 import { autoFixedText, SpellingHelper, useSpellingAuto } from "./spelling-helper";
 import { AdminEmbedContext, useEmbeddedEditor } from "./admin-editor-sections";
 import {
-  adminFetch, Button, Chip, EditorPane, errorText, Field, Grid, ImagePick, ListPane, ListRow, Notice, NumberInput, Panel,
-  EditorSectionTabs, SaveLine, Split, STATUS_KO, statusTone, Tabs, uploadAdminImage, useAdminSaveGuards, useMobileEditing, type SaveState,
+  adminFetch, Chip, errorText, Field, Grid, ImagePick, ListPane, ListRow, matchesSearch, MoreMenu, NumberInput,
+  SaveLine, SectionJump, Split, STATUS_KO, statusTone, Toggle, uploadAdminImage, useAdminSaveGuards, useMobileEditing, type SaveState,
 } from "./admin-kit";
 
 type Champion = PublishedChampionRecord & { [key: string]: unknown; status: "DRAFT" | "PUBLISHED" | "DISABLED"; version: number; updatedAt?: string };
@@ -26,11 +31,11 @@ function behaviour(c: Champion) {
 const TEXT_FIELDS = ["name", "abilityText", "questText", "upgradedAbilityText", "gameStartAbilityText"] as const;
 
 /** 챔피언 편집 — 카드 편집처럼 고치면 바로 저장돼요. 글을 바꿔 능력이 달라지면 먼저 물어봐요. */
-/** Sections of the full champion editor, shown as tabs next to "기본". */
-const CHAMPION_SECTIONS = ["고유 · 시작 능력", "피니셔 준비", "피니셔 연결", "대사", "등장 음악", "이미지"] as const;
-/** Opens the battle sprite / finisher presentation editor for this champion. */
-const PRESENTATION_TAB = "연출 · 스프라이트";
 const DIALOGUE_TAB = "대사";
+/** 피니셔 조건·연결 카드는 복잡해서 자세한 편집기로 고친다(저장 단추). */
+const FINISHER_TABS = [["피니셔 준비", "준비 조건"], ["피니셔 연결", "완료하면 받을 피니셔"]] as const;
+const PRESENTATION_TAB = "연출 · 스프라이트";
+const JUMPS = [["base", "기본"], ["ability", "능력"], ["quest", "피니셔 준비"], ["music", "음악"], ["art", "초상화"]] as const;
 
 export function AdminChampionStudio({ onUnauthorized, advancedEditor, presentationEditor, onTestGame }: { onUnauthorized: () => void; /** The full editor, opened on this same screen. */ advancedEditor: (props: { id: string; onDone: (id?: string) => void }) => ReactNode; /** Sprites, entrance pose and finisher presentation for one champion. */ presentationEditor?: (props: { championId: string; onClose: () => void }) => ReactNode; onTestGame: (id: string) => void }) {
   const embedded = useEmbeddedEditor([PRESENTATION_TAB, DIALOGUE_TAB]);
@@ -42,13 +47,14 @@ export function AdminChampionStudio({ onUnauthorized, advancedEditor, presentati
   const [decision, setDecision] = useState(false);
   const [draftHidden, setDraftHidden] = useState<string[] | null>(null);
   const [q, setQ] = useState("");
+  const [statusFilter, setStatusFilter] = useState<"ALL" | Champion["status"]>("ALL");
   const [sort,setSort]=useState<"default"|"created"|"oldest">("default");
   const [uploading, setUploading] = useState(false);
   const saved = useRef<Champion | null>(null);
   const timer = useRef<number | null>(null);
   const saving = useRef<Promise<boolean> | null>(null);
   const sectionRequest = useRef(0);
-  const mobile = useMobileEditing();
+  const mobile = useMobileEditing("champion", () => { flushNowRef.current(); if (embedded.section) void embedded.go(null); });
   const [spellAuto, setSpellAuto] = useSpellingAuto();
   const [spellUndo, setSpellUndo] = useState<{ field: string; label: string; onUndo: () => void } | null>(null);
   const spellNames = useMemo(() => (list ?? []).map((c) => c.name), [list]);
@@ -97,13 +103,14 @@ export function AdminChampionStudio({ onUnauthorized, advancedEditor, presentati
       const params = new URLSearchParams(window.location.search);
       const wanted = params.get("champion");
       const c = wanted ? all.find((x) => x.id === wanted) : undefined;
-      if (c) { select(c); if(params.get("section")==="dialogue")void embedded.go(DIALOGUE_TAB); history.replaceState(history.state, "", window.location.pathname); }
+      if (wanted || params.has("section")) history.replaceState(history.state, "", window.location.pathname);
+      if (c) { select(c, true); if(params.get("section")==="dialogue")void embedded.go(DIALOGUE_TAB); }
     });
     adminFetch<{ excludedChampionIds: string[] }>("/draft/champion-selection", { cache: "no-store" }).then((b) => setDraftHidden(b.excludedChampionIds)).catch(() => setDraftHidden(null));
   }, []);
 
   function flush() { if (timer.current) { window.clearTimeout(timer.current); timer.current = null; } }
-  function select(c: Champion) { flushNow(); saving.current = null; sectionRequest.current++; setSelectedId(c.id); setDraft(c); saved.current = c; setDecision(false); setSave({ kind: "idle" }); mobile.open(); autoFixOnOpen.current = c.id; }
+  function select(c: Champion, fromLink = false) { flushNow(); saving.current = null; sectionRequest.current++; setSelectedId(c.id); setDraft(c); saved.current = c; setDecision(false); setSave({ kind: "idle" }); mobile.open(c.id, fromLink); rememberOpened('champion', c.id); autoFixOnOpen.current = c.id; }
   /** 챔피언을 열면(자동 고치기 켜짐) 저장된 능력·조건 글의 맞춤법을 고친다. 능력이 달라지면 평소처럼 확인을 묻는다. */
   const autoFixOnOpen = useRef<string | null>(null);
 
@@ -142,6 +149,7 @@ export function AdminChampionStudio({ onUnauthorized, advancedEditor, presentati
     await embedded.go(label);
   }
   const flushNowRef = useRef(flushNow); flushNowRef.current = flushNow;
+  const draftRef = useRef(draft); draftRef.current = draft;
   useEffect(() => () => flushNowRef.current(), []);
   useAdminSaveGuards(decision ? "check" : save.kind, () => { if (timer.current) flushNow(); else if (save.kind === "error" && draft) check(draft); }, !!draft);
   function change(patch: Partial<Champion>, delay = 900) {
@@ -168,7 +176,7 @@ export function AdminChampionStudio({ onUnauthorized, advancedEditor, presentati
     try {
       const res = await adminFetch<{ champion: Champion }>("/champions", { method: "POST", headers: { "Idempotency-Key": crypto.randomUUID() }, json: { name: "새 챔피언", description: "", maxHealth: 20, abilityName: "고유 능력", abilityCost: 1, abilityText: "", abilityEffects: {}, hasQuest: false, imageDisplayMode: "cover", imageScale: 1, imagePositionX: 50, imagePositionY: 50, isCraftable: true, isStarterGrant: false } }, onUnauthorized);
       await load(); select(res.champion);
-      setSave({ kind: "saved", message: "새 챔피언을 비활성으로 만들었어요. 능력 효과는 위 '고유 · 시작 능력' 탭에서 정해요." });
+      setSave({ kind: "saved", message: "새 챔피언을 비활성으로 만들었어요. 이름부터 바꿔 주세요." });
     } catch (e) { setSave({ kind: "error", message: errorText(e, "챔피언을 만들지 못했어요.") }); }
   }
   async function duplicate() {
@@ -205,30 +213,62 @@ export function AdminChampionStudio({ onUnauthorized, advancedEditor, presentati
     finally { setUploading(false); }
   }
 
-  const shown = useMemo(() => (list ?? []).filter((c) => !q.trim() || c.name.includes(q.trim())).sort((a, b) => sort!=="default"?compareCreation(a,b,sort==="oldest"):(a.status === "PUBLISHED" ? 0 : 1) - (b.status === "PUBLISHED" ? 0 : 1) || a.name.localeCompare(b.name, "ko")), [list, q, sort]);
+  const shown = useMemo(() => (list ?? []).filter((c) => (statusFilter === "ALL" || c.status === statusFilter) && matchesSearch(q, c.name, c.abilityName)).sort((a, b) => sort!=="default"?compareCreation(a,b,sort==="oldest"):(a.status === "PUBLISHED" ? 0 : 1) - (b.status === "PUBLISHED" ? 0 : 1) || a.name.localeCompare(b.name, "ko")), [list, q, sort, statusFilter]);
+  const openRow = (c: Champion) => { if (c.id === selectedId && mobile.editing) return; if (advanced) void embedded.go(null, () => select(c)); else select(c); };
+  const openRowRef = useRef(openRow); openRowRef.current = openRow;
+  useEffect(() => {
+    const open = (e: Event) => { const { kind, id } = (e as CustomEvent<{ kind: string; id: string }>).detail; const c = kind === "champion" ? list?.find((x) => x.id === id) : undefined; if (c) openRowRef.current(c); };
+    window.addEventListener("ko-admin-open-item", open);
+    return () => window.removeEventListener("ko-admin-open-item", open);
+  }, [list]);
+  const place = shown.findIndex((c) => c.id === selectedId);
+  const step = (by: number) => { const c = shown[place + by]; if (c) openRow(c); };
   if (!list) return <p className="text-sm text-neutral-400">불러오는 중…</p>;
   const d = draft;
+
+  const lines = (d?.presentationLines ?? {}) as ChampionPresentationLines;
+  const adjust = (patch: Partial<ImageDisplaySettings>) => change(patch as Partial<Champion>, 600);
+  const finisher = FINISHER_TABS.some(([id]) => id === advanced);
+  const tabs: Array<[string | null, string]> = [[null, "기본 · 능력 · 음악 · 초상화"], [DIALOGUE_TAB, "대사"], [FINISHER_TABS[0][0], "피니셔 설정"], ...(presentationEditor ? [[PRESENTATION_TAB, "대전 그림 · 연출"] as [string, string]] : [])];
 
   return (
     <div className="ak-page">
       <Split editing={mobile.editing}
-        list={<ListPane actions={<button type="button" onClick={() => void create()}>+ 새 챔피언</button>} search={q} onSearch={setQ} count={`${list.length}명 · 공개 ${list.filter((c) => c.status === "PUBLISHED").length}명`}>
-          <label className="block p-2 text-sm">정렬<select aria-label="챔피언 정렬" value={sort} onChange={e=>setSort(e.target.value as typeof sort)} className="ml-2 min-h-11 max-w-full rounded border border-neutral-600 bg-black p-2"><option value="default">공개 · 이름 순</option><option value="created">최근 추가한 순</option><option value="oldest">먼저 추가한 순</option></select></label>
-          {shown.map((c) => <ListRow key={c.id} thumb={c.imageUrl} selected={c.id === selectedId} onClick={() => { if (c.id === selectedId) return; if (advanced) void embedded.go(null, () => select(c)); else select(c); }} title={c.name} sub={`체력 ${c.maxHealth} · ${c.abilityName}`} badge={STATUS_KO[c.status]} tone={statusTone(c.status)} />)}
+        list={<ListPane actions={<button type="button" onClick={() => void create()}>+ 새 챔피언</button>} search={q} onSearch={setQ} placeholder="이름이나 능력으로 찾기" count={`${shown.length}명 · 공개 ${list.filter((c) => c.status === "PUBLISHED").length}명`}
+          filters={<>{([["ALL", "전체"], ["PUBLISHED", "공개"], ["DRAFT", "미공개"], ["DISABLED", "비활성"]] as const).map(([id, label]) => <Chip key={id} on={statusFilter === id} onClick={() => setStatusFilter(id)}>{label}</Chip>)}
+            <select className="ak-sort" aria-label="챔피언 정렬" value={sort} onChange={e=>setSort(e.target.value as typeof sort)}><option value="default">공개 · 이름 순</option><option value="created">최근 추가한 순</option><option value="oldest">먼저 추가한 순</option></select></>}>
+          {shown.map((c) => <ListRow key={c.id} thumb={c.imageUrl} selected={c.id === selectedId} onClick={() => openRow(c)} title={c.name} sub={`체력 ${c.maxHealth} · ${c.abilityName}`} badge={STATUS_KO[c.status]} tone={statusTone(c.status)} />)}
         </ListPane>}
-        editor={<EditorPane onBack={() => { flushNow(); mobile.back(); }} status={<SaveLine state={save} />}
-          right={d && <div style={{ display: "flex", gap: 4 }}>{(["DRAFT", "PUBLISHED", "DISABLED"] as const).map((s) => <Chip key={s} on={d.status === s} onClick={() => void setStatus(s)}>{STATUS_KO[s]}</Chip>)}</div>}
-          empty='왼쪽에서 챔피언을 고르거나 "+ 새 챔피언"으로 만들어 보세요. 고친 내용은 바로 저장돼요.'>
-          {d && <EditorSectionTabs sections={presentationEditor ? [...CHAMPION_SECTIONS, PRESENTATION_TAB] : CHAMPION_SECTIONS} active={advanced} sectionHints={{[DIALOGUE_TAB]:"고치면 자동 저장"}} onOpen={(label) => { void openSection(label); }} />}
-          {d && advanced && <AdminEmbedContext.Provider value={embedded.embed}><div key={`${d.id}:${embedded.key}:${advanced === PRESENTATION_TAB ? "sprite" : advanced === DIALOGUE_TAB ? "dialogue" : "main"}`} className="ak-embedded-editor">
+        editor={<section className="ak-edit kst-edit">{d && <>
+          <header className="ak-head kst-head">
+            <button type="button" className="ak-back" onClick={() => { flushNow(); mobile.back(); }}>← 목록</button>
+            <div className="kst-step"><button type="button" className="ak-btn" aria-label="앞 챔피언" disabled={place < 1} onClick={() => step(-1)}>▲</button><button type="button" className="ak-btn" aria-label="다음 챔피언" disabled={place < 0 || place >= shown.length - 1} onClick={() => step(1)}>▼</button></div>
+            <div className="kst-title"><b>{d.name || "(이름 없음)"}</b><SaveLine state={save} /></div>
+            <div className="kst-status-switch" role="group" aria-label="챔피언 상태">{(["PUBLISHED", "DRAFT", "DISABLED"] as const).map((s) => <button key={s} type="button" data-status={s} aria-pressed={d.status === s} onClick={() => { if (d.status !== s) void setStatus(s); }}>{STATUS_KO[s]}</button>)}</div>
+            <button type="button" className="ak-btn kst-test" onClick={() => { flushNow(); onTestGame(d.id); }}>테스트</button>
+            <MoreMenu>
+              <button type="button" onClick={() => { flushNow(); onTestGame(d.id); }}>이 챔피언으로 테스트 게임</button>
+              <button type="button" onClick={() => void duplicate()}>복제하기</button>
+              {draftHidden !== null && <button type="button" onClick={() => void toggleDraft()}>{draftHidden.includes(d.id) ? "드래프트에 다시 보이기" : "드래프트에서 숨기기"}</button>}
+              <button type="button" className="is-danger" onClick={() => void remove()}>챔피언 지우기</button>
+            </MoreMenu>
+          </header>
+          <nav className="ak-section-tabs" aria-label="편집할 내용 고르기">{tabs.map(([id, label]) => { const on = id === advanced || (finisher && id === FINISHER_TABS[0][0]); return <button key={label} type="button" className="ak-section-tab" aria-current={on ? "page" : undefined} onClick={() => { if (!on) void openSection(id); }}><b>{label}</b></button>; })}</nav>
+          {finisher && <div className="kst-advanced-bar">{FINISHER_TABS.map(([id, label]) => <Chip key={id} on={advanced === id} onClick={() => { if (advanced !== id) void openSection(id); }}>{label}</Chip>)}<small>여기는 '저장'을 눌러야 반영돼요. 만들다 만 조건이 게임에 나가지 않게요.</small></div>}
+          {advanced && <AdminEmbedContext.Provider value={embedded.embed}><div key={`${d.id}:${embedded.key}:${advanced === PRESENTATION_TAB ? "sprite" : advanced === DIALOGUE_TAB ? "dialogue" : "main"}`} className="ak-embedded-editor">
             {advanced === DIALOGUE_TAB
               ? <ChampionDialogueEditor key={d.id} champion={{id:d.id,name:d.name,status:d.status}} champions={(list??[]).map(c=>({id:c.id,name:c.name,status:c.status}))} value={d} onChange={patch=>change(patch as Partial<Champion>)} onUnauthorized={onUnauthorized}/>
               : advanced === PRESENTATION_TAB
               ? presentationEditor?.({ championId: d.id, onClose: () => embedded.done(d.id, reloadSelect, true) })
               : advancedEditor({ id: d.id, onDone: (id) => embedded.done(id, reloadSelect) })}
           </div></AdminEmbedContext.Provider>}
-          {d && !advanced && <div className="ak-frame-layout">
-            <div className="ak-panel-body">
+          {!advanced && <div className="kst-body">
+            <div className="kst-preview">
+              {d.imageUrl ? <CardArtwork src={d.imageUrl} alt="" className="aspect-[3/4] w-full rounded-lg" imageDisplayMode={d.imageDisplayMode} imageScale={d.imageScale} imagePositionX={d.imagePositionX} imagePositionY={d.imagePositionY} /> : <div className="kst-noart">초상화 없음</div>}
+              <ImagePick label={d.imageUrl ? "초상화 바꾸기" : "초상화 올리기"} busy={uploading} onFile={(f) => void upload(f)} />
+            </div>
+            <div className="kst-fields">
+              <SectionJump items={JUMPS} prefix="kch-" />
               {decision && saved.current && (
                 <div className="kst-decision">
                   <b>이 글로 바꾸면 챔피언 능력이 달라져요</b>
@@ -237,10 +277,9 @@ export function AdminChampionStudio({ onUnauthorized, advancedEditor, presentati
                     <button type="button" onClick={() => { const back = { ...d }; TEXT_FIELDS.forEach((k) => { (back as Record<string, unknown>)[k] = saved.current![k]; }); setDraft(back); setDecision(false); setSave({ kind: "idle", message: "원래 글로 되돌렸어요" }); }}>원래 글로 되돌리기</button>
                     <button type="button" onClick={() => { setDecision(false); void persist(d, "능력도 새 글대로 바꿨어요"); }}>그래도 바꾸기</button>
                   </div>
-                  <p className="kst-note">능력 효과를 직접 고치려면 위 '고유 · 시작 능력' 탭에서 해요.</p>
                 </div>
               )}
-              <Panel>
+              <section className="ak-panel" id="kch-base">
                 <Grid>
                   <Field label="이름"><input value={d.name} onChange={(e) => change({ name: e.target.value })} /></Field>
                   <Field label="최대 체력"><NumberInput value={d.maxHealth} min={1} max={99} onChange={(maxHealth) => change({ maxHealth }, 500)} /></Field>
@@ -261,47 +300,58 @@ export function AdminChampionStudio({ onUnauthorized, advancedEditor, presentati
                 <Field label="소개 글"><textarea rows={2} value={d.description} onChange={(e) => { setSpellUndo(null); change({ description: e.target.value }); }}
                   onBlur={() => { if (!spellAuto) return; const before = d.description ?? ""; const fixed = autoFixedText(before, spellNames, "prose"); if (fixed === null) return; change({ description: fixed }, 300); setSpellUndo({ field: "description", label: "소개 글 맞춤법을 자동으로 고쳤어요.", onUndo: () => { setSpellUndo(null); change({ description: before }, 300); } }); }} /></Field>
                 {(checkCardText(d.description ?? "", spellNames, "prose").length > 0 || spellUndo?.field === "description") && <SpellingHelper kind="prose" title="소개 글 맞춤법" text={d.description ?? ""} names={spellNames} onApply={(description) => { setSpellUndo(null); change({ description }, 300); }} undo={spellUndo?.field === "description" ? spellUndo : null} />}
-              </Panel>
-              <Panel title="고유 능력">
+                {championUsageType(d) === "STANDARD" && <div className="kst-toggles">
+                  <Toggle label="프리즘으로 만들 수 있어요" checked={Boolean(d.isCraftable)} onChange={(isCraftable) => change({ isCraftable } as Partial<Champion>, 0)} />
+                  <Toggle label="새 계정에 기본으로 주기" checked={Boolean(d.isStarterGrant)} onChange={(isStarterGrant) => change({ isStarterGrant } as Partial<Champion>, 0)} />
+                </div>}
+              </section>
+              <section className="ak-panel" id="kch-ability">
+                <h3>고유 능력</h3>
                 <Grid>
                   <Field label="능력 이름"><input value={d.abilityName} onChange={(e) => change({ abilityName: e.target.value })} /></Field>
                   <Field label="비용 (골드)"><NumberInput value={d.abilityCost} min={0} max={20} onChange={(abilityCost) => change({ abilityCost }, 500)} /></Field>
                 </Grid>
                 {TextBox({ field: "abilityText", label: "능력 글" })}
-              </Panel>
-              {(d.gameStartAbilityName || d.gameStartAbilityText) && <Panel title="게임 시작 능력">
-                <Field label="이름"><input value={d.gameStartAbilityName ?? ""} onChange={(e) => change({ gameStartAbilityName: e.target.value })} /></Field>
-                {TextBox({ field: "gameStartAbilityText", label: "글", rows: 2 })}
-              </Panel>}
-              {d.hasQuest && <Panel title="퀘스트 (피니셔 준비)" hint="조건·보상 효과는 위 '피니셔 준비' 탭에서 정해요.">
-                <Field label="퀘스트 이름"><input value={d.questName ?? ""} onChange={(e) => change({ questName: e.target.value })} /></Field>
-                {TextBox({ field: "questText", label: "퀘스트 글", rows: 2 })}
-                {TextBox({ field: "questRewardText", label: "보상 글", rows: 2 })}
-              </Panel>}
-              {d.upgradedAbilityName !== null && d.upgradedAbilityName !== undefined && <Panel title="강화된 능력 (퀘스트 완료 후)">
-                <Grid>
-                  <Field label="이름"><input value={d.upgradedAbilityName ?? ""} onChange={(e) => change({ upgradedAbilityName: e.target.value })} /></Field>
-                  <Field label="비용 (골드)"><NumberInput value={d.upgradedAbilityCost ?? d.abilityCost} min={0} max={20} onChange={(upgradedAbilityCost) => change({ upgradedAbilityCost }, 500)} /></Field>
-                </Grid>
-                {TextBox({ field: "upgradedAbilityText", label: "글", rows: 2 })}
-              </Panel>}
-              <Panel title="챔피언 대사" hint="시작·교대·감정표현·승패·상대별 대사는 대사 탭에서 한 번에 관리합니다.">
-                <Button onClick={()=>void openSection(DIALOGUE_TAB)}>대사 관리 열기</Button>
-              </Panel>
-            </div>
-            <div className="ak-frame-preview" style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-              {d.imageUrl ? <CardArtwork src={d.imageUrl} alt="" className="aspect-[3/4] w-full rounded-lg" imageDisplayMode={d.imageDisplayMode} imageScale={d.imageScale} imagePositionX={d.imagePositionX} imagePositionY={d.imagePositionY} /> : <div className="ak-empty" style={{ padding: 30, border: "1px dashed #333944", borderRadius: 8 }}>초상화 없음</div>}
-              <ImagePick label="초상화 바꾸기" busy={uploading} onFile={(f) => void upload(f)} />
-              <p className="text-xs text-neutral-400">새 초상화는 전체 보기·100%·가운데로 시작해요. 이미지 탭에서 직접 조절할 수 있어요.</p>
-              <div className="kst-tools">
-                <button type="button" onClick={() => { flushNow(); onTestGame(d.id); }}>테스트 게임</button>
-                <button type="button" onClick={() => void duplicate()}>복제</button>
-                {draftHidden !== null && <button type="button" aria-pressed={draftHidden.includes(d.id)} onClick={() => void toggleDraft()}>{draftHidden.includes(d.id) ? "드래프트에 다시 보이기" : "드래프트에서 숨기기"}</button>}
-                <button type="button" className="is-danger" onClick={() => void remove()}>지우기</button>
-              </div>
+                <h3>게임 시작 능력</h3>
+                <p className="kst-note">첫 손패를 나누기 전에 한 번 저절로 나오는 능력이에요. 없으면 비워 두세요.</p>
+                {(d.gameStartAbilityName || d.gameStartAbilityText) && <Field label="이름"><input value={d.gameStartAbilityName ?? ""} onChange={(e) => change({ gameStartAbilityName: e.target.value })} /></Field>}
+                {TextBox({ field: "gameStartAbilityText", label: "시작 능력 글", rows: 2 })}
+              </section>
+              <section className="ak-panel" id="kch-quest">
+                <h3>피니셔 준비 (퀘스트)</h3>
+                {d.hasQuest ? <>
+                  <Field label="이름"><input value={d.questName ?? ""} onChange={(e) => change({ questName: e.target.value })} /></Field>
+                  {TextBox({ field: "questText", label: "준비 조건 글", rows: 2 })}
+                  {TextBox({ field: "questRewardText", label: "완료하면 받는 것 글", rows: 2 })}
+                </> : <p className="kst-note">이 챔피언은 피니셔 준비가 없어요.</p>}
+                <button type="button" className="kst-link" onClick={() => void openSection(FINISHER_TABS[0][0])}>준비 조건과 피니셔 연결 고치기 →</button>
+              </section>
+              <section className="ak-panel" id="kch-music">
+                <h3>음악</h3>
+                <MusicTrackEditor label="등장 음악 — 경기 중 이 챔피언으로 바뀔 때" value={lines.ENTRANCE_MUSIC as never} onUploadingChange={setUploading}
+                  onChange={(track) => { const next = { ...((draftRef.current?.presentationLines ?? {}) as Record<string, unknown>) }; if (track) next.ENTRANCE_MUSIC = track; else delete next.ENTRANCE_MUSIC; change({ presentationLines: next } as unknown as Partial<Champion>, 500); }} />
+                {d.hasQuest && <AdminAudioField title="피니셔 준비를 마쳤을 때 음악" autoSave
+                  value={{ assetId: d.questCompleteAudioAssetId ?? null, url: d.questCompleteAudioUrl ?? null, volume: Number(d.questCompleteAudioVolume ?? 100), enabled: Boolean(d.questCompleteAudioEnabled), uploadToken: null, fileName: null }}
+                  onChange={(v) => change({ questCompleteAudioAssetId: v.assetId, questCompleteAudioUrl: v.url, questCompleteAudioVolume: v.volume, questCompleteAudioEnabled: v.enabled, ...(v.uploadToken ? { questCompleteAudioUploadToken: v.uploadToken } : {}) } as Partial<Champion>, v.assetId !== d.questCompleteAudioAssetId ? 0 : 600)}
+                  onError={(message) => { if (message) setSave({ kind: "error", message: `음악 저장 실패: ${message}` }); }} onMessage={() => {}} />}
+              </section>
+              <section className="ak-panel" id="kch-art">
+                <h3>초상화 맞추기</h3>
+                {!d.imageUrl ? <p className="kst-note">아직 초상화가 없어요.</p> : <div className="kst-art">
+                  <CardArtwork src={d.imageUrl} alt="" className="kst-art-card aspect-[3/4] rounded-lg" imageDisplayMode={d.imageDisplayMode} imageScale={d.imageScale} imagePositionX={d.imagePositionX} imagePositionY={d.imagePositionY} interactive onPositionChange={(position) => adjust(position)} />
+                  <div className="kst-art-controls">
+                    <div className="kst-chips">{([["COVER", "꽉 채우기"], ["CONTAIN", "전체 보기"], ["CUSTOM", "직접 맞추기"]] as const).map(([mode, label]) => <button key={mode} type="button" aria-pressed={String(d.imageDisplayMode).toUpperCase() === mode} onClick={() => adjust(mode === "CONTAIN" ? { imageDisplayMode: mode, imageScale: 1, imagePositionX: 50, imagePositionY: 50 } : { imageDisplayMode: mode })}>{label}</button>)}</div>
+                    <ImageDisplaySlider label="크기" value={Number(d.imageScale ?? 1)} min={0.5} max={2} step={0.01} displayValue={`${Math.round(Number(d.imageScale ?? 1) * 100)}%`} onChange={(imageScale) => adjust({ imageScale })} testId="input-champion-image-scale" />
+                    <ImageDisplaySlider label="좌우" value={Number(d.imagePositionX ?? 50)} min={0} max={100} step={0.1} displayValue={`${Math.round(Number(d.imagePositionX ?? 50))}`} onChange={(imagePositionX) => adjust({ imagePositionX })} testId="input-champion-image-position-x" />
+                    <ImageDisplaySlider label="위아래" value={Number(d.imagePositionY ?? 50)} min={0} max={100} step={0.1} displayValue={`${Math.round(Number(d.imagePositionY ?? 50))}`} onChange={(imagePositionY) => adjust({ imagePositionY })} testId="input-champion-image-position-y" />
+                    <div className="kst-chips"><button type="button" onClick={() => adjust({ ...DEFAULT_IMAGE_DISPLAY_SETTINGS })}>처음 크기로</button></div>
+                    <small>그림을 손가락이나 마우스로 끌어서 옮길 수도 있어요. 게임을 시작할 때부터 쓰는 그림이에요.</small>
+                  </div>
+                </div>}
+              </section>
             </div>
           </div>}
-        </EditorPane>}
+        </>}</section>}
       />
     </div>
   );
