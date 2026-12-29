@@ -121,6 +121,9 @@ def finish(root, slug, files, marks, page, extra):
 def main(spec_path, choice=None):
     spec = json.load(open(spec_path)); slug = os.path.splitext(os.path.basename(spec_path))[0]
     root = f'/content/ko/{slug}'; os.makedirs(root + '/raw', exist_ok=True); setup()
+    # 2026-12-30 대표님: 대사를 보고 말투부터 정한다. 상황·말투를 적지 않은 대사는 만들지 않는다.
+    bare = [l['slot'] for l in spec['lines'] if not (l.get('situation') and l.get('tone') and l.get('cue'))]
+    if bare: raise SystemExit('상황(situation)·말투(tone)·지문(cue)이 없는 대사: ' + ', '.join(bare))
     low, high = spec['pitch']; audition = spec['audition']; line = audition['line']; said = lambda l: l.get('say', l['line'])
     kinds, cues = spec['direction'], audition['cues']; base = spec.get('base', {'seeds': {}, 'line': ''})
     # 후보 이름표: '801' = 새 목소리(seed 801), '719a2' = 전에 들려준 목소리 719 에게 2번 연기를 시킨 것

@@ -26,75 +26,106 @@
   {
    "slot": "introLineOne",
    "line": "전 여기 있으면 안될거 같은데요!?!?",
-   "say": "전 여기 있으면 안 될 거 같은데요?!",
-   "cue": "flustered, voice rising, talking fast"
+   "say": "전 여기 있으면 안 될 거 같은데요?!?!",
+   "cue": "flustered and panicky, talking too fast, voice jumping up at the end",
+   "situation": "엉뚱한 싸움판에 끌려온 걸 막 깨달음",
+   "tone": "허둥지둥, 말이 빨라지고 끝이 확 올라간다"
   },
   {
    "slot": "introLineTwo",
    "line": "살려주세요! 전 여기가 어딘지도 모른다고요!",
-   "cue": "panicking, crying out, talking very fast"
+   "cue": "cries out for help, then blurts out the rest in a panicked, almost sobbing rush",
+   "situation": "도망칠 곳이 없어 아무나 붙잡고 애원",
+   "tone": "첫마디는 왈칵 외치고, 뒤는 울먹이며 쏟아 낸다",
+   "say": "살려주세요!! 전 여기가 어딘지도 모른다고요!"
   },
   {
    "slot": "ABILITY",
    "line": "아무거나 나와라!",
-   "cue": "eyes shut tight, desperate shout"
+   "cue": "eyes squeezed shut, reckless desperate shout, half scared half defiant",
+   "situation": "뭐가 나올지 모르는 걸 될 대로 되라며 던짐",
+   "tone": "눈 질끈 감고 지르는 외침, 겁 반 오기 반",
+   "say": "아무거나 나와라아!"
   },
   {
    "slot": "SWAP_IN",
    "line": "네?! 갑자기?!",
-   "cue": "startled, high-pitched, fast"
+   "cue": "voice cracks in shock, then indignant disbelief",
+   "situation": "쉬고 있다가 갑자기 등 떠밀려 나옴",
+   "tone": "\"네?!\"는 뒤집어진 소리, \"갑자기?!\"는 억울하게",
+   "say": "네?! 갑자기?!"
   },
   {
    "slot": "HELLO",
    "line": "안녕하세요...? 저 좀 내버려 두실래요....?",
-   "say": "안녕하세요...? 저 좀 내버려 두실래요...?",
-   "cue": "timid, hesitant, small careful voice"
+   "say": "안녕하세요...? 저 좀... 내버려 두실래요...?",
+   "cue": "tiny timid voice, hesitating, trailing off awkwardly",
+   "situation": "눈도 못 마주치고 하는 인사",
+   "tone": "작고 조심스럽게, 말끝을 흐린다"
   },
   {
    "slot": "THANKS",
    "line": "진짜 진짜 고마워요! 진짜로!!!",
-   "say": "진짜 진짜 고마워요! 진짜로!",
-   "cue": "overwhelmed with relief, almost in tears"
+   "say": "진짜 진짜 고마워요! 진짜로!!",
+   "cue": "overwhelmed with relief, getting louder, close to happy tears",
+   "situation": "목숨을 건진 듯한 고마움",
+   "tone": "벅차서 점점 커지고 울먹인다"
   },
   {
    "slot": "WELL_PLAYED",
    "line": "대단해요! 진짜로! 이제 저 좀 보내주실래요....?",
-   "say": "대단해요! 진짜로! 이제 저 좀 보내주실래요...?",
-   "cue": "forced cheerful praise, then meek pleading"
+   "say": "대단해요! 진짜로! 이제 저 좀... 보내주실래요...?",
+   "cue": "overly enthusiastic flattery, then suddenly small, sheepish pleading",
+   "situation": "비위 맞추고 빨리 빠져나가려는 속셈",
+   "tone": "앞은 과하게 띄워 주다가 뒤는 슬쩍 눈치 보며 부탁"
   },
   {
    "slot": "SORRY",
    "line": "내가 지금 뭐하는거지?! 미안해요!",
-   "say": "내가 지금 뭐 하는 거지?! 미안해요!",
-   "cue": "horrified at herself, flustered"
+   "say": "내가 지금 뭐 하는 거지?! 미, 미안해요!",
+   "cue": "horrified realization to herself, then a frantic hurried apology",
+   "situation": "자기가 저지른 걸 뒤늦게 깨달음",
+   "tone": "혼잣말로 기겁했다가 다급하게 사과"
   },
   {
    "slot": "OOPS",
    "line": "끄아아악!",
-   "cue": "comedic terrified scream"
+   "cue": "comedic over-the-top scream of terror, voice cracking",
+   "situation": "놀라 자빠지는 비명",
+   "tone": "만화처럼 과장된 비명, 끝이 뒤집힌다",
+   "say": "끄아아악!"
   },
   {
    "slot": "THREATEN",
    "line": "계속 이러시면 제가 뭘 꺼낼지 감도 안올거에요........",
-   "say": "계속 이러시면, 제가 뭘 꺼낼지 감도 안 올 거예요...",
-   "cue": "trying to sound threatening but trembling"
+   "say": "계속 이러시면... 제가 뭘 꺼낼지, 감도 안 올 거예요...",
+   "cue": "trying to sound menacing with a low voice, but trembling and losing confidence",
+   "situation": "겁먹었는데 센 척",
+   "tone": "목소리를 깔아 보지만 떨리고, 끝에서 자신이 없어진다"
   },
   {
    "slot": "VICTORY",
    "line": "어떻게 이긴거야?!",
    "say": "어떻게 이긴 거야?!",
-   "cue": "utter disbelief, voice cracking upward"
+   "cue": "stunned disbelief, voice shooting up in a squeak",
+   "situation": "이긴 게 믿기지 않음",
+   "tone": "얼떨떨하다가 뒤집어지는 소리"
   },
   {
    "slot": "card-summonLine",
    "line": "젠장 어떻게든 되라~~~~",
-   "say": "젠장, 어떻게든 되라아!",
-   "cue": "reckless desperate shout, close to tears"
+   "say": "젠장, 어떻게든 되라아아!",
+   "cue": "gritting her teeth, then a reckless wild yell",
+   "situation": "될 대로 되라 돌진",
+   "tone": "이를 악물었다가 냅다 지른다"
   },
   {
    "slot": "card-retireLine",
    "line": "따흐앙!",
-   "cue": "bursts into comedic tears"
+   "cue": "gasps, then bursts into loud comedic crying",
+   "situation": "한 방에 나가떨어져 울음",
+   "tone": "숨을 들이켰다가 아이처럼 와앙",
+   "say": "따흐앙!"
   }
  ],
  "base": {
