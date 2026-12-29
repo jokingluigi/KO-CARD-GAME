@@ -11,6 +11,8 @@ export type DetectedFrameWindows = {
   attack?: { centerX: number; centerY: number; size: number };
   health?: { centerX: number; centerY: number; size: number };
   opaqueArtWindow?: FrameRegion;
+  /** 투명·불투명 여부와 관계없는 실제 그림 창. 화면에서 키운 그림의 넘침을 막는다. */
+  artWindow?: FrameRegion;
   /** 테두리 바깥이 불투명한 검은 바탕인 틀: 테두리 선이 시작하는 자리(%, 가장자리에서 안쪽으로). 장식은 제외한 선 위치 */
   opaqueOuter?: FrameRegion;
 };
@@ -173,6 +175,7 @@ export function detectFrameWindows(
     ...(attack ? { attack: point(attack) } : {}),
     ...(health ? { health: point(health) } : {}),
     ...(art && art.opaque > 0.8 ? { opaqueArtWindow: inset(art, 0.5) } : {}),
+    ...(art ? { artWindow: inset(art, 0.2) } : {}),
     ...(outer ? { opaqueOuter: outer } : {}),
   };
 }

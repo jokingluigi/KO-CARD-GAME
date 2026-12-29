@@ -1,4 +1,3 @@
-import { resolveCardArt, useArtBounds } from "../lib/card-art-view";
 import {cardPlayConditionFromText} from '@workspace/game-engine/card-play-condition';
 import {CardIntroduction} from "./card-introduction";
 import {saveAdminCardImage} from '@/lib/admin-card-image-save';
@@ -204,10 +203,9 @@ export function AdminCardManager({
   const [imageDisplaySettings, setImageDisplaySettings] = useState<ImageDisplaySettings>({
     ...DEFAULT_IMAGE_DISPLAY_SETTINGS,
   });
-  // 새 그림은 크기가 자동으로 맞춰진다. 막대를 움직이면 '지금 보이는 크기'에서 이어서 조절한다.
-  useArtBounds(localPreviewUrl ?? imageUrl);
-  const shownArt = resolveCardArt(localPreviewUrl ?? imageUrl, imageDisplaySettings);
-  const adjustArt = (patch: Partial<ImageDisplaySettings>) => setImageDisplaySettings((current) => ({ ...resolveCardArt(localPreviewUrl ?? imageUrl, current), ...patch }));
+  // 표시 전용 자동 구도를 편집 값에 섞지 않는다. 다른 글만 저장해도 구도가 바뀌는 것을 막는다.
+  const shownArt = imageDisplaySettings;
+  const adjustArt = (patch: Partial<ImageDisplaySettings>) => setImageDisplaySettings((current) => ({ ...current, ...patch }));
   const [isUploadingImage, setIsUploadingImage] = useState(false);
   const [entranceAudio, setEntranceAudio] = useState({
     assetId: null as string | null,
@@ -310,7 +308,7 @@ export function AdminCardManager({
     setImageUrl(card.imageUrl);
     setImageUploadToken(null);
     setLocalPreviewUrl(null);
-    setImageDisplaySettings(resolveCardArt(card.imageUrl, normalizeImageDisplaySettings(card), false));
+    setImageDisplaySettings(normalizeImageDisplaySettings(card));
     setEntranceAudio({
       assetId: card.entranceAudioAssetId,
       url: card.entranceAudioUrl,

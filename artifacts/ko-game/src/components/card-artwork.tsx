@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent } from "react";
 import { isResizableImage, sizedImage, sizedSrcSet } from "../lib/sized-image";
-import { fieldArt, noteArtImage, resolveCardArt, useArtBounds } from "../lib/card-art-view";
+import { fieldArt, focusedCardArt, noteArtImage, resolveCardArt, useArtBounds } from "../lib/card-art-view";
+import type { ArtOpening } from '../lib/subject-art-fit';
 import {
   normalizeImageDisplaySettings,
   type ImageDisplaySettings,
@@ -29,10 +30,14 @@ function CardArtworkRequest({
   loading = "eager",
   maxImageScale = 2,
   artFit,
+  artWindow,
+  preserveImageSettings = false,
 }: {
   maxImageScale?: 2 | 3;
   /** 선수 카드 그림: 인물 크기를 자동으로 맞춘다. field = 테두리 없는 필드 카드, card = 인쇄 테두리 카드 */
   artFit?: "field" | "card";
+  artWindow?: ArtOpening;
+  preserveImageSettings?: boolean;
   src?: string | null;
   displayOverride?: Partial<ImageDisplaySettings>;
   fallbackSrc?: string | null;
@@ -67,14 +72,16 @@ function CardArtworkRequest({
     startPositionY: number;
   } | null>(null);
   useArtBounds(artFit ? displaySrc : null);
-  const settings = resolveCardArt(displaySrc, normalizeImageDisplaySettings({
+  const requested = normalizeImageDisplaySettings({
     imageDisplayMode,
     imageScale,
     imagePositionX,
     imagePositionY,
     ...(!failed ? displayOverride : {}),
-  }, maxImageScale), artFit === "card");
-  const field = artFit === "field" ? fieldArt(displaySrc) : null;
+  }, maxImageScale);
+  const settings = resolveCardArt(displaySrc, requested, artFit === "card", preserveImageSettings);
+  const focused = artFit ? focusedCardArt(displaySrc, requested, artFit, artWindow) : null;
+  const field = focused ?? (artFit === "field" ? fieldArt(displaySrc) : null);
 
   useEffect(() => {setFailed(false);setFallbackFailed(false);}, [src,fallbackSrc]);
 
@@ -144,7 +151,7 @@ function CardArtworkRequest({
 
   // 필드 카드: 그림을 통째로 넣은 뒤 인물 자리에 맞춰 키운다. 아직 못 잰 새 그림은 칸을 꽉 채워 보여 준다.
   const warm = !loaded && !previousSrc && displaySrc ? received.get(displaySrc) : undefined;
-  const imageStyle = artFit === "field" ? (field
+  const imageStyle = field || artFit === "field" ? (field
     ? { objectFit: "contain", objectPosition: "50% 50%", transform: `translate(${field.x}%, ${field.y}%) scale(${field.scale})`, transformOrigin: "50% 50%" } as const
     : { objectFit: "cover", objectPosition: "50% 18%" } as const) : {
     objectFit: settings.imageDisplayMode === "CONTAIN" ? "contain" : "cover",
@@ -178,7 +185,7 @@ function CardArtworkRequest({
       onPointerMove={handlePointerMove}
       onPointerUp={handlePointerEnd}
       onPointerCancel={handlePointerEnd}
-      style={interactive ? { touchAction: "none" } : undefined}
+      style={{ ...(interactive ? { touchAction: "none" as const } : {}), ...(focused && artFit === 'card' && artWindow ? { backgroundColor: '#000', clipPath: `inset(${artWindow.top * 100}% ${(1 - artWindow.right) * 100}% ${(1 - artWindow.bottom) * 100}% ${artWindow.left * 100}%)` } : {}) }}
     >
       {/* 불러오는 중: 빛이 지나가는 자리 표시. 실패하면 위의 '이미지 없음'으로 구분된다 (V12). */}
       {!loaded&&previousSrc&&<img aria-hidden="true" src={previousSrc} alt="" draggable={false} className="absolute inset-0 h-full w-full select-none" style={imageStyle}/>}

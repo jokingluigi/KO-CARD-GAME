@@ -1,0 +1,58 @@
+/** 운영 사본 로컬 서버의 실제 관리자·컬렉션·카드 테스트 검수. 운영 주소는 거부한다. */
+import assert from 'node:assert/strict';
+import {mkdir,writeFile,existsSync} from 'node:fs';
+import {promisify} from 'node:util';
+import {createHash} from 'node:crypto';
+import {pathToFileURL} from 'node:url';
+import {execFileSync} from 'node:child_process';
+const makeDir=promisify(mkdir),save=promisify(writeFile);
+const origin=process.env.KO_ART_REVIEW_ORIGIN??'http://127.0.0.1:5204';
+assert.ok(['localhost','127.0.0.1'].includes(new URL(origin).hostname),'운영 서버에서는 실행하지 않습니다.');
+const output=process.env.KO_ART_REVIEW_OUTPUT??'.local/player-art-check';await makeDir(output,{recursive:true});
+let email=process.env.KO_ART_ADMIN_EMAIL,password=process.env.KO_ART_ADMIN_PASSWORD;
+if((!email||!password)&&process.env.RENDER_API_KEY){
+ const r=await fetch('https://api.render.com/v1/services/srv-dbgc9lgu01pc73anufm0/env-vars?limit=100',{headers:{authorization:'Bearer '+process.env.RENDER_API_KEY},signal:AbortSignal.timeout(30000)});assert.ok(r.ok);
+ const env=Object.fromEntries((await r.json()).map(x=>{const v=x.envVar??x;return[v.key,v.value]}));email??=env.ADMIN_EMAIL;password??=env.ADMIN_PASSWORD;
+}
+assert.ok(email&&password,'별도 개발 관리자 설정이 필요합니다.');
+const {chromium}=await import(pathToFileURL(process.env.KO_QA_PLAYWRIGHT??'/opt/codex/runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright/index.mjs').href);
+const browser=await chromium.launch({executablePath:process.env.KO_QA_CHROMIUM_EXECUTABLE??(existsSync('/usr/bin/chromium')?'/usr/bin/chromium':undefined),args:['--no-sandbox']});
+const results=[],errors=[],blocked=[];let storage,initialDigest;
+const expectedRevision=execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim();let previewStatus;
+const hash=data=>createHash('sha256').update(JSON.stringify(data)).digest('hex');
+try{
+ for(const width of [390,1440]){
+  const context=await browser.newContext({viewport:{width,height:width===390?844:900},deviceScaleFactor:width===390?2:1,isMobile:width===390,hasTouch:width===390,reducedMotion:'reduce',storageState:storage});
+  try{
+   if(!storage){const r=await context.request.post(origin+'/api/auth/login',{data:{email,password}});assert.equal(r.status(),200);storage=await context.storageState();}
+   const status=await context.request.get(origin+'/api/preview/status');assert.equal(status.status(),200);previewStatus=await status.json();assert.equal(previewStatus.codeRevision,expectedRevision);assert.equal(previewStatus.database,'postgresql');assert.equal(previewStatus.mirrorStatus,'ready');
+   const version=await context.request.get(origin+'/version.json');assert.equal((await version.json()).revision,expectedRevision);
+   await context.addInitScript(()=>{localStorage.setItem('ko-admin-spelling-auto','off');localStorage.setItem('ko-game-bgm-muted-v2','true');localStorage.setItem('ko-match-coach-v1','done');localStorage.setItem('ko-controls-hint-v1','done');});
+   await context.route('**/api/**',async route=>{const req=route.request(),path=new URL(req.url()).pathname;if(!['GET','HEAD'].includes(req.method())&&(path.startsWith('/api/admin/')||path.startsWith('/api/daily-quests/')||path.startsWith('/api/online-matches/')&&!path.endsWith('/ws-ticket'))){blocked.push({method:req.method(),path});return route.abort();}return route.continue();});
+   const page=await context.newPage();page.setDefaultTimeout(45000);page.on('pageerror',error=>errors.push(error.message));
+   const r=await context.request.get(origin+'/api/admin/cards');assert.equal(r.status(),200);const cards=(await r.json()).cards;if(!initialDigest)initialDigest=hash(cards);
+   const ninja=cards.find(c=>c.name==='닌자');assert.ok(ninja);
+   await page.goto(origin+'/admin/cards?card='+ninja.id,{waitUntil:'domcontentloaded'});
+   const basic=page.locator('.kst-preview img[data-art-loading="false"]').first();await basic.waitFor();assert.equal(await basic.evaluate(i=>getComputedStyle(i).objectFit),'contain','기본 미리보기에 머리 기준 맞추기 적용');
+   await page.locator('.kst-preview').scrollIntoViewIfNeeded();await page.waitForTimeout(1000);await page.screenshot({path:output+'/관리자-'+width+'.png'});
+   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'가로 넘침 없음');
+   await page.getByRole('button',{name:'이미지',exact:true}).click();const editor=page.locator('.ak-embedded-editor');const scale=editor.getByTestId('input-image-scale');await scale.waitFor();
+   assert.equal(Number(await scale.inputValue()),ninja.imageScale,'편집창을 열기만 해도 저장된 크기가 바뀌지 않음');
+   const shown=await editor.locator('img[data-art-loading="false"]').first().evaluate(img=>{const s=getComputedStyle(img),m=new DOMMatrix(s.transform);return{scale:m.a,mode:s.objectFit};});
+   assert.ok(Math.abs(shown.scale-Number(await scale.inputValue()))<.002,'이미지 편집 조절값과 실제 확대 비율 일치');
+   await editor.locator('.admin-editor-preview').scrollIntoViewIfNeeded();await page.screenshot({path:output+'/이미지편집-'+width+'.png'});
+   results.push({width,test:'관리자 기본 구도·수동 편집·가로 넘침',passed:true,editorScale:shown.scale});
+   await page.goto(origin+'/collection',{waitUntil:'domcontentloaded'});await page.locator('[data-catalog-window="ready"] img[data-art-loading="false"]').first().waitFor();await page.waitForTimeout(1000);await page.mouse.move(0,0);await page.screenshot({path:output+'/컬렉션-'+width+'.png'});
+   results.push({width,test:'실제 컬렉션',passed:true});
+   await page.goto(origin+'/?source=admin&testCardId='+ninja.id,{waitUntil:'domcontentloaded'});await page.locator('.ko-game-stage').waitFor();await page.getByRole('button',{name:'그대로 시작',exact:true}).click();
+   await page.waitForFunction(()=>{let node=document.querySelector('.ko-game-stage'),f=node?.[Object.keys(node??{}).find(k=>k.startsWith('__reactFiber$'))];for(;f;f=f.return)if(f.memoizedProps?.state?.players)return f.memoizedProps.canEndTurn&&!f.memoizedProps.interactionStatus;return false;});
+   await page.locator('.ko-hand-card').filter({hasText:'닌자'}).first().click();await page.getByRole('button',{name:/^1구역에 카드 배치/}).click();
+   const field=page.locator('.ko-player-board-row [data-card-definition="'+ninja.id+'"][data-kfx]').first();await field.locator('img[data-art-loading="false"]').waitFor();await page.waitForTimeout(2000);await page.mouse.move(0,0);await page.screenshot({path:output+'/테스트전투-'+width+'.png'});
+   assert.equal(await field.locator('img[data-art-loading="false"]').evaluate(i=>getComputedStyle(i).objectFit),'contain');
+   results.push({width,test:'카드 선택→빈 칸 소환→필드 그림 표시',passed:true});
+   const after=await context.request.get(origin+'/api/admin/cards');assert.equal(hash((await after.json()).cards),initialDigest,'카드 데이터 미변경');
+  }catch(error){const page=context.pages()[0];if(page)await page.screenshot({path:output+'/실패-'+width+'.png'}).catch(()=>{});throw error;}finally{await context.close();}
+ }
+ assert.deepEqual(errors,[]);assert.deepEqual(blocked,[]);
+ const report={status:'passed',revision:expectedRevision,previewStatus,results,pageErrors:errors,blockedWrites:blocked,cardRowsUnchanged:true,source:'운영 콘텐츠 사본·별도 PostgreSQL·실제 앱, 관리자 메모리 내 카드 테스트. 운영 쓰기·실제 운영 경기 생성 없음.'};await save(output+'/실제화면-검증.json',JSON.stringify(report,null,2));console.log(JSON.stringify(report));
+}finally{await browser.close();}

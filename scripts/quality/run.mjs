@@ -85,6 +85,8 @@ try {
     "artifacts/ko-game/src/game/engine/garam-20261220.test.ts",
     "artifacts/ko-game/src/audio/audio-manager.test.ts",
     "artifacts/ko-game/src/lib/card-frame-windows-outer.test.ts",
+    "artifacts/ko-game/src/lib/card-art-view.test.ts",
+    "artifacts/ko-game/src/lib/card-art-focus.test.ts",
     "lib/db/qa/battlefield-http.test.ts",
     "lib/db/qa/quest-platform-http.test.ts",
     "artifacts/api-server/src/lib/home-menu-media.test.ts",

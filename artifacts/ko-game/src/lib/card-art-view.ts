@@ -2,6 +2,9 @@ import { useSyncExternalStore } from 'react';
 import type { ImageDisplaySettings } from '../game/cards/types';
 import { CARD_ART_TABLE, type ArtRow } from './card-art-table';
 import { boundsFromPixels, fieldFit, printedFit, type ArtBounds, type FieldFit } from './field-art-fit';
+import { CARD_ART_FOCUS } from './card-art-focus';
+import { subjectArtFit, type ArtOpening } from './subject-art-fit';
+import { CARD_ASPECT } from './field-art-fit';
 
 /** 화면에 보일 카드 그림의 크기·위치를 정한다. 저장된 값(DB)은 읽기만 하고 바꾸지 않는다. */
 type Seen = { bounds: ArtBounds | null; aspect: number };
@@ -42,8 +45,22 @@ export function fieldArt(src: string | null | undefined): FieldFit | null {
 }
 
 const near = (a: number, b: number) => Math.abs(a - b) < .002;
+
+/** 검토한 원본의 당시 배치에만 적용한다. 이후 관리자 조절·새 그림·스킨을 덮어쓰지 않는다. */
+export function focusedCardArt(src: string | null | undefined, requested: ImageDisplaySettings, view: 'card' | 'field', opening?: ArtOpening): FieldFit | null {
+  if (requested.imageDisplayMode === 'CUSTOM') return null;
+  const key = artKey(src), focus = Object.hasOwn(CARD_ART_FOCUS, key) ? CARD_ART_FOCUS[key] : undefined, row = rowOf(src);
+  if (!focus?.head || !row) return null;
+  const [mode, scale, x, y] = focus.from;
+  if (requested.imageDisplayMode !== mode || !near(requested.imageScale, scale) || !near(requested.imagePositionX, x) || !near(requested.imagePositionY, y)) return null;
+  const printed = resolveCardArt(src, requested);
+  const baseScale = view === 'field' ? fieldArt(src)?.scale
+    : printed.imageScale * (printed.imageDisplayMode === 'CONTAIN' ? 1 : Math.max(focus.aspect / CARD_ASPECT, CARD_ASPECT / focus.aspect));
+  return baseScale ? subjectArtFit(focus, boundsOfRow(row), view, baseScale, opening) : null;
+}
 /** 손패·도감·상세 보기에서의 크기·위치 */
-export function resolveCardArt(src: string | null | undefined, now: ImageDisplaySettings, measure = true): ImageDisplaySettings {
+export function resolveCardArt(src: string | null | undefined, now: ImageDisplaySettings, measure = true, preserveExplicit = false): ImageDisplaySettings {
+  if (preserveExplicit) return now;
   const row = rowOf(src);
   if (row) {
     const { from, to } = row;
