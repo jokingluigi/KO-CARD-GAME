@@ -56,6 +56,7 @@ import {BattleZoneVisuals} from "./battle-zone-visuals";
 import {confirmedCounterDamage} from "./attack-animation-utils";
 import {ChampionPortraitFrame} from "./champion-portrait-frame";
 import {ChampionBattleActor} from "./champion-battle-actor";
+import {championSwapArt} from './champion-swap-art';
 import { legendaryDialogueDuration } from "./wrestler-dialogue-timing";
 import {ChampionCaptionDock} from "./champion-caption-dock";
 import {useChampionCaptions} from "./use-champion-captions";
@@ -1577,7 +1578,7 @@ export function GameStatePreview({
 
   const opponentChampionPortrait=questPortraitForSkin(opp.champion,cosmetics[opp.id]);
   const playerChampionPortrait=questPortraitForSkin(me.champion,cosmetics[me.id]);
-  const championSwaps=useChampionSwaps(state.gameId,[me,opp],id=>id===me.id?playerChampionPortrait:opponentChampionPortrait);
+  const championSwaps=useChampionSwaps(state.gameId,[me,opp],id=>{const p=id===me.id?me:opp;return championSwapArt(p.champion,cosmetics[id],id===me.id,p.health<=5,blackGold);});
   const completeChampionSwap=(playerId:string,id:string)=>{
     const swap=championSwaps.swaps[playerId];
     if(!swap || swap.id!==id)return;

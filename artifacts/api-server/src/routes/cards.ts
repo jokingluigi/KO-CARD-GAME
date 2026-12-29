@@ -17,13 +17,13 @@ router.get("/minion-a/cards", async (request, response): Promise<void> => {
   response.json({ definitions: completeMinionACatalog(cards) });
 });
 
-router.get("/cards", async (request, response): Promise<void> => {
+router.get(["/cards", "/cards/references"], async (request, response): Promise<void> => {
   const user = await getAuthenticatedUser(request);
   const owned = user ? await db.select({id:userCardCollectionsTable.cardDefinitionId}).from(userCardCollectionsTable).where(and(eq(userCardCollectionsTable.userId,user.id),gt(userCardCollectionsTable.quantity,0))) : [];
   const allCards = await db.select().from(cardsTable).where(ne(cardsTable.status, "DISABLED")).orderBy(asc(cardsTable.name));
   const ownedIds = new Set(owned.map(row => row.id));
   const requiredIds = new Set(allCards.filter(card => user?.role === 'ADMIN' || card.status === 'PUBLISHED' || ownedIds.has(card.id)).map(card => card.id));
-  expandNamedCardReferences(allCards, requiredIds);
+  expandNamedCardReferences(allCards, requiredIds, {forInfoPopup:request.path === '/cards/references'});
   const cards = allCards.filter(card => requiredIds.has(card.id)).map(card => card.name === '디 오리진'
     ? { ...card, text: card.text.replace(/선수(?:\s*카드)?\s*\d+\s*장당/u, '선수 2장당') } : normalizeHelperHealing(card));
 

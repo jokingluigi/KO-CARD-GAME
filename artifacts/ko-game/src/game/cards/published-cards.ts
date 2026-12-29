@@ -165,48 +165,28 @@ async function fetchPublishedCardRecords(signal?:AbortSignal): Promise<Published
   return (body.cards ?? []).filter((card) => card.status === "PUBLISHED" || card.status === "DRAFT");
 }
 
-let publicTagCatalogPromise: Promise<CardDefinition[]> | null = null;
-let publicTagCatalogFetchedAt = 0;
+type CatalogRequest = { request: Promise<CardDefinition[]>; fetchedAt: number };
+const publicInfoCatalogs = new Map<string, CatalogRequest>();
 const PUBLIC_TAG_CATALOG_TTL_MS = 5 * 60 * 1000;
 
-/**
- * Loads the public catalog for tag browsing. Unlike match setup's fail-closed
- * loader, this rejects on API errors so the UI can distinguish an unavailable
- * catalog from a tag with no matching cards.
- */
-export function fetchPublicCardTagCatalog(): Promise<CardDefinition[]> {
-  if (
-    publicTagCatalogPromise &&
-    (publicTagCatalogFetchedAt === 0 ||
-      Date.now() - publicTagCatalogFetchedAt < PUBLIC_TAG_CATALOG_TTL_MS)
-  ) {
-    return publicTagCatalogPromise;
-  }
-  publicTagCatalogFetchedAt = 0;
-  const apiBase = `${import.meta.env.BASE_URL.replace(/\/$/, "")}/api`;
-  publicTagCatalogPromise = fetch(`${apiBase}/cards`)
-    .then(async (response) => {
-      if (!response.ok) {
-        throw new Error(`공개 카드 목록을 불러오지 못했습니다. (${response.status})`);
-      }
-      const body = await response.json() as { cards?: unknown };
-      if (!Array.isArray(body.cards)) {
-        throw new Error("공개 카드 목록 응답 형식이 올바르지 않습니다.");
-      }
-      return (body.cards as PublishedCardRecord[])
-        .filter((card) => card?.status === "PUBLISHED" || card?.status === "DRAFT")
-        .map(cardRecordToDefinition);
-    })
-    .then((cards) => {
-      publicTagCatalogFetchedAt = Date.now();
-      return cards;
-    })
-    .catch((error: unknown) => {
-      publicTagCatalogPromise = null;
-      publicTagCatalogFetchedAt = 0;
-      throw error;
-    });
-  return publicTagCatalogPromise;
+/** 정보 팝업의 비공개 참조 목록은 경기·덱 목록과 별도 요청·캐시로 다룬다. */
+export function fetchPublicCardTagCatalog(forReferences = false): Promise<CardDefinition[]> {
+  const path = forReferences ? 'cards/references' : 'cards';
+  const prior = publicInfoCatalogs.get(path);
+  if (prior && (!prior.fetchedAt || Date.now() - prior.fetchedAt < PUBLIC_TAG_CATALOG_TTL_MS)) return prior.request;
+  const apiBase = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/api`;
+  const entry: CatalogRequest = {request: Promise.resolve([]), fetchedAt: 0};
+  entry.request = fetch(`${apiBase}/${path}`).then(async response => {
+    if (!response.ok) throw new Error(`카드 정보 목록을 불러오지 못했습니다. (${response.status})`);
+    const body = await response.json() as {cards?: PublishedCardRecord[]};
+    if (!Array.isArray(body.cards)) throw new Error('카드 정보 목록 응답 형식이 올바르지 않습니다.');
+    return body.cards.filter(card => card?.status === 'PUBLISHED' || card?.status === 'DRAFT').map(cardRecordToDefinition);
+  }).then(cards => {entry.fetchedAt = Date.now(); return cards;}).catch(error => {
+    if (publicInfoCatalogs.get(path) === entry) publicInfoCatalogs.delete(path);
+    throw error;
+  });
+  publicInfoCatalogs.set(path, entry);
+  return entry.request;
 }
 
 export async function fetchPublishedWrestlerCards(): Promise<CardDefinition[]> {

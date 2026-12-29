@@ -7,6 +7,13 @@ test('owned/unpublished Helfer includes its named token without exposing unrelat
 test('unowned Helfer and disabled tokens are not exposed',()=>{let ids=new Set<string>();expandNamedCardReferences([helper,token],ids);assert.equal(ids.size,0);ids=new Set(['helper']);expandNamedCardReferences([helper,{...token,status:'DISABLED'}],ids);assert.deepEqual([...ids],['helper']);});
 test('existing explicitly authored configurations retain their dependency policy',()=>{const ids=new Set(['helper']);expandNamedCardReferences([{...helper,effectId:'ACTIVE_GAIN_GOLD'},token],ids);assert.deepEqual([...ids],['helper']);});
 
+test('정보 팝업은 효과 코드 유무와 공백 차이에 상관없이 명시된 비공개 카드만 읽는다',()=>{
+ const cards=[{...helper,status:'PUBLISHED',effectId:'ACTIVE_GAIN_GOLD',text:"'냥냥펀치'를 생성합니다. '비활성 카드'를 생성합니다."},token,{...token,id:'off',name:'비활성 카드',status:'DISABLED'},{...token,id:'other',name:'관련 없는 비공개'}];
+ const gameplay=new Set(['helper']);expandNamedCardReferences(cards,gameplay);assert.deepEqual([...gameplay],['helper']);
+ const before=structuredClone(cards),popup=new Set(['helper']);expandNamedCardReferences(cards,popup,{forInfoPopup:true});assert.deepEqual([...popup],['helper','punch']);assert.deepEqual(cards,before);
+ const ambiguous=new Set(['helper']);expandNamedCardReferences([...cards,{...token,id:'duplicate',name:'냥 냥 펀 치'}],ambiguous,{forInfoPopup:true});assert.deepEqual([...ambiguous],['helper']);
+});
+
 const source = { id: 'maid', name: '하녀 판도라', status: 'DRAFT', effectConfig: {
   effects: [{ action: 'TRANSFORM_SOURCE', values: { definitionRef: { name: '늑대인간' } } }],
 } };

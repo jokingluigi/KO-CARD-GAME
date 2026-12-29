@@ -12,6 +12,7 @@ import { getCardDefinitions } from '../game/cards/test-cards';
 import { fetchPublicCardTagCatalog } from '../game/cards/published-cards';
 import { KEYWORD_DESCRIPTIONS, KEYWORD_LABELS } from './alt-inspector-utils';
 import type { CardDefinition } from '../game/cards/types';
+import {cardReferenceNameKey} from '@workspace/game-engine/rules';
 import { positionSegments } from '../lib/position-keyword';
 
 const escapeRe=(s:string)=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
@@ -20,13 +21,15 @@ const KEYWORD_ALIASES:Record<string,string>={'연격':'MULTI_STRIKE','공격 불
 // 2026-12-03 렉 줄이기: 카드 설명을 그릴 때마다(카드 한 장마다, 다시 그릴 때마다) 모든 카드 이름으로
 // 거대한 검색 규칙(정규식)을 새로 만들고 있었다. 카드 목록이 같으면 한 번 만든 것을 함께 쓴다.
 // 결과(어떤 단어에 밑줄이 생기는지)는 예전과 똑같다.
-type CardNameIndex={cards:CardDefinition[];names:string[];byName:Map<string,CardDefinition>};
+type CardNameIndex={cards:CardDefinition[];names:string[];byName:Map<string,CardDefinition>;bySpelling:Map<string,CardDefinition|null>};
 let sharedIndex:CardNameIndex|null=null;
 const patternCache=new Map<string,RegExp|null>();
 function cardNameIndex(cards:CardDefinition[],labels:[string,string][]):CardNameIndex{
  const old=sharedIndex;
  if(old&&old.cards.length===cards.length&&cards.every((card,i)=>old.cards[i]===card))return old;
  const byName=new Map<string,CardDefinition>([...cards].reverse().map(card=>[card.name,card]));
+ const bySpelling=new Map<string,CardDefinition|null>();
+ for(const card of cards){const key=cardReferenceNameKey(card.name);bySpelling.set(key,bySpelling.has(key)?null:card);}
  // Spellings the card texts actually use for the same card: spaces dropped ("밀크메이드"), "각성 리온" for "리온(각성)".
  for(const card of [...cards].reverse()){
   const tight=card.name.replace(/\s+/g,'');
@@ -36,7 +39,7 @@ function cardNameIndex(cards:CardDefinition[],labels:[string,string][]):CardName
  }
  const names=[...new Set([...[...byName.keys()].filter(n=>n.length>1),...labels.map(([,label])=>label),...Object.keys(KEYWORD_ALIASES),...Object.keys(RULES_GLOSSARY),...Object.keys(RULES_TERM_ALIASES)])].sort((a,b)=>b.length-a.length);
  patternCache.clear();
- return sharedIndex={cards,names,byName};
+ return sharedIndex={cards,names,byName,bySpelling};
 }
 function termPattern(matcher:CardNameIndex,localTerms:string[],tagNames:string[]):RegExp|null{
  const key=localTerms.join('\u0001')+'\u0002'+tagNames.join('\u0001');
@@ -58,7 +61,7 @@ function CardRulesTextView({text,interactive=true,sourceDefinitionId}:{text:stri
   let disposed=false;
   // Collection/deck details can open before any match has registered a runtime catalog.
   // Reuse the published tag-browser loader and its shared request/cache; never mutate battle data.
-  const load=()=>{void fetchPublicCardTagCatalog().then(cards=>{if(!disposed)setPublicCards(cards);}).catch(()=>{ /* Runtime references and keyword help stay available offline. */ });};
+  const load=()=>{void fetchPublicCardTagCatalog(true).then(cards=>{if(!disposed)setPublicCards(cards);}).catch(()=>{ /* Runtime references and keyword help stay available offline. */ });};
   const visible=()=>{if(!document.hidden)load();};
   load();window.addEventListener("online",load);window.addEventListener("focus",load);document.addEventListener("visibilitychange",visible);
   return()=>{disposed=true;window.removeEventListener("online",load);window.removeEventListener("focus",load);document.removeEventListener("visibilitychange",visible);};
@@ -91,7 +94,7 @@ function CardRulesTextView({text,interactive=true,sourceDefinitionId}:{text:stri
   const isTagRef=tagNames.includes(part)&&(/^['’"”]?\s*태그/.test(after)||(!matcher.byName.has(part)&&/['‘“"]/.test(before)&&/^['’"”]/.test(after)));
   const isDefLine=localDefs.has(part)&&!/['‘“"]/.test(before);
   if(isDefLine)return <span key={index}>{part}</span>;
-  const card=isTagRef?undefined:matcher.byName.get(part);
+  const card=isTagRef?undefined:matcher.byName.get(part)??matcher.bySpelling.get(cardReferenceNameKey(part))??undefined;
   const keywordTerm=part.match(/^(.+?)\s*\(\d+\)$/u)?.[1]??part;
   const keyword=labels.find(([,label])=>label===keywordTerm)??(KEYWORD_ALIASES[keywordTerm]?labels.find(([key])=>key===KEYWORD_ALIASES[keywordTerm]):undefined);
   const glossary=rulesGlossaryHelp(part,sourceId);

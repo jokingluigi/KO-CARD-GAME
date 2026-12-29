@@ -34,6 +34,23 @@ async function request(path:string,role='',method='GET',body?:unknown){const r=a
 for(const role of ['ADMIN','USER']){const r=await fetch(origin+'/api/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:role.toLowerCase()+'@publication.invalid',password})});assert.equal(r.status,200);cookies[role]=r.headers.get('set-cookie')!.split(';')[0]!;}
 after(async()=>{if(process.env.KO_PUBLICATION_BROWSER==='1'){await mkdir('qa-results/card-publication',{recursive:true});await writeFile('qa-results/card-publication/fixture.json',JSON.stringify({origin,cookie:cookies.ADMIN}));console.log('PUBLICATION_BROWSER_READY');await new Promise<void>(resolve=>{const timer=setTimeout(resolve,180000);process.once('SIGTERM',()=>{clearTimeout(timer);resolve();});});}await new Promise<void>(resolve=>server.close(()=>resolve()));await pg.close();await pool.end();});
 const status=(id:string,value:string,role='ADMIN')=>request('/admin/cards/'+id+'/status',role,'POST',{status:value});
+test('이름만 저장하면 나머지 필드를 보존하고 오래된 버전과 일반 계정의 변경을 거부한다',async()=>{
+ const [before]=await database.select().from(schema.cardsTable).where(eq(schema.cardsTable.id,'solo-card'));
+ const saved=await request('/admin/cards/solo-card','ADMIN','PATCH',{name:'이름만 수정',version:before.version});assert.equal(saved.status,200);
+ const after=saved.body.card;assert.equal(after.name,'이름만 수정');assert.equal(after.version,before.version+1);
+ const stored=(await database.select().from(schema.cardsTable).where(eq(schema.cardsTable.id,'solo-card')))[0]!;
+ for(const key of Object.keys(before))if(!['name','version','updatedAt'].includes(key))assert.deepEqual(stored[key as keyof typeof stored],before[key as keyof typeof before],key);
+ assert.equal((await request('/admin/cards/solo-card','ADMIN','PATCH',{name:'덮어쓰기',version:before.version})).status,409);
+ assert.equal((await request('/admin/cards/solo-card','USER','PATCH',{name:'권한 없음',version:after.version})).status,403);
+ assert.equal((await request('/admin/cards/solo-card','ADMIN','PATCH',{name:'버전 없음'})).status,400);
+});
+test('정보 팝업 목록만 명시적으로 참조한 비공개 카드를 포함하고 경기 목록과 비활성은 보존한다',async()=>{
+ await database.insert(schema.cardsTable).values({id:'popup-source',name:'팝업 검증',status:'PUBLISHED',...base,effectId:'ACTIVE_GAIN_GOLD',effectConfig:{},text:"'미공개검증선수'와 '비활성 검증 선수'의 정보"});
+ const before=await database.select().from(schema.cardsTable);
+ assert.ok(!(await request('/cards')).body.cards.some((c:any)=>c.id==='hidden-card'));
+ for(const role of ['', 'USER']){const r=await request('/cards/references',role);assert.equal(r.status,200);assert.equal(r.body.cards.find((c:any)=>c.id==='hidden-card')?.status,'DRAFT');assert.ok(!r.body.cards.some((c:any)=>c.id==='inactive-card'));}
+ assert.deepEqual(await database.select().from(schema.cardsTable),before);
+});
 test('publication states round-trip without replacing cards or granting ownership',async()=>{
  const before=(await database.select().from(schema.cardsTable).where(eq(schema.cardsTable.id,'solo-card')))[0]!;
  const collectionsBefore=await database.select().from(schema.userCardCollectionsTable);
