@@ -9,7 +9,7 @@ import { getTableName, is } from "drizzle-orm";
 import { PgTable } from "drizzle-orm/pg-core";
 
 export const MIRRORED_TABLES = [
-  "cards", "card_skin_definitions", "card_tags", "card_frame_definitions",
+  "cards", "card_skin_definitions", "card_tags", "line_voices", "card_frame_definitions",
   "champions", "champion_intro_interactions",
   "ai_decks", "ai_deck_cosmetics", "bosses", "battlefield_settings",
   "cosmetic_items", "game_media", "notices",

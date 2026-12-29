@@ -9,7 +9,8 @@
     "./online-action": "./src/online-action.ts",
     "./online-catalog": "./src/online-catalog.ts",
     "./card-play-condition": "./src/card-play-condition.ts",
-    "./attack-weapon": "./src/attack-weapon.ts"
+    "./attack-weapon": "./src/attack-weapon.ts",
+    "./line-voice": "./src/line-voice.ts"
   },
   "dependencies": {
     "@workspace/effect-registry": "workspace:*"

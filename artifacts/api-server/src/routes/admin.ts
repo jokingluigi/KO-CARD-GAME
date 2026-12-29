@@ -457,7 +457,7 @@ async function validNewImageAsset(assetId: string, token: string | null) {
   );
 }
 
-async function validNewAudioAsset(assetId: string, token: string | null) {
+export async function validNewAudioAsset(assetId: string, token: string | null) {
   const extension = assetId.toLowerCase().split(".").pop() ?? "";
   if (!Object.values(AUDIO_TYPES).some((extensions) => extensions.some((item) => item === extension)) ||
       !validAudioAssetToken(assetId, token)) return false;
@@ -514,7 +514,7 @@ async function removeImageIfUnreferenced(assetId: string) {
   }
 }
 
-async function removeAudioIfUnreferenced(assetId: string) {
+export async function removeAudioIfUnreferenced(assetId: string) {
   const [cardReference] = await db
     .select({ count: sql<number>`count(*)::int` })
     .from(cardsTable)
@@ -527,13 +527,26 @@ async function removeAudioIfUnreferenced(assetId: string) {
     .select({ count: sql<number>`count(*)::int` })
     .from(championsTable)
     .where(eq(championsTable.abilityAudioAssetId, assetId));
+  const [voiceReference] = await db
+    .select({ count: sql<number>`count(*)::int` })
+    .from(lineVoicesTable)
+    .where(eq(lineVoicesTable.audioAssetId, assetId));
   if (
     (cardReference?.count ?? 0) === 0 &&
     (questReference?.count ?? 0) === 0 &&
+    (voiceReference?.count ?? 0) === 0 &&
     (abilityReference?.count ?? 0) === 0
   ) {
     await audioStorage.remove(assetId);
   }
+}
+
+/** 카드·챔피언을 지우면 그 대사 목소리도 함께 정리한다. */
+async function removeLineVoices(ownerKind: "CARD" | "CHAMPION", ownerId: string) {
+  const removed = await db.delete(lineVoicesTable)
+    .where(and(eq(lineVoicesTable.ownerKind, ownerKind), eq(lineVoicesTable.ownerId, ownerId)))
+    .returning({ assetId: lineVoicesTable.audioAssetId });
+  await Promise.all([...new Set(removed.map((row) => row.assetId))].map(removeAudioIfUnreferenced));
 }
 
 const imageCleanupGate=new AssetCleanupGate();
@@ -1980,6 +1993,7 @@ router.delete("/champions/:id", async (request, response): Promise<void> => {
   await Promise.all([
     ...assets.filter((assetId) => assetId.startsWith("/objects/uploads/card-images/")).map(removeImageIfUnreferenced),
     ...assets.filter((assetId) => assetId.startsWith("/objects/uploads/audio/")).map(removeAudioIfUnreferenced),
+    removeLineVoices("CHAMPION", id),
   ]);
   response.status(204).end();
 });
@@ -3173,6 +3187,7 @@ router.delete("/cards/:id", async (request, response): Promise<void> => {
   if (!deleted) { response.status(404).json({ message: "카드를 찾을 수 없습니다." }); return; }
   if (existing.imageAssetId) await removeImageIfUnreferenced(existing.imageAssetId);
   if (existing.entranceAudioAssetId) await removeAudioIfUnreferenced(existing.entranceAudioAssetId);
+  await removeLineVoices("CARD", id);
   response.status(204).end();
 });
 
