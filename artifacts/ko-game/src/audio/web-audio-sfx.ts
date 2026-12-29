@@ -86,7 +86,7 @@ export class WebAudioSfx {
   }
 
   /**
-   * 겹친 소리를 한 덩어리로 눌러 준다: 컴프레서(맞는 첫 순간은 4ms 살려 보냄) → 부드러운 천장(0.98 을 절대 안 넘음 = 찢어지지 않음).
+   * 겹친 소리를 한 덩어리로 눌러 준다: 컴프레서(맞는 첫 순간은 4ms 살려 보냄) → 부드러운 천장(0.92 를 절대 안 넘음 = 찢어지지 않음).
    * 오래된 브라우저에 없는 부품은 건너뛴다.
    */
   private glue(ctx: AudioContext): AudioNode {
@@ -97,10 +97,10 @@ export class WebAudioSfx {
     let end: AudioNode = out;
     if (typeof ctx.createWaveShaper === 'function') {
       const roof = ctx.createWaveShaper(), curve = new Float32Array(4097);
-      // 입력 ±2 까지를 받아 0.7 부터 둥글게 눌러 0.98 에 멈춘다
+      // 입력 ±2 까지를 받아 0.66 부터 둥글게 눌러 0.92 에 멈춘다(등장 노래와 겹칠 자리를 남긴다)
       for (let i = 0; i < curve.length; i++) {
         const x = (i / 2048 - 1) * 2, m = Math.abs(x);
-        curve[i] = Math.sign(x) * (m <= 0.7 ? m : 0.7 + 0.28 * Math.tanh((m - 0.7) / 0.28));
+        curve[i] = Math.sign(x) * (m <= 0.66 ? m : 0.66 + 0.26 * Math.tanh((m - 0.66) / 0.26));
       }
       roof.curve = curve;
       const half = ctx.createGain(); half.gain.value = 0.5;

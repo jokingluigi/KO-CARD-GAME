@@ -107,7 +107,7 @@ export function spawnKoStamp(x: number, y: number, excess = 0) {
 // ─────────────────────────────── 9. 아머가 깨지는 순간
 export function spawnArmorShatter(x: number, y: number) {
   if (!live()) return;
-  juiceSound(SYN('armor-shatter.mp3'), 60, 5, x);
+  juiceSound(SYN('armor-shatter.mp3'), 38, 5, x);
   const { reduced, low } = prefs();
   if (reduced) return;
   const count = low ? 6 : 12;

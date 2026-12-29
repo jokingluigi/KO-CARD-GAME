@@ -112,6 +112,7 @@ import { SignatureShakeBridge } from './signature-fx/shake-bridge';
 import { noteSignatureBoard, setSignatureCutinActive } from './signature-fx';
 import { warmGpu } from './signature-fx/gpu';
 import { noteStriker, preloadStrike } from './signature-fx/strikes';
+import { preloadLegendSounds } from './signature-fx/sounds';
 import { strikeKindOf, strikeMotionOf, strikeOn } from './strike-model';
 import { combatContact } from './combat-contact';
 import { appendSignatureEffects, finisherActive, hasFinisherSignature, hasSignature, hasSignatureTrigger, isTriggerEvent, signatureShake, startSignatureTrigger, heldStatShift, preloadSignature, signatureHoldActive, signatureStatVersion, stashSignatureEffects, subscribeSignatureHold, whenSignatureHit } from './signature-fx';
@@ -662,7 +663,11 @@ export function GameStatePreview({
   React.useSyncExternalStore(subscribeSignatureHold, signatureStatVersion, () => 0);
   // 고유 연출 카드가 손·필드에 보이면 그 이펙트 그림을 미리 받아 둔다.
   const signatureDefs = state.players.flatMap((p) => [...p.hand, ...p.board]).map((c) => c?.definitionId).filter(Boolean).join('|');
-  React.useEffect(() => { for (const id of new Set(signatureDefs.split('|'))) { preloadSignature(id); preloadStrike(id); } }, [signatureDefs]);
+  React.useEffect(() => {
+    let legend = false;
+    for (const id of new Set(signatureDefs.split('|'))) { preloadSignature(id); preloadStrike(id); const r = getCardDefinition(id)?.rarity; legend ||= r === 'LEGENDARY' || r === 'CHAMPION'; }
+    if (legend) preloadLegendSounds();
+  }, [signatureDefs]);
   // 효과 데미지도 그 카드의 무기로 보이게: 어떤 카드가 준 효과인지 카드 번호로 찾을 수 있게 적어 둔다
   React.useEffect(() => { for (const p of state.players) for (const c of [...p.hand, ...p.board]) if (c) noteStriker(c.instanceId, c.definitionId); }, [state.players]);
   // 타격·고유 연출용 그래픽 준비(쉬는 시간에 조금씩)

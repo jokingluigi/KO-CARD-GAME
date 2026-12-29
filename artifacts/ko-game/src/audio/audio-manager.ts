@@ -47,6 +47,7 @@ export type SfxOptions = { pan?: number; pitch?: number; reverb?: number };
 
 class AudioManager {
   private attackRevision = 0;
+  private stopRevision = 0;
   private attackCleanup: (()=>void)|null=null;
   private soundPriority = 0;
   private soundUntil = 0;
@@ -293,8 +294,20 @@ class AudioManager {
   /** One-shot layer that does not cut off the ongoing finishing blow. */
   playImpactOverlay(url: string, volume: number, priority = 4, options: SfxOptions = {}) {
     if (!hasBrowserAudio() || !url || !acceptsSound(this.soundPriority, this.soundUntil, priority, Date.now())) return;
-    const file = pickSound(url, this.isReady);
-    if (this.fxBank.play(file, { level: safeVolume(volume * this.sfxVolume / 100), pan: options.pan, pitch: this.variationRate(url, options.pitch), reverb: options.reverb })) return;
+    const file = pickSound(url, this.isReady), wanted = Date.now();
+    const play = () => {
+      const voice = this.fxBank.play(file, { level: safeVolume(volume * this.sfxVolume / 100), pan: options.pan, pitch: this.variationRate(url, options.pitch), reverb: options.reverb });
+      // 8.8초짜리 관중 웅성거림을 연출에서 한 번만 쓸 때는 4초 뒤 스르르 사라진다
+      if (voice && file.includes('/crowd-murmur')) window.setTimeout(() => this.fxBank.fade(voice, 1.2), 3200);
+      return voice;
+    };
+    if (play()) { if (/very-heavy|slam|hit-finish|boom-|shatter/.test(file)) this.duckEntranceForImpact(); return; }
+    // 아직 못 받은 우리 소리: 받는 즉시 튼다. <audio> 로 틀면 눌러 주는 줄을 비껴가 큰 소리끼리 겹칠 때 찢어졌다(2026-12-29).
+    if (this.spatial?.state === 'running' && file.includes('vendor/ko-mix/')) {
+      const revision = this.stopRevision;
+      void this.fxBank.load(file).then((buffer) => { if (buffer && revision === this.stopRevision && Date.now() - wanted < 420) play(); });
+      return;
+    }
     if (this.overlays.size >= 4) { const oldest = this.overlays.values().next().value; oldest?.pause(); if (oldest) this.overlays.delete(oldest); }
     const audio = new Audio(file);
     this.overlays.add(audio);
@@ -306,6 +319,21 @@ class AudioManager {
     if (!this.routePanned(audio, options.pan, level)) audio.volume = level;
     void audio.play().catch(release);
   }
+
+  /** 등장 노래가 나오는 중에 '쾅'이 겹치면 노래만 0.26초 살짝 낮춘다(둘이 더해져 찢어지던 것 방지). */
+  private duckEntranceForImpact() {
+    const song = this.current;
+    if (!song || song.request.kind !== 'LEGENDARY_ENTRANCE' || song.fadeTimerId !== null || song.fadeOutTimerId !== null || song.audio.paused) return;
+    const before = song.audio.volume;
+    if (before < .2 || this.entranceDucked === song.audio) return;
+    this.entranceDucked = song.audio;
+    song.audio.volume = before * .55;
+    window.setTimeout(() => {
+      this.entranceDucked = null;
+      if (this.current === song && song.fadeTimerId === null && song.fadeOutTimerId === null) song.audio.volume = before;
+    }, 260);
+  }
+  private entranceDucked: HTMLAudioElement | null = null;
 
   /** Repeated hits never sound identical: impacts get a small random pitch drift. */
   private variationRate(url: string, pitch?: number) {
@@ -460,7 +488,7 @@ class AudioManager {
   }
 
   stopAttack() {
-    this.attackRevision++;this.attackCleanup?.();this.attackCleanup=null;
+    this.attackRevision++;this.stopRevision++;this.attackCleanup?.();this.attackCleanup=null;
     this.soundPriority = 0; this.soundUntil = 0;
     for (const audio of this.overlays) audio.pause(); this.overlays.clear();
     this.fxBank.stopAll(); this.attackVoice = null;

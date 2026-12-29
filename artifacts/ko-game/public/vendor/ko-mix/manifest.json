@@ -1203,8 +1203,8 @@
   },
   {
    "file": "hit-1-b.mp3",
-   "sha256": "df0afc5342d00c45a736001c54ec3972879c9b6c5c707d5d399170fc9fd134dc",
-   "bytes": 5574,
+   "sha256": "620a61c84c4b861bf05530b0146d1d9d532a31b25836177b40e60df2eb9ef67e",
+   "bytes": 5575,
    "license": "CC0-1.0",
    "sources": [
     "oga:37-hitspunches",
@@ -1213,8 +1213,8 @@
   },
   {
    "file": "hit-1-c.mp3",
-   "sha256": "552e10ec09e6ce106dc4b2c7c798f1f31523afd0aa93544aec2609ee8a7d6f7b",
-   "bytes": 6359,
+   "sha256": "8aba8c0f40072457cffc501776b03e23d8323228c70b24a799dc1bba65238191",
+   "bytes": 6202,
    "license": "CC0-1.0",
    "sources": [
     "oga:37-hitspunches",
@@ -1223,8 +1223,8 @@
   },
   {
    "file": "hit-1.mp3",
-   "sha256": "726f1a39844899ba131a1136043da0315669bf0185f0180bc6d263a7f3b3a18f",
-   "bytes": 5653,
+   "sha256": "5d3f24c48bebd6e2da026bbd83282d0e2e6941f36c30c8bf108aac7022e66f25",
+   "bytes": 5575,
    "license": "CC0-1.0",
    "sources": [
     "oga:37-hitspunches",
@@ -1233,8 +1233,8 @@
   },
   {
    "file": "hit-2-b.mp3",
-   "sha256": "d835d559753099428d58243d05dcc5088fad8be08373e301ceef39f360d416b6",
-   "bytes": 6383,
+   "sha256": "198d0d0427bb0ca078fc5b96378ca3b9250407485eebc5d2ada223997f197f03",
+   "bytes": 6331,
    "license": "CC0-1.0",
    "sources": [
     "oga:100-cc0-metal-and-wood-sfx",
@@ -1244,8 +1244,8 @@
   },
   {
    "file": "hit-2-c.mp3",
-   "sha256": "b734e1ea33e0bb254a78d32d2a9f942426a9a811fcd5ccd466469b759d8b6003",
-   "bytes": 8706,
+   "sha256": "8969cac3fac8076443b4962267b4d66cb2c078914e5e239dfab06115336796c1",
+   "bytes": 8183,
    "license": "CC0-1.0",
    "sources": [
     "oga:100-cc0-metal-and-wood-sfx",
@@ -1255,8 +1255,8 @@
   },
   {
    "file": "hit-2.mp3",
-   "sha256": "978709211b7c6e44ba88bc53ab6e1874b0eeacba0f129974b69a0bf542d7d655",
-   "bytes": 9333,
+   "sha256": "a9542e2c2004e7d2d9addeeddb31cb1129daf54a390c4f2e97642a3b56381b7d",
+   "bytes": 8498,
    "license": "CC0-1.0",
    "sources": [
     "oga:100-cc0-metal-and-wood-sfx",
