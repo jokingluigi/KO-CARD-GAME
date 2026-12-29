@@ -3033,6 +3033,18 @@ router.patch('/cards/:id/image',createAdminCardImageSave({
 router.patch("/cards/:id", async (request, response): Promise<void> => {
   if (!requireAdmin(request, response)) return;
 
+  // 이름만 바꾸는 요청이 나머지 능력치·그림·효과를 기본값으로 덮지 않게 한다.
+  const body = request.body;
+  if (body && typeof body === 'object' && !Array.isArray(body) && Object.hasOwn(body,'name') && Object.keys(body).every(key => key === 'name' || key === 'version')) {
+    const id = firstParam(request.params.id), name = typeof body.name === 'string' ? body.name.trim() : '';
+    if (!id || !name || name.length > 120 || !Number.isInteger(body.version) || body.version < 1) {
+      response.status(400).json({message:'카드 이름과 현재 버전을 확인해 주세요.'}); return;
+    }
+    const [card] = await db.update(cardsTable).set({name,version:sql`${cardsTable.version} + 1`,updatedAt:new Date()}).where(and(eq(cardsTable.id,id),eq(cardsTable.version,body.version))).returning();
+    if (!card) { response.status(409).json({message:'카드가 변경되었어요. 최신 정보를 다시 불러와 주세요.'}); return; }
+    response.json({card}); return;
+  }
+
   const input = parseCardInput(request.body);
   const id = firstParam(request.params.id);
   if (!id || !input) {

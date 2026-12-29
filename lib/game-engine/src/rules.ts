@@ -2,6 +2,11 @@
 export const DECK_SIZE = 25 as const;
 export const MAX_LEGENDARY_CARDS = 3 as const;
 
+/** 참조 표시는 공백만 정리한다. 접두·접미 이름이나 다른 카드는 추측하지 않는다. */
+export function cardReferenceNameKey(name: string): string {
+  return name.normalize('NFC').replace(/\s+/gu, '');
+}
+
 /** One match turn contains both players' consecutive action turns. */
 export function matchTurnNumber(actionTurn: number): number {
   return Math.max(1, Math.ceil(actionTurn / 2));

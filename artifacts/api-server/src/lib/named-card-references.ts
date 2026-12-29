@@ -1,3 +1,4 @@
+import {cardReferenceNameKey} from '@workspace/game-engine/rules';
 /** Resolve older saved name-only transformation references within allowed match cards. */
 export function expandNamedCardReferences<T extends {
   id: string;
@@ -9,6 +10,8 @@ export function expandNamedCardReferences<T extends {
 }>(cards: readonly T[], requiredIds: Set<string>, options: {
   /** 관리자 메모리 내 테스트에서만 비활성 카드의 명시된 연결 대상을 읽는다. */
   includeDisabledForAdminTest?: boolean;
+  /** 정보 팝업 전용. 게임의 카드 목록·생성 규칙은 이 옵션을 사용하지 않는다. */
+  forInfoPopup?: boolean;
 } = {}): void {
   const byId = new Map(cards.map((card) => [card.id, card]));
   const visit = (value: unknown, names: Set<string>, ids: Set<string>): void => {
@@ -37,10 +40,11 @@ export function expandNamedCardReferences<T extends {
       // Text-authored effects also need their exact named dependencies in the
       // match snapshot. A quoted full name must not resolve to a suffix card.
       const text = source.text ?? '';
-      if (!source.effectId) for (const match of text.matchAll(/['‘“"]([^'’“”"\n]+)['’”"]/gu)) {
+      if (!source.effectId || options.forInfoPopup) for (const match of text.matchAll(/['‘“"]([^'’“”"\n]+)['’”"]/gu)) {
         if (/^\s*태그/u.test(text.slice(match.index! + match[0].length))) continue;
         const exact = eligible.filter(card => card.name === match[1]);
-        if (exact.length === 1) requiredIds.add(exact[0]!.id);
+        const matches = exact.length || !options.forInfoPopup ? exact : eligible.filter(card => cardReferenceNameKey(card.name) === cardReferenceNameKey(match[1]!));
+        if (matches.length === 1) requiredIds.add(matches[0]!.id);
       }
       // Newly implemented Helfer has no authored DSL yet. Its named token is
       // still a dependency in owned-draft, AI and online catalogs.

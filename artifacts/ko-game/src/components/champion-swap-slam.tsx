@@ -6,20 +6,21 @@ import {useScreenImpact} from './screen-impact';
 import {announceChampionEntrance} from './champion-entrance';
 import './champion-swap-slam.css';
 import { fxRoot } from '../lib/fx-root';
+import type { ChampionSwapArt } from './champion-swap-art';
 
-export type ChampionSwap = {id:string;gameId:string;championId:string;playerId:string;oldSrc:string|null;oldName:string;newName:string};
+export type ChampionSwap = {id:string;gameId:string;championId:string;playerId:string;oldSrc:string|null;oldArt?:ChampionSwapArt;oldName:string;newName:string};
 
 /** Remembers each player's champion and reports a swap only when it changes mid-match (never on load or reconnect). */
-export function useChampionSwaps(gameId:string,players:{id:string;champion?:{id:string;name?:string}|null}[],portraitFor:(playerId:string)=>string|null|undefined){
-  const last=useRef(new Map<string,{gameId:string;championId:string;src:string|null;name:string}>());
+export function useChampionSwaps(gameId:string,players:{id:string;champion?:{id:string;name?:string}|null}[],portraitFor:(playerId:string)=>string|ChampionSwapArt|null|undefined){
+  const last=useRef(new Map<string,{gameId:string;championId:string;src:string|null;art?:ChampionSwapArt;name:string}>());
   const [swaps,setSwaps]=useState<Record<string,ChampionSwap>>({});
   const sequence=useRef(0);
   const found:ChampionSwap[]=[];
   for(const p of players){
     const championId=p.champion?.id;if(!championId)continue;
-    const prev=last.current.get(p.id),src=portraitFor(p.id)??null;
-    if(prev&&prev.gameId===gameId&&prev.championId!==championId)found.push({id:`${gameId}:${p.id}:${prev.championId}>${championId}:${++sequence.current}`,gameId,championId,playerId:p.id,oldSrc:prev.src,oldName:prev.name,newName:p.champion?.name??''});
-    last.current.set(p.id,{gameId,championId,src,name:p.champion?.name??''});
+    const prev=last.current.get(p.id),visual=portraitFor(p.id),art=typeof visual==='object'&&visual?visual:undefined,src=typeof visual==='string'?visual:art?.src??null;
+    if(prev&&prev.gameId===gameId&&prev.championId!==championId)found.push({id:`${gameId}:${p.id}:${prev.championId}>${championId}:${++sequence.current}`,gameId,championId,playerId:p.id,oldSrc:prev.src,oldArt:prev.art,oldName:prev.name,newName:p.champion?.name??''});
+    last.current.set(p.id,{gameId,championId,src,art,name:p.champion?.name??''});
   }
   // A swap is recorded during render so the old portrait is captured before the new actor replaces it.
   const pending=useRef<ChampionSwap[]>([]);pending.current.push(...found);
@@ -78,10 +79,12 @@ export function ChampionSwapSlam({swap,anchor,self,onComplete}:{swap:ChampionSwa
         const style=getComputedStyle(image);
         img.style.objectFit=style.objectFit;img.style.objectPosition=style.objectPosition;
         if(style.transform!=='none')img.style.transform=style.transform;
+        const sourceFraming=surface.querySelector<HTMLElement>('.ko-battle-actor__framing');
+        if(sourceFraming){const copy=document.createElement('div');copy.className='ko-battle-actor__framing';copy.style.cssText=sourceFraming.style.cssText;img.replaceWith(copy);copy.appendChild(img);}
       }
       if(mirrored)card.style.transform='scaleX(-1)';
     }
-    if(mirrored)for(const node of Array.from(container.querySelectorAll<HTMLElement>('.ko-swap__old img')))node.style.transform='scaleX(-1)';
+    if(mirrored)for(const node of Array.from(container.querySelectorAll<HTMLElement>('.ko-swap__old img')))node.style.transform=(node.style.transform?node.style.transform+' ':'')+'scaleX(-1)';
 
     const previousVisibility=surface.style.visibility;
     surface.style.visibility='hidden';
@@ -135,7 +138,7 @@ export function ChampionSwapSlam({swap,anchor,self,onComplete}:{swap:ChampionSwa
     <i className="ko-swap__tagring"/>
     <div className="ko-swap__ground">{dust}</div>
     <div className="ko-swap__frame">
-      {swap.oldSrc&&<div className="ko-swap__old ko-swap__shape"><img src={swap.oldSrc} alt=""/></div>}
+      {swap.oldSrc&&<div className="ko-swap__old ko-swap__shape"><div className="ko-battle-actor__framing" style={swap.oldArt?.framing}><img src={swap.oldSrc} alt="" style={{objectFit:swap.oldArt?.framing||swap.oldArt?.placement&&!swap.oldArt.placement.crop?'contain':'cover',...(swap.oldArt?.framing?{}:{objectPosition:`${swap.oldArt?.placement?.x??50}% ${swap.oldArt?.placement?.y??0}%`,transform:`scale(${swap.oldArt?.placement?.scale??1})`})}}/></div></div>}
       <div className="ko-swap__new"><div className="ko-swap__card ko-swap__shape"><img alt=""/></div><div className="ko-swap__rim"/></div>
     </div>
   </div>,fxRoot());
