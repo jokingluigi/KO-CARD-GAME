@@ -52,7 +52,9 @@ export function focusedCardArt(src: string | null | undefined, requested: ImageD
   const key = artKey(src), focus = Object.hasOwn(CARD_ART_FOCUS, key) ? CARD_ART_FOCUS[key] : undefined, row = rowOf(src);
   if (!focus?.head || !row) return null;
   const [mode, scale, x, y] = focus.from;
-  if (requested.imageDisplayMode !== mode || !near(requested.imageScale, scale) || !near(requested.imagePositionX, x) || !near(requested.imagePositionY, y)) return null;
+  const reviewed = requested.imageDisplayMode === mode && near(requested.imageScale, scale) && near(requested.imagePositionX, x) && near(requested.imagePositionY, y);
+  const automatic = requested.imageDisplayMode === 'COVER' && requested.imageScale === 1 && requested.imagePositionX === 50 && requested.imagePositionY === 50;
+  if (!reviewed && !automatic) return null;
   const printed = resolveCardArt(src, requested);
   const baseScale = view === 'field' ? fieldArt(src)?.scale
     : printed.imageScale * (printed.imageDisplayMode === 'CONTAIN' ? 1 : Math.max(focus.aspect / CARD_ASPECT, CARD_ASPECT / focus.aspect));

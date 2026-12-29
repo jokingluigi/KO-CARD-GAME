@@ -4,7 +4,6 @@ import { MISSING_LABEL, missingOf, rememberOpened, type MissingKind } from "../l
 import { AdminCardBoard, type CardAudit, type CardView } from "./admin-card-board";
 import { AdminAudioField } from "./admin-audio-field";
 import { ImageDisplaySlider } from "./image-display-slider";
-import { resolveCardArt, useArtBounds } from "../lib/card-art-view";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { AdminCardTextTidy } from "./admin-card-text-tidy";
 import { adminConfirm } from "./admin-confirm";
@@ -423,8 +422,7 @@ export function AdminCardStudio({ onUnauthorized, advancedEditor, onTestGame }: 
     window.addEventListener("ko-admin-open-item", open);
     return () => window.removeEventListener("ko-admin-open-item", open);
   }, []);
-  useArtBounds(draft?.imageUrl);
-  const art = draft ? resolveCardArt(draft.imageUrl, normalizeImageDisplaySettings(draft as never)) : DEFAULT_IMAGE_DISPLAY_SETTINGS;
+  const art = draft ? normalizeImageDisplaySettings(draft as never) : DEFAULT_IMAGE_DISPLAY_SETTINGS;
   const adjustArt = (patch: Partial<ImageDisplaySettings>) => change({ ...art, ...patch } as Partial<CardRow>, 600);
 
   const spellNames = useMemo(() => [...names, ...Object.values(tagLabels)], [names, tagLabels]);

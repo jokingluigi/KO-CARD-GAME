@@ -57,6 +57,7 @@ test('관리자가 새로 조절한 크기·위치·맞춤 방식과 다른 그�
  }
  const now=settings(Object.values(CARD_ART_FOCUS)[0]!.from);
  assert.equal(focusedCardArt(url('brand-new-upload'),now,'card'),null);
+ assert.ok(focusedCardArt(url(Object.keys(CARD_ART_FOCUS)[0]!),{imageDisplayMode:'COVER',imageScale:1,imagePositionX:50,imagePositionY:50},'card'),'자동으로 맞추기·초기화 버튼은 검토한 머리 기준으로 돌아감');
  assert.equal(resolveCardArt(url(Object.keys(CARD_ART_FOCUS)[0]!),now,false,true),now,'명시된 스킨·이미지 편집 설정은 이전 표도 적용하지 않음');
  const [key,row]=Object.entries(CARD_ART_TABLE).find(([,r])=>r.from&&!r.from[3])!;
  const previous={imageDisplayMode:'COVER' as const,imageScale:row.from![0],imagePositionX:row.from![1],imagePositionY:row.from![2]};
