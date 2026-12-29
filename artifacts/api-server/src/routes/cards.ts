@@ -6,6 +6,7 @@ import { Router, type IRouter } from "express";
 
 import { normalizeHelperHealing, completeMinionACatalog } from "@workspace/game-engine";
 import { getAuthenticatedUser } from "../lib/auth";
+import { publicLineVoices } from "../lib/line-voice-catalog";
 
 const router: IRouter = Router();
 
@@ -28,6 +29,15 @@ router.get("/cards", async (request, response): Promise<void> => {
 
   response.setHeader("Cache-Control", "no-store");
   response.json({ cards });
+});
+
+/** 대사 목소리(더빙). 이 사람이 볼 수 있는 카드·챔피언 것만 보낸다. */
+router.get("/line-voices", async (request, response, next): Promise<void> => {
+  try {
+    const user = await getAuthenticatedUser(request);
+    response.setHeader("Cache-Control", "no-store");
+    response.json({ voices: await publicLineVoices(user?.role === "ADMIN") });
+  } catch (error) { next(error); }
 });
 
 router.get("/card-frames", async (_request, response): Promise<void> => {
