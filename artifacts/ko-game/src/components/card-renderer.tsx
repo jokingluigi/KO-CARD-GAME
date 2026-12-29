@@ -290,7 +290,7 @@ export function CardRenderer({
       ? { ...remoteFrame, ...frameOverride }
       : remoteFrame;
   const baseFrameLayout = frameLayouts[layoutRarity];
-  const [detectedFrame,setDetectedFrame]=useState<{src:string;windows:DetectedFrameWindows}|null>(()=>{const src=frameSettings?.frameUrl;const w=src?cachedFrameWindows(src):null;return src&&w?{src,windows:w}:null;});
+  const [detectedFrame,setDetectedFrame]=useState<{src:string;windows:DetectedFrameWindows}|null>(()=>{const src=frameSettings?.frameUrl ?? frameAssetUrl(layoutRarity);const w=src?cachedFrameWindows(src):null;return src&&w?{src,windows:w}:null;});
   const frameScale = frameSettings?.frameScale ?? baseFrameLayout.scale;
   const frameOffsetX = frameSettings?.frameOffsetX ?? 0;
   const frameOffsetY = frameSettings?.frameOffsetY ?? 0;
@@ -302,6 +302,13 @@ export function CardRenderer({
   const frameUrl = frameFailed ? bundledFrameUrl : frameSettings?.frameUrl ?? bundledFrameUrl;
   const windows=frameSettings?.frameUrl && detectedFrame?.src===frameUrl ? detectedFrame.windows : null;
   const frameLayout=windows?{...baseFrameLayout,...windows}:baseFrameLayout;
+  // 자동으로 키운 그림이 설명칸이나 투명한 외곽으로 새지 않게 실제 그림 창에서 자른다.
+  const frameY = (v: number) => Math.max(0, Math.min(1, (50 + (v - 50) * frameScale + frameOffsetY) / 100));
+  const frameX = (v: number) => Math.max(0, Math.min(1, (50 + (v - 50) * frameScale + frameOffsetX) / 100));
+  const picture = detectedFrame?.src === frameUrl ? detectedFrame.windows.artWindow : undefined;
+  const artWindow = picture
+    ? { top: frameY(picture.top), bottom: frameY(100 - picture.bottom), left: frameX(picture.left), right: frameX(100 - picture.right) }
+    : { top: frameY(frameLayout.name.top + frameLayout.name.height + .3), bottom: frameY(frameLayout.rules.top), left: frameX(frameLayout.cost.centerX - frameLayout.cost.size / 2), right: frameX(100 - frameLayout.cost.centerX + frameLayout.cost.size / 2) };
   const artCutout=windows?.opaqueArtWindow;
   // 바깥 테두리: 틀 바깥 여백이 불투명한 검정이면(2026-12-20 카드 밖 검은 네모) 그 검정을 투명하게 만든 사본을 쓰고,
   // 그림은 테두리 선 조금 안쪽까지만 보이게 한다(틀 크기·위치 조정까지 반영).
@@ -460,7 +467,9 @@ export function CardRenderer({
         <CardArtwork
           src={cosmetic.src} fallbackSrc={fallbackImageUrl ?? imageUrl}
           displayOverride={cosmetic.display ?? artworkDisplayOverride}
-          artFit={cardType !== "WRESTLER" ? undefined : fieldFx ? "field" : cosmetic.display ?? artworkDisplayOverride ? undefined : "card"}
+          artFit={cardType !== "WRESTLER" || cosmetic.display || artworkDisplayOverride || interactiveArtwork ? undefined : fieldFx ? "field" : "card"}
+          artWindow={!fieldFx && artWindow.bottom > artWindow.top ? artWindow : undefined}
+          preserveImageSettings={Boolean(cosmetic.display || artworkDisplayOverride || interactiveArtwork)}
           loading={artworkLoading}
           alt={name || "카드 이미지"}
           className={`ko-card-art-depth absolute inset-0 h-full w-full ${isSilenced ? "ko-card-artwork-muted" : ""}`}
@@ -477,7 +486,7 @@ export function CardRenderer({
         {frameUrl && (
           <img
             src={clearedFrame?.src===frameUrl?clearedFrame.url:frameUrl}
-            onLoad={e=>{if(e.currentTarget.currentSrc&&e.currentTarget.currentSrc!==new URL(frameUrl,document.baseURI).href)return;if(frameSettings?.frameUrl&&!frameFailed){const windows=frameWindowsFromImage(e.currentTarget);if(windows)setDetectedFrame({src:frameUrl,windows});
+            onLoad={e=>{if(e.currentTarget.currentSrc&&e.currentTarget.currentSrc!==new URL(frameUrl,document.baseURI).href)return;if(!frameFailed){const windows=frameWindowsFromImage(e.currentTarget);if(windows)setDetectedFrame({src:frameUrl,windows});
               if(windows?.opaqueOuter){const img=e.currentTarget,src=frameUrl;void frameWithTransparentExterior(img).then(url=>{if(url)setClearedFrame({src,url});});}}}}
             alt=""
             aria-hidden="true"

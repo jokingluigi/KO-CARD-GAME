@@ -40,3 +40,17 @@ test('바깥에서 이어진 검정만 투명해지고, 테두리 안쪽 검은 
   assert.equal(d[(70 * W + 50) * 4 + 3], 255, '가운데 그림 창(검정)은 불투명 유지');
   assert.equal(d[(70 * W + 11) * 4 + 3], 255, '금색 테두리는 그대로');
 });
+
+test('그림 창의 위치는 투명도와 관계없이 읽어 확대 그림의 자르기 영역으로 제공한다', () => {
+ for(const transparent of [false,true]){
+  const {d,W,H}=frame(transparent);
+  if(transparent)for(let y=33;y<90;y++)for(let x=13;x<=86;x++)d[(y*W+x)*4+3]=0;
+  const r=detectFrameWindows(d,W,H)!;
+  assert.ok(r.artWindow);
+  assert.ok(Math.abs(r.artWindow.left-13.2)<.01);
+  assert.ok(Math.abs(r.artWindow.right-13.2)<.01);
+  assert.ok(r.artWindow.top>23&&r.artWindow.top<25);
+  assert.ok(r.artWindow.bottom>35&&r.artWindow.bottom<37);
+  assert.equal(Boolean(r.opaqueArtWindow),!transparent);
+ }
+});
