@@ -155,3 +155,19 @@ test("existing optional completion text is respected; finished matches and missi
     null,
   );
 });
+
+test("고유 능력을 쓰면 적어 둔 대사를 말하고, 비었거나 챔피언이 바뀌었으면 말하지 않는다", () => {
+  const state = createInitialGameState();
+  state.status = "IN_PROGRESS";
+  const player = state.players[0], champion = player.champion!;
+  const used = { type: "CHAMPION_ABILITY_USED", playerId: player.id, championId: champion.id } as (typeof state.events)[number];
+  champion.presentationLines = {};
+  assert.equal(captionFromEvent(state, used, "a", 1000, true), null);
+  champion.presentationLines = { ABILITY: " 받아라! ", BEFORE_QUEST: { HELLO: "안녕" } };
+  const line = captionFromEvent(state, used, "a", 1000, true)!;
+  assert.equal(line.text, "받아라!"); assert.equal(line.kind, "ABILITY"); assert.equal(line.championId, champion.id);
+  assert.equal(captionFromEvent(state, { ...used, championId: "someone-else" }, "b", 1000, true), null);
+  // 감정표현이 떠 있어도 능력 대사가 앞서고, 교대 대사는 밀어내지 않는다
+  const shown = (kind: ChampionCaption["kind"]) => acceptChampionCaptions({ [player.id]: make(player.id, kind) }, [{ ...line, gameId: "match" }], 1000, "match")[player.id].kind;
+  assert.equal(shown("EMOTE"), "ABILITY"); assert.equal(shown("SWAP_IN"), "SWAP_IN");
+});

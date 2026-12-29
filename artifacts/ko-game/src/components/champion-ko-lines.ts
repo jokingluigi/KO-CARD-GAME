@@ -2,6 +2,7 @@ import { championVoiceLine } from "../game/champions/types";
 import type { GameState } from "../game/types/game-state";
 export type KoChampionLine = {
   playerId: string;
+  championId?: string;
   speaker: string;
   text: string;
   outcome: "VICTORY" | "DEFEAT";
@@ -33,6 +34,7 @@ export function koChampionLines(state: GameState): KoChampionLine[] {
       ? [
           {
             playerId: player.id,
+            championId: player.champion?.id,
             speaker: player.champion?.name ?? "챔피언",
             text,
             outcome,

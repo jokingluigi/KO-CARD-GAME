@@ -1,18 +1,18 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { isTextlessSlot, lineKey, VOICE_REQUEST_MAX, type BuiltInLineVoice, type LineVoiceRow, type LineVoiceSlot, type VoiceRequestRow } from "@workspace/game-engine/line-voice";
+import { isTextlessSlot, lineKey, VOICE_REQUEST_MAX, type BuiltInLineVoice, type ChampionVoiceSlot, type LineVoiceRow, type LineVoiceSlot, type VoiceOwnerKind, type VoiceRequestRow } from "@workspace/game-engine/line-voice";
 import { forgetLineVoices } from "../audio/line-voices";
 import { prepareVoiceFile } from "../lib/voice-file";
 import { adminFetch, errorText, SaveLine, useAutosave } from "./admin-kit";
 import "./admin-line-voice.css";
 
-/** 카드 대사 한 줄의 목소리(더빙): 듣기·파일 올리기·바로 녹음·크기·끄기. 누르면 바로 저장된다. */
+/** 카드·챔피언 대사 한 줄의 목소리(더빙): 듣기·파일 올리기·바로 녹음·크기·끄기. 누르면 바로 저장된다. */
 type Data = { voices: LineVoiceRow[]; requests: VoiceRequestRow[]; builtIn: BuiltInLineVoice[] };
 const base = import.meta.env.BASE_URL.replace(/\/$/, "");
 const canRecord = () => typeof MediaRecorder !== "undefined" && !!navigator.mediaDevices?.getUserMedia;
 
-/** 카드 편집 화면에서 한 번만 받아 세 칸이 같이 쓴다. */
-export function useCardLineVoices(onUnauthorized: () => void) {
+/** 편집 화면에서 한 번만 받아 여러 칸이 같이 쓴다. */
+export function useAdminVoices(onUnauthorized: () => void) {
   const [data, setData] = useState<Data | null>(null);
   useEffect(() => {
     let alive = true;
@@ -26,11 +26,11 @@ export function useCardLineVoices(onUnauthorized: () => void) {
   };
 }
 
-/** 이 카드의 목소리를 어떻게 만들지 적어 두는 칸. 잠깐 멈추면 저절로 저장되고, 비우면 요청이 없는 것으로 본다. 게임에는 나오지 않는다. */
-export function AdminVoiceRequest({ cardId, data, onRequests, onUnauthorized }: { cardId: string; data: Data; onRequests: (requests: VoiceRequestRow[]) => void; onUnauthorized: () => void }) {
-  const [note, setNote] = useState(() => data.requests?.find((row) => row.cardId === cardId)?.note ?? "");
-  const { state } = useAutosave(cardId, note, async (value) => {
-    onRequests((await adminFetch<{ requests: VoiceRequestRow[] }>("/line-voices/request", { method: "PUT", json: { cardId, note: value } }, onUnauthorized)).requests);
+/** 이 카드·챔피언의 목소리를 어떻게 만들지 적어 두는 칸. 잠깐 멈추면 저절로 저장되고, 비우면 요청이 없는 것으로 본다. 게임에는 나오지 않는다. */
+export function AdminVoiceRequest({ ownerKind, ownerId, data, onRequests, onUnauthorized }: { ownerKind: VoiceOwnerKind; ownerId: string; data: Data; onRequests: (requests: VoiceRequestRow[]) => void; onUnauthorized: () => void }) {
+  const [note, setNote] = useState(() => data.requests?.find((row) => row.ownerKind === ownerKind && row.ownerId === ownerId)?.note ?? "");
+  const { state } = useAutosave(ownerId, note, async (value) => {
+    onRequests((await adminFetch<{ requests: VoiceRequestRow[] }>("/line-voices/request", { method: "PUT", json: { ownerKind, ownerId, note: value } }, onUnauthorized)).requests);
     return value.trim() ? "요청 저장됨" : "요청 없음으로 저장됨";
   });
   return (
@@ -47,11 +47,11 @@ export function AdminVoiceRequest({ cardId, data, onRequests, onUnauthorized }: 
 let playing: HTMLAudioElement | null = null;
 const stopPlaying = () => { playing?.pause(); playing = null; };
 
-export function AdminLineVoice({ cardId, slot, line, label, data, onVoices, onUnauthorized }: {
-  cardId: string; slot: LineVoiceSlot; line: string; label: string; data: Data | null; onVoices: (voices: LineVoiceRow[]) => void; onUnauthorized: () => void;
+export function AdminLineVoice({ ownerKind, ownerId, slot, line, label, data, onVoices, onUnauthorized }: {
+  ownerKind: VoiceOwnerKind; ownerId: string; slot: LineVoiceSlot | ChampionVoiceSlot; line: string; label: string; data: Data | null; onVoices: (voices: LineVoiceRow[]) => void; onUnauthorized: () => void;
 }) {
-  const row = data?.voices.find((voice) => voice.cardId === cardId && voice.slot === slot);
-  const own = data?.builtIn.find((voice) => voice.cardId === cardId && voice.slot === slot && lineKey(voice.line) === lineKey(line));
+  const row = data?.voices.find((voice) => voice.ownerKind === ownerKind && voice.ownerId === ownerId && voice.slot === slot);
+  const own = data?.builtIn.find((voice) => voice.ownerKind === ownerKind && voice.ownerId === ownerId && voice.slot === slot && lineKey(voice.line) === lineKey(line));
   const textless = isTextlessSlot(slot), thing = textless ? "소리" : "목소리";
   const muted = !!row && !row.audioAssetId;
   const stale = !!row?.audioAssetId && lineKey(row.lineText) !== lineKey(line);
@@ -74,10 +74,10 @@ export function AdminLineVoice({ cardId, slot, line, label, data, onVoices, onUn
     try { await job(); } catch (reason) { setError(errorText(reason, "저장하지 못했어요.")); } finally { setBusy(""); }
   };
   const put = async (body: Record<string, unknown>) =>
-    onVoices((await adminFetch<{ voices: LineVoiceRow[] }>("/line-voices", { method: "PUT", json: { cardId, slot, lineText: line, volume, ...body } }, onUnauthorized)).voices);
+    onVoices((await adminFetch<{ voices: LineVoiceRow[] }>("/line-voices", { method: "PUT", json: { ownerKind, ownerId, slot, lineText: line, volume, ...body } }, onUnauthorized)).voices);
   const upload = (source: Blob) => run("목소리 다듬는 중…", async () => {
     stopPlaying(); setOn(false);
-    const { file } = await prepareVoiceFile(source, `voice-${slot}`), form = new FormData();
+    const { file } = await prepareVoiceFile(source, `voice-${slot.replaceAll("_", "-").toLowerCase()}`), form = new FormData();
     form.append("file", file, file.name);
     setBusy("올리는 중…");
     const asset = await adminFetch<{ audioAssetId: string; audioUploadToken: string }>("/audio/upload", { method: "POST", body: form }, onUnauthorized);
@@ -120,7 +120,7 @@ export function AdminLineVoice({ cardId, slot, line, label, data, onVoices, onUn
         <button type="button" className="alv-btn" disabled={!!busy} onClick={() => input.current?.click()}>{url ? "바꾸기" : "파일 올리기"}</button>
         {canRecord() && <button type="button" className="alv-btn" disabled={!!busy} onClick={() => void record()}>● 녹음</button>}
         {url && own && <button type="button" className="alv-btn" disabled={!!busy} onClick={() => void run("저장 중…", () => { stopPlaying(); return put({ audioAssetId: "" }); })}>끄기</button>}
-        {row && <button type="button" className="alv-btn" disabled={!!busy} onClick={() => void run("저장 중…", async () => { stopPlaying(); onVoices((await adminFetch<{ voices: LineVoiceRow[] }>("/line-voices", { method: "DELETE", json: { cardId, slot } }, onUnauthorized)).voices); })}>{own ? "기본 목소리로" : muted ? "되돌리기" : "지우기"}</button>}
+        {row && <button type="button" className="alv-btn" disabled={!!busy} onClick={() => void run("저장 중…", async () => { stopPlaying(); onVoices((await adminFetch<{ voices: LineVoiceRow[] }>("/line-voices", { method: "DELETE", json: { ownerKind, ownerId, slot } }, onUnauthorized)).voices); })}>{own ? "기본 목소리로" : muted ? "되돌리기" : "지우기"}</button>}
         {row?.audioAssetId && !stale && <label className="alv-volume">크기 <input type="range" min={20} max={150} step={5} value={volume} aria-label={`${label} 목소리 크기`} onChange={(event) => {
           const next = Number(event.target.value); setVolume(next);
           window.clearTimeout(volumeTimer.current);

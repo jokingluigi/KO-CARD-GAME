@@ -40,8 +40,8 @@ function state(): GameState {
 test("KO lines follow actual winner/loser IDs, quest state and existing matchup override", () => {
   const s = state();
   assert.deepEqual(koChampionLines(s), [
-    { playerId: "B", speaker: "상대", text: "B 승리", outcome: "VICTORY" }, // 12-09: 각성 후 대사 미사용
-    { playerId: "A", speaker: "아군", text: "A 패배", outcome: "DEFEAT" },
+    { playerId: "B", championId: "hero-b", speaker: "상대", text: "B 승리", outcome: "VICTORY" }, // 12-09: 각성 후 대사 미사용
+    { playerId: "A", championId: "hero-a", speaker: "아군", text: "A 패배", outcome: "DEFEAT" },
   ]);
   s.players.reverse();
   assert.equal(koChampionLines(s)[0]!.playerId, "B");

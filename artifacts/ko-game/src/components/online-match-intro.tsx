@@ -7,10 +7,13 @@ import { useEffect, useMemo, useState, useRef, useLayoutEffect, type CSSProperti
 
 import styles from "./online-match-intro.module.css";
 import { audioManager } from "../audio/audio-manager";
+import { hushChampions, prepareChampionVoices, speakChampion } from "../audio/line-voices";
 import { spawnArrivalBlast } from "./card-arrival";
 import { fxRoot } from '../lib/fx-root';
 
 export interface MatchIntroPlayer {
+  /** 대사 목소리를 찾는 데 쓴다 */
+  championId?: string | null;
   displayName: string;
   championName: string;
   portraitUrl: string | null;
@@ -195,6 +198,17 @@ export function MatchIntroOverlay({
     elapsed >= turn.startAt && elapsed < versusAt ? turn.speaker : active
   ), null);
   const skipAvailable = elapsed >= 900;
+  // 대사 목소리: 글이 뜨는 순간 말하고, 두 번째 사람은 앞사람 말이 끝난 뒤에 말한다. 경기 시작 시간은 그대로라, 긴 말은 첫 화면까지 이어진다.
+  useEffect(() => { void prepareChampionVoices([self.championId, opponent.championId]); }, [self.championId, opponent.championId]);
+  const spokenTurns = useRef(0), voiceFreeAt = useRef(0);
+  useEffect(() => {
+    const turn = turns[spokenTurns.current];
+    if (!turn || elapsed < turn.startAt) return;
+    spokenTurns.current++;
+    if (elapsed > turn.startAt + 1500) return; // 늦게 들어온 화면에서는 지난 말을 되풀이하지 않는다
+    const now = performance.now(), end = speakChampion((turn.speaker === "self" ? self : opponent).championId, turn.line, Math.max(0, voiceFreeAt.current - now));
+    if (end) voiceFreeAt.current = now + end + 150;
+  }, [elapsed, turns]);
   // The VS slam: a heavy hit, embers out of the VS and a jolt through the whole scene.
   const slammed = useRef(false);
   useEffect(() => {
@@ -260,7 +274,7 @@ export function MatchIntroOverlay({
           <button
             className={styles.skipButton}
             type="button"
-            onClick={onSkipRequest}
+            onClick={() => { hushChampions(); onSkipRequest(); }}
             data-testid="button-skip-match-intro"
             aria-label="대전 소개 건너뛰기"
           >

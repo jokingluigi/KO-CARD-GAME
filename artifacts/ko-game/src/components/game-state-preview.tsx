@@ -84,7 +84,7 @@ import {BattlefieldIndicator} from './battlefield-indicator';
 import { battlefieldDefinition } from '@/game/engine/battlefield';
 import { battlefieldTone } from './battlefield-cinematic-policy';
 import { matchTurnNumber } from '@workspace/game-engine/rules';
-import { playHitVoice, speakAttack, useLineVoices } from '../audio/line-voices';
+import { hushChampions, playHitVoice, speakAttack, speakChampion, useChampionVoices, useLineVoices } from '../audio/line-voices';
 import { correctCopySpelling } from '../lib/korean-copy-display';
 import { EntranceVolumeControl, SfxVolumeControl, VoiceVolumeControl } from './sfx-volume-control';
 import { CardRenderer } from './card-renderer';
@@ -685,7 +685,7 @@ export function GameStatePreview({
   const [pendingEffectFinisher, setPendingEffectFinisher] = React.useState(false);
   const [effectFinisher, setEffectFinisher] = React.useState(false);
   const effectFinisherTimerRef = React.useRef<number | null>(null);
-  const [koSpeech, setKoSpeech] = React.useState<{ gameId: string; lines: KoChampionLine[] } | null>(null);
+  const [koSpeech, setKoSpeech] = React.useState<{ gameId: string; lines: KoChampionLine[]; voiceMs: number } | null>(null);
   React.useEffect(() => setKoSpeech(null), [state.gameId]);
   const koSpeechActive = koSpeech?.gameId === state.gameId;
   const [defeatPhase,setDefeatPhase]=React.useState<'NONE'|'WAITING'|'FREEZE'|'PLAYING'|'DONE'>('NONE');
@@ -758,6 +758,7 @@ export function GameStatePreview({
   const presentedQuestCompletionsRef = React.useRef(new Set<string>());
   const questPresentationAllowed = canPresentBattleQuest(state);
   const championCaptions = useChampionCaptions(state,questPresentationAllowed);
+  useChampionVoices(state,championCaptions.lines);
   React.useEffect(() => {
     if (!questPresentationAllowed) setPresentationQueue(current => current.filter(cue => !['QUEST_COMPLETE', 'QUEST_PROGRESS'].includes(cue.kind)));
   }, [questPresentationAllowed]);
@@ -2669,11 +2670,14 @@ export function GameStatePreview({
           if (!lines.length) return;
           championCaptions.clear();
 
-          setKoSpeech({ gameId: state.gameId, lines });
+          // 이긴 쪽이 먼저, 그 말이 끝나면 진 쪽이 말한다
+          let voiceMs = 0;
+          for (const line of lines) { const end = speakChampion(line.championId, line.text, voiceMs); if (end) voiceMs = end + 250; }
+          setKoSpeech({ gameId: state.gameId, lines, voiceMs });
         }}
         onComplete={()=>setDefeatPhase('DONE')} />}
-      {koSpeechActive && <ChampionKoDialogue key={koSpeech.gameId} id={koSpeech.gameId} lines={koSpeech.lines} selfId={me.id}
-        selfAnchor={playerChampionRef} opponentAnchor={championRef} onComplete={()=>setKoSpeech(null)} />}
+      {koSpeechActive && <ChampionKoDialogue key={koSpeech.gameId} id={koSpeech.gameId} lines={koSpeech.lines} voiceMs={koSpeech.voiceMs} selfId={me.id}
+        selfAnchor={playerChampionRef} opponentAnchor={championRef} onComplete={()=>{hushChampions();setKoSpeech(null);}} />}
       {effectFinisher && !attackAnimation && (
         <div className="effect-finisher" aria-hidden="true"><div className="attack-animation__finisher-slash" /><span>K.O.!</span></div>
       )}

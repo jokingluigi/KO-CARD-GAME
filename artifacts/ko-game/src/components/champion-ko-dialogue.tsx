@@ -10,11 +10,14 @@ export function ChampionKoDialogue({
   id,
   lines,
   selfId,
+  voiceMs = 0,
   onComplete,
 }: {
   id: string;
   lines: KoChampionLine[];
   selfId: string;
+  /** 목소리가 다 끝날 때까지 글을 보여 준다 */
+  voiceMs?: number;
   selfAnchor?: RefObject<HTMLDivElement | null>;
   opponentAnchor?: RefObject<HTMLDivElement | null>;
   onComplete: () => void;
@@ -23,6 +26,7 @@ export function ChampionKoDialogue({
   complete.current = onComplete;
   const duration = Math.max(
     3200,
+    voiceMs,
     ...lines.map((l) => championCaptionDuration(l.text, l.speaker)),
   );
   const held = useRef(new Set<string>()),

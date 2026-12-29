@@ -1,12 +1,12 @@
 import { Router, type IRouter } from "express";
 import { and, eq, sql } from "drizzle-orm";
-import { cardsTable, db, lineVoicesTable, voiceRequestsTable } from "@workspace/db";
-import { BUILT_IN_LINE_VOICES, isLineVoiceSlot, isLineVoiceVolume, isTextlessSlot, lineKey, VOICE_REQUEST_MAX } from "@workspace/game-engine/line-voice";
+import { cardsTable, championsTable, db, lineVoicesTable, voiceRequestsTable } from "@workspace/db";
+import { BUILT_IN_LINE_VOICES, isChampionVoiceSlot, isLineVoiceSlot, isLineVoiceVolume, isTextlessSlot, isVoiceOwnerKind, lineKey, VOICE_REQUEST_MAX, type VoiceOwnerKind } from "@workspace/game-engine/line-voice";
 import { getAuthenticatedUser } from "../lib/auth";
-import { cardLineVoiceRows, cardVoiceRequests } from "../lib/line-voice-catalog";
+import { lineVoiceRows, voiceRequests } from "../lib/line-voice-catalog";
 import { removeAudioIfUnreferenced, validNewAudioAsset } from "./admin";
 
-/** 관리자가 대사마다 목소리를 직접 정하는 곳. 카드 표는 고치지 않는다. */
+/** 관리자가 카드·챔피언 대사마다 목소리를 직접 정하는 곳. 카드·챔피언 표는 고치지 않는다. */
 const router: IRouter = Router();
 router.use(async (request, response, next) => {
   try {
@@ -18,15 +18,24 @@ router.use(async (request, response, next) => {
   } catch (error) { next(error); }
 });
 const body = (value: unknown) => (value && typeof value === "object" ? value : {}) as Record<string, unknown>;
-const place = (input: Record<string, unknown>) =>
-  typeof input.cardId === "string" && input.cardId.length > 0 && input.cardId.length <= 200 && isLineVoiceSlot(input.slot)
-    ? { ownerKind: "CARD", ownerId: input.cardId, slot: input.slot } : null;
+const owner = (input: Record<string, unknown>) =>
+  isVoiceOwnerKind(input.ownerKind) && typeof input.ownerId === "string" && input.ownerId.length > 0 && input.ownerId.length <= 200
+    ? { ownerKind: input.ownerKind, ownerId: input.ownerId } : null;
+const place = (input: Record<string, unknown>) => {
+  const who = owner(input), slot = input.slot;
+  return who && (who.ownerKind === "CARD" ? isLineVoiceSlot(slot) : isChampionVoiceSlot(slot)) ? { ...who, slot: slot as string } : null;
+};
+const exists = async (who: { ownerKind: VoiceOwnerKind; ownerId: string }) => {
+  const table = who.ownerKind === "CARD" ? cardsTable : championsTable;
+  return (await db.select({ id: table.id }).from(table).where(eq(table.id, who.ownerId)).limit(1)).length > 0;
+};
+const missing = (kind: VoiceOwnerKind) => ({ message: `${kind === "CARD" ? "카드" : "챔피언"}를 먼저 저장해 주세요.`.replace("챔피언를", "챔피언을") });
 const at = (p: { ownerKind: string; ownerId: string; slot: string }) =>
   and(eq(lineVoicesTable.ownerKind, p.ownerKind), eq(lineVoicesTable.ownerId, p.ownerId), eq(lineVoicesTable.slot, p.slot));
 
 router.get("/", async (_request, response, next) => {
   try {
-    const [voices, requests] = await Promise.all([cardLineVoiceRows(), cardVoiceRequests()]);
+    const [voices, requests] = await Promise.all([lineVoiceRows(), voiceRequests()]);
     response.json({ voices, requests, builtIn: BUILT_IN_LINE_VOICES });
   } catch (error) { next(error); }
 });
@@ -34,19 +43,18 @@ router.get("/", async (_request, response, next) => {
 /** 목소리 요청사항 저장. 빈 글이면 요청을 지운다. */
 router.put("/request", async (request, response, next) => {
   try {
-    const input = body(request.body), cardId = typeof input.cardId === "string" ? input.cardId : "", note = typeof input.note === "string" ? input.note.trim() : null;
-    if (!cardId || cardId.length > 200 || note === null || note.length > VOICE_REQUEST_MAX) {
+    const input = body(request.body), who = owner(input), note = typeof input.note === "string" ? input.note.trim() : null;
+    if (!who || note === null || note.length > VOICE_REQUEST_MAX) {
       response.status(400).json({ message: `목소리 요청사항은 ${VOICE_REQUEST_MAX}자까지 적을 수 있어요.` }); return;
     }
-    const own = and(eq(voiceRequestsTable.ownerKind, "CARD"), eq(voiceRequestsTable.ownerId, cardId));
+    const own = and(eq(voiceRequestsTable.ownerKind, who.ownerKind), eq(voiceRequestsTable.ownerId, who.ownerId));
     if (!note) await db.delete(voiceRequestsTable).where(own);
     else {
-      const [card] = await db.select({ id: cardsTable.id }).from(cardsTable).where(eq(cardsTable.id, cardId)).limit(1);
-      if (!card) { response.status(404).json({ message: "카드를 먼저 저장해 주세요." }); return; }
-      await db.insert(voiceRequestsTable).values({ ownerKind: "CARD", ownerId: cardId, note })
+      if (!(await exists(who))) { response.status(404).json(missing(who.ownerKind)); return; }
+      await db.insert(voiceRequestsTable).values({ ...who, note })
         .onConflictDoUpdate({ target: [voiceRequestsTable.ownerKind, voiceRequestsTable.ownerId], set: { note, updatedAt: sql`now()` } });
     }
-    response.json({ requests: await cardVoiceRequests() });
+    response.json({ requests: await voiceRequests() });
   } catch (error) { next(error); }
 });
 
@@ -63,12 +71,11 @@ router.put("/", async (request, response, next) => {
       || !(await validNewAudioAsset(assetId, typeof input.audioUploadToken === "string" ? input.audioUploadToken : null)))) {
       response.status(400).json({ message: "소리 파일을 확인하지 못했습니다. 다시 올려 주세요." }); return;
     }
-    const [card] = await db.select({ id: cardsTable.id }).from(cardsTable).where(eq(cardsTable.id, p.ownerId)).limit(1);
-    if (!card) { response.status(404).json({ message: "카드를 먼저 저장해 주세요." }); return; }
+    if (!(await exists(p))) { response.status(404).json(missing(p.ownerKind)); return; }
     await db.insert(lineVoicesTable).values({ ...p, lineText, audioAssetId: assetId, volume })
       .onConflictDoUpdate({ target: [lineVoicesTable.ownerKind, lineVoicesTable.ownerId, lineVoicesTable.slot], set: { lineText, audioAssetId: assetId, volume, updatedAt: sql`now()` } });
     if (current?.audioAssetId && current.audioAssetId !== assetId) await removeAudioIfUnreferenced(current.audioAssetId).catch(() => undefined);
-    response.json({ voices: await cardLineVoiceRows() });
+    response.json({ voices: await lineVoiceRows() });
   } catch (error) { next(error); }
 });
 
@@ -79,7 +86,7 @@ router.delete("/", async (request, response, next) => {
     if (!p) { response.status(400).json({ message: "목소리 정보가 올바르지 않습니다." }); return; }
     const [removed] = await db.delete(lineVoicesTable).where(at(p)).returning();
     if (removed?.audioAssetId) await removeAudioIfUnreferenced(removed.audioAssetId).catch(() => undefined);
-    response.json({ voices: await cardLineVoiceRows() });
+    response.json({ voices: await lineVoiceRows() });
   } catch (error) { next(error); }
 });
 export default router;

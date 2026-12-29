@@ -991,6 +991,7 @@ function OnlineMatchPage({ draft = false }: { draft?: boolean }) {
       {gameplayStartsAt !== null && !introFinished && !introSkipped && (
         <MatchIntroOverlay
           self={{
+            championId: me.champion?.id,
             displayName: selfPublicPlayer?.displayName ?? "Player",
             championName: selfPublicPlayer?.championName ?? me.champion?.name ?? "Champion",
             portraitUrl: cosmeticImage(cosmetics[me.id],"CHAMPION_SKIN",me.champion?.id??"","intro",selfPublicPlayer?.portraitUrl ?? me.champion?.imageUrl)??null,
@@ -999,7 +1000,7 @@ function OnlineMatchPage({ draft = false }: { draft?: boolean }) {
             dialogueLine: selfPublicPlayer?.dialogueLine ?? null,
           }}
           opponent={(() => {
-            return { portraitSettings:cosmeticImageSettings(cosmetics[opponent.id],"CHAMPION_SKIN",opponent.champion?.id??"","intro"),displayName: opponentPublicPlayer?.displayName ?? "Opponent", championName: opponentPublicPlayer?.championName ?? opponent.champion?.name ?? "Champion", portraitUrl:cosmeticImage(cosmetics[opponent.id],"CHAMPION_SKIN",opponent.champion?.id??"","intro",opponentPublicPlayer?.portraitUrl??opponent.champion?.imageUrl)??null,originalPortraitUrl:opponentPublicPlayer?.portraitUrl??opponent.champion?.imageUrl, dialogueLine: opponentPublicPlayer?.dialogueLine ?? null };
+            return { championId:opponent.champion?.id,portraitSettings:cosmeticImageSettings(cosmetics[opponent.id],"CHAMPION_SKIN",opponent.champion?.id??"","intro"),displayName: opponentPublicPlayer?.displayName ?? "Opponent", championName: opponentPublicPlayer?.championName ?? opponent.champion?.name ?? "Champion", portraitUrl:cosmeticImage(cosmetics[opponent.id],"CHAMPION_SKIN",opponent.champion?.id??"","intro",opponentPublicPlayer?.portraitUrl??opponent.champion?.imageUrl)??null,originalPortraitUrl:opponentPublicPlayer?.portraitUrl??opponent.champion?.imageUrl, dialogueLine: opponentPublicPlayer?.dialogueLine ?? null };
           })()}
           firstSpeaker={introFirstSpeaker === viewerSeat ? "self" : introFirstSpeaker ? "opponent" : null}
           startedAt={gameplayStartsAt - 4500}

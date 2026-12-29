@@ -28,3 +28,7 @@ test('새 상대 대사를 추가하거나 비워도 다른 대사 영역을 초
   assert.equal(updateChampionDialogueLine(added,'VICTORY','').BEFORE_QUEST!.VICTORY,'');
   assert.equal(added.BEFORE_QUEST!.VICTORY,'승리');
 });
+test('고유 능력 대사를 넣어도 교대·인사·스프라이트·음악은 보존한다',()=>{
+  const original=saved(),next=updateChampionDialogueLine(original,'ABILITY','받아라!');
+  assert.deepEqual(next,{...original,ABILITY:'받아라!'});assert.equal(updateChampionDialogueLine(next,'ABILITY','').ABILITY,'');
+});

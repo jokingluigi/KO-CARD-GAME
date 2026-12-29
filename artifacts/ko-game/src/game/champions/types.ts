@@ -156,6 +156,8 @@ export type ChampionVoiceLines = Partial<Record<ChampionEmote | 'VICTORY' | 'DEF
 export type ChampionPresentationLines = {
   /** 경기 도중 이 챔피언으로 교대해 들어올 때만 사용하는 대사. */
   SWAP_IN?: string;
+  /** 고유 능력을 쓸 때마다 하는 말. 비어 있으면 말하지 않는다. */
+  ABILITY?: string;
   BATTLE_SPRITE?: import("@workspace/cosmetics").BattleSprite;
   /** Spoken once at the quest completion event, distinct from post-quest emotes. */
   QUEST_COMPLETE?: string;

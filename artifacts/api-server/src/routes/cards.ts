@@ -31,12 +31,12 @@ router.get("/cards", async (request, response): Promise<void> => {
   response.json({ cards });
 });
 
-/** 대사 목소리(더빙). 이 사람이 볼 수 있는 카드 것만 보낸다. */
+/** 대사 목소리(더빙). 이 사람이 볼 수 있는 카드·챔피언 것만 보낸다. */
 router.get("/line-voices", async (request, response, next): Promise<void> => {
   try {
     const user = await getAuthenticatedUser(request);
     response.setHeader("Cache-Control", "no-store");
-    response.json({ voices: await publicLineVoices(user?.role === "ADMIN") });
+    response.json(await publicLineVoices(user?.role === "ADMIN"));
   } catch (error) { next(error); }
 });
 

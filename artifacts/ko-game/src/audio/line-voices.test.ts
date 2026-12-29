@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { hitVoice, lineVoiceMap, neededVoiceUrls, voiceForSpeech } from "./line-voices";
+import { championVoice, championVoiceMap, hitVoice, lineVoiceMap, neededVoiceUrls, voiceForSpeech } from "./line-voices";
 import { isSpeaking, noteSpeaking, noteVoiceMoment, speechLeft, voiceWait } from "./voice-moments";
 import { speechSpan, voiceGain, wavBlob } from "../lib/voice-file";
 
@@ -69,4 +69,11 @@ test("피격음을 3개 넣으면 골고루 나오고 같은 소리가 연달아
   assert.equal(new Set(heard).size, 3);
   // 하나만 넣었으면 그 소리를 계속 낸다
   assert.ok(hitVoice(map, { instanceId: "one", definitionId: "mute" }, 90_000)); assert.ok(hitVoice(map, { instanceId: "one", definitionId: "mute" }, 91_000));
+});
+test("챔피언 목소리는 화면 글로 찾고, 맞춤법을 다듬은 글이나 문장 부호 차이는 같은 말로 본다", () => {
+  const voices = championVoiceMap([{ championId: "bm", text: "이제 안심해도 되.", url: "/v/oops.mp3", volume: 90 }], "/game");
+  assert.equal(championVoice(voices, "bm", "이제 안심해도 돼")?.url, "/game/v/oops.mp3");
+  assert.equal(championVoice(voices, "bm", "이제 안심해도 되.")?.volume, 90);
+  assert.equal(championVoice(voices, "yeoul", "이제 안심해도 되."), null);
+  assert.equal(championVoice(voices, "bm", "이런"), null); assert.equal(championVoice(voices, undefined, "이런"), null);
 });

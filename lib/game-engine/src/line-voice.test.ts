@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { existsSync } from "node:fs";
-import { BUILT_IN_LINE_VOICES, isLineVoiceSlot, isLineVoiceVolume, lineKey, resolveLineVoices } from "./line-voice";
+import { BUILT_IN_LINE_VOICES, championLineText, isChampionVoiceSlot, isLineVoiceSlot, isLineVoiceVolume, lineKey, resolveChampionVoices, resolveLineVoices } from "./line-voice";
 
-const builtIn = [{ cardId: "a", slot: "summonLine" as const, line: "젠장 어떻게든 되라~~~~", url: "/vendor/ko-voice/a.mp3" }];
-const row = (patch = {}) => ({ cardId: "a", slot: "summonLine", lineText: "젠장, 어떻게든 되라!", audioAssetId: "/objects/uploads/audio/x.wav", volume: 80, ...patch });
+const builtIn = [{ ownerKind: "CARD" as const, ownerId: "a", slot: "summonLine" as const, line: "젠장 어떻게든 되라~~~~", url: "/vendor/ko-voice/a.mp3" }];
+const row = (patch = {}) => ({ ownerKind: "CARD" as const, ownerId: "a", slot: "summonLine", lineText: "젠장, 어떻게든 되라!", audioAssetId: "/objects/uploads/audio/x.wav", volume: 80, ...patch });
 
 test("띄어쓰기·점·물결만 다르면 같은 대사, 낱말이 바뀌면 다른 대사", () => {
   assert.equal(lineKey("젠장 어떻게든 되라~~~~"), lineKey("젠장, 어떻게든 되라!!"));
@@ -32,7 +32,7 @@ test("기본 목소리 파일이 실제로 들어 있고 대사 하나에 하나
   const seen = new Set<string>();
   for (const voice of BUILT_IN_LINE_VOICES) {
     assert.ok(existsSync(new URL(`../../../artifacts/ko-game/public${voice.url}`, import.meta.url)), voice.url);
-    assert.ok(lineKey(voice.line)); assert.ok(!seen.has(voice.cardId + voice.slot)); seen.add(voice.cardId + voice.slot);
+    assert.ok(lineKey(voice.line)); assert.ok(!seen.has(voice.ownerId + voice.slot)); seen.add(voice.ownerId + voice.slot);
   }
 });
 test("공격 대사는 글이 있어야, 피격음은 글이 없어도 나온다", () => {
@@ -42,4 +42,15 @@ test("공격 대사는 글이 있어야, 피격음은 글이 없어도 나온다
   assert.deepEqual(resolveLineVoices([{ id: "a" }], [row({ slot: "hitSound", audioAssetId: "" })]), []);
   assert.deepEqual(resolveLineVoices([{ id: "a" }], ["hitSound", "hitSound2", "hitSound3"].map((slot) => row({ slot, lineText: "" }))).length, 3);
   assert.ok(isLineVoiceSlot("hitSound3")); assert.ok(!isLineVoiceSlot("hitSound4"));
+});
+test("챔피언 목소리: 시작·고유 능력·교대·감정표현·승패 대사를 제자리에서 찾는다", () => {
+  const champion = { id: "c", introLineOne: "시작이다", introLineTwo: null, presentationLines: { ABILITY: "받아라!", SWAP_IN: "내 차례군", BEFORE_QUEST: { HELLO: "안녕", VICTORY: " " }, AFTER_QUEST: { HELLO: "예전 인사" } } };
+  assert.equal(championLineText(champion, "ABILITY"), "받아라!"); assert.equal(championLineText(champion, "HELLO"), "안녕"); assert.equal(championLineText(champion, "introLineTwo"), "");
+  const voiced = (slot: string, lineText: string, audioAssetId = "/objects/uploads/audio/c.wav") => ({ ownerKind: "CHAMPION" as const, ownerId: "c", slot, lineText, audioAssetId, volume: 100 });
+  assert.deepEqual(resolveChampionVoices([champion], [voiced("ABILITY", "받아라"), voiced("HELLO", "안녕!"), voiced("VICTORY", "이겼다")]).map((voice) => voice.text), ["받아라!", "안녕"]);
+  // 대사를 바꾸면 옛 목소리가 나오지 않고, 끄면 나오지 않는다
+  assert.deepEqual(resolveChampionVoices([champion], [voiced("ABILITY", "옛 대사"), voiced("HELLO", "안녕", "")]), []);
+  // 카드와 챔피언의 번호가 같아도 섞이지 않는다
+  assert.deepEqual(resolveLineVoices([{ id: "c", summonLine: "시작이다" }], [voiced("introLineOne", "시작이다")]), []);
+  assert.ok(isChampionVoiceSlot("ABILITY")); assert.ok(!isChampionVoiceSlot("hitSound")); assert.ok(!isLineVoiceSlot("ABILITY"));
 });

@@ -1,6 +1,6 @@
 /** Presentation-only arbitration. Never creates events, mutates combat, or queues reactions. */
 export type ChampionCaptionKind =
-  "START_ABILITY" | "EMOTE" | "REACTION" | "SWAP_IN" | "QUEST_COMPLETE";
+  "START_ABILITY" | "ABILITY" | "EMOTE" | "REACTION" | "SWAP_IN" | "QUEST_COMPLETE";
 export type ChampionCaption = {
   id: string;
   gameId: string;
@@ -15,6 +15,7 @@ export type ChampionCaption = {
 const priority: Record<ChampionCaptionKind, number> = {
   REACTION: 10,
   EMOTE: 30,
+  ABILITY: 40,
   START_ABILITY: 50,
   SWAP_IN: 60,
   QUEST_COMPLETE: 100,
@@ -96,6 +97,12 @@ export function captionFromEvent(
         emote,
       ) ?? CHAMPION_EMOTE_LABELS[emote];
     kind = "EMOTE";
+  } else if (event.type === "CHAMPION_ABILITY_USED") {
+    // 능력을 쓰면서 챔피언이 바뀐 경우: 새 챔피언의 입으로 말하지 않는다
+    if (event.championId !== owner.champion.id) return null;
+    const abilityLine = owner.champion.presentationLines?.ABILITY;
+    text = typeof abilityLine === "string" ? abilityLine : null;
+    kind = "ABILITY";
   } else if (event.type === "CHAMPION_GAME_START_ABILITY") {
     const ability = owner.champion.gameStartAbility;
     text = ability ? ability.description : null; // 고유 능력 이름은 표시하지 않는다(12-09)

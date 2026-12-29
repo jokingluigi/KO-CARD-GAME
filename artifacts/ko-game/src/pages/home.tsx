@@ -1679,8 +1679,8 @@ export default function Home({ initialAuthUser }: { initialAuthUser?: AuthUser }
         ) : (
           <MatchIntroOverlay
             key={`intro:${aiOpening.gameId}`}
-            self={{...aiOpening.self,portraitSettings:cosmeticImageSettings(aiCosmetics?.[gameState.players[0].id],"CHAMPION_SKIN",gameState.players[0].champion?.id??"","intro")}}
-            opponent={{...aiOpening.opponent,portraitSettings:cosmeticImageSettings(aiCosmetics?.[gameState.players[1].id],"CHAMPION_SKIN",gameState.players[1].champion?.id??"","intro")}}
+            self={{...aiOpening.self,championId:gameState.players[0].champion?.id,portraitSettings:cosmeticImageSettings(aiCosmetics?.[gameState.players[0].id],"CHAMPION_SKIN",gameState.players[0].champion?.id??"","intro")}}
+            opponent={{...aiOpening.opponent,championId:gameState.players[1].champion?.id,portraitSettings:cosmeticImageSettings(aiCosmetics?.[gameState.players[1].id],"CHAMPION_SKIN",gameState.players[1].champion?.id??"","intro")}}
             firstSpeaker={aiOpening.firstSpeaker}
             startedAt={aiOpening.startedAt}
             gameplayStartsAt={aiOpening.gameplayStartsAt}

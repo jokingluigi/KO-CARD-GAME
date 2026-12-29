@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { HIT_SOUND_SLOTS, type LineVoiceSlot, type PublicLineVoice } from "@workspace/game-engine/line-voice";
+import { HIT_SOUND_SLOTS, lineKey, type LineVoiceSlot, type PublicChampionVoice, type PublicLineVoice } from "@workspace/game-engine/line-voice";
+import { correctCopySpelling } from "../lib/korean-copy-display";
 import type { GameState } from "../game/types/game-state";
 import { audioManager } from "./audio-manager";
 import { isSpeaking, noteSpeaking, speechLeft, voiceWait } from "./voice-moments";
@@ -34,20 +35,64 @@ export function neededVoiceUrls(map: LineVoiceMap, state: GameState | null | und
   return [...map].flatMap(([key, voice]) => (ids.has(key.slice(0, key.lastIndexOf(":"))) ? [voice.url] : []));
 }
 
-let cached: LineVoiceMap = new Map(), loadedAt = 0, pending: Promise<LineVoiceMap> | null = null;
+/** 챔피언 목소리는 화면에 뜬 글로 찾는다(화면 글은 맞춤법을 다듬어 보여 주므로 양쪽을 똑같이 다듬어 비교). */
+const championKey = (championId: string, text: string) => `${championId}:${lineKey(correctCopySpelling(text))}`;
+export function championVoiceMap(voices: readonly PublicChampionVoice[], base = BASE()): LineVoiceMap {
+  return new Map(voices.map((voice) => [championKey(voice.championId, voice.text), { url: `${base}${voice.url}`, volume: voice.volume }]));
+}
+export const championVoice = (map: LineVoiceMap, championId: string | null | undefined, text: string | null | undefined) => (championId && text ? map.get(championKey(championId, text)) ?? null : null);
+
+let cached: LineVoiceMap = new Map(), champions: LineVoiceMap = new Map(), loadedAt = 0, pending: Promise<LineVoiceMap> | null = null;
 async function loadLineVoices(): Promise<LineVoiceMap> {
   if (Date.now() - loadedAt < 60_000) return cached;
   pending ??= fetch(`${BASE()}/api/line-voices`, { cache: "no-store" })
     .then(async (response) => {
       if (!response.ok) return cached;
-      const body = await response.json() as { voices?: PublicLineVoice[] };
-      if (Array.isArray(body.voices)) { cached = lineVoiceMap(body.voices); loadedAt = Date.now(); }
+      const body = await response.json() as { voices?: PublicLineVoice[]; champions?: PublicChampionVoice[] };
+      if (Array.isArray(body.voices)) { cached = lineVoiceMap(body.voices); champions = championVoiceMap(body.champions ?? []); loadedAt = Date.now(); }
       return cached;
     })
     .catch(() => cached)
     .finally(() => { pending = null; });
   return pending;
 }
+/** 이 챔피언들의 목소리를 미리 받아 둔다(경기 소개 화면이 뜰 때부터). */
+export async function prepareChampionVoices(ids: readonly (string | null | undefined)[]) {
+  await loadLineVoices();
+  const urls = [...champions].flatMap(([key, voice]) => (ids.some((id) => id && key.startsWith(`${id}:`)) ? [voice.url] : []));
+  if (urls.length) audioManager.prepareVoices(urls);
+}
+const POLITE_WAIT = 700;
+let sayRevision = 0;
+/** 하던 말과 기다리던 말을 모두 그만둔다(소개·승패 대사 건너뛰기). */
+export function hushChampions() { sayRevision++; audioManager.hushVoice(); }
+/**
+ * 챔피언이 한마디 한다. 다른 사람이 말하는 중이면 잠깐(0.7초까지) 기다렸다가 말한다. afterMs 를 주면 그만큼 뒤에 말한다.
+ * 돌려주는 값 = 지금부터 말이 끝날 때까지(ms). 목소리가 없으면 0
+ */
+export function speakChampion(championId: string | null | undefined, text: string | null | undefined, afterMs?: number): number {
+  const voice = championVoice(champions, championId, text);
+  if (!voice || document.hidden) return 0;
+  const wait = afterMs ?? Math.min(POLITE_WAIT, speechLeft()), ms = audioManager.voiceMs(voice.url), revision = sayRevision;
+  const say = () => { if (revision !== sayRevision) return; audioManager.playVoice(voice.url, voice.volume); if (ms) noteSpeaking(`champion:${championId}`, ms); };
+  if (wait > 0) window.setTimeout(say, wait); else say();
+  return wait + (ms || 1800);
+}
+/** 화면에 뜬 챔피언 말풍선(감정표현·교대·고유 능력)을 한 번씩만 말한다. 말풍선이 가려졌다 다시 떠도 되풀이하지 않는다. */
+export function useChampionVoices(state: GameState | null | undefined, lines: Readonly<Record<string, { id: string; championId?: string; text: string }>>) {
+  const spoken = useRef(new Set<string>());
+  const ids = state?.players.map((player) => player.champion?.id ?? "").join("|") ?? "";
+  useEffect(() => { spoken.current.clear(); }, [state?.gameId]);
+  useEffect(() => { void prepareChampionVoices(ids.split("|")); }, [ids]);
+  useEffect(() => {
+    for (const line of Object.values(lines)) {
+      if (spoken.current.has(line.id)) continue;
+      spoken.current.add(line.id);
+      speakChampion(line.championId, line.text);
+    }
+  }, [lines]);
+}
+
 /** 공격을 시작하는 순간 하는 말. 게임은 기다리지 않는다. 돌려주는 값 = 말 길이(ms), 목소리가 없으면 0 */
 export function speakAttack(definitionId: string, instanceId: string): number {
   const voice = cached.get(`${definitionId}:attackLine`);
@@ -120,7 +165,7 @@ export function useLineVoices(state: GameState | null | undefined, selfId: strin
       // 공격한 쪽이 아직 말하는 중이면 그 말이 거의 끝난 뒤에 말한다
       const wait = Math.max(voiceWait(instanceId), Math.min(900, speechLeft() - 120));
       setHold({ id, ms: CUE_GAP + wait + (audioManager.voiceMs(voice.url) || 1800) + 300 });
-      later(() => audioManager.playVoice(voice.url, voice.volume), wait);
+      later(() => { audioManager.playVoice(voice.url, voice.volume); noteSpeaking(instanceId, audioManager.voiceMs(voice.url)); }, wait);
     }, CUE_GAP);
   }, [head?.id, head?.ready, map]);
   return hold && hold.id === head?.id ? hold.ms : 0;

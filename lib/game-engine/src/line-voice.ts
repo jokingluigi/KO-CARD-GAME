@@ -7,6 +7,13 @@ export const HIT_SOUND_SLOTS = ["hitSound", "hitSound2", "hitSound3"] as const;
 export const LINE_VOICE_SLOTS = [...LINE_TEXT_SLOTS, ...HIT_SOUND_SLOTS] as const;
 export type LineVoiceSlot = (typeof LINE_VOICE_SLOTS)[number];
 export const isLineVoiceSlot = (value: unknown): value is LineVoiceSlot => LINE_VOICE_SLOTS.some((slot) => slot === value);
+/** 챔피언의 대사 칸. 앞의 둘은 챔피언 표의 시작 대사, 나머지는 대사 묶음(presentationLines)의 이름 그대로다. ABILITY = 고유 능력을 쓸 때 */
+export const CHAMPION_VOICE_SLOTS = ["introLineOne", "introLineTwo", "ABILITY", "SWAP_IN", "HELLO", "THANKS", "WELL_PLAYED", "SORRY", "OOPS", "THREATEN", "VICTORY", "DEFEAT"] as const;
+export type ChampionVoiceSlot = (typeof CHAMPION_VOICE_SLOTS)[number];
+export const isChampionVoiceSlot = (value: unknown): value is ChampionVoiceSlot => CHAMPION_VOICE_SLOTS.some((slot) => slot === value);
+/** 목소리 주인: 카드 또는 챔피언 */
+export type VoiceOwnerKind = "CARD" | "CHAMPION";
+export const isVoiceOwnerKind = (value: unknown): value is VoiceOwnerKind => value === "CARD" || value === "CHAMPION";
 export const isTextlessSlot = (slot: string): slot is (typeof HIT_SOUND_SLOTS)[number] => HIT_SOUND_SLOTS.some((hit) => hit === slot);
 export const isLineVoiceVolume = (value: unknown): value is number => typeof value === "number" && Number.isInteger(value) && value >= 0 && value <= 150;
 
@@ -24,27 +31,49 @@ export function lineKey(text: string | null | undefined): string {
  * 게임에 함께 들어 있는 기본 목소리. 파일은 ko-game/public/vendor/ko-voice 아래에 두고 여기에 한 줄씩 적는다.
  * 상업용으로 써도 되는 방법으로 만든 것만 넣는다(docs/audio/ko-voice/README.md). 지금은 없다.
  */
-export type BuiltInLineVoice = { cardId: string; slot: LineVoiceSlot; line: string; url: string };
+export type BuiltInLineVoice = { ownerKind: VoiceOwnerKind; ownerId: string; slot: LineVoiceSlot | ChampionVoiceSlot; line: string; url: string };
 export const BUILT_IN_LINE_VOICES: readonly BuiltInLineVoice[] = [];
 
 export type LineVoiceCard = { id: string } & Partial<Record<(typeof LINE_TEXT_SLOTS)[number], string | null>>;
 /** 관리자가 정한 것. audioAssetId 가 비어 있으면 '이 대사는 소리 끄기' */
-export type LineVoiceRow = { cardId: string; slot: string; lineText: string; audioAssetId: string; volume: number };
-/** 카드마다 적어 두는 목소리 요청사항. 비어 있으면 줄이 없다. 관리자 화면에서만 쓴다. */
-export type VoiceRequestRow = { cardId: string; note: string; updatedAt: string };
+export type LineVoiceRow = { ownerKind: VoiceOwnerKind; ownerId: string; slot: string; lineText: string; audioAssetId: string; volume: number };
+/** 카드·챔피언마다 적어 두는 목소리 요청사항. 비어 있으면 줄이 없다. 관리자 화면에서만 쓴다. */
+export type VoiceRequestRow = { ownerKind: VoiceOwnerKind; ownerId: string; note: string; updatedAt: string };
 export const VOICE_REQUEST_MAX = 500;
 /** 게임이 받아 가는 목소리 한 줄 */
 export type PublicLineVoice = { cardId: string; slot: LineVoiceSlot; url: string; volume: number };
 
 /** 지금 대사와 맞는 목소리만 고른다: 관리자가 정한 것이 먼저, 없으면 기본 목소리. */
 export function resolveLineVoices(cards: readonly LineVoiceCard[], rows: readonly LineVoiceRow[], builtIns: readonly BuiltInLineVoice[] = BUILT_IN_LINE_VOICES): PublicLineVoice[] {
-  const chosen = new Map(rows.map((row) => [`${row.cardId}:${row.slot}`, row]));
+  const chosen = new Map(rows.flatMap((row) => row.ownerKind === "CARD" ? [[`${row.ownerId}:${row.slot}`, row] as const] : []));
   return cards.flatMap((card) => LINE_VOICE_SLOTS.flatMap((slot): PublicLineVoice[] => {
     const now = isTextlessSlot(slot) ? "" : lineKey(card[slot]);
     if (!now && !isTextlessSlot(slot)) return [];
     const row = chosen.get(`${card.id}:${slot}`);
     if (row) return row.audioAssetId && lineKey(row.lineText) === now ? [{ cardId: card.id, slot, url: `/api/storage${row.audioAssetId}`, volume: row.volume }] : [];
-    const own = builtIns.find((voice) => voice.cardId === card.id && voice.slot === slot && lineKey(voice.line) === now);
+    const own = builtIns.find((voice) => voice.ownerKind === "CARD" && voice.ownerId === card.id && voice.slot === slot && lineKey(voice.line) === now);
     return own ? [{ cardId: card.id, slot, url: own.url, volume: 100 }] : [];
+  }));
+}
+
+export type VoicedChampion = { id: string; introLineOne?: string | null; introLineTwo?: string | null; presentationLines?: Record<string, unknown> | null };
+/** 챔피언이 그 칸에서 실제로 하는 말(게임이 쓰는 곳과 같은 자리) */
+export function championLineText(champion: VoicedChampion, slot: ChampionVoiceSlot): string {
+  if (slot === "introLineOne" || slot === "introLineTwo") return champion[slot]?.trim() ?? "";
+  const lines = champion.presentationLines ?? {}, basic = lines.BEFORE_QUEST as Record<string, unknown> | undefined;
+  const text = slot === "ABILITY" || slot === "SWAP_IN" ? lines[slot] : basic?.[slot];
+  return typeof text === "string" ? text.trim() : "";
+}
+/** 게임이 받아 가는 챔피언 목소리. 화면에 뜬 글(text)로 찾는다: 같은 글이면 어디서 말하든 같은 목소리 */
+export type PublicChampionVoice = { championId: string; text: string; url: string; volume: number };
+export function resolveChampionVoices(champions: readonly VoicedChampion[], rows: readonly LineVoiceRow[], builtIns: readonly BuiltInLineVoice[] = BUILT_IN_LINE_VOICES): PublicChampionVoice[] {
+  const chosen = new Map(rows.flatMap((row) => row.ownerKind === "CHAMPION" ? [[`${row.ownerId}:${row.slot}`, row] as const] : []));
+  return champions.flatMap((champion) => CHAMPION_VOICE_SLOTS.flatMap((slot): PublicChampionVoice[] => {
+    const text = championLineText(champion, slot), now = lineKey(text);
+    if (!now) return [];
+    const row = chosen.get(`${champion.id}:${slot}`);
+    if (row) return row.audioAssetId && lineKey(row.lineText) === now ? [{ championId: champion.id, text, url: `/api/storage${row.audioAssetId}`, volume: row.volume }] : [];
+    const own = builtIns.find((voice) => voice.ownerKind === "CHAMPION" && voice.ownerId === champion.id && voice.slot === slot && lineKey(voice.line) === now);
+    return own ? [{ championId: champion.id, text, url: own.url, volume: 100 }] : [];
   }));
 }

@@ -354,6 +354,9 @@ class AudioManager {
     this.fxBank.play(url, { level, pitch: .97 + Math.random() * .06, ...(x === undefined ? {} : { pan: (x / Math.max(1, window.innerWidth) - .5) * .9 }) });
   }
 
+  /** 하던 말을 부드럽게 멈춘다(소개 화면 건너뛰기) */
+  hushVoice() { this.speechTurn++; this.fxBank.hushSpeech(.15); }
+
   private voiceDuck = 1;
   private voiceDuckTimer: number | null = null;
   private duckForVoice(ms: number) {

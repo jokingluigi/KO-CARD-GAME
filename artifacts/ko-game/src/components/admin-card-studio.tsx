@@ -1,5 +1,5 @@
 import { HIT_SOUND_SLOTS } from "@workspace/game-engine/line-voice";
-import { AdminLineVoice, AdminVoiceRequest, useCardLineVoices } from "./admin-line-voice";
+import { AdminLineVoice, AdminVoiceRequest, useAdminVoices } from "./admin-line-voice";
 import {prepareAdminCardTextSave,cardDraftStorage,readLocalCardDraft,writeLocalCardDraft,cardDraftMatches,clearLocalCardDraft,type LocalCardDraft} from '../lib/admin-card-autosave';
 import { EMPTY_FILTERS, filterCards, type CardFilters, type ListCard } from "../lib/admin-card-list";
 import { MISSING_LABEL, missingOf, rememberOpened, type MissingKind } from "../lib/admin-items";
@@ -64,7 +64,7 @@ export function AdminCardStudio({ onUnauthorized, advancedEditor, onTestGame }: 
   const embedded = useEmbeddedEditor();
   const advanced = embedded.section;
   const [cards, setCards] = useState<CardRow[] | null>(null);
-  const voices = useCardLineVoices(onUnauthorized);
+  const voices = useAdminVoices(onUnauthorized);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [draft, setDraft] = useState<CardRow | null>(null);
   const [save, setSave] = useState<SaveState>({ kind: "idle" });
@@ -471,7 +471,7 @@ export function AdminCardStudio({ onUnauthorized, advancedEditor, onTestGame }: 
   const line = (key: "summonLine" | "attackLine" | "retireLine", label: string, hint: string) => (
     <div>
       <label className="ak-field"><span>{label}</span><input maxLength={140} value={String(draft![key] ?? "")} placeholder={hint} onChange={(e) => change({ [key]: e.target.value || null } as Partial<CardRow>, 1000)} /></label>
-      {draft!.cardType === "WRESTLER" && <AdminLineVoice key={`${draft!.id}:${key}`} cardId={draft!.id} slot={key} line={String(draft![key] ?? "")} label={label} data={voices.data} onVoices={voices.update} onUnauthorized={onUnauthorized} />}
+      {draft!.cardType === "WRESTLER" && <AdminLineVoice key={`${draft!.id}:${key}`} ownerKind="CARD" ownerId={draft!.id} slot={key} line={String(draft![key] ?? "")} label={label} data={voices.data} onVoices={voices.update} onUnauthorized={onUnauthorized} />}
     </div>
   );
 
@@ -610,11 +610,11 @@ export function AdminCardStudio({ onUnauthorized, advancedEditor, onTestGame }: 
                 <div className="kst-hit"><b>피격음</b><small>맞는 순간 내는 “윽!” “크헉!” 같은 짧은 신음. 3개까지 넣으면 맞을 때마다 바꿔 가며 나와요</small>
                   {HIT_SOUND_SLOTS.map((slot, index) => {
                     // 앞 칸을 채우면 다음 칸이 나온다(빈 칸 3개가 늘 떠 있지 않게)
-                    const has = (name: string | undefined) => !!voices.data?.voices.some((voice) => voice.cardId === draft.id && voice.slot === name);
+                    const has = (name: string | undefined) => !!voices.data?.voices.some((voice) => voice.ownerKind === "CARD" && voice.ownerId === draft.id && voice.slot === name);
                     return index === 0 || has(slot) || has(HIT_SOUND_SLOTS[index - 1])
-                      ? <AdminLineVoice key={`${draft.id}:${slot}`} cardId={draft.id} slot={slot} line="" label={`피격음 ${index + 1}`} data={voices.data} onVoices={voices.update} onUnauthorized={onUnauthorized} /> : null;
+                      ? <AdminLineVoice key={`${draft.id}:${slot}`} ownerKind="CARD" ownerId={draft.id} slot={slot} line="" label={`피격음 ${index + 1}`} data={voices.data} onVoices={voices.update} onUnauthorized={onUnauthorized} /> : null;
                   })}</div>
-                {voices.data && <AdminVoiceRequest key={draft.id} cardId={draft.id} data={voices.data} onRequests={voices.updateRequests} onUnauthorized={onUnauthorized} />}
+                {voices.data && <AdminVoiceRequest key={draft.id} ownerKind="CARD" ownerId={draft.id} data={voices.data} onRequests={voices.updateRequests} onUnauthorized={onUnauthorized} />}
               </>}
               <AdminAudioField title="등장 음악" autoSave
                 value={{ assetId: (draft.entranceAudioAssetId as string | null) ?? null, url: (draft.entranceAudioUrl as string | null) ?? null, volume: Number(draft.entranceAudioVolume ?? 100), enabled: Boolean(draft.entranceAudioEnabled), uploadToken: null, fileName: null }}
