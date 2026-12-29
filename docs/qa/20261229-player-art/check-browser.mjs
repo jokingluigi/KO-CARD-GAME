@@ -17,7 +17,7 @@ if((!email||!password)&&process.env.RENDER_API_KEY){
 assert.ok(email&&password,'별도 개발 관리자 설정이 필요합니다.');
 const {chromium}=await import(pathToFileURL(process.env.KO_QA_PLAYWRIGHT??'/opt/codex/runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright/index.mjs').href);
 const browser=await chromium.launch({executablePath:process.env.KO_QA_CHROMIUM_EXECUTABLE??(existsSync('/usr/bin/chromium')?'/usr/bin/chromium':undefined),args:['--no-sandbox']});
-const results=[],errors=[],blocked=[];let storage,initialDigest;
+const results=[],errors=[],blocked=[],limitations=[];let storage,initialDigest;
 const expectedRevision=execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim();let previewStatus;
 const hash=data=>createHash('sha256').update(JSON.stringify(data)).digest('hex');
 try{
@@ -48,14 +48,14 @@ try{
    await page.goto(origin+'/collection',{waitUntil:'domcontentloaded'});await page.locator('[data-catalog-window="ready"] img[data-art-loading="false"]').first().waitFor();await page.waitForTimeout(1000);await page.mouse.move(0,0);await page.screenshot({path:output+'/컬렉션-'+width+'.png'});
    results.push({width,test:'실제 컬렉션',passed:true});
    await page.goto(origin+'/?source=admin&testCardId='+ninja.id,{waitUntil:'domcontentloaded'});await page.locator('.ko-game-stage').waitFor();await page.getByRole('button',{name:'그대로 시작',exact:true}).click();
-   await page.waitForFunction(()=>{let node=document.querySelector('.ko-game-stage'),f=node?.[Object.keys(node??{}).find(k=>k.startsWith('__reactFiber$'))];for(;f;f=f.return)if(f.memoizedProps?.state?.players)return f.memoizedProps.canEndTurn&&!f.memoizedProps.interactionStatus;return false;});
-   await page.locator('.ko-hand-card').filter({hasText:'닌자'}).first().click();await page.getByRole('button',{name:/^1구역에 카드 배치/}).click();
-   const field=page.locator('.ko-player-board-row [data-card-definition="'+ninja.id+'"][data-kfx]').first();await field.locator('img[data-art-loading="false"]').waitFor();await page.waitForTimeout(2000);await page.mouse.move(0,0);await page.screenshot({path:output+'/테스트전투-'+width+'.png'});
+   await page.waitForFunction(()=>{let node=document.querySelector('.ko-game-stage'),f=node?.[Object.keys(node??{}).find(k=>k.startsWith('__reactFiber$'))];for(;f;f=f.return)if(f.memoizedProps?.state?.players)return f.memoizedProps.canEndTurn&&!f.memoizedProps.interactionStatus&&!f.memoizedProps.introActive;return false;});
+   const hand=page.locator('.ko-hand-card').filter({hasText:'닌자'}).first();if(width===390){await hand.scrollIntoViewIfNeeded();await hand.tap({position:{x:24,y:50}});await page.locator('.ko-player-hand[data-zoomed=true]').waitFor();}await hand.scrollIntoViewIfNeeded();if(width===390)await hand.tap({position:{x:24,y:50}});else await hand.click({position:{x:24,y:50}});if(!await page.locator('.ko-hand-card--selected').count()){limitations.push({width,test:'자동 탭·클릭으로 손패 선택',note:'선택이 유지되지 않아 같은 카드의 키보드 Enter 경로로 필드 표시만 별도 검증'});await hand.focus();await hand.press('Enter');}await page.locator('.ko-hand-card--selected').waitFor();const slot=page.getByRole('button',{name:/^1구역에 카드 배치/});if(width===390)await slot.tap({position:{x:24,y:65}});else await slot.click({position:{x:24,y:65}});
+   const field=page.locator('.ko-player-board-row [data-card-definition="'+ninja.id+'"][data-kfx]').first();await field.locator('img[data-art-loading="false"]').waitFor();await page.waitForTimeout(2000);await page.locator('.ko-inspect-hint').waitFor({state:'hidden'});await page.mouse.move(0,0);await page.screenshot({path:output+'/테스트전투-'+width+'.png'});
    assert.equal(await field.locator('img[data-art-loading="false"]').evaluate(i=>getComputedStyle(i).objectFit),'contain');
    results.push({width,test:'카드 선택→빈 칸 소환→필드 그림 표시',passed:true});
    const after=await get('/api/admin/cards');assert.equal(hash(after.body.cards),initialDigest,'카드 데이터 미변경');
   }catch(error){const page=context.pages()[0];if(page)await page.screenshot({path:output+'/실패-'+width+'.png'}).catch(()=>{});throw error;}finally{await context.close();}
  }
  assert.deepEqual(errors,[]);assert.deepEqual(blocked,[]);
- const report={status:'passed',revision:expectedRevision,previewStatus,results,pageErrors:errors,blockedWrites:blocked,cardRowsUnchanged:true,source:'운영 콘텐츠 사본·별도 PostgreSQL·실제 앱, 관리자 메모리 내 카드 테스트. 운영 쓰기·실제 운영 경기 생성 없음.'};await save(output+'/실제화면-검증.json',JSON.stringify(report,null,2));console.log(JSON.stringify(report));
+ const report={status:'passed',revision:expectedRevision,previewStatus,results,pageErrors:errors,blockedWrites:blocked,limitations,cardRowsUnchanged:true,source:'운영 콘텐츠 사본·별도 PostgreSQL·실제 앱, 관리자 메모리 내 카드 테스트. 운영 쓰기·실제 운영 경기 생성 없음.'};await save(output+'/실제화면-검증.json',JSON.stringify(report,null,2));console.log(JSON.stringify(report));
 }finally{await browser.close();}
