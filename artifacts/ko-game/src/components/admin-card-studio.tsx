@@ -1,4 +1,4 @@
-import { AdminLineVoice, useCardLineVoices } from "./admin-line-voice";
+import { AdminLineVoice, AdminVoiceRequest, useCardLineVoices } from "./admin-line-voice";
 import {prepareAdminCardTextSave,cardDraftStorage,readLocalCardDraft,writeLocalCardDraft,cardDraftMatches,clearLocalCardDraft,type LocalCardDraft} from '../lib/admin-card-autosave';
 import { EMPTY_FILTERS, filterCards, type CardFilters, type ListCard } from "../lib/admin-card-list";
 import { MISSING_LABEL, missingOf, rememberOpened, type MissingKind } from "../lib/admin-items";
@@ -608,6 +608,7 @@ export function AdminCardStudio({ onUnauthorized, advancedEditor, onTestGame }: 
                 <h3>대사</h3>
                 {line("summonLine", "등장할 때", "손에서 내거나 효과로 필드에 나올 때 하는 말")}
                 <div className="kst-row">{line("retireLine", "리타이어할 때", "쓰러질 때 하는 말")}{line("destroyLine", "파괴될 때", "비워 두면 리타이어 대사를 써요")}</div>
+                {voices.data && <AdminVoiceRequest key={draft.id} cardId={draft.id} data={voices.data} onRequests={voices.updateRequests} onUnauthorized={onUnauthorized} />}
               </>}
               <AdminAudioField title="등장 음악" autoSave
                 value={{ assetId: (draft.entranceAudioAssetId as string | null) ?? null, url: (draft.entranceAudioUrl as string | null) ?? null, volume: Number(draft.entranceAudioVolume ?? 100), enabled: Boolean(draft.entranceAudioEnabled), uploadToken: null, fileName: null }}

@@ -1,9 +1,9 @@
 import { Router, type IRouter } from "express";
 import { and, eq, sql } from "drizzle-orm";
-import { cardsTable, db, lineVoicesTable } from "@workspace/db";
-import { BUILT_IN_LINE_VOICES, isLineVoiceSlot, isLineVoiceVolume, lineKey } from "@workspace/game-engine/line-voice";
+import { cardsTable, db, lineVoicesTable, voiceRequestsTable } from "@workspace/db";
+import { BUILT_IN_LINE_VOICES, isLineVoiceSlot, isLineVoiceVolume, lineKey, VOICE_REQUEST_MAX } from "@workspace/game-engine/line-voice";
 import { getAuthenticatedUser } from "../lib/auth";
-import { cardLineVoiceRows } from "../lib/line-voice-catalog";
+import { cardLineVoiceRows, cardVoiceRequests } from "../lib/line-voice-catalog";
 import { removeAudioIfUnreferenced, validNewAudioAsset } from "./admin";
 
 /** 관리자가 대사마다 목소리를 직접 정하는 곳. 카드 표는 고치지 않는다. */
@@ -25,7 +25,29 @@ const at = (p: { ownerKind: string; ownerId: string; slot: string }) =>
   and(eq(lineVoicesTable.ownerKind, p.ownerKind), eq(lineVoicesTable.ownerId, p.ownerId), eq(lineVoicesTable.slot, p.slot));
 
 router.get("/", async (_request, response, next) => {
-  try { response.json({ voices: await cardLineVoiceRows(), builtIn: BUILT_IN_LINE_VOICES }); } catch (error) { next(error); }
+  try {
+    const [voices, requests] = await Promise.all([cardLineVoiceRows(), cardVoiceRequests()]);
+    response.json({ voices, requests, builtIn: BUILT_IN_LINE_VOICES });
+  } catch (error) { next(error); }
+});
+
+/** 목소리 요청사항 저장. 빈 글이면 요청을 지운다. */
+router.put("/request", async (request, response, next) => {
+  try {
+    const input = body(request.body), cardId = typeof input.cardId === "string" ? input.cardId : "", note = typeof input.note === "string" ? input.note.trim() : null;
+    if (!cardId || cardId.length > 200 || note === null || note.length > VOICE_REQUEST_MAX) {
+      response.status(400).json({ message: `목소리 요청사항은 ${VOICE_REQUEST_MAX}자까지 적을 수 있어요.` }); return;
+    }
+    const own = and(eq(voiceRequestsTable.ownerKind, "CARD"), eq(voiceRequestsTable.ownerId, cardId));
+    if (!note) await db.delete(voiceRequestsTable).where(own);
+    else {
+      const [card] = await db.select({ id: cardsTable.id }).from(cardsTable).where(eq(cardsTable.id, cardId)).limit(1);
+      if (!card) { response.status(404).json({ message: "카드를 먼저 저장해 주세요." }); return; }
+      await db.insert(voiceRequestsTable).values({ ownerKind: "CARD", ownerId: cardId, note })
+        .onConflictDoUpdate({ target: [voiceRequestsTable.ownerKind, voiceRequestsTable.ownerId], set: { note, updatedAt: sql`now()` } });
+    }
+    response.json({ requests: await cardVoiceRequests() });
+  } catch (error) { next(error); }
 });
 
 router.put("/", async (request, response, next) => {

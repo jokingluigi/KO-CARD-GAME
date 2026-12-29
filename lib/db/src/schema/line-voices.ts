@@ -14,3 +14,10 @@ export const lineVoicesTable = pgTable("line_voices", {
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 }, (table) => [primaryKey({ columns: [table.ownerKind, table.ownerId, table.slot] })]);
 export type LineVoice = typeof lineVoicesTable.$inferSelect;
+/** 목소리 요청사항: 관리자가 "이런 목소리로" 라고 적어 두는 글. 줄이 없으면 요청 없음. 게임에는 보내지 않는다. */
+export const voiceRequestsTable = pgTable("voice_requests", {
+  ownerKind: text("owner_kind").notNull(),
+  ownerId: text("owner_id").notNull(),
+  note: text("note").notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+}, (table) => [primaryKey({ columns: [table.ownerKind, table.ownerId] })]);

@@ -19,7 +19,7 @@ import { ensureAwakeningCards } from '../lib/awakening-card-service';
 import { createHmac, randomUUID, timingSafeEqual } from "node:crypto";
 import { and, asc, desc, eq, ilike, inArray, or, sql } from "drizzle-orm";
 import {
-  cardsTable, lineVoicesTable,
+  cardsTable, lineVoicesTable, voiceRequestsTable,
   cosmeticItemsTable,
   cardFrameDefinitionsTable,
   championsTable,
@@ -541,8 +541,9 @@ export async function removeAudioIfUnreferenced(assetId: string) {
   }
 }
 
-/** 카드·챔피언을 지우면 그 대사 목소리도 함께 정리한다. */
+/** 카드·챔피언을 지우면 그 대사 목소리와 목소리 요청사항도 함께 정리한다. */
 async function removeLineVoices(ownerKind: "CARD" | "CHAMPION", ownerId: string) {
+  await db.delete(voiceRequestsTable).where(and(eq(voiceRequestsTable.ownerKind, ownerKind), eq(voiceRequestsTable.ownerId, ownerId)));
   const removed = await db.delete(lineVoicesTable)
     .where(and(eq(lineVoicesTable.ownerKind, ownerKind), eq(lineVoicesTable.ownerId, ownerId)))
     .returning({ assetId: lineVoicesTable.audioAssetId });

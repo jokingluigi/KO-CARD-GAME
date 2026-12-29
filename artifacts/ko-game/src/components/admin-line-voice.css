@@ -12,4 +12,5 @@
 .alv-volume b{min-width:38px;color:#e4e0d6}
 .alv-note{flex-basis:100%;margin:2px 0 0;font-size:12.5px;color:#99958b}
 .alv-note[data-tone=warn]{color:#f0b46a}
+.avr{display:flex;flex-direction:column;gap:5px;margin:4px 0 14px}
 @media (max-width:900px){.alv-btn{min-height:44px;padding:0 13px}.alv-volume{min-height:44px}.alv-volume input{width:120px}}

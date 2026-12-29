@@ -14,16 +14,19 @@ export function lineKey(text: string | null | undefined): string {
   return letters || raw.replace(/\s/g, "");
 }
 
-/** 게임에 함께 들어 있는 기본 목소리. 파일은 ko-game/public 아래에 있다. */
+/**
+ * 게임에 함께 들어 있는 기본 목소리. 파일은 ko-game/public/vendor/ko-voice 아래에 두고 여기에 한 줄씩 적는다.
+ * 상업용으로 써도 되는 방법으로 만든 것만 넣는다(docs/audio/ko-voice/README.md). 지금은 없다.
+ */
 export type BuiltInLineVoice = { cardId: string; slot: LineVoiceSlot; line: string; url: string };
-export const BUILT_IN_LINE_VOICES: readonly BuiltInLineVoice[] = [
-  { cardId: "c651644e-de3b-4e28-b925-a4c9f9bcd29c", slot: "summonLine", line: "젠장 어떻게든 되라~~~~", url: "/vendor/ko-voice/rozi-summon.mp3" },
-  { cardId: "c651644e-de3b-4e28-b925-a4c9f9bcd29c", slot: "retireLine", line: "따흐앙!", url: "/vendor/ko-voice/rozi-retire.mp3" },
-];
+export const BUILT_IN_LINE_VOICES: readonly BuiltInLineVoice[] = [];
 
 export type LineVoiceCard = { id: string } & Partial<Record<LineVoiceSlot, string | null>>;
 /** 관리자가 정한 것. audioAssetId 가 비어 있으면 '이 대사는 소리 끄기' */
 export type LineVoiceRow = { cardId: string; slot: string; lineText: string; audioAssetId: string; volume: number };
+/** 카드마다 적어 두는 목소리 요청사항. 비어 있으면 줄이 없다. 관리자 화면에서만 쓴다. */
+export type VoiceRequestRow = { cardId: string; note: string; updatedAt: string };
+export const VOICE_REQUEST_MAX = 500;
 /** 게임이 받아 가는 목소리 한 줄 */
 export type PublicLineVoice = { cardId: string; slot: LineVoiceSlot; url: string; volume: number };
 

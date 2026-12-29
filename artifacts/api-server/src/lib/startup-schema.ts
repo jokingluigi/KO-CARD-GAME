@@ -1,3 +1,4 @@
+import voiceRequests from '../../../../lib/db/migrations/0066_voice_requests.sql';
 import lineVoices from '../../../../lib/db/migrations/0065_line_voices.sql';
 import attackWeapon from '../../../../lib/db/migrations/0064_attack_weapon.sql';
 import battlefieldSettings from '../../../../lib/db/migrations/0063_battlefield_settings.sql';
@@ -37,7 +38,7 @@ export async function ensureApplicationStorage(database = db): Promise<void> {
     await tx.execute(sql`SET LOCAL lock_timeout = '15s'`);
     await tx.execute(sql`SET LOCAL statement_timeout = '30s'`);
     await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtext('ko-card-application-schema-v1'))`);
-    for (const migration of [aiDifficulty, epicPackConfiguration, draftStorage, aiQuestMatches, cardTagCatalog, cardTagDisplayNames, questPlatform, activeUsageStorage, cosmetics, shopDecks, aiDeckCosmetics, packEmoteRates,questProgressOutbox,cardLore,attendanceCycles,bossMode,championUsageType,battlefieldSettings,attackWeapon,lineVoices]) {
+    for (const migration of [aiDifficulty, epicPackConfiguration, draftStorage, aiQuestMatches, cardTagCatalog, cardTagDisplayNames, questPlatform, activeUsageStorage, cosmetics, shopDecks, aiDeckCosmetics, packEmoteRates,questProgressOutbox,cardLore,attendanceCycles,bossMode,championUsageType,battlefieldSettings,attackWeapon,lineVoices,voiceRequests]) {
       // One outer transaction owns application migrations and the advisory lock.
       const statements = migration.replace(/^\s*--[^\r\n]*$/gm, "").replace(/^\s*(?:BEGIN|COMMIT);\s*$/gm, "").split(";");
       // These static DDL files contain no function bodies or quoted semicolons.

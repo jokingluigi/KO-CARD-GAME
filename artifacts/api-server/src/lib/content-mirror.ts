@@ -9,7 +9,7 @@ import { getTableName, is } from "drizzle-orm";
 import { PgTable } from "drizzle-orm/pg-core";
 
 export const MIRRORED_TABLES = [
-  "cards", "card_skin_definitions", "card_tags", "line_voices", "card_frame_definitions",
+  "cards", "card_skin_definitions", "card_tags", "line_voices", "voice_requests", "card_frame_definitions",
   "champions", "champion_intro_interactions",
   "ai_decks", "ai_deck_cosmetics", "bosses", "battlefield_settings",
   "cosmetic_items", "game_media", "notices",
@@ -20,7 +20,7 @@ export const MIRRORED_TABLES = [
 ] as const;
 
 /** 새로 생긴 표: 운영에 아직 배포되지 않은 동안에는 사본에 없다. 그때만 빈 표로 본다(다른 표가 빠지면 여전히 멈춘다). */
-export const NEWLY_ADDED_TABLES: ReadonlySet<string> = new Set(["line_voices"]);
+export const NEWLY_ADDED_TABLES: ReadonlySet<string> = new Set(["line_voices", "voice_requests"]);
 
 export const EXCLUDED_TABLES = [
   // 계정·세션·개인 기록

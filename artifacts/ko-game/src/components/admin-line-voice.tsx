@@ -1,13 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { lineKey, type BuiltInLineVoice, type LineVoiceRow, type LineVoiceSlot } from "@workspace/game-engine/line-voice";
+import { lineKey, VOICE_REQUEST_MAX, type BuiltInLineVoice, type LineVoiceRow, type LineVoiceSlot, type VoiceRequestRow } from "@workspace/game-engine/line-voice";
 import { forgetLineVoices } from "../audio/line-voices";
 import { prepareVoiceFile } from "../lib/voice-file";
-import { adminFetch, errorText } from "./admin-kit";
+import { adminFetch, errorText, SaveLine, useAutosave } from "./admin-kit";
 import "./admin-line-voice.css";
 
 /** 카드 대사 한 줄의 목소리(더빙): 듣기·파일 올리기·바로 녹음·크기·끄기. 누르면 바로 저장된다. */
-type Data = { voices: LineVoiceRow[]; builtIn: BuiltInLineVoice[] };
+type Data = { voices: LineVoiceRow[]; requests: VoiceRequestRow[]; builtIn: BuiltInLineVoice[] };
 const base = import.meta.env.BASE_URL.replace(/\/$/, "");
 const canRecord = () => typeof MediaRecorder !== "undefined" && !!navigator.mediaDevices?.getUserMedia;
 
@@ -19,7 +19,29 @@ export function useCardLineVoices(onUnauthorized: () => void) {
     adminFetch<Data>("/line-voices", undefined, onUnauthorized).then((next) => { if (alive) setData(next); }).catch(() => undefined);
     return () => { alive = false; };
   }, []);
-  return { data, update: (voices: LineVoiceRow[]) => { forgetLineVoices(); setData((current) => ({ voices, builtIn: current?.builtIn ?? [] })); } };
+  return {
+    data,
+    update: (voices: LineVoiceRow[]) => { forgetLineVoices(); setData((current) => ({ voices, requests: current?.requests ?? [], builtIn: current?.builtIn ?? [] })); },
+    updateRequests: (requests: VoiceRequestRow[]) => setData((current) => current && { ...current, requests }),
+  };
+}
+
+/** 이 카드의 목소리를 어떻게 만들지 적어 두는 칸. 잠깐 멈추면 저절로 저장되고, 비우면 요청이 없는 것으로 본다. 게임에는 나오지 않는다. */
+export function AdminVoiceRequest({ cardId, data, onRequests, onUnauthorized }: { cardId: string; data: Data; onRequests: (requests: VoiceRequestRow[]) => void; onUnauthorized: () => void }) {
+  const [note, setNote] = useState(() => data.requests?.find((row) => row.cardId === cardId)?.note ?? "");
+  const { state } = useAutosave(cardId, note, async (value) => {
+    onRequests((await adminFetch<{ requests: VoiceRequestRow[] }>("/line-voices/request", { method: "PUT", json: { cardId, note: value } }, onUnauthorized)).requests);
+    return value.trim() ? "요청 저장됨" : "요청 없음으로 저장됨";
+  });
+  return (
+    <div className="avr">
+      <label className="ak-field"><span>목소리 요청사항</span>
+        <textarea rows={3} maxLength={VOICE_REQUEST_MAX} value={note} onChange={(event) => setNote(event.target.value)}
+          placeholder={"예) 50대 남자, 아주 낮고 굵게. 여유롭게 깔보는 말투.\n리타이어는 피식 웃으면서."} />
+      </label>
+      <SaveLine state={state} idle={note.trim() ? "이 글대로 목소리를 만들어요. 게임에는 안 보여요" : "비워 두면 요청 없음. 게임에는 안 보여요"} />
+    </div>
+  );
 }
 
 let playing: HTMLAudioElement | null = null;
