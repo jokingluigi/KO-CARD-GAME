@@ -48,7 +48,11 @@ def judge(jobs, store, like=None):
     return {p: marks[os.path.basename(p)] for p in jobs}
 
 
-worth = lambda m: life(m) + 4 * (m.get('same', .7) - .7)
+def worth(m, cry=False):
+    """cry: 비명·울음. 받아쓰기로는 맞고 틀림을 알 수 없으니 글자 점수를 빼고, 0.6~2.6초를 벗어나면 깎는다."""
+    if cry: m = dict(m, cer=0); return life(m) - 3 * max(0, m['seconds'] - 2.6) - 5 * max(0, .6 - m['seconds']) + 2 * (m.get('same', .5) - .5) + (1.5 if m['pitch'] > 620 else 0)
+    return life(m) + 4 * (m.get('same', .7) - .7) - max(0, m['range'] - 22) / 8   # 폭이 22반음을 넘으면 숨소리를 목소리로 잘못 잰 것이거나 목이 잠긴 것
+CRY = ('OOPS', 'card-retireLine')
 
 
 def main(mode, spec_path, folder, choice=None, *stages):
@@ -65,12 +69,12 @@ def main(mode, spec_path, folder, choice=None, *stages):
                 for p in sorted(glob.glob(f'{folder}/{choice}-{name}-{stage}[0-9]*.wav')): jobs[p] = spoken(text); by.setdefault(name, []).append(p)
     marks = judge(jobs, f'{folder}/marks-{choice}.json', f'{folder}/{choice}.wav'); best = {}
     for slot, takes in by.items():
-        takes.sort(key=lambda p: -worth(marks[p])); best[slot] = takes
-        for p in takes: print(slot, os.path.basename(p)[:-4].rsplit('-', 1)[1], round(worth(marks[p]), 2), marks[p])
+        takes.sort(key=lambda p: -worth(marks[p], slot in CRY)); best[slot] = takes
+        for p in takes: print(slot, os.path.basename(p)[:-4].rsplit('-', 1)[1], round(worth(marks[p], slot in CRY), 2), marks[p])
     refs, seconds = [], 3
     for slot, takes in sorted(best.items(), key=lambda x: -worth(marks[x[1][0]])):
         m = marks[takes[0]]
-        if '_p' in slot or slot in ('OOPS', 'card-retireLine') or m['cer'] > .2 or not 1.2 <= m['seconds'] <= 6 or m.get('same', 0) < .72: continue
+        if '_p' in slot or slot in CRY or m['cer'] > .2 or not 1.2 <= m['seconds'] <= 6 or m.get('same', 0) < .72: continue
         tag = os.path.basename(takes[0])[:-4].rsplit('-', 1)[1]; refs.append(f'{tag[0]}:{slot}:{tag[1:]}'); seconds += m['seconds']
         if seconds > 15 or len(refs) == 5: break
     print('2차 본보기:', ' '.join(refs), round(seconds, 1), '초')
