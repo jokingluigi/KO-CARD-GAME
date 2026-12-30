@@ -197,7 +197,7 @@ try {
     while ($true) {   # rest-번호-이름.txt 는 쉬어 가며 하는 이 판만 읽는다(옛 판이 켜져 있어도 건드리지 않게)
         $next = @(Get-ChildItem -LiteralPath $jobs -Filter '*.txt' -File | Where-Object { $_.Name -match '^(job|rest)-' } | Sort-Object { $_.Name -replace '^[a-z]+-', '' } | Where-Object { $t = $null; try { $t = [IO.File]::ReadAllText($_.FullName, $utf) } catch { }; $t -and $t.TrimEnd().EndsWith("`nend") })[0]
         if ($next) { Run-Job $next; $idle = Get-Date; Stay-Awake $false; try { $Host.UI.RawUI.WindowTitle = 'KO 목소리 공장 - 기다리는 중' } catch { } }
-        elseif ($script:w -and ((Get-Date) - $idle).TotalSeconds -gt 20) { Stop-Voice; Say '일감이 끝나 메모리를 비웠습니다.'; State '기다리는 중' }
+        elseif ($script:w -and ((Get-Date) - $idle).TotalSeconds -gt 20) { Stop-Voice; Say '일감이 끝나 메모리를 비웠습니다.'; [IO.File]::Delete((Join-Path $jobs 'now.txt')); State '기다리는 중' }
         $round++; if ($Rounds -and $round -ge $Rounds) { break }
         Start-Sleep 3
     }
