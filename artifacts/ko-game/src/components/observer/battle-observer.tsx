@@ -7,6 +7,7 @@ import {
 } from "@workspace/cosmetics";
 import { cosmeticsRequest } from "@/lib/cosmetics-client";
 import { readCombatPreferences } from "../combat-preferences";
+import { prepareObserverVoices, speakObserver } from "@/audio/line-voices";
 import { ObserverMessage } from "./observer-sprite";
 import { placeObserver, type ObserverPlace } from "./observer-placement";
 import {
@@ -228,6 +229,17 @@ export function BattleObserver({
     const timer = setTimeout(() => setReaction(null), reaction.duration);
     return () => clearTimeout(timer);
   }, [reaction, visible]);
+  // 말풍선이 처음 보이는 순간 한 번만 말한다(가려졌다 다시 떠도 되풀이하지 않는다)
+  const spoken = useRef<Reaction | null>(null);
+  useEffect(() => {
+    if (!visible || !reaction?.line || spoken.current === reaction) return;
+    spoken.current = reaction;
+    speakObserver(reaction.line);
+  }, [visible, reaction]);
+  useEffect(() => {
+    if (config?.enabled && prefs.observerReactions)
+      prepareObserverVoices(OBSERVER_KINDS.flatMap((k) => (config.reactions[k].enabled ? config.reactions[k].lines : [])));
+  }, [config, prefs.observerReactions]);
   useLayoutEffect(() => {
     onVisible(visible);
     if (visible && slot) slot.host.dataset.observerActive = "true";

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { HIT_SOUND_SLOTS, lineKey, type LineVoiceSlot, type PublicChampionVoice, type PublicLineVoice } from "@workspace/game-engine/line-voice";
+import { HIT_SOUND_SLOTS, lineKey, OBSERVER_VOICES, type LineVoiceSlot, type PublicChampionVoice, type PublicLineVoice } from "@workspace/game-engine/line-voice";
 import { correctCopySpelling } from "../lib/korean-copy-display";
 import type { GameState } from "../game/types/game-state";
 import { audioManager } from "./audio-manager";
@@ -93,6 +93,23 @@ export function useChampionVoices(state: GameState | null | undefined, lines: Re
       speakChampion(line.championId, line.text);
     }
   }, [lines]);
+}
+
+/**
+ * 해설자가 말풍선의 말을 소리로 한다. 카드나 챔피언이 말하는 중이면 끼어들지 않고 글만 보여 준다(해설자는 거드는 역할).
+ * 돌려주는 값 = 말 길이(ms), 말하지 않으면 0
+ */
+export function speakObserver(line: string): number {
+  const url = OBSERVER_VOICES.get(lineKey(line));
+  if (!url || document.hidden || speechLeft() > 0) return 0;
+  audioManager.playVoice(`${BASE()}${url}`, 90);
+  // '말하는 중'으로 적지 않는다: 카드와 챔피언이 해설자를 기다리지 않고 바로 말해야 한다
+  return audioManager.voiceMs(`${BASE()}${url}`) || 1800;
+}
+/** 이번 경기에 해설자가 할 수 있는 말을 미리 받아 둔다 */
+export function prepareObserverVoices(lines: readonly string[]) {
+  const urls = lines.flatMap((line) => { const url = OBSERVER_VOICES.get(lineKey(line)); return url ? [`${BASE()}${url}`] : []; });
+  if (urls.length) audioManager.prepareVoices(urls);
 }
 
 /** 공격을 시작하는 순간 하는 말. 게임은 기다리지 않는다. 돌려주는 값 = 말 길이(ms), 목소리가 없으면 0 */

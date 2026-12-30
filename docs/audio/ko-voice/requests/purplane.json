@@ -179,5 +179,12 @@
  "ref": [
   "refs/purplane-s9-990.wav",
   "아아, 또 하나의 영혼이! 스스로 제단을 찾아왔군요."
- ]
+ ],
+ "retry": {
+  "HELLO": [
+   "[두 손을 모으고 또렷하고 인자하게, 웃음기를 숨기며] 평안이 함께하기를. 비록 잠시뿐일지라도.",
+   "[기도문을 외듯 천천히 또박또박] 평안이 함께하기를, 비록 잠시뿐일지라도.",
+   "[warm clear blessing, every syllable distinct, a smile creeping in] 평안이 함께하기를. 비록 잠시뿐일지라도."
+  ]
+ }
 }

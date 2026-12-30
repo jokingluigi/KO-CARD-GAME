@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { existsSync } from "node:fs";
-import { BUILT_IN_LINE_VOICES, championLineText, isChampionVoiceSlot, isLineVoiceSlot, isLineVoiceVolume, lineKey, resolveChampionVoices, resolveLineVoices } from "./line-voice";
+import { BUILT_IN_LINE_VOICES, championLineText, isChampionVoiceSlot, isLineVoiceSlot, isLineVoiceVolume, isVoiceOwnerKind, lineKey, OBSERVER_VOICES, resolveChampionVoices, resolveLineVoices } from "./line-voice";
 
 const builtIn = [{ ownerKind: "CARD" as const, ownerId: "a", slot: "summonLine" as const, line: "젠장 어떻게든 되라~~~~", url: "/vendor/ko-voice/a.mp3" }];
 const row = (patch = {}) => ({ ownerKind: "CARD" as const, ownerId: "a", slot: "summonLine", lineText: "젠장, 어떻게든 되라!", audioAssetId: "/objects/uploads/audio/x.wav", volume: 80, ...patch });
@@ -67,3 +67,8 @@ test("피니셔 달성 목소리는 피니셔마다 따로 있고, 다른 피니
   assert.ok(isChampionVoiceSlot("FINISHER:0785ff4f-ce7c-4ab0")); assert.ok(!isChampionVoiceSlot("FINISHER:")); assert.ok(!isChampionVoiceSlot("FINISHER:a/b")); assert.ok(!isLineVoiceSlot("FINISHER:a"));
 });
 
+
+test("해설자 목소리는 카드·챔피언 목록에 섞이지 않고, 파일이 실제로 들어 있다", () => {
+  assert.ok(BUILT_IN_LINE_VOICES.every((voice) => isVoiceOwnerKind(voice.ownerKind)));
+  for (const [line, url] of OBSERVER_VOICES) { assert.equal(line, lineKey(line)); assert.ok(existsSync(new URL(`../../../artifacts/ko-game/public${url}`, import.meta.url)), url); }
+});

@@ -7,6 +7,7 @@ import numpy as np, soundfile as sf
 from judge import cries, worth
 from make_voice import polish
 from tighten import tighten
+from tune import choose
 from PIL import Image, ImageDraw, ImageFont
 NAMES = dict(introLineOne='등장 1', introLineTwo='등장 2', ABILITY='고유 능력', SWAP_IN='교체 등장', HELLO='인사', THANKS='감사', WELL_PLAYED='칭찬', SORRY='사과', OOPS='실수', THREATEN='위협', VICTORY='승리', DEFEAT='패배')
 NAMES |= {'card-summonLine': '카드 등장', 'card-attackLine': '카드 공격', 'card-retireLine': '카드 쓰러짐'}
@@ -24,9 +25,14 @@ def mask(src, dst):
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', src, '-af', 'highpass=f=140,equalizer=f=900:t=q:w=1.1:g=6,equalizer=f=2600:t=q:w=1:g=-5,lowpass=f=3600,aecho=0.9:0.5:11|19:0.32|0.2', dst], check=True); return dst
 
 
+def android(src, dst):
+    """사람과 거의 같은 안드로이드: 연기는 그대로 두고 아주 짧은 겹침(7ms)과 얇은 이중음만 살짝. 세게 하면 'AI 티'로 들린다."""
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', src, '-af', 'highpass=f=150,chorus=0.85:0.9:9|14:0.22|0.16:0.3|0.45:0.5|0.8,aecho=0.92:0.55:7:0.26,equalizer=f=3400:t=q:w=1.2:g=3', dst], check=True); return dst
+
+
 def main(spec_path, folder, choice, out, *picks):
-    spec = json.load(open(spec_path)); marks = json.load(open(f'{folder}/marks-{choice}.json')); picks = dict(p.split('=') for p in picks); os.makedirs(out, exist_ok=True); rows = []; want = spec.get('want'); cry = {l['slot'].replace(':', '_'): cries(l['slot'], l['line']) for l in spec['lines']}
-    ranked = lambda name: sorted((p for p in glob.glob(f'{folder}/{choice}-{name}-[a-z][0-9]*.wav') if os.path.basename(p) in marks), key=lambda p: -worth(marks[os.path.basename(p)], cry.get(name, False), want))
+    spec = json.load(open(spec_path)); marks = json.load(open(f'{folder}/marks-{choice}.json')); picks = dict(p.split('=') for p in picks); os.makedirs(out, exist_ok=True); rows, table = [], []; want = spec.get('want'); cry = {l['slot'].replace(':', '_'): cries(l['slot'], l['line']) for l in spec['lines']}
+    ranked = lambda name: sorted((p for p in glob.glob(f'{folder}/{choice}-{name}-[{spec.get("stages", "a-z")}][0-9]*.wav') if os.path.basename(p) in marks), key=lambda p: -worth(marks[os.path.basename(p)], cry.get(name, False), want))
     for l in spec['lines']:
         slot = l['slot'].replace(':', '_'); whole = ranked(slot); options = [(worth(marks[os.path.basename(p)], cry[slot], want), [p]) for p in whole]
         halves = [ranked(f'{slot}_p{k}') for k in range(1, len(l.get('parts', [])) + 1)]
@@ -34,7 +40,12 @@ def main(spec_path, folder, choice, out, *picks):
             for n in range(min(2, *map(len, halves))): options.append((min(worth(marks[os.path.basename(h[n])], False, want) for h in halves), [h[n] for h in halves]))
         options.sort(key=lambda o: -o[0]); options = [o for o in options if o[0] > options[0][0] - 2]   # 많이 처지는 것은 들려드리지 않는다
         if slot in picks:
-            want = [[f"{folder}/{choice}-{t if '-' in t else slot + '-' + t}.wav" for t in one.split('+')] for one in picks[slot].split(',')]; options = [(9, w) for w in want] + [o for o in options if o[1] not in want]
+            asked = [[f"{folder}/{choice}-{t if '-' in t else slot + '-' + t}.wav" for t in one.split('+')] for one in picks[slot].split(',')]; options = [(9, w) for w in asked] + [o for o in options if o[1] not in asked]
+        table.append((l, slot, options))
+    # 한 캐릭터의 대사들이 같은 가락으로 들리지 않게, 점수가 비슷한 것끼리는 가락이 다른 것을 앞에 둔다
+    order = choose([[(v, f[0]) for v, f in o] for _, _, o in table])
+    for (l, slot, options), first in zip(table, order):
+        if first: print(slot, '가락이 겹쳐', first + 1, '번째를 앞으로'); options.insert(0, options.pop(first))
         for place, (value, files) in enumerate(options[:3]):
             joined = []
             for f in files: y, sr = trimmed(f); joined += [y / np.abs(y).max() * .8, np.zeros(int(.22 * sr))]

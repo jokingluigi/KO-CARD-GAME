@@ -38,7 +38,9 @@ export function lineKey(text: string | null | undefined): string {
  * 둘 다 docs/audio/ko-voice/to_game.py 가 만든다(손으로 고치지 않는다). 상업용으로 써도 되는 방법으로 만든 것만 넣는다.
  */
 export type BuiltInLineVoice = { ownerKind: VoiceOwnerKind; ownerId: string; slot: LineVoiceSlot | ChampionVoiceSlot; line: string; url: string };
-export const BUILT_IN_LINE_VOICES: readonly BuiltInLineVoice[] = BUILT_IN_VOICE_FILES.flatMap((owner) => owner.lines.map(([slot, file, line]) => ({ ownerKind: owner.kind, ownerId: owner.id, slot: slot as BuiltInLineVoice["slot"], line, url: `/vendor/ko-voice/${owner.folder}/${file}.mp3` })));
+export const BUILT_IN_LINE_VOICES: readonly BuiltInLineVoice[] = BUILT_IN_VOICE_FILES.flatMap((owner) => { const kind = owner.kind; return kind === "OBSERVER" ? [] : owner.lines.map(([slot, file, line]) => ({ ownerKind: kind, ownerId: owner.id, slot: slot as BuiltInLineVoice["slot"], line, url: `/vendor/ko-voice/${owner.folder}/${file}.mp3` })); });
+/** 해설자(관찰자)가 하는 말의 목소리. 관리자 화면에서 말을 바꾸면 글이 맞지 않으므로 소리는 나지 않는다(글과 다른 말을 하지 않게) */
+export const OBSERVER_VOICES: ReadonlyMap<string, string> = new Map(BUILT_IN_VOICE_FILES.flatMap((owner) => owner.kind === "OBSERVER" ? owner.lines.map(([, file, line]) => [lineKey(line), `/vendor/ko-voice/${owner.folder}/${file}.mp3`] as const) : []));
 
 export type LineVoiceCard = { id: string } & Partial<Record<(typeof LINE_TEXT_SLOTS)[number], string | null>>;
 /** 관리자가 정한 것. audioAssetId 가 비어 있으면 '이 대사는 소리 끄기' */

@@ -3,7 +3,7 @@ import base64, glob, html, json, os, subprocess, sys
 import numpy as np, soundfile as sf
 from judge import fit
 from make_voice import polish
-from publish import FONT, mask, trimmed
+from publish import FONT, android, mask, trimmed
 from PIL import Image, ImageDraw, ImageFont
 from resemblyzer import VoiceEncoder, preprocess_wav
 import torch
@@ -22,13 +22,13 @@ def main(spec_path, root, out, *picks):
             for limit in (.86, .93, 2):
                 for p in ranked:
                     if len(chosen) == 4: break
-                    if p in chosen or fit(marks[os.path.basename(p)], who) < 3.2: continue
+                    if p in chosen or (not pool and fit(marks[os.path.basename(p)], who) < 3.2): continue
                     face = enc.embed_utterance(preprocess_wav(p))
                     if all(float(np.dot(face, f)) < limit for f in faces): chosen.append(p); faces.append(face)
             chosen.sort(key=lambda p: -fit(marks[os.path.basename(p)], who))
         files = []
         for n, p in enumerate(chosen, 1):
-            y, sr = trimmed(p); sf.write('/tmp/cj.wav', y / np.abs(y).max() * .8, sr); src = mask('/tmp/cj.wav', '/tmp/cm.wav') if who.get('mask') else '/tmp/cj.wav'; polish(src, '/tmp/cp.wav')
+            y, sr = trimmed(p); sf.write('/tmp/cj.wav', y / np.abs(y).max() * .8, sr); src = mask('/tmp/cj.wav', '/tmp/cm.wav') if who.get('mask') else android('/tmp/cj.wav', '/tmp/cm.wav') if who.get('android') else '/tmp/cj.wav'; polish(src, '/tmp/cp.wav')
             mp3 = f"{out}/{who['slug']}-{n}.mp3"; subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', '/tmp/cp.wav', '-af', 'loudnorm=I=-16:TP=-1.5', '-ar', '44100', '-ac', '1', '-b:a', '96k', mp3], check=True); files.append(mp3)
             m = marks[os.path.basename(p)]; print(who['name'], n, os.path.basename(p)[:-4], round(fit(m, who), 2), m['pitch'], m['range'], m['seconds'], m['heard'][:60])
         people.append((who, files))

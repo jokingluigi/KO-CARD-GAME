@@ -1,5 +1,5 @@
 /** 게임에 함께 들어 있는 목소리 목록. docs/audio/ko-voice/to_game.py 가 쓴다(손으로 고치지 않는다). lines = [대사 칸, 파일 이름, 그 대사] */
-export type BuiltInVoiceOwner = { kind: "CARD" | "CHAMPION"; id: string; name: string; folder: string; lines: readonly (readonly [slot: string, file: string, line: string])[] };
+export type BuiltInVoiceOwner = { kind: "CARD" | "CHAMPION" | "OBSERVER"; id: string; name: string; folder: string; lines: readonly (readonly [slot: string, file: string, line: string])[] };
 export const BUILT_IN_VOICE_FILES: readonly BuiltInVoiceOwner[] = [
   {"kind": "CHAMPION", "id": "champion-minion-a", "name": "로지양", "folder": "rojiyang", "lines": [
     ["introLineOne", "introLineOne-6051dd44", "전 여기 있으면 안될거 같은데요!?!?"],

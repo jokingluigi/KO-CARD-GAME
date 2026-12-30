@@ -9,7 +9,7 @@
 import glob, json, os, re, sys, warnings
 warnings.filterwarnings('ignore')
 import librosa, numpy as np, parselmouth
-from gender import female
+female = None if os.environ.get('KO_NO_SEX') else __import__('gender').female   # 대사 채점은 이미 고른 목소리를 따라 한 것이라 나중에 고른 것만 확인해도 된다(메모리 절약)
 from make_voice import life, spoken
 from tighten import HOP, gaps
 key = lambda s: re.sub(r'[^가-힣a-z0-9]', '', s.lower())
@@ -63,7 +63,7 @@ def judge(jobs, store, like=None, top=800, laugh=False):
             level = 20 * np.log10(librosa.feature.rms(y=loud, frame_length=512, hop_length=160)[0] + 1e-5); level = level[level > level.max() - 35]
             m = dict(range=round(float(np.percentile(st, 95) - np.percentile(st, 5)), 1), swing=round(float(level.std()), 1), breath=round(1 - len(f0) / max(1, len(voiced)), 2), heard=heard,
                      cer=round(distance(plain(heard), plain(said)) / max(1, len(plain(said))), 2), seconds=round(len(loud) / sr, 2), pitch=round(float(np.median(f0))) if len(f0) else 0)
-            m |= talk(path, said, [w for s in said_by for w in (s.words or [])], track, db) | dict(she=female(path))
+            m |= talk(path, said, [w for s in said_by for w in (s.words or [])], track, db) | ({} if os.environ.get('KO_NO_SEX') else dict(she=female(path)))
             if me is not None:
                 try: m['same'] = round(float(np.dot(me, enc.embed_utterance(preprocess_wav(path)))), 2)
                 except Exception: m['same'] = 0
