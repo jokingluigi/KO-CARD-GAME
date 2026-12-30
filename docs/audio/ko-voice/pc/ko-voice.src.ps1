@@ -104,7 +104,7 @@ function Save-Wave([string]$path, [byte[]]$pcm) {
 
 function Run-Job($file) {
     $lines = @([IO.File]::ReadAllLines($file.FullName, $utf) | Where-Object { $_.Trim() }); $script:need = @{}
-    $total = @($lines | Where-Object { $_.StartsWith("say`t") }).Count; $n = 0; $bad = 0; $began = Get-Date
+    $total = @($lines | Where-Object { $_.StartsWith("say`t") }).Count; $n = 0; $bad = 0; $began = Get-Date; $made = @()
     Say ("일감 시작: {0} (대사 {1}개)" -f $file.BaseName, $total) 'Cyan'
     foreach ($line in $lines) {
         if (Test-Path -LiteralPath (Join-Path $jobs 'stop.txt')) { [IO.File]::Delete((Join-Path $jobs 'stop.txt')); Say '멈추라는 말씀을 받아 이 일감을 멈춥니다.' 'Yellow'; break }
@@ -122,7 +122,7 @@ function Run-Job($file) {
                     if ($code -ne 0 -or -not (Test-Path -LiteralPath $to)) { throw "본보기를 만들지 못했습니다(코드 $code)" }
                 }
                 'say' {
-                    $n++; $to = Inside $part[1]; if (Test-Path -LiteralPath $to) { break }
+                    $n++; $to = Inside $part[1]; $made += $to; if (Test-Path -LiteralPath $to) { break }
                     Start-Voice
                     foreach ($v in @($script:need.Keys)) { if (-not $script:voiced[$v]) { [void](Ask ('{"type":"add_voice","id":"v-' + $v + '","name":"' + $v + '","path":"' + $script:need[$v].Replace('\', '\\') + '"}')); $script:voiced[$v] = $true } }
                     $t = Get-Date; $pcm = Ask $part[2]; if ($pcm.Length -lt 2000) { throw '소리가 비어 있습니다' }
@@ -135,6 +135,13 @@ function Run-Job($file) {
             }
         } catch { $bad++; Say ("실패: {0} - {1}" -f $part[1], $_.Exception.Message) 'Red'; if ($bad -gt 8) { Say '실패가 많아 이 일감을 멈춥니다.' 'Red'; break } }
     }
+    # 가져가기 쉽게 이번 일감의 소리를 한 묶음으로도 만든다
+    try {
+        Add-Type -AssemblyName System.IO.Compression; Add-Type -AssemblyName System.IO.Compression.FileSystem
+        $pack = Join-Path (Join-Path $root 'out') ($file.BaseName + '.zip'); if (Test-Path -LiteralPath $pack) { [IO.File]::Delete($pack) }
+        $z = [IO.Compression.ZipFile]::Open($pack, 'Create')
+        try { foreach ($f in $made) { if (Test-Path -LiteralPath $f) { [void][IO.Compression.ZipFileExtensions]::CreateEntryFromFile($z, $f, [IO.Path]::GetFileName([IO.Path]::GetDirectoryName($f)) + '/' + [IO.Path]::GetFileName($f)) } } } finally { $z.Dispose() }
+    } catch { Say "묶음을 만들지 못했습니다: $($_.Exception.Message)" }
     $done = Join-Path (Join-Path $jobs 'done') $file.Name; if (Test-Path -LiteralPath $done) { [IO.File]::Delete($done) }
     [IO.File]::Move($file.FullName, $done)
     Say ('일감 끝: {0} (실패 {1}개, {2:N0}분)' -f $file.BaseName, $bad, ((Get-Date) - $began).TotalMinutes) 'Green'; State ('끝 {0} 실패 {1}' -f $file.BaseName, $bad)

@@ -35,7 +35,13 @@ def lines(path, choice, stage, takes, *refs):
     voice = f'voices/{slug}-{choice}-{stage}.gguf'
     rows = [f'voice\t{voice}\t' + '\t'.join(p + '\t' + t for p, t in pairs), f'use\tme\t{voice}']
     for n, l in enumerate(spec['lines']):
-        for take in range(1, int(takes) + 1): rows.append(say(f"out/{slug}/{choice}-{safe(l['slot'])}-{stage}{take}.wav", l['script'], 1000 * take + n + (500 if stage == 'b' else 0), 'me', 10))
+        # 1차는 기본 대본만. 2차는 다른 대본(alts)도 같은 횟수씩, 도중에 멈추는 긴 대사는 둘로 나눈 것(parts)도 만든다
+        acts = [(safe(l['slot']), [l['script']] + (l.get('alts', []) if stage != 'a' else []))]
+        if stage != 'a': acts += [(f"{safe(l['slot'])}_p{k}", [part]) for k, part in enumerate(l.get('parts', []), 1)]
+        for name, scripts in acts:
+            take = 0
+            for script_text in scripts:
+                for _ in range(int(takes)): take += 1; rows.append(say(f"out/{slug}/{choice}-{name}-{stage}{take}.wav", script_text, 1000 * take + n + (500 if stage != 'a' else 0), 'me', 10))
     return rows
 
 

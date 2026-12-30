@@ -37,21 +37,35 @@
    "line": "아무거나 나와라!",
    "situation": "뭐가 나올지 모르는 걸 될 대로 되라며 던짐",
    "tone": "눈 질끈 감고 지르는 외침, 겁 반 오기 반",
-   "script": "[squeezes her eyes shut, sharp breath] 아무거나... [reckless desperate yell] 나와라아아!"
+   "script": "[squeezes her eyes shut, sharp breath] 아무거나... [reckless desperate yell] 나와라아아!",
+   "alts": [
+    "[squeezes her eyes shut, sharp breath, screaming recklessly] 아무거나 나와라아아!",
+    "[panicking, flailing her arms] 아무거나! [desperate yell, voice cracking] 나와라아!"
+   ]
   },
   {
    "slot": "SWAP_IN",
    "line": "네?! 갑자기?!",
    "situation": "쉬고 있다가 갑자기 등 떠밀려 나옴",
    "tone": "\"네?!\"는 뒤집어진 소리, \"갑자기?!\"는 억울하게",
-   "script": "[startled yelp, voice cracking] 네?! [indignant, flailing] 갑자기?!"
+   "script": "[startled yelp, voice cracking] 네?! [indignant, flailing] 갑자기?!",
+   "alts": [
+    "[shoved onto the stage, yelping in shock] 네?! 갑자기?!"
+   ]
   },
   {
    "slot": "HELLO",
    "line": "안녕하세요...? 저 좀 내버려 두실래요....?",
    "situation": "눈도 못 마주치고 하는 인사",
    "tone": "작고 조심스럽게, 말끝을 흐린다",
-   "script": "[tiny timid voice, avoiding eye contact] 안녕하세요...? [awkward breath] 저 좀... [trailing off, mumbling] 내버려 두실래요...?"
+   "script": "[tiny timid voice, avoiding eye contact] 안녕하세요...? [awkward breath] 저 좀... [trailing off, mumbling] 내버려 두실래요...?",
+   "alts": [
+    "[tiny timid voice, hiding behind her hands] 안녕하세요? 저 좀 내버려 두실래요...?"
+   ],
+   "parts": [
+    "[tiny timid voice, avoiding eye contact, nervous breath] 안녕하세요...?",
+    "[shrinking back, mumbling, awkward] 저 좀 내버려 두실래요...?"
+   ]
   },
   {
    "slot": "THANKS",
@@ -65,7 +79,14 @@
    "line": "대단해요! 진짜로! 이제 저 좀 보내주실래요....?",
    "situation": "비위 맞추고 빨리 빠져나가려는 속셈",
    "tone": "앞은 과하게 띄워 주다가 뒤는 슬쩍 눈치 보며 부탁",
-   "script": "[over-the-top flattery, clapping] 대단해요! 진짜로! [clears throat, suddenly small and sheepish] 이제 저 좀... 보내주실래요...?"
+   "script": "[over-the-top flattery, clapping] 대단해요! 진짜로! [clears throat, suddenly small and sheepish] 이제 저 좀... 보내주실래요...?",
+   "alts": [
+    "[clapping frantically, overly flattering] 대단해요, 진짜로! [sheepish] 이제 저 좀 보내 주실래요...?"
+   ],
+   "parts": [
+    "[over-the-top flattery, clapping, high excited voice] 대단해요! 진짜로!",
+    "[leaning in, small sheepish pleading voice] 이제 저 좀 보내 주실래요...?"
+   ]
   },
   {
    "slot": "SORRY",
@@ -79,7 +100,11 @@
    "line": "끄아아악!",
    "situation": "놀라 자빠지는 비명",
    "tone": "만화처럼 과장된 비명, 끝이 뒤집힌다",
-   "script": "[comedic terrified scream, voice cracking] 끄아아아악!"
+   "script": "[comedic terrified scream, voice cracking] 끄아아아악!",
+   "alts": [
+    "[trips over, shrieking in comedic terror] 끄아아악!",
+    "[startled out of her skin, yelling] 끄아악!"
+   ]
   },
   {
    "slot": "THREATEN",
@@ -100,14 +125,21 @@
    "line": "젠장 어떻게든 되라~~~~",
    "situation": "될 대로 되라 돌진",
    "tone": "이를 악물었다가 냅다 지른다",
-   "script": "[gritting her teeth] 젠장... [squeezing her eyes shut, shouting recklessly] 어떻게든 되라아아!"
+   "script": "[gritting her teeth] 젠장... [squeezing her eyes shut, shouting recklessly] 어떻게든 되라아아!",
+   "alts": [
+    "[panting, gritting her teeth] 젠장! [eyes shut, screaming as she charges] 어떻게든 되라아아!"
+   ]
   },
   {
    "slot": "card-retireLine",
    "line": "따흐앙!",
    "situation": "한 방에 나가떨어져 울음",
    "tone": "숨을 들이켰다가 아이처럼 와앙",
-   "script": "[gets hit, gasps, bursts into tears like a cartoon] 따흐앙!"
+   "script": "[gets hit, gasps, bursts into tears like a cartoon] 따흐앙!",
+   "alts": [
+    "[hit hard, wailing like a cartoon crybaby] 따흐아앙!",
+    "[bursting into loud ugly crying] 따흐앙! [sniffles]"
+   ]
   }
  ]
 }
