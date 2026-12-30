@@ -35,7 +35,7 @@ def setup():
     link = os.path.expanduser('~/.cache/speech.cpp')
     if not os.path.exists(link): os.symlink('/content/models', link)
     sh(S + ' pull drama-3')
-    sh('pip -q install openai-whisper librosa soundfile', check=False)
+    sh('pip -q install openai-whisper librosa soundfile resemblyzer', check=False)
 
 
 class Worker:
@@ -92,13 +92,19 @@ try:
         y, sr = librosa.load(path, sr=16000)
         with torch.no_grad(): out[path]['mos'] = round(float(mos(torch.from_numpy(y).cuda().unsqueeze(0), sr)), 2)
 except Exception as error: print('자연스러움 점수 없음:', str(error)[:200])
+if len(sys.argv) > 3:   # 고른 목소리와 같은 사람으로 들리는지(1에 가까울수록 같은 사람)
+    from resemblyzer import VoiceEncoder, preprocess_wav
+    enc = VoiceEncoder('cpu', verbose=False); me = enc.embed_utterance(preprocess_wav(sys.argv[3]))
+    for path in jobs:
+        try: out[path]['same'] = round(float(np.dot(me, enc.embed_utterance(preprocess_wav(path)))), 2)
+        except Exception: out[path]['same'] = 0
 json.dump(out, open(sys.argv[2], 'w'), ensure_ascii=False, indent=1)
 '''
 
 
-def score(jobs, name):
+def score(jobs, name, like=None):
     open('/tmp/score.py', 'w').write(SCORE); json.dump(jobs, open('/tmp/jobs.json', 'w'), ensure_ascii=False)
-    r = subprocess.run([sys.executable, '/tmp/score.py', '/tmp/jobs.json', name], text=True, capture_output=True); print(r.stdout[-600:], r.stderr[-600:] if r.returncode else '', flush=True)
+    r = subprocess.run([sys.executable, '/tmp/score.py', '/tmp/jobs.json', name] + ([like] if like else []), text=True, capture_output=True); print(r.stdout[-600:], r.stderr[-600:] if r.returncode else '', flush=True)
     return json.load(open(name))
 
 
@@ -142,7 +148,7 @@ def life(m):
 
 def main(spec_path, choice=None):
     spec = json.load(open(spec_path)); slug = os.path.splitext(os.path.basename(spec_path))[0]
-    root = f'/content/ko/{slug}'; os.makedirs(root + '/raw', exist_ok=True)
+    root = f"{os.environ.get('KO_VOICE_ROOT', '/content/ko')}/{slug}"; os.makedirs(root + '/raw', exist_ok=True)
     # 2026-12-30 대표님: 대사를 보고 말투부터 정한다. 상황·말투를 적지 않은 대사는 만들지 않는다.
     bare = [l['slot'] for l in spec['lines'] if not (l.get('situation') and l.get('tone') and l.get('script'))]
     if bare and choice: raise SystemExit('상황(situation)·말투(tone)·대본(script)이 없는 대사: ' + ', '.join(bare))
@@ -164,20 +170,39 @@ def main(spec_path, choice=None):
         print('후보 번호 → 이름표', {n: tag_of(p) for n, p in enumerate(shown, 1)}, flush=True)
         return
 
-    voice = f'{root}/voice-{choice}.gguf'
+    # 고른 후보는 3초뿐이라 그것만 흉내 내게 하면 밋밋해진다. 두 번에 나눠 한다.
+    #  1차: 고른 후보만 듣고 모든 대사를 연기 → 살아 있고 같은 사람으로 들리는 것 몇 개를 골라 10~20초짜리 본보기를 만든다
+    #  2차: 그 본보기를 듣고 모든 대사를 다시 연기. 마지막에는 1·2차를 통틀어 가장 좋은 것을 고른다
+    script = scripts[int(choice[1:].split('-')[0]) - 1]; only = spec['lines']
     if not os.path.exists(path_of(choice)): w = Worker(); act(w, choice); w.close()
-    sh(f"{S} voice drama-3 '{path_of(choice)}' --transcript '{spoken(scripts[int(choice[1:].split('-')[0]) - 1])}' {voice}")
-    w = Worker(); jobs = {}; end, _ = w.ask(dict(type='add_voice', id='v', name='me', path=voice))
-    if end['type'] != 'end': raise SystemExit('목소리 등록 실패 ' + str(end))
-    for n, row in enumerate(spec['lines']):
-        for take in range(1, TAKES + 1):
-            path = f"{root}/raw/{choice}-{row['slot'].replace(':', '_')}-{take}.wav"
-            w.say(path, row['script'], 1000 * take + n, voice='me')
-            if os.path.exists(path): jobs[path] = spoken(row['script'])
-    w.close(); marks = score(jobs, root + '/takes.json'); files, rows = [('voice', voice)], []
-    for row in spec['lines']:
-        slot = row['slot'].replace(':', '_'); takes = sorted((p for p in jobs if os.path.basename(p).startswith(f'{choice}-{slot}-')), key=lambda p: -life(marks[p]))
-        for place, p in enumerate(takes): files.append((f"{slot}{'' if place == 0 else f'-alt{place}'}", p)); print(slot, place, round(life(marks[p]), 2), marks[p], flush=True)
+    slot_of = lambda row: row['slot'].replace(':', '_'); worth = lambda m: life(m) + 4 * (m.get('same', .7) - .7)
+
+    def build(name, refs):
+        sh(f"{S} voice drama-3 " + ' '.join(f"'{p}' --transcript '{text}'" for p, text in refs) + f' {root}/{name}.gguf'); return f'{root}/{name}.gguf'
+
+    def perform(stage, voice, takes):
+        w = Worker(); made = {}; end, _ = w.ask(dict(type='add_voice', id='v', name='me', path=voice))
+        if end['type'] != 'end': raise SystemExit('목소리 등록 실패 ' + str(end))
+        for n, row in enumerate(only):
+            for take in range(1, takes + 1):
+                path = f"{root}/raw/{choice}-{slot_of(row)}-{stage}{take}.wav"; w.say(path, row['script'], 1000 * take + n, voice='me', seconds=10)
+                if os.path.exists(path): made[path] = spoken(row['script'])
+        w.close(); return made
+
+    first = perform('a', build(f'voice-{choice}-a', [(path_of(choice), spoken(script))]), 3); marks = score(first, root + '/takes-a.json', path_of(choice))
+    refs, seconds, used = [(path_of(choice), spoken(script))], marks and 3, set()
+    for p in sorted(first, key=lambda p: -worth(marks[p])):
+        slot = os.path.basename(p)[len(choice) + 1:].rsplit('-', 1)[0]; m = marks[p]
+        if slot in used or m['cer'] > .2 or m['seconds'] < 1.2 or m['seconds'] > 6 or m.get('same', 0) < .72 or slot in ('OOPS', 'card-retireLine'): continue
+        used.add(slot); refs.append((p, first[p])); seconds += m['seconds']
+        if seconds > 15 or len(refs) == 6: break
+    print('본보기', round(seconds, 1), '초', [os.path.basename(p) for p, _ in refs], flush=True)
+    second = perform('b', build(f'voice-{choice}', refs), TAKES) if len(refs) > 1 else {}
+    if second: marks.update(score(second, root + '/takes-b.json', path_of(choice)))
+    jobs = {**first, **second}; files, rows = [('voice', f'{root}/voice-{choice}.gguf' if second else f'{root}/voice-{choice}-a.gguf'), ('audition', path_of(choice))], []
+    for row in only:
+        takes = sorted((p for p in jobs if os.path.basename(p).rsplit('-', 1)[0] == f'{choice}-{slot_of(row)}'), key=lambda p: -worth(marks[p]))
+        for place, p in enumerate(takes[:3]): files.append((f"{slot_of(row)}{'' if place == 0 else f'-alt{place}'}", p)); print(slot_of(row), place, os.path.basename(p)[-6:-4], round(worth(marks[p]), 2), marks[p], flush=True)
         if takes: rows.append((row['line'], takes[0]))
     finish(root, slug, files, marks, player(rows, f"{spec['name']} 대사 전체", '한 대사를 여러 번 연기시켜 가장 살아 있는 것입니다.'), dict(tag=choice, spec=spec))
 
