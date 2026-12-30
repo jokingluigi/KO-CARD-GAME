@@ -1,90 +1,150 @@
-.ko-observer-message {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  pointer-events: none;
-  color: #fff1d3;
-  max-width: 100%;
-  box-sizing: border-box;
-  font-family: system-ui, sans-serif;
-  animation: ko-observer-enter 0.2s ease-out both;
-}
-.ko-observer-art {
-  display: block;
-  flex: 0 0 160px;
-  width: 160px;
-  height: 160px;
-  object-fit: contain;
-  background-repeat: no-repeat;
-}
-.ko-observer-speech {
-  background: #14110ef5;
-  border: 1px solid #ac8d4a;
-  border-radius: 4px;
-  padding: 9px;
-  min-width: 0;
-  max-width: 190px;
-  overflow-wrap: anywhere;
-}
-.ko-observer-speech b {
-  display: block;
-  font-size: 11px;
-  line-height: 1.4;
-  color: #d8bb80;
-}
-.ko-observer-speech p {
-  margin: 3px 0 0;
-  font-size: 17px;
-  line-height: 1.4;
-  word-break: keep-all;
-  overflow-wrap: anywhere;
-}
-.ko-observer-message.is-compact {
-  width: 100%;
-  min-height: 100%;
-  height: 100%;
-  gap: 8px;
-  background: #17140d;
-}
-.ko-observer-art.is-face {
-  flex-basis: 62px;
-  width: 62px;
-  height: 46px;
-  object-fit: cover;
-}
-.is-compact .ko-observer-speech {
-  border: 0;
-  background: none;
-  padding: 0 6px 0 0;
-  max-width: none;
-}
-.is-compact .ko-observer-speech b {
-  font-size: 10px;
-  line-height: 1.3;
-}
-.is-compact .ko-observer-speech p {
-  font-size: 15px;
-  line-height: 1.25;
-  margin: 0;
-}
+/* 해설자(관찰자): 두 진영 사이 가운데 띠에서 상반신이 솟아오르고 밝은 말풍선으로 말한다. 움직임은 transform·opacity 만 쓴다. */
 .ko-observer-overlay {
   position: fixed;
   pointer-events: none;
   z-index: 65;
 }
-.ko-observer-command {
-  position: absolute;
-  inset: 0;
+.ko-observer-message {
+  display: flex;
+  align-items: flex-end;
+  max-width: 100%;
   pointer-events: none;
-  z-index: 2;
-  background: #17140d;
-  overflow: hidden;
 }
-.ko-battle-command[data-observer-active] {
-  visibility: visible !important;
+/* 그림이 띠 아래에서 솟아오르게 아래쪽만 잘라 보인다(위·옆은 넘쳐도 보인다) */
+.ko-observer-stage {
+  flex: 0 0 var(--observer-art);
+  height: var(--observer-art);
+  clip-path: inset(-12% -12% 0 -12%);
 }
-.ko-battle-command[data-observer-active] > p {
-  visibility: hidden;
+.ko-observer-art {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: 50% 100%;
+  background-repeat: no-repeat;
+  background-size: 300% 200%;
+}
+.ko-observer-speech {
+  position: relative;
+  box-sizing: border-box;
+  min-width: 0;
+  margin: 0 0 7px 2px;
+  padding: 13px 18px 11px;
+  border: 2px solid #b98f3c;
+  border-radius: 12px;
+  background: #f6e9c8;
+  color: #1b1409;
+  box-shadow: 0 0 0 2px #100c07, 0 6px 14px rgba(0, 0, 0, 0.55);
+}
+/* 말하는 사람 쪽을 가리키는 꼬리 */
+.ko-observer-speech::before {
+  content: "";
+  position: absolute;
+  left: -9px;
+  bottom: 15px;
+  width: 13px;
+  height: 13px;
+  border-left: 2px solid #b98f3c;
+  border-bottom: 2px solid #b98f3c;
+  background: #f6e9c8;
+  transform: rotate(45deg);
+}
+.ko-observer-speech b {
+  position: absolute;
+  left: 12px;
+  top: -12px;
+  padding: 2px 9px;
+  border: 1px solid #b98f3c;
+  border-radius: 4px;
+  background: #17120b;
+  color: #ecc873;
+  font-size: 12px;
+  line-height: 16px;
+  white-space: nowrap;
+}
+.ko-observer-speech p {
+  margin: 0;
+  font-size: 21px;
+  font-weight: 700;
+  line-height: 1.32;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.is-phone .ko-observer-speech {
+  margin: 0 0 4px -4px;
+  padding: 11px 11px 8px 13px;
+  border-radius: 10px;
+}
+.is-phone .ko-observer-speech b {
+  left: 9px;
+  top: -11px;
+  padding: 1px 7px;
+  font-size: 11px;
+  line-height: 15px;
+}
+.is-phone .ko-observer-speech p {
+  font-size: 16px;
+  line-height: 1.26;
+}
+/* 30자가 넘는 긴 대사: 글자를 줄여 카드와 '턴 종료' 버튼을 덜 가린다 */
+.is-long .ko-observer-speech p {
+  font-size: 17px;
+}
+.is-long.is-phone .ko-observer-speech p {
+  font-size: 13px;
+}
+.is-live .ko-observer-art {
+  animation:
+    ko-observer-rise 0.34s cubic-bezier(0.2, 1.35, 0.4, 1) both,
+    ko-observer-sink 0.2s ease-in calc(var(--observer-life) - 0.2s) forwards;
+}
+.is-live .ko-observer-speech {
+  transform-origin: 0 90%;
+  animation:
+    ko-observer-say 0.26s cubic-bezier(0.2, 1.4, 0.4, 1) 0.14s both,
+    ko-observer-hush 0.16s ease-in calc(var(--observer-life) - 0.22s) forwards;
+}
+@keyframes ko-observer-rise {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes ko-observer-sink {
+  to {
+    transform: translateY(100%);
+  }
+}
+@keyframes ko-observer-say {
+  from {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes ko-observer-hush {
+  to {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ko-observer-message * {
+    animation: none !important;
+  }
+}
+[data-reduced-motion] .ko-observer-message * {
+  animation: none !important;
+}
+/* 해설자가 서 있는 동안 그 자리의 안내 글은 잠깐 숨긴다 */
+.ko-battle-command[data-observer-active] > p,
+.ko-battle-command[data-observer-active]::before {
+  visibility: hidden !important;
 }
 .ko-observer-editor input,
 .ko-observer-editor select,
@@ -106,23 +166,10 @@
 }
 .ko-observer-preview {
   border: 1px solid #61543b;
-  padding: 8px;
+  padding: 16px 8px 0;
   background: #15120f;
   max-width: 100%;
   overflow: auto;
-}
-.ko-observer-preview .is-compact {
-  height: auto;
-  min-height: 48px;
-}
-.ko-observer-preview .is-compact .ko-observer-speech {
-  padding: 4px 6px 4px 0;
-}
-.ko-observer-preview .ko-observer-message:not(.is-compact) {
-  flex-wrap: wrap;
-}
-.ko-observer-preview .ko-observer-message {
-  animation: none;
 }
 .ko-observer-editor fieldset {
   min-width: 0;
@@ -142,69 +189,4 @@
 .ko-observer-editor button:focus-visible {
   outline: 2px solid #e0bd6b;
   outline-offset: 3px;
-}
-@keyframes ko-observer-enter {
-  from {
-    opacity: 0;
-    transform: translateX(-12px);
-  }
-  to {
-    opacity: 1;
-    transform: translateX(0);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .ko-observer-message {
-    animation: none;
-  }
-}
-.ko-observer-message[data-reduced-motion],
-[data-reduced-motion] .ko-observer-message {
-  animation: none;
-}
-.ko-observer-message.is-narrow {
-  flex-direction: column;
-  justify-content: center;
-  gap: 0;
-  padding: 1px 3px;
-  height: auto;
-  min-height: 100%;
-  text-align: center;
-}
-.is-narrow .ko-observer-art.is-face {
-  flex: 0 0 auto;
-  width: 34px;
-  height: 25px;
-}
-.is-narrow .ko-observer-speech {
-  padding: 0;
-  max-width: 100%;
-}
-.is-narrow .ko-observer-speech b {
-  font-size: 10px;
-  line-height: 11px;
-}
-.is-narrow .ko-observer-speech p {
-  font-size: 14px;
-  line-height: 16px;
-  margin: 0;
-}
-.ko-game-shell.ko-board-preview
-  .ko-game-stage.ko-champion-arena
-  .ko-battle-command
-  .ko-observer-speech
-  p {
-  font-size: 14px !important;
-  line-height: 16px !important;
-  padding: 0 !important;
-  max-height: none !important;
-  display: block !important;
-  -webkit-line-clamp: unset;
-}
-.ko-battle-command[data-observer-active]::before {
-  display: none !important;
-}
-.ko-observer-preview:has(.is-narrow) {
-  width: 106px;
-  min-height: 88px;
 }

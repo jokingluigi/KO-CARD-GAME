@@ -282,12 +282,11 @@ export function AdminObserverManager({
             <Field label="새 그림" hint="배경이 투명한 PNG·WebP 한 장, 10MB까지"><label className="ak-image-pick">그림 올리기<input aria-label="관찰자 그림 업로드" type="file" accept="image/png,image/webp,.png,.webp" onChange={(e) => { const f = e.target.files?.[0]; if (f) void upload(f); e.target.value = ""; }} /></label></Field>
           </Grid>
           {image && <>
-            <Grid>{([["focusX", "폰에서 얼굴 좌우 위치"], ["focusY", "폰에서 얼굴 위아래 위치"]] as const).map(([k, label]) => <Field key={k} label={`${label} ${reaction[k]}%`}><input aria-label={label} type="range" min={0} max={100} value={reaction[k]} onChange={(e) => patch({ [k]: Number(e.target.value) })} /></Field>)}</Grid>
             <div className="ak-row-actions"><Button kind="danger" disabled={inUse} onClick={() => void remove()}>이 그림 지우기</Button>{inUse && <small className="ak-hint" style={{ margin: 0 }}>쓰고 있는 그림은 지울 수 없어요.</small>}</div>
           </>}
           <Tabs<"phone" | "pc"> value={compact ? "phone" : "pc"} onChange={(v) => setCompact(v === "phone")} tabs={[["phone", "폰 미리보기"], ["pc", "PC 미리보기"]] as const} />
           <div className="ko-observer-preview">
-            <ObserverMessage key={kind + String(compact)} kind={kind} config={config} imageUrl={image?.assetUrl} line={reaction.lines.find((l) => l.trim()) ?? ""} compact={compact} narrow={compact} />
+            <ObserverMessage key={kind + String(compact)} kind={kind} config={config} imageUrl={image?.assetUrl} line={reaction.lines.find((l) => l.trim()) ?? ""} art={compact ? 104 : 164} phone={compact} />
           </div>
         </Panel>
         {dirty && <div className="kcb-float"><b>저장을 눌러야 다음 경기부터 나와요</b><Button kind="primary" onClick={() => void save()}>관찰자 설정 저장</Button></div>}

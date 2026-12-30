@@ -5,86 +5,53 @@ import {
   type ObserverKind,
 } from "@workspace/cosmetics";
 import "./observer.css";
-export function ObserverSprite({
-  kind,
-  imageUrl,
-  reaction,
-  compact = false,
-  narrow = false,
-}: {
-  kind: ObserverKind;
-  imageUrl?: string | null;
-  reaction: ObserverConfig["reactions"][ObserverKind];
-  compact?: boolean;
-  narrow?: boolean;
-}) {
-  const scale = narrow ? 34 / 62 : 1;
-  const index = OBSERVER_KINDS.indexOf(kind),
-    sheet = import.meta.env.BASE_URL + "observer/reactions-v1.webp";
-  if (imageUrl)
-    return (
-      <img
-        className={"ko-observer-art " + (compact ? "is-face" : "")}
-        src={imageUrl}
-        alt=""
-        draggable={false}
-        style={{ objectPosition: `${reaction.focusX}% ${reaction.focusY}%` }}
-      />
-    );
-  const style = compact
-    ? {
-        backgroundImage: `url("${sheet}")`,
-        backgroundSize: `${384 * scale}px ${256 * scale}px`,
-        backgroundPosition: `${(-(index % 3) * 128 - 33) * scale}px ${(-Math.floor(index / 3) * 128 - (index === 4 ? 22 : 12)) * scale}px`,
-      }
-    : {
-        backgroundImage: `url("${sheet}")`,
-        backgroundSize: "300% 200%",
-        backgroundPosition: `${(index % 3) * 50}% ${Math.floor(index / 3) * 100}%`,
-      };
+export function ObserverSprite({ kind, imageUrl }: { kind: ObserverKind; imageUrl?: string | null }) {
+  if (imageUrl) return <img className="ko-observer-art" src={imageUrl} alt="" draggable={false} />;
+  const index = OBSERVER_KINDS.indexOf(kind);
   return (
     <span
-      className={"ko-observer-art " + (compact ? "is-face" : "")}
-      style={style as CSSProperties}
+      className="ko-observer-art"
+      style={{
+        backgroundImage: `url("${import.meta.env.BASE_URL}observer/reactions-v1.webp")`,
+        backgroundPosition: `${(index % 3) * 50}% ${Math.floor(index / 3) * 100}%`,
+      }}
     />
   );
 }
+/** 상반신이 가운데 띠에서 솟아오르고, 옆에 밝은 말풍선이 뜬다. art = 그림 한 변(px), life = 보이는 시간(ms, 없으면 계속) */
 export function ObserverMessage({
   kind,
   config,
   imageUrl,
   line,
-  compact = false,
-  narrow = false,
+  art,
+  phone = false,
+  life,
 }: {
   kind: ObserverKind;
   config: ObserverConfig;
   imageUrl?: string | null;
   line: string;
-  compact?: boolean;
-  narrow?: boolean;
+  art: number;
+  phone?: boolean;
+  life?: number;
 }) {
   return (
     <div
-      className={
-        "ko-observer-message " +
-        (compact ? "is-compact" : "") +
-        (narrow ? " is-narrow" : "")
-      }
+      className={"ko-observer-message" + (phone ? " is-phone" : "") + ([...line].length > 30 ? " is-long" : "") + (life ? " is-live" : "")}
+      style={{ "--observer-art": `${art}px`, ...(life ? { "--observer-life": `${life}ms` } : {}) } as CSSProperties}
       data-testid="observer-message"
       aria-label={`${config.name}: ${line}`}
     >
-      <ObserverSprite
-        kind={kind}
-        reaction={config.reactions[kind]}
-        imageUrl={imageUrl}
-        compact={compact}
-        narrow={narrow}
-      />
-      <div className="ko-observer-speech">
-        <b>{config.name}</b>
-        {line && <p>{line}</p>}
-      </div>
+      <span className="ko-observer-stage">
+        <ObserverSprite kind={kind} imageUrl={imageUrl} />
+      </span>
+      {line && (
+        <div className="ko-observer-speech">
+          <b>{config.name}</b>
+          <p>{line}</p>
+        </div>
+      )}
     </div>
   );
 }

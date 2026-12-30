@@ -8,6 +8,7 @@ import {
 import { cosmeticsRequest } from "@/lib/cosmetics-client";
 import { readCombatPreferences } from "../combat-preferences";
 import { ObserverMessage } from "./observer-sprite";
+import { placeObserver, type ObserverPlace } from "./observer-placement";
 import {
   OBSERVER_EVENT,
   ObserverPolicy,
@@ -33,14 +34,7 @@ export function BattleObserver({
     [prefs, setPrefs] = useState(readCombatPreferences),
     [reaction, setReaction] = useState<Reaction | null>(null),
     [tick, setTick] = useState(0),
-    [slot, setSlot] = useState<{
-      host: HTMLElement;
-      compact: boolean;
-      narrow?: boolean;
-      height?: number;
-      left: number;
-      top: number;
-    } | null>(null);
+    [slot, setSlot] = useState<(ObserverPlace & { host: HTMLElement }) | null>(null);
   const policy = useRef(new ObserverPolicy()),
     latest = useRef({ config, prefs, blocked, busy, commandAvailable, slot });
   latest.current = { config, prefs, blocked, busy, commandAvailable, slot };
@@ -87,77 +81,20 @@ export function BattleObserver({
     if (!config?.enabled || !prefs.observerReactions) return;
     const command = document.querySelector<HTMLElement>(".ko-battle-command");
     if (!command) return;
-    const protectedSelectors = [
-      ".ko-player-champion",
-      ".ko-opponent-champion",
-      ".ko-player-board-row",
-      ".ko-opponent-board-row",
-      ".ko-player-hand",
-      ".ko-game-controls",
-    ];
+    const watched = [".ko-player-board-row", ".ko-opponent-board-row"];
     const check = () => {
-      const width = window.visualViewport?.width ?? window.innerWidth,
-        height = window.visualViewport?.height ?? window.innerHeight;
-      if (width < 900) {
-        const r = command.getBoundingClientRect();
-        const rows = [
-          ...document.querySelectorAll(
-            ".ko-player-board-row,.ko-opponent-board-row",
-          ),
-        ]
-          .map((e) => e.getBoundingClientRect())
-          .filter((q) => q.top > r.top && q.left < r.right && q.right > r.left);
-        const safeHeight =
-          Math.floor(
-            Math.min(
-              r.height,
-              height - r.top,
-              ...rows.map((q) => q.top - r.top - 4),
-            ),
-          ) - 2;
-        setSlot(
-          commandAvailable &&
-            r.top >= 0 &&
-            ((r.width >= 280 && safeHeight >= 46) ||
-              (r.width >= 90 && safeHeight >= 82))
-            ? {
-                host: command,
-                compact: true,
-                narrow: r.width < 280,
-                height: safeHeight,
-                left: 0,
-                top: 0,
-              }
-            : null,
-        );
-        return;
-      }
-      const candidate = { left: 12, top: 12, right: 288, bottom: 204 };
-      const occupied = protectedSelectors
-        .flatMap((s) => [...document.querySelectorAll(s)])
-        .some((e) => {
-          const r = e.getBoundingClientRect();
-          return (
-            candidate.left < r.right &&
-            candidate.right > r.left &&
-            candidate.top < r.bottom &&
-            candidate.bottom > r.top
-          );
-        });
-      setSlot(
-        !occupied && height >= 204
-          ? { host: document.body, compact: false, left: 12, top: 12 }
-          : commandAvailable &&
-              command.clientWidth >= 280 &&
-              command.clientHeight >= 46
-            ? { host: command, compact: true, left: 0, top: 0 }
-            : null,
-      );
+      const view = { width: window.visualViewport?.width ?? window.innerWidth, height: window.visualViewport?.height ?? window.innerHeight };
+      const row = document.querySelector(".ko-opponent-board-row"), first = row?.querySelector(".ko-board-cards > *");
+      // 폰을 눕히면 안내 띠가 오른쪽 좁은 칸으로 간다. 그때는 턴 표시 띠에 서되 '턴 종료' 버튼은 비워 둔다
+      const band = command.getBoundingClientRect(), turn = band.height < 24 || band.width < 240 ? document.querySelector(".ko-game-controls")?.getBoundingClientRect() : null;
+      const floor = turn ? { left: turn.left, top: turn.top, right: turn.right - turn.width * .2, bottom: turn.bottom } : band;
+      const place = commandAvailable ? placeObserver(view, floor, row?.getBoundingClientRect() ?? null, first?.getBoundingClientRect() ?? null) : null;
+      setSlot(place && { ...place, host: command });
     };
     check();
     const resize = new ResizeObserver(check);
     resize.observe(command);
-    for (const s of protectedSelectors)
+    for (const s of watched)
       document.querySelectorAll(s).forEach((e) => resize.observe(e));
     window.addEventListener("resize", check);
     window.visualViewport?.addEventListener("resize", check);
@@ -293,53 +230,17 @@ export function BattleObserver({
   }, [reaction, visible]);
   useLayoutEffect(() => {
     onVisible(visible);
-    if (visible && slot?.compact) slot.host.dataset.observerActive = "true";
+    if (visible && slot) slot.host.dataset.observerActive = "true";
     return () => {
       onVisible(false);
-      if (slot?.compact) delete slot.host.dataset.observerActive;
+      if (slot) delete slot.host.dataset.observerActive;
     };
-  }, [visible, slot?.host, slot?.compact, onVisible]);
-  const contentRef = useRef<HTMLDivElement>(null);
-  useLayoutEffect(() => {
-    if (!visible || !contentRef.current || !slot) return;
-    const box = contentRef.current.getBoundingClientRect(),
-      available = slot.host.getBoundingClientRect();
-    if (
-      slot.compact &&
-      (box.height > (slot.height ?? available.height) + 1 ||
-        contentRef.current.scrollHeight >
-          Math.ceil(slot.height ?? available.height) + 1 ||
-        box.width > available.width + 1)
-    )
-      setReaction(null);
-    if (
-      !slot.compact &&
-      [
-        ...document.querySelectorAll(
-          ".ko-player-champion,.ko-opponent-champion,.ko-player-board-row,.ko-opponent-board-row,.ko-player-hand,.ko-game-controls",
-        ),
-      ].some((e) => {
-        const r = e.getBoundingClientRect();
-        return (
-          box.left < r.right &&
-          box.right > r.left &&
-          box.top < r.bottom &&
-          box.bottom > r.top
-        );
-      })
-    )
-      setReaction(null);
-  }, [visible, reaction, slot]);
+  }, [visible, slot?.host, onVisible]);
   if (!visible || !reaction || !config || !slot) return null;
   return createPortal(
     <div
-      ref={contentRef}
-      className={slot.compact ? "ko-observer-command" : "ko-observer-overlay"}
-      style={
-        slot.compact
-          ? { height: slot.height, bottom: "auto" }
-          : { left: slot.left, top: slot.top, width: 276 }
-      }
+      className="ko-observer-overlay"
+      style={{ left: slot.left, bottom: slot.bottom, width: slot.art + slot.speech }}
       data-reduced-motion={prefs.reducedMotion || undefined}
       aria-hidden="true"
     >
@@ -348,10 +249,11 @@ export function BattleObserver({
         config={config}
         imageUrl={config.imageUrls[reaction.kind]}
         line={reaction.line}
-        compact={slot.compact}
-        narrow={slot.narrow}
+        art={slot.art}
+        phone={slot.phone}
+        life={reaction.duration}
       />
     </div>,
-    slot.host,
+    document.body,
   );
 }

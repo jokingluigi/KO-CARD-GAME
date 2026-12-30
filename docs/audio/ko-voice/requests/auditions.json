@@ -42,7 +42,12 @@
    "[bold and bright, full chest voice] 두려워하지 마! [laughs warmly] 내가 여기 있으니까!",
    "[앞을 막아서며 힘차게] 두려워하지 마! [숨을 고르고 씩 웃으며 든든하게] 내가 여기 있으니까!",
    "[kind steady man, blocking a blow with a grunt] 읏...! 두려워하지 마! [straining but smiling] 내가 여기 있으니까!",
-   "[deep breath, voice ringing with conviction] 두려워하지 마! [gentle, sure of himself] 내가 여기 있으니까."
+   "[deep breath, voice ringing with conviction] 두려워하지 마! [gentle, sure of himself] 내가 여기 있으니까.",
+   "[삼십대 초반 남자 영웅, 굵고 따뜻한 목소리로 힘차게] 두려워하지 마! 내가 여기 있으니까!",
+   "[adult man, deep warm heroic voice, shouting over the noise] 두려워하지 마! [firm and reassuring] 내가 여기 있으니까!",
+   "[듬직한 남자, 숨을 몰아쉬며 앞을 막아서서] 두려워하지 마! [씩 웃으며] 내가 여기 있으니까.",
+   "[strong man in his thirties, bright confident baritone] 두려워하지 마! 내가, 여기 있으니까!",
+   "[남자 소방관처럼 침착하고 힘 있게, 중저음] 두려워하지 마. [밝게] 내가 여기 있으니까!"
   ],
   "want": {
    "pitch": [
@@ -70,7 +75,11 @@
    "[dusty hoarse female voice, half dead, playful] [creaky laugh] 하하하, 잘 왔어. [leaning back in her chair] 술 한잔할지 총 한 발 받을지, [sing-song] 골라아.",
    "[삼십대 여자, 쇳소리 섞인 마른 저음] [낄낄 웃으며] 하하, 잘 왔어. [술잔을 밀어 주며 느릿느릿] 술 한잔할지... [총을 돌리며 능글맞게] 총 한 발 받을지 골라.",
    "[husky western outlaw woman, slow drawl] [exhales, rasping laugh] 하하... 잘 왔어. 술 한잔할지, [pause, cocking a gun] 총 한 발 받을지 골라.",
-   "[cackling woman, gravel in her throat] 하하하! 잘 왔어! [suddenly low and creepy] 술 한잔할지 총 한 발 받을지... [snickers] 골라."
+   "[cackling woman, gravel in her throat] 하하하! 잘 왔어! [suddenly low and creepy] 술 한잔할지 총 한 발 받을지... [snickers] 골라.",
+   "[삼십대 여자 총잡이, 쉰 저음, 느긋하게] 하하, 잘 왔어. 술 한잔할지, [총을 철컥 장전하며] 총 한 발 받을지 골라.",
+   "[raspy low-voiced woman, lazy smirk] 하하, 잘 왔어. [slow drawl, enjoying herself] 술 한잔할지, 총 한 발 받을지 골라.",
+   "[smoky hoarse woman bartender from hell] [wheezy chuckle] 잘 왔어. [leaning over the bar] 술 한잔할지 총 한 발 받을지, 골라.",
+   "[낄낄거리는 쉰 목소리의 여자, 짓궂게] 하하하, 잘 왔어! 술 한잔할지, 총 한 발 받을지 골라 봐."
   ],
   "want": {
    "pitch": [
@@ -98,7 +107,11 @@
    "[loads a rifle, exhales slowly inside a mask] 작전을 시작하겠다. [quiet, absolute authority]",
    "[방독면 속에서 숨을 한 번 내쉬고, 낮고 짧게 끊어서] 작전을 시작하겠다.",
    "[cold soldier, speaking into a radio, under his breath] ...작전을 시작하겠다.",
-   "[checks his watch, muffled inhale] [firm command, no emotion] 작전을, 시작하겠다."
+   "[checks his watch, muffled inhale] [firm command, no emotion] 작전을, 시작하겠다.",
+   "[이십대 중반 군인, 낮고 단단하게, 짧게 끊어서] 작전을 시작하겠다.",
+   "[young commander, firm low chest voice, calm authority] 작전을 시작하겠다.",
+   "[무전기에 대고, 묵직하고 냉정하게] 작전을, 시작하겠다.",
+   "[stern special forces leader, deep steady voice, addressing his squad] 작전을 시작하겠다."
   ],
   "want": {
    "pitch": [
@@ -109,7 +122,8 @@
     3,
     10
    ]
-  }
+  },
+  "mask": true
  },
  {
   "slug": "pandora",
@@ -154,7 +168,11 @@
    "[rough feral young woman, panting] 하하하! 하하하하하! [snarling, savage grin] 피의 축제를! [screams] 벌여주마!",
    "[미친 듯이 웃다가 목소리가 찢어지며] 하하하하하하하! [포효하듯] 피의 축제를 벌여주마아아!",
    "[breathless hysterical laughter, gasping for air] 하하하하... 하아... [whispering in delight] 피의 축제를... [explodes] 벌여주마!!",
-   "[kicks the door down, wild laughter] 하하하하하하! [growling through her teeth] 피의 축제를 벌여주마!"
+   "[kicks the door down, wild laughter] 하하하하하하! [growling through her teeth] 피의 축제를 벌여주마!",
+   "[미친 듯이 웃으며, 찢어지는 여자 목소리] 하하하하! 피의 축제를 벌여주마아!!",
+   "[unhinged young woman, laughing and screaming] 하하하하! [roaring] 피의 축제를 벌여주마!!",
+   "[feral grin, voice cracking with excitement] 아하하하! 피의 축제를, 벌여주마아아!",
+   "[거칠게 숨을 몰아쉬다 폭소하며] 하하하! [이를 갈며 포효] 피의 축제를 벌여주마!"
   ],
   "want": {
    "pitch": [
@@ -165,7 +183,8 @@
     9,
     22
    ]
-  }
+  },
+  "laugh": true
  },
  {
   "slug": "crusaders",
@@ -238,7 +257,11 @@
    "[cult leader, soft and hypnotic, low] [inhales deeply] 아아... 또 하나의 영혼이 [rising fervor] 스스로 제단을 찾아왔군요! [quiet laugh]",
    "[두 팔을 벌리며 황홀하게, 깊고 울리는 저음] 아아... [설교하듯 천천히] 또 하나의 영혼이 [힘주어] 스스로 제단을 찾아왔군요.",
    "[deep cathedral voice, tender] [slow footsteps, sigh] 아아... 또 하나의 영혼이 스스로... [trembling with delight] 제단을 찾아왔군요.",
-   "[low murmured prayer turning to the guest] 아아... [gentle, fatherly, unsettling] 또 하나의 영혼이 스스로 제단을 찾아왔군요."
+   "[low murmured prayer turning to the guest] 아아... [gentle, fatherly, unsettling] 또 하나의 영혼이 스스로 제단을 찾아왔군요.",
+   "[사십대 남자 교주, 깊고 울리는 저음, 황홀하게] 아아, 또 하나의 영혼이 스스로 제단을 찾아왔군요.",
+   "[deep resonant preacher, slow and reverent] 아아, 또 하나의 영혼이 스스로, 제단을 찾아왔군요.",
+   "[velvet bass voice, arms spread wide, smiling chillingly] 아아, 또 하나의 영혼이! 스스로 제단을 찾아왔군요.",
+   "[두 팔을 벌리며 감격에 차서, 낮고 부드럽게] 아아, 또 하나의 영혼이 [힘주어] 스스로 제단을 찾아왔군요."
   ],
   "want": {
    "pitch": [
@@ -294,7 +317,12 @@
    "[gentle high male voice, whispering] 그래... 그렇게... [bursting with rhythm] 움직이는 거야!",
    "[손가락을 튕기며 숨 섞인 가벼운 목소리로] 그래, [박자를 타며 신나게] 그렇게 움직이는 거야! 후!",
    "[pop star on stage, out of breath from dancing] 하아... 그래! [delighted laugh] 그렇게 움직이는 거야!",
-   "[light feathery tenor, teasing] 음... 그래, [rhythmic, clipped] 그렇게, 움직이는, 거야!"
+   "[light feathery tenor, teasing] 음... 그래, [rhythmic, clipped] 그렇게, 움직이는, 거야!",
+   "[삼십대 남자 가수, 숨 섞인 부드러운 미성, 수줍게 시작해 신나게] 그래, 그렇게 움직이는 거야!",
+   "[soft-spoken adult man, light airy tenor, delighted] 그래! [bouncing to the beat] 그렇게 움직이는 거야!",
+   "[남자, 가볍고 나긋나긋한 목소리로 손가락을 튕기며] 그래, 그렇게 [짧고 날카롭게] 움직이는 거야!",
+   "[shy gentle man, breathy voice, sudden burst of energy] 그래, 그렇게 움직이는 거야!",
+   "[무대 위 남자 가수, 숨이 찬 채 웃으며] 그래! 그렇게 움직이는 거야!"
   ],
   "want": {
    "pitch": [
@@ -322,7 +350,12 @@
    "[cracking her neck, relaxed raspy female voice] 도망칠 거면 지금부터... [growling grin] 뛰어.",
    "[씩 웃으며 무기를 어깨에 걸치고, 허스키한 여자 저음] 도망칠 거면 [한 발 내디디며 낮게] 지금부터 뛰어.",
    "[sniffs the air, chuckles] 도망칠 거면 지금부터 뛰어. [excited hunting breath]",
-   "[bold confident woman, spits on the ground] 도망칠 거면! [counting down, amused] 지금부터 뛰어."
+   "[bold confident woman, spits on the ground] 도망칠 거면! [counting down, amused] 지금부터 뛰어.",
+   "[삼십대 중반 여자 용병, 허스키한 여자 목소리, 능글맞게 웃으며] 도망칠 거면, 지금부터 뛰어.",
+   "[confident adult woman, husky female voice, smirking] 도망칠 거면 [low and playful] 지금부터 뛰어.",
+   "[호탕한 언니, 살짝 쉰 여자 목소리로 도발하듯] 도망칠 거면 지금부터 뛰어!",
+   "[tough big-sister type woman, raspy and amused] 하, 도망칠 거면 지금부터 뛰어.",
+   "[여자 사냥꾼, 코웃음 치고 목을 꺾으며] 도망칠 거면 [이를 드러내고] 지금부터 뛰어."
   ],
   "want": {
    "pitch": [
