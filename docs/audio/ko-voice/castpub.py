@@ -20,7 +20,8 @@ def main(spec_path, root, out, *picks):
         folder = f"{root}/{who['slug']}"
         if not os.path.exists(folder + '/marks.json'): continue
         marks = json.load(open(folder + '/marks.json')); ranked = sorted((p for p in glob.glob(folder + '/s*-*.wav') if os.path.basename(p) in marks), key=lambda p: -fit(marks[os.path.basename(p)], who)); chosen, faces = [], []
-        if who['slug'] in picks: chosen = [f'{folder}/{t}.wav' for t in picks[who['slug']].split(',')]
+        pool = picks.get(who['slug'], ''); ranked = [p for p in ranked if os.path.basename(p)[:-4] in pool[1:].split(',')] if pool.startswith('?') else ranked   # 이름=?s1-910,… 은 그 안에서만 고르기
+        if pool and not pool.startswith('?'): chosen = [f'{folder}/{t}.wav' for t in picks[who['slug']].split(',')]
         else:
             # 서로 다른 목소리로 들리는 것을 네 개까지: 이미 고른 것과 너무 비슷한 사람(0.9 이상)은 건너뛴다
             for limit in (.86, .93, 2):
