@@ -27,7 +27,7 @@
    "tone": "우물쭈물하다 혼자 급발진, 끝은 삑사리",
    "script": "[사람들 눈치를 살피며 우물쭈물하다가 갑자기 목소리가 뒤집히며] 저, 전 여기 있으면 안 될 거 같은데요?!",
    "alts": [
-    "[socially awkward loser girl, mumbling too fast, voice cracking at the end] 저, 전 여기 있으면 안 될 거 같은데요?!?!",
+    "[slightly nasal, socially awkward loser girl, mumbling too fast, voice cracking at the end] 저, 전 여기 있으면 안 될 거 같은데요?!?!",
     "[어색하게 웃다가 뒤늦게 기겁하며] 아하하, 전 여기 있으면 안 될 거 같은데요?!?!"
    ]
   },
@@ -38,7 +38,7 @@
    "tone": "코 훌쩍이며 찌질하게 애원",
    "script": "[콧물을 훌쩍이며 다리에 매달려 찌질하게] 사, 살려 주세요! 전 여기가 어딘지도 모른다고요!",
    "alts": [
-    "[pathetic whiny wail, clinging to a stranger's leg] 살려 주세요! 전 여기가 어딘지도 모른다고요오!",
+    "[slightly nasal, pathetic whiny wail, clinging to a stranger's leg] 살려 주세요! 전 여기가 어딘지도 모른다고요오!",
     "[울상으로 허둥대며 말이 꼬여서] 살, 살려 주세요! 전 여기가 어딘지도 모른다고요!"
    ]
   },
@@ -49,7 +49,7 @@
    "tone": "중얼거리다 눈 감고 지른다, 삑사리",
    "script": "[자신 없게 중얼거리다가 눈을 꼭 감고 삑사리 나게] 아, 아무거나 나와라아!",
    "alts": [
-    "[trying to look cool and failing, squeaky shout] 아무거나, 나와라아!",
+    "[slightly nasal, trying to look cool and failing, squeaky shout] 아무거나, 나와라아!",
     "[될 대로 되라며 찌질하게 악을 쓰며] 아무거나 나와라아아!"
    ]
   },
@@ -60,7 +60,7 @@
    "tone": "화들짝, 뒤는 억울하게 웅얼",
    "script": "[멍하니 있다가 이름이 불려 화들짝 놀라며] 네에?! 가, 갑자기?!",
    "alts": [
-    "[caught spacing out, squeaky yelp, then whiny protest] 네?! 갑자기?!",
+    "[slightly nasal, caught spacing out, squeaky yelp, then whiny protest] 네?! 갑자기?!",
     "[물 마시다 사레들린 듯 놀라 억울하게] 네?! 저, 갑자기?!"
    ]
   },
@@ -71,7 +71,7 @@
    "tone": "모기만 한 목소리로 우물우물, 어색한 웃음",
    "script": "[눈도 못 마주치고 모기만 한 목소리로 우물우물] 아, 안녕하세요? 저 좀 내버려 두실래요?",
    "alts": [
-    "[awkward nervous giggle, mumbling into her collar] 안녕하세요, 헤헤. 저 좀 내버려 두실래요?",
+    "[slightly nasal, awkward nervous giggle, mumbling into her collar] 안녕하세요, 헤헤. 저 좀 내버려 두실래요?",
     "[잔뜩 움츠러들어 더듬더듬, 끝은 기어들어 가며] 안녕하세요? 저, 저 좀 내버려 두실래요?"
    ]
   },
@@ -82,7 +82,7 @@
    "tone": "꾸벅거리며 목소리 크기 조절을 못 함",
    "script": "[감격해서 허둥지둥 꾸벅거리며, 목소리 조절을 못 하고 너무 크게] 지, 진짜 진짜 고마워요! 진짜로!!",
    "alts": [
-    "[overexcited dork, way too loud, sniffling with joy] 진짜 진짜 고마워요! 진짜로오!",
+    "[slightly nasal, overexcited dork, way too loud, sniffling with joy] 진짜 진짜 고마워요! 진짜로오!",
     "[울먹이다 헤벌쭉 웃으며] 진짜 진짜 고마워요, 진짜로!!"
    ]
   },
@@ -93,7 +93,7 @@
    "tone": "비굴하게 띄워 주다가 슬쩍 눈치",
    "script": "[손을 비비며 비굴하게 아부하다가 슬쩍 눈치를 보며] 대, 대단해요! 진짜로! 이제 저 좀 보내 주실래요?",
    "alts": [
-    "[grovelling flattery with an awkward laugh, then a tiny hopeful voice] 대단해요, 진짜로! 이제 저 좀 보내 주실래요?",
+    "[slightly nasal, grovelling flattery with an awkward laugh, then a tiny hopeful voice] 대단해요, 진짜로! 이제 저 좀 보내 주실래요?",
     "[어색하게 박수 치며 헤헤 웃고, 끝은 우물쭈물] 대단해요! 헤헤, 진짜로! 이제 저 좀, 보내 주실래요?"
    ]
   },
@@ -104,7 +104,7 @@
    "tone": "혼잣말로 자책하다 허겁지겁 사과",
    "script": "[혼잣말로 자책하다 허겁지겁 사과하며] 내가 지금 뭐 하는 거지?! 미, 미안해요!",
    "alts": [
-    "[muttering to herself in horror, then blurting it out way too loud] 내가 지금 뭐 하는 거지?! 미안해요!",
+    "[slightly nasal, muttering to herself in horror, then blurting it out way too loud] 내가 지금 뭐 하는 거지?! 미안해요!",
     "[머리를 쥐어뜯으며 찌질하게] 내가 지금 뭐 하는 거지? 미안해요오!"
    ]
   },
@@ -115,7 +115,7 @@
    "tone": "찌질하고 웃긴 비명",
    "script": "[발이 꼬여 자빠지며 삑사리 나는 찌질한 비명] 끄아아악!",
    "alts": [
-    "[clumsy dork tripping over her own feet, squeaky undignified scream] 끄아아악!",
+    "[slightly nasal, clumsy dork tripping over her own feet, squeaky undignified scream] 끄아아악!",
     "[벌레를 본 것처럼 호들갑스럽게] 끄아아아악!"
    ]
   },
@@ -126,7 +126,7 @@
    "tone": "목소리를 깔다가 금세 쪼그라든다",
    "script": "[센 척 목소리를 깔다가 금세 쪼그라들어 말끝을 흐리며] 계, 계속 이러시면 제가 뭘 꺼낼지 감도 안 올 거예요.",
    "alts": [
-    "[trying to sound threatening, voice wobbling, losing her nerve and mumbling] 계속 이러시면, 제가 뭘 꺼낼지 감도 안 올 거예요.",
+    "[slightly nasal, trying to sound threatening, voice wobbling, losing her nerve and mumbling] 계속 이러시면, 제가 뭘 꺼낼지 감도 안 올 거예요.",
     "[혼자 비장한 척 폼 잡다가 스스로 민망해져서] 계속 이러시면 제가 뭘 꺼낼지, 감도 안 올 거예요."
    ]
   },
@@ -137,7 +137,7 @@
    "tone": "멍하다가 혼자 신나서 삑사리",
    "script": "[멍하니 있다가 혼자 신나서 삑사리 나며] 어, 어떻게 이긴 거야?!",
    "alts": [
-    "[dumbfounded, then a squeaky dorky burst of excitement] 어떻게 이긴 거야?!",
+    "[slightly nasal, dumbfounded, then a squeaky dorky burst of excitement] 어떻게 이긴 거야?!",
     "[헤 하고 웃다가 못 믿겠다는 듯] 헤, 어떻게 이긴 거야?!"
    ]
   },
@@ -148,7 +148,7 @@
    "tone": "중얼중얼하다 냅다 지른다",
    "script": "[구시렁거리다가 눈을 꼭 감고 냅다 지르며] 젠장, 어떻게든 되라아아!",
    "alts": [
-    "[grumbling like a sulky loser, then a cracking battle cry] 젠장! 어떻게든 되라아아!",
+    "[slightly nasal, grumbling like a sulky loser, then a cracking battle cry] 젠장! 어떻게든 되라아아!",
     "[겁에 질려 찌질하게 달려들며] 으으, 젠장 어떻게든 되라아!"
    ]
   },
@@ -159,7 +159,7 @@
    "tone": "코 훌쩍이며 찌질하게 엉엉",
    "script": "[한 방에 나가떨어져 찌질하게 엉엉 울며] 따흐앙!",
    "alts": [
-    "[ugly crying like a cartoon loser, sniffling] 따흐아앙!",
+    "[slightly nasal, ugly crying like a cartoon loser, sniffling] 따흐아앙!",
     "[억울해 죽겠다는 듯 징징대며] 따흐앙! 흐엉."
    ]
   }
