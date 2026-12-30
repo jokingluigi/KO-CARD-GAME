@@ -391,5 +391,39 @@
   },
   "sex": "여",
   "dir": "edelweiss-r2"
+ },
+ {
+  "slug": "observer",
+  "name": "해설자(관찰자)",
+  "ownerKind": "OBSERVER",
+  "ownerId": "battle-observer-config",
+  "sex": "여",
+  "request": "2026-12-31 02:49 대표님 \"해설자 목소리도 만들어줘 해설자는 약간 너드 느낌나는 안드로이드야(여캐야 당연하지만)\"",
+  "slot": "impressed",
+  "line": "이건 기록해 둬야겠어!",
+  "situation": "피니셔가 터지는 걸 보고 수첩을 펼침. 드문 자료를 얻어 못 참고 들뜸",
+  "tone": "평소엔 정확하고 또박또박, 신기한 걸 보면 빨라지고 높아진다. 사람과 거의 같은 안드로이드라 뚝뚝 끊기지 않고 매끈하다",
+  "want": {
+   "pitch": [
+    215,
+    400
+   ],
+   "range": [
+    6,
+    16
+   ]
+  },
+  "scripts": [
+   "[안경을 밀어 올리며, 똑똑하고 또렷한 여자 목소리로 빠르게 들떠서] 이건 기록해 둬야겠어!",
+   "[bright curious android girl, crisp precise diction, geeky excitement bubbling over] 이건 기록해 둬야겠어!",
+   "[수첩을 허둥지둥 펼치며, 너드처럼 신나서 숨도 안 쉬고] 이건 기록해 둬야겠어!",
+   "[nerdy female android scientist, slightly nasal, clean and quick, delighted by rare data] 이건, 기록해 둬야겠어!",
+   "[침착한 척 또박또박 말하다가 끝에서 못 참고 들뜨며] 이건 기록해 둬야겠어!",
+   "[bookish young woman, very clear articulation, whispering to herself then gasping with joy] 이건 기록해 둬야겠어!",
+   "[이십대 초반 여자, 맑고 매끈한 목소리로 눈을 반짝이며] 이건 기록해 둬야겠어!",
+   "[smart quirky robot girl, smooth and light, talking a little too fast] 이건 기록해 둬야겠어!",
+   "[연구 대상을 발견한 괴짜 여자 박사처럼 흥분해서] 이건 기록해 둬야겠어!",
+   "[cheerful analytical android, polite and exact, voice jumping up in amazement] 이건 기록해 둬야겠어!"
+  ]
  }
 ]
