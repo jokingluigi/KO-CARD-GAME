@@ -54,3 +54,4 @@ Thumbs.db
 
 # 로컬 자동 검사의 생성물 (세션/임시 DB 정보는 공유하지 않음)
 /qa-results/
+__pycache__/

@@ -16,27 +16,32 @@ FONT = next(p for p in subprocess.run(['fc-list', ':lang=ko', 'file'], text=True
 def trimmed(path):
     y, sr = sf.read(path); y = y if y.ndim == 1 else y.mean(1); n = int(.02 * sr)
     level = np.sqrt(np.convolve(y ** 2, np.ones(n) / n, 'same')); keep = np.flatnonzero(level > level.max() * .02)
-    return y[max(0, keep[0] - n):keep[-1] + 3 * n], sr
+    return tighten(y[max(0, keep[0] - n):keep[-1] + 3 * n], sr), sr   # 말 사이가 너무 긴 곳을 줄인다
+
+
+def mask(src, dst):
+    """방독면을 쓴 목소리: 높은 소리를 막고 700~1200Hz 를 살짝 울린다."""
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', src, '-af', 'highpass=f=140,equalizer=f=900:t=q:w=1.1:g=6,equalizer=f=2600:t=q:w=1:g=-5,lowpass=f=3600,aecho=0.9:0.5:11|19:0.32|0.2', dst], check=True); return dst
 
 
 def main(spec_path, folder, choice, out, *picks):
-    spec = json.load(open(spec_path)); marks = json.load(open(f'{folder}/marks-{choice}.json')); picks = dict(p.split('=') for p in picks); os.makedirs(out, exist_ok=True); rows = []
-    ranked = lambda name: sorted((p for p in glob.glob(f'{folder}/{choice}-{name}-[ab][0-9]*.wav') if os.path.basename(p) in marks), key=lambda p: -worth(marks[os.path.basename(p)], name in CRY))
+    spec = json.load(open(spec_path)); marks = json.load(open(f'{folder}/marks-{choice}.json')); picks = dict(p.split('=') for p in picks); os.makedirs(out, exist_ok=True); rows = []; want = spec.get('want'); cry = {l['slot'].replace(':', '_'): cries(l['slot'], l['line']) for l in spec['lines']}
+    ranked = lambda name: sorted((p for p in glob.glob(f'{folder}/{choice}-{name}-[a-z][0-9]*.wav') if os.path.basename(p) in marks), key=lambda p: -worth(marks[os.path.basename(p)], cry.get(name, False), want))
     for l in spec['lines']:
-        slot = l['slot'].replace(':', '_'); whole = ranked(slot); options = [(worth(marks[os.path.basename(p)], slot in CRY), [p]) for p in whole]
+        slot = l['slot'].replace(':', '_'); whole = ranked(slot); options = [(worth(marks[os.path.basename(p)], cry[slot], want), [p]) for p in whole]
         halves = [ranked(f'{slot}_p{k}') for k in range(1, len(l.get('parts', [])) + 1)]
         if halves and all(halves):
-            for n in range(min(2, *map(len, halves))): options.append((min(worth(marks[os.path.basename(h[n])]) for h in halves), [h[n] for h in halves]))
+            for n in range(min(2, *map(len, halves))): options.append((min(worth(marks[os.path.basename(h[n])], False, want) for h in halves), [h[n] for h in halves]))
         options.sort(key=lambda o: -o[0]); options = [o for o in options if o[0] > options[0][0] - 2]   # 많이 처지는 것은 들려드리지 않는다
         if slot in picks:
             want = [[f"{folder}/{choice}-{t if '-' in t else slot + '-' + t}.wav" for t in one.split('+')] for one in picks[slot].split(',')]; options = [(9, w) for w in want] + [o for o in options if o[1] not in want]
         for place, (value, files) in enumerate(options[:3]):
             joined = []
             for f in files: y, sr = trimmed(f); joined += [y / np.abs(y).max() * .8, np.zeros(int(.22 * sr))]
-            sf.write('/tmp/joined.wav', np.concatenate(joined[:-1]), sr); wav = f"{out}/{slot}{'' if not place else f'-alt{place}'}.wav"; polish('/tmp/joined.wav', wav)
+            sf.write('/tmp/joined.wav', np.concatenate(joined[:-1]), sr); wav = f"{out}/{slot}{'' if not place else f'-alt{place}'}.wav"; polish(mask('/tmp/joined.wav', '/tmp/masked.wav') if spec.get('mask') else '/tmp/joined.wav', wav)
             subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', wav, '-af', 'loudnorm=I=-16:TP=-1.5', '-ar', '44100', '-ac', '1', '-b:a', '96k', wav[:-3] + 'mp3'], check=True)
             print(slot, place, round(value, 2), [os.path.basename(f)[len(choice) + 1:-4] for f in files], [marks[os.path.basename(f)]['heard'] for f in files if os.path.basename(f) in marks])
-        rows.append((NAMES.get(slot, slot), l['line'], l['tone'], [f"{out}/{slot}{'' if not k else f'-alt{k}'}.mp3" for k in range(len(options[:3]))]))
+        rows.append(('피니셔 달성' if slot.startswith('FINISHER') else NAMES.get(slot, slot), l['line'], l['tone'], [f"{out}/{slot}{'' if not k else f'-alt{k}'}.mp3" for k in range(len(options[:3]))]))
     clips = []
     for n, (name, line, tone, files) in enumerate(rows):
         img = Image.new('RGB', (720, 720), '#0d0b08'); d = ImageDraw.Draw(img); f = lambda s: ImageFont.truetype(FONT, s)

@@ -3,21 +3,16 @@ import base64, glob, html, json, os, subprocess, sys
 import numpy as np, soundfile as sf
 from judge import fit
 from make_voice import polish
-from publish import FONT, trimmed
+from publish import FONT, mask, trimmed
 from PIL import Image, ImageDraw, ImageFont
 from resemblyzer import VoiceEncoder, preprocess_wav
 import torch
 
 
-def mask(src, dst):
-    """방독면을 쓴 목소리: 높은 소리를 막고 700~1200Hz 를 살짝 울린다."""
-    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', src, '-af', 'highpass=f=140,equalizer=f=900:t=q:w=1.1:g=6,equalizer=f=2600:t=q:w=1:g=-5,lowpass=f=3600,aecho=0.9:0.5:11|19:0.32|0.2', dst], check=True); return dst
-
-
 def main(spec_path, root, out, *picks):
     os.makedirs(out, exist_ok=True); picks = dict(p.split('=') for p in picks); people = []; load = torch.load; torch.load = lambda *a, **k: load(*a, **{**k, 'weights_only': False}); enc = VoiceEncoder('cpu', verbose=False); torch.load = load
     for who in json.load(open(spec_path)):
-        folder = f"{root}/{who['slug']}"
+        folder = f"{root}/{who.get('dir', who['slug'])}"
         if not os.path.exists(folder + '/marks.json'): continue
         marks = json.load(open(folder + '/marks.json')); ranked = sorted((p for p in glob.glob(folder + '/s*-*.wav') if os.path.basename(p) in marks), key=lambda p: -fit(marks[os.path.basename(p)], who)); chosen, faces = [], []
         pool = picks.get(who['slug'], ''); ranked = [p for p in ranked if os.path.basename(p)[:-4] in pool[1:].split(',')] if pool.startswith('?') else ranked   # 이름=?s1-910,… 은 그 안에서만 고르기
