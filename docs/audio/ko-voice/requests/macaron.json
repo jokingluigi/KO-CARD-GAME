@@ -164,5 +164,6 @@
  "ref": [
   "refs/macaron-s5-951.wav",
   "내 가족을 건드렸으면, 살아서 돌아갈 생각 따윈 하지 마라."
- ]
+ ],
+ "picks": "SWAP_IN=a3 introLineTwo=a3 WELL_PLAYED=a2 (나머지는 publish.py 가 점수와 가락으로 고른 것)"
 }

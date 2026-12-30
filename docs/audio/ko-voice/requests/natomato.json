@@ -180,5 +180,6 @@
  "ref": [
   "refs/natomato-s1-911.wav",
   "두려워하지 마! 내가 여기 있으니까!"
- ]
+ ],
+ "picks": "OOPS=b2,b6 VICTORY=a2,b1 (나머지는 publish.py 가 점수와 가락으로 고른 것)"
 }

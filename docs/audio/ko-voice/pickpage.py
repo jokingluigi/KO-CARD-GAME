@@ -11,7 +11,7 @@ for d in D:
 FULL = json.load(open(full[0])) if full else []
 for i, w in enumerate(FULL):
     for j, l in enumerate(w['lines']):
-        names = [f"full{i}-{j}-{'ab'[k]}.mp3" for k in range(len(l['files']))]
+        names = [f"{i}-{j}{'ab'[k]}.mp3" for k in range(len(l['files']))]
         for f, name in zip(l['files'], names): shutil.copy(f, f'{out}/{name}')
         l['files'] = names
 HEAD = '''<!DOCTYPE html>

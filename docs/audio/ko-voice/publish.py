@@ -40,7 +40,7 @@ def main(spec_path, folder, choice, out, *picks):
             for n in range(min(2, *map(len, halves))): options.append((min(worth(marks[os.path.basename(h[n])], False, want) for h in halves), [h[n] for h in halves]))
         options.sort(key=lambda o: -o[0]); options = [o for o in options if o[0] > options[0][0] - 2]   # 많이 처지는 것은 들려드리지 않는다
         if slot in picks:
-            asked = [[f"{folder}/{choice}-{t if '-' in t else slot + '-' + t}.wav" for t in one.split('+')] for one in picks[slot].split(',')]; options = [(9, w) for w in asked] + [o for o in options if o[1] not in asked]
+            asked = [[f"{folder}/{choice}-{t if '-' in t else slot + '-' + t}.wav" for t in one.split('+')] for one in picks[slot].split(',')]; options = [(20 - 5 * i, w) for i, w in enumerate(asked)] + [o for o in options if o[1] not in asked]
         table.append((l, slot, options))
     # 한 캐릭터의 대사들이 같은 가락으로 들리지 않게, 점수가 비슷한 것끼리는 가락이 다른 것을 앞에 둔다
     order = choose([[(v, f[0]) for v, f in o] for _, _, o in table])

@@ -187,5 +187,6 @@
    "[firm crystal-clear military order] 투항해라. 경고는 한 번뿐이다.",
    "[적에게 외치듯 크고 단호하게] 투항해라! 경고는 한 번뿐이다!"
   ]
- }
+ },
+ "picks": "THREATEN=b4,b2 SWAP_IN=a2,a1 (나머지는 publish.py 가 점수와 가락으로 고른 것)"
 }

@@ -17,7 +17,10 @@ def gaps(y, sr, quiet=30, least=.1):
     return out,e
 def goal(g): return g if g<=.18 else min(.36,.18+(g-.18)*.25)
 def tighten(y, sr):
-    y=y if y.ndim==1 else y.mean(1); found,e=gaps(y,sr); n=int(HOP*sr); keep=[]; at=0; f=int(.012*sr); parts=[]
+    """두 번 줄인다. 쉰 목소리는 쉬는 동안에도 숨소리가 남아 '조용한 곳'으로 안 잡히므로, 두 번째는 기준을 낮춰 0.6초 넘게 긴 것만 본다."""
+    return cut_gaps(cut_gaps(y, sr), sr, quiet=26, least=.6)
+def cut_gaps(y, sr, quiet=30, least=.1):
+    y=y if y.ndim==1 else y.mean(1); found,e=gaps(y,sr,quiet,least); n=int(HOP*sr); keep=[]; at=0; f=int(.012*sr); parts=[]
     for i,j in found:
         g=(j-i)*HOP; cut=int(round((g-goal(g))/HOP))
         if cut<4: continue

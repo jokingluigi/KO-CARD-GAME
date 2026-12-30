@@ -191,5 +191,6 @@
    "[눈썹을 찌푸리며 차갑게] 예상보다 질기십니다. 칭찬은 아닙니다.",
    "[polite smile, irritation leaking through, crisp diction] 예상보다 질기십니다, 칭찬은 아닙니다."
   ]
- }
+ },
+ "picks": "introLineTwo=b5,b3 SORRY=b5,b3 피니셔=p1-b2+p2-b3 (나머지는 publish.py 가 점수와 가락으로 고른 것)"
 }

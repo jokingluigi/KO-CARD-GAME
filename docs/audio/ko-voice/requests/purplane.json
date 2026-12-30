@@ -186,5 +186,6 @@
    "[기도문을 외듯 천천히 또박또박] 평안이 함께하기를, 비록 잠시뿐일지라도.",
    "[warm clear blessing, every syllable distinct, a smile creeping in] 평안이 함께하기를. 비록 잠시뿐일지라도."
   ]
- }
+ },
+ "picks": "HELLO=b3,b1 OOPS=a1,a3 (나머지는 publish.py 가 점수와 가락으로 고른 것)"
 }

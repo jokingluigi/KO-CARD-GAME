@@ -179,5 +179,6 @@
  "ref": [
   "refs/calavera-s7-971.wav",
   "하하, 잘 왔어. 술 한잔할지, 총 한 발 받을지 골라."
- ]
+ ],
+ "picks": "OOPS=a3 (나머지는 publish.py 가 점수와 가락으로 고른 것)"
 }

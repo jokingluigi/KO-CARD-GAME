@@ -168,5 +168,6 @@
  "sex": "여",
  "wish": "2026-12-30 23:39 대표님 \"로지양 찐따미 좀 섞어줘 말투에\"",
  "voice": "voices/rojiyang-s4-940-b.gguf",
- "stages": "c"
+ "stages": "c",
+ "picks": "OOPS=c2,c3 (나머지는 publish.py 가 점수와 가락으로 고른 것)"
 }
