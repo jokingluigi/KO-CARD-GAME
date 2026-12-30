@@ -1,6 +1,7 @@
 """PC 목소리 공장이 만든 소리를 채점하고, 들어 볼 파일로 다듬는다(그래픽카드 없이 돌아간다).
 
   python judge.py auditions requests/rojiyang.json 소리폴더            후보 줄 세우기
+  python judge.py cast requests/auditions.json 소리들폴더 [이름 …]       여러 캐릭터의 후보를 캐릭터마다 줄 세우기
   python judge.py lines requests/rojiyang.json 소리폴더 s4-940 a [b]   대사마다 고르기 + 2차 본보기 추천(refs)
 기준은 make_voice.py 의 life() 와 같다. 마지막 선택은 사람이 귀로 한다.
 필요한 것: pip install faster-whisper librosa soundfile resemblyzer
@@ -55,7 +56,23 @@ def worth(m, cry=False):
 CRY = ('OOPS', 'card-retireLine')
 
 
+def fit(m, who):
+    """후보가 그 캐릭터에 어울리는 정도. 인물마다 바라는 높이(Hz)와 높낮이 폭(반음)이 달라 want 에 적어 둔다(차분한 군인을 로지양 기준으로 고르면 안 된다)."""
+    out = lambda x, lo, hi: max(0, lo - x, x - hi); lo, hi = who['want']['pitch']; semis = 12 * max(0, np.log2(lo / max(1, m['pitch'])), np.log2(max(1, m['pitch']) / hi))
+    slow = len(key(who['line'])) * .42 + 2.5
+    return 2 - out(m['range'], *who['want']['range']) * .2 + min(10, m['swing']) / 10 * 2 + (1 if .1 <= m['breath'] <= .62 else 0) - max(0, m['cer'] - .1) * 6 - semis * .4 - max(0, m['seconds'] - slow)
+
+
+def cast(spec_path, root, *only):
+    for who in json.load(open(spec_path)):
+        jobs = {p: who['line'] for p in sorted(glob.glob(f"{root}/{who['slug']}/s*-[0-9][0-9][0-9].wav"))}
+        if not jobs or (only and who['slug'] not in only): continue
+        marks = judge(jobs, f"{root}/{who['slug']}/marks.json"); print('##', who['name'], who['want'])
+        for p in sorted(jobs, key=lambda p: -fit(marks[p], who)): print(os.path.basename(p)[:-4], round(fit(marks[p], who), 2), marks[p])
+
+
 def main(mode, spec_path, folder, choice=None, *stages):
+    if mode == 'cast': return cast(spec_path, folder, *([choice] if choice else []), *stages)
     spec = json.load(open(spec_path))
     if mode == 'auditions':
         jobs = {p: spec['audition']['line'] for p in sorted(glob.glob(folder + '/s*-[0-9][0-9][0-9].wav'))}; marks = judge(jobs, folder + '/marks.json')

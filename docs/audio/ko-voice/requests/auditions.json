@@ -15,7 +15,17 @@
    "[시가 연기를 길게 내뿜으며, 아주 낮고 거친 목소리] 내 가족을 건드렸으면... [한 발 다가서며 으르렁거리듯] 살아서 돌아갈 생각 따윈 하지 마라.",
    "[rough tired bass voice, leaning in close] [sighs heavily] 내 가족을 건드렸으면, [growling, barely holding back] 살아서 돌아갈 생각 따윈 하지 마라.",
    "[throws his coat off, thunderous low voice] 내 가족을 건드렸으면! [breathes out through his nose, menacingly calm] 살아서 돌아갈 생각 따윈 하지 마라."
-  ]
+  ],
+  "want": {
+   "pitch": [
+    70,
+    135
+   ],
+   "range": [
+    5,
+    13
+   ]
+  }
  },
  {
   "slug": "natomato",
@@ -33,7 +43,17 @@
    "[앞을 막아서며 힘차게] 두려워하지 마! [숨을 고르고 씩 웃으며 든든하게] 내가 여기 있으니까!",
    "[kind steady man, blocking a blow with a grunt] 읏...! 두려워하지 마! [straining but smiling] 내가 여기 있으니까!",
    "[deep breath, voice ringing with conviction] 두려워하지 마! [gentle, sure of himself] 내가 여기 있으니까."
-  ]
+  ],
+  "want": {
+   "pitch": [
+    110,
+    240
+   ],
+   "range": [
+    8,
+    17
+   ]
+  }
  },
  {
   "slug": "calavera",
@@ -51,7 +71,17 @@
    "[삼십대 여자, 쇳소리 섞인 마른 저음] [낄낄 웃으며] 하하, 잘 왔어. [술잔을 밀어 주며 느릿느릿] 술 한잔할지... [총을 돌리며 능글맞게] 총 한 발 받을지 골라.",
    "[husky western outlaw woman, slow drawl] [exhales, rasping laugh] 하하... 잘 왔어. 술 한잔할지, [pause, cocking a gun] 총 한 발 받을지 골라.",
    "[cackling woman, gravel in her throat] 하하하! 잘 왔어! [suddenly low and creepy] 술 한잔할지 총 한 발 받을지... [snickers] 골라."
-  ]
+  ],
+  "want": {
+   "pitch": [
+    150,
+    270
+   ],
+   "range": [
+    6,
+    17
+   ]
+  }
  },
  {
   "slug": "jaeger",
@@ -69,7 +99,17 @@
    "[방독면 속에서 숨을 한 번 내쉬고, 낮고 짧게 끊어서] 작전을 시작하겠다.",
    "[cold soldier, speaking into a radio, under his breath] ...작전을 시작하겠다.",
    "[checks his watch, muffled inhale] [firm command, no emotion] 작전을, 시작하겠다."
-  ]
+  ],
+  "want": {
+   "pitch": [
+    80,
+    150
+   ],
+   "range": [
+    3,
+    10
+   ]
+  }
  },
  {
   "slug": "pandora",
@@ -87,7 +127,17 @@
    "[뒷걸음질 치며 떨리는 숨] ...가까이... [겁먹은 듯 작게, 부탁하듯] 오지 마.",
    "[startled small inhale] 아... [soft husky voice, holding back tears] 가까이 오지 마...",
    "[clenching her fists, forcing herself to speak up] 가까이... [voice rising then fading] 오지 마!"
-  ]
+  ],
+  "want": {
+   "pitch": [
+    190,
+    390
+   ],
+   "range": [
+    5,
+    14
+   ]
+  }
  },
  {
   "slug": "pandora-rage",
@@ -105,7 +155,17 @@
    "[미친 듯이 웃다가 목소리가 찢어지며] 하하하하하하하! [포효하듯] 피의 축제를 벌여주마아아!",
    "[breathless hysterical laughter, gasping for air] 하하하하... 하아... [whispering in delight] 피의 축제를... [explodes] 벌여주마!!",
    "[kicks the door down, wild laughter] 하하하하하하! [growling through her teeth] 피의 축제를 벌여주마!"
-  ]
+  ],
+  "want": {
+   "pitch": [
+    270,
+    620
+   ],
+   "range": [
+    9,
+    22
+   ]
+  }
  },
  {
   "slug": "crusaders",
@@ -123,7 +183,17 @@
    "[동료들을 돌아보며 들뜬 목소리로] 다들 준비됐지? [주먹을 치켜들고 힘차게] 그럼 출발하자!",
    "[shounen hero, slightly out of breath from running] 헤헤... 다들 준비됐지? [determined, full of spirit] 그럼 출발하자!",
    "[stretching, playful] 읏차! 다들 준비됐지? [cheerful shout] 그럼 출발하자!"
-  ]
+  ],
+  "want": {
+   "pitch": [
+    180,
+    400
+   ],
+   "range": [
+    8,
+    18
+   ]
+  }
  },
  {
   "slug": "yeoul",
@@ -141,7 +211,17 @@
    "[돈다발을 부채질하며 도도하게 코웃음] 흥, 역시 [만족스럽게 말끝을 올리며] 돈이 최고지?",
    "[sips champagne, giggles] 역시 돈이... [leaning in as if sharing a secret] 최고지.",
    "[proud, looking down her nose] [amused scoff] 역시 돈이 최고지! [light laugh]"
-  ]
+  ],
+  "want": {
+   "pitch": [
+    210,
+    430
+   ],
+   "range": [
+    8,
+    18
+   ]
+  }
  },
  {
   "slug": "purplane",
@@ -159,7 +239,17 @@
    "[두 팔을 벌리며 황홀하게, 깊고 울리는 저음] 아아... [설교하듯 천천히] 또 하나의 영혼이 [힘주어] 스스로 제단을 찾아왔군요.",
    "[deep cathedral voice, tender] [slow footsteps, sigh] 아아... 또 하나의 영혼이 스스로... [trembling with delight] 제단을 찾아왔군요.",
    "[low murmured prayer turning to the guest] 아아... [gentle, fatherly, unsettling] 또 하나의 영혼이 스스로 제단을 찾아왔군요."
-  ]
+  ],
+  "want": {
+   "pitch": [
+    70,
+    150
+   ],
+   "range": [
+    6,
+    15
+   ]
+  }
  },
  {
   "slug": "belmort",
@@ -177,7 +267,17 @@
    "[옥좌에 기대 나른하게 한숨을 쉬며, 깊고 우아한 목소리] 솔직히 말씀드리죠. [비웃듯 차갑게] 전 이제 이 세계에 기대하는 게... 없습니다.",
    "[noble gentleman, velvety baritone, melancholic] 솔직히 말씀드리죠... [closing a book, weary] 전 이제 이 세계에 기대하는 게 없습니다. [quiet dry chuckle]",
    "[rising slowly from the throne, robe rustling] [grave and beautiful low voice] 솔직히 말씀드리죠. [disgust slipping through] 전 이제 이 세계에 기대하는 게 없습니다."
-  ]
+  ],
+  "want": {
+   "pitch": [
+    75,
+    150
+   ],
+   "range": [
+    5,
+    14
+   ]
+  }
  },
  {
   "slug": "pstar7",
@@ -195,7 +295,17 @@
    "[손가락을 튕기며 숨 섞인 가벼운 목소리로] 그래, [박자를 타며 신나게] 그렇게 움직이는 거야! 후!",
    "[pop star on stage, out of breath from dancing] 하아... 그래! [delighted laugh] 그렇게 움직이는 거야!",
    "[light feathery tenor, teasing] 음... 그래, [rhythmic, clipped] 그렇게, 움직이는, 거야!"
-  ]
+  ],
+  "want": {
+   "pitch": [
+    160,
+    390
+   ],
+   "range": [
+    8,
+    18
+   ]
+  }
  },
  {
   "slug": "edelweiss",
@@ -213,6 +323,16 @@
    "[씩 웃으며 무기를 어깨에 걸치고, 허스키한 여자 저음] 도망칠 거면 [한 발 내디디며 낮게] 지금부터 뛰어.",
    "[sniffs the air, chuckles] 도망칠 거면 지금부터 뛰어. [excited hunting breath]",
    "[bold confident woman, spits on the ground] 도망칠 거면! [counting down, amused] 지금부터 뛰어."
-  ]
+  ],
+  "want": {
+   "pitch": [
+    150,
+    300
+   ],
+   "range": [
+    6,
+    16
+   ]
+  }
  }
 ]
