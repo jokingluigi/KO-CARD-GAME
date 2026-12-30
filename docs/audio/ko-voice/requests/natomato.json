@@ -1,0 +1,171 @@
+{
+ "name": "나토마토",
+ "ownerKind": "CHAMPION",
+ "ownerId": "07c65d00-5efb-435d-a4fa-172b9bfcfd20",
+ "sex": "남",
+ "chosen": "s1-911 (2026-12-30 대표님)",
+ "request": "30대 초반 남성의 밝고 믿음직한 중저음. 부드럽지만 힘이 느껴지는 목소리로, 정의롭고 따뜻한 성격이 자연스럽게 드러난다. 말투는 침착하고 바르며, 위기 상황에서도 흔들리지 않는 든든함이 있다. 과하게 거칠지 않고, 사람들을 안심시키는 영웅 같은 한국어 더빙 스타일.",
+ "want": {
+  "pitch": [
+   110,
+   240
+  ],
+  "range": [
+   8,
+   17
+  ]
+ },
+ "audition": {
+  "slot": "introLineOne",
+  "line": "두려워하지마! 내가 여기 있으니까!",
+  "scripts": [
+   "[warm heroic man in his early thirties] [lands heavily, catches his breath] 두려워하지 마! [turning back with a bright smile, reassuring] 내가 여기 있으니까!",
+   "[running in, shouting over the noise] 두려워하지 마!! [softly, hand on a child's shoulder] 내가... 여기 있으니까!",
+   "[bold and bright, full chest voice] 두려워하지 마! [laughs warmly] 내가 여기 있으니까!",
+   "[앞을 막아서며 힘차게] 두려워하지 마! [숨을 고르고 씩 웃으며 든든하게] 내가 여기 있으니까!",
+   "[kind steady man, blocking a blow with a grunt] 읏...! 두려워하지 마! [straining but smiling] 내가 여기 있으니까!",
+   "[deep breath, voice ringing with conviction] 두려워하지 마! [gentle, sure of himself] 내가 여기 있으니까.",
+   "[삼십대 초반 남자 영웅, 굵고 따뜻한 목소리로 힘차게] 두려워하지 마! 내가 여기 있으니까!",
+   "[adult man, deep warm heroic voice, shouting over the noise] 두려워하지 마! [firm and reassuring] 내가 여기 있으니까!",
+   "[듬직한 남자, 숨을 몰아쉬며 앞을 막아서서] 두려워하지 마! [씩 웃으며] 내가 여기 있으니까.",
+   "[strong man in his thirties, bright confident baritone] 두려워하지 마! 내가, 여기 있으니까!",
+   "[남자 소방관처럼 침착하고 힘 있게, 중저음] 두려워하지 마. [밝게] 내가 여기 있으니까!"
+  ]
+ },
+ "lines": [
+  {
+   "slot": "introLineOne",
+   "line": "두려워하지마! 내가 여기 있으니까!",
+   "situation": "겁먹은 사람들 앞을 막아섬",
+   "tone": "앞은 힘차게, 뒤는 등을 토닥이듯 든든하게",
+   "script": "[겁먹은 사람들 앞을 막아서며 힘차고 든든하게] 두려워하지 마! 내가 여기 있으니까!",
+   "alts": [
+    "[landing in front of them, strong and reassuring] 두려워하지 마! <emphasis>내가</emphasis> 여기 있으니까!"
+   ]
+  },
+  {
+   "slot": "introLineTwo",
+   "line": "누군가 도움이 필요하다면, 나토마토가 항상 먼저 갈테니까!",
+   "situation": "아이들에게 약속",
+   "tone": "씩 웃으며 자신 있게",
+   "script": "[씩 웃으며 아이들에게 약속하듯 자신 있게] 누군가 도움이 필요하다면, 나토마토가 항상 먼저 갈 테니까!",
+   "alts": [
+    "[bright and confident, a promise] 누군가 도움이 필요하다면 나토마토가 항상 <emphasis>먼저</emphasis> 갈 테니까!"
+   ]
+  },
+  {
+   "slot": "ABILITY",
+   "line": "걱정하지마!",
+   "situation": "동료에게 힘을 보태며 뛰어듦",
+   "tone": "힘차게 외친다",
+   "script": "[뛰어들며 힘차게 외치고] 걱정하지 마!",
+   "alts": [
+    "[shouting over the noise, reassuring] 걱정하지 마!"
+   ]
+  },
+  {
+   "slot": "SWAP_IN",
+   "line": "내 친구를 괴롭히다니, 각오하는게 좋아!",
+   "situation": "친구가 당하는 걸 보고 끼어듦",
+   "tone": "화를 참는 정의로운 목소리",
+   "script": "[화를 꾹 참으며 정의롭게] 내 친구를 괴롭히다니, 각오하는 게 좋아!",
+   "alts": [
+    "[righteous anger, stepping between them] 내 친구를 괴롭히다니! 각오하는 게 좋아!"
+   ]
+  },
+  {
+   "slot": "HELLO",
+   "line": "안녕! 만나서 반가워!",
+   "situation": "처음 만난 사람에게 인사",
+   "tone": "환하게 웃으며",
+   "script": "[환하게 웃으며 손을 흔들고] 안녕! 만나서 반가워!",
+   "alts": [
+    "[beaming, friendly wave] 안녕! 만나서 반가워!"
+   ]
+  },
+  {
+   "slot": "THANKS",
+   "line": "이런 도움은 절대 당연한게 아니야. 정말 고마워.",
+   "situation": "자기를 도와준 시민에게",
+   "tone": "가슴이 찡해 따뜻하게",
+   "script": "[가슴이 찡해서 따뜻하고 진심으로] 이런 도움은 절대 당연한 게 아니야. 정말 고마워.",
+   "alts": [
+    "[touched, warm and sincere] 이런 도움은 절대 당연한 게 아니야, <emphasis>정말</emphasis> 고마워."
+   ]
+  },
+  {
+   "slot": "WELL_PLAYED",
+   "line": "정말 잘했어! 네가 자랑스러워.",
+   "situation": "후배를 칭찬",
+   "tone": "기뻐서 목소리가 커진다",
+   "script": "[후배를 칭찬하듯 기뻐하며] 정말 잘했어! 네가 자랑스러워.",
+   "alts": [
+    "[proud and delighted] 정말 잘했어! 네가 자랑스러워."
+   ]
+  },
+  {
+   "slot": "SORRY",
+   "line": "미안해!",
+   "situation": "실수로 부딪힌 사람에게",
+   "tone": "다급하고 솔직하게",
+   "script": "[깜짝 놀라 다급하게 사과하며] 미안해!",
+   "alts": [
+    "[honest, a little flustered] 미안해!"
+   ]
+  },
+  {
+   "slot": "OOPS",
+   "line": "이런...상황이 생각보다 심각해.",
+   "situation": "무너지는 건물을 보고 상황을 파악",
+   "tone": "숨을 삼키고 목소리를 낮춘다",
+   "script": "[숨을 삼키고 심각해져 목소리를 낮추며] 이런, 상황이 생각보다 심각해.",
+   "alts": [
+    "[under his breath, worried] 이런, 상황이 생각보다 <emphasis>심각해</emphasis>."
+   ]
+  },
+  {
+   "slot": "THREATEN",
+   "line": "여기서 멈춰. 더는 아무도 다치게 두지 않을거야.",
+   "situation": "시민을 해치려는 악당을 막음",
+   "tone": "단호하고 낮게, 소리치지 않는다",
+   "script": "[두 팔로 막아서며 단호하고 낮게] 여기서 멈춰. 더는 아무도 다치게 두지 않을 거야.",
+   "alts": [
+    "[calm, immovable, protective] 여기서 멈춰. 더는 <emphasis>아무도</emphasis> 다치게 두지 않을 거야."
+   ]
+  },
+  {
+   "slot": "VICTORY",
+   "line": "누군가 다시 웃을 수 있다면 그걸로 충분해.",
+   "situation": "구한 사람들이 웃는 걸 봄",
+   "tone": "숨을 고르며 뿌듯하게",
+   "script": "[숨을 고르며 뿌듯하게 미소 짓고] 누군가 다시 웃을 수 있다면 그걸로 충분해.",
+   "alts": [
+    "[catching his breath, gentle smile] 누군가 다시 웃을 수 있다면, 그걸로 충분해."
+   ]
+  },
+  {
+   "slot": "DEFEAT",
+   "line": "쓰러져도 괜찮아... 다시 일어나면 되...",
+   "situation": "쓰러진 채 걱정하는 사람들을 달램",
+   "tone": "숨이 차지만 웃으며",
+   "script": "[무릎을 꿇고 숨이 차서, 그래도 웃어 보이며] 쓰러져도 괜찮아, 다시 일어나면 돼.",
+   "alts": [
+    "[hurt and breathless, still kind] 쓰러져도 괜찮아. 다시 일어나면 돼."
+   ]
+  },
+  {
+   "slot": "FINISHER:4b69fb92-c8f9-40f6-9df1-f3309d0bf91f",
+   "line": "라 토마티나!",
+   "situation": "필살기를 외침",
+   "tone": "있는 힘껏",
+   "script": "[있는 힘껏 필살기를 외치며] 라 토마티나!",
+   "alts": [
+    "[heroic battle cry] 라 토마티나아!"
+   ]
+  }
+ ],
+ "ref": [
+  "refs/natomato-s1-911.wav",
+  "두려워하지 마! 내가 여기 있으니까!"
+ ]
+}

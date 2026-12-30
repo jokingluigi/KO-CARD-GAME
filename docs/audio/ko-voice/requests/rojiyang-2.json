@@ -1,0 +1,171 @@
+{
+ "name": "로지양",
+ "ownerKind": "CHAMPION",
+ "ownerId": "champion-minion-a",
+ "cardId": "c651644e-de3b-4e28-b925-a4c9f9bcd29c",
+ "chosen": "s4-940 (2026-12-30 대표님 \"로지양은 맘에 들어\")",
+ "request": "20대 초반의 여성 목소리. 살짝 허스키한 중고음으로, 소심하고 겁이 많으며 허당스러운 느낌. 평소에는 어설프고 조심스럽게 말하지만, 당황하면 목소리가 높아지고 말이 빨라진다. 감정 표현이 풍부하고 코믹하며, 자연스러운 한국어 애니메이션 더빙 스타일. 지나치게 어린아이 같은 목소리는 피한다.",
+ "audition": {
+  "slot": "introLineOne",
+  "line": "전 여기 있으면 안 될 거 같은데요?!?!",
+  "scripts": [
+   "[gasps, panicking] 전 여기... [voice cracking, blurting it all out] 있으면 안 될 거 같은데요?!?!",
+   "[young woman with a slightly husky voice] [looking around, breathing fast] 저, 전... [panicking, words tumbling out] 여기 있으면 안 될 거 같은데요?!?!",
+   "[nervous awkward laugh] 아하하... [suddenly realizing the danger, voice shooting up] 전 여기 있으면 안 될 거 같은데요?!?!",
+   "[헉 하고 숨을 들이켜며 뒷걸음질] 전 여기 있으면... [목소리가 뒤집어지며 다급하게] 안 될 거 같은데요?!?!",
+   "[스물세 살 여자, 살짝 쉰 목소리] [겁먹고 손을 내저으며 허둥지둥] 전 여기 있으면 안 될 거 같은데요?!?! [울먹이는 숨소리]",
+   "[waving her hands frantically, out of breath, talking way too fast] 전 여기 있으면 안 될 거 같은데요?!?! [whimpers]",
+   "[young woman, husky voice, on the verge of tears] 전 여기 있으면... [sniffles] [desperate, whining] 안 될 거 같은데요...?!",
+   "[startled yelp] [comedic anime panic, breathless] 전 여기 있으면 안 될 거 같은데요오?!?!"
+  ]
+ },
+ "lines": [
+  {
+   "slot": "introLineOne",
+   "line": "전 여기 있으면 안될거 같은데요!?!?",
+   "situation": "구석에서 눈치만 보다가 자기가 싸울 차례라는 걸 깨달음",
+   "tone": "우물쭈물하다 혼자 급발진, 끝은 삑사리",
+   "script": "[사람들 눈치를 살피며 우물쭈물하다가 갑자기 목소리가 뒤집히며] 저, 전 여기 있으면 안 될 거 같은데요?!",
+   "alts": [
+    "[socially awkward loser girl, mumbling too fast, voice cracking at the end] 저, 전 여기 있으면 안 될 거 같은데요?!?!",
+    "[어색하게 웃다가 뒤늦게 기겁하며] 아하하, 전 여기 있으면 안 될 거 같은데요?!?!"
+   ]
+  },
+  {
+   "slot": "introLineTwo",
+   "line": "살려주세요! 전 여기가 어딘지도 모른다고요!",
+   "situation": "아무 다리나 붙잡고 매달림",
+   "tone": "코 훌쩍이며 찌질하게 애원",
+   "script": "[콧물을 훌쩍이며 다리에 매달려 찌질하게] 사, 살려 주세요! 전 여기가 어딘지도 모른다고요!",
+   "alts": [
+    "[pathetic whiny wail, clinging to a stranger's leg] 살려 주세요! 전 여기가 어딘지도 모른다고요오!",
+    "[울상으로 허둥대며 말이 꼬여서] 살, 살려 주세요! 전 여기가 어딘지도 모른다고요!"
+   ]
+  },
+  {
+   "slot": "ABILITY",
+   "line": "아무거나 나와라!",
+   "situation": "멋지게 해 보려다 자신이 없어짐",
+   "tone": "중얼거리다 눈 감고 지른다, 삑사리",
+   "script": "[자신 없게 중얼거리다가 눈을 꼭 감고 삑사리 나게] 아, 아무거나 나와라아!",
+   "alts": [
+    "[trying to look cool and failing, squeaky shout] 아무거나, 나와라아!",
+    "[될 대로 되라며 찌질하게 악을 쓰며] 아무거나 나와라아아!"
+   ]
+  },
+  {
+   "slot": "SWAP_IN",
+   "line": "네?! 갑자기?!",
+   "situation": "멍 때리다가 이름이 불림",
+   "tone": "화들짝, 뒤는 억울하게 웅얼",
+   "script": "[멍하니 있다가 이름이 불려 화들짝 놀라며] 네에?! 가, 갑자기?!",
+   "alts": [
+    "[caught spacing out, squeaky yelp, then whiny protest] 네?! 갑자기?!",
+    "[물 마시다 사레들린 듯 놀라 억울하게] 네?! 저, 갑자기?!"
+   ]
+  },
+  {
+   "slot": "HELLO",
+   "line": "안녕하세요...? 저 좀 내버려 두실래요....?",
+   "situation": "눈도 못 마주치고 인사",
+   "tone": "모기만 한 목소리로 우물우물, 어색한 웃음",
+   "script": "[눈도 못 마주치고 모기만 한 목소리로 우물우물] 아, 안녕하세요? 저 좀 내버려 두실래요?",
+   "alts": [
+    "[awkward nervous giggle, mumbling into her collar] 안녕하세요, 헤헤. 저 좀 내버려 두실래요?",
+    "[잔뜩 움츠러들어 더듬더듬, 끝은 기어들어 가며] 안녕하세요? 저, 저 좀 내버려 두실래요?"
+   ]
+  },
+  {
+   "slot": "THANKS",
+   "line": "진짜 진짜 고마워요! 진짜로!!!",
+   "situation": "누가 처음으로 잘해 줘서 감격",
+   "tone": "꾸벅거리며 목소리 크기 조절을 못 함",
+   "script": "[감격해서 허둥지둥 꾸벅거리며, 목소리 조절을 못 하고 너무 크게] 지, 진짜 진짜 고마워요! 진짜로!!",
+   "alts": [
+    "[overexcited dork, way too loud, sniffling with joy] 진짜 진짜 고마워요! 진짜로오!",
+    "[울먹이다 헤벌쭉 웃으며] 진짜 진짜 고마워요, 진짜로!!"
+   ]
+  },
+  {
+   "slot": "WELL_PLAYED",
+   "line": "대단해요! 진짜로! 이제 저 좀 보내주실래요....?",
+   "situation": "아부해서 빠져나가려고 함",
+   "tone": "비굴하게 띄워 주다가 슬쩍 눈치",
+   "script": "[손을 비비며 비굴하게 아부하다가 슬쩍 눈치를 보며] 대, 대단해요! 진짜로! 이제 저 좀 보내 주실래요?",
+   "alts": [
+    "[grovelling flattery with an awkward laugh, then a tiny hopeful voice] 대단해요, 진짜로! 이제 저 좀 보내 주실래요?",
+    "[어색하게 박수 치며 헤헤 웃고, 끝은 우물쭈물] 대단해요! 헤헤, 진짜로! 이제 저 좀, 보내 주실래요?"
+   ]
+  },
+  {
+   "slot": "SORRY",
+   "line": "내가 지금 뭐하는거지?! 미안해요!",
+   "situation": "또 사고 친 걸 깨달음",
+   "tone": "혼잣말로 자책하다 허겁지겁 사과",
+   "script": "[혼잣말로 자책하다 허겁지겁 사과하며] 내가 지금 뭐 하는 거지?! 미, 미안해요!",
+   "alts": [
+    "[muttering to herself in horror, then blurting it out way too loud] 내가 지금 뭐 하는 거지?! 미안해요!",
+    "[머리를 쥐어뜯으며 찌질하게] 내가 지금 뭐 하는 거지? 미안해요오!"
+   ]
+  },
+  {
+   "slot": "OOPS",
+   "line": "끄아아악!",
+   "situation": "발이 꼬여 자빠짐",
+   "tone": "찌질하고 웃긴 비명",
+   "script": "[발이 꼬여 자빠지며 삑사리 나는 찌질한 비명] 끄아아악!",
+   "alts": [
+    "[clumsy dork tripping over her own feet, squeaky undignified scream] 끄아아악!",
+    "[벌레를 본 것처럼 호들갑스럽게] 끄아아아악!"
+   ]
+  },
+  {
+   "slot": "THREATEN",
+   "line": "계속 이러시면 제가 뭘 꺼낼지 감도 안올거에요........",
+   "situation": "센 척해 보지만 속으로 떨고 있음",
+   "tone": "목소리를 깔다가 금세 쪼그라든다",
+   "script": "[센 척 목소리를 깔다가 금세 쪼그라들어 말끝을 흐리며] 계, 계속 이러시면 제가 뭘 꺼낼지 감도 안 올 거예요.",
+   "alts": [
+    "[trying to sound threatening, voice wobbling, losing her nerve and mumbling] 계속 이러시면, 제가 뭘 꺼낼지 감도 안 올 거예요.",
+    "[혼자 비장한 척 폼 잡다가 스스로 민망해져서] 계속 이러시면 제가 뭘 꺼낼지, 감도 안 올 거예요."
+   ]
+  },
+  {
+   "slot": "VICTORY",
+   "line": "어떻게 이긴거야?!",
+   "situation": "이긴 게 믿기지 않음",
+   "tone": "멍하다가 혼자 신나서 삑사리",
+   "script": "[멍하니 있다가 혼자 신나서 삑사리 나며] 어, 어떻게 이긴 거야?!",
+   "alts": [
+    "[dumbfounded, then a squeaky dorky burst of excitement] 어떻게 이긴 거야?!",
+    "[헤 하고 웃다가 못 믿겠다는 듯] 헤, 어떻게 이긴 거야?!"
+   ]
+  },
+  {
+   "slot": "card-summonLine",
+   "line": "젠장 어떻게든 되라~~~~",
+   "situation": "투덜대다가 될 대로 되라 돌진",
+   "tone": "중얼중얼하다 냅다 지른다",
+   "script": "[구시렁거리다가 눈을 꼭 감고 냅다 지르며] 젠장, 어떻게든 되라아아!",
+   "alts": [
+    "[grumbling like a sulky loser, then a cracking battle cry] 젠장! 어떻게든 되라아아!",
+    "[겁에 질려 찌질하게 달려들며] 으으, 젠장 어떻게든 되라아!"
+   ]
+  },
+  {
+   "slot": "card-retireLine",
+   "line": "따흐앙!",
+   "situation": "한 방에 나가떨어짐",
+   "tone": "코 훌쩍이며 찌질하게 엉엉",
+   "script": "[한 방에 나가떨어져 찌질하게 엉엉 울며] 따흐앙!",
+   "alts": [
+    "[ugly crying like a cartoon loser, sniffling] 따흐아앙!",
+    "[억울해 죽겠다는 듯 징징대며] 따흐앙! 흐엉."
+   ]
+  }
+ ],
+ "slug": "rojiyang",
+ "sex": "여",
+ "wish": "2026-12-30 23:39 대표님 \"로지양 찐따미 좀 섞어줘 말투에\"",
+ "voice": "voices/rojiyang-s4-940-b.gguf"
+}

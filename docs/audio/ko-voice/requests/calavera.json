@@ -1,0 +1,170 @@
+{
+ "name": "라 칼라베라",
+ "ownerKind": "CHAMPION",
+ "ownerId": "5e4a5a52-ef2c-4e1a-9b76-a4edc9f79e2c",
+ "sex": "여",
+ "chosen": "s7-971 (2026-12-30 대표님)",
+ "request": "30대 초반 여성의 거칠고 건조한 중저음. 서부극 카우보이 특유의 느긋하고 능글맞은 말투에 언데드 특유의 서늘하고 기괴한 음색. 말끝을 살짝 늘이며, 죽음과 공포를 유쾌한 농담처럼 이야기한다. 종종 음산하고 짓궂은 웃음을 터뜨린다. 발음은 명확하고 유창하며, 목소리에는 마른 쇳소리 같은 거친 울림이 느껴지는 한국어 더빙.",
+ "want": {
+  "pitch": [
+   150,
+   270
+  ],
+  "range": [
+   6,
+   17
+  ]
+ },
+ "audition": {
+  "slot": "introLineOne",
+  "line": "하하, 잘 왔어. 술 한잔할지 총 한발 받을지 골라.",
+  "scripts": [
+   "[raspy dry-voiced woman gunslinger, thirties] [slow wheezing laugh] 하하... 잘 왔어. [sliding a glass across the bar, drawling] 술 한잔할지... [clicks the revolver, amused] 총 한 발 받을지, 골라.",
+   "[woman with a scratchy smoky low voice] [chuckles darkly] 하하, 잘 왔어어. [lazy and teasing] 술 한잔할지, [whispering coldly] 총 한 발 받을지... [grinning] 골라.",
+   "[dusty hoarse female voice, half dead, playful] [creaky laugh] 하하하, 잘 왔어. [leaning back in her chair] 술 한잔할지 총 한 발 받을지, [sing-song] 골라아.",
+   "[삼십대 여자, 쇳소리 섞인 마른 저음] [낄낄 웃으며] 하하, 잘 왔어. [술잔을 밀어 주며 느릿느릿] 술 한잔할지... [총을 돌리며 능글맞게] 총 한 발 받을지 골라.",
+   "[husky western outlaw woman, slow drawl] [exhales, rasping laugh] 하하... 잘 왔어. 술 한잔할지, [pause, cocking a gun] 총 한 발 받을지 골라.",
+   "[cackling woman, gravel in her throat] 하하하! 잘 왔어! [suddenly low and creepy] 술 한잔할지 총 한 발 받을지... [snickers] 골라.",
+   "[삼십대 여자 총잡이, 쉰 저음, 느긋하게] 하하, 잘 왔어. 술 한잔할지, [총을 철컥 장전하며] 총 한 발 받을지 골라.",
+   "[raspy low-voiced woman, lazy smirk] 하하, 잘 왔어. [slow drawl, enjoying herself] 술 한잔할지, 총 한 발 받을지 골라.",
+   "[smoky hoarse woman bartender from hell] [wheezy chuckle] 잘 왔어. [leaning over the bar] 술 한잔할지 총 한 발 받을지, 골라.",
+   "[낄낄거리는 쉰 목소리의 여자, 짓궂게] 하하하, 잘 왔어! 술 한잔할지, 총 한 발 받을지 골라 봐."
+  ]
+ },
+ "lines": [
+  {
+   "slot": "introLineOne",
+   "line": "하하, 잘 왔어. 술 한잔할지 총 한발 받을지 골라.",
+   "situation": "술집에 들어온 손님을 맞음",
+   "tone": "낄낄대며 느긋하게, 농담인지 협박인지 모르게",
+   "script": "[쉰 목소리로 낄낄거리며, 느긋하고 능글맞게] 하하, 잘 왔어. 술 한잔할지 총 한 발 받을지 골라.",
+   "alts": [
+    "[raspy lazy drawl, enjoying the threat] 하하, 잘 왔어. 술 한잔할지, <emphasis>총</emphasis> 한 발 받을지 골라."
+   ]
+  },
+  {
+   "slot": "introLineTwo",
+   "line": "어서 와, 친구. 관짝은 미리 골라뒀나?",
+   "situation": "곧 죽을 손님에게 친한 척",
+   "tone": "반갑다는 듯, 속은 서늘하게",
+   "script": "[모자챙을 들어 올리며 반갑다는 듯, 그러나 서늘하게] 어서 와, 친구. 관짝은 미리 골라 뒀나?",
+   "alts": [
+    "[friendly on the surface, death underneath] 어서 와 친구, 관짝은 미리 골라 뒀나?"
+   ]
+  },
+  {
+   "slot": "ABILITY",
+   "line": "일어나!",
+   "situation": "무덤의 시체들에게 명령",
+   "tone": "쇳소리로 외친다",
+   "script": "[죽은 자들에게 명령하듯 쇳소리로 외치며] 일어나!",
+   "alts": [
+    "[hoarse commanding shout to the dead] 일어나!"
+   ]
+  },
+  {
+   "slot": "SWAP_IN",
+   "line": "뭐..... 비용은 나중에 받겠어.",
+   "situation": "공짜로 도와주는 게 못마땅함",
+   "tone": "귀찮다는 듯",
+   "script": "[귀찮다는 듯 총을 빙글 돌리며] 뭐, 비용은 나중에 받겠어.",
+   "alts": [
+    "[shrugging, dry humour] 뭐, 비용은 <emphasis>나중에</emphasis> 받겠어."
+   ]
+  },
+  {
+   "slot": "HELLO",
+   "line": "내 이름은 굳이 안 물어봐도 돼. 현상수배지에 적혀 있으니까.",
+   "situation": "유명한 현상수배범이 자기소개",
+   "tone": "자랑하듯 능청스럽게",
+   "script": "[자랑하듯 능청스럽게] 내 이름은 굳이 안 물어봐도 돼, 현상수배지에 적혀 있으니까.",
+   "alts": [
+    "[smug, amused with herself] 내 이름은 굳이 안 물어봐도 돼. <emphasis>현상수배지</emphasis>에 적혀 있으니까."
+   ]
+  },
+  {
+   "slot": "THANKS",
+   "line": "좋아. 오늘은 네 관짝 값은 아껴주마.",
+   "situation": "도와준 사람에게 자기식으로 선심",
+   "tone": "짓궂게 웃음을 섞어",
+   "script": "[선심 쓰듯 짓궂게 웃으며] 좋아, 오늘은 네 관짝 값은 아껴 주마.",
+   "alts": [
+    "[generous in her own twisted way, chuckling] 좋아, 오늘은 네 관짝 값은 아껴 주마."
+   ]
+  },
+  {
+   "slot": "WELL_PLAYED",
+   "line": "살아 있는 놈 중엔 꽤 쓸 만하군.",
+   "situation": "살아 있는 상대의 솜씨에 감탄",
+   "tone": "느긋한 감탄",
+   "script": "[감탄하며 느긋하게] 살아 있는 놈 중엔 꽤 쓸 만하군.",
+   "alts": [
+    "[impressed despite herself, drawling] <emphasis>살아 있는</emphasis> 놈 중엔 꽤 쓸 만하군."
+   ]
+  },
+  {
+   "slot": "SORRY",
+   "line": "이런, 손이 좀 빨랐군. 미안하게 됐어.",
+   "situation": "먼저 쏴 놓고 사과하는 척",
+   "tone": "하나도 안 미안한 투",
+   "script": "[하나도 안 미안한 투로 총구를 불며] 이런, 손이 좀 빨랐군. 미안하게 됐어.",
+   "alts": [
+    "[mock apology, amused] 이런, 손이 좀 빨랐군, 미안하게 됐어."
+   ]
+  },
+  {
+   "slot": "OOPS",
+   "line": "이거 참… 예상보다 질긴 놈이군",
+   "situation": "쏴도 안 죽는 상대를 봄",
+   "tone": "혀를 차며 어이없다는 듯",
+   "script": "[혀를 차며 어이없다는 듯] 이거 참, 예상보다 질긴 놈이군.",
+   "alts": [
+    "[scoffing, half annoyed half amused] 이거 참, 예상보다 질긴 놈이군."
+   ]
+  },
+  {
+   "slot": "THREATEN",
+   "line": "죽으면 끝이라고 생각하지 마. 내 동네에선 거기서부터 취직이야.",
+   "situation": "상대 귓가에 속삭임",
+   "tone": "낮고 다정하게, 농담처럼",
+   "script": "[귓가에 대고 낮고 다정하게, 농담처럼] 죽으면 끝이라고 생각하지 마. 내 동네에선 거기서부터 취직이야.",
+   "alts": [
+    "[low and intimate, savoring the joke] 죽으면 끝이라고 생각하지 마, 내 동네에선 거기서부터 <emphasis>취직</emphasis>이야."
+   ]
+  },
+  {
+   "slot": "VICTORY",
+   "line": "자, 일어나. 죽었다고 일이 끝난 줄 알았나?",
+   "situation": "쓰러진 적을 발로 건드려 일꾼으로 부림",
+   "tone": "짓궂게 재촉",
+   "script": "[쓰러진 적을 발로 툭 건드리며 짓궂게] 자, 일어나. 죽었다고 일이 끝난 줄 알았나?",
+   "alts": [
+    "[teasing, kicking the corpse] 자 일어나! 죽었다고 일이 끝난 줄 알았나?"
+   ]
+  },
+  {
+   "slot": "DEFEAT",
+   "line": "내 무덤에 흙 덮을 생각 마. 금방 다시 나올 테니까.",
+   "situation": "무너지면서도 큰소리",
+   "tone": "힘이 빠졌지만 이죽거린다",
+   "script": "[힘이 빠져 쉰 숨을 내쉬며, 그래도 이죽거리고] 내 무덤에 흙 덮을 생각 마. 금방 다시 나올 테니까.",
+   "alts": [
+    "[weak but still smirking] 내 무덤에 흙 덮을 생각 마, 금방 다시 나올 테니까."
+   ]
+  },
+  {
+   "slot": "FINISHER:2f47b929-7035-4bb9-abea-0af6a6f9c72d",
+   "line": "슬슬 석영이 지는군....!",
+   "situation": "해 질 녘 결투를 앞두고 총에 손을 얹음",
+   "tone": "먼 곳을 보며 나직하게",
+   "script": "[지는 해를 바라보며 총에 손을 얹고 나직하게] 슬슬 석양이 지는군.",
+   "alts": [
+    "[quiet, ominous, hand on her gun] 슬슬 석양이 지는군."
+   ]
+  }
+ ],
+ "ref": [
+  "refs/calavera-s7-971.wav",
+  "하하, 잘 왔어. 술 한잔할지, 총 한 발 받을지 골라."
+ ]
+}

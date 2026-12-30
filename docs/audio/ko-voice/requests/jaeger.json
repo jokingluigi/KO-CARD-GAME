@@ -1,0 +1,171 @@
+{
+ "name": "예거",
+ "ownerKind": "CHAMPION",
+ "ownerId": "3cbb09c4-f8ac-4668-9378-5c01bfa9474b",
+ "sex": "남",
+ "chosen": "s4-941 (2026-12-30 대표님)",
+ "request": "20대 중반의 남성 목소리. 묵직하고 단단한 중저음에 절제된 발성. 냉철하고 권위적이며 군인 특유의 짧고 명확한 말투. 감정에 쉽게 흔들리지 않고, 소리를 지르지 않아도 위압감이 느껴진다. 방독면을 통과하는 듯한 약간의 먹먹한 울림이 있으며, 자연스러운 한국어 게임 캐릭터 더빙 스타일",
+ "want": {
+  "pitch": [
+   80,
+   150
+  ],
+  "range": [
+   3,
+   10
+  ]
+ },
+ "mask": true,
+ "audition": {
+  "slot": "introLineOne",
+  "line": "작전을 시작하겠다.",
+  "scripts": [
+   "[breathing through a gas mask] [low, clipped military voice] 작전을... 시작하겠다.",
+   "[young male officer, hard low voice, muffled by a mask] [radio click, steady breath] 작전을 시작하겠다.",
+   "[loads a rifle, exhales slowly inside a mask] 작전을 시작하겠다. [quiet, absolute authority]",
+   "[방독면 속에서 숨을 한 번 내쉬고, 낮고 짧게 끊어서] 작전을 시작하겠다.",
+   "[cold soldier, speaking into a radio, under his breath] ...작전을 시작하겠다.",
+   "[checks his watch, muffled inhale] [firm command, no emotion] 작전을, 시작하겠다.",
+   "[이십대 중반 군인, 낮고 단단하게, 짧게 끊어서] 작전을 시작하겠다.",
+   "[young commander, firm low chest voice, calm authority] 작전을 시작하겠다.",
+   "[무전기에 대고, 묵직하고 냉정하게] 작전을, 시작하겠다.",
+   "[stern special forces leader, deep steady voice, addressing his squad] 작전을 시작하겠다."
+  ]
+ },
+ "lines": [
+  {
+   "slot": "introLineOne",
+   "line": "작전을 시작하겠다.",
+   "situation": "부대에 작전 개시를 알림",
+   "tone": "낮고 짧게",
+   "script": "[방독면 속에서 숨을 한 번 내쉬고, 낮고 짧게] 작전을 시작하겠다.",
+   "alts": [
+    "[firm low command, no emotion] 작전을 시작하겠다."
+   ]
+  },
+  {
+   "slot": "introLineTwo",
+   "line": ".....알았다.",
+   "situation": "무전으로 명령을 듣고 대답",
+   "tone": "한 박자 삼킨 짧은 대답",
+   "script": "[무전을 듣고 무겁게, 짧게] 알았다.",
+   "alts": [
+    "[low, resigned, clipped] 알았다."
+   ]
+  },
+  {
+   "slot": "ABILITY",
+   "line": "지원 부탁한다.",
+   "situation": "교전 중에 본부에 지원 요청",
+   "tone": "급하지만 침착하게",
+   "script": "[총성 속에서 무전기에 대고, 급하지만 침착하게] 지원 부탁한다.",
+   "alts": [
+    "[urgent but controlled, into the radio] 지원 부탁한다!"
+   ]
+  },
+  {
+   "slot": "SWAP_IN",
+   "line": "지원왔다. 안심하도록.",
+   "situation": "몰린 아군 앞에 도착",
+   "tone": "짧고 단단하게, 든든하다",
+   "script": "[엄폐물을 넘어 들어오며 짧고 단단하게] 지원 왔다. 안심하도록.",
+   "alts": [
+    "[steady and dependable, moving in] 지원 왔다, 안심하도록."
+   ]
+  },
+  {
+   "slot": "HELLO",
+   "line": "소개는 생략하지.",
+   "situation": "자기소개를 요구받음",
+   "tone": "무뚝뚝하게 자른다",
+   "script": "[무뚝뚝하게 잘라 말하며] 소개는 생략하지.",
+   "alts": [
+    "[curt, not interested] 소개는 생략하지."
+   ]
+  },
+  {
+   "slot": "THANKS",
+   "line": "훌륭한 협조였다.",
+   "situation": "도와준 아군에게",
+   "tone": "조금 누그러진 목소리",
+   "script": "[짧게 고개를 끄덕이며, 조금 누그러져] 훌륭한 협조였다.",
+   "alts": [
+    "[quiet respect] 훌륭한 협조였다."
+   ]
+  },
+  {
+   "slot": "WELL_PLAYED",
+   "line": "좋은 판단이다.",
+   "situation": "상대의 수를 인정",
+   "tone": "낮게 인정",
+   "script": "[인정한다는 듯 낮게] 좋은 판단이다.",
+   "alts": [
+    "[grudging approval] 좋은 판단이다."
+   ]
+  },
+  {
+   "slot": "SORRY",
+   "line": "내 판단 착오다. 사과하지.",
+   "situation": "자기 판단으로 부대가 위험해짐",
+   "tone": "딱딱하지만 속은 무겁다",
+   "script": "[변명 없이 딱딱하게, 속으로는 무겁게] 내 판단 착오다. 사과하지.",
+   "alts": [
+    "[stiff, taking the blame] 내 판단 착오다, 사과하지."
+   ]
+  },
+  {
+   "slot": "OOPS",
+   "line": "좋지 않군…",
+   "situation": "상황판을 보고 혼잣말",
+   "tone": "낮은 혼잣말",
+   "script": "[상황판을 보며 낮은 혼잣말로] 좋지 않군.",
+   "alts": [
+    "[under his breath, tense] 좋지 않군."
+   ]
+  },
+  {
+   "slot": "THREATEN",
+   "line": "투항해라. 경고는 한 번뿐이다.",
+   "situation": "포위한 적에게 총을 겨눔",
+   "tone": "차갑고 또렷하게",
+   "script": "[총을 겨누고 차갑고 또렷하게] 투항해라. 경고는 한 번뿐이다.",
+   "alts": [
+    "[ice cold, final] 투항해라. 경고는 <emphasis>한 번</emphasis>뿐이다."
+   ]
+  },
+  {
+   "slot": "VICTORY",
+   "line": "작전 종료. 목표 완수.",
+   "situation": "본부에 결과 보고",
+   "tone": "또박또박, 끝에 숨을 내쉰다",
+   "script": "[무전으로 보고하듯 또박또박] 작전 종료. 목표 완수.",
+   "alts": [
+    "[reporting in, quietly relieved] 작전 종료, 목표 완수."
+   ]
+  },
+  {
+   "slot": "DEFEAT",
+   "line": "작전 실패. 원인을 분석하고 다시 온다.",
+   "situation": "다친 채 철수하며 보고",
+   "tone": "거친 숨을 누르고 이를 악문다",
+   "script": "[거친 숨을 누르며 이를 악물고] 작전 실패. 원인을 분석하고 다시 온다.",
+   "alts": [
+    "[wounded, gritting his teeth, unbroken] 작전 실패. 원인을 분석하고 다시 온다."
+   ]
+  },
+  {
+   "slot": "FINISHER:e44d337c-27ce-4f97-bc83-0ea7cde7d119",
+   "line": "엘리트 부대 작전 준비.",
+   "situation": "최정예 부대를 부름",
+   "tone": "전 부대에 크고 단호하게",
+   "script": "[전 부대에 명령하듯 크고 단호하게] 엘리트 부대, 작전 준비.",
+   "alts": [
+    "[commanding, voice raised] 엘리트 부대, 작전 준비!"
+   ]
+  }
+ ],
+ "ref": [
+  "refs/jaeger-s4-941.wav",
+  "작전을 시작하겠다."
+ ]
+}

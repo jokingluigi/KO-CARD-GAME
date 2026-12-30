@@ -1,0 +1,166 @@
+{
+ "name": "마왕 벨모르트",
+ "ownerKind": "CHAMPION",
+ "ownerId": "f7b087d8-3148-43d5-a634-a81d15c81721",
+ "sex": "남",
+ "chosen": "s5-950 (2026-12-30 대표님)",
+ "request": "30대 남성의 깊고 우아한 중저음. 고급스럽고 품격 있는 귀족 특유의 말투로, 오만함과 여유가 자연스럽게 묻어난다. 상대를 낮춰 볼 때도 천박하지 않고 세련된 표현을 사용한다. 잔혹한 순간에도 품위를 유지하며, 전투 중에는 위엄과 광기가 동시에 느껴지는 강렬한 발성. 귀족적인 마왕 스타일의 한국어 더빙.",
+ "want": {
+  "pitch": [
+   75,
+   150
+  ],
+  "range": [
+   5,
+   14
+  ]
+ },
+ "audition": {
+  "slot": "introLineOne",
+  "line": "솔직히 말씀드리죠. 전 이제 이 세계에 기대하는 게 없습니다.",
+  "scripts": [
+   "[elegant aristocratic man, deep refined voice] [bored sigh, resting his chin on his hand] 솔직히... 말씀드리죠. [coldly amused] 전 이제 이 세계에, [flat, final] 기대하는 게 없습니다.",
+   "[swirling a glass of wine, languid low voice] 솔직히 말씀드리죠. [soft scornful laugh] 전 이제... 이 세계에 기대하는 게 없습니다.",
+   "[demon king, silky and tired] [exhales through his nose] 솔직히 말씀드리죠. [leaning forward, venom under the courtesy] 전, 이제, 이 세계에 기대하는 게 없습니다.",
+   "[옥좌에 기대 나른하게 한숨을 쉬며, 깊고 우아한 목소리] 솔직히 말씀드리죠. [비웃듯 차갑게] 전 이제 이 세계에 기대하는 게... 없습니다.",
+   "[noble gentleman, velvety baritone, melancholic] 솔직히 말씀드리죠... [closing a book, weary] 전 이제 이 세계에 기대하는 게 없습니다. [quiet dry chuckle]",
+   "[rising slowly from the throne, robe rustling] [grave and beautiful low voice] 솔직히 말씀드리죠. [disgust slipping through] 전 이제 이 세계에 기대하는 게 없습니다."
+  ]
+ },
+ "lines": [
+  {
+   "slot": "introLineOne",
+   "line": "솔직히 말씀드리죠. 전 이제 이 세계에 기대하는 게 없습니다.",
+   "situation": "옥좌에서 상대를 내려다보며 털어놓음",
+   "tone": "나른하고 우아하게, 속은 환멸",
+   "script": "[나른하고 우아하게, 환멸을 숨기지 않고] 솔직히 말씀드리죠. 전 이제 이 세계에 기대하는 게 없습니다.",
+   "alts": [
+    "[elegant, weary, quietly bitter] 솔직히 말씀드리죠, 전 이제 이 세계에 <emphasis>기대하는</emphasis> 게 없습니다."
+   ]
+  },
+  {
+   "slot": "introLineTwo",
+   "line": "이제 그만 보고 싶습니다. 사람도, 전쟁도, 변명도 전부.",
+   "situation": "끝없는 전쟁에 질린 마왕의 결심",
+   "tone": "지긋지긋하다는 듯 조용히",
+   "script": "[지긋지긋하다는 듯 조용히] 이제 그만 보고 싶습니다. 사람도 전쟁도 변명도 전부.",
+   "alts": [
+    "[tired of everything, cold] 이제 그만 보고 싶습니다. 사람도, 전쟁도, 변명도, <emphasis>전부</emphasis>."
+   ]
+  },
+  {
+   "slot": "ABILITY",
+   "line": "거슬리는군요.",
+   "situation": "눈앞의 것을 치워 버림",
+   "tone": "눈길도 주지 않고 차갑게",
+   "script": "[눈길도 주지 않고 차갑게] 거슬리는군요.",
+   "alts": [
+    "[icy disdain] 거슬리는군요."
+   ]
+  },
+  {
+   "slot": "SWAP_IN",
+   "line": "협력을 별로 좋아하진 않습니다만.....",
+   "situation": "마지못해 남을 도우러 나옴",
+   "tone": "내키지 않는 듯",
+   "script": "[내키지 않는 듯 옷깃을 여미며] 협력을 별로 좋아하진 않습니다만.",
+   "alts": [
+    "[reluctant, impeccably polite] 협력을 별로 좋아하진 않습니다만."
+   ]
+  },
+  {
+   "slot": "HELLO",
+   "line": "반갑습니다. 오래 볼 사이는 아닐 것 같지만요.",
+   "situation": "곧 없앨 상대에게 예의를 차림",
+   "tone": "정중하고 끝에 비웃음",
+   "script": "[정중하게 인사하고, 끝에 비웃음을 흘리며] 반갑습니다. 오래 볼 사이는 아닐 것 같지만요.",
+   "alts": [
+    "[courteous with a mocking edge] 반갑습니다, <emphasis>오래</emphasis> 볼 사이는 아닐 것 같지만요."
+   ]
+  },
+  {
+   "slot": "THANKS",
+   "line": "감사합니다. 덕분에 귀찮은 일이 하나 줄었군요.",
+   "situation": "귀찮은 일을 덜어 준 상대에게",
+   "tone": "건조하게 예를 갖춘다",
+   "script": "[건조하게 예를 갖추어] 감사합니다. 덕분에 귀찮은 일이 하나 줄었군요.",
+   "alts": [
+    "[dry courtesy] 감사합니다, 덕분에 귀찮은 일이 하나 줄었군요."
+   ]
+  },
+  {
+   "slot": "WELL_PLAYED",
+   "line": "흥미롭네요. 아직 저를 지루하게 만들 정도는 아닙니다.",
+   "situation": "오랜만에 흥미가 생김",
+   "tone": "살짝 흥이 오른다",
+   "script": "[살짝 흥이 올라 턱을 괴며] 흥미롭네요. 아직 저를 지루하게 만들 정도는 아닙니다.",
+   "alts": [
+    "[faint amusement, first spark of interest] <emphasis>흥미롭네요</emphasis>. 아직 저를 지루하게 만들 정도는 아닙니다."
+   ]
+  },
+  {
+   "slot": "SORRY",
+   "line": "그건 제 실수였습니다. 인정하죠.",
+   "situation": "드물게 자기 잘못을 인정",
+   "tone": "마지못해, 품위 있게",
+   "script": "[마지못해, 그러나 품위 있게] 그건 제 실수였습니다. 인정하죠.",
+   "alts": [
+    "[stiffly, swallowing his pride] 그건 제 실수였습니다, 인정하죠."
+   ]
+  },
+  {
+   "slot": "OOPS",
+   "line": "예상보다 질기십니다. 칭찬은 아닙니다.",
+   "situation": "생각보다 버티는 상대가 불쾌함",
+   "tone": "불쾌함을 미소로 감춘다",
+   "script": "[불쾌함을 미소로 감추며] 예상보다 질기십니다. 칭찬은 아닙니다.",
+   "alts": [
+    "[polite smile, irritation leaking through] 예상보다 질기십니다, <emphasis>칭찬은</emphasis> 아닙니다."
+   ]
+  },
+  {
+   "slot": "THREATEN",
+   "line": "계속 서 계시면… 그냥 같이 없애드리겠습니다.",
+   "situation": "비켜 주지 않는 자에게 마지막 권유",
+   "tone": "상냥하게, 살기를 깔고",
+   "script": "[상냥하게 권하듯, 살기를 깔고] 계속 서 계시면, 그냥 같이 없애 드리겠습니다.",
+   "alts": [
+    "[kindly offering, murderous underneath] 계속 서 계시면 그냥 같이 <emphasis>없애</emphasis> 드리겠습니다."
+   ]
+  },
+  {
+   "slot": "VICTORY",
+   "line": "끝났군요. 역시 별것 없었습니다.",
+   "situation": "시시하게 끝난 싸움",
+   "tone": "하품을 참듯 지루하게",
+   "script": "[하품을 참듯 지루하게] 끝났군요. 역시 별것 없었습니다.",
+   "alts": [
+    "[bored, disappointed again] 끝났군요, 역시 별것 없었습니다."
+   ]
+  },
+  {
+   "slot": "DEFEAT",
+   "line": "……아직도 저를 붙잡을 힘이 남아 있었군요.",
+   "situation": "뜻밖에 무릎을 꿇음",
+   "tone": "놀라움을 감춘 거친 숨",
+   "script": "[거친 숨을 감추며, 놀란 듯] 아직도 저를 붙잡을 힘이 남아 있었군요.",
+   "alts": [
+    "[breathing hard, surprised, almost pleased] 아직도 저를 붙잡을 힘이, 남아 있었군요."
+   ]
+  },
+  {
+   "slot": "FINISHER:7c3153f3-4dc6-4a8f-8148-c64e624576c3",
+   "line": "으아아아아아아아악!!.......이제 내가 나서마...!",
+   "situation": "억눌린 힘이 터져 본모습을 드러냄",
+   "tone": "절규하다가 으르렁거리는 명령조",
+   "script": "[고통에 몸부림치며 절규하다 위압적으로] 으아아아악! 이제 내가 나서마!",
+   "alts": [
+    "[agonized scream turning into a demonic growl] 으아아아아악! 이제, 내가 나서마!"
+   ]
+  }
+ ],
+ "ref": [
+  "refs/belmort-s5-950.wav",
+  "솔직히 말씀드리죠, 전 이제 이 세계에 기대하는 게 없습니다."
+ ]
+}

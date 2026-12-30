@@ -1,7 +1,7 @@
 """대표님 PC 의 목소리 공장(ko-voice.ps1)에 넣을 일감 글을 만든다. 만든 글을 KO-voice/jobs/ 에 넣으면 PC 가 알아서 작업한다.
 
   python make_job.py auditions ../requests/auditions.json [이름 …]     후보: 대본마다 두 번씩, 한 대사만
-  python make_job.py lines ../requests/rojiyang.json s4-940 a 3       1차: 고른 후보만 듣고 모든 대사를 3번씩
+  python make_job.py lines ../requests/rojiyang.json s4-940 a 1       1차: 고른 후보만 듣고 모든 대사를 대본마다 한 번씩
   python make_job.py lines ../requests/rojiyang.json s4-940 b 4 a:SLOT:TAKE …   2차: 1차에서 고른 것까지 본보기로 듣고 4번씩
 """
 import json, re, sys
@@ -21,27 +21,29 @@ def auditions(path, *only):
         if not (who.get('situation') and who.get('tone')): raise SystemExit('상황·말투가 없음: ' + who['name'])
         for take in (0, 1):
             for n, script in enumerate(who['scripts'], 1):
-                seed = 900 + n * 10 + take; rows.append(say(f"out/{who['slug']}/s{n}-{seed}.wav", script, seed))
+                seed = 900 + n * 10 + take; rows.append(say(f"out/{who.get('dir', who['slug'])}/s{n}-{seed}.wav", script, seed))
     return rows
 
 
 def lines(path, choice, stage, takes, *refs):
-    spec = json.load(open(path)); slug = path.rsplit('/', 1)[-1][:-5]; safe = lambda slot: slot.replace(':', '_')
+    spec = json.load(open(path)); slug = spec.get('slug') or path.rsplit('/', 1)[-1][:-5]; safe = lambda slot: slot.replace(':', '_')
     bare = [l['slot'] for l in spec['lines'] if not (l.get('situation') and l.get('tone') and l.get('script'))]
     if bare: raise SystemExit('상황·말투·대본이 없는 대사: ' + ', '.join(bare))
     script = {safe(l['slot']): l['script'] for l in spec['lines']}; first = spec['audition']['scripts'][int(choice[1:].split('-')[0]) - 1]
-    pairs = [(f'out/{slug}/{choice}.wav', spoken(first))]
+    # 본보기는 말 사이를 줄여 둔 것(ref)을 먼저 쓴다. 길게 멈춘 소리를 본보기로 주면 그 버릇까지 따라 한다
+    pairs = [tuple(spec['ref'])] if spec.get('ref') else [(f'out/{slug}/{choice}.wav', spoken(first))]
     for ref in refs: s, slot, take = ref.split(':'); pairs.append((f'out/{slug}/{choice}-{slot}-{s}{take}.wav', spoken(script[slot])))
-    voice = f'voices/{slug}-{choice}-{stage}.gguf'
-    rows = [f'voice\t{voice}\t' + '\t'.join(p + '\t' + t for p, t in pairs), f'use\tme\t{voice}']
+    # 이름은 캐릭터마다 달라야 한다. PC 프로그램은 한 번 올린 이름을 다시 올리지 않아, 같은 이름을 쓰면 앞 캐릭터 목소리로 읽는다
+    name = f'{slug}-{choice}-{stage}'; voice = f'voices/{name}.gguf'; rows = [f'voice\t{voice}\t' + '\t'.join(p + '\t' + t for p, t in pairs), f'use\t{name}\t{voice}']
+    if spec.get('voice'): rows = [f"use\t{name}\t{spec['voice']}"]   # 이미 만들어 둔 목소리로 말투만 바꿀 때
     for n, l in enumerate(spec['lines']):
-        # 1차는 기본 대본만. 2차는 다른 대본(alts)도 같은 횟수씩, 도중에 멈추는 긴 대사는 둘로 나눈 것(parts)도 만든다
-        acts = [(safe(l['slot']), [l['script']] + (l.get('alts', []) if stage != 'a' else []))]
+        # 대본마다(alts 포함) takes 번씩. 도중에 멈추는 긴 대사는 2차부터 둘로 나눈 것(parts)도 만든다
+        acts = [(safe(l['slot']), [l['script']] + l.get('alts', []))]
         if stage != 'a': acts += [(f"{safe(l['slot'])}_p{k}", [part]) for k, part in enumerate(l.get('parts', []), 1)]
-        for name, scripts in acts:
+        for act, scripts in acts:
             take = 0
             for script_text in scripts:
-                for _ in range(int(takes)): take += 1; rows.append(say(f"out/{slug}/{choice}-{name}-{stage}{take}.wav", script_text, 1000 * take + n + (500 if stage != 'a' else 0), 'me', 10))
+                for _ in range(int(takes)): take += 1; rows.append(say(f"out/{slug}/{choice}-{act}-{stage}{take}.wav", script_text, 1000 * take + n + (500 if stage != 'a' else 0), name, 10))
     return rows
 
 

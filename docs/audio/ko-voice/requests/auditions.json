@@ -25,7 +25,8 @@
     5,
     13
    ]
-  }
+  },
+  "sex": "남"
  },
  {
   "slug": "natomato",
@@ -58,7 +59,8 @@
     8,
     17
    ]
-  }
+  },
+  "sex": "남"
  },
  {
   "slug": "calavera",
@@ -90,7 +92,8 @@
     6,
     17
    ]
-  }
+  },
+  "sex": "여"
  },
  {
   "slug": "jaeger",
@@ -123,35 +126,42 @@
     10
    ]
   },
-  "mask": true
+  "mask": true,
+  "sex": "남"
  },
  {
   "slug": "pandora",
   "name": "판도라",
   "ownerKind": "CHAMPION",
   "ownerId": "bcffab96-f61f-497e-b60b-de5a869837d3",
-  "slot": "introLineOne",
-  "line": "..........가까이 오지마.",
-  "situation": "자기가 남을 다치게 할까 봐 뒷걸음질",
-  "tone": "위협이 아니라 부탁이다. 작고 떨리게, 끝이 숨으로 흩어진다",
+  "slot": "HELLO",
+  "line": "아… 왔구나. 음, 너무 가까이 오진 말아줄래",
+  "situation": "반가운데 부끄러워서 한 발 물러남. 싫은 게 아니라 어쩔 줄 모르는 것",
+  "tone": "작고 조심스럽지만 귀엽게. 앞은 살짝 반갑고, 뒤는 우물우물 부탁",
   "scripts": [
-   "[shy young woman, slightly husky soft voice] [backs away, shaky breath] ...가까이... [barely audible, pleading] 오지 마.",
-   "[hugging herself, trembling] [quiet gasp] 가, 가까이... [voice cracking a little] 오지 마...",
-   "[young woman, looking at the floor, timid] ...가까이 오지 마. [swallows, breath trembling]",
-   "[뒷걸음질 치며 떨리는 숨] ...가까이... [겁먹은 듯 작게, 부탁하듯] 오지 마.",
-   "[startled small inhale] 아... [soft husky voice, holding back tears] 가까이 오지 마...",
-   "[clenching her fists, forcing herself to speak up] 가까이... [voice rising then fading] 오지 마!"
+   "[수줍고 귀여운 이십대 여자, 살짝 쉰 목소리로 반가운 걸 숨기며] 아, 왔구나. 음, 너무 가까이 오진 말아 줄래.",
+   "[cute shy girl with a soft husky voice, flustered, hiding a smile] 아, 왔구나. 음, 너무 가까이 오진 말아 줄래.",
+   "[얼굴이 빨개져서 작은 목소리로 우물우물, 귀엽게] 아, 와, 왔구나. 음, 너무 가까이 오진 말아 줄래?",
+   "[small sweet voice, a little husky, fidgeting with her fingers] 아... 왔구나. 음, 너무 가까이 오진 말아 줄래.",
+   "[깜짝 놀랐다가 배시시 웃고 부끄러워하며] 앗, 왔구나. 음, 너무 가까이 오진 말아 줄래.",
+   "[adorably timid young woman, soft and breathy, peeking from behind a pillar] 아, 왔구나. 음, 너무 가까이 오진, 말아 줄래.",
+   "[커다란 덩치로 몸을 웅크리고, 아이처럼 조그맣고 귀엽게] 아, 왔구나. 음, 너무 가까이 오진 말아 줄래.",
+   "[gentle husky girl, bashful, voice going up at the end like asking a favor] 아, 왔구나. 음, 너무 가까이 오진 말아 줄래?",
+   "[좋아하는 사람 앞에서 눈을 못 마주치며, 살짝 콧소리] 아, 왔구나. 음, 너무 가까이 오진 말아 줄래.",
+   "[sweet anime heroine, shy, slightly raspy, stumbling over her words] 아, 왔, 왔구나. 음, 너무 가까이 오진 말아 줄래."
   ],
   "want": {
    "pitch": [
-    190,
+    215,
     390
    ],
    "range": [
-    5,
-    14
+    6,
+    15
    ]
-  }
+  },
+  "sex": "여",
+  "dir": "pandora-r2"
  },
  {
   "slug": "pandora-rage",
@@ -160,31 +170,33 @@
   "ownerId": "57d906c3-80ab-4ed9-8f0d-cbf049d51df6",
   "slot": "SWAP_IN",
   "line": "하하하하하하하하하 피의 축제를 벌여주마!",
-  "situation": "억눌린 힘이 터져 미쳐 날뛰며 난입",
-  "tone": "웃음이 점점 찢어지다가 그대로 포효로 이어진다",
+  "situation": "판도라가 폭주해 신나서 뛰쳐나옴. 싸움이 놀이인 아이처럼",
+  "tone": "귀여운 목소리가 미쳐서 신난 것. 깔깔 웃다가 목이 갈라지게 지른다",
   "scripts": [
-   "[young woman, unhinged cackling that keeps rising] 하하하하하하! [voice tearing into a roar] 피의 축제를... 벌여주마아!!",
-   "[low giggle turning into maniacal laughter] 흐흐... 하하하하하하! [screaming with joy] 피의 축제를 벌여주마!!",
-   "[rough feral young woman, panting] 하하하! 하하하하하! [snarling, savage grin] 피의 축제를! [screams] 벌여주마!",
-   "[미친 듯이 웃다가 목소리가 찢어지며] 하하하하하하하! [포효하듯] 피의 축제를 벌여주마아아!",
-   "[breathless hysterical laughter, gasping for air] 하하하하... 하아... [whispering in delight] 피의 축제를... [explodes] 벌여주마!!",
-   "[kicks the door down, wild laughter] 하하하하하하! [growling through her teeth] 피의 축제를 벌여주마!",
-   "[미친 듯이 웃으며, 찢어지는 여자 목소리] 하하하하! 피의 축제를 벌여주마아!!",
-   "[unhinged young woman, laughing and screaming] 하하하하! [roaring] 피의 축제를 벌여주마!!",
-   "[feral grin, voice cracking with excitement] 아하하하! 피의 축제를, 벌여주마아아!",
-   "[거칠게 숨을 몰아쉬다 폭소하며] 하하하! [이를 갈며 포효] 피의 축제를 벌여주마!"
+   "[귀여운 여자아이 같은 목소리가 미쳐서 깔깔 웃다가 거칠게 외치며] 하하하하하! 피의 축제를 벌여 주마!",
+   "[cute young woman gone berserk, gleeful giggling turning into a savage shout] 하하하하하! 피의 축제를 벌여 주마!",
+   "[장난감을 받은 아이처럼 신나서 웃고, 목이 갈라지게 소리치며] 아하하하하! 피의 축제를 벌여 주마아!",
+   "[playful unhinged girl, bright cackling, raspy scream] 아하하하하하! 피의 축제를, 벌여 주마!",
+   "[이십대 여자, 살짝 쉰 귀여운 목소리로 광기에 차서] 하하하하! 피의 축제를 벌여 주마아아!",
+   "[mischievous high-pitched laughter, then a feral growl from a young woman] 하하하하하! 피의 축제를 벌여 주마!",
+   "[신나서 폴짝거리며 킬킬대다 날카롭게] 키히힛, 하하하하! 피의 축제를 벌여 주마!",
+   "[adorable but terrifying girl, giddy, laughing out of breath] 하하하하하하! 피의 축제를 벌여 주마!",
+   "[여자, 높고 날카로운 목소리로 웃음을 터뜨리며 포효하듯] 하하하하하! 피의 축제를 벌여 주마아!",
+   "[crazy cute villainess, delighted, voice cracking with excitement] 아하하하하! 피의 축제를 벌여 주마!"
   ],
   "want": {
    "pitch": [
-    270,
-    620
+    290,
+    640
    ],
    "range": [
     9,
     22
    ]
   },
-  "laugh": true
+  "sex": "여",
+  "laugh": true,
+  "dir": "pandora-rage-r2"
  },
  {
   "slug": "crusaders",
@@ -193,26 +205,32 @@
   "ownerId": "c52da37b-5e7a-4223-bcf3-73824c677534",
   "slot": "introLineOne",
   "line": "다들 준비됐지? 그럼 출발하자!",
-  "situation": "모험을 떠나기 직전, 동료들을 돌아보며",
-  "tone": "들떠서 못 참겠다는 듯 묻고, 신나게 내지른다",
+  "situation": "동료들을 돌아보고 새 모험을 떠남. 설레서 못 참음",
+  "tone": "스무 살 청년. 시원하고 힘찬 목소리로, 어린아이처럼 들리지 않게",
   "scripts": [
-   "[bright energetic young man, eighteen] [turning around, excited breath] 다들 준비됐지? [fist in the air, shouting happily] 그럼 출발하자!!",
-   "[jogging in place, can't wait] 다들, 준비됐지?! [laughs] 그럼... [bursting out] 출발하자!",
-   "[clear youthful voice, grinning] 자, 다들 준비됐지? [big inhale, yelling to the sky] 그럼 출발하자아!",
-   "[동료들을 돌아보며 들뜬 목소리로] 다들 준비됐지? [주먹을 치켜들고 힘차게] 그럼 출발하자!",
-   "[shounen hero, slightly out of breath from running] 헤헤... 다들 준비됐지? [determined, full of spirit] 그럼 출발하자!",
-   "[stretching, playful] 읏차! 다들 준비됐지? [cheerful shout] 그럼 출발하자!"
+   "[스무 살 청년, 시원하고 힘찬 남자 목소리로 동료들을 돌아보며] 다들 준비됐지? 그럼 출발하자!",
+   "[twenty-year-old young man, clear strong male voice, grinning at his friends] 다들 준비됐지? 그럼 출발하자!",
+   "[어깨가 떡 벌어진 청년 검사, 밝고 단단한 목소리로] 다들 준비됐지? 그럼, 출발하자!",
+   "[heroic young swordsman, energetic tenor with some weight in it, fist raised] 다들 준비됐지? 그럼 출발하자!",
+   "[변성기가 지난 이십대 초반 남자, 청량하고 패기 있게] 다들 준비됐지? 그럼 출발하자!",
+   "[young adult man, confident leader, warm and lively, starting to run] 다들 준비됐지? 그럼 출발하자아!",
+   "[열혈 주인공 청년, 설레는 걸 못 참고 힘차게] 다들 준비됐지? 그럼 출발하자!!",
+   "[college-age guy, bright but manly voice, laughing with excitement] 다들 준비됐지? 그럼 출발하자!",
+   "[남자 대학생 같은 친근한 목소리로 씩 웃다가 크게 외치며] 다들 준비됐지? 그럼 출발하자!",
+   "[athletic young male hero, full chest voice, calling out to his team] 다들 준비됐지? 그럼 출발하자!"
   ],
   "want": {
    "pitch": [
-    180,
-    400
+    135,
+    265
    ],
    "range": [
-    8,
-    18
+    7,
+    17
    ]
-  }
+  },
+  "sex": "남",
+  "dir": "crusaders-r2"
  },
  {
   "slug": "yeoul",
@@ -240,7 +258,8 @@
     8,
     18
    ]
-  }
+  },
+  "sex": "여"
  },
  {
   "slug": "purplane",
@@ -272,7 +291,8 @@
     6,
     15
    ]
-  }
+  },
+  "sex": "남"
  },
  {
   "slug": "belmort",
@@ -300,72 +320,76 @@
     5,
     14
    ]
-  }
+  },
+  "sex": "남"
  },
  {
   "slug": "pstar7",
   "name": "피 스타 세븐",
   "ownerKind": "CHAMPION",
   "ownerId": "0e9d8ab0-9af7-4db3-a03e-ff6ee3d5789f",
-  "slot": "WELL_PLAYED",
-  "line": "그래, 그렇게 움직이는 거야!",
-  "situation": "상대의 멋진 움직임에 흥이 오른 무대 위 팝스타",
-  "tone": "수줍게 시작해 박자를 타다가 짧게 톡 튀어 오른다",
+  "slot": "THANKS",
+  "line": "Hoo! 고맙군. 꽤 마음에 드는데?",
+  "situation": "비 내린 밤거리, 춤을 멈추고 모자챙을 내리며 상대에게",
+  "tone": "신비롭고 나긋한 남자. 추임새만 짧고 날카롭게, 말은 숨 섞어 부드럽게",
   "scripts": [
-   "[soft airy male voice, light tenor] [snapping fingers to a beat] 그래... [getting into the groove, bouncy] 그렇게 움직이는 거야! [sharp playful whoop]",
-   "[breathy shy giggle] 그래, [spins on his heel, suddenly electric] 그렇게! 움직이는 거야!",
-   "[gentle high male voice, whispering] 그래... 그렇게... [bursting with rhythm] 움직이는 거야!",
-   "[손가락을 튕기며 숨 섞인 가벼운 목소리로] 그래, [박자를 타며 신나게] 그렇게 움직이는 거야! 후!",
-   "[pop star on stage, out of breath from dancing] 하아... 그래! [delighted laugh] 그렇게 움직이는 거야!",
-   "[light feathery tenor, teasing] 음... 그래, [rhythmic, clipped] 그렇게, 움직이는, 거야!",
-   "[삼십대 남자 가수, 숨 섞인 부드러운 미성, 수줍게 시작해 신나게] 그래, 그렇게 움직이는 거야!",
-   "[soft-spoken adult man, light airy tenor, delighted] 그래! [bouncing to the beat] 그렇게 움직이는 거야!",
-   "[남자, 가볍고 나긋나긋한 목소리로 손가락을 튕기며] 그래, 그렇게 [짧고 날카롭게] 움직이는 거야!",
-   "[shy gentle man, breathy voice, sudden burst of energy] 그래, 그렇게 움직이는 거야!",
-   "[무대 위 남자 가수, 숨이 찬 채 웃으며] 그래! 그렇게 움직이는 거야!"
+   "[삼십대 남자, 숨 섞인 부드러운 목소리로 모자챙을 내리며 수줍게] 후! 고맙군, 꽤 마음에 드는데?",
+   "[mysterious adult man, soft airy tenor, tipping his hat with a shy smile] 후! 고맙군. 꽤 마음에 드는데?",
+   "[남자 무용수, 손가락을 튕기며 짧게 추임새를 넣고 나긋나긋하게] 후! 고맙군. 꽤 마음에 드는데?",
+   "[man in his thirties, gentle breathy male voice, sharp little whoop then a velvet murmur] 후! 고맙군, 꽤 마음에 드는데?",
+   "[밤거리의 신비로운 남자, 속삭이듯 부드럽고 장난스럽게] 후, 고맙군. 꽤 마음에 드는데?",
+   "[charismatic male performer, spinning to a stop, light smooth voice, teasing] 후우! 고맙군. 꽤 마음에 드는데?",
+   "[어른 남자의 가볍고 섬세한 미성, 부끄러운 듯 웃음을 머금고] 후! 고맙군. 꽤 마음에 드는데?",
+   "[quiet, elegant grown man, feather-light baritone, amused] 후! 고맙군. 꽤, 마음에 드는데?",
+   "[남자, 박자를 타듯 리듬감 있게, 끝은 살짝 올리며] 후! 고맙군, 꽤 마음에 드는데?",
+   "[cool noir dancer, male, breathy and playful, half whispering] 후! 고맙군. 꽤 마음에 드는데?"
   ],
   "want": {
    "pitch": [
-    160,
-    390
+    125,
+    270
    ],
    "range": [
-    8,
+    7,
     18
    ]
-  }
+  },
+  "sex": "남",
+  "laugh": true,
+  "dir": "pstar7-r2"
  },
  {
   "slug": "edelweiss",
   "name": "에델바이스",
   "ownerKind": "CHAMPION",
   "ownerId": "b978632b-8845-45a1-8c36-860c15d7c9e3",
-  "slot": "introLineOne",
-  "line": "도망칠 거면 지금부터 뛰어.",
-  "situation": "사냥감을 앞에 두고 무기를 어깨에 걸침",
-  "tone": "능글맞게 웃으며 여유롭게, \"뛰어\"에서 짐승처럼 낮아진다",
+  "slot": "SWAP_IN",
+  "line": "하! 너같은 사냥감을 다른 녀석한테 양보 할 순 없지.",
+  "situation": "큰 도끼를 어깨에 메고 동료를 밀치며 나섬. 좋은 사냥감을 보고 신남",
+  "tone": "배에서 나오는 묵직한 여자 목소리. 호탕하게 웃고 능글맞게",
   "scripts": [
-   "[tough woman mercenary in her mid thirties, husky low voice] [slings her weapon over her shoulder, smirks] 도망칠 거면... [leaning in, predatory] 지금부터 뛰어.",
-   "[hearty rough laugh] 하하! 도망칠 거면, [suddenly low and dangerous] 지금부터 뛰어.",
-   "[cracking her neck, relaxed raspy female voice] 도망칠 거면 지금부터... [growling grin] 뛰어.",
-   "[씩 웃으며 무기를 어깨에 걸치고, 허스키한 여자 저음] 도망칠 거면 [한 발 내디디며 낮게] 지금부터 뛰어.",
-   "[sniffs the air, chuckles] 도망칠 거면 지금부터 뛰어. [excited hunting breath]",
-   "[bold confident woman, spits on the ground] 도망칠 거면! [counting down, amused] 지금부터 뛰어.",
-   "[삼십대 중반 여자 용병, 허스키한 여자 목소리, 능글맞게 웃으며] 도망칠 거면, 지금부터 뛰어.",
-   "[confident adult woman, husky female voice, smirking] 도망칠 거면 [low and playful] 지금부터 뛰어.",
-   "[호탕한 언니, 살짝 쉰 여자 목소리로 도발하듯] 도망칠 거면 지금부터 뛰어!",
-   "[tough big-sister type woman, raspy and amused] 하, 도망칠 거면 지금부터 뛰어.",
-   "[여자 사냥꾼, 코웃음 치고 목을 꺾으며] 도망칠 거면 [이를 드러내고] 지금부터 뛰어."
+   "[덩치 큰 삼십대 여자 용병, 굵고 허스키한 저음으로 호탕하게] 하! 너 같은 사냥감을 다른 녀석한테 양보할 순 없지.",
+   "[huge muscular woman warrior in her mid thirties, deep powerful chest voice, grinning] 하! 너 같은 사냥감을 다른 녀석한테 양보할 순 없지.",
+   "[도끼를 어깨에 척 걸치며, 걸걸한 누님 목소리로 능글맞게] 하! 너 같은 사냥감을, 다른 녀석한테 양보할 순 없지.",
+   "[gruff female bounty hunter, low raspy contralto, hearty and shameless] 하! 너 같은 사냥감을 다른 녀석한테 양보할 순 없지.",
+   "[중년에 가까운 여자 대장, 배에서 울리는 낮은 목소리로 껄껄 웃으며] 하! 너 같은 사냥감을 다른 녀석한테 양보할 순 없지.",
+   "[older tomboy big sister, thick husky alto, shoving her partner aside] 하! 너 같은 사냥감을 다른 녀석한테 양보할 순 없지!",
+   "[술과 담배에 쉰 듯한 낮은 여자 목소리로 여유롭게] 하, 너 같은 사냥감을 다른 녀석한테 양보할 순 없지.",
+   "[beastly strong woman, rumbling low female voice, licking her lips] 하! 너 같은 사냥감을 다른 녀석한테 양보할 순 없지.",
+   "[노련한 여자 사냥꾼, 낮고 두꺼운 목소리로 신나서] 하! 너 같은 사냥감을 다른 녀석한테 양보할 순 없지.",
+   "[veteran mercenary woman, dark smoky voice, laughing from her belly] 하하! 너 같은 사냥감을 다른 녀석한테 양보할 순 없지."
   ],
   "want": {
    "pitch": [
-    150,
-    300
+    135,
+    235
    ],
    "range": [
     6,
-    16
+    17
    ]
-  }
+  },
+  "sex": "여",
+  "dir": "edelweiss-r2"
  }
 ]

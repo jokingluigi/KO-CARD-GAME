@@ -4,8 +4,9 @@
 """
 import base64, glob, html, json, os, subprocess, sys
 import numpy as np, soundfile as sf
-from judge import CRY, worth
+from judge import cries, worth
 from make_voice import polish
+from tighten import tighten
 from PIL import Image, ImageDraw, ImageFont
 NAMES = dict(introLineOne='등장 1', introLineTwo='등장 2', ABILITY='고유 능력', SWAP_IN='교체 등장', HELLO='인사', THANKS='감사', WELL_PLAYED='칭찬', SORRY='사과', OOPS='실수', THREATEN='위협', VICTORY='승리', DEFEAT='패배')
 NAMES |= {'card-summonLine': '카드 등장', 'card-attackLine': '카드 공격', 'card-retireLine': '카드 쓰러짐'}

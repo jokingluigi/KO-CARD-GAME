@@ -1,0 +1,170 @@
+{
+ "name": "퍼플레인",
+ "ownerKind": "CHAMPION",
+ "ownerId": "0db142af-750e-4929-a464-5daf1bc75452",
+ "sex": "남",
+ "chosen": "s9-990 (2026-12-30 대표님)",
+ "request": "40대 남성의 깊고 울림이 강한 저음. 품위 있고 자애로운 듯하지만, 그 이면에 오만함과 광기가 느껴지는 목소리. 신도들에게 설교하듯 천천히 말하며, 중요한 단어를 힘주어 강조한다. 평소에는 부드럽고 설득력 있지만, 흥분하면 열광적이고 위압적인 발성으로 변한다. 카리스마 넘치는 사이비 교주 스타일의 한국어 더빙.",
+ "want": {
+  "pitch": [
+   70,
+   150
+  ],
+  "range": [
+   6,
+   15
+  ]
+ },
+ "audition": {
+  "slot": "introLineTwo",
+  "line": "아아… 또 하나의 영혼이 스스로 제단을 찾아왔군요.",
+  "scripts": [
+   "[deep resonant man in his forties, a preacher] [long ecstatic sigh] 아아... [slowly, reverent] 또 하나의 영혼이... [voice swelling with joy] 스스로 제단을 찾아왔군요.",
+   "[arms spread wide, velvet bass voice] 아아아... [whispering, moved almost to tears] 또 하나의 영혼이, [smiling chillingly] 스스로, 제단을 찾아왔군요.",
+   "[cult leader, soft and hypnotic, low] [inhales deeply] 아아... 또 하나의 영혼이 [rising fervor] 스스로 제단을 찾아왔군요! [quiet laugh]",
+   "[두 팔을 벌리며 황홀하게, 깊고 울리는 저음] 아아... [설교하듯 천천히] 또 하나의 영혼이 [힘주어] 스스로 제단을 찾아왔군요.",
+   "[deep cathedral voice, tender] [slow footsteps, sigh] 아아... 또 하나의 영혼이 스스로... [trembling with delight] 제단을 찾아왔군요.",
+   "[low murmured prayer turning to the guest] 아아... [gentle, fatherly, unsettling] 또 하나의 영혼이 스스로 제단을 찾아왔군요.",
+   "[사십대 남자 교주, 깊고 울리는 저음, 황홀하게] 아아, 또 하나의 영혼이 스스로 제단을 찾아왔군요.",
+   "[deep resonant preacher, slow and reverent] 아아, 또 하나의 영혼이 스스로, 제단을 찾아왔군요.",
+   "[velvet bass voice, arms spread wide, smiling chillingly] 아아, 또 하나의 영혼이! 스스로 제단을 찾아왔군요.",
+   "[두 팔을 벌리며 감격에 차서, 낮고 부드럽게] 아아, 또 하나의 영혼이 [힘주어] 스스로 제단을 찾아왔군요."
+  ]
+ },
+ "lines": [
+  {
+   "slot": "introLineOne",
+   "line": "두려워하지 마십시오. 고통은 그대를 해치러 온 것이 아닙니다.",
+   "situation": "제단 앞에서 떠는 신도를 달램",
+   "tone": "자애롭게, 속은 서늘하게",
+   "script": "[떠는 신도를 달래듯 자애롭게, 속은 서늘하게] 두려워하지 마십시오. 고통은 그대를 해치러 온 것이 아닙니다.",
+   "alts": [
+    "[fatherly and gentle, something wrong underneath] 두려워하지 마십시오. 고통은 그대를 <emphasis>해치러</emphasis> 온 것이 아닙니다."
+   ]
+  },
+  {
+   "slot": "introLineTwo",
+   "line": "아아… 또 하나의 영혼이 스스로 제단을 찾아왔군요.",
+   "situation": "스스로 찾아온 새 제물을 맞음",
+   "tone": "두 팔 벌려 황홀하게",
+   "script": "[두 팔을 벌리며 황홀하게] 아아, 또 하나의 영혼이 스스로 제단을 찾아왔군요.",
+   "alts": [
+    "[rapturous, savoring it] 아아, 또 하나의 영혼이 <emphasis>스스로</emphasis> 제단을 찾아왔군요."
+   ]
+  },
+  {
+   "slot": "ABILITY",
+   "line": "고통의 인도를 받으십시오.",
+   "situation": "상대에게 고통을 내림",
+   "tone": "축복하듯 엄숙하게",
+   "script": "[축복을 내리듯 엄숙하게] 고통의 인도를 받으십시오.",
+   "alts": [
+    "[solemn blessing, voice swelling] <emphasis>고통</emphasis>의 인도를 받으십시오."
+   ]
+  },
+  {
+   "slot": "SWAP_IN",
+   "line": "당신에게 고통의 위대함을 알려드리지요.",
+   "situation": "새 신도를 만들 기회에 들뜸",
+   "tone": "기쁨을 감추지 못한다",
+   "script": "[기쁨을 감추지 못하고 설교하듯] 당신에게 고통의 위대함을 알려 드리지요.",
+   "alts": [
+    "[eager preacher, barely containing his joy] 당신에게 고통의 <emphasis>위대함</emphasis>을 알려 드리지요."
+   ]
+  },
+  {
+   "slot": "HELLO",
+   "line": "평안이 함께하기를. 비록 잠시뿐일지라도.",
+   "situation": "축원하듯 인사",
+   "tone": "부드럽게, 끝에 웃음을 머금는다",
+   "script": "[기도하듯 부드럽게, 끝은 웃음을 머금고] 평안이 함께하기를. 비록 잠시뿐일지라도.",
+   "alts": [
+    "[soft prayer turning sinister] 평안이 함께하기를, 비록 <slow>잠시뿐일지라도</slow>."
+   ]
+  },
+  {
+   "slot": "THANKS",
+   "line": "이 은혜, 잊지 않겠습니다. 고통 없는 감사라니… 참으로 드문 일이군요.",
+   "situation": "도움을 받고 의아해함",
+   "tone": "감격하다가 의아해한다",
+   "script": "[감격한 듯하다가 의아해하며] 이 은혜 잊지 않겠습니다. 고통 없는 감사라니, 참으로 드문 일이군요.",
+   "alts": [
+    "[moved, then curiously amused] 이 은혜, 잊지 않겠습니다. 고통 없는 감사라니 참으로 드문 일이군요."
+   ]
+  },
+  {
+   "slot": "WELL_PLAYED",
+   "line": "흠… 아직 구원받을 가치가 있겠습니다.",
+   "situation": "견뎌 낸 상대를 내려다봄",
+   "tone": "흥미롭다는 듯",
+   "script": "[흥미롭다는 듯 내려다보며] 흠, 아직 구원받을 가치가 있겠습니다.",
+   "alts": [
+    "[intrigued, condescending] 흠, 아직 구원받을 <emphasis>가치</emphasis>가 있겠습니다."
+   ]
+  },
+  {
+   "slot": "SORRY",
+   "line": "미안합니다. 아직 그대가 견딜 준비가 되지 않았군요.",
+   "situation": "너무 일찍 쓰러진 상대에게",
+   "tone": "안타까운 척 나긋하게",
+   "script": "[안타까워하는 척 나긋하게] 미안합니다. 아직 그대가 견딜 준비가 되지 않았군요.",
+   "alts": [
+    "[false pity, tender] 미안합니다, 아직 그대가 견딜 준비가 되지 않았군요."
+   ]
+  },
+  {
+   "slot": "OOPS",
+   "line": "흠… 고통조차 그대를 깨우지 못했다니.",
+   "situation": "고통이 통하지 않음",
+   "tone": "실망을 누르며 낮게",
+   "script": "[실망을 누르며 낮게] 흠, 고통조차 그대를 깨우지 못했다니.",
+   "alts": [
+    "[disappointed, a crack of anger] 흠, <emphasis>고통조차</emphasis> 그대를 깨우지 못했다니."
+   ]
+  },
+  {
+   "slot": "THREATEN",
+   "line": "비명을 참지 마십시오. 그것 또한 기도의 한 형태입니다.",
+   "situation": "묶인 상대의 귓가에",
+   "tone": "다정해서 소름 끼치게",
+   "script": "[귓가에 속삭이듯 다정하게, 소름 끼치게] 비명을 참지 마십시오. 그것 또한 기도의 한 형태입니다.",
+   "alts": [
+    "[intimate and tender, terrifying] 비명을 참지 마십시오, 그것 또한 <emphasis>기도</emphasis>의 한 형태입니다."
+   ]
+  },
+  {
+   "slot": "VICTORY",
+   "line": "아아… 이제야 조용해졌군요. 깨달음이 찾아온 모양입니다.",
+   "situation": "상대가 조용해지자",
+   "tone": "만족스러운 한숨",
+   "script": "[만족스러운 한숨을 쉬며] 아아, 이제야 조용해졌군요. 깨달음이 찾아온 모양입니다.",
+   "alts": [
+    "[deeply satisfied, peaceful] 아아, 이제야 조용해졌군요, 깨달음이 찾아온 모양입니다."
+   ]
+  },
+  {
+   "slot": "DEFEAT",
+   "line": "후후… 좋습니다. 아픔은 언제나 배울 것이 많지요.",
+   "situation": "다친 채 고통을 즐김",
+   "tone": "황홀하게 웃는다",
+   "script": "[다친 채로 황홀하게 웃으며] 후후, 좋습니다. 아픔은 언제나 배울 것이 많지요.",
+   "alts": [
+    "[wounded, blissful] 후후후, 좋습니다. 아픔은 언제나 배울 것이 많지요."
+   ]
+  },
+  {
+   "slot": "FINISHER:d71f5f92-c6ab-42ef-8e90-ea9f533d29a0",
+   "line": "드디어.....때가 왔습니다...!",
+   "situation": "기다리던 의식의 때가 옴",
+   "tone": "벅차올라 열광적으로",
+   "script": "[벅차올라 목소리를 높이며 열광적으로] 드디어, 때가 왔습니다!",
+   "alts": [
+    "[fanatical ecstasy, voice rising] 드디어 때가, 왔습니다!"
+   ]
+  }
+ ],
+ "ref": [
+  "refs/purplane-s9-990.wav",
+  "아아, 또 하나의 영혼이! 스스로 제단을 찾아왔군요."
+ ]
+}

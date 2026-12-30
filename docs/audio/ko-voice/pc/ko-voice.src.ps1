@@ -33,6 +33,44 @@ function Run-Program([string]$arguments, [string]$log, [scriptblock]$tick) {
     $p.WaitForExit(); return $p.ExitCode
 }
 
+# ---- 대표님 PC 를 방해하지 않기 (2026-12-30 23:47 "용량 부족하다고 끄는데 뭐야" 이후) ----
+# 이 프로그램은 도는 동안 메모리를 20GB 넘게 예약한다. 다른 프로그램과 합쳐 32GB 를 넘으면 윈도우가 C 드라이브의 빈 곳을 메모리 대신 쓰는데,
+# C 여유가 15GB 뿐이라 저장 공간 부족 경고가 뜨고 다른 프로그램이 꺼진다. 그래서 자리가 넉넉하고 아무도 PC 를 안 쓸 때만 돈다.
+$needRoom = 26GB; $needDisk = 8GB; $restFor = 10; $script:why = ''
+try {
+    Add-Type -Namespace KO -Name Pc -MemberDefinition @'
+[StructLayout(LayoutKind.Sequential)] public struct Last { public uint size; public uint time; }
+[DllImport("user32.dll")] public static extern bool GetLastInputInfo(ref Last last);
+[DllImport("kernel32.dll")] public static extern uint SetThreadExecutionState(uint state);
+public static double Rest() { Last last = new Last(); last.size = 8; if (!GetLastInputInfo(ref last)) return 0; return unchecked((uint)Environment.TickCount - last.time) / 1000.0; }
+'@
+} catch { }
+function Rest-Seconds { if ($Fake) { return [double](Get-Content -LiteralPath (Join-Path $root 'fake-rest.txt')) }; try { return [KO.Pc]::Rest() } catch { return 0 } }   # 키보드·마우스를 안 쓴 시간
+function Free-Room { if ($Fake) { return [double](Get-Content -LiteralPath (Join-Path $root 'fake-room.txt')) }; return (Get-CimInstance Win32_OperatingSystem).FreeVirtualMemory * 1KB }   # C 드라이브로 넘치지 않고 더 쓸 수 있는 메모리
+function Free-Disk { if ($Fake) { return [double](Get-Content -LiteralPath (Join-Path $root 'fake-disk.txt')) }; return (New-Object IO.DriveInfo 'C').AvailableFreeSpace }
+function Stay-Awake([bool]$on) { try { [void][KO.Pc]::SetThreadExecutionState($(if ($on) { [uint32]2147483649 } else { [uint32]2147483648 })) } catch { } }   # 만드는 동안만 PC 가 저절로 잠들지 않게
+function Busy {
+    # 지금 돌면 안 되는 까닭. 괜찮으면 빈 글. jobs 에 now.txt 가 있으면 사용 중이어도 돈다(자리가 모자라면 그래도 안 돈다)
+    $up = $script:w -and -not $script:w.HasExited
+    if ((Free-Disk) -lt $needDisk) { return ('C 드라이브 여유가 {0:N1}GB 뿐' -f ((Free-Disk) / 1GB)) }
+    # 메모리가 조금 모자라 C 드라이브를 빌리더라도 C 에 10GB 는 남아야 한다
+    $spare = (Free-Room) + [Math]::Max([double]0, [double]((Free-Disk) - 10GB))
+    if (-not $up -and $spare -lt $needRoom) { return ('자리가 {0:N0}GB 모자람(메모리 여유 {1:N0}GB, C 여유 {2:N0}GB)' -f (($needRoom - $spare) / 1GB), ((Free-Room) / 1GB), ((Free-Disk) / 1GB)) }
+    if (Test-Path -LiteralPath (Join-Path $jobs 'now.txt')) { return '' }
+    if ($up) { if ((Rest-Seconds) -lt 20) { return 'PC 를 쓰고 계심' } } elseif ((Rest-Seconds) -lt $restFor * 60) { return ('PC 를 쓰고 계심(손을 떼신 지 {0}분 지나면 시작)' -f $restFor) }
+    return ''
+}
+function Wait-Turn {
+    # 비킬 일이 생기면 바로 메모리를 비우고 기다린다. 일감은 그대로 남아 이어서 한다. 멈추라는 말씀이 오면 거짓을 돌려준다
+    while ($true) {
+        if (Test-Path -LiteralPath (Join-Path $jobs 'stop.txt')) { return $false }
+        $why = Busy; if (-not $why) { if ($script:why) { Say '다시 시작합니다.' 'Green'; $script:why = '' }; return $true }
+        $kind = $why -replace '[\d.,]+', ''
+        if ($script:why -ne $kind) { Stop-Voice; Stay-Awake $false; Say ('쉬는 중: ' + $why) 'Yellow'; $script:why = $kind }
+        State ('쉬는 중: ' + $why); if ($Fake) { Start-Sleep 1 } else { Start-Sleep 10 }
+    }
+}
+
 function Prepare {
     if (-not (Test-Path -LiteralPath ([IO.Path]::GetPathRoot($models)))) { State '재료 드라이브 없음'; throw "목소리 재료를 둘 드라이브가 보이지 않습니다: $models" }
     [void][IO.Directory]::CreateDirectory($models)
@@ -69,7 +107,7 @@ function Prepare {
 $script:w = $null; $script:voiced = @{}; $script:need = @{}
 function Start-Voice {
     if ($script:w -and -not $script:w.HasExited) { return }
-    Say '목소리를 메모리에 올리는 중입니다(1~2분). 게임은 잠시 꺼 두시면 빠릅니다.' 'Yellow'; State '목소리 올리는 중'
+    Say ('목소리를 메모리에 올리는 중입니다(1~2분). 지금 메모리 여유 {0:N0}GB, C 여유 {1:N1}GB' -f ((Free-Room) / 1GB), ((Free-Disk) / 1GB)) 'Yellow'; State '목소리 올리는 중'
     $i = New-Object Diagnostics.ProcessStartInfo
     if ($Fake) { $i.FileName = $Fake; $i.Arguments = 'worker drama-3' }
     else { $i.FileName = $env:ComSpec; $i.Arguments = '/d /s /c ""' + $exe + '" worker drama-3 2>"' + (Join-Path $root 'worker.log') + '""' }
@@ -78,7 +116,7 @@ function Start-Voice {
     $first = $script:w.StandardOutput.ReadLine()
     if (-not $first -or -not $first.Contains('"type":"ready"')) { $script:w = $null; throw "목소리가 켜지지 않았습니다: $first" }
     $script:rate = if ($first -match '"sample_rate":(\d+)') { [int]$Matches[1] } else { 44100 }
-    Say ('목소리 준비 완료 ({0:N0}초)' -f ((Get-Date) - $t).TotalSeconds) 'Green'
+    Say ('목소리 준비 완료 ({0:N0}초). 메모리 여유 {1:N0}GB, C 여유 {2:N1}GB' -f ((Get-Date) - $t).TotalSeconds, ((Free-Room) / 1GB), ((Free-Disk) / 1GB)) 'Green'
 }
 function Stop-Voice { if ($script:w -and -not $script:w.HasExited) { try { $script:w.StandardInput.Close(); [void]$script:w.WaitForExit(20000) } catch { } }; $script:w = $null }
 function Ask([string]$json) {
@@ -109,6 +147,7 @@ function Run-Job($file) {
     foreach ($line in $lines) {
         if (Test-Path -LiteralPath (Join-Path $jobs 'stop.txt')) { [IO.File]::Delete((Join-Path $jobs 'stop.txt')); Say '멈추라는 말씀을 받아 이 일감을 멈춥니다.' 'Yellow'; break }
         $part = $line.Split("`t")
+        if (($part[0] -eq 'say' -or $part[0] -eq 'voice') -and -not (Test-Path -LiteralPath (Inside $part[1]))) { if (-not (Wait-Turn)) { [IO.File]::Delete((Join-Path $jobs 'stop.txt')); Say '멈추라는 말씀을 받아 이 일감을 멈춥니다.' 'Yellow'; break }; Stay-Awake $true }
         try {
             switch ($part[0]) {
                 'use' { $script:need[$part[1]] = Inside $part[2] }
@@ -152,15 +191,15 @@ if (-not $made) { Write-Host 'KO 목소리 공장이 이미 켜져 있습니다.
 try {
     try { $Host.UI.RawUI.WindowTitle = 'KO 목소리 공장' } catch { }
     Write-Host ''; Write-Host '  KO 목소리 공장' -ForegroundColor Yellow
-    Write-Host '  이 창을 켜 두시면 채팅으로 말씀하신 목소리를 만듭니다. 창을 닫으면 멈춥니다.'; Write-Host ''
+    Write-Host '  이 창을 켜 두시면 채팅으로 말씀하신 목소리를 만듭니다. 창을 닫으면 멈춥니다.'; Write-Host '  PC 를 쓰시는 동안에는 쉬고, 손을 떼신 지 10분이 지나면 저절로 만듭니다.'; Write-Host ''
     Prepare
     Say '준비 끝. 일감을 기다립니다. 이 창은 내려 두셔도 됩니다(닫지만 마세요).' 'Green'; State '기다리는 중'; $idle = Get-Date; $round = 0
-    while ($true) {
-        $next = @(Get-ChildItem -LiteralPath $jobs -Filter 'job-*.txt' -File | Sort-Object Name | Where-Object { $t = $null; try { $t = [IO.File]::ReadAllText($_.FullName, $utf) } catch { }; $t -and $t.TrimEnd().EndsWith("`nend") })[0]
-        if ($next) { Run-Job $next; $idle = Get-Date; try { $Host.UI.RawUI.WindowTitle = 'KO 목소리 공장 - 기다리는 중' } catch { } }
-        elseif ($script:w -and ((Get-Date) - $idle).TotalMinutes -gt 10) { Stop-Voice; Say '한동안 일감이 없어 메모리를 비웠습니다.'; State '기다리는 중' }
+    while ($true) {   # rest-번호-이름.txt 는 쉬어 가며 하는 이 판만 읽는다(옛 판이 켜져 있어도 건드리지 않게)
+        $next = @(Get-ChildItem -LiteralPath $jobs -Filter '*.txt' -File | Where-Object { $_.Name -match '^(job|rest)-' } | Sort-Object { $_.Name -replace '^[a-z]+-', '' } | Where-Object { $t = $null; try { $t = [IO.File]::ReadAllText($_.FullName, $utf) } catch { }; $t -and $t.TrimEnd().EndsWith("`nend") })[0]
+        if ($next) { Run-Job $next; $idle = Get-Date; Stay-Awake $false; try { $Host.UI.RawUI.WindowTitle = 'KO 목소리 공장 - 기다리는 중' } catch { } }
+        elseif ($script:w -and ((Get-Date) - $idle).TotalSeconds -gt 20) { Stop-Voice; Say '일감이 끝나 메모리를 비웠습니다.'; State '기다리는 중' }
         $round++; if ($Rounds -and $round -ge $Rounds) { break }
         Start-Sleep 3
     }
 } catch { Say $_.Exception.Message 'Red'; State ('멈춤: ' + $_.Exception.Message); Write-Host '이 화면을 사진으로 찍어 채팅에 올려 주세요.' -ForegroundColor Yellow; if (-not $Fake) { Read-Host '엔터를 누르면 닫힙니다' } }
-finally { Stop-Voice; $mutex.ReleaseMutex() }
+finally { Stop-Voice; Stay-Awake $false; $mutex.ReleaseMutex() }

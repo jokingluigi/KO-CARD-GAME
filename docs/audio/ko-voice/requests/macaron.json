@@ -1,0 +1,156 @@
+{
+ "name": "블랙마카롱",
+ "ownerKind": "CHAMPION",
+ "ownerId": "88d106cf-ee5a-4a22-ab0a-47b33589fcac",
+ "sex": "남",
+ "chosen": "s5-951 (2026-12-30 대표님)",
+ "request": "40대 중반 남성의 굵고 묵직한 저음. 살짝 거칠고 허스키하며 울림이 강한 목소리. 무뚝뚝하고 털털한 반말에 특유의 능청스러운 유머가 섞여 있다. 평소에는 느긋하고 여유롭지만, 화가 나면 짧고 강한 발성으로 압도적인 위압감을 드러낸다. 의리와 인간미가 넘치는 상남자 스타일의 한국어 더빙.",
+ "want": {
+  "pitch": [
+   70,
+   135
+  ],
+  "range": [
+   5,
+   13
+  ]
+ },
+ "audition": {
+  "slot": "introLineOne",
+  "line": "내 가족을 건드렸으면, 살아서 돌아갈 생각따윈 하지마라.",
+  "scripts": [
+   "[big man in his forties, deep gravelly voice] [slow exhale of cigar smoke] 내 가족을 건드렸으면... [stepping closer, voice dropping to a growl] 살아서 돌아갈 생각 따윈, 하지 마라.",
+   "[cracking his knuckles, low and heavy] 내 가족을... 건드렸으면, [quiet fury through clenched teeth] 살아서 돌아갈 생각 따윈 하지 마라.",
+   "[deep husky chest voice, a mafia boss] [dry chuckle that dies out] 내 가족을 건드렸으면, [suddenly cold, each word like a hammer] 살아서, 돌아갈, 생각 따윈 하지 마라.",
+   "[시가 연기를 길게 내뿜으며, 아주 낮고 거친 목소리] 내 가족을 건드렸으면... [한 발 다가서며 으르렁거리듯] 살아서 돌아갈 생각 따윈 하지 마라.",
+   "[rough tired bass voice, leaning in close] [sighs heavily] 내 가족을 건드렸으면, [growling, barely holding back] 살아서 돌아갈 생각 따윈 하지 마라.",
+   "[throws his coat off, thunderous low voice] 내 가족을 건드렸으면! [breathes out through his nose, menacingly calm] 살아서 돌아갈 생각 따윈 하지 마라."
+  ]
+ },
+ "lines": [
+  {
+   "slot": "introLineOne",
+   "line": "내 가족을 건드렸으면, 살아서 돌아갈 생각따윈 하지마라.",
+   "situation": "패밀리를 건드린 놈 코앞에 두목이 직접 섬",
+   "tone": "분노를 누른 저음. 한 호흡으로 이어 말하고 끝을 내리찍는다",
+   "script": "[분노를 꾹 누른 낮은 목소리로, 코앞까지 다가서며] 내 가족을 건드렸으면, 살아서 돌아갈 생각 따윈 하지 마라.",
+   "alts": [
+    "[growling through clenched teeth, face to face] 내 가족을 건드렸으면 <slow>살아서</slow> 돌아갈 생각 따윈 하지 마라."
+   ]
+  },
+  {
+   "slot": "introLineTwo",
+   "line": "겁줄 생각은 없다. 앞으로 벌어질 일을 얘기하는거 뿐이니까.",
+   "situation": "시가를 물고 상대에게 앞일을 통보",
+   "tone": "담담해서 더 무섭다. 어깨를 으쓱하듯",
+   "script": "[느긋하게 어깨를 으쓱하며, 담담해서 더 무섭게] 겁줄 생각은 없다. 앞으로 벌어질 일을 얘기하는 거뿐이니까.",
+   "alts": [
+    "[dry and calm, almost bored, a quiet threat underneath] 겁줄 생각은 없다, 앞으로 벌어질 일을 <emphasis>얘기하는</emphasis> 거뿐이니까."
+   ]
+  },
+  {
+   "slot": "ABILITY",
+   "line": "버릇을 좀 고쳐주지.",
+   "situation": "버르장머리 없는 놈에게 손을 봐 주기 직전",
+   "tone": "피식 웃고 굵게",
+   "script": "[손목을 풀며 피식 웃고, 낮고 굵게] 버릇을 좀 고쳐 주지.",
+   "alts": [
+    "[cracking his knuckles, low amused growl] 버릇을 좀 고쳐 주지."
+   ]
+  },
+  {
+   "slot": "SWAP_IN",
+   "line": "너냐? 내 패밀리를 건드린게?",
+   "situation": "부하가 맞았다는 말에 뛰쳐나와 범인을 찾음",
+   "tone": "툭 던지고 눈을 부라린다",
+   "script": "[짧게 툭 던지듯 묻고, 눈을 부라리며] 너냐? 내 패밀리를 건드린 게?",
+   "alts": [
+    "[storming in, sharp and low] 너냐? <emphasis>내</emphasis> 패밀리를 건드린 게?"
+   ]
+  },
+  {
+   "slot": "HELLO",
+   "line": "내 구역에 온 걸 환영한다.",
+   "situation": "자기 구역에 온 손님을 맞음",
+   "tone": "호탕하고 걸걸하게, 살짝 경고를 섞어",
+   "script": "[호탕하게 두 팔을 벌리며, 걸걸하게] 내 구역에 온 걸 환영한다.",
+   "alts": [
+    "[gruff and warm, a hint of warning] <emphasis>내</emphasis> 구역에 온 걸 환영한다."
+   ]
+  },
+  {
+   "slot": "THANKS",
+   "line": "고맙다! 사내가 받은 은혜를 잊으면 끝장이야.",
+   "situation": "신세를 진 동료의 등을 침",
+   "tone": "화통하고 진심",
+   "script": "[등을 탁 치며 화통하게] 고맙다! 사내가 받은 은혜를 잊으면 끝장이야.",
+   "alts": [
+    "[hearty and loud, slapping a friend on the back] 고맙다! 사내가 받은 은혜를 잊으면 끝장이야."
+   ]
+  },
+  {
+   "slot": "WELL_PLAYED",
+   "line": "좋은 주먹이군. 맘에 들어.",
+   "situation": "한 대 제대로 맞고 상대를 인정",
+   "tone": "턱을 문지르며 흡족하게",
+   "script": "[맞은 턱을 문지르며 흡족하게 웃음을 머금고] 좋은 주먹이군, 맘에 들어.",
+   "alts": [
+    "[rubbing his jaw, impressed, chuckling under his breath] 좋은 주먹이군. 맘에 들어."
+   ]
+  },
+  {
+   "slot": "SORRY",
+   "line": "내 실수다. 변명따윈 하지 않지.",
+   "situation": "부하 앞에서 자기 잘못을 인정",
+   "tone": "무뚝뚝하지만 진심",
+   "script": "[무뚝뚝하게, 그러나 진심으로] 내 실수다. 변명 따윈 하지 않지.",
+   "alts": [
+    "[blunt and sincere, a little awkward] 내 실수다, 변명 따윈 하지 않지."
+   ]
+  },
+  {
+   "slot": "OOPS",
+   "line": "젠장, 낭만 없는 상황이 됬어.",
+   "situation": "일이 꼬여 폼이 안 나게 됨",
+   "tone": "혀를 차며 투덜",
+   "script": "[혀를 차며 투덜거리듯] 젠장, 낭만 없는 상황이 됐어.",
+   "alts": [
+    "[grumbling to himself, annoyed] 젠장! 낭만 없는 상황이 됐어."
+   ]
+  },
+  {
+   "slot": "THREATEN",
+   "line": "내 사람한테 손댔지? 그럼 이제 나랑 얘기해야겠군.",
+   "situation": "자기 사람을 때린 놈을 불러 세움",
+   "tone": "화를 누르고 조용히",
+   "script": "[목소리를 깔고 조용히, 화를 누르며] 내 사람한테 손댔지? 그럼 이제 나랑 얘기해야겠군.",
+   "alts": [
+    "[dangerously quiet, leaning in] 내 사람한테 손댔지? 그럼 이제 <emphasis>나랑</emphasis> 얘기해야겠군."
+   ]
+  },
+  {
+   "slot": "VICTORY",
+   "line": "좋아. 이제 돌아가자고. 기다리는 놈들이 있으니까.",
+   "situation": "싸움을 끝내고 부하들을 데리고 감",
+   "tone": "손을 털며 누그러진 목소리",
+   "script": "[손을 털며 한결 누그러진 목소리로] 좋아, 이제 돌아가자고. 기다리는 놈들이 있으니까.",
+   "alts": [
+    "[exhaling, tired but warm] 좋아, 이제 돌아가자고. 기다리는 놈들이 있으니까."
+   ]
+  },
+  {
+   "slot": "DEFEAT",
+   "line": "하.... 아직 주먹이 덜 익었나보군.",
+   "situation": "지고 나서 자기 주먹을 내려다봄",
+   "tone": "쓴웃음, 지친 숨",
+   "script": "[지친 숨을 내쉬며 쓴웃음을 짓고] 하, 아직 주먹이 덜 익었나 보군.",
+   "alts": [
+    "[winded, rueful half-laugh] 하아, 아직 주먹이 덜 익었나 보군."
+   ]
+  }
+ ],
+ "ref": [
+  "refs/macaron-s5-951.wav",
+  "내 가족을 건드렸으면, 살아서 돌아갈 생각 따윈 하지 마라."
+ ]
+}
