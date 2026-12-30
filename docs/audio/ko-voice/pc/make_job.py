@@ -1,0 +1,42 @@
+"""대표님 PC 의 목소리 공장(ko-voice.ps1)에 넣을 일감 글을 만든다. 만든 글을 KO-voice/jobs/ 에 넣으면 PC 가 알아서 작업한다.
+
+  python make_job.py auditions ../requests/auditions.json [이름 …]     후보: 대본마다 두 번씩, 한 대사만
+  python make_job.py lines ../requests/rojiyang.json s4-940 a 3       1차: 고른 후보만 듣고 모든 대사를 3번씩
+  python make_job.py lines ../requests/rojiyang.json s4-940 b 4 a:SLOT:TAKE …   2차: 1차에서 고른 것까지 본보기로 듣고 4번씩
+"""
+import json, re, sys
+
+
+def spoken(script): return re.sub(r'\s+', ' ', re.sub(r'\[[^\]]*\]|</?[a-z]+>', ' ', script)).strip()
+
+
+def say(path, text, seed, voice='none', seconds=14):
+    return f'say\t{path}\t' + json.dumps(dict(type='synthesize', id=path, text=text, voice=voice, seed=seed, max_seconds=seconds), ensure_ascii=False)
+
+
+def auditions(path, *only):
+    rows = []
+    for who in json.load(open(path)):
+        if only and who['slug'] not in only: continue
+        if not (who.get('situation') and who.get('tone')): raise SystemExit('상황·말투가 없음: ' + who['name'])
+        for take in (0, 1):
+            for n, script in enumerate(who['scripts'], 1):
+                seed = 900 + n * 10 + take; rows.append(say(f"out/{who['slug']}/s{n}-{seed}.wav", script, seed))
+    return rows
+
+
+def lines(path, choice, stage, takes, *refs):
+    spec = json.load(open(path)); slug = path.rsplit('/', 1)[-1][:-5]; safe = lambda slot: slot.replace(':', '_')
+    bare = [l['slot'] for l in spec['lines'] if not (l.get('situation') and l.get('tone') and l.get('script'))]
+    if bare: raise SystemExit('상황·말투·대본이 없는 대사: ' + ', '.join(bare))
+    script = {safe(l['slot']): l['script'] for l in spec['lines']}; first = spec['audition']['scripts'][int(choice[1:].split('-')[0]) - 1]
+    pairs = [(f'out/{slug}/{choice}.wav', spoken(first))]
+    for ref in refs: s, slot, take = ref.split(':'); pairs.append((f'out/{slug}/{choice}-{slot}-{s}{take}.wav', spoken(script[slot])))
+    voice = f'voices/{slug}-{choice}-{stage}.gguf'
+    rows = [f'voice\t{voice}\t' + '\t'.join(p + '\t' + t for p, t in pairs), f'use\tme\t{voice}']
+    for n, l in enumerate(spec['lines']):
+        for take in range(1, int(takes) + 1): rows.append(say(f"out/{slug}/{choice}-{safe(l['slot'])}-{stage}{take}.wav", l['script'], 1000 * take + n + (500 if stage == 'b' else 0), 'me', 10))
+    return rows
+
+
+if __name__ == '__main__': print('\n'.join({'auditions': auditions, 'lines': lines}[sys.argv[1]](*sys.argv[2:]) + ['end']))

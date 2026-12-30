@@ -1,0 +1,218 @@
+[
+ {
+  "slug": "macaron",
+  "name": "블랙마카롱",
+  "ownerKind": "CHAMPION",
+  "ownerId": "88d106cf-ee5a-4a22-ab0a-47b33589fcac",
+  "slot": "introLineOne",
+  "line": "내 가족을 건드렸으면, 살아서 돌아갈 생각따윈 하지마라.",
+  "situation": "패밀리를 건드린 놈 앞에 두목이 직접 나타남",
+  "tone": "소리치지 않는다. 낮게 깔고 천천히, 끝을 내리찍는다",
+  "scripts": [
+   "[big man in his forties, deep gravelly voice] [slow exhale of cigar smoke] 내 가족을 건드렸으면... [stepping closer, voice dropping to a growl] 살아서 돌아갈 생각 따윈, 하지 마라.",
+   "[cracking his knuckles, low and heavy] 내 가족을... 건드렸으면, [quiet fury through clenched teeth] 살아서 돌아갈 생각 따윈 하지 마라.",
+   "[deep husky chest voice, a mafia boss] [dry chuckle that dies out] 내 가족을 건드렸으면, [suddenly cold, each word like a hammer] 살아서, 돌아갈, 생각 따윈 하지 마라.",
+   "[시가 연기를 길게 내뿜으며, 아주 낮고 거친 목소리] 내 가족을 건드렸으면... [한 발 다가서며 으르렁거리듯] 살아서 돌아갈 생각 따윈 하지 마라.",
+   "[rough tired bass voice, leaning in close] [sighs heavily] 내 가족을 건드렸으면, [growling, barely holding back] 살아서 돌아갈 생각 따윈 하지 마라.",
+   "[throws his coat off, thunderous low voice] 내 가족을 건드렸으면! [breathes out through his nose, menacingly calm] 살아서 돌아갈 생각 따윈 하지 마라."
+  ]
+ },
+ {
+  "slug": "natomato",
+  "name": "나토마토",
+  "ownerKind": "CHAMPION",
+  "ownerId": "07c65d00-5efb-435d-a4fa-172b9bfcfd20",
+  "slot": "introLineOne",
+  "line": "두려워하지마! 내가 여기 있으니까!",
+  "situation": "겁먹은 사람들 앞을 막아서며 등장",
+  "tone": "앞은 힘차게 외치고, 뒤는 등을 토닥이듯 따뜻하고 든든하게",
+  "scripts": [
+   "[warm heroic man in his early thirties] [lands heavily, catches his breath] 두려워하지 마! [turning back with a bright smile, reassuring] 내가 여기 있으니까!",
+   "[running in, shouting over the noise] 두려워하지 마!! [softly, hand on a child's shoulder] 내가... 여기 있으니까!",
+   "[bold and bright, full chest voice] 두려워하지 마! [laughs warmly] 내가 여기 있으니까!",
+   "[앞을 막아서며 힘차게] 두려워하지 마! [숨을 고르고 씩 웃으며 든든하게] 내가 여기 있으니까!",
+   "[kind steady man, blocking a blow with a grunt] 읏...! 두려워하지 마! [straining but smiling] 내가 여기 있으니까!",
+   "[deep breath, voice ringing with conviction] 두려워하지 마! [gentle, sure of himself] 내가 여기 있으니까."
+  ]
+ },
+ {
+  "slug": "calavera",
+  "name": "라 칼라베라",
+  "ownerKind": "CHAMPION",
+  "ownerId": "5e4a5a52-ef2c-4e1a-9b76-a4edc9f79e2c",
+  "slot": "introLineOne",
+  "line": "하하, 잘 왔어. 술 한잔할지 총 한발 받을지 골라.",
+  "situation": "술집에 들어온 손님을 해골 여총잡이가 맞이함",
+  "tone": "느긋하고 능글맞게, 말끝을 늘이고, \"총 한 발\"에서 장난처럼 서늘해진다",
+  "scripts": [
+   "[raspy dry-voiced woman gunslinger, thirties] [slow wheezing laugh] 하하... 잘 왔어. [sliding a glass across the bar, drawling] 술 한잔할지... [clicks the revolver, amused] 총 한 발 받을지, 골라.",
+   "[woman with a scratchy smoky low voice] [chuckles darkly] 하하, 잘 왔어어. [lazy and teasing] 술 한잔할지, [whispering coldly] 총 한 발 받을지... [grinning] 골라.",
+   "[dusty hoarse female voice, half dead, playful] [creaky laugh] 하하하, 잘 왔어. [leaning back in her chair] 술 한잔할지 총 한 발 받을지, [sing-song] 골라아.",
+   "[삼십대 여자, 쇳소리 섞인 마른 저음] [낄낄 웃으며] 하하, 잘 왔어. [술잔을 밀어 주며 느릿느릿] 술 한잔할지... [총을 돌리며 능글맞게] 총 한 발 받을지 골라.",
+   "[husky western outlaw woman, slow drawl] [exhales, rasping laugh] 하하... 잘 왔어. 술 한잔할지, [pause, cocking a gun] 총 한 발 받을지 골라.",
+   "[cackling woman, gravel in her throat] 하하하! 잘 왔어! [suddenly low and creepy] 술 한잔할지 총 한 발 받을지... [snickers] 골라."
+  ]
+ },
+ {
+  "slug": "jaeger",
+  "name": "예거",
+  "ownerKind": "CHAMPION",
+  "ownerId": "3cbb09c4-f8ac-4668-9378-5c01bfa9474b",
+  "slot": "introLineOne",
+  "line": "작전을 시작하겠다.",
+  "situation": "방독면을 쓴 부대장이 무전으로 개시를 알림",
+  "tone": "짧고 끊어지게, 감정 없이 단단하게. 숨이 마스크에 먹힌다",
+  "scripts": [
+   "[breathing through a gas mask] [low, clipped military voice] 작전을... 시작하겠다.",
+   "[young male officer, hard low voice, muffled by a mask] [radio click, steady breath] 작전을 시작하겠다.",
+   "[loads a rifle, exhales slowly inside a mask] 작전을 시작하겠다. [quiet, absolute authority]",
+   "[방독면 속에서 숨을 한 번 내쉬고, 낮고 짧게 끊어서] 작전을 시작하겠다.",
+   "[cold soldier, speaking into a radio, under his breath] ...작전을 시작하겠다.",
+   "[checks his watch, muffled inhale] [firm command, no emotion] 작전을, 시작하겠다."
+  ]
+ },
+ {
+  "slug": "pandora",
+  "name": "판도라",
+  "ownerKind": "CHAMPION",
+  "ownerId": "bcffab96-f61f-497e-b60b-de5a869837d3",
+  "slot": "introLineOne",
+  "line": "..........가까이 오지마.",
+  "situation": "자기가 남을 다치게 할까 봐 뒷걸음질",
+  "tone": "위협이 아니라 부탁이다. 작고 떨리게, 끝이 숨으로 흩어진다",
+  "scripts": [
+   "[shy young woman, slightly husky soft voice] [backs away, shaky breath] ...가까이... [barely audible, pleading] 오지 마.",
+   "[hugging herself, trembling] [quiet gasp] 가, 가까이... [voice cracking a little] 오지 마...",
+   "[young woman, looking at the floor, timid] ...가까이 오지 마. [swallows, breath trembling]",
+   "[뒷걸음질 치며 떨리는 숨] ...가까이... [겁먹은 듯 작게, 부탁하듯] 오지 마.",
+   "[startled small inhale] 아... [soft husky voice, holding back tears] 가까이 오지 마...",
+   "[clenching her fists, forcing herself to speak up] 가까이... [voice rising then fading] 오지 마!"
+  ]
+ },
+ {
+  "slug": "pandora-rage",
+  "name": "판도라(폭주)",
+  "ownerKind": "CHAMPION",
+  "ownerId": "57d906c3-80ab-4ed9-8f0d-cbf049d51df6",
+  "slot": "SWAP_IN",
+  "line": "하하하하하하하하하 피의 축제를 벌여주마!",
+  "situation": "억눌린 힘이 터져 미쳐 날뛰며 난입",
+  "tone": "웃음이 점점 찢어지다가 그대로 포효로 이어진다",
+  "scripts": [
+   "[young woman, unhinged cackling that keeps rising] 하하하하하하! [voice tearing into a roar] 피의 축제를... 벌여주마아!!",
+   "[low giggle turning into maniacal laughter] 흐흐... 하하하하하하! [screaming with joy] 피의 축제를 벌여주마!!",
+   "[rough feral young woman, panting] 하하하! 하하하하하! [snarling, savage grin] 피의 축제를! [screams] 벌여주마!",
+   "[미친 듯이 웃다가 목소리가 찢어지며] 하하하하하하하! [포효하듯] 피의 축제를 벌여주마아아!",
+   "[breathless hysterical laughter, gasping for air] 하하하하... 하아... [whispering in delight] 피의 축제를... [explodes] 벌여주마!!",
+   "[kicks the door down, wild laughter] 하하하하하하! [growling through her teeth] 피의 축제를 벌여주마!"
+  ]
+ },
+ {
+  "slug": "crusaders",
+  "name": "크루세이더즈",
+  "ownerKind": "CHAMPION",
+  "ownerId": "c52da37b-5e7a-4223-bcf3-73824c677534",
+  "slot": "introLineOne",
+  "line": "다들 준비됐지? 그럼 출발하자!",
+  "situation": "모험을 떠나기 직전, 동료들을 돌아보며",
+  "tone": "들떠서 못 참겠다는 듯 묻고, 신나게 내지른다",
+  "scripts": [
+   "[bright energetic young man, eighteen] [turning around, excited breath] 다들 준비됐지? [fist in the air, shouting happily] 그럼 출발하자!!",
+   "[jogging in place, can't wait] 다들, 준비됐지?! [laughs] 그럼... [bursting out] 출발하자!",
+   "[clear youthful voice, grinning] 자, 다들 준비됐지? [big inhale, yelling to the sky] 그럼 출발하자아!",
+   "[동료들을 돌아보며 들뜬 목소리로] 다들 준비됐지? [주먹을 치켜들고 힘차게] 그럼 출발하자!",
+   "[shounen hero, slightly out of breath from running] 헤헤... 다들 준비됐지? [determined, full of spirit] 그럼 출발하자!",
+   "[stretching, playful] 읏차! 다들 준비됐지? [cheerful shout] 그럼 출발하자!"
+  ]
+ },
+ {
+  "slug": "yeoul",
+  "name": "여울",
+  "ownerKind": "CHAMPION",
+  "ownerId": "11ac192a-d48d-4119-a63d-f9102793fb9a",
+  "slot": "introLineOne",
+  "line": "역시 돈이 최고지.",
+  "situation": "돈다발을 부채처럼 펼치며 등장",
+  "tone": "코웃음 치고 아주 만족스럽게, \"최고\"를 살짝 끌어 올린다",
+  "scripts": [
+   "[haughty young woman CEO] [flicks her hair, smug little laugh] 후훗, 역시... [savoring every word] 돈이 최고지.",
+   "[fanning herself with banknotes, delighted sigh] 하아... [teasing, sing-song] 역시 돈이 최고지이.",
+   "[young woman, crisp bright voice, bragging] [snaps her fingers] 역시! [smirking] 돈이 최고지.",
+   "[돈다발을 부채질하며 도도하게 코웃음] 흥, 역시 [만족스럽게 말끝을 올리며] 돈이 최고지?",
+   "[sips champagne, giggles] 역시 돈이... [leaning in as if sharing a secret] 최고지.",
+   "[proud, looking down her nose] [amused scoff] 역시 돈이 최고지! [light laugh]"
+  ]
+ },
+ {
+  "slug": "purplane",
+  "name": "퍼플레인",
+  "ownerKind": "CHAMPION",
+  "ownerId": "0db142af-750e-4929-a464-5daf1bc75452",
+  "slot": "introLineTwo",
+  "line": "아아… 또 하나의 영혼이 스스로 제단을 찾아왔군요.",
+  "situation": "제단 앞에 선 상대를 교주가 두 팔 벌려 맞이함",
+  "tone": "황홀한 한숨으로 시작해 설교하듯 천천히, \"스스로\"를 힘주어 말한다",
+  "scripts": [
+   "[deep resonant man in his forties, a preacher] [long ecstatic sigh] 아아... [slowly, reverent] 또 하나의 영혼이... [voice swelling with joy] 스스로 제단을 찾아왔군요.",
+   "[arms spread wide, velvet bass voice] 아아아... [whispering, moved almost to tears] 또 하나의 영혼이, [smiling chillingly] 스스로, 제단을 찾아왔군요.",
+   "[cult leader, soft and hypnotic, low] [inhales deeply] 아아... 또 하나의 영혼이 [rising fervor] 스스로 제단을 찾아왔군요! [quiet laugh]",
+   "[두 팔을 벌리며 황홀하게, 깊고 울리는 저음] 아아... [설교하듯 천천히] 또 하나의 영혼이 [힘주어] 스스로 제단을 찾아왔군요.",
+   "[deep cathedral voice, tender] [slow footsteps, sigh] 아아... 또 하나의 영혼이 스스로... [trembling with delight] 제단을 찾아왔군요.",
+   "[low murmured prayer turning to the guest] 아아... [gentle, fatherly, unsettling] 또 하나의 영혼이 스스로 제단을 찾아왔군요."
+  ]
+ },
+ {
+  "slug": "belmort",
+  "name": "마왕 벨모르트",
+  "ownerKind": "CHAMPION",
+  "ownerId": "f7b087d8-3148-43d5-a634-a81d15c81721",
+  "slot": "introLineOne",
+  "line": "솔직히 말씀드리죠. 전 이제 이 세계에 기대하는 게 없습니다.",
+  "situation": "옥좌에서 상대를 내려다보며 지루해함",
+  "tone": "우아하고 나른하게. 한숨을 섞고 끝은 차갑게 떨어뜨린다",
+  "scripts": [
+   "[elegant aristocratic man, deep refined voice] [bored sigh, resting his chin on his hand] 솔직히... 말씀드리죠. [coldly amused] 전 이제 이 세계에, [flat, final] 기대하는 게 없습니다.",
+   "[swirling a glass of wine, languid low voice] 솔직히 말씀드리죠. [soft scornful laugh] 전 이제... 이 세계에 기대하는 게 없습니다.",
+   "[demon king, silky and tired] [exhales through his nose] 솔직히 말씀드리죠. [leaning forward, venom under the courtesy] 전, 이제, 이 세계에 기대하는 게 없습니다.",
+   "[옥좌에 기대 나른하게 한숨을 쉬며, 깊고 우아한 목소리] 솔직히 말씀드리죠. [비웃듯 차갑게] 전 이제 이 세계에 기대하는 게... 없습니다.",
+   "[noble gentleman, velvety baritone, melancholic] 솔직히 말씀드리죠... [closing a book, weary] 전 이제 이 세계에 기대하는 게 없습니다. [quiet dry chuckle]",
+   "[rising slowly from the throne, robe rustling] [grave and beautiful low voice] 솔직히 말씀드리죠. [disgust slipping through] 전 이제 이 세계에 기대하는 게 없습니다."
+  ]
+ },
+ {
+  "slug": "pstar7",
+  "name": "피 스타 세븐",
+  "ownerKind": "CHAMPION",
+  "ownerId": "0e9d8ab0-9af7-4db3-a03e-ff6ee3d5789f",
+  "slot": "WELL_PLAYED",
+  "line": "그래, 그렇게 움직이는 거야!",
+  "situation": "상대의 멋진 움직임에 흥이 오른 무대 위 팝스타",
+  "tone": "수줍게 시작해 박자를 타다가 짧게 톡 튀어 오른다",
+  "scripts": [
+   "[soft airy male voice, light tenor] [snapping fingers to a beat] 그래... [getting into the groove, bouncy] 그렇게 움직이는 거야! [sharp playful whoop]",
+   "[breathy shy giggle] 그래, [spins on his heel, suddenly electric] 그렇게! 움직이는 거야!",
+   "[gentle high male voice, whispering] 그래... 그렇게... [bursting with rhythm] 움직이는 거야!",
+   "[손가락을 튕기며 숨 섞인 가벼운 목소리로] 그래, [박자를 타며 신나게] 그렇게 움직이는 거야! 후!",
+   "[pop star on stage, out of breath from dancing] 하아... 그래! [delighted laugh] 그렇게 움직이는 거야!",
+   "[light feathery tenor, teasing] 음... 그래, [rhythmic, clipped] 그렇게, 움직이는, 거야!"
+  ]
+ },
+ {
+  "slug": "edelweiss",
+  "name": "에델바이스",
+  "ownerKind": "CHAMPION",
+  "ownerId": "b978632b-8845-45a1-8c36-860c15d7c9e3",
+  "slot": "introLineOne",
+  "line": "도망칠 거면 지금부터 뛰어.",
+  "situation": "사냥감을 앞에 두고 무기를 어깨에 걸침",
+  "tone": "능글맞게 웃으며 여유롭게, \"뛰어\"에서 짐승처럼 낮아진다",
+  "scripts": [
+   "[tough woman mercenary in her mid thirties, husky low voice] [slings her weapon over her shoulder, smirks] 도망칠 거면... [leaning in, predatory] 지금부터 뛰어.",
+   "[hearty rough laugh] 하하! 도망칠 거면, [suddenly low and dangerous] 지금부터 뛰어.",
+   "[cracking her neck, relaxed raspy female voice] 도망칠 거면 지금부터... [growling grin] 뛰어.",
+   "[씩 웃으며 무기를 어깨에 걸치고, 허스키한 여자 저음] 도망칠 거면 [한 발 내디디며 낮게] 지금부터 뛰어.",
+   "[sniffs the air, chuckles] 도망칠 거면 지금부터 뛰어. [excited hunting breath]",
+   "[bold confident woman, spits on the ground] 도망칠 거면! [counting down, amused] 지금부터 뛰어."
+  ]
+ }
+]
