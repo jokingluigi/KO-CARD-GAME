@@ -39,7 +39,8 @@
    "tone": "자애롭게, 속은 서늘하게",
    "script": "[떠는 신도를 달래듯 자애롭게, 속은 서늘하게] 두려워하지 마십시오. 고통은 그대를 해치러 온 것이 아닙니다.",
    "alts": [
-    "[fatherly and gentle, something wrong underneath] 두려워하지 마십시오. 고통은 그대를 <emphasis>해치러</emphasis> 온 것이 아닙니다."
+    "[fatherly and gentle, something wrong underneath] 두려워하지 마십시오. 고통은 그대를 <emphasis>해치러</emphasis> 온 것이 아닙니다.",
+    "[이마에 손을 얹어 주며 낮고 따뜻하게] 두려워하지 마십시오. 고통은 그대를 해치러 온 것이 아닙니다."
    ]
   },
   {
@@ -49,7 +50,8 @@
    "tone": "두 팔 벌려 황홀하게",
    "script": "[두 팔을 벌리며 황홀하게] 아아, 또 하나의 영혼이 스스로 제단을 찾아왔군요.",
    "alts": [
-    "[rapturous, savoring it] 아아, 또 하나의 영혼이 <emphasis>스스로</emphasis> 제단을 찾아왔군요."
+    "[rapturous, savoring it] 아아, 또 하나의 영혼이 <emphasis>스스로</emphasis> 제단을 찾아왔군요.",
+    "[제물을 천천히 훑어보며 군침 삼키듯] 아아, 또 하나의 영혼이 스스로 제단을 찾아왔군요."
    ]
   },
   {
@@ -59,7 +61,8 @@
    "tone": "축복하듯 엄숙하게",
    "script": "[축복을 내리듯 엄숙하게] 고통의 인도를 받으십시오.",
    "alts": [
-    "[solemn blessing, voice swelling] <emphasis>고통</emphasis>의 인도를 받으십시오."
+    "[solemn blessing, voice swelling] <emphasis>고통</emphasis>의 인도를 받으십시오.",
+    "[지팡이를 내리꽂으며 위엄 있게] 고통의 인도를 받으십시오!"
    ]
   },
   {
@@ -69,7 +72,8 @@
    "tone": "기쁨을 감추지 못한다",
    "script": "[기쁨을 감추지 못하고 설교하듯] 당신에게 고통의 위대함을 알려 드리지요.",
    "alts": [
-    "[eager preacher, barely containing his joy] 당신에게 고통의 <emphasis>위대함</emphasis>을 알려 드리지요."
+    "[eager preacher, barely containing his joy] 당신에게 고통의 <emphasis>위대함</emphasis>을 알려 드리지요.",
+    "[소매를 걷으며 기다렸다는 듯 즐겁게] 당신에게 고통의 위대함을 알려 드리지요."
    ]
   },
   {
@@ -79,7 +83,8 @@
    "tone": "부드럽게, 끝에 웃음을 머금는다",
    "script": "[기도하듯 부드럽게, 끝은 웃음을 머금고] 평안이 함께하기를. 비록 잠시뿐일지라도.",
    "alts": [
-    "[soft prayer turning sinister] 평안이 함께하기를, 비록 <slow>잠시뿐일지라도</slow>."
+    "[soft prayer turning sinister] 평안이 함께하기를, 비록 <slow>잠시뿐일지라도</slow>.",
+    "[두 손을 모으고 인자하게, 웃음기를 숨기며] 평안이 함께하기를. 비록 잠시뿐일지라도."
    ]
   },
   {
@@ -89,7 +94,8 @@
    "tone": "감격하다가 의아해한다",
    "script": "[감격한 듯하다가 의아해하며] 이 은혜 잊지 않겠습니다. 고통 없는 감사라니, 참으로 드문 일이군요.",
    "alts": [
-    "[moved, then curiously amused] 이 은혜, 잊지 않겠습니다. 고통 없는 감사라니 참으로 드문 일이군요."
+    "[moved, then curiously amused] 이 은혜, 잊지 않겠습니다. 고통 없는 감사라니 참으로 드문 일이군요.",
+    "[가슴에 손을 얹고 잠깐 진짜로 놀라] 이 은혜 잊지 않겠습니다. 고통 없는 감사라니, 참으로 드문 일이군요."
    ]
   },
   {
@@ -99,7 +105,8 @@
    "tone": "흥미롭다는 듯",
    "script": "[흥미롭다는 듯 내려다보며] 흠, 아직 구원받을 가치가 있겠습니다.",
    "alts": [
-    "[intrigued, condescending] 흠, 아직 구원받을 <emphasis>가치</emphasis>가 있겠습니다."
+    "[intrigued, condescending] 흠, 아직 구원받을 <emphasis>가치</emphasis>가 있겠습니다.",
+    "[턱을 쓰다듬으며 입맛을 다시듯] 흠, 아직 구원받을 가치가 있겠습니다."
    ]
   },
   {
@@ -109,7 +116,8 @@
    "tone": "안타까운 척 나긋하게",
    "script": "[안타까워하는 척 나긋하게] 미안합니다. 아직 그대가 견딜 준비가 되지 않았군요.",
    "alts": [
-    "[false pity, tender] 미안합니다, 아직 그대가 견딜 준비가 되지 않았군요."
+    "[false pity, tender] 미안합니다, 아직 그대가 견딜 준비가 되지 않았군요.",
+    "[쓰러진 이의 눈을 감겨 주며 조용히] 미안합니다. 아직 그대가 견딜 준비가 되지 않았군요."
    ]
   },
   {
@@ -119,7 +127,8 @@
    "tone": "실망을 누르며 낮게",
    "script": "[실망을 누르며 낮게] 흠, 고통조차 그대를 깨우지 못했다니.",
    "alts": [
-    "[disappointed, a crack of anger] 흠, <emphasis>고통조차</emphasis> 그대를 깨우지 못했다니."
+    "[disappointed, a crack of anger] 흠, <emphasis>고통조차</emphasis> 그대를 깨우지 못했다니.",
+    "[믿기지 않는다는 듯 고개를 갸웃하며] 흠, 고통조차 그대를 깨우지 못했다니."
    ]
   },
   {
@@ -129,7 +138,8 @@
    "tone": "다정해서 소름 끼치게",
    "script": "[귓가에 속삭이듯 다정하게, 소름 끼치게] 비명을 참지 마십시오. 그것 또한 기도의 한 형태입니다.",
    "alts": [
-    "[intimate and tender, terrifying] 비명을 참지 마십시오, 그것 또한 <emphasis>기도</emphasis>의 한 형태입니다."
+    "[intimate and tender, terrifying] 비명을 참지 마십시오, 그것 또한 <emphasis>기도</emphasis>의 한 형태입니다.",
+    "[목을 살며시 쥐고 자장가처럼 나직하게] 비명을 참지 마십시오. 그것 또한 기도의 한 형태입니다."
    ]
   },
   {
@@ -139,7 +149,8 @@
    "tone": "만족스러운 한숨",
    "script": "[만족스러운 한숨을 쉬며] 아아, 이제야 조용해졌군요. 깨달음이 찾아온 모양입니다.",
    "alts": [
-    "[deeply satisfied, peaceful] 아아, 이제야 조용해졌군요, 깨달음이 찾아온 모양입니다."
+    "[deeply satisfied, peaceful] 아아, 이제야 조용해졌군요, 깨달음이 찾아온 모양입니다.",
+    "[눈을 감고 고요를 음미하며] 아아, 이제야 조용해졌군요. 깨달음이 찾아온 모양입니다."
    ]
   },
   {
@@ -149,7 +160,8 @@
    "tone": "황홀하게 웃는다",
    "script": "[다친 채로 황홀하게 웃으며] 후후, 좋습니다. 아픔은 언제나 배울 것이 많지요.",
    "alts": [
-    "[wounded, blissful] 후후후, 좋습니다. 아픔은 언제나 배울 것이 많지요."
+    "[wounded, blissful] 후후후, 좋습니다. 아픔은 언제나 배울 것이 많지요.",
+    "[피를 닦으며 작고 지친 목소리로 황홀하게] 후후, 좋습니다. 아픔은 언제나 배울 것이 많지요."
    ]
   },
   {
@@ -159,7 +171,8 @@
    "tone": "벅차올라 열광적으로",
    "script": "[벅차올라 목소리를 높이며 열광적으로] 드디어, 때가 왔습니다!",
    "alts": [
-    "[fanatical ecstasy, voice rising] 드디어 때가, 왔습니다!"
+    "[fanatical ecstasy, voice rising] 드디어 때가, 왔습니다!",
+    "[하늘을 우러러 두 팔을 벌리고 목이 메어] 드디어, 때가 왔습니다!"
    ]
   }
  ],

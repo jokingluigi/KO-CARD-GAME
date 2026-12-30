@@ -35,7 +35,8 @@
    "tone": "코웃음 치며 뽐낸다",
    "script": "[코웃음 치며 뽐내듯] 역시 돈이 최고지.",
    "alts": [
-    "[smug, looking down her nose] 역시 <emphasis>돈</emphasis>이 최고지!"
+    "[smug, looking down her nose] 역시 <emphasis>돈</emphasis>이 최고지!",
+    "[카드를 휙 던지며 콧노래하듯 기분 좋게] 역시 돈이 최고지!"
    ]
   },
   {
@@ -45,7 +46,8 @@
    "tone": "당연하다는 듯 가볍게",
    "script": "[당연하다는 듯 머리를 넘기며] 돈으로 해결할 수 없는 건 없어.",
    "alts": [
-    "[breezy, completely certain] 돈으로 해결할 수 <emphasis>없는</emphasis> 건 없어."
+    "[breezy, completely certain] 돈으로 해결할 수 <emphasis>없는</emphasis> 건 없어.",
+    "[상대를 위아래로 훑어보며 피식] 돈으로 해결할 수 없는 건 없어."
    ]
   },
   {
@@ -55,7 +57,8 @@
    "tone": "신나서 톡 튀게",
    "script": "[신나서 손가락을 딱 튕기며] 투자할 시간이야!",
    "alts": [
-    "[excited, playful] 투자할 시간이야!"
+    "[excited, playful] 투자할 시간이야!",
+    "[책상을 탁 치고 벌떡 일어나며] 투자할 시간이야!"
    ]
   },
   {
@@ -65,7 +68,8 @@
    "tone": "귀찮은 척하지만 은근히 신났다",
    "script": "[시계를 보며 귀찮은 척, 은근히 신나서] 하, 너희랑 싸울 시간 정도는 뭐.",
    "alts": [
-    "[pretending to be bothered, secretly enjoying it] 하아, 너희랑 싸울 시간 정도는 뭐."
+    "[pretending to be bothered, secretly enjoying it] 하아, 너희랑 싸울 시간 정도는 뭐.",
+    "[선글라스를 내리며 심드렁하게] 하, 너희랑 싸울 시간 정도는 뭐."
    ]
   },
   {
@@ -75,7 +79,8 @@
    "tone": "여유롭게 웃으며",
    "script": "[여유롭게 웃으며] 반가워, 너무 긴장하진 말고.",
    "alts": [
-    "[teasing, relaxed] 반가워. 너무 긴장하진 말고."
+    "[teasing, relaxed] 반가워. 너무 긴장하진 말고.",
+    "[다리를 꼬고 앉아 손끝으로 까딱하며] 반가워. 너무 긴장하진 말고."
    ]
   },
   {
@@ -85,7 +90,8 @@
    "tone": "도도하게 선심, 끝은 살짝 쑥스럽게",
    "script": "[도도하게 선심 쓰듯, 끝은 살짝 쑥스러워] 좋아, 원하는 게 있으면 말해. 내가 가능한 선에서.",
    "alts": [
-    "[generous but proud, a little shy at the end] 좋아! 원하는 게 있으면 말해, 내가 가능한 선에서."
+    "[generous but proud, a little shy at the end] 좋아! 원하는 게 있으면 말해, 내가 가능한 선에서.",
+    "[고개를 홱 돌리며 고마운 걸 들키기 싫어서] 좋아, 원하는 게 있으면 말해. 내가 가능한 선에서."
    ]
   },
   {
@@ -95,7 +101,8 @@
    "tone": "턱을 치켜들고 장난스럽게",
    "script": "[턱을 치켜들고 장난스럽게] 칭찬해 줄게, 영광인 줄 알아.",
    "alts": [
-    "[haughty and playful] 칭찬해 줄게. <emphasis>영광</emphasis>인 줄 알아."
+    "[haughty and playful] 칭찬해 줄게. <emphasis>영광</emphasis>인 줄 알아.",
+    "[느릿느릿 박수를 치며 얄밉게] 칭찬해 줄게. 영광인 줄 알아!"
    ]
   },
   {
@@ -105,7 +112,8 @@
    "tone": "머쓱해서 작게",
    "script": "[머쓱해서 시선을 피하며 작게] 미안, 내가 좀 심했네.",
    "alts": [
-    "[embarrassed, softer than usual] 미안. 내가 좀 심했네."
+    "[embarrassed, softer than usual] 미안. 내가 좀 심했네.",
+    "[헛기침하고 작은 목소리로 빠르게] 미안. 내가 좀 심했네."
    ]
   },
   {
@@ -115,7 +123,8 @@
    "tone": "짜증 섞인 한숨",
    "script": "[짜증 섞인 한숨을 쉬며] 하, 돈으로 해결 안 되는 문제는 정말 싫어.",
    "alts": [
-    "[annoyed, whining a little] 하아, 돈으로 해결 안 되는 문제는 <emphasis>정말</emphasis> 싫어."
+    "[annoyed, whining a little] 하아, 돈으로 해결 안 되는 문제는 <emphasis>정말</emphasis> 싫어.",
+    "[머리를 쓸어 올리며 진짜로 짜증 나서] 하, 돈으로 해결 안 되는 문제는 정말 싫어!"
    ]
   },
   {
@@ -125,7 +134,8 @@
    "tone": "웃음기를 빼고 차분하게",
    "script": "[웃음기를 싹 빼고 차분하게] 내 사람 건드리는 건 별로 안 좋아하거든.",
    "alts": [
-    "[suddenly serious, quiet warning] <emphasis>내 사람</emphasis> 건드리는 건 별로 안 좋아하거든."
+    "[suddenly serious, quiet warning] <emphasis>내 사람</emphasis> 건드리는 건 별로 안 좋아하거든.",
+    "[한 걸음 다가서며 웃으면서 차갑게] 내 사람 건드리는 건 별로 안 좋아하거든."
    ]
   },
   {
@@ -135,7 +145,8 @@
    "tone": "의기양양",
    "script": "[의기양양하게] 돈이 전부는 아니지, 실력도 있어야 하니까.",
    "alts": [
-    "[triumphant, showing off] 돈이 전부는 아니지. <emphasis>실력</emphasis>도 있어야 하니까."
+    "[triumphant, showing off] 돈이 전부는 아니지. <emphasis>실력</emphasis>도 있어야 하니까.",
+    "[손톱을 보며 당연하다는 듯 느긋하게] 돈이 전부는 아니지. 실력도 있어야 하니까."
    ]
   },
   {
@@ -145,7 +156,8 @@
    "tone": "분한 걸 감추고 쿨한 척",
    "script": "[분하지만 쿨한 척 한숨 쉬며] 하, 이건 비싼 수업료라고 생각하지 뭐.",
    "alts": [
-    "[hiding her frustration, shrugging it off] 하아, 이건 비싼 수업료라고 생각하지 뭐."
+    "[hiding her frustration, shrugging it off] 하아, 이건 비싼 수업료라고 생각하지 뭐.",
+    "[구겨진 옷을 털며 작고 분한 목소리로] 하, 이건 비싼 수업료라고 생각하지 뭐."
    ]
   },
   {
@@ -155,7 +167,8 @@
    "tone": "손뼉 치며 신나게",
    "script": "[손뼉을 치며 신나서] 좋아! 김 비서를 불러야겠어!",
    "alts": [
-    "[thrilled, big idea] 좋아! 김 비서를 불러야겠어!"
+    "[thrilled, big idea] 좋아! 김 비서를 불러야겠어!",
+    "[전화기를 꺼내 들며 짜릿하게 웃고] 좋아! 김 비서를 불러야겠어!"
    ]
   }
  ],

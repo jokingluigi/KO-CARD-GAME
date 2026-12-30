@@ -35,7 +35,8 @@
    "tone": "분노를 누른 저음. 한 호흡으로 이어 말하고 끝을 내리찍는다",
    "script": "[분노를 꾹 누른 낮은 목소리로, 코앞까지 다가서며] 내 가족을 건드렸으면, 살아서 돌아갈 생각 따윈 하지 마라.",
    "alts": [
-    "[growling through clenched teeth, face to face] 내 가족을 건드렸으면 <slow>살아서</slow> 돌아갈 생각 따윈 하지 마라."
+    "[growling through clenched teeth, face to face] 내 가족을 건드렸으면 <slow>살아서</slow> 돌아갈 생각 따윈 하지 마라.",
+    "[주먹을 우두둑 꺾으며 느긋하게 걸어와, 여유로운 위협] 내 가족을 건드렸으면, 살아서 돌아갈 생각 따윈 하지 마라."
    ]
   },
   {
@@ -45,7 +46,8 @@
    "tone": "담담해서 더 무섭다. 어깨를 으쓱하듯",
    "script": "[느긋하게 어깨를 으쓱하며, 담담해서 더 무섭게] 겁줄 생각은 없다. 앞으로 벌어질 일을 얘기하는 거뿐이니까.",
    "alts": [
-    "[dry and calm, almost bored, a quiet threat underneath] 겁줄 생각은 없다, 앞으로 벌어질 일을 <emphasis>얘기하는</emphasis> 거뿐이니까."
+    "[dry and calm, almost bored, a quiet threat underneath] 겁줄 생각은 없다, 앞으로 벌어질 일을 <emphasis>얘기하는</emphasis> 거뿐이니까.",
+    "[의자에 털썩 앉으며 귀찮다는 듯 낮게] 겁줄 생각은 없다. 앞으로 벌어질 일을 얘기하는 거뿐이니까."
    ]
   },
   {
@@ -55,7 +57,8 @@
    "tone": "피식 웃고 굵게",
    "script": "[손목을 풀며 피식 웃고, 낮고 굵게] 버릇을 좀 고쳐 주지.",
    "alts": [
-    "[cracking his knuckles, low amused growl] 버릇을 좀 고쳐 주지."
+    "[cracking his knuckles, low amused growl] 버릇을 좀 고쳐 주지.",
+    "[주먹을 크게 휘두르며 힘을 실어] 버릇을 좀 고쳐 주지!"
    ]
   },
   {
@@ -65,7 +68,8 @@
    "tone": "툭 던지고 눈을 부라린다",
    "script": "[짧게 툭 던지듯 묻고, 눈을 부라리며] 너냐? 내 패밀리를 건드린 게?",
    "alts": [
-    "[storming in, sharp and low] 너냐? <emphasis>내</emphasis> 패밀리를 건드린 게?"
+    "[storming in, sharp and low] 너냐? <emphasis>내</emphasis> 패밀리를 건드린 게?",
+    "[문을 걷어차고 들어오며 버럭] 너냐? 내 패밀리를 건드린 게!"
    ]
   },
   {
@@ -75,7 +79,8 @@
    "tone": "호탕하고 걸걸하게, 살짝 경고를 섞어",
    "script": "[호탕하게 두 팔을 벌리며, 걸걸하게] 내 구역에 온 걸 환영한다.",
    "alts": [
-    "[gruff and warm, a hint of warning] <emphasis>내</emphasis> 구역에 온 걸 환영한다."
+    "[gruff and warm, a hint of warning] <emphasis>내</emphasis> 구역에 온 걸 환영한다.",
+    "[껄껄 웃으며 어깨에 팔을 두르고] 내 구역에 온 걸 환영한다."
    ]
   },
   {
@@ -85,7 +90,8 @@
    "tone": "화통하고 진심",
    "script": "[등을 탁 치며 화통하게] 고맙다! 사내가 받은 은혜를 잊으면 끝장이야.",
    "alts": [
-    "[hearty and loud, slapping a friend on the back] 고맙다! 사내가 받은 은혜를 잊으면 끝장이야."
+    "[hearty and loud, slapping a friend on the back] 고맙다! 사내가 받은 은혜를 잊으면 끝장이야.",
+    "[코끝이 찡한 걸 감추려고 더 크게] 고맙다! 사내가 받은 은혜를 잊으면 끝장이야!"
    ]
   },
   {
@@ -95,7 +101,8 @@
    "tone": "턱을 문지르며 흡족하게",
    "script": "[맞은 턱을 문지르며 흡족하게 웃음을 머금고] 좋은 주먹이군, 맘에 들어.",
    "alts": [
-    "[rubbing his jaw, impressed, chuckling under his breath] 좋은 주먹이군. 맘에 들어."
+    "[rubbing his jaw, impressed, chuckling under his breath] 좋은 주먹이군. 맘에 들어.",
+    "[휘청이다 피식 웃으며, 진짜로 놀라서] 좋은 주먹이군. 맘에 들어."
    ]
   },
   {
@@ -105,7 +112,8 @@
    "tone": "무뚝뚝하지만 진심",
    "script": "[무뚝뚝하게, 그러나 진심으로] 내 실수다. 변명 따윈 하지 않지.",
    "alts": [
-    "[blunt and sincere, a little awkward] 내 실수다, 변명 따윈 하지 않지."
+    "[blunt and sincere, a little awkward] 내 실수다, 변명 따윈 하지 않지.",
+    "[뒷머리를 긁적이며 낮게 툭] 내 실수다. 변명 따윈 하지 않지."
    ]
   },
   {
@@ -115,7 +123,8 @@
    "tone": "혀를 차며 투덜",
    "script": "[혀를 차며 투덜거리듯] 젠장, 낭만 없는 상황이 됐어.",
    "alts": [
-    "[grumbling to himself, annoyed] 젠장! 낭만 없는 상황이 됐어."
+    "[grumbling to himself, annoyed] 젠장! 낭만 없는 상황이 됐어.",
+    "[벽 뒤로 몸을 숨기며 숨차서] 젠장, 낭만 없는 상황이 됐어!"
    ]
   },
   {
@@ -125,7 +134,8 @@
    "tone": "화를 누르고 조용히",
    "script": "[목소리를 깔고 조용히, 화를 누르며] 내 사람한테 손댔지? 그럼 이제 나랑 얘기해야겠군.",
    "alts": [
-    "[dangerously quiet, leaning in] 내 사람한테 손댔지? 그럼 이제 <emphasis>나랑</emphasis> 얘기해야겠군."
+    "[dangerously quiet, leaning in] 내 사람한테 손댔지? 그럼 이제 <emphasis>나랑</emphasis> 얘기해야겠군.",
+    "[어깨를 꽉 움켜쥐며 웃는 목소리로] 내 사람한테 손댔지? 그럼 이제 나랑 얘기해야겠군."
    ]
   },
   {
@@ -135,7 +145,8 @@
    "tone": "손을 털며 누그러진 목소리",
    "script": "[손을 털며 한결 누그러진 목소리로] 좋아, 이제 돌아가자고. 기다리는 놈들이 있으니까.",
    "alts": [
-    "[exhaling, tired but warm] 좋아, 이제 돌아가자고. 기다리는 놈들이 있으니까."
+    "[exhaling, tired but warm] 좋아, 이제 돌아가자고. 기다리는 놈들이 있으니까.",
+    "[외투를 걸치며 피곤하지만 다정하게] 좋아, 이제 돌아가자고. 기다리는 놈들이 있으니까."
    ]
   },
   {
@@ -145,7 +156,8 @@
    "tone": "쓴웃음, 지친 숨",
    "script": "[지친 숨을 내쉬며 쓴웃음을 짓고] 하, 아직 주먹이 덜 익었나 보군.",
    "alts": [
-    "[winded, rueful half-laugh] 하아, 아직 주먹이 덜 익었나 보군."
+    "[winded, rueful half-laugh] 하아, 아직 주먹이 덜 익었나 보군.",
+    "[무릎을 꿇으며 작고 지친 목소리로] 하, 아직 주먹이 덜 익었나 보군."
    ]
   }
  ],

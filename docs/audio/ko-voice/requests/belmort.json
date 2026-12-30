@@ -35,7 +35,8 @@
    "tone": "나른하고 우아하게, 속은 환멸",
    "script": "[나른하고 우아하게, 환멸을 숨기지 않고] 솔직히 말씀드리죠. 전 이제 이 세계에 기대하는 게 없습니다.",
    "alts": [
-    "[elegant, weary, quietly bitter] 솔직히 말씀드리죠, 전 이제 이 세계에 <emphasis>기대하는</emphasis> 게 없습니다."
+    "[elegant, weary, quietly bitter] 솔직히 말씀드리죠, 전 이제 이 세계에 <emphasis>기대하는</emphasis> 게 없습니다.",
+    "[턱을 괴고 창밖을 보다가 권태롭게] 솔직히 말씀드리죠. 전 이제 이 세계에 기대하는 게 없습니다."
    ]
   },
   {
@@ -45,7 +46,8 @@
    "tone": "지긋지긋하다는 듯 조용히",
    "script": "[지긋지긋하다는 듯 조용히] 이제 그만 보고 싶습니다. 사람도 전쟁도 변명도 전부.",
    "alts": [
-    "[tired of everything, cold] 이제 그만 보고 싶습니다. 사람도, 전쟁도, 변명도, <emphasis>전부</emphasis>."
+    "[tired of everything, cold] 이제 그만 보고 싶습니다. 사람도, 전쟁도, 변명도, <emphasis>전부</emphasis>.",
+    "[책을 탁 덮으며 단호하고 차갑게] 이제 그만 보고 싶습니다. 사람도 전쟁도 변명도 전부."
    ]
   },
   {
@@ -55,7 +57,8 @@
    "tone": "눈길도 주지 않고 차갑게",
    "script": "[눈길도 주지 않고 차갑게] 거슬리는군요.",
    "alts": [
-    "[icy disdain] 거슬리는군요."
+    "[icy disdain] 거슬리는군요.",
+    "[손끝으로 먼지를 털어 내듯 가볍게] 거슬리는군요."
    ]
   },
   {
@@ -65,7 +68,8 @@
    "tone": "내키지 않는 듯",
    "script": "[내키지 않는 듯 옷깃을 여미며] 협력을 별로 좋아하진 않습니다만.",
    "alts": [
-    "[reluctant, impeccably polite] 협력을 별로 좋아하진 않습니다만."
+    "[reluctant, impeccably polite] 협력을 별로 좋아하진 않습니다만.",
+    "[한숨을 삼키고 옥좌에서 일어나며] 협력을 별로 좋아하진 않습니다만."
    ]
   },
   {
@@ -75,7 +79,8 @@
    "tone": "정중하고 끝에 비웃음",
    "script": "[정중하게 인사하고, 끝에 비웃음을 흘리며] 반갑습니다. 오래 볼 사이는 아닐 것 같지만요.",
    "alts": [
-    "[courteous with a mocking edge] 반갑습니다, <emphasis>오래</emphasis> 볼 사이는 아닐 것 같지만요."
+    "[courteous with a mocking edge] 반갑습니다, <emphasis>오래</emphasis> 볼 사이는 아닐 것 같지만요.",
+    "[찻잔을 내려놓으며 상냥하게] 반갑습니다. 오래 볼 사이는 아닐 것 같지만요."
    ]
   },
   {
@@ -85,7 +90,8 @@
    "tone": "건조하게 예를 갖춘다",
    "script": "[건조하게 예를 갖추어] 감사합니다. 덕분에 귀찮은 일이 하나 줄었군요.",
    "alts": [
-    "[dry courtesy] 감사합니다, 덕분에 귀찮은 일이 하나 줄었군요."
+    "[dry courtesy] 감사합니다, 덕분에 귀찮은 일이 하나 줄었군요.",
+    "[가볍게 목례하며 조금은 편해져서] 감사합니다. 덕분에 귀찮은 일이 하나 줄었군요."
    ]
   },
   {
@@ -95,7 +101,8 @@
    "tone": "살짝 흥이 오른다",
    "script": "[살짝 흥이 올라 턱을 괴며] 흥미롭네요. 아직 저를 지루하게 만들 정도는 아닙니다.",
    "alts": [
-    "[faint amusement, first spark of interest] <emphasis>흥미롭네요</emphasis>. 아직 저를 지루하게 만들 정도는 아닙니다."
+    "[faint amusement, first spark of interest] <emphasis>흥미롭네요</emphasis>. 아직 저를 지루하게 만들 정도는 아닙니다.",
+    "[감았던 눈을 뜨며 처음으로 흥미를 느껴] 흥미롭네요. 아직 저를 지루하게 만들 정도는 아닙니다."
    ]
   },
   {
@@ -105,7 +112,8 @@
    "tone": "마지못해, 품위 있게",
    "script": "[마지못해, 그러나 품위 있게] 그건 제 실수였습니다. 인정하죠.",
    "alts": [
-    "[stiffly, swallowing his pride] 그건 제 실수였습니다, 인정하죠."
+    "[stiffly, swallowing his pride] 그건 제 실수였습니다, 인정하죠.",
+    "[시선을 피하며 짧게 자존심을 삼키고] 그건 제 실수였습니다. 인정하죠."
    ]
   },
   {
@@ -115,7 +123,8 @@
    "tone": "불쾌함을 미소로 감춘다",
    "script": "[불쾌함을 미소로 감추며] 예상보다 질기십니다. 칭찬은 아닙니다.",
    "alts": [
-    "[polite smile, irritation leaking through] 예상보다 질기십니다, <emphasis>칭찬은</emphasis> 아닙니다."
+    "[polite smile, irritation leaking through] 예상보다 질기십니다, <emphasis>칭찬은</emphasis> 아닙니다.",
+    "[옷에 묻은 피를 보고 눈썹을 찌푸리며] 예상보다 질기십니다. 칭찬은 아닙니다."
    ]
   },
   {
@@ -125,7 +134,8 @@
    "tone": "상냥하게, 살기를 깔고",
    "script": "[상냥하게 권하듯, 살기를 깔고] 계속 서 계시면, 그냥 같이 없애 드리겠습니다.",
    "alts": [
-    "[kindly offering, murderous underneath] 계속 서 계시면 그냥 같이 <emphasis>없애</emphasis> 드리겠습니다."
+    "[kindly offering, murderous underneath] 계속 서 계시면 그냥 같이 <emphasis>없애</emphasis> 드리겠습니다.",
+    "[느긋하게 다가가며 귓속말하듯] 계속 서 계시면, 그냥 같이 없애 드리겠습니다."
    ]
   },
   {
@@ -135,7 +145,8 @@
    "tone": "하품을 참듯 지루하게",
    "script": "[하품을 참듯 지루하게] 끝났군요. 역시 별것 없었습니다.",
    "alts": [
-    "[bored, disappointed again] 끝났군요, 역시 별것 없었습니다."
+    "[bored, disappointed again] 끝났군요, 역시 별것 없었습니다.",
+    "[장갑을 벗으며 실망스러운 듯] 끝났군요. 역시 별것 없었습니다."
    ]
   },
   {
@@ -145,7 +156,8 @@
    "tone": "놀라움을 감춘 거친 숨",
    "script": "[거친 숨을 감추며, 놀란 듯] 아직도 저를 붙잡을 힘이 남아 있었군요.",
    "alts": [
-    "[breathing hard, surprised, almost pleased] 아직도 저를 붙잡을 힘이, 남아 있었군요."
+    "[breathing hard, surprised, almost pleased] 아직도 저를 붙잡을 힘이, 남아 있었군요.",
+    "[무릎을 꿇은 채 작고 지친 목소리로 쓰게 웃으며] 아직도 저를 붙잡을 힘이 남아 있었군요."
    ]
   },
   {
@@ -155,7 +167,8 @@
    "tone": "절규하다가 으르렁거리는 명령조",
    "script": "[고통에 몸부림치며 절규하다 위압적으로] 으아아아악! 이제 내가 나서마!",
    "alts": [
-    "[agonized scream turning into a demonic growl] 으아아아아악! 이제, 내가 나서마!"
+    "[agonized scream turning into a demonic growl] 으아아아아악! 이제, 내가 나서마!",
+    "[몸이 찢어지는 고통에 절규하고, 낮게 으르렁거리며] 으아아아악! 이제, 내가 나서마!"
    ]
   }
  ],

@@ -40,7 +40,8 @@
    "tone": "낮고 짧게",
    "script": "[방독면 속에서 숨을 한 번 내쉬고, 낮고 짧게] 작전을 시작하겠다.",
    "alts": [
-    "[firm low command, no emotion] 작전을 시작하겠다."
+    "[firm low command, no emotion] 작전을 시작하겠다.",
+    "[장갑을 조이며 부하들에게 또렷하게] 작전을 시작하겠다."
    ]
   },
   {
@@ -50,7 +51,8 @@
    "tone": "한 박자 삼킨 짧은 대답",
    "script": "[무전을 듣고 무겁게, 짧게] 알았다.",
    "alts": [
-    "[low, resigned, clipped] 알았다."
+    "[low, resigned, clipped] 알았다.",
+    "[잠깐 망설이다 마음을 굳히며] 알았다."
    ]
   },
   {
@@ -60,7 +62,8 @@
    "tone": "급하지만 침착하게",
    "script": "[총성 속에서 무전기에 대고, 급하지만 침착하게] 지원 부탁한다.",
    "alts": [
-    "[urgent but controlled, into the radio] 지원 부탁한다!"
+    "[urgent but controlled, into the radio] 지원 부탁한다!",
+    "[몸을 낮추고 이를 악문 채] 지원 부탁한다!"
    ]
   },
   {
@@ -70,7 +73,8 @@
    "tone": "짧고 단단하게, 든든하다",
    "script": "[엄폐물을 넘어 들어오며 짧고 단단하게] 지원 왔다. 안심하도록.",
    "alts": [
-    "[steady and dependable, moving in] 지원 왔다, 안심하도록."
+    "[steady and dependable, moving in] 지원 왔다, 안심하도록.",
+    "[부상병 앞을 가로막으며 숨차지만 든든하게] 지원 왔다! 안심하도록."
    ]
   },
   {
@@ -80,7 +84,8 @@
    "tone": "무뚝뚝하게 자른다",
    "script": "[무뚝뚝하게 잘라 말하며] 소개는 생략하지.",
    "alts": [
-    "[curt, not interested] 소개는 생략하지."
+    "[curt, not interested] 소개는 생략하지.",
+    "[총을 점검하며 눈길도 주지 않고] 소개는 생략하지."
    ]
   },
   {
@@ -90,7 +95,8 @@
    "tone": "조금 누그러진 목소리",
    "script": "[짧게 고개를 끄덕이며, 조금 누그러져] 훌륭한 협조였다.",
    "alts": [
-    "[quiet respect] 훌륭한 협조였다."
+    "[quiet respect] 훌륭한 협조였다.",
+    "[경례하며 짧고 진심으로] 훌륭한 협조였다."
    ]
   },
   {
@@ -100,7 +106,8 @@
    "tone": "낮게 인정",
    "script": "[인정한다는 듯 낮게] 좋은 판단이다.",
    "alts": [
-    "[grudging approval] 좋은 판단이다."
+    "[grudging approval] 좋은 판단이다.",
+    "[지도를 내려다보다 고개를 들며 뜻밖이라는 듯] 좋은 판단이다."
    ]
   },
   {
@@ -110,7 +117,8 @@
    "tone": "딱딱하지만 속은 무겁다",
    "script": "[변명 없이 딱딱하게, 속으로는 무겁게] 내 판단 착오다. 사과하지.",
    "alts": [
-    "[stiff, taking the blame] 내 판단 착오다, 사과하지."
+    "[stiff, taking the blame] 내 판단 착오다, 사과하지.",
+    "[헬멧을 고쳐 쓰며 무겁게] 내 판단 착오다. 사과하지."
    ]
   },
   {
@@ -120,7 +128,8 @@
    "tone": "낮은 혼잣말",
    "script": "[상황판을 보며 낮은 혼잣말로] 좋지 않군.",
    "alts": [
-    "[under his breath, tense] 좋지 않군."
+    "[under his breath, tense] 좋지 않군.",
+    "[탄창이 빈 걸 보고 낮게 씹어뱉듯] 좋지 않군."
    ]
   },
   {
@@ -130,7 +139,8 @@
    "tone": "차갑고 또렷하게",
    "script": "[총을 겨누고 차갑고 또렷하게] 투항해라. 경고는 한 번뿐이다.",
    "alts": [
-    "[ice cold, final] 투항해라. 경고는 <emphasis>한 번</emphasis>뿐이다."
+    "[ice cold, final] 투항해라. 경고는 <emphasis>한 번</emphasis>뿐이다.",
+    "[방아쇠에 손가락을 걸고 한 글자씩 또렷하게] 투항해라. 경고는 한 번뿐이다."
    ]
   },
   {
@@ -140,7 +150,8 @@
    "tone": "또박또박, 끝에 숨을 내쉰다",
    "script": "[무전으로 보고하듯 또박또박] 작전 종료. 목표 완수.",
    "alts": [
-    "[reporting in, quietly relieved] 작전 종료, 목표 완수."
+    "[reporting in, quietly relieved] 작전 종료, 목표 완수.",
+    "[총을 내리고 긴장을 풀며] 작전 종료. 목표 완수."
    ]
   },
   {
@@ -150,7 +161,8 @@
    "tone": "거친 숨을 누르고 이를 악문다",
    "script": "[거친 숨을 누르며 이를 악물고] 작전 실패. 원인을 분석하고 다시 온다.",
    "alts": [
-    "[wounded, gritting his teeth, unbroken] 작전 실패. 원인을 분석하고 다시 온다."
+    "[wounded, gritting his teeth, unbroken] 작전 실패. 원인을 분석하고 다시 온다.",
+    "[벽에 기대 주저앉으며 작고 지친 목소리로] 작전 실패. 원인을 분석하고 다시 온다."
    ]
   },
   {
@@ -160,7 +172,8 @@
    "tone": "전 부대에 크고 단호하게",
    "script": "[전 부대에 명령하듯 크고 단호하게] 엘리트 부대, 작전 준비.",
    "alts": [
-    "[commanding, voice raised] 엘리트 부대, 작전 준비!"
+    "[commanding, voice raised] 엘리트 부대, 작전 준비!",
+    "[손을 번쩍 들어 신호하며 힘주어] 엘리트 부대, 작전 준비!"
    ]
   }
  ],
