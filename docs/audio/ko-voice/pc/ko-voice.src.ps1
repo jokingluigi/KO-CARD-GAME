@@ -1,13 +1,14 @@
 # KO 목소리 공장: 이 폴더의 jobs 에 들어온 일감(대사)을 읽어 out 에 소리 파일로 만든다.
 # - 하는 일은 세 가지뿐: 대사 말하기(say), 목소리 본보기 만들기(voice), 본보기 쓰기(use). 다른 명령은 실행하지 않는다.
-# - 이 폴더 밖의 파일은 읽지도 쓰지도 않는다. 지우고 싶으면 창을 닫고 이 폴더를 통째로 지우면 된다.
+# - 이 폴더와 목소리 재료 폴더(F:\KO-voice-models, C 가 꽉 차서 2026-12-30 대표님이 고르심) 밖의 파일은 읽지도 쓰지도 않는다.
+#   지우고 싶으면 창을 닫고 두 폴더를 통째로 지우면 된다.
 # - 목소리 모델: Drama 3 (Built with Fish Audio). 실행 프로그램: speech.cpp (github.com/nyosegawa/speech.cpp, MIT)
 param([string]$Fake = '', [int]$Rounds = 0)
 $ErrorActionPreference = 'Stop'; $ProgressPreference = 'SilentlyContinue'
 $root = $PSScriptRoot; $version = '0.20.3'
 $zipHash = 'e4e7c6d9d8e4d136f0dd5227088a5bcbe2f360810c33c42697c047a409d72089'
-$jobs = Join-Path $root 'jobs'; $models = Join-Path $root 'models'; $program = Join-Path $root 'program'; $exe = Join-Path $program 'speech.exe'
-foreach ($d in $jobs, (Join-Path $jobs 'done'), (Join-Path $root 'out'), (Join-Path $root 'voices'), $models) { [void][IO.Directory]::CreateDirectory($d) }
+$jobs = Join-Path $root 'jobs'; $models = if ($Fake) { Join-Path $root 'models' } else { 'F:\KO-voice-models' }; $program = Join-Path $root 'program'; $exe = Join-Path $program 'speech.exe'
+foreach ($d in $jobs, (Join-Path $jobs 'done'), (Join-Path $root 'out'), (Join-Path $root 'voices')) { [void][IO.Directory]::CreateDirectory($d) }
 $env:SPEECH_MODEL_DIR = $models; $env:SPEECH_NO_UPDATE_CHECK = '1'
 $utf = New-Object Text.UTF8Encoding $false
 try { [Console]::InputEncoding = $utf } catch { }
@@ -33,6 +34,8 @@ function Run-Program([string]$arguments, [string]$log, [scriptblock]$tick) {
 }
 
 function Prepare {
+    if (-not (Test-Path -LiteralPath ([IO.Path]::GetPathRoot($models)))) { State '재료 드라이브 없음'; throw "목소리 재료를 둘 드라이브가 보이지 않습니다: $models" }
+    [void][IO.Directory]::CreateDirectory($models)
     if (-not $Fake -and -not (Test-Path -LiteralPath $exe)) {
         Say '목소리 프로그램을 받는 중입니다(작은 파일).' 'Yellow'; State '프로그램 받는 중'
         [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
@@ -49,8 +52,8 @@ function Prepare {
     if (-not (Test-Path -LiteralPath $ready)) {
         if (-not $Fake) {
             $have = (Get-ChildItem -LiteralPath $models -Recurse -File -Force | Measure-Object Length -Sum).Sum
-            $free = (New-Object IO.DriveInfo ([IO.Path]::GetPathRoot($root))).AvailableFreeSpace
-            Say ('남은 저장 공간 {0:N0}GB' -f ($free / 1GB))
+            $free = (New-Object IO.DriveInfo ([IO.Path]::GetPathRoot($models))).AvailableFreeSpace
+            Say ('재료를 둘 곳 {0} (남은 저장 공간 {1:N0}GB)' -f $models, ($free / 1GB))
             if ($free + $have -lt 24GB) { State '저장 공간 부족'; throw ('저장 공간이 모자랍니다. 24GB 가 필요한데 {0:N0}GB 남았습니다.' -f ($free / 1GB)) }
         }
         Say '목소리 모델을 받는 중입니다(21GB). 인터넷 속도에 따라 10분~1시간 걸립니다. 처음 한 번만 받습니다.' 'Yellow'
