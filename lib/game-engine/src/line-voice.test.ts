@@ -32,6 +32,7 @@ test("기본 목소리 파일이 실제로 들어 있고 대사 하나에 하나
   const seen = new Set<string>();
   for (const voice of BUILT_IN_LINE_VOICES) {
     assert.ok(existsSync(new URL(`../../../artifacts/ko-game/public${voice.url}`, import.meta.url)), voice.url);
+    assert.ok(voice.ownerKind === "CARD" ? isLineVoiceSlot(voice.slot) : isChampionVoiceSlot(voice.slot), voice.slot);
     assert.ok(lineKey(voice.line)); assert.ok(!seen.has(voice.ownerId + voice.slot)); seen.add(voice.ownerId + voice.slot);
   }
 });

@@ -1,0 +1,11 @@
+캐릭터 목소리 / Character voices — Built with Fish Audio
+
+만든 방법: Fish Audio Drama 3 (Fish Audio Community License 1.0) 를 개발자 PC 에서 직접 돌려 만든 음성.
+  https://huggingface.co/fishaudio/drama-3  (사용 조건: 같은 곳의 LICENSE)
+실행 프로그램: speech.cpp 0.20.3 (MIT) https://github.com/nyosegawa/speech.cpp
+대사와 연기 지시: KO CARD GAME. 실제 인물의 목소리를 흉내 내지 않았다.
+
+지켜야 할 것
+ - 게임 화면(설정 → 소리)에 "Built with Fish Audio" 를 보여 준다.
+ - 연 매출이 미화 50만 달러를 넘으면 30일 안에 Fish Audio 에 알리고 따로 계약해야 한다.
+만드는 법: docs/audio/ko-voice/README.md

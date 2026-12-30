@@ -1,3 +1,4 @@
+import { BUILT_IN_VOICE_FILES } from "./built-in-voices";
 import { finisherReadyLine, linkedFinisherIds } from "./champion-presentation-lines";
 
 /** 대사 목소리(더빙) 공통 규칙: 서버·게임·관리자 화면이 같이 쓴다. */
@@ -33,11 +34,11 @@ export function lineKey(text: string | null | undefined): string {
 }
 
 /**
- * 게임에 함께 들어 있는 기본 목소리. 파일은 ko-game/public/vendor/ko-voice 아래에 두고 여기에 한 줄씩 적는다.
- * 상업용으로 써도 되는 방법으로 만든 것만 넣는다(docs/audio/ko-voice/README.md). 지금은 없다.
+ * 게임에 함께 들어 있는 기본 목소리. 파일은 ko-game/public/vendor/ko-voice, 목록은 built-in-voices.ts 에 있고
+ * 둘 다 docs/audio/ko-voice/to_game.py 가 만든다(손으로 고치지 않는다). 상업용으로 써도 되는 방법으로 만든 것만 넣는다.
  */
 export type BuiltInLineVoice = { ownerKind: VoiceOwnerKind; ownerId: string; slot: LineVoiceSlot | ChampionVoiceSlot; line: string; url: string };
-export const BUILT_IN_LINE_VOICES: readonly BuiltInLineVoice[] = [];
+export const BUILT_IN_LINE_VOICES: readonly BuiltInLineVoice[] = BUILT_IN_VOICE_FILES.flatMap((owner) => owner.lines.map(([slot, file, line]) => ({ ownerKind: owner.kind, ownerId: owner.id, slot: slot as BuiltInLineVoice["slot"], line, url: `/vendor/ko-voice/${owner.folder}/${file}.mp3` })));
 
 export type LineVoiceCard = { id: string } & Partial<Record<(typeof LINE_TEXT_SLOTS)[number], string | null>>;
 /** 관리자가 정한 것. audioAssetId 가 비어 있으면 '이 대사는 소리 끄기' */

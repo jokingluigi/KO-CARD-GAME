@@ -140,6 +140,8 @@ export default function Settings() {
             </label>
             <SfxVolumeControl />
             <VoiceVolumeControl />
+            {/* 목소리를 만든 프로그램(Drama 3)의 사용 조건: 게임 화면에 이 문구를 보여야 한다. 지우지 않는다 */}
+            <p className="text-xs text-neutral-500">캐릭터 목소리: Built with Fish Audio</p>
           </section>
         )}
         {tab === "account" && (
