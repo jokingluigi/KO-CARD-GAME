@@ -53,6 +53,8 @@ export type CardEffect =
          generatedKeywords?: CardKeyword[];
          /** Reviewed creation effects can keep generated cost above zero. */
          generatedMinimumCost?: number;
+         /** 체력 감소로 쓰러지지 않는다고 명시된 효과의 현재·최대 체력 하한. */
+         healthMinimum?: number;
          buffFromReservedGold?: boolean;
          healToFull?: boolean;
          replacementLowerCostSummon?: boolean;
@@ -121,6 +123,8 @@ export type CardAbility =
           /** Explicit implementation scope; no text interpretation at dispatch. */
           sourceZones?: Array<'HAND' | 'BOARD' | 'DECK'>;
           eventOwner?: 'SELF' | 'ENEMY';
+          /** 기존 주문 반응의 비용 제한을 유지하며, 명시된 반응만 0비용 주문도 처리한다. */
+          includeZeroCostTechniques?: boolean;
           incomingDamageLimitPerTurn?: number;
           maximumDamagePerHit?:number;
           waiveUpgradeCost?:boolean;
@@ -159,6 +163,7 @@ export type CardAbility =
     };
 
 export type AbilityCondition =
+  | {type:'EVENT_TARGET_TAGS';tagsAny:string[]}
   | {type:'FIELD_ENTRY_CAUSE';causes:import('../events/types').EntryCause[]}
   | {type:'PLAYED_FROM_HAND'}
   | {type:'COMBAT_HIT'}

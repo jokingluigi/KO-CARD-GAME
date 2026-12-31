@@ -2336,7 +2336,7 @@ function applyEffectInternal(
     if(effect.values?.balance){const resolved=applyBalanceEffect(state,playerId,sourceCard,effect,chosenTargetInstanceIds,triggerContext,
       (s,actor,e,ids,context)=>applyEffect(s,playerId,actor,e,ids,context),
       (s,owner,card,slot,cause)=>enterField(s,owner,card,slot,{type:'CARD',cardInstanceId:sourceCard.instanceId},undefined,cause,effect.values?.balance?.triggerEnter===true),
-      (s,card,trigger)=>{const parent=s.targetingState;const child=resolveTriggeredAbilities({...s,targetingState:undefined},playerId,card,trigger);return child.targetingState?.active&&parent?appendEffectContinuation(child,parent):{...child,targetingState:child.targetingState??parent};});if(resolved)return resolved;}
+      (s,card,trigger,context)=>{const parent=s.targetingState;const child=resolveTriggeredAbilities({...s,targetingState:undefined},playerId,card,trigger,context);return child.targetingState?.active&&parent?appendEffectContinuation(child,parent):{...child,targetingState:child.targetingState??parent};});if(resolved)return resolved;}
     if(effect.action==='PROGRAM')return resolvePendingEffects({...state,targetingState:{active:true,playerId,sourceInstanceId:sourceCard.instanceId,sourceCard,effects:[effect],effectIndex:0,selectedTargetIds:[],lastTargetIds:[],validTargetIds:[],minTargets:0,maxTargets:0,mandatory:true,cancelable:false,continuation:state.targetingState}});
     if (effect.action === 'CHANGE_CHAMPION') return beginChampionChange(state, playerId, sourceCard, effect.values);
     if (effect.action === 'REPLACE_CHAMPION_ABILITY') {
@@ -2798,11 +2798,12 @@ function applyEffectInternal(
     if (effect.action === 'FUSION' && effect.values?.fusionIntoSource) return queueForcedFusion(state, playerId, sourceCard, getValidTargets(state, playerId, sourceCard, effect));
     if (target.owner === 'ALL') {
       if (
+        target.selection === 'SELF' ||
         target.selection === 'PLAYER_CHOICE' ||
         target.selection === 'SAME_TARGET' ||
         target.selection === 'ADJACENT'
       ) {
-        const selectedIds = chosenTargetInstanceIds ?? [];
+        const selectedIds = target.selection === 'SELF' ? [sourceCard.instanceId] : chosenTargetInstanceIds ?? [];
         return selectedIds.reduce((nextState, selectedId) => {
           const owner = nextState.players.find((player) =>
             player.id === selectedId || cardsInZones(player,zones).some(card=>card.instanceId===selectedId),
@@ -3854,10 +3855,10 @@ function applyEffectInternal(
                  ...(effect.values?.ignoreTauntToChampion === true ? {ignoreTauntToChampion:true} : {}),
                  currentAttack: card.currentAttack * attackMultiplier + attackDelta +
                    (effect.values?.referenceStat === 'CURRENT_ATTACK' ? referenceAmount : 0),
-                 maxHealth: card.maxHealth * healthMultiplier + healthDelta +
-                   (effect.values?.referenceStat === 'CURRENT_HEALTH' ? referenceAmount : 0),
-                 currentHealth: card.currentHealth * healthMultiplier + healthDelta +
-                   (effect.values?.referenceStat === 'CURRENT_HEALTH' ? referenceAmount : 0),
+                 maxHealth: Math.max(effect.values?.healthMinimum ?? -Infinity, card.maxHealth * healthMultiplier + healthDelta +
+                   (effect.values?.referenceStat === 'CURRENT_HEALTH' ? referenceAmount : 0)),
+                 currentHealth: Math.max(effect.values?.healthMinimum ?? -Infinity, card.currentHealth * healthMultiplier + healthDelta +
+                   (effect.values?.referenceStat === 'CURRENT_HEALTH' ? referenceAmount : 0)),
                }, effect.values?.duration);
              }
            if (effect.action === 'SET_STATS') {
@@ -4245,6 +4246,8 @@ export function resolveTriggeredAbilities(
   const activeAbilities = getActiveCardAbilities(card);
   const abilities = activeAbilities.filter((ability) => {
     if (ability.trigger !== trigger) return false;
+    if (trigger === 'TECHNIQUE_CAST' && options.baseCost !== undefined && options.baseCost < 1 &&
+        !('includeZeroCostTechniques' in ability && ability.includeZeroCostTechniques)) return false;
     if ((trigger === 'CARD_ENTERED'||trigger==='CARD_RETIRED') && options.eventPlayerId) {
       const eventOwner = 'eventOwner' in ability ? ability.eventOwner ?? 'SELF' : 'SELF';
       if ((eventOwner === 'SELF') !== (options.eventPlayerId === playerId)) return false;
@@ -4275,7 +4278,9 @@ export function resolveTriggeredAbilities(
       if (condition.type === 'SOURCE_ON_RIGHT_SIDE' && (card.boardSlot === null || card.boardSlot < 2)) return false;
       if (condition.type === 'COMBAT_HIT' && !options.attackerInstanceId)return false;
       if (condition.type === 'ATTACK_TARGET_TAG' && !state.players.some(p=>p.board.some(c=>c && options.chosenTargetInstanceIds?.includes(c.instanceId) && matchesStateCardTagFilter(state,c,{tagsAny:[condition.tag]}))))return false;
-      if (condition.type === 'REMOVED_TARGET_TAG' && !options.removedTarget?.tags?.includes(condition.tag))return false;
+      if (condition.type === 'EVENT_TARGET_TAGS' && !owner.board.some(entry => entry &&
+          options.chosenTargetInstanceIds?.includes(entry.instanceId) && matchesStateCardTagFilter(state,entry,{tagsAny:condition.tagsAny}))) return false;
+      if (condition.type === 'REMOVED_TARGET_TAG' && (!options.removedTarget || !matchesStateCardTagFilter(state,options.removedTarget,{tagsAny:[condition.tag]})))return false;
       if (condition.type === 'REMOVAL_SOURCE_DEFINITION') {
         const index=options.removedTarget?removalEventIndex(state,'CARD_RETIRED',options.removedTarget.instanceId):-1;
         const event=index>=0?state.events[index]:undefined;
