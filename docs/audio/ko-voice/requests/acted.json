@@ -1,0 +1,224 @@
+[
+ {
+  "slug": "pandora",
+  "name": "판도라",
+  "ownerKind": "CHAMPION",
+  "ownerId": "bcffab96-f61f-497e-b60b-de5a869837d3",
+  "slot": "HELLO",
+  "line": "아… 왔구나. 음, 너무 가까이 오진 말아줄래",
+  "sex": "여",
+  "voices": [
+   "pandora-a",
+   "pandora-b",
+   "pandora-d",
+   "pandora-e",
+   "pandora-f"
+  ],
+  "situation": "어두운 구석에 혼자 있다가 누가 다가오자 겁먹고 피함",
+  "tone": "소심하고 음침하게. 낮고 작은 목소리로 중얼거리고, 눈을 못 맞추고, 말끝은 흐린다",
+  "want": {
+   "pitch": [
+    165,
+    300
+   ],
+   "range": [
+    4,
+    14
+   ]
+  },
+  "scripts": [
+   "[어두운 구석에 웅크린 음침한 여자, 낮고 작은 목소리로 중얼거리며] 아, 왔구나. 음, 너무 가까이 오진 말아 줄래.",
+   "[gloomy timid woman, low muttering voice, avoiding eye contact] 아, 왔구나. 음, 너무 가까이 오진 말아 줄래.",
+   "[겁먹고 더듬으며, 기어들어 가는 목소리로] 아, 와, 왔구나. 음, 너무, 가까이 오진 말아 줄래.",
+   "[sigh] 아, 왔구나. [dark, quiet, nervous] 음, 너무 가까이 오진 말아 줄래",
+   "[침울하고 음산하게, 혼잣말처럼 낮게] 아, 왔구나, 음, 너무 가까이 오진, 말아 줄래.",
+   "[creepy shy girl whispering from the shadows, breath trembling, trailing off] 아, 왔구나. 음, 너무 가까이 오진 말아 줄래.",
+   "[며칠 동안 아무와도 말하지 않은 사람처럼 잠긴 목소리로] 아, 왔구나. 음, 너무 가까이 오진 말아 줄래.",
+   "[depressed, flat and low, almost a mumble, scared of people] 아, 왔구나. 음, 너무 가까이 오진 말아 줄래."
+  ],
+  "dir": "pandora-r3",
+  "cues": [
+   "[mumbling quickly, shy and gloomy] 아, 왔구나. 음, 너무 가까이 오진 말아 줄래.",
+   "[nervous breathy low voice, rushing the words] 아, 왔구나. 음, 너무 가까이 오진 말아 줄래.",
+   "[whispering] 아, 왔구나. 음, 너무 가까이 오진 말아 줄래.",
+   "[sad, quiet] 아, 왔구나. 음, 너무 가까이 오진 말아 줄래.",
+   "아, 왔구나. 음, 너무 가까이 오진 말아 줄래.",
+   "[awkward, muttering to herself, talking fast] 아, 왔, 왔구나. 음, 너무 가까이 오진 말아 줄래.",
+   "[sighing, tired and gloomy] 아, 왔구나. 음, 너무 가까이 오진 말아 줄래.",
+   "[scared, trembling breath] 아, 왔구나. 음, 너무 가까이 오진 말아 줄래."
+  ],
+  "stage": [
+   "[theatrical fantasy character, hunched over, hiding her face, mumbling] 아, 왔구나. 음, 너무 가까이 오진 말아 줄래.",
+   "[comically gloomy and terrified of people, talking fast] 아, 왔구나. 음, 너무 가까이 오진 말아 줄래.",
+   "[crouching in the dark, creepy little voice, flinching] 아, 왔구나. 음, 너무 가까이 오진 말아 줄래.",
+   "[over-the-top shy ghost girl, voice shaking] 아, 왔, 왔구나. 음, 너무 가까이 오진 말아 줄래."
+  ]
+ },
+ {
+  "slug": "pandora-rage",
+  "name": "판도라(폭주)",
+  "ownerKind": "CHAMPION",
+  "ownerId": "57d906c3-80ab-4ed9-8f0d-cbf049d51df6",
+  "slot": "SWAP_IN",
+  "line": "하하하하하하하하하 피의 축제를 벌여주마!",
+  "sex": "여",
+  "voices": [
+   "rage-a",
+   "rage-c",
+   "pandora-d",
+   "pandora-f",
+   "pandora-e"
+  ],
+  "situation": "음침하게 참고 있던 것이 터져 미쳐 날뜀",
+  "tone": "낮고 음산한 웃음으로 시작해 걷잡을 수 없이 커지고, 끝은 이를 갈며 내뱉는다",
+  "want": {
+   "pitch": [
+    210,
+    470
+   ],
+   "range": [
+    9,
+    24
+   ]
+  },
+  "scripts": [
+   "[음침하게 낮게 웃다가 점점 미친 듯이 웃으며] 흐흐흐, 하하하하하하! 피의 축제를 벌여 주마!",
+   "[low creepy chuckle that explodes into insane laughter, then snarling] 흐흐... 하하하하하하하! 피의 축제를 벌여 주마!",
+   "[완전히 미쳐서 숨넘어가게 웃다가 이를 갈며] 하하하하하하하하! 피의 축제를 벌여 주마!!",
+   "[unhinged woman, laughing uncontrollably, voice cracking, bloodthirsty] 하하, 하하하하하하! 피의 축제를, 벌여 주마!",
+   "[laughing] 하하하하하하하! [이성을 잃고 소름 끼치게 낮게] 피의 축제를... 벌여 주마!",
+   "[음산한 여자, 어깨를 떨며 웃다가 고개를 번쩍 들고 외친다] 흐흐흐흐... 하하하하하! 피의 축제를 벌여 주마!"
+  ],
+  "dir": "pandora-rage-r3",
+  "laugh": true,
+  "cues": [
+   "[maniacal laughter, then snarling] 하하하하하하하! 피의 축제를 벌여 주마!",
+   "[low creepy chuckle building into insane laughter] 흐흐흐, 하하하하하하! 피의 축제를 벌여 주마!",
+   "[screaming with joy, out of her mind] 하하하하하하하! 피의 축제를 벌여 주마!",
+   "[laughing, voice cracking, bloodthirsty] 하하하, 하하하하하! 피의 축제를 벌여 주마!!",
+   "하하하하하하하하! 피의 축제를 벌여 주마!",
+   "[gloomy, suddenly bursting into mad laughter] 흐흐, 흐하하하하하하! 피의 축제를 벌여 주마!"
+  ],
+  "stage": [
+   "[theatrical villain, larger than life, cackling then roaring] 하하하하하하하! 피의 축제를 벌여 주마!",
+   "[wild-eyed, arms thrown wide, screaming with delight] 하하하하하하하! 피의 축제를 벌여 주마!!",
+   "[fantasy card game villain, wicked cackle, chewing every word] 흐흐흐, 하하하하하! 피의 축제를 벌여 주마!",
+   "[cackling, then a menacing growl] 하하하하하하! 피의 축제를 벌여 주마!"
+  ]
+ },
+ {
+  "slug": "crusaders",
+  "name": "크루세이더즈",
+  "ownerKind": "CHAMPION",
+  "ownerId": "c52da37b-5e7a-4223-bcf3-73824c677534",
+  "slot": "introLineOne",
+  "line": "다들 준비됐지? 그럼 출발하자!",
+  "sex": "남",
+  "voices": [
+   "boy-a",
+   "boy-d",
+   "boy-c",
+   "boy-e",
+   "boy-f",
+   "boy-g"
+  ],
+  "situation": "동료들을 돌아보고 새 모험을 떠남. 설레서 못 참음",
+  "tone": "아직 앳된 소년. 맑고 힘차게, 웃음이 배어 나오게. 다 큰 어른 목소리는 안 된다",
+  "want": {
+   "pitch": [
+    190,
+    350
+   ],
+   "range": [
+    7,
+    18
+   ]
+  },
+  "scripts": [
+   "[앳된 소년, 신나서 동료들을 돌아보며] 다들 준비됐지? 그럼 출발하자!",
+   "[teenage boy hero, bright clear voice, bursting with excitement] 다들 준비됐지? 그럼 출발하자!",
+   "[모험을 떠나는 소년 용사, 씩 웃으며 힘차게] 다들 준비됐지? 그럼 출발하자!",
+   "[young boy, cheeky grin, voice cracking a little with joy] 다들 준비됐지? 그럼 출발하자!",
+   "[두근거리는 걸 못 참고 뛰어나가며 외치는 소년] 다들 준비됐지? 그럼, 출발하자!!",
+   "[spirited shonen anime boy, fist in the air, laughing] 다들 준비됐지? 그럼 출발하자!",
+   "[동생처럼 밝고 씩씩한 남자아이] 다들 준비됐지? 그럼 출발하자아!",
+   "[energetic boyish voice, calling back to his friends while running] 다들 준비됐지? 그럼 출발하자!"
+  ],
+  "dir": "crusaders-r3",
+  "cues": [
+   "[teenage boy hero, bright clear voice, bursting with excitement] 다들 준비됐지? 그럼 출발하자!",
+   "[cheeky boy, grinning] 다들 준비됐지? 그럼 출발하자!",
+   "[excited, shouting to his friends] 다들 준비됐지? 그럼 출발하자!",
+   "[laughing with joy, about to run off] 다들 준비됐지? 그럼 출발하자!",
+   "다들 준비됐지? 그럼 출발하자!",
+   "[brave and cheerful] 다들 준비됐지? 그럼 출발하자!",
+   "[whooping, voice cracking with joy] 다들 준비됐지? 그럼, 출발하자아!",
+   "[warm smile, then a loud battle cry] 다들 준비됐지? 그럼 출발하자!!"
+  ],
+  "stage": [
+   "[fantasy card game hero, larger than life, sword raised high] 다들 준비됐지? 그럼 출발하자!",
+   "[theatrical and playful, puffing out his chest] 다들 준비됐지? 그럼 출발하자!",
+   "[big grin in the voice, then a heroic battle cry] 다들 준비됐지? 그럼 출발하자!!",
+   "[stomping forward, bold and cocky] 다들 준비됐지? 그럼 출발하자!"
+  ]
+ },
+ {
+  "slug": "pstar7",
+  "name": "피 스타 세븐",
+  "ownerKind": "CHAMPION",
+  "ownerId": "0e9d8ab0-9af7-4db3-a03e-ff6ee3d5789f",
+  "slot": "THANKS",
+  "line": "Hoo! 고맙군. 꽤 마음에 드는데?",
+  "sex": "남",
+  "voices": [
+   "star-c",
+   "star-d",
+   "star-a",
+   "star-e",
+   "star-f",
+   "star-g",
+   "star-h",
+   "star-i"
+  ],
+  "situation": "비 내린 밤거리, 춤을 멈추고 모자챙을 내리며 상대에게",
+  "tone": "높고 여린 미성. 숨을 많이 섞어 수줍게 속삭이고, 추임새만 짧고 날카롭게 튀어나온다. 실제 가수의 목소리를 베끼지 않는다",
+  "want": {
+   "pitch": [
+    140,
+    280
+   ],
+   "range": [
+    7,
+    19
+   ]
+  },
+  "scripts": [
+   "[높고 여린 미성의 남자, 숨을 섞어 수줍게 속삭이듯] 후! 고맙군. 꽤 마음에 드는데?",
+   "[soft high tenor man, very breathy, shy and gentle, almost whispering] 후! 고맙군. 꽤 마음에 드는데?",
+   "[짧고 날카로운 추임새 뒤에 아주 부드럽게] 후우! 고맙군, 꽤 마음에 드는데?",
+   "[gentle falsetto-like male voice, innocent and mysterious, smiling] 후! 고맙군. 꽤, 마음에 드는데?",
+   "[남자 무용수, 박자를 타며 가볍게, 숨이 많이 섞인 높은 목소리로] 후! 고맙군. 꽤 마음에 드는데?",
+   "[delicate airy male voice, childlike wonder, a sharp little whoop first] 후! 고맙군. 꽤 마음에 드는데?",
+   "[수줍게 웃으며 고개를 숙이고 조용히] 후! 고맙군... 꽤 마음에 드는데?",
+   "[light androgynous male singer talking softly backstage] 후! 고맙군. 꽤 마음에 드는데?"
+  ],
+  "dir": "pstar7-r3",
+  "laugh": true,
+  "cues": [
+   "[breathy soft high voice, shy smile] 후! 고맙군. 꽤 마음에 드는데?",
+   "[almost whispering, gentle and sweet, high male voice] 후! 고맙군. 꽤 마음에 드는데?",
+   "후! 고맙군. 꽤 마음에 드는데?",
+   "[a sharp little whoop, then tender and airy] 후우! 고맙군. 꽤 마음에 드는데?",
+   "[shy, giggling softly, light high tenor] 후! 고맙군. 꽤 마음에 드는데?",
+   "[soft, innocent, dreamy voice] 후! 고맙군. 꽤 마음에 드는데?",
+   "[whispering, playful] 후! 고맙군. 꽤 마음에 드는데?",
+   "[smooth and light, moving to a beat] 후! 고맙군. 꽤 마음에 드는데?"
+  ],
+  "stage": [
+   "[theatrical mysterious dancer, soft high voice, one sharp whoop] 후! 고맙군. 꽤 마음에 드는데?",
+   "[charming fantasy character tipping his hat, playful and breathy] 후! 고맙군. 꽤 마음에 드는데?",
+   "[spinning on his toes, moving to the beat, airy tenor] 후우! 고맙군. 꽤 마음에 드는데?",
+   "[larger than life showman, but almost whispering] 후! 고맙군. 꽤 마음에 드는데?"
+  ]
+ }
+]

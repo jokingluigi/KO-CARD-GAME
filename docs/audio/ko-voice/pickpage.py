@@ -5,7 +5,7 @@ import json, os, shutil, sys
 spec, cast, out, *full = sys.argv[1:]
 os.makedirs(out)
 L = json.load(open(cast + '/list.json'))
-D = [dict(name=w['name'], line=w['line'], tone=w['tone'], files=L[w['slug']]) for w in json.load(open(spec)) if w['slug'] in L]
+D = [dict(name=w['name'], line=w['line'], tone=w['tone'], files=L[w['slug']], fresh=w.get('fresh', '')) for w in json.load(open(spec)) if w['slug'] in L]
 for d in D:
     for f in d['files']: shutil.copy(f'{cast}/{f}', out)
 FULL = json.load(open(full[0])) if full else []
@@ -27,6 +27,7 @@ h1{margin:0 0 6px;font-size:27px;line-height:1.2;color:var(--gold)}
 h2{margin:0;font-size:21px;color:var(--gold)}
 p{margin:4px 0}
 section{border-top:1px solid var(--line);padding:18px 0 20px}
+.new{display:inline-block;vertical-align:3px;padding:1px 9px;border-radius:99px;background:var(--gold);color:#171006;font-size:13px;font-weight:700}
 .tone{color:var(--dim);font-size:14px}
 .row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px}
 button{font:inherit;color:inherit;border-radius:10px;border:1px solid #5b4a28;background:#1a1510;min-height:44px;cursor:pointer}
@@ -62,9 +63,9 @@ const [DATA,FULL]='''
 TAIL = ''';
 const $=id=>document.getElementById(id),esc=s=>s.replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
 const row=(c,i,cls,word)=>c.files.map((f,n)=>`<button class="${cls}" id="${cls[1]}${i}-${n}" data-i="${i}" data-n="${n}" aria-label="${esc(c.name)} ${n+1}번 ${word}">${cls==='play'?'▶ '+(n+1):'선택'}</button>`).join('');
-$('all').innerHTML=(DATA.length?'<h3>1. 새 후보 고르기</h3>':'')+DATA.map((c,i)=>`<section><h2>${esc(c.name)}</h2><p>${esc(c.line)}</p><p class="tone">말투: ${esc(c.tone)}</p><div class="row">${row(c,i,'play','듣기')}${row(c,i,'pick','선택')}</div></section>`).join('')+(FULL.length?`<h3>2. 전체 대사 듣기</h3><p class="tone">A가 제가 고른 것이고 B는 다른 연기입니다. 이름을 누르면 펼쳐집니다.</p>`:'')+FULL.map((w,i)=>`<details><summary>${esc(w.name)}<small>${esc(w.note)}</small></summary>${w.lines.map((l,j)=>`<div class="line"><b>${esc(l.slot)}</b><p>${esc(l.line)}</p><div class="three">${l.files.map((f,n)=>`<button class="play" data-f="${f}" aria-label="${esc(w.name)} ${esc(l.slot)} ${'AB'[n]} 듣기">▶ ${'AB'[n]}</button>`).join('')}${l.files.length<2?'<span></span>':''}<button class="bad" data-w="${i}" data-l="${j}">별로</button></div></div>`).join('')}</details>`).join('');
+$('all').innerHTML=(DATA.length?'<h3>1. 새 후보 고르기</h3>':'')+DATA.map((c,i)=>`<section><h2>${esc(c.name)}${c.fresh?` <span class="new">${esc(c.fresh)}</span>`:''}</h2><p>${esc(c.line)}</p><p class="tone">말투: ${esc(c.tone)}</p><div class="row">${row(c,i,'play','듣기')}${row(c,i,'pick','선택')}</div></section>`).join('')+(FULL.length?`<h3>2. 전체 대사 듣기</h3><p class="tone">A가 제가 고른 것이고 B는 다른 연기입니다. 이름을 누르면 펼쳐집니다.</p>`:'')+FULL.map((w,i)=>`<details><summary>${esc(w.name)}<small>${esc(w.note)}</small></summary>${w.lines.map((l,j)=>`<div class="line"><b>${esc(l.slot)}</b><p>${esc(l.line)}</p><div class="three">${l.files.map((f,n)=>`<button class="play" data-f="${f}" aria-label="${esc(w.name)} ${esc(l.slot)} ${'AB'[n]} 듣기">▶ ${'AB'[n]}</button>`).join('')}${l.files.length<2?'<span></span>':''}<button class="bad" data-w="${i}" data-l="${j}">별로</button></div></div>`).join('')}</details>`).join('');
 let bads={};try{bads=JSON.parse(localStorage.getItem('ko-voice-bads-2')||'{}')}catch{}
-let picks={};try{picks=JSON.parse(localStorage.getItem('ko-voice-picks-2')||'{}')}catch{}
+let picks={};try{picks=JSON.parse(localStorage.getItem('ko-voice-picks-3')||'{}')}catch{}
 const text=()=>[DATA.flatMap((c,i)=>i in picks?[`${c.name} ${picks[i]+1}번`]:[]).join(', '),FULL.flatMap((w,i)=>{const b=w.lines.filter((l,j)=>bads[i+'-'+j]).map(l=>l.slot);return b.length?[`${w.name}: ${b.join('·')}`]:[]}).join(' / ')].map((t,n)=>t&&n?'별로인 대사 → '+t:t).filter(Boolean).join('\\n');
 const show=()=>{document.querySelectorAll('.pick').forEach(b=>{const on=picks[b.dataset.i]===+b.dataset.n;b.classList.toggle('on',on);b.textContent=on?'✓ 고름':'선택'});document.querySelectorAll('.bad').forEach(b=>{const on=!!bads[b.dataset.w+'-'+b.dataset.l];b.classList.toggle('on',on);b.textContent=on?'✓ 별로':'별로'});const t=text();$('list').textContent=t||'아직 고른 것이 없습니다.';$('copy').disabled=!t};
 const audio=new Audio();let ctx=null,src=null,cur=null,turn=0;
@@ -75,7 +76,7 @@ audio.onended=()=>mark(null);
 async function other(url,my){ctx??=new (window.AudioContext||window.webkitAudioContext)();await ctx.resume();const buf=await ctx.decodeAudioData(await (await fetch(url)).arrayBuffer());if(my!==turn)return;src=ctx.createBufferSource();src.buffer=buf;src.connect(ctx.destination);src.onended=()=>{if(my===turn)mark(null)};src.start()}
 async function play(b){const same=b===cur;stop();if(same)return;const my=turn,url=b.dataset.f||DATA[b.dataset.i].files[b.dataset.n];mark(b);$('msg').textContent='';
  try{audio.src=url;await audio.play()}catch(e){if(my!==turn)return;try{await other(url,my)}catch(e2){if(my===turn){mark(null);$('msg').textContent='이 폰에서 소리를 틀지 못했습니다. 채팅으로 "페이지도 안 돼"라고 알려 주세요.';$('msg').scrollIntoView({block:'center'})}}}}
-$('all').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.classList.contains('play'))return play(b);if(b.classList.contains('bad')){const k=b.dataset.w+'-'+b.dataset.l;if(bads[k])delete bads[k];else bads[k]=1;try{localStorage.setItem('ko-voice-bads-2',JSON.stringify(bads))}catch{}return show()}const i=b.dataset.i,n=+b.dataset.n;if(picks[i]===n)delete picks[i];else picks[i]=n;try{localStorage.setItem('ko-voice-picks-2',JSON.stringify(picks))}catch{}show()});
+$('all').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.classList.contains('play'))return play(b);if(b.classList.contains('bad')){const k=b.dataset.w+'-'+b.dataset.l;if(bads[k])delete bads[k];else bads[k]=1;try{localStorage.setItem('ko-voice-bads-2',JSON.stringify(bads))}catch{}return show()}const i=b.dataset.i,n=+b.dataset.n;if(picks[i]===n)delete picks[i];else picks[i]=n;try{localStorage.setItem('ko-voice-picks-3',JSON.stringify(picks))}catch{}show()});
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(text());$('copy').textContent='복사했습니다. 채팅에 붙여 넣어 주세요'}catch{$('copy').textContent='복사가 막혔습니다. 위 글을 채팅에 적어 주세요'}setTimeout(()=>$('copy').textContent='고른 것 복사하기',3500)};
 show();
 }</script></body></html>

@@ -109,7 +109,7 @@ def fit(m, who):
 
 def cast(spec_path, root, *only):
     for who in json.load(open(spec_path)):
-        jobs = {p: who['line'] for p in sorted(glob.glob(f"{root}/{who.get('dir', who['slug'])}/s*-[0-9]*.wav"))}
+        jobs = {p: who['line'] for p in sorted(glob.glob(f"{root}/{who.get('dir', who['slug'])}/*s[0-9]*-[0-9]*.wav"))}   # s1-900.wav 또는 <본보기>.s1-2000.wav
         if not jobs or (only and who['slug'] not in only): continue
         marks = judge(jobs, f"{root}/{who.get('dir', who['slug'])}/marks.json", top=min(800, who['want']['pitch'][1] * 2.2), laugh=who.get('laugh', False)); print('##', who['name'], who['want'])
         for p in sorted(jobs, key=lambda p: -fit(marks[p], who)): print(os.path.basename(p)[:-4], round(fit(marks[p], who), 2), marks[p])
