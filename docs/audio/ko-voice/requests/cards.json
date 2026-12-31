@@ -9,30 +9,33 @@
   "said": "하! 너 같은 사냥감을 다른 녀석한테 양보할 순 없지.",
   "sex": "여",
   "age": [
-   24,
-   46
+   20,
+   42
   ],
   "want": {
    "pitch": [
-    140,
-    260
+    195,
+    340
    ],
    "range": [
-    6,
-    19
+    7,
+    18
    ]
   },
-  "dir": "edelweiss-r1",
+  "dir": "edelweiss-r2",
   "situation": "도끼를 메고 동료를 밀치며 나섬. 좋은 사냥감을 봐서 신남",
-  "tone": "삼십대 여자 용병. 굵고 허스키하게, 호탕하게 웃다가 능글맞게",
+  "tone": "여린 목소리의 현상금 사냥꾼. 가늘고 부드럽게, 그러면서도 물러서지 않게",
   "scripts": [
-   "[삼십대 여자 용병, 굵고 허스키한 목소리] [호탕하게 웃으며] 하! 너 같은 사냥감을, [씩 웃으며 능글맞게] 다른 녀석한테 양보할 순 없지.",
-   "[strong woman mercenary in her thirties, husky low voice] [barking laugh] 하! 너 같은 사냥감을 [smirking, shoving her partner aside] 다른 녀석한테 양보할 순 없지.",
-   "[걸걸한 누님 목소리] [도끼를 어깨에 척 걸치며] 하! 너 같은 사냥감을 [입맛을 다시며] 다른 녀석한테 양보할 순 없지.",
-   "[rough confident woman, smoky voice] [laughing from her belly] 하하! 너 같은 사냥감을 [eager, stepping forward] 다른 녀석한테 양보할 순 없지!",
-   "[서른다섯 살 여자 사냥꾼, 낮고 힘 있는 목소리] [사냥감을 발견하고 신나서] 하! 너 같은 사냥감을, [으르렁대듯] 다른 녀석한테 양보할 순 없지!",
-   "[tough big-sister type, gravelly alto] [amused] 하! 너 같은 사냥감을 [cocky, dragging it out] 다른 녀석한테 양보할 순 없지."
-  ]
+   "[가늘고 여린 젊은 여자 목소리, 부드럽게] [수줍게 웃으며] 하, 너 같은 사냥감을, [조용하지만 단호하게] 다른 녀석한테 양보할 순 없지.",
+   "[delicate soft-spoken woman, gentle airy voice] [small breathy laugh] 하, 너 같은 사냥감을 [quietly determined] 다른 녀석한테 양보할 순 없지.",
+   "[여리고 맑은 이십대 후반 여자] [살포시 웃고] 하! 너 같은 사냥감을 다른 녀석한테 [떨리지만 물러서지 않고] 양보할 순 없지.",
+   "[fragile, tender female voice, slightly trembling] 하, 너 같은 사냥감을 다른 녀석한테, [gathering courage] 양보할 순 없지!",
+   "[나긋나긋하고 섬세한 여자, 따뜻한 목소리] [장난스럽게 미소 지으며] 하, 너 같은 사냥감을 다른 녀석한테 양보할 순 없지.",
+   "[gentle young woman with a light, silky voice] [sweetly teasing] 하! 너 같은 사냥감을, [soft but firm] 다른 녀석한테 양보할 순 없지.",
+   "[가냘픈 여자 목소리, 힘을 빼고 다정하게] [고개를 기울이며] 하, 너 같은 사냥감을 [나직하게 다짐하듯] 다른 녀석한테 양보할 순 없지.",
+   "[soft melancholic heroine, clear thin voice] [faint smile] 하, 너 같은 사냥감을 다른 녀석한테 양보할 순 없지."
+  ],
+  "request": "2026-12-31 21:19 대표님 \"에델바이스는 여리게\""
  },
  {
   "slug": "catbiker",
@@ -377,37 +380,39 @@
   "said": "잠깐만! 우리 동료들이 올 때까지 말로 해결할 순 없을까?",
   "sex": "남",
   "age": [
-   30,
-   65
+   24,
+   60
   ],
   "want": {
    "pitch": [
-    130,
-    290
+    215,
+    340
    ],
    "range": [
-    9,
-    24
+    12,
+    26
    ]
   },
-  "dir": "joking-r1",
+  "dir": "joking-r2",
   "situation": "지팡이를 짚고 식은땀을 흘리며 시간을 끔",
-  "tone": "사십대 남자. 걸걸하고 콧소리 섞인 익살, 능청 떨다가 목소리가 뒤집어진다",
+  "tone": "괴짜 개그 악당. 높고 가늘고 걸걸한 소리로 정신없이 쏘아붙이다 목소리가 뒤집어진다",
   "scripts": [
-   "[사십대 남자, 걸걸하고 콧소리 섞인 익살스러운 목소리] [화들짝 놀라] 잠깐만! [능청스럽게 손을 비비며] 우리 동료들이 올 때까지, 말로 해결할 순 없을까?",
-   "[comic villain, middle-aged man, nasal raspy voice] [voice cracking in panic] 잠깐만! [oily charm] 우리 동료들이 올 때까지 말로 해결할 순 없을까?",
-   "[만화에 나오는 허풍쟁이 아저씨] [손사래를 치며 높게] 자, 잠깐만! [히죽 웃으며 말끝을 끌고] 우리 동료들이 올 때까지, 말로 해결할 순 없을까아?",
-   "[sleazy cartoon mobster, loud nasal voice] [yelping] 잠깐만! [fast talking, nervous laugh] 우리 동료들이 올 때까지 말로 해결할 순 없을까? 헤헤.",
-   "[쩌렁쩌렁하고 과장된 중년 남자] [뒷걸음질 치며] 잠깐, 잠깐만! [애써 여유로운 척] 우리 동료들이 올 때까지 말로 해결할 순 없을까?",
-   "[ridiculous scheming man in his forties, honking voice] 잠깐만! [wheedling] 우리 동료들이 올 때까지 [squeaking] 말로 해결할 순 없을까?",
-   "[사십대 남자, 걸걸하고 익살스러운 목소리] [화들짝 놀라 다급하게] 잠깐만, [굽신거리며 능청스럽게] 우리 동료들이 올 때까지 말로 해결할 순 없을까?",
-   "[cartoon con man in his forties, raspy nasal voice, nervous laugh] 잠깐만! 우리 동료들이 올 때까지, [wheedling] 말로 해결할 순 없을까?",
-   "[만화 속 허풍쟁이 두목 아저씨, 쩌렁쩌렁하고 과장된 목소리] [손사래 치며] 잠깐만! 우리 동료들이 올 때까지 [히죽거리며] 말로 해결할 순 없을까?",
-   "[쫄았는데 센 척하는 중년 남자, 콧소리] [목소리가 뒤집히며] 잠깐만! 우리 동료들이 올 때까지, 말로 해결할 순 없을까?",
-   "[funny middle-aged gangster, gravelly voice, sweating] [panicked yelp] 잠깐만! 우리 동료들이 올 때까지 [fake friendly] 말로 해결할 순 없을까, 응?",
-   "[호들갑스러운 아저씨 악당] [뒷걸음질 치며 빠르게] 잠깐만, 우리 동료들이 올 때까지 말로 해결할 순 없을까!"
+   "[높고 가늘고 걸걸한 남자 만화 악당, 신경질적으로 빠르게] [화들짝 놀라 목소리가 뒤집히며] 잠깐만! [안달이 나서] 우리 동료들이 올 때까지 말로 해결할 순 없을까?",
+   "[shrill raspy high-pitched male cartoon villain, irritable, fast talking] [yelping] 잠깐만! [whiny, scheming] 우리 동료들이 올 때까지 말로 해결할 순 없을까?",
+   "[쥐처럼 얄밉고 앙칼진 남자, 높은 목소리] [버럭 소리치고] 잠깐만! 우리 동료들이 올 때까지 [비굴하게 알랑대며] 말로 해결할 순 없을까?",
+   "[nasal screechy little villain man, high tenor, scratchy voice] [panicking] 잠깐만! 우리 동료들이 올 때까지, [oily and desperate] 말로 해결할 순 없을까!",
+   "[성질 급한 콧소리 남자 악당, 갈라지는 높은 목소리] [펄쩍 뛰며] 잠깐만! [다급하게 말을 쏟아 내며] 우리 동료들이 올 때까지 말로 해결할 순 없을까?",
+   "[comic relief villain, squeaky harsh male voice, tantrum] 잠깐만! [stamping his feet] 우리 동료들이 올 때까지 [sudden fake sweetness] 말로 해결할 순 없을까?",
+   "[얍삽하고 수다스러운 중년 남자, 가늘고 쇳소리 나는 높은 목소리] [손을 내저으며 빽 지르고] 잠깐만! 우리 동료들이 올 때까지 말로 해결할 순 없을까?",
+   "[cowardly loudmouth man, high gravelly voice cracking upward] [shrieking] 잠깐만! [wheedling fast] 우리 동료들이 올 때까지, 말로 해결할 순 없을까?",
+   "[괴짜 개그 캐릭터 남자, 높고 걸걸한 우스꽝스러운 목소리] [기겁하며 빽] 잠깐만! [갑자기 간사하게 히죽대며] 우리 동료들이 올 때까지 말로 해결할 순 없을까?",
+   "[eccentric goofy cartoon man, high raspy voice, manic energy] [screeching] 잠깐만! [babbling nervously] 우리 동료들이 올 때까지 말로 해결할 순 없을까아?",
+   "[정신없는 괴짜 악당, 가늘고 갈라지는 높은 목소리로 호들갑] [펄펄 뛰며] 잠깐만! 우리 동료들이 올 때까지, [울상으로 애원하며] 말로 해결할 순 없을까?",
+   "[wacky mad old schemer, squawking high voice, exaggerated comedy dub] [squawk] 잠깐만! [sly giggle] 히히, 우리 동료들이 올 때까지 말로 해결할 순 없을까?",
+   "[만화 개그 담당 악당, 앙칼지고 방정맞은 남자 목소리] [숨넘어가게 빠르게] 잠깐만! 우리 동료들이 올 때까지 말로 [목소리가 뒤집히며] 해결할 순 없을까!",
+   "[slapstick comedy villain, shrill cracking male voice, big mood swings] [furious yelp] 잠깐만! [instantly begging] 우리 동료들이 올 때까지 말로 해결할 순 없을까?"
   ],
-  "request": 1
+  "request": "2026-12-31 21:19 대표님이 보내신 만화 더빙 소리의 특징만: 높고(가운데 250~280Hz) 거칠고 가는 남자, 빠르고 신경질적, 위아래 폭이 큼. 그 성우의 목소리를 베끼지 않는다 / 21:26 \"괴짜 개그캐 같이\""
  },
  {
   "slug": "question",
@@ -632,7 +637,7 @@
   "ownerKind": "OBSERVER",
   "ownerId": "battle-observer-config",
   "sex": "여",
-  "request": "2026-12-31 02:49 대표님 \"해설자 목소리도 만들어줘 해설자는 약간 너드 느낌나는 안드로이드야(여캐야 당연하지만)\"",
+  "request": "2026-12-31 02:49 대표님 \"해설자 목소리도 만들어줘 해설자는 약간 너드 느낌나는 안드로이드야(여캐야 당연하지만)\" / 2026-12-31 21:19 \"해설자는 채팅대로인데 기계음 좀 섞이게\"",
   "slot": "impressed",
   "line": "이건 기록해 둬야겠어!",
   "situation": "피니셔가 터지는 걸 보고 수첩을 펼침. 드문 자료를 얻어 못 참고 들뜸",
@@ -655,12 +660,14 @@
    "[침착한 척하는 안드로이드 소녀] [또박또박] 이건, [못 참고 들떠서] 기록해 둬야겠어!",
    "[quirky bookish girl, fast talker] [delighted little laugh] 하, 이건 기록해 둬야겠어!"
   ],
-  "android": true,
+  "android": false,
   "dir": "observer-r4",
   "age": [
    14,
    34
   ],
-  "said": "이건 기록해 둬야겠어!"
+  "said": "이건 기록해 둬야겠어!",
+  "dir_shown": "observer-r5",
+  "robot": 0.45
  }
 ]
