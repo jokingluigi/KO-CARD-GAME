@@ -1,0 +1,183 @@
+# 챔피언 대사마다의 속마음(2027-01-01 02:28 대표님 "대사 파악해서 감정 부여 좀 잘 해봐").
+# 줄: 칸 | 들려야 하는 감정 | 한국어 지시 ^ 영어 지시 ^ 말 || (감정이 바뀌면) 한국어 지시 ^ 영어 지시 ^ 말
+@rojiyang rojiyang-s4-940-b timid clumsy young woman, words tumbling out
+introLineOne | 두려움,놀람,슬픔 | 죽을까 봐 겁에 질려 떨다가 목소리가 뒤집히며 ^ terrified, voice shaking, rising to a squeak ^ 전 여기 있으면 안 될 거 같은데요?!
+introLineTwo | 두려움,슬픔 | 울음이 터져 매달리며 애원 ^ sobbing, begging for her life ^ 살려 주세요! || 숨넘어가게 흐느끼며 ^ hysterical, gasping through tears ^ 전 여기가 어딘지도 모른다고요!
+ABILITY | 두려움,놀람,화 | 눈을 질끈 감고 될 대로 되라 악을 쓰며 ^ desperate scream, eyes squeezed shut ^ 아무거나 나와라!
+SWAP_IN | 놀람,두려움 | 멍하니 있다 소스라치게 놀라 ^ startled yelp ^ 네?! || 당황해 목소리가 뒤집히며 ^ shocked, panicking ^ 갑자기?!
+HELLO | 두려움,슬픔 | 잔뜩 움츠러들어 덜덜 떨며 ^ scared, trembling, tiny voice ^ 안녕하세요? || 제발 부탁이라는 듯 울먹이며 ^ on the verge of tears, pleading ^ 저 좀 내버려 두실래요?
+THANKS | 기쁨,슬픔,놀람 | 감격해서 울면서 웃으며 ^ overjoyed, crying happy tears ^ 진짜 진짜 고마워요! || 벅차서 목이 메어 크게 ^ choked up, shouting with gratitude ^ 진짜로!!
+WELL_PLAYED | 기쁨,두려움,슬픔 | 억지로 신난 척 아부하며 ^ forced nervous cheer, flattering ^ 대단해요! 진짜로! || 금세 겁먹어 애처롭게 ^ suddenly scared, pleading pitifully ^ 이제 저 좀 보내 주실래요?
+SORRY | 두려움,놀람,슬픔 | 정신이 번쩍 들어 기겁하며 ^ horrified at herself ^ 내가 지금 뭐 하는 거지?! || 허겁지겁 울상으로 ^ frantic, tearful ^ 미안해요!
+THREATEN | 두려움,슬픔 | 무서운데 센 척, 떨리는 목소리를 쥐어짜며 ^ terrified but pretending to be tough, voice wobbling ^ 계속 이러시면 || 점점 쪼그라들어 울먹이며 ^ courage collapsing, whimpering ^ 제가 뭘 꺼낼지 감도 안 올 거예요.
+VICTORY | 놀람,기쁨 | 믿기지 않아 입이 떡 벌어져 ^ stunned, laughing in total disbelief ^ 어떻게 이긴 거야?!
+card-summonLine | 두려움,화,슬픔 | 울먹이며 욕하다 자포자기로 돌격하며 ^ half crying, giving up, charging in with a wail ^ 젠장 어떻게든 되라아!
+@macaron boss-b weathered old mob boss, gravelly
+introLineOne | 화 | 가족이 다쳤다, 끓는 분노를 씹어 삼키며 낮게 으르렁 ^ seething rage, low growl through clenched teeth ^ 내 가족을 건드렸으면 || 살기를 드러내며 ^ deadly, about to explode ^ 살아서 돌아갈 생각 따윈 하지 마라.
+introLineTwo | 화,싫음,무덤덤 | 섬뜩할 만큼 여유롭게 비웃으며 ^ chillingly calm, contemptuous smirk ^ 겁줄 생각은 없다. || 차갑게 가라앉아 ^ ice cold menace ^ 앞으로 벌어질 일을 얘기하는 거뿐이니까.
+ABILITY | 화 | 주먹을 뚝뚝 꺾으며 벼르듯 ^ angry, cracking his knuckles, menacing ^ 버릇을 좀 고쳐 주지.
+SWAP_IN | 화 | 눈이 뒤집혀 윽박지르며 ^ furious, barking ^ 너냐?! || 분노가 폭발해 고함 ^ exploding with rage, roaring ^ 내 패밀리를 건드린 게?!
+HELLO | 기쁨 | 호탕하게 껄껄 웃으며 반갑게 ^ hearty belly laugh, warm and welcoming ^ 내 구역에 온 걸 환영한다!
+THANKS | 기쁨,슬픔 | 진심으로 고마워 가슴이 뜨거워져 ^ deeply moved, grateful, booming ^ 고맙다! || 호쾌하게 웃으며 ^ laughing heartily ^ 사내가 받은 은혜를 잊으면 끝장이야.
+WELL_PLAYED | 기쁨,놀람 | 한 대 맞고 되레 신나 껄껄 ^ delighted, laughing after taking a punch ^ 좋은 주먹이군! || 흡족하게 ^ grinning, pleased ^ 맘에 들어.
+SORRY | 슬픔,무덤덤 | 자책으로 목이 잠겨 무겁게 ^ heavy with guilt, throat tight ^ 내 실수다. || 고개를 떨구고 이를 악물며 ^ ashamed, gritting his teeth ^ 변명 따윈 하지 않지.
+OOPS | 화,싫음 | 짜증이 확 치밀어 ^ irritated, spitting it out ^ 젠장! || 못마땅해 투덜대며 ^ grumbling, disgusted ^ 낭만 없는 상황이 됐어.
+THREATEN | 화 | 분노를 꾹 누르며 낮게 ^ suppressed fury, dangerously quiet ^ 내 사람한테 손댔지? || 폭발 직전으로 으르렁대며 ^ growling, about to snap ^ 그럼 이제 나랑 얘기해야겠군.
+VICTORY | 기쁨,무덤덤 | 긴장이 풀려 따뜻하게 웃으며 ^ relieved, warm tired chuckle ^ 좋아, 이제 돌아가자고. || 그리운 듯 다정하게 ^ tender, thinking of his men ^ 기다리는 놈들이 있으니까.
+DEFEAT | 슬픔 | 지쳐 무너지며 씁쓸하게 허허 웃고 ^ exhausted, bitter broken laugh ^ 하, 아직 주먹이 덜 익었나 보군.
+card-summonLine | 화 | 내 집을 짓밟힌 분노로 낮게 ^ low furious growl ^ 내 구역을 침범했다는 건 || 잡아먹을 듯 ^ murderous ^ 각오했겠지?
+card-retireLine | 화,기쁨,슬픔 | 맞고 휘청이면서도 이를 악물고 피식 웃으며 ^ in pain, staggering, defiant bloody grin ^ 제법이군 애송이!
+@natomato natomato-s1-911-a warm brave hero man
+introLineOne | 기쁨,화 | 겁먹은 사람들을 온몸으로 막아서며 벅차게 외쳐 ^ heroic shout, shielding people, burning passion ^ 두려워하지 마! || 가슴 벅찬 확신으로 ^ swelling with courage ^ 내가 여기 있으니까!
+introLineTwo | 기쁨 | 아이들에게 약속하듯 환하고 뜨겁게 ^ bright, passionate promise to children, smiling ^ 누군가 도움이 필요하다면 나토마토가 항상 먼저 갈 테니까!
+ABILITY | 기쁨,화 | 힘껏 뛰어들며 든든하게 외쳐 ^ leaping in, powerful reassuring shout ^ 걱정하지 마!
+SWAP_IN | 화 | 친구가 맞는 걸 보고 분노가 치밀어 ^ outraged, protective fury ^ 내 친구를 괴롭히다니! || 주먹을 움켜쥐고 엄하게 ^ stern, angry warning ^ 각오하는 게 좋아!
+HELLO | 기쁨 | 반가워서 웃음이 터지며 ^ bursting with joy, laughing ^ 안녕! 만나서 반가워!
+THANKS | 기쁨,슬픔 | 뭉클해서 목이 메어 ^ touched, voice catching ^ 이런 도움은 절대 당연한 게 아니야. || 울컥하며 진심으로 ^ tearing up, heartfelt ^ 정말 고마워.
+WELL_PLAYED | 기쁨 | 제 일처럼 기뻐 외치며 ^ thrilled, cheering ^ 정말 잘했어! || 뿌듯해서 울컥 ^ proud, emotional ^ 네가 자랑스러워.
+SORRY | 놀람,슬픔,두려움 | 부딪히고 깜짝 놀라 어쩔 줄 몰라 ^ startled, flustered, worried ^ 미안해!
+OOPS | 두려움,슬픔,놀람 | 숨이 턱 막혀 ^ breath catching, alarmed ^ 이런! || 불안을 누르며 다급하게 ^ tense, anxious, urgent ^ 상황이 생각보다 심각해.
+THREATEN | 화 | 분노를 누르고 단호하게 ^ righteous anger, commanding ^ 여기서 멈춰! || 물러서지 않을 각오로 ^ fierce determination, voice trembling with anger ^ 더는 아무도 다치게 두지 않을 거야.
+VICTORY | 기쁨,슬픔 | 지친 숨 사이로 눈물겹게 미소 지으며 ^ exhausted, smiling through tears, tender ^ 누군가 다시 웃을 수 있다면 그걸로 충분해.
+DEFEAT | 슬픔 | 쓰러져 고통에 헐떡이며 ^ collapsed, in pain, gasping ^ 쓰러져도 괜찮아. || 울음을 삼키고 애써 웃으며 ^ holding back tears, forcing a smile ^ 다시 일어나면 돼.
+FINISHER:4b69fb92-c8f9-40f6-9df1-f3309d0bf91f | 화,기쁨 | 온 힘을 폭발시키며 목이 찢어져라 ^ explosive battle cry, screaming with everything ^ 라 토마티나!!
+card-summonLine | 기쁨 | 안심시키듯 따뜻하게 ^ warm, reassuring ^ 이제 안심해도 돼! || 자신만만하게 우렁차게 ^ proud, booming, joyful ^ 내가 왔으니까!
+@calavera calavera-s7-971-a dry raspy undead cowgirl
+introLineOne | 기쁨 | 오싹하게 킬킬 웃으며 ^ creepy cackle, amused ^ 하하, 잘 왔어. || 장난치듯 은근히 위협하며 ^ playful, dangerous, teasing ^ 술 한잔할지 총 한 발 받을지 골라.
+introLineTwo | 기쁨 | 죽을 손님이 반가워 죽겠다는 듯 ^ gleeful, fake friendly ^ 어서 와, 친구! || 비죽 웃으며 소름 끼치게 ^ sinister grin ^ 관짝은 미리 골라 뒀나?
+ABILITY | 화 | 무덤을 향해 목이 쉬도록 호령하며 ^ raging command, hoarse scream ^ 일어나!!
+SWAP_IN | 싫음,무덤덤,화 | 귀찮아 죽겠다는 듯 한숨 쉬며 툴툴 ^ annoyed groan, grumbling ^ 뭐, || 돈 냄새에 씩 웃으며 ^ greedy smirk ^ 비용은 나중에 받겠어.
+HELLO | 기쁨,무덤덤 | 우쭐해서 거드름 피우며 ^ smug, swaggering ^ 내 이름은 굳이 안 물어봐도 돼. || 낄낄대며 ^ snickering, proud ^ 현상수배지에 적혀 있으니까.
+THANKS | 기쁨 | 기분 좋아 껄껄 웃으며 ^ laughing, in a great mood ^ 좋아! || 인심 쓰듯 으스대며 ^ boastful, generous, amused ^ 오늘은 네 관짝 값은 아껴 주마.
+WELL_PLAYED | 놀람,기쁨 | 뜻밖이라 감탄하며 ^ surprised, impressed ^ 살아 있는 놈 중엔 || 입맛을 다시며 ^ delighted, hungry grin ^ 꽤 쓸 만하군.
+SORRY | 기쁨 | 하나도 안 미안해서 히죽거리며 ^ not sorry at all, snickering ^ 이런, 손이 좀 빨랐군. || 능청스럽게 비웃으며 ^ mocking, laughing ^ 미안하게 됐어.
+OOPS | 놀람,싫음,화 | 어이가 없어 헛웃음 치며 ^ incredulous scoff ^ 이거 참, || 슬슬 짜증이 올라 ^ getting irritated ^ 예상보다 질긴 놈이군.
+THREATEN | 화,기쁨 | 귓가에 대고 서늘하게 으르며 ^ chilling hiss in the ear, threatening ^ 죽으면 끝이라고 생각하지 마. || 미친 듯 재밌어하며 ^ wicked laughter in her voice ^ 내 동네에선 거기서부터 취직이야.
+VICTORY | 기쁨 | 신나서 발로 툭툭 차며 ^ gleeful, kicking the corpse ^ 자, 일어나! || 깔깔 비웃으며 ^ cackling, mocking ^ 죽었다고 일이 끝난 줄 알았나?
+DEFEAT | 화,슬픔 | 분해서 이를 갈며 피를 토하듯 ^ furious, coughing, gritting her teeth ^ 내 무덤에 흙 덮을 생각 마! || 악에 받쳐 ^ spiteful, raging ^ 금방 다시 나올 테니까.
+FINISHER:2f47b929-7035-4bb9-abea-0af6a6f9c72d | 화,기쁨,무덤덤 | 결투 직전 숨 막히게 낮게 깔며 ^ tense whisper-growl before a duel ^ 슬슬 || 살기 어린 희열로 ^ bloodthirsty thrill ^ 석영이 지는군!
+@jaeger jaeger-s4-941-a cold disciplined soldier man, low voice
+introLineOne | 화,무덤덤 | 전투 직전의 팽팽한 긴장감으로 단호하게 명령하며 ^ tense, commanding, steel in his voice ^ 작전을 시작하겠다!
+introLineTwo | 슬픔,무덤덤,싫음 | 내키지 않는 명령을 듣고 무겁게 ^ reluctant, heavy, swallowing his feelings ^ 알았다.
+ABILITY | 화,두려움 | 총탄이 쏟아지는 가운데 다급하게 소리쳐 ^ shouting over gunfire, urgent ^ 지원 부탁한다!
+SWAP_IN | 무덤덤,기쁨,화 | 숨을 몰아쉬며 도착해 힘차게 ^ arriving out of breath, strong ^ 지원 왔다! || 낮고 따뜻하게 ^ low, protective warmth ^ 안심하도록.
+HELLO | 싫음,무덤덤,화 | 귀찮다는 듯 차갑게 잘라 ^ cold, dismissive, annoyed ^ 소개는 생략하지.
+THANKS | 기쁨,무덤덤 | 드물게 진심 어린 존중을 담아 ^ rare sincere respect, warm ^ 훌륭한 협조였다.
+WELL_PLAYED | 놀람,기쁨,무덤덤 | 내심 놀라 낮게 감탄하며 ^ quietly impressed, surprised ^ 좋은 판단이다.
+SORRY | 슬픔 | 죄책감에 이를 악물고 ^ guilt-ridden, jaw clenched ^ 내 판단 착오다. || 무겁게 고개 숙여 ^ sorrowful, heavy ^ 사과하지.
+OOPS | 두려움,슬픔,싫음 | 식은땀이 흐르는 위기감에 혼잣말로 ^ dread creeping in, tense mutter ^ 좋지 않군.
+THREATEN | 화 | 방아쇠에 손을 얹고 살벌하게 ^ angry barked order, gun raised ^ 투항해라! || 마지막이라는 듯 낮게 으르며 ^ low deadly growl ^ 경고는 한 번뿐이다.
+VICTORY | 기쁨,무덤덤 | 거친 숨을 고르며 안도해 ^ relieved exhale, breathing hard ^ 작전 종료. || 뿌듯함을 누르며 ^ quiet pride ^ 목표 완수.
+DEFEAT | 화,슬픔 | 다친 고통을 참으며 분하게 ^ wounded, in pain, bitter ^ 작전 실패. || 이를 갈며 되갚을 듯 ^ grinding his teeth, vengeful ^ 원인을 분석하고 다시 온다.
+FINISHER:e44d337c-27ce-4f97-bc83-0ea7cde7d119 | 화 | 결전의 순간, 피가 끓어 힘차게 호령 ^ roaring battle command, blood boiling ^ 엘리트 부대, 작전 준비!
+@yeoul yeoul-s6-961-a cocky rich young woman
+introLineOne | 기쁨 | 돈다발을 보고 황홀해 까르르 웃으며 ^ giggling with delight, ecstatic ^ 역시 돈이 최고지!
+introLineTwo | 기쁨,싫음,무덤덤 | 가소롭다는 듯 코웃음 치며 잘난 척 ^ scoffing, smug, superior ^ 돈으로 해결할 수 없는 건 없어.
+ABILITY | 기쁨 | 대박을 발견해 신나서 소리쳐 ^ thrilled squeal, excited ^ 투자할 시간이야!
+SWAP_IN | 싫음,무덤덤,기쁨 | 귀찮은 척 한숨 쉬지만 속으론 신나서 ^ dramatic annoyed sigh, secretly excited ^ 하, 너희랑 싸울 시간 정도는 뭐.
+HELLO | 기쁨 | 귀엽다는 듯 깔보며 웃고 ^ amused, condescending giggle ^ 반가워! || 놀리듯 ^ teasing ^ 너무 긴장하진 말고.
+THANKS | 기쁨 | 도도한 척하지만 들뜬 게 새어 나오며 ^ trying to act cool, happiness slipping out ^ 좋아! 원하는 게 있으면 말해. || 머쓱해져 작게 ^ suddenly shy ^ 내가 가능한 선에서.
+WELL_PLAYED | 기쁨 | 제법이라 재밌어서 웃으며 ^ entertained, laughing ^ 칭찬해 줄게! || 콧대를 세우고 ^ haughty, playful ^ 영광인 줄 알아.
+SORRY | 슬픔 | 상처 준 걸 깨닫고 풀이 죽어 ^ regretful, deflated, quiet ^ 미안, 내가 좀 심했네.
+OOPS | 화,싫음 | 짜증이 폭발해 발을 구르며 ^ frustrated tantrum, stomping ^ 하! 돈으로 해결 안 되는 문제는 정말 싫어!
+THREATEN | 화 | 웃음이 싹 사라지고 싸늘한 분노로 ^ smile gone, ice-cold anger ^ 내 사람 건드리는 건 || 이를 악물고 ^ hissing with rage ^ 별로 안 좋아하거든.
+VICTORY | 기쁨 | 의기양양하게 깔깔 웃으며 ^ triumphant laughter ^ 돈이 전부는 아니지! || 으스대며 ^ gloating ^ 실력도 있어야 하니까.
+DEFEAT | 슬픔,화 | 분해서 눈물이 핑 도는데 태연한 척 떨리며 ^ humiliated, voice trembling, pretending to be fine ^ 하, 이건 비싼 수업료라고 생각하지 뭐.
+FINISHER:783685cc-6d45-4a96-a39d-3d02a899f49e | 기쁨 | 흥분해서 손뼉 치며 방방 뛰듯 ^ wildly excited, clapping ^ 좋아! 김 비서를 불러야겠어!
+@purplane purplane-s9-990-a fanatic cult priest, deep voice
+introLineOne | 기쁨,무덤덤,슬픔 | 아이를 달래듯 소름 끼치게 다정하게 ^ disturbingly gentle, soothing ^ 두려워하지 마십시오. || 점점 도취되어 ^ slipping into rapture ^ 고통은 그대를 해치러 온 것이 아닙니다.
+introLineTwo | 기쁨 | 감격에 젖어 떨리는 숨으로 ^ trembling with bliss ^ 아아, || 황홀하게 웃으며 ^ ecstatic laughter ^ 또 하나의 영혼이 스스로 제단을 찾아왔군요!
+ABILITY | 화,기쁨 | 광기에 차 우렁차게 ^ mad zealot roaring ^ 고통의 인도를 받으십시오!
+SWAP_IN | 기쁨 | 새 먹잇감에 들떠 웃음을 참으며 ^ giddy with anticipation, holding back laughter ^ 당신에게 고통의 위대함을 알려 드리지요.
+HELLO | 기쁨,무덤덤 | 자애로운 미소로 축복하며 ^ benevolent, smiling blessing ^ 평안이 함께하기를. || 섬뜩하게 낮춰 ^ dropping to a chilling murmur ^ 비록 잠시뿐일지라도.
+THANKS | 놀람,슬픔,기쁨 | 뜻밖의 친절에 뭉클해 ^ genuinely moved, surprised ^ 이 은혜 잊지 않겠습니다. || 신기해서 갸웃하며 ^ wondering, amused ^ 고통 없는 감사라니, 참으로 드문 일이군요.
+WELL_PLAYED | 기쁨,놀람 | 흥미가 동해 탐욕스럽게 ^ intrigued, greedy delight ^ 흠, 아직 구원받을 가치가 있겠습니다.
+SORRY | 슬픔 | 거짓 눈물로 안타까워하며 ^ mournful, fake weeping pity ^ 미안합니다. 아직 그대가 견딜 준비가 되지 않았군요.
+OOPS | 싫음,화,놀람,슬픔 | 실망과 불쾌함으로 굳어져 ^ disappointed, disgusted, stiffening ^ 흠, 고통조차 그대를 깨우지 못했다니.
+THREATEN | 기쁨,화 | 귓가에 대고 즐거움에 떨며 ^ shivering with sadistic pleasure ^ 비명을 참지 마십시오. || 점점 흥분해 숨이 거칠어지며 ^ breathing harder, fervent ^ 그것 또한 기도의 한 형태입니다.
+VICTORY | 기쁨 | 황홀한 한숨을 쉬며 ^ blissful sigh ^ 아아, 이제야 조용해졌군요. || 만족스럽게 웃으며 ^ satisfied dark chuckle ^ 깨달음이 찾아온 모양입니다.
+DEFEAT | 기쁨,슬픔 | 고통에 신음하다 미친 듯 웃으며 ^ groaning in pain then laughing madly ^ 후후, 좋습니다! || 헐떡이며 ^ panting, thrilled by pain ^ 아픔은 언제나 배울 것이 많지요.
+FINISHER:d71f5f92-c6ab-42ef-8e90-ea9f533d29a0 | 기쁨,화 | 평생 기다린 순간, 환희에 차 울부짖듯 ^ crying out in ecstasy ^ 드디어! || 절규하듯 벅차올라 ^ overwhelming fanatic joy, screaming ^ 때가 왔습니다!
+card-summonLine | 기쁨 | 두 팔을 벌리고 도취되어 ^ enraptured, arms wide ^ 고통이 여러분을 인도할 겁니다!
+card-retireLine | 기쁨,슬픔 | 죽어 가며 황홀하게 떨리는 숨으로 ^ dying, trembling with bliss ^ 하아, 좋아요.
+@belmort belmort-s5-950-a elegant weary demon king
+introLineOne | 슬픔,무덤덤 | 모든 것에 지쳐 허무하게 ^ hollow, world-weary ^ 솔직히 말씀드리죠. || 쓸쓸한 체념으로 ^ lonely, resigned sorrow ^ 전 이제 이 세계에 기대하는 게 없습니다.
+introLineTwo | 슬픔,화,싫음 | 진저리가 나서 ^ sick of it all, disgusted ^ 이제 그만 보고 싶습니다. || 쌓인 환멸이 끓어올라 ^ bitterness boiling over ^ 사람도, 전쟁도, 변명도 전부.
+ABILITY | 화,싫음 | 벌레 보듯 혐오하며 ^ disgust, contempt, snapping ^ 거슬리는군요!
+SWAP_IN | 싫음,무덤덤 | 내키지 않아 깔보듯 한숨 쉬며 ^ reluctant, disdainful sigh ^ 협력을 별로 좋아하진 않습니다만.
+HELLO | 싫음,무덤덤,기쁨 | 비웃음을 감춘 우아한 인사로 ^ gracious with hidden mockery ^ 반갑습니다. || 싸늘하게 비꼬며 ^ cold sarcasm ^ 오래 볼 사이는 아닐 것 같지만요.
+THANKS | 기쁨 | 홀가분해 피식 웃으며 ^ relieved, soft amused laugh ^ 감사합니다. 덕분에 귀찮은 일이 하나 줄었군요.
+WELL_PLAYED | 기쁨,놀람 | 오랜만에 눈이 번뜩이며 즐거워서 ^ eyes lighting up, genuinely excited ^ 흥미롭네요! || 낮게 웃으며 ^ dark pleased chuckle ^ 아직 저를 지루하게 만들 정도는 아닙니다.
+SORRY | 슬픔,무덤덤 | 자존심을 누르고 씁쓸하게 ^ swallowing his pride, bitter ^ 그건 제 실수였습니다. 인정하죠.
+OOPS | 화,싫음 | 미간이 꿈틀, 불쾌함을 참으며 ^ twitching with irritation, restrained ^ 예상보다 질기십니다. || 짜증스럽게 쏘아붙여 ^ snapping, annoyed ^ 칭찬은 아닙니다.
+THREATEN | 화 | 마지막 인내심으로 서늘하게 ^ last shred of patience, icy ^ 계속 서 계시면 || 살기를 터뜨리며 ^ murderous wrath unleashed ^ 그냥 같이 없애 드리겠습니다!
+VICTORY | 싫음,슬픔,무덤덤 | 허탈해서 실망하며 ^ empty, disappointed ^ 끝났군요. || 경멸하듯 비웃고 ^ scornful scoff ^ 역시 별것 없었습니다.
+DEFEAT | 놀람,슬픔,화 | 무릎이 꺾여 충격에 숨을 몰아쉬며 ^ shocked, gasping, knees buckling ^ 아직도, || 분노와 경악으로 떨며 ^ voice shaking with fury and disbelief ^ 저를 붙잡을 힘이 남아 있었군요!
+FINISHER:7c3153f3-4dc6-4a8f-8148-c64e624576c3 | 화 | 억눌린 힘이 폭발해 울부짖으며 ^ agonized roar, power erupting ^ 으아아아악! || 악마처럼 포효하며 ^ demonic fury ^ 이제 내가 나서마!
+card-summonLine | 슬픔,기쁨 | 지친 탄식으로 ^ mournful, weary ^ 이 끔찍한 세상에 || 구원을 내리듯 황홀하게 ^ rapturous, solemn ^ 아름다운 끝을!
+card-retireLine | 놀람,화,슬픔 | 경악하며 ^ gasping in shock ^ 이럴 수가! || 분해서 절규하며 ^ anguished scream, robbed of his dream ^ 세상의 끝이 눈앞에 있었는데!
+@pandora pandora-s5-950-a shy insecure young woman
+introLineOne | 두려움 | 겁에 질려 뒷걸음치며 떨리는 목소리로 ^ frightened, backing away, trembling ^ 가, 가까이 오지 마!
+introLineTwo | 슬픔,두려움 | 버려진 아이처럼 불안에 울먹이며 ^ lost and lonely, about to cry ^ 아빠는 어디 갔을까?
+SWAP_IN | 화,두려움,싫음 | 쑥스러워 괜히 툴툴대며 용기를 짜내 ^ flustered, snapping to hide her nerves ^ 너, 방해된다고!
+HELLO | 놀람,두려움,슬픔 | 화들짝 놀라 ^ startled gasp ^ 아! 왔구나. || 부끄러워 안절부절못하며 ^ embarrassed, squirming ^ 음, 너무 가까이 오진 말아 줄래.
+THANKS | 기쁨,슬픔,놀람 | 놀라서 말을 더듬으며 ^ surprised, stammering ^ 그, 그렇게까지 해 줄 줄은 몰랐어. || 눈물이 고여 행복하게 ^ teary, happy ^ 정말 고마워.
+WELL_PLAYED | 놀람,기쁨 | 눈이 휘둥그레져 감탄하며 ^ wide-eyed amazement ^ 어, 대단하네! || 부러움 섞어 수줍게 ^ shy admiration ^ 생각보다 훨씬 강하구나.
+SORRY | 슬픔,두려움 | 다치게 해서 미안해 울상으로 ^ guilty, near tears ^ 미안, 다음엔 좀 더 얌전히 있을게. || 자신 없이 기어들어 가며 ^ losing confidence, tiny voice ^ 아마도.
+OOPS | 두려움,슬픔 | 몸속에서 뭔가 터질 것 같아 공포에 질려 ^ terror, something breaking loose inside her ^ 아, 안 돼! || 울부짖듯 애원하며 ^ crying out, begging ^ 지금은 그러면 안 되는데!
+THREATEN | 두려움,슬픔 | 자신이 무서워 울면서 애원하며 ^ sobbing, terrified of herself, begging ^ 도망가, 제발! || 흐느끼며 ^ weeping ^ 나, 너 죽이고 싶지는 않아.
+VICTORY | 놀람,기쁨,무덤덤 | 정신이 들어 어리둥절하게 ^ dazed, confused ^ 아, 끝났네? || 안도의 한숨을 쉬며 ^ relieved breath ^ 생각보다 빨랐어.
+DEFEAT | 슬픔 | 무너져 앉아 눈물을 터뜨리며 ^ breaking down in tears ^ 아, 졌네. || 자책하며 흐느껴 ^ sobbing, blaming herself ^ 내가 약해서.
+card-maid-summon | 두려움,슬픔 | 매 맞을까 벌벌 떨며 빌고 또 빌며 ^ terrified, crying, begging forgiveness ^ 잘못했어요 잘못했어요 잘못했어요!
+card-maid-retire | 슬픔 | 배신당한 슬픔에 눈물을 떨구며 ^ heartbroken, crying ^ 어째서.
+card-wolf-summon | 화 | 짐승처럼 으르렁대며 ^ feral growl ^ 크르르! || 이성이 끊어져 포효하며 ^ losing control, roaring rage ^ 더는 못 참아!!
+@pandora-rage pandora-rage-s4-940-a berserk manic young woman
+introLineOne | 화 | 눈이 돌아가 찢어지게 고함치며 ^ berserk scream, bloodlust ^ 죽여 주마!!
+introLineTwo | 화 | 귀를 찢을 듯 악을 쓰며 ^ enraged shriek ^ 닥쳐!!
+ABILITY | 화,기쁨 | 미친 듯 웃으며 ^ maniacal laughter ^ 하하하하! || 살의를 담아 절규하며 ^ murderous scream ^ 죽어!!
+SWAP_IN | 기쁨,화 | 싸움에 미쳐 폭소하며 ^ unhinged ecstatic laughter ^ 하하하! 하하하하하! || 희열에 차 비명처럼 ^ screaming with joy ^ 피의 축제를 벌여 주마!
+HELLO | 기쁨,화 | 싸울 놈이 와서 미치도록 신나 ^ wildly excited ^ 왔냐? 좋아! || 낄낄대며 고함치고 ^ cackling, yelling ^ 존나 잘 왔어!
+THANKS | 기쁨,화 | 맞고도 짜릿해서 웃음을 터뜨리며 ^ thrilled by the pain, laughing ^ 고맙다, 시발! || 흥분해서 소리치며 ^ exhilarated shout ^ 제대로 날 깨워 줬네!
+WELL_PLAYED | 기쁨,놀람 | 장난감을 찾은 듯 신나서 ^ delighted, like finding a new toy ^ 야, 잘하네? || 이를 드러내고 웃으며 ^ hungry manic grin ^ 조금만 더 버텨 봐!
+SORRY | 기쁨 | 하나도 안 미안해 깔깔 웃으며 ^ laughing hysterically, not sorry ^ 아하하! 미안 미안! || 더 때릴 생각에 들떠 ^ giddy, violent glee ^ 다음엔 더 세게 할게!
+OOPS | 기쁨,화,놀람 | 욕을 뱉다가 웃음이 터지며 ^ swearing, then bursting into laughter ^ 이런 시발, 더 재밌어졌잖아!
+THREATEN | 화,기쁨 | 겁먹은 상대를 비웃으며 윽박질러 ^ mocking, snarling ^ 시발, 그렇게 떨지 마! || 입이 찢어지게 웃으며 ^ sadistic glee ^ 아직 시작도 안 했어!
+VICTORY | 기쁨 | 거친 숨을 몰아쉬며 황홀하게 ^ panting, euphoric ^ 하아, 좋다! || 쾌감에 소리치며 ^ screaming in ecstasy ^ 진짜 존나게 좋다!
+DEFEAT | 화,놀람 | 이를 갈며 ^ furious, grinding her teeth ^ 시발, || 믿을 수 없는 분노로 목이 갈라지게 ^ voice cracking with rage and disbelief ^ 나를 여기까지 몰아붙였다고?!
+card-retireLine | 놀람,화 | 믿을 수 없어 비명 지르며 ^ shocked scream ^ 말도 안 돼! || 분노로 목이 갈라지며 ^ voice cracking with fury ^ 이 내가!
+@crusaders crusaders-s7-971-a passionate brave boy hero
+introLineOne | 기쁨 | 가슴이 터질 듯 설레서 ^ bursting with excitement ^ 다들 준비됐지? || 신나서 뛰쳐나가며 ^ thrilled, running ahead ^ 그럼 출발하자!
+ABILITY | 화,기쁨 | 온 힘을 다해 기합을 넣으며 ^ all-out battle cry ^ 에잇!
+SWAP_IN | 기쁨 | 불러 줘서 기뻐 죽겠다는 듯 ^ overjoyed to be needed ^ 내 도움이 필요하다구? || 활짝 웃으며 소리쳐 ^ beaming, shouting ^ 언제든지 환영이야!
+HELLO | 기쁨 | 반가워서 펄쩍 뛰며 ^ jumping for joy ^ 안녕! || 설레서 웃으며 ^ giggling with excitement ^ 같이 가게 돼서 기뻐!
+SORRY | 슬픔,두려움 | 친구를 울린 줄 알고 당황해 ^ panicked, sorry ^ 미안! || 시무룩하게 진심으로 ^ guilty, crestfallen ^ 나쁜 뜻은 전혀 없었어.
+VICTORY | 기쁨 | 눈물 나게 기뻐 환호하며 ^ ecstatic cheer ^ 해냈다! || 안도해서 울먹이며 웃고 ^ relieved, laughing through tears ^ 다 같이 무사해서 다행이야!
+DEFEAT | 슬픔 | 쓰러진 친구들 앞에서 울음을 터뜨리며 ^ crying, devastated ^ 미안해. || 눈물을 닦고 이를 악물며 ^ wiping tears, trembling resolve ^ 그래도 다시 일어설 수 있어!
+FINISHER:57a19ccf-d63d-422a-b30a-07739c28a952 | 화,슬픔 | 피를 흘리며 이를 악물고 ^ in agony, refusing to fall ^ 아직, 여기서 || 온 힘을 다해 울부짖듯 포효하며 ^ desperate roar, tears and rage ^ 쓰러질 수 없어!!
+card-leon-summon | 기쁨 | 친구들 앞을 막아서며 씩씩하게 외쳐 ^ brave joyful shout ^ 걱정 마! 내가 왔어!
+card-leon-retire | 슬픔,화 | 분해서 ^ frustrated cry ^ 젠장! || 친구들을 못 지켜 흐느끼며 ^ sobbing, broken ^ 모두를 지키지 못했어.
+card-leonx-summon | 화,슬픔,기쁨 | 눈물을 삼키며 간절하게 부르짖고 ^ tearful, crying out to his friends ^ 모두들! || 마지막 힘을 모아 하늘에 외치며 ^ desperate, burning, screaming to the sky ^ 마지막으로 내게 힘을 줘!!
+@pstar7 pstar7-s11-3112-a playful shy pop star man, light high voice
+HELLO | 기쁨,무덤덤 | 신비롭게 웃으며 매력을 흘리듯 ^ mysterious, charming smile ^ 좋은 밤이군.
+THANKS | 기쁨 | 박수에 흥이 올라 ^ thrilled whoop ^ 후! 고맙군. || 수줍게 웃으며 ^ shy, happy laugh ^ 꽤 마음에 드는데?
+WELL_PLAYED | 기쁨 | 리듬이 통해서 짜릿해 외치며 ^ electrified, cheering ^ 그래! 그렇게 움직이는 거야!
+OOPS | 놀람,싫음 | 박자가 어긋나 멈칫 놀라 ^ startled, thrown off ^ 잠깐! || 이상해서 찜찜하게 ^ puzzled, uneasy ^ 이건 좀 이상하잖아.
+THREATEN | 화 | 날카롭게 ^ sharp yelp ^ Ow! || 웃음기가 사라져 싸늘하게 ^ smile gone, cold anger ^ 경고했어. 다음은 안 봐준다.
+VICTORY | 기쁨 | 무대를 끝낸 짜릿함에 숨을 몰아쉬며 ^ exhilarated, catching his breath ^ 깔끔했군! || 뽐내며 ^ showing off, playful ^ 마치 Smooth Criminal같이.
+DEFEAT | 슬픔,화 | 쓰러지며 아파서 ^ pained yelp ^ Ow. || 분하고 아쉬워 떨리는 숨으로 ^ bitter, shaky breath ^ 다음엔 이렇게 안 끝날 거야.
+SWAP_IN | 기쁨 | 손을 마주치고 뛰어들며 ^ hyped American showman, native English ^ It's tag time!
+card-summonLine | 화 | 군대 고참처럼 버럭 ^ furious drill sergeant bark ^ 새끼! 기열!
+@edelweiss edelweiss-s5-9050-a bold cheerful huntress woman
+introLineOne | 기쁨,화 | 사냥감을 보고 신나 입맛을 다시며 ^ excited predator, grinning ^ 도망칠 거면 || 짐승처럼 웃으며 ^ savage laugh ^ 지금부터 뛰어!
+introLineTwo | 기쁨 | 냄새를 맡고 피가 끓어 ^ thrilled, blood pumping ^ 좋아! 냄새 맡았다. || 못 참고 달려 나가며 ^ eager shout ^ 가자!
+ABILITY | 화,기쁨 | 덮치며 야수처럼 포효하고 ^ roaring attack, beastly ^ 사냥해 주마!
+SWAP_IN | 기쁨 | 크게 웃음을 터뜨리며 ^ loud hearty laugh ^ 하! 너 같은 사냥감을 || 욕심나서 신나게 ^ greedy excitement ^ 다른 녀석한테 양보할 순 없지!
+HELLO | 기쁨,놀람 | 새 얼굴이 반갑고 재밌어서 ^ curious, friendly, amused ^ 어이! 처음 보네.
+THANKS | 기쁨 | 기분 좋아 등짝을 치며 ^ delighted, slapping your back ^ 좋네! || 씩 웃으며 호탕하게 ^ grinning, hearty ^ 이 빚은 나중에 갚아 줄게.
+WELL_PLAYED | 기쁨,놀람 | 안 쓰러져서 놀라 웃으며 ^ surprised laugh ^ 너 꽤 질긴데? || 마음에 쏙 들어 ^ thrilled ^ 이런 놈 좋아해!
+SORRY | 슬픔 | 머쓱하고 미안해서 ^ sheepish, regretful ^ 미안해. 다음엔 덜 거칠게 할게.
+OOPS | 놀람 | 허를 찔려 놀라며 ^ caught off guard, surprised ^ 이런! || 재밌다는 듯 ^ intrigued ^ 생각보다 머리 좀 쓰는데?
+THREATEN | 화,기쁨 | 도끼날을 쓰다듬으며 느긋하게 ^ toying with prey, amused ^ 살아서 잡는 게 좋긴 한데 || 웃음이 사라지고 살벌하게 ^ suddenly murderous ^ 꼭 그래야 하는 건 아니지.
+VICTORY | 기쁨 | 통쾌해서 크게 웃으며 ^ victorious belly laugh ^ 좋아! 오늘 밥값은 벌었어!
+DEFEAT | 화 | 분해서 으르렁대며 ^ frustrated snarl ^ 다음엔 안 놓친다!
+card-summonLine | 화 | 짜증이 폭발해 고함치며 ^ furious roar ^ 방해하지 마!
