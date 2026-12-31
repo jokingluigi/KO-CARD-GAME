@@ -17,7 +17,7 @@ else:
         R=[]
         for k,m in M.items():
             if not k.startswith(safe(l['slot'])+'-a'): continue
-            q=Q[k]; v=J.worth(m,False,S['want'])-rough(q)*.7-max(0,.6-q.get('young',1))*5-q.get('old',0)*8-(max(0,abs(12*np.log2(m['pitch']/mid))-5)*.35 if m['pitch'] else 3)-max(0,q['gap']-1.2)*.4; R.append((round(float(v),2),k,m,q))
+            q=Q[k]; v=J.worth(m,False,S['want'])-rough(q)*.7-(max(0,abs(12*np.log2(m['pitch']/mid))-5)*.35 if m['pitch'] else 3)-max(0,q['gap']-1.2)*.4; R.append((round(float(v),2),k,m,q))
         R.sort(key=lambda r:-r[0]); P[l['slot']]=[r[1][:-4] for r in R[:2]]; print('##',l['slot'],l['line'])
         for v,k,m,q in R[:3]: print('  ',v,k[:-4].split('-')[1],m['pitch'],m['range'],'틀림',m['cer'],q['sec'],'초',q.get('age'),'hnr',q.get('hnr'),'|',m['heard'])
     json.dump(P,open(out+'/picks.json','w'))

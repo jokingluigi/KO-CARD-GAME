@@ -10,9 +10,9 @@ for w in W:
     if sys.argv[1:] and w['slug'] not in sys.argv[1:]: continue
     o=f"/tmp/ko/v7/{w['dir']}"
     if not os.path.exists(o+'/marks.json'): continue
-    Q=json.load(open(o+'/q.json')); M=json.load(open(o+'/marks.json')); lo,hi=w.get('age') or ([18,45]); R=[]
+    Q=json.load(open(o+'/q.json')); M=json.load(open(o+'/marks.json')); asked=w.get('askedAge'); R=[]
     for k,m in M.items():
-        q=Q[k]; a=q.get('age',30); s=J.fit(m,dict(w,sex=None))-rough(q)*.6+min(10,m['swing'])/10-max(0,lo-a,a-hi)*.4-q.get('old',0)*(6 if hi<50 else 1)-max(0,q['gap']-1.2)*.4-(6 if m['cer']>(.36 if w['slug'] in('liv',) else .3 if w['slug'] not in('briganda',) else .6) else 0); R.append([float(s),k])
+        q=Q[k]; a=q.get('age',30); s=J.fit(m,dict(w,sex=None))-rough(q)*.6+min(10,m['swing'])/10-(max(0,abs(a-asked)-8)*.15 if asked else 0)-max(0,q['gap']-1.2)*.4-(6 if m['cer']>(.36 if w['slug'] in('liv',) else .3 if w['slug'] not in('briganda',) else .6) else 0); R.append([float(s),k])
     R.sort(reverse=True); top=R[0][0]; R=[r for r in R if r[0]>max(.5,top-3.6)][:8]; E={k:emb(f'{o}/{k}') for _,k in R}; near={k:max((float(np.dot(E[k],v)),s) for s,v in old.items()) for _,k in R}; ch=[]
     for lim in (.80,.86,.92):
         for s,k in sorted(R,key=lambda r:-(r[0]-max(0,near[r[1]][0]-.78)*12)):

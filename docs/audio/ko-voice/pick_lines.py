@@ -12,6 +12,6 @@ for l in W['lines']:
         if l.get('cry'):
             n=len(l['script'].split(']')[-1].strip()); ok=.28<=q['sec']<=(4 if '하하' in l['script'] else 1.7) and 'hnr' in q; v=6-abs(q['sec']-(2.6 if '하하' in l['script'] else .8))-(3*q.get('old',0))-(0 if q.get('young',1)>.5 else 1) if ok else -9; R.append((round(v,2),t,q,{})); continue
         if k not in M: continue
-        m=M[k]; far=abs(12*np.log2(m['pitch']/mid)) if m['pitch'] else 9; v=J.worth(m,False,W['want'])-rough(q)*.7-max(0,.7-q.get('young',1))*5-q.get('old',0)*8-max(0,far-6)*.35-max(0,q['gap']-1.2)*.4; R.append((round(float(v),2),t,q,m))
+        m=M[k]; far=abs(12*np.log2(m['pitch']/mid)) if m['pitch'] else 9; v=J.worth(m,False,W['want'])-rough(q)*.7-(max(0,abs(q.get('age',30)-W['askedAge'])-8)*.15 if W.get('askedAge') else 0)-max(0,far-6)*.35-max(0,q['gap']-1.2)*.4; R.append((round(float(v),2),t,q,m))
     R.sort(key=lambda r:-r[0]); P[l['slot']]=[r[1] for r in R if r[0]>max(-5,R[0][0]-3)][:3]; print(s[:14],'·',' / '.join(f"{t} {v} {q['sec']}s {q.get('age')}세 {m.get('pitch','')} 틀림{m.get('cer','')} {m.get('heard','')[:26]}" for v,t,q,m in R[:3]))
 json.dump(P,open(o+'/picks.json','w'),ensure_ascii=False)
