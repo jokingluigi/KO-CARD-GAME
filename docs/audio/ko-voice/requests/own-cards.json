@@ -1,0 +1,705 @@
+[
+ {
+  "key": "belmort-summon",
+  "voice": "belmort",
+  "name": "마왕 벨모르트",
+  "ownerKind": "CARD",
+  "ownerId": "6cc900a9-b1b6-4b83-b777-353d5c985b8f",
+  "slot": "summonLine",
+  "line": "이 끔찍한 세상에 아름다운 끝을.....",
+  "scripts": [
+   "[지친 목소리로 나직하게] 이 끔찍한 세상에, [팔을 벌리며 황홀하게] 아름다운 끝을.",
+   "[weary dark lord, deep and slow] 이 끔찍한 세상에 [solemn] 아름다운 끝을.",
+   "[한숨을 내쉬고 낮게] 이 끔찍한 세상에, 아름다운 끝을."
+  ],
+  "scripts2": [
+   "[지친 마왕이 낮고 또렷하게] 이 끔찍한 세상에, [천천히 두 팔을 벌리고 장엄하게] 아름다운 끝을!",
+   "[exhausted dark lord, clear resonant voice] 이 끔찍한 세상에, [grand, almost tender] 아름다운 끝을."
+  ],
+  "picked": [
+   "2:a24",
+   "a5"
+  ]
+ },
+ {
+  "key": "belmort-retire",
+  "voice": "belmort",
+  "name": "마왕 벨모르트",
+  "ownerKind": "CARD",
+  "ownerId": "6cc900a9-b1b6-4b83-b777-353d5c985b8f",
+  "slot": "retireLine",
+  "line": "이럴수가.....! 세상의 끝이 눈앞에 있었는데...!",
+  "scripts": [
+   "[충격에 비틀거리며] 이럴 수가! [이를 악물고 분하게] 세상의 끝이 눈앞에 있었는데!",
+   "[staggering, disbelief] 이럴 수가! [bitter] 세상의 끝이, 눈앞에 있었는데!",
+   "[숨을 헐떡이며] 이럴 수가. [절규하듯] 세상의 끝이 눈앞에 있었는데!"
+  ],
+  "picked": [
+   "a2",
+   "a1"
+  ]
+ },
+ {
+  "key": "star-summon",
+  "voice": "star",
+  "name": "피 스타 세븐",
+  "ownerKind": "CARD",
+  "ownerId": "5361339a-fd72-47e2-bbcb-f5a193a64ea3",
+  "slot": "summonLine",
+  "line": "새끼....기열!",
+  "scripts": [
+   "[갑자기 군인처럼 목청 높여] 새끼! [단호하게 외치며] 기열!",
+   "[drill sergeant bark, comical] 새끼! 기열!",
+   "[손가락질하며 버럭] 새끼, 기열!!"
+  ],
+  "picked": [
+   "a6",
+   "a4"
+  ]
+ },
+ {
+  "key": "star-retire",
+  "voice": "star",
+  "name": "피 스타 세븐",
+  "ownerKind": "CARD",
+  "ownerId": "5361339a-fd72-47e2-bbcb-f5a193a64ea3",
+  "slot": "retireLine",
+  "line": "따흐흑!",
+  "scripts": [
+   "[우스꽝스럽게 울먹이며] 따흐흑!",
+   "[comical sobbing yelp] 따흐흐흑!",
+   "[맞고 날아가며] 따흐흑!"
+  ],
+  "cry": true,
+  "scripts2": [
+   "[군인처럼 이를 악물고 울음을 터뜨리며] 따흐흐흑!",
+   "[comical exaggerated sob, voice cracking] 따흐흑! 흐흑!",
+   "[억울하게 흐느끼며] 따, 흐흑!"
+  ],
+  "picked": [
+   "a1",
+   "a2"
+  ]
+ },
+ {
+  "key": "roji-summon",
+  "voice": "rojiyang",
+  "name": "로지양",
+  "ownerKind": "CARD",
+  "ownerId": "c651644e-de3b-4e28-b925-a4c9f9bcd29c",
+  "slot": "summonLine",
+  "line": "젠장 어떻게든 되라~~~~",
+  "scripts": [
+   "[울먹이다가 자포자기해서 눈을 질끈 감고 외치며] 젠장, 어떻게든 되라아아!",
+   "[panicking, giving up, charging in] 젠장! 어떻게든 되라아!",
+   "[덜덜 떨다가 냅다 달려들며] 젠장 어떻게든 되라아아아!"
+  ],
+  "picked": [
+   "a2",
+   "a6"
+  ]
+ },
+ {
+  "key": "roji-retire",
+  "voice": "rojiyang",
+  "name": "로지양",
+  "ownerKind": "CARD",
+  "ownerId": "c651644e-de3b-4e28-b925-a4c9f9bcd29c",
+  "slot": "retireLine",
+  "line": "따흐앙!",
+  "scripts": [
+   "[맞고 날아가며 울음을 터뜨리고] 따흐앙!",
+   "[comical crying yelp] 따흐아앙!",
+   "[엉엉 울며] 따흐앙!!"
+  ],
+  "cry": true,
+  "picked": [
+   "a2",
+   "a3"
+  ]
+ },
+ {
+  "key": "santa-summon",
+  "voice": "rojiyang",
+  "name": "산타 로지양",
+  "ownerKind": "CARD",
+  "ownerId": "605bfc88-11aa-4f94-ac3a-1df5be3026e4",
+  "slot": "summonLine",
+  "line": "쉿.....",
+  "scripts": [
+   "[손가락을 입에 대고 아주 작게] 쉬잇.",
+   "[sneaking, hushed] 쉿!",
+   "[몰래 들어오다 들켜서 다급하게 속삭이며] 쉿, 쉬잇!"
+  ],
+  "cry": true,
+  "scripts2": [
+   "[몰래 숨어들다가 다급하게] 쉬이잇!",
+   "[young woman whispering urgently, finger on her lips] 쉬이잇!",
+   "[살금살금 걷다가 겁먹고] 쉬잇, 쉿!"
+  ],
+  "picked": [
+   "a1",
+   "2:a25"
+  ]
+ },
+ {
+  "key": "santa-retire",
+  "voice": "rojiyang",
+  "name": "산타 로지양",
+  "ownerKind": "CARD",
+  "ownerId": "605bfc88-11aa-4f94-ac3a-1df5be3026e4",
+  "slot": "retireLine",
+  "line": "나쁜 아이야!",
+  "scripts": [
+   "[울먹이며 삿대질하고] 나쁜 아이야!",
+   "[pouting, teary and indignant] 나쁜 아이야!",
+   "[억울해서 목소리가 뒤집어지며] 나쁜 아이야!!"
+  ],
+  "picked": [
+   "a1",
+   "a4"
+  ]
+ },
+ {
+  "key": "purple-summon",
+  "voice": "purplane",
+  "name": "퍼플레인",
+  "ownerKind": "CARD",
+  "ownerId": "21e9e816-4d5f-461d-8cf8-b57749a33753",
+  "slot": "summonLine",
+  "line": "고통이 여러분을 인도 할 겁니다....",
+  "scripts": [
+   "[자애로운 척 두 팔을 벌리고] 고통이, [황홀하게 떨며] 여러분을 인도할 겁니다.",
+   "[fanatic priest, gentle and unsettling] 고통이 여러분을 [ecstatic] 인도할 겁니다.",
+   "[경건하게 읊조리다 미소 지으며] 고통이 여러분을, 인도할 겁니다."
+  ],
+  "picked": [
+   "a6",
+   "a5"
+  ]
+ },
+ {
+  "key": "purple-retire",
+  "voice": "purplane",
+  "name": "퍼플레인",
+  "ownerKind": "CARD",
+  "ownerId": "21e9e816-4d5f-461d-8cf8-b57749a33753",
+  "slot": "retireLine",
+  "line": "......좋아요.....",
+  "scripts": [
+   "[고통을 음미하며 숨을 떨고] 하아, 좋아요.",
+   "[blissful in pain, trembling breath] 아아, 좋아요.",
+   "[쓰러지며 황홀하게 미소 짓고] 좋아요."
+  ],
+  "picked": [
+   "a3",
+   "a1"
+  ]
+ },
+ {
+  "key": "nato-summon",
+  "voice": "natomato",
+  "name": "나토마토(에스페란사)",
+  "ownerKind": "CARD",
+  "ownerId": "862936b1-9a54-494e-88d1-b0ffbde83528",
+  "slot": "summonLine",
+  "line": "이제 안심해도 되. 내가 왔으니까!",
+  "scripts": [
+   "[따뜻하고 든든하게] 이제 안심해도 돼. [가슴을 치며 우렁차게] 내가 왔으니까!",
+   "[heroic, reassuring] 이제 안심해도 돼! [proud] 내가 왔으니까!",
+   "[손을 내밀며 씩 웃고] 이제 안심해도 돼, 내가 왔으니까!"
+  ],
+  "picked": [
+   "a5",
+   "a3"
+  ]
+ },
+ {
+  "key": "nato-retire",
+  "voice": "natomato",
+  "name": "나토마토(에스페란사)",
+  "ownerKind": "CARD",
+  "ownerId": "862936b1-9a54-494e-88d1-b0ffbde83528",
+  "slot": "retireLine",
+  "line": "크윽....",
+  "scripts": [
+   "[무릎을 꿇으며 고통을 참고] 크윽!",
+   "[pained grunt, falling to one knee] 크으윽.",
+   "[배를 움켜쥐고] 크윽."
+  ],
+  "cry": true,
+  "scripts2": [
+   "[한쪽 무릎을 꿇고 이를 악물며 굵게] 크으윽!",
+   "[strong man hit hard, low pained groan through clenched teeth] 크으윽, 으윽!",
+   "[배를 움켜쥐고 신음하며] 크윽, 하아."
+  ],
+  "picked": [
+   "2:a21",
+   "a6"
+  ]
+ },
+ {
+  "key": "maca-summon",
+  "voice": "macaron",
+  "name": "블랙 마카롱(로마니 마피아)",
+  "ownerKind": "CARD",
+  "ownerId": "358ac04a-d921-4e77-b5ad-a2c516408e82",
+  "slot": "summonLine",
+  "line": "내 구역을 침범했다는건.....각오 했겠지?",
+  "scripts": [
+   "[시가를 문 듯 낮게] 내 구역을 침범했다는 건, [다가서며 서늘하게] 각오했겠지?",
+   "[mafia boss, deep menacing voice] 내 구역을 침범했다는 건, [cold smile] 각오했겠지?",
+   "[천천히 고개를 들며] 내 구역을 침범했다는 건, 각오, 했겠지?"
+  ],
+  "picked": [
+   "a3",
+   "a1"
+  ]
+ },
+ {
+  "key": "maca-retire",
+  "voice": "macaron",
+  "name": "블랙 마카롱(로마니 마피아)",
+  "ownerKind": "CARD",
+  "ownerId": "358ac04a-d921-4e77-b5ad-a2c516408e82",
+  "slot": "retireLine",
+  "line": "제법이군 애송이!",
+  "scripts": [
+   "[피를 닦으며 피식 웃고] 제법이군, 애송이!",
+   "[amused respect, gruff] 하, 제법이군, 애송이.",
+   "[물러서며 으르렁대듯] 제법이군 애송이!"
+  ],
+  "picked": [
+   "a2",
+   "a1"
+  ]
+ },
+ {
+  "key": "rage-summon",
+  "voice": "rage",
+  "name": "판도라(폭주)",
+  "ownerKind": "CARD",
+  "ownerId": "eaefcf6c-575d-4482-aaad-98b54561b49a",
+  "slot": "summonLine",
+  "line": "하하하하하하하하!",
+  "scripts": [
+   "[미친 듯이 웃으며 뛰어들고] 하하하하하하하하!",
+   "[unhinged, wild laughter] 하하하하! 하하하하하하!",
+   "[킥킥거리다 폭소하며] 흐흐, 하하하하하하!"
+  ],
+  "cry": true,
+  "laugh": true,
+  "picked": [
+   "a3",
+   "a6"
+  ]
+ },
+ {
+  "key": "rage-retire",
+  "voice": "rage",
+  "name": "판도라(폭주)",
+  "ownerKind": "CARD",
+  "ownerId": "eaefcf6c-575d-4482-aaad-98b54561b49a",
+  "slot": "retireLine",
+  "line": "말도 안돼.......! 이 내가......!",
+  "scripts": [
+   "[믿을 수 없어 소리치며] 말도 안 돼! [이를 갈며] 이 내가!",
+   "[shocked and furious] 말도 안 돼! 이 내가!",
+   "[비틀거리며 목소리가 갈라지고] 말도, 안 돼! 이 내가!!"
+  ],
+  "picked": [
+   "a5",
+   "a2"
+  ]
+ },
+ {
+  "key": "maid-summon",
+  "voice": "pandora",
+  "name": "하녀 판도라",
+  "ownerKind": "CARD",
+  "ownerId": "4ad681e3-6ed6-4651-8107-4b24adddd753",
+  "slot": "summonLine",
+  "line": "잘못했어요, 잘못했어요, 잘못했어요.....",
+  "scripts": [
+   "[겁에 질려 두 손을 싹싹 빌며 빠르게] 잘못했어요, 잘못했어요, 잘못했어요!",
+   "[terrified, whimpering, words tumbling out] 잘못했어요, 잘못했어요, 잘못했어요.",
+   "[울먹이며 웅크리고] 잘못했어요. 잘못했어요, 잘못했어요!"
+  ],
+  "picked": [
+   "a1",
+   "a4"
+  ]
+ },
+ {
+  "key": "maid-retire",
+  "voice": "pandora",
+  "name": "하녀 판도라",
+  "ownerKind": "CARD",
+  "ownerId": "4ad681e3-6ed6-4651-8107-4b24adddd753",
+  "slot": "retireLine",
+  "line": "어째서........",
+  "scripts": [
+   "[눈물을 떨구며 원망스럽게] 어째서.",
+   "[heartbroken, trembling] 어째서?",
+   "[목이 메어 작게] 어째서."
+  ],
+  "picked": [
+   "a1",
+   "a4"
+  ]
+ },
+ {
+  "key": "wolf-summon",
+  "voice": "pandora",
+  "name": "늑대인간 판도라",
+  "ownerKind": "CARD",
+  "ownerId": "b6b6247d-4e98-4cfb-8fa6-5479afec48f3",
+  "slot": "summonLine",
+  "line": "크르르....더는 못참아!",
+  "scripts": [
+   "[짐승처럼 으르렁대며] 크르르! [이성을 잃고 외치며] 더는 못 참아!",
+   "[feral growl, transforming] 크르르르! [snarling scream] 더는 못 참아!!",
+   "[거친 숨을 몰아쉬다 폭발하며] 크르르, 더는, 못 참아아!"
+  ],
+  "scripts2": [
+   "[이를 드러내고 으르렁대며] 크르르릉! [울부짖듯 외치며] 더는, 못 참아!",
+   "[werewolf girl snarling] 그르르르! [screaming, losing control] 더는 못 참아아!",
+   "[숨을 헐떡이다 폭발하며] 크르르! 더는 못 참아!!"
+  ],
+  "picked": [
+   "2:a25",
+   "a2"
+  ]
+ },
+ {
+  "key": "wolf-retire",
+  "voice": "pandora",
+  "name": "늑대인간 판도라",
+  "ownerKind": "CARD",
+  "ownerId": "b6b6247d-4e98-4cfb-8fa6-5479afec48f3",
+  "slot": "retireLine",
+  "line": "아우우우우우우...............",
+  "scripts": [
+   "[늑대처럼 길게 울부짖으며] 아우우우우우우!",
+   "[long mournful wolf howl] 아우우우우우!",
+   "[슬프게 울부짖다 잦아들며] 아우우우우우."
+  ],
+  "cry": true,
+  "laugh": true,
+  "scripts2": [
+   "[달을 보고 늑대처럼 길게 울며] 아우우우우우!",
+   "[wolf howl, rising then falling, sorrowful] 아우우우우우우우!",
+   "[구슬프게 길게 울며] 아, 우우우우우!"
+  ],
+  "picked": [
+   "2:a26",
+   "a2"
+  ]
+ },
+ {
+  "key": "leon-summon",
+  "voice": "leon",
+  "name": "리온",
+  "ownerKind": "CARD",
+  "ownerId": "8aeb73b2-f4be-44ad-837e-4ac66641ab62",
+  "slot": "summonLine",
+  "line": "걱정마! 내가 왔어!",
+  "scripts": [
+   "[달려와 앞을 막아서며 씩씩하게] 걱정 마! [씩 웃으며] 내가 왔어!",
+   "[brave boy hero, skidding in front of his friends] 걱정 마! 내가 왔어!!",
+   "[숨을 헐떡이면서도 밝게] 걱정 마! 내가 왔어!"
+  ],
+  "picked": [
+   "a4",
+   "a1"
+  ]
+ },
+ {
+  "key": "leon-retire",
+  "voice": "leon",
+  "name": "리온",
+  "ownerKind": "CARD",
+  "ownerId": "8aeb73b2-f4be-44ad-837e-4ac66641ab62",
+  "slot": "retireLine",
+  "line": "젠장....모두들 지키지 못했어....",
+  "scripts": [
+   "[분해서 주먹을 치며] 젠장! [울음을 참으며] 모두를 지키지 못했어.",
+   "[choking back tears] 젠장, 모두를, 지키지 못했어.",
+   "[무릎을 꿇고 떨리는 목소리로] 젠장. 모두를 지키지 못했어!"
+  ],
+  "picked": [
+   "a2",
+   "a1"
+  ]
+ },
+ {
+  "key": "leonx-summon",
+  "voice": "leon",
+  "name": "리온(각성)",
+  "ownerKind": "CARD",
+  "ownerId": "crisis-awakening-dealer",
+  "slot": "summonLine",
+  "line": "모두들.....! 마지막으로 내게 힘을 줘!!!",
+  "scripts": [
+   "[빛나는 검을 치켜들고] 모두들! [온 힘을 다해 외치며] 마지막으로 내게 힘을 줘!!",
+   "[awakened boy hero, desperate and burning] 모두들! [shouting to the sky] 마지막으로, 내게 힘을 줘!!!",
+   "[눈물을 닦고 벅차올라] 모두들! 마지막으로 내게 힘을 줘어!!"
+  ],
+  "picked": [
+   "a2",
+   "a4"
+  ]
+ },
+ {
+  "key": "en-swap",
+  "voice": "star",
+  "name": "피 스타 세븐",
+  "ownerKind": "CHAMPION",
+  "ownerId": "0e9d8ab0-9af7-4db3-a03e-ff6ee3d5789f",
+  "slot": "SWAP_IN",
+  "line": "이츠 태그 타임!",
+  "scripts": [
+   "[native English, hyped showman] It's tag time!",
+   "[American accent, bouncing on the beat, bright] It's tag time!!",
+   "[playful pop star, native English, grinning] It's... tag time!"
+  ],
+  "english": true,
+  "picked": [
+   "a5",
+   "a9"
+  ]
+ },
+ {
+  "key": "en-victory",
+  "voice": "star",
+  "name": "피 스타 세븐",
+  "ownerKind": "CHAMPION",
+  "ownerId": "0e9d8ab0-9af7-4db3-a03e-ff6ee3d5789f",
+  "slot": "VICTORY",
+  "line": "깔끔했군. 마치 Smooth Criminal같이",
+  "scripts": [
+   "[마무리 자세를 잡고 만족스럽게] 깔끔했군. [장난스럽게] 마치 Smooth Criminal같이.",
+   "[pleased, smooth] 깔끔했군. 마치 [native English] Smooth Criminal [soft] 같이.",
+   "[옷깃을 바로 하며 씩 웃고] 깔끔했군! 마치, Smooth Criminal같이."
+  ],
+  "english": true,
+  "picked": [
+   "a6",
+   "a3"
+  ]
+ },
+ {
+  "key": "en-intro1",
+  "voice": "star",
+  "name": "피 스타 세븐",
+  "ownerKind": "CHAMPION",
+  "ownerId": "0e9d8ab0-9af7-4db3-a03e-ff6ee3d5789f",
+  "slot": "introLineOne",
+  "line": "Ow!",
+  "scripts": [
+   "[sharp high rhythmic yelp, like a pop dancer] Ow!",
+   "[pop star ad-lib, falsetto] Ow!",
+   "[spinning, snappy] Aow!"
+  ],
+  "cry": true,
+  "english": true,
+  "scripts2": [
+   "[pop dancer ad-lib, bright falsetto, short] Ow!!",
+   "[energetic showman yelp, spinning] Oww!"
+  ],
+  "picked": [
+   "a2",
+   "2:a22"
+  ]
+ },
+ {
+  "key": "en-intro2",
+  "voice": "star",
+  "name": "피 스타 세븐",
+  "ownerKind": "CHAMPION",
+  "ownerId": "0e9d8ab0-9af7-4db3-a03e-ff6ee3d5789f",
+  "slot": "introLineTwo",
+  "line": "Ow!",
+  "scripts": [
+   "[playful high whoop, on the beat] Ow!",
+   "[short bright shout, dancing] Aaow!",
+   "[light falsetto yelp, grinning] Ow!"
+  ],
+  "cry": true,
+  "english": true,
+  "picked": [
+   "a6",
+   "a4"
+  ]
+ },
+ {
+  "key": "en-threat",
+  "voice": "star",
+  "name": "피 스타 세븐",
+  "ownerKind": "CHAMPION",
+  "ownerId": "0e9d8ab0-9af7-4db3-a03e-ff6ee3d5789f",
+  "slot": "THREATEN",
+  "line": "Ow! 경고했어. 다음은 안 봐준다.",
+  "scripts": [
+   "[sharp yelp] Ow! [웃음을 거두고 서늘하게] 경고했어. 다음은 안 봐준다.",
+   "[pop star yelp] Aow! [suddenly cold] 경고했어, 다음은 안 봐준다.",
+   "[snapping his fingers] Ow! [눈을 가늘게 뜨며] 경고했어. 다음은 안 봐준다."
+  ],
+  "english": true,
+  "scripts2": [
+   "[bright rhythmic pop yelp] Ow! [차갑게 낮추며] 경고했어, 다음은 안 봐준다.",
+   "[snappy] Ow! 경고했어. [씩 웃다가 정색하고] 다음은 안 봐준다.",
+   "[pop dancer ad-lib, falsetto] Ow! [손가락질하며 서늘하게] 경고했어, 다음은 안 봐준다!"
+  ],
+  "picked": [
+   "2:a25",
+   "2:a23"
+  ]
+ },
+ {
+  "key": "en-defeat",
+  "voice": "star",
+  "name": "피 스타 세븐",
+  "ownerKind": "CHAMPION",
+  "ownerId": "0e9d8ab0-9af7-4db3-a03e-ff6ee3d5789f",
+  "slot": "DEFEAT",
+  "line": "Ow… 다음엔 이렇게 안 끝날 거야....",
+  "scripts": [
+   "[힘이 빠져 작게] Ow. [아쉬움을 삼키며] 다음엔 이렇게 안 끝날 거야.",
+   "[breathless, disappointed] Oww, 다음엔 이렇게 안 끝날 거야.",
+   "[비틀거리며 헛웃음] Ow! 다음엔, 이렇게 안 끝날 거야."
+  ],
+  "english": true,
+  "scripts2": [
+   "[pained but stylish] Ow! [숨을 고르며 분하게] 다음엔 이렇게 안 끝날 거야.",
+   "[비틀거리며] Ow, [씁쓸하게 웃고] 다음엔, 이렇게 안 끝날 거야!"
+  ],
+  "picked": [
+   "a7",
+   "a8"
+  ]
+ },
+ {
+  "key": "re-rage",
+  "voice": "rage",
+  "name": "판도라(폭주)",
+  "ownerKind": "CHAMPION",
+  "ownerId": "57d906c3-80ab-4ed9-8f0d-cbf049d51df6",
+  "slot": "ABILITY",
+  "line": "하하하하! 죽어!",
+  "scripts": [
+   "[신나게 웃고 바로 외치며] 하하하! 죽어!",
+   "[short wild laugh] 하하! [screaming] 죽어어!",
+   "[내리찍으며 또렷하게] 죽어!! [웃음] 하하하!"
+  ],
+  "scripts2": [
+   "[신나게 웃으며] 하하하하! [목이 터져라] 죽어어!",
+   "[maniacal giggle then scream] 하하하! 죽어!!"
+  ],
+  "picked": [
+   "a1",
+   "2:a23"
+  ]
+ },
+ {
+  "key": "re-pan",
+  "voice": "pandora",
+  "name": "판도라",
+  "ownerKind": "CHAMPION",
+  "ownerId": "bcffab96-f61f-497e-b60b-de5a869837d3",
+  "slot": "ABILITY",
+  "line": "....하앗!",
+  "scripts": [
+   "[눈을 질끈 감고 용기를 쥐어짜 또렷하게] 하앗!",
+   "[timid young woman, sudden sharp battle cry] 하앗!!",
+   "[주먹을 내지르며 짧고 세게] 핫!"
+  ],
+  "cry": true,
+  "scripts2": [
+   "[겁을 삼키고 두 손을 내지르며] 하아앗!",
+   "[shy young woman forcing a brave shout, clear] 하앗!!"
+  ],
+  "picked": [
+   "a4",
+   "a3"
+  ]
+ },
+ {
+  "key": "plat-summon",
+  "voice": "plat",
+  "name": "플래티넘 구슬마스터",
+  "ownerKind": "CARD",
+  "ownerId": "683e07f7-d9f8-47f7-8142-779cab01e9b8",
+  "cry": true,
+  "slot": "summonLine",
+  "line": "흠.....",
+  "scripts": [
+   "[거구의 과묵한 남자 영웅, 아주 낮은 목소리] [팔짱을 끼고 내려다보며] 흠.",
+   "[huge stoic masked hero, very deep voice, unimpressed] 흐음.",
+   "[묵직하고 굵은 남자 목소리] [고개를 끄덕이며] 흠, 흠."
+  ],
+  "picked": [
+   "2:a4",
+   "2:a6"
+  ]
+ },
+ {
+  "key": "plat-retire",
+  "voice": "plat",
+  "name": "플래티넘 구슬마스터",
+  "ownerKind": "CARD",
+  "ownerId": "683e07f7-d9f8-47f7-8142-779cab01e9b8",
+  "cry": true,
+  "slot": "retireLine",
+  "line": "큭.......",
+  "scripts": [
+   "[거구의 과묵한 남자 영웅, 아주 낮은 목소리] [맞고 무릎이 꺾이며] 크윽!",
+   "[huge stoic man, very deep voice, hit in the stomach] 크으윽!",
+   "[묵직하고 굵은 남자 목소리] [이를 악물고] 큭!"
+  ],
+  "picked": [
+   "2:a2",
+   "2:a1"
+  ]
+ },
+ {
+  "key": "platz-summon",
+  "voice": "platz",
+  "name": "플래티넘 구슬마스터(좀비)",
+  "ownerKind": "CARD",
+  "ownerId": "bcf2ac9b-1afd-41a3-a653-5f9af1e033bf",
+  "cry": true,
+  "laugh": true,
+  "slot": "summonLine",
+  "line": "으어........",
+  "scripts": [
+   "[썩어 가는 거구의 좀비, 목이 긁히는 낮은 소리] 으어어어.",
+   "[giant undead man, slow gurgling moan] 으어어, 어어.",
+   "[좀비 거인이 다가오며 신음하고] 으어어어어."
+  ],
+  "picked": [
+   "2:a7",
+   "2:a3"
+  ]
+ },
+ {
+  "key": "platz-retire",
+  "voice": "platz",
+  "name": "플래티넘 구슬마스터(좀비)",
+  "ownerKind": "CARD",
+  "ownerId": "bcf2ac9b-1afd-41a3-a653-5f9af1e033bf",
+  "cry": true,
+  "laugh": true,
+  "slot": "retireLine",
+  "line": "크어얽.......!",
+  "scripts": [
+   "[거구의 좀비가 쓰러지며 목이 찢어지게] 크어어억!",
+   "[giant zombie death rattle, deep and raw] 크어억! 어어어.",
+   "[좀비가 무너지며] 크어어얽!"
+  ],
+  "picked": [
+   "2:a7",
+   "2:a5"
+  ]
+ }
+]

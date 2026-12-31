@@ -1,0 +1,666 @@
+[
+ {
+  "slug": "edelweiss",
+  "name": "에델바이스",
+  "ownerKind": "CHAMPION",
+  "ownerId": "b978632b-8845-45a1-8c36-860c15d7c9e3",
+  "slot": "SWAP_IN",
+  "line": "하! 너같은 사냥감을 다른 녀석한테 양보 할 순 없지.",
+  "said": "하! 너 같은 사냥감을 다른 녀석한테 양보할 순 없지.",
+  "sex": "여",
+  "age": [
+   24,
+   46
+  ],
+  "want": {
+   "pitch": [
+    140,
+    260
+   ],
+   "range": [
+    6,
+    19
+   ]
+  },
+  "dir": "edelweiss-r1",
+  "situation": "도끼를 메고 동료를 밀치며 나섬. 좋은 사냥감을 봐서 신남",
+  "tone": "삼십대 여자 용병. 굵고 허스키하게, 호탕하게 웃다가 능글맞게",
+  "scripts": [
+   "[삼십대 여자 용병, 굵고 허스키한 목소리] [호탕하게 웃으며] 하! 너 같은 사냥감을, [씩 웃으며 능글맞게] 다른 녀석한테 양보할 순 없지.",
+   "[strong woman mercenary in her thirties, husky low voice] [barking laugh] 하! 너 같은 사냥감을 [smirking, shoving her partner aside] 다른 녀석한테 양보할 순 없지.",
+   "[걸걸한 누님 목소리] [도끼를 어깨에 척 걸치며] 하! 너 같은 사냥감을 [입맛을 다시며] 다른 녀석한테 양보할 순 없지.",
+   "[rough confident woman, smoky voice] [laughing from her belly] 하하! 너 같은 사냥감을 [eager, stepping forward] 다른 녀석한테 양보할 순 없지!",
+   "[서른다섯 살 여자 사냥꾼, 낮고 힘 있는 목소리] [사냥감을 발견하고 신나서] 하! 너 같은 사냥감을, [으르렁대듯] 다른 녀석한테 양보할 순 없지!",
+   "[tough big-sister type, gravelly alto] [amused] 하! 너 같은 사냥감을 [cocky, dragging it out] 다른 녀석한테 양보할 순 없지."
+  ]
+ },
+ {
+  "slug": "catbiker",
+  "name": "떼껄룩",
+  "ownerKind": "CARD",
+  "ownerId": "b2eb2ae3-5808-4f9d-994d-efa22c988955",
+  "slot": "summonLine",
+  "line": "한방에 끝내줄게.",
+  "said": "한 방에 끝내 줄게.",
+  "sex": "여",
+  "age": [
+   17,
+   38
+  ],
+  "want": {
+   "pitch": [
+    165,
+    300
+   ],
+   "range": [
+    4,
+    16
+   ]
+  },
+  "dir": "catbiker-r1",
+  "situation": "헬멧을 쓴 채 주먹을 맞부딪치며 등장",
+  "tone": "이십대 여자 격투가. 낮고 시원한 목소리, 자신만만하게 툭",
+  "scripts": [
+   "[이십대 여자 격투가, 시원하고 낮은 목소리] [주먹을 맞부딪치며] 한 방에, [씩 웃으며] 끝내 줄게.",
+   "[cool young woman fighter, low confident voice] [cracking her knuckles] 한 방에 끝내 줄게.",
+   "[털털한 젊은 여자] [목을 우두둑 꺾고 여유롭게] 한 방에 끝내 줄게.",
+   "[tomboyish young woman, smirking] 한 방에, [punching her palm] 끝내 줄게!",
+   "[무심하고 멋있는 젊은 여자] [헬멧을 고쳐 쓰며 툭] 한 방에 끝내 줄게.",
+   "[athletic young woman, playful menace] [short laugh] 핫, 한 방에 끝내 줄게."
+  ]
+ },
+ {
+  "slug": "lunacode",
+  "name": "루나(기계 말투)",
+  "ownerKind": "CHAMPION",
+  "ownerId": "441260ed-63e5-442c-bdc2-8a22898f7090",
+  "slot": "introLineOne",
+  "line": "ROOT_AUTH = ME // battlefield ownership overwritten",
+  "said": "Root auth equals me. Battlefield ownership overwritten.",
+  "sex": "여",
+  "age": [
+   16,
+   45
+  ],
+  "want": {
+   "pitch": [
+    150,
+    320
+   ],
+   "range": [
+    2,
+    14
+   ]
+  },
+  "dir": "lunacode-r1",
+  "situation": "전장의 권한을 빼앗으며 눈을 뜬 기계",
+  "tone": "감정 없는 기계 여자. 영어 원어민 발음으로 차갑고 정확하게",
+  "scripts": [
+   "[cold female android, native American English, flat and precise] Root auth equals me. [claiming control] Battlefield ownership, overwritten.",
+   "[emotionless young woman AI, calm low voice, native English] Root auth, equals me. [quiet menace] Battlefield ownership overwritten.",
+   "[female computer system waking up, crisp American accent] Root auth equals me. [pleased, almost human] Battlefield ownership overwritten.",
+   "[icy synthetic woman, whispering close to the mic, native English] Root auth equals me. Battlefield ownership, overwritten.",
+   "[detached hacker queen, smooth American English] Root auth equals... me. [smirking] Battlefield ownership overwritten.",
+   "[monotone android girl, clean native English diction] Root auth equals me. [slightly glitching, faster] Battlefield ownership overwritten."
+  ],
+  "english": true
+ },
+ {
+  "slug": "lunaking",
+  "name": "루나(룬스달라이트 군주)",
+  "ownerKind": "CARD",
+  "ownerId": "b2fab583-5a3e-4c62-92b1-13ddb3a2f5c0",
+  "slot": "retireLine",
+  "line": "……나를? 네놈들이? 하하… 하하하하하하!!",
+  "said": "나를? 네놈들이? 하하, 하하하하하하!",
+  "sex": "여",
+  "age": [
+   18,
+   46
+  ],
+  "want": {
+   "pitch": [
+    190,
+    420
+   ],
+   "range": [
+    10,
+    26
+   ]
+  },
+  "dir": "lunaking-r1",
+  "situation": "쓰러지면서도 어이없어 크게 웃음",
+  "tone": "위엄 있는 여왕. 믿을 수 없다는 듯 묻다가 웃음이 터진다",
+  "scripts": [
+   "[위엄 있는 젊은 여왕, 당당한 목소리] [믿을 수 없다는 듯] 나를? 네놈들이? [어이없어 웃음이 터지며] 하하, 하하하하하하!",
+   "[majestic arrogant empress] [stunned] 나를? [incredulous] 네놈들이? [bursting into grand laughter] 하하, 하하하하하하!!",
+   "[오만한 여자 군주] [눈을 치켜뜨며] 나를? [코웃음 치며] 네놈들이? [호탕하게 폭소하며] 하하! 하하하하하!",
+   "[glorious golden queen, booming voice] 나를? 네놈들이? [laughing louder and louder] 하하, 하하하하하하!",
+   "[화려하고 힘 있는 여자 목소리] [이를 악물고] 나를? 네놈들이? [미친 듯이 즐거워하며] 하하하! 하하하하하!",
+   "[proud warrior goddess, wounded] [gasping] 나를? 네놈들이? [delighted, roaring with laughter] 하하하하하하하!"
+  ],
+  "laugh": true
+ },
+ {
+  "slug": "hollow",
+  "name": "??? ?? ???",
+  "ownerKind": "CARD",
+  "ownerId": "4bf728eb-8e56-44d0-9511-00f550a5d153",
+  "slot": "summonLine",
+  "line": "......공허하네.",
+  "said": "공허하네.",
+  "sex": "여",
+  "age": [
+   16,
+   50
+  ],
+  "want": {
+   "pitch": [
+    150,
+    290
+   ],
+   "range": [
+    2,
+    12
+   ]
+  },
+  "dir": "hollow-r1",
+  "situation": "보랏빛 빛 속에 떠서 아무것도 없는 곳을 바라봄",
+  "tone": "텅 빈 목소리의 여자. 숨을 섞어 담담하고 쓸쓸하게",
+  "scripts": [
+   "[텅 빈 눈의 여자, 숨이 많이 섞인 낮은 목소리] [길게 숨을 내쉬고] 하아, 공허하네.",
+   "[ethereal hollow woman, airy distant voice] [soft exhale] 공허하네.",
+   "[쓸쓸한 여자, 담담하게 중얼거리며] 아, 공허하네.",
+   "[ghostly young woman, tired of everything] [faint bitter laugh] 후, 공허하네.",
+   "[감정이 다 말라 버린 여자, 나직하게] 공허, 하네.",
+   "[melancholic goddess, low breathy voice] [looking around slowly] 공허하네."
+  ]
+ },
+ {
+  "slug": "udyr",
+  "name": "RM우디르",
+  "ownerKind": "CARD",
+  "ownerId": "1e0bbdb3-9304-46b0-81b8-d30bb9954fc3",
+  "slot": "summonLine",
+  "line": "넌 지금 자연을 적으로 돌렸다!",
+  "said": "넌 지금 자연을 적으로 돌렸다!",
+  "sex": "남",
+  "age": [
+   25,
+   60
+  ],
+  "want": {
+   "pitch": [
+    85,
+    190
+   ],
+   "range": [
+    7,
+    20
+   ]
+  },
+  "dir": "udyr-r1",
+  "situation": "땅을 구르며 짐승처럼 달려듦",
+  "tone": "야성적인 남자. 배에서 끌어올린 굵은 목소리로 으르렁대다 외친다",
+  "scripts": [
+   "[야성적인 거구의 남자, 굵고 거친 목소리] [으르렁대며] 넌 지금, [땅을 구르며 외친다] 자연을 적으로 돌렸다!",
+   "[wild shaman warrior, deep gravelly man] [growling low] 넌 지금 [roaring] 자연을 적으로 돌렸다!",
+   "[산에서 온 남자 주술사] [노려보며 낮게] 넌 지금, [분노가 터지며] 자연을 적으로 돌렸다!!",
+   "[primal beast-man, chest voice] [snarl] 넌 지금 자연을 [booming] 적으로 돌렸다!",
+   "[거친 숨을 몰아쉬는 근육질 남자] 넌 지금, 자연을, [포효하며] 적으로 돌렸다!",
+   "[big bearded wild man, furious] [stomping] 넌 지금 자연을 적으로 돌렸다!"
+  ]
+ },
+ {
+  "slug": "garam",
+  "name": "가람 바르케인",
+  "ownerKind": "CARD",
+  "ownerId": "58ffdf86-9375-4f41-82e1-3d7c43209542",
+  "slot": "summonLine",
+  "line": "바람처럼, 가람 등장!",
+  "said": "바람처럼, 가람 등장!",
+  "sex": "남",
+  "age": [
+   20,
+   44
+  ],
+  "want": {
+   "pitch": [
+    105,
+    240
+   ],
+   "range": [
+    8,
+    20
+   ]
+  },
+  "dir": "garam-r2",
+  "situation": "톱날 대검을 어깨에 걸치고 씩 웃으며 착지",
+  "tone": "이십대 후반의 떠돌이 검사. 거칠고 시원한 목소리로 한껏 폼을 잡는다",
+  "scripts": [
+   "[이십대 후반 남자 검사, 거칠고 시원한 목소리] [바람을 가르며 뛰어들고] 바람처럼, [대검을 어깨에 걸치고 씩 웃으며] 가람 등장!",
+   "[cocky young swordsman, bright husky male voice] [dashing in] 바람처럼! [flashy, grinning] 가람 등장!",
+   "[능청스럽고 호쾌한 떠돌이 남자] [휘파람 불듯 가볍게] 바람처럼, [우렁차게 폼 잡으며] 가람 등장!",
+   "[swaggering monster hunter, young man, rough warm voice] [low and cool] 바람처럼, [shouting proudly] 가람 등장!!",
+   "[자신만만한 청년 전사, 굵고 맑은 목소리] [칼을 휘두르며] 바람처럼! [껄껄 웃고] 가람 등장!",
+   "[wild adventurous hero man, charismatic] [laughing] 하하! 바람처럼, 가람 등장!"
+  ]
+ },
+ {
+  "slug": "helper",
+  "name": "헬퍼",
+  "ownerKind": "CARD",
+  "ownerId": "5f1fd584-7129-4f39-91a4-22f02ba677e5",
+  "slot": "summonLine",
+  "line": "헬퍼 등장이야!",
+  "said": "헬퍼 등장이야!",
+  "sex": "여",
+  "age": [
+   12,
+   28
+  ],
+  "want": {
+   "pitch": [
+    260,
+    450
+   ],
+   "range": [
+    8,
+    22
+   ]
+  },
+  "dir": "helper-r1",
+  "situation": "고양이 귀 비니를 쓰고 손가락 총을 겨누며 씩 웃음",
+  "tone": "장난기 많고 건방진 스무 살 여자. 으스대며 톡 쏘듯 신나게",
+  "scripts": [
+   "[통통 튀는 아이돌 소녀, 반짝이는 목소리] [윙크하며] 헬퍼, [폴짝 뛰며] 등장이야!",
+   "[bubbly pop idol girl] [giggle] 헬퍼 [sparkling, arms wide] 등장이야!",
+   "[밝고 애교 있는 젊은 여자] [손을 흔들며] 짠! 헬퍼 등장이야!",
+   "[cheerful idol, high sweet voice, on stage] 헬퍼! [cheering] 등장이야아!",
+   "[상큼한 소녀 가수] [빙글 돌며 신나서] 헬퍼 등장이야!",
+   "[energetic magical-girl type, wink in her voice] 헬퍼, 등장이야! [soft laugh]",
+   "[통통 튀는 아이돌 소녀, 맑고 높은 목소리] [무대로 뛰어나오며 신나서] 헬퍼, [활짝 웃으며] 등장이야!",
+   "[cute idol girl, bright clear voice] [cheerful giggle] 헤헤, 헬퍼 [striking a pose] 등장이야!",
+   "[밝고 상큼한 젊은 여자 아이돌] [두 팔을 벌리고 외치며] 헬퍼 등장이야!!",
+   "[건방지고 장난기 많은 스무 살 여자, 살짝 허스키한 목소리] [손가락 총을 겨누며] 헬퍼, [씩 웃으며 으스대듯] 등장이야!",
+   "[cocky playful street girl, slightly husky bright voice] [smirk] 헬퍼 [finger gun, showing off] 등장이야!",
+   "[까불까불하고 자신만만한 젊은 여자] [코웃음 치고] 흥, 헬퍼 [신나게 외치며] 등장이야!",
+   "[mischievous tomboy girl, snappy confident voice] 헬퍼! [laughing] 등장이야!"
+  ]
+ },
+ {
+  "slug": "sovereign",
+  "name": "소버린",
+  "ownerKind": "CARD",
+  "ownerId": "152011c5-5d5d-4c8c-946d-eaf69c2d6442",
+  "slot": "summonLine",
+  "line": "악마 놈들을 없앨때까지는....!",
+  "said": "악마 놈들을 없앨 때까지는!",
+  "sex": "남",
+  "age": [
+   20,
+   48
+  ],
+  "want": {
+   "pitch": [
+    95,
+    210
+   ],
+   "range": [
+    6,
+    18
+   ]
+  },
+  "dir": "sovereign-r1",
+  "situation": "두건을 쓴 사냥꾼이 쌍권총을 겨누며 복수를 다짐",
+  "tone": "젊은 악마 사냥꾼. 이를 악물고 증오를 누르다 끝에서 끓어오른다",
+  "scripts": [
+   "[젊은 남자 사령관, 낮고 단단한 목소리] [이를 악물고] 악마 놈들을, [주먹을 쥐며 끓어오르듯] 없앨 때까지는!",
+   "[young military commander, bitter and driven, low voice] [through clenched teeth] 악마 놈들을 [rising fury] 없앨 때까지는!",
+   "[복수에 사로잡힌 남자] [숨을 거칠게 들이쉬고] 악마 놈들을 없앨 때까지는! [분노를 삼키며]",
+   "[grim soldier man, hoarse voice, barely holding back rage] 악마 놈들을, 없앨 때까지는!",
+   "[차갑고 비장한 젊은 남자] [손을 뻗어 명령하듯] 악마 놈들을 [단호하게] 없앨 때까지는!",
+   "[charismatic dark officer] [low vow] 악마 놈들을 [shouting] 없앨 때까지는!",
+   "[젊은 남자 사령관, 낮고 단단한 목소리] [증오에 차서] 악마 놈들을, [주먹을 쥐고 외치며] 없앨 때까지는!",
+   "[young male commander, deep clear voice, burning with hatred] 악마 놈들을 [vowing loudly] 없앨 때까지는!",
+   "[복수를 맹세하는 비장한 남자, 굵은 목소리] [명령하듯] 악마 놈들을 없앨 때까지는!"
+  ]
+ },
+ {
+  "slug": "starkiller",
+  "name": "스타 킬러",
+  "ownerKind": "CARD",
+  "ownerId": "e5a60a4a-b683-45f6-a6fe-4e5739d93edd",
+  "slot": "summonLine",
+  "line": "왜 그러죠? 주마등이 스쳐지나가는지요?",
+  "said": "왜 그러죠? 주마등이 스쳐 지나가는지요?",
+  "sex": "남",
+  "age": [
+   18,
+   45
+  ],
+  "want": {
+   "pitch": [
+    110,
+    250
+   ],
+   "range": [
+    6,
+    20
+   ]
+  },
+  "dir": "starkiller-r1",
+  "situation": "웃는 가면을 쓴 암살자가 등 뒤에서 속삭임",
+  "tone": "공손한데 소름 끼치는 남자. 웃음기 섞어 상냥하게 묻는다",
+  "scripts": [
+   "[공손하고 소름 끼치는 남자 암살자, 부드러운 목소리] [고개를 갸웃하며] 왜 그러죠? [킥킥 웃음을 참으며] 주마등이 스쳐 지나가는지요?",
+   "[polite creepy male assassin, silky voice] [mock concern] 왜 그러죠? [amused, leaning close] 주마등이 스쳐 지나가는지요?",
+   "[상냥한 척하는 젊은 남자] [속삭이듯] 왜 그러죠? [즐거워하며 천천히] 주마등이, 스쳐 지나가는지요?",
+   "[theatrical fox-masked killer, playful tenor] [tilting his head] 왜 그러죠? [soft wicked chuckle] 후후, 주마등이 스쳐 지나가는지요?",
+   "[능청스러운 남자, 웃음기 어린 목소리] 왜 그러죠? [칼을 돌리며 나긋하게] 주마등이 스쳐 지나가는지요?",
+   "[charming psychopath, gentle and cheerful] [tsk] 왜 그러죠? [suddenly cold] 주마등이 스쳐 지나가는지요?",
+   "[공손하고 소름 끼치는 젊은 남자 암살자] [고개를 갸웃하고 웃으며] 왜 그러죠, [즐거워하며 나긋하게] 주마등이 스쳐 지나가는지요?",
+   "[charming male assassin in a grinning mask, silky tenor voice] [amused] 왜 그러죠, [soft wicked chuckle] 후후, 주마등이 스쳐 지나가는지요?",
+   "[능글맞고 섬뜩한 남자] [킥킥 웃고] 왜 그러죠? 주마등이 [기뻐서 떨며] 스쳐 지나가는지요?",
+   "[theatrical villain man, smooth low voice, smiling] 왜 그러죠? 주마등이, [savoring every word] 스쳐 지나가는지요?",
+   "[다정한 척하는 미친 남자, 웃음기 어린 목소리] [가까이 다가서며] 왜 그러죠, 주마등이 [낮게 웃으며] 스쳐 지나가는지요? 후후.",
+   "[playful psychopath man, light mocking voice] [giggling] 흐흐, 왜 그러죠? [cheerfully] 주마등이 스쳐 지나가는지요?"
+  ]
+ },
+ {
+  "slug": "joking",
+  "name": "조킹루이지",
+  "ownerKind": "CARD",
+  "ownerId": "96bad223-bd08-407e-a7c4-1fc1c18e79dd",
+  "slot": "summonLine",
+  "line": "잠깐만! 우리 동료들이 올때까지 말로 해결 할 순 없을까?",
+  "said": "잠깐만! 우리 동료들이 올 때까지 말로 해결할 순 없을까?",
+  "sex": "남",
+  "age": [
+   30,
+   65
+  ],
+  "want": {
+   "pitch": [
+    130,
+    290
+   ],
+   "range": [
+    9,
+    24
+   ]
+  },
+  "dir": "joking-r1",
+  "situation": "지팡이를 짚고 식은땀을 흘리며 시간을 끔",
+  "tone": "사십대 남자. 걸걸하고 콧소리 섞인 익살, 능청 떨다가 목소리가 뒤집어진다",
+  "scripts": [
+   "[사십대 남자, 걸걸하고 콧소리 섞인 익살스러운 목소리] [화들짝 놀라] 잠깐만! [능청스럽게 손을 비비며] 우리 동료들이 올 때까지, 말로 해결할 순 없을까?",
+   "[comic villain, middle-aged man, nasal raspy voice] [voice cracking in panic] 잠깐만! [oily charm] 우리 동료들이 올 때까지 말로 해결할 순 없을까?",
+   "[만화에 나오는 허풍쟁이 아저씨] [손사래를 치며 높게] 자, 잠깐만! [히죽 웃으며 말끝을 끌고] 우리 동료들이 올 때까지, 말로 해결할 순 없을까아?",
+   "[sleazy cartoon mobster, loud nasal voice] [yelping] 잠깐만! [fast talking, nervous laugh] 우리 동료들이 올 때까지 말로 해결할 순 없을까? 헤헤.",
+   "[쩌렁쩌렁하고 과장된 중년 남자] [뒷걸음질 치며] 잠깐, 잠깐만! [애써 여유로운 척] 우리 동료들이 올 때까지 말로 해결할 순 없을까?",
+   "[ridiculous scheming man in his forties, honking voice] 잠깐만! [wheedling] 우리 동료들이 올 때까지 [squeaking] 말로 해결할 순 없을까?",
+   "[사십대 남자, 걸걸하고 익살스러운 목소리] [화들짝 놀라 다급하게] 잠깐만, [굽신거리며 능청스럽게] 우리 동료들이 올 때까지 말로 해결할 순 없을까?",
+   "[cartoon con man in his forties, raspy nasal voice, nervous laugh] 잠깐만! 우리 동료들이 올 때까지, [wheedling] 말로 해결할 순 없을까?",
+   "[만화 속 허풍쟁이 두목 아저씨, 쩌렁쩌렁하고 과장된 목소리] [손사래 치며] 잠깐만! 우리 동료들이 올 때까지 [히죽거리며] 말로 해결할 순 없을까?",
+   "[쫄았는데 센 척하는 중년 남자, 콧소리] [목소리가 뒤집히며] 잠깐만! 우리 동료들이 올 때까지, 말로 해결할 순 없을까?",
+   "[funny middle-aged gangster, gravelly voice, sweating] [panicked yelp] 잠깐만! 우리 동료들이 올 때까지 [fake friendly] 말로 해결할 순 없을까, 응?",
+   "[호들갑스러운 아저씨 악당] [뒷걸음질 치며 빠르게] 잠깐만, 우리 동료들이 올 때까지 말로 해결할 순 없을까!"
+  ],
+  "request": 1
+ },
+ {
+  "slug": "question",
+  "name": "퀘스쳔",
+  "ownerKind": "CARD",
+  "ownerId": "828969e2-363a-4cc2-8156-5de5ed86b822",
+  "slot": "summonLine",
+  "line": "잔치를 베풀거든 차라리 가난한 자들과 몸 불편한 자들과 저는 자들과 맹인들을 청하라",
+  "said": "잔치를 베풀거든, 차라리 가난한 자들과, 몸 불편한 자들과, 저는 자들과, 맹인들을 청하라.",
+  "sex": "남",
+  "age": [
+   25,
+   65
+  ],
+  "want": {
+   "pitch": [
+    85,
+    200
+   ],
+   "range": [
+    5,
+    18
+   ]
+  },
+  "dir": "question-r1",
+  "situation": "전구 머리의 남자가 두 팔을 벌리고 설교함",
+  "tone": "기이한 설교자. 낮고 울리는 목소리로 천천히, 끝으로 갈수록 황홀하게",
+  "scripts": [
+   "[기이한 설교자, 낮고 울리는 남자 목소리] [두 팔을 벌리며 엄숙하게] 잔치를 베풀거든, 차라리 가난한 자들과, 몸 불편한 자들과, [점점 고조되며] 저는 자들과, 맹인들을 청하라!",
+   "[mysterious preacher man, deep resonant voice] [solemn] 잔치를 베풀거든, 차라리 가난한 자들과, 몸 불편한 자들과, 저는 자들과, [ecstatic] 맹인들을 청하라.",
+   "[점잖고 섬뜩한 중년 남자] [미소 지으며 나직하게] 잔치를 베풀거든 차라리 가난한 자들과 몸 불편한 자들과 저는 자들과, [힘주어] 맹인들을 청하라.",
+   "[charismatic cult leader, velvety baritone] 잔치를 베풀거든, 차라리 가난한 자들과, 몸 불편한 자들과, [building intensity] 저는 자들과, 맹인들을, 청하라!",
+   "[연극배우 같은 남자, 또렷하고 깊은 목소리] [속삭이듯 시작해] 잔치를 베풀거든, 차라리 가난한 자들과, 몸 불편한 자들과, 저는 자들과, [외치듯] 맹인들을 청하라!",
+   "[old-fashioned stage actor, grave and theatrical man] 잔치를 베풀거든, 차라리 가난한 자들과 몸 불편한 자들과, 저는 자들과 맹인들을 청하라."
+  ],
+  "long": true
+ },
+ {
+  "slug": "briganda",
+  "name": "도적왕 브리간다",
+  "ownerKind": "CARD",
+  "ownerId": "3d11ff5a-f21c-4e89-9c68-fc7bb8f2a6b9",
+  "slot": "summonLine",
+  "line": "다 내거얏!",
+  "said": "다 내 거얏!",
+  "sex": "여",
+  "age": [
+   20,
+   44
+  ],
+  "want": {
+   "pitch": [
+    180,
+    360
+   ],
+   "range": [
+    8,
+    22
+   ]
+  },
+  "dir": "briganda-r1",
+  "situation": "금화 더미 위에서 보물을 끌어안음",
+  "tone": "욕심 많은 여자 도적왕. 걸걸하게 웃고 어린애처럼 욕심 부린다",
+  "scripts": [
+   "[욕심 많은 여자 도적왕, 걸걸한 목소리] [금화를 끌어안으며] 다, [신나서 외치며] 내 거얏!",
+   "[greedy bandit queen, brash husky woman] [cackling] 하하! 다 내 거얏!",
+   "[삼십대 여자 해적 같은 목소리] [눈을 번뜩이며] 다 내 거얏!",
+   "[wild woman thief, gleeful] [gasp of delight] 다! 내! 거얏!",
+   "[거침없는 여자 두목] [칼을 치켜들고 껄껄 웃으며] 하하하! 다 내 거얏!",
+   "[treasure-mad woman, possessive snarl turning into a laugh] 다 내 거얏! 아하하!"
+  ],
+  "laugh": true
+ },
+ {
+  "slug": "rider",
+  "name": "레인보우 라이더",
+  "ownerKind": "CARD",
+  "ownerId": "da7ebda6-269a-4dbb-a84b-2e283564e470",
+  "slot": "summonLine",
+  "line": "신속하게 출동한다.",
+  "said": "신속하게 출동한다.",
+  "sex": "남",
+  "age": [
+   20,
+   48
+  ],
+  "want": {
+   "pitch": [
+    90,
+    190
+   ],
+   "range": [
+    4,
+    14
+   ]
+  },
+  "dir": "rider-r1",
+  "situation": "오토바이 시동을 걸고 무전에 답함",
+  "tone": "과묵한 영웅. 낮고 또렷하게, 빠르고 믿음직하게",
+  "scripts": [
+   "[과묵한 젊은 남자 영웅, 낮고 또렷한 목소리] [헬멧 바이저를 내리며] 신속하게, [시동을 걸고 단호하게] 출동한다.",
+   "[cool motorcycle hero, low crisp male voice] [into the radio] 신속하게 출동한다.",
+   "[듬직한 남자] [장갑을 조이며] 신속하게 출동한다!",
+   "[calm heroic man, revving to go] 신속하게, [determined] 출동한다.",
+   "[특공대 대원 같은 남자, 짧고 힘 있게] 신속하게 출동한다!",
+   "[masked vigilante, deep steady voice] [short breath] 신속하게 출동한다."
+  ]
+ },
+ {
+  "slug": "nebra",
+  "name": "네브라",
+  "ownerKind": "CARD",
+  "ownerId": "bba1d3a2-57e8-4ca7-8a68-391589cd3ae5",
+  "slot": "summonLine",
+  "line": "히히히.....내 장난감이 필요하긴 했다구....",
+  "said": "히히히, 내 장난감이 필요하긴 했다구.",
+  "sex": "여",
+  "age": [
+   14,
+   38
+  ],
+  "want": {
+   "pitch": [
+    210,
+    400
+   ],
+   "range": [
+    8,
+    22
+   ]
+  },
+  "dir": "nebra-r1",
+  "situation": "손가락을 물고 비틀거리며 장난감을 찾음",
+  "tone": "오싹한 소녀. 킥킥거리다가 나른하고 끈적하게",
+  "scripts": [
+   "[오싹한 젊은 여자, 나른한 목소리] [손가락을 물고 킥킥거리며] 히히히, [고개를 꺾으며 끈적하게] 내 장난감이 필요하긴 했다구.",
+   "[creepy unhinged young woman, sing-song voice] [giggling] 히히히, [dreamy, dragging the words] 내 장난감이 필요하긴 했다구.",
+   "[졸린 듯 풀린 목소리의 여자] [실실 웃으며] 히히, 히히히. [갑자기 또렷하게] 내 장난감이 필요하긴 했다구!",
+   "[dark doll-like woman, breathy and twisted] [manic giggle] 히히히! 내 장난감이, [whispering] 필요하긴 했다구.",
+   "[음산하게 들뜬 소녀 목소리] [몸을 흔들며] 히히히히, 내 장난감이 필요하긴 했다구우.",
+   "[deranged fallen angel, childish and hoarse] [snicker] 히히히, 내 장난감이 필요하긴 [delighted] 했다구!"
+  ],
+  "laugh": true
+ },
+ {
+  "slug": "liv",
+  "name": "리브",
+  "ownerKind": "CARD",
+  "ownerId": "34016ea5-8a1e-431a-8e47-9c6c7bf8e572",
+  "slot": "summonLine",
+  "line": "난 지금 바빠. 아직 1786페이지밖에 못읽었다구!",
+  "said": "난 지금 바빠! 아직 천칠백팔십육 페이지밖에 못 읽었다구!",
+  "sex": "여",
+  "age": [
+   8,
+   28
+  ],
+  "want": {
+   "pitch": [
+    240,
+    430
+   ],
+   "range": [
+    7,
+    20
+   ]
+  },
+  "dir": "liv-r1",
+  "situation": "책에 코를 박고 있다가 불려 나와 허둥댐",
+  "tone": "작고 앳된 책벌레. 다급하고 투덜대며 빠르게",
+  "scripts": [
+   "[작고 앳된 책벌레, 새된 목소리] [책에서 눈을 못 떼고 퉁명스럽게] 난 지금 바빠! [다급하게] 아직 천칠백팔십육 페이지밖에 못 읽었다구!",
+   "[tiny bookish angel, squeaky anxious voice] [annoyed] 난 지금 바빠. [panicking, talking fast] 아직 천칠백팔십육 페이지밖에 못 읽었다구!",
+   "[안경 쓴 꼬마 학자] [책장을 마구 넘기며] 난 지금 바빠! [울상이 되어] 아직 천칠백팔십육 페이지밖에 못 읽었다구!",
+   "[small nerdy child-like scholar, whiny] 난 지금 바빠! [exasperated, high voice] 아직, 천칠백팔십육 페이지밖에 못 읽었다구!",
+   "[소심하고 예민한 어린 목소리] [화들짝 놀라 책을 끌어안고] 난, 난 지금 바빠! 아직 천칠백팔십육 페이지밖에 못 읽었다구!",
+   "[adorable grumpy librarian angel] [huffing] 난 지금 바빠. 아직 천칠백팔십육 페이지밖에 [voice cracking] 못 읽었다구!"
+  ]
+ },
+ {
+  "slug": "bodyguard",
+  "name": "여울의 보디가드",
+  "ownerKind": "CARD",
+  "ownerId": "acdbe25d-f066-4c91-ae22-f612749ee20f",
+  "slot": "summonLine",
+  "line": "거리두시죠.",
+  "said": "거리 두시죠.",
+  "sex": "남",
+  "age": [
+   20,
+   45
+  ],
+  "want": {
+   "pitch": [
+    95,
+    240
+   ],
+   "range": [
+    3,
+    13
+   ]
+  },
+  "dir": "bodyguard-r1",
+  "situation": "손바닥을 내밀어 다가오는 사람을 막음",
+  "tone": "차갑고 정중한 경호원. 낮고 짧게",
+  "scripts": [
+   "[차갑고 정중한 남자 경호원, 낮은 목소리] [손을 들어 막으며] 거리, 두시죠.",
+   "[cold professional bodyguard, young man, low smooth voice] [stepping in front] 거리 두시죠.",
+   "[과묵한 미남 경호원] [낮게 숨을 내쉬고] 거리 두시죠.",
+   "[elegant intimidating man in a black suit, quiet threat] 거리 두시죠.",
+   "[차갑고 멋있는 여자 경호원, 낮은 목소리] [손을 들어 막으며] 거리, 두시죠.",
+   "[handsome androgynous woman bodyguard, low cool voice] [stepping in front] 거리 두시죠.",
+   "[차갑고 도도한 이십대 여자, 맑고 낮은 목소리] [손을 들어 막으며] 거리, [눈을 가늘게 뜨고] 두시죠.",
+   "[young woman bodyguard, cool elegant female voice] [stepping in, icy polite] 거리 두시죠.",
+   "[차분하고 단호한 젊은 여자 목소리] [한 발 앞으로 나서며] 거리 두시죠."
+  ],
+  "mixed": true
+ },
+ {
+  "slug": "observer",
+  "name": "해설자(관찰자)",
+  "ownerKind": "OBSERVER",
+  "ownerId": "battle-observer-config",
+  "sex": "여",
+  "request": "2026-12-31 02:49 대표님 \"해설자 목소리도 만들어줘 해설자는 약간 너드 느낌나는 안드로이드야(여캐야 당연하지만)\"",
+  "slot": "impressed",
+  "line": "이건 기록해 둬야겠어!",
+  "situation": "피니셔가 터지는 걸 보고 수첩을 펼침. 드문 자료를 얻어 못 참고 들뜸",
+  "tone": "똑똑하고 너드 같은 안드로이드 여자. 침착하게 말하다가 신기한 걸 보면 못 참고 들뜬다",
+  "want": {
+   "pitch": [
+    215,
+    400
+   ],
+   "range": [
+    6,
+    16
+   ]
+  },
+  "scripts": [
+   "[안경 쓴 괴짜 여자 연구원, 또렷한 목소리] [헉 하고 숨을 들이켜며] 이건! [신나서 빠르게] 기록해 둬야겠어!",
+   "[nerdy android girl, bright and precise] [gasp of discovery] 이건, [geeky excitement, scribbling] 기록해 둬야겠어!",
+   "[똑똑하고 엉뚱한 젊은 여자] [수첩을 허둥지둥 꺼내며] 이건, 이건 기록해 둬야겠어!",
+   "[curious young woman scientist, slightly nasal] [adjusting her glasses] 음, [suddenly thrilled] 이건 기록해 둬야겠어!",
+   "[침착한 척하는 안드로이드 소녀] [또박또박] 이건, [못 참고 들떠서] 기록해 둬야겠어!",
+   "[quirky bookish girl, fast talker] [delighted little laugh] 하, 이건 기록해 둬야겠어!"
+  ],
+  "android": true,
+  "dir": "observer-r4",
+  "age": [
+   14,
+   34
+  ],
+  "said": "이건 기록해 둬야겠어!"
+ }
+]
