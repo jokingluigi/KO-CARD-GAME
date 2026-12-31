@@ -42,7 +42,7 @@ def lines(path, choice, stage, takes, *refs):
     spec = json.load(open(path)); slug = spec.get('slug') or path.rsplit('/', 1)[-1][:-5]; safe = lambda slot: slot.replace(':', '_')
     bare = [l['slot'] for l in spec['lines'] if not (l.get('situation') and l.get('tone') and l.get('script'))]
     if bare: raise SystemExit('상황·말투·대본이 없는 대사: ' + ', '.join(bare))
-    script = {safe(l['slot']): l['script'] for l in spec['lines']}; first = spec['audition']['scripts'][int(choice[1:].split('-')[0]) - 1]
+    script = {safe(l['slot']): l['script'] for l in spec['lines']}; first = '' if spec.get('ref') else spec['audition']['scripts'][int(choice[1:].split('-')[0]) - 1]
     # 본보기는 말 사이를 줄여 둔 것(ref)을 먼저 쓴다. 길게 멈춘 소리를 본보기로 주면 그 버릇까지 따라 한다
     pairs = [tuple(spec['ref'])] if spec.get('ref') else [(f'out/{slug}/{choice}.wav', spoken(first))]
     for ref in refs: s, slot, take = ref.split(':'); pairs.append((f'out/{slug}/{choice}-{slot}-{s}{take}.wav', spoken(script[slot])))

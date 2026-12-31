@@ -1,0 +1,65 @@
+[
+ {
+  "slug": "wimari",
+  "name": "위마리",
+  "ownerKind": "CHAMPION",
+  "ownerId": "c52da37b-5e7a-4223-bcf3-73824c677534",
+  "slot": "THANKS",
+  "line": "위마리:헤헤~ 거마워요오. 덕분에 오늘은 안 넘어지고 걸을 수 있겠네여.",
+  "said": "헤헤 거마워요오. 덕분에 오늘은 안 넘어지고 걸을 수 있겠네여.",
+  "sex": "여",
+  "dir": "wimari-r1",
+  "laugh": true,
+  "situation": "술병을 흔들며 비틀거리는데 누가 부축해 줌",
+  "tone": "이십대 후반의 술 취한 수녀. 혀가 꼬이고 헤실헤실, 나른하고 다정하게",
+  "want": {
+   "pitch": [
+    190,
+    340
+   ],
+   "range": [
+    8,
+    20
+   ]
+  },
+  "scripts": [
+   "[술에 취한 젊은 여자, 혀가 꼬여서 헤실헤실] 헤헤, 거마워요오. [비틀거리다 히죽 웃으며] 덕분에 오늘은 안 넘어지고 걸을 수 있겠네여.",
+   "[tipsy young nun, giggly, slurring her words] 헤헤, 거마워요오. [hiccup] 덕분에 오늘은 안 넘어지고 걸을 수 있겠네여.",
+   "[스물여덟 살 여자, 나른하고 달콤한 목소리, 거나하게 취해서] 헤헤, 거마워요오. [기대며 다정하게] 덕분에 오늘은 안 넘어지고 걸을 수 있겠네여.",
+   "[drunk, warm and affectionate young woman] 헤헤, 거마워요오. [laughing at herself] 덕분에 오늘은 안 넘어지고 걸을 수 있겠네여.",
+   "[볼이 빨개진 젊은 여자, 술병을 흔들며] 헤헤, 거마워요오. [딸꾹] 덕분에 오늘은 안 넘어지고 걸을 수 있겠네여.",
+   "[cheerful drunk big-sister type, lazy husky voice] 헤헤, 거마워요오. [wobbling, giggling] 덕분에 오늘은 안 넘어지고 걸을 수 있겠네여."
+  ]
+ },
+ {
+  "slug": "hatteolja",
+  "name": "하늘을 떨구는 자",
+  "ownerKind": "CHAMPION",
+  "ownerId": "c52da37b-5e7a-4223-bcf3-73824c677534",
+  "slot": "THREATEN",
+  "line": "하떨자:.....여기서 죽여야겠음.",
+  "said": "여기서 죽여야겠음.",
+  "sex": "남",
+  "dir": "hatteolja-r1",
+  "situation": "거대한 돌망치를 들어 올리며 적을 내려다봄",
+  "tone": "이십대 후반 남자. 낮고 메마른 목소리로 무뚝뚝하게, 감정 없이 툭",
+  "want": {
+   "pitch": [
+    80,
+    150
+   ],
+   "range": [
+    3,
+    13
+   ]
+  },
+  "scripts": [
+   "[낮고 메마른 목소리의 젊은 남자, 무뚝뚝하게] 여기서, [망치를 들어 올리며 서늘하게] 죽여야겠음.",
+   "[low gravelly young man, deadpan] [exhales through his nose] 여기서 죽여야겠음.",
+   "[무뚝뚝한 남자, 귀찮은 듯 낮게] 여기서, [눈빛이 변하며 단호하게] 죽여야겠음.",
+   "[gaunt quiet young man, husky dry voice, menacing] 여기서 죽여야겠음.",
+   "[젊은 남자, 목을 꺾으며 굵고 낮게] 여기서 죽여야겠음.",
+   "[deep rough voice, blunt and awkward, a man of few words] 여기서, 죽여야겠음."
+  ]
+ }
+]

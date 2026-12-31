@@ -1,0 +1,172 @@
+{
+ "name": "피 스타 세븐",
+ "slug": "pstar7",
+ "ownerKind": "CHAMPION",
+ "ownerId": "0e9d8ab0-9af7-4db3-a03e-ff6ee3d5789f",
+ "sex": "남",
+ "chosen": "s11-3112 (2026-12-31 14:42 대표님)",
+ "request": "30대 남성의 부드럽고 가벼운 중고음. 살짝 숨이 섞인 섬세한 음색으로, 평소에는 수줍고 나긋나긋하게 말한다. 흥이 오르면 리듬감 있는 억양과 짧고 날카로운 추임새를 사용한다. 장난스럽고 신비로우며, 순간적으로 강렬한 발성을 내는 팝스타 특유의 쇼맨십이 느껴지는 목소리. 자연스러운 한국어 더빙.",
+ "want": {
+  "pitch": [
+   150,
+   300
+  ],
+  "range": [
+   8,
+   22
+  ]
+ },
+ "audition": {
+  "slot": "THANKS",
+  "line": "Hoo! 고맙군. 꽤 마음에 드는데?",
+  "scripts": [
+   "[젊은 남자, 가늘고 높은 미성, 숨 섞인 목소리] [휙 돌며 짧고 날카롭게] 후! [수줍게 웃으며 속삭이듯] 고맙군. [모자챙을 내리며] 꽤 마음에 드는데?",
+   "[man with a soft, high, breathy voice] [spins, sharp little whoop] 후! [shy smile, almost whispering] 고맙군. [playful] 꽤 마음에 드는데?",
+   "[gentle high tenor man, childlike and shy] [short sharp whoop] 후우! [soft giggle] 고맙군. [warm, airy] 꽤 마음에 드는데?",
+   "[높고 부드러운 목소리의 남자 가수] [손가락을 튕기며] 후! [숨을 내쉬고 다정하게] 고맙군. [장난스럽게 올려다보며] 꽤, 마음에 드는데?",
+   "[young male dancer, delicate high voice, out of breath] [whoop] 후! [catching his breath, laughing softly] 하, 고맙군. [tender] 꽤 마음에 드는데?",
+   "[수줍음 많은 남자, 여리고 높은 목소리] [춤을 멈추고 숨을 고르며] 후! 고맙군. [고개를 살짝 숙이며 속삭이듯] 꽤 마음에 드는데?",
+   "[soft-spoken man, light falsetto-like voice, mysterious] [sharp exhale on the beat] 후! [barely above a whisper] 고맙군. [smiling] 꽤 마음에 드는데?",
+   "[맑고 높은 미성의 청년] [박자를 타며 짧게 외치고] 후우! [부끄러운 듯 작게 웃고] 고맙군. [숨을 섞어 나긋하게] 꽤 마음에 드는데?",
+   "[높은 미성의 젊은 남자, 신나게 박자를 타며] 후! 고맙군, [씩 웃으며 부드럽게] 꽤 마음에 드는데?",
+   "[young man, light high voice, cheerful and shy] 후! 고맙군. [breaking into a soft laugh] 꽤 마음에 드는데?",
+   "[가늘고 맑은 목소리의 스물다섯 살 남자, 숨이 찬 채로 웃으며] 후! 고맙군. 꽤, [장난스럽게] 마음에 드는데?",
+   "[young male pop singer, high gentle voice, still catching his breath after dancing] 후! 고맙군. [flirty] 꽤 마음에 드는데?",
+   "[여린 목소리의 청년, 수줍어서 말이 빨라지며] 후! 고맙군, 꽤 마음에 드는데? [작게 웃음]",
+   "[charming young man with a feathery high voice, snapping his fingers] 후! 고맙군, [leaning in, warm] 꽤 마음에 드는데?",
+   "[소년처럼 맑은 목소리의 남자, 휙 돌아서며] 후! [활짝 웃으며] 고맙군! 꽤 마음에 드는데?",
+   "[androgynous young man, bright airy voice, playful] 후! 고맙군. [teasing, voice lifting at the end] 꽤 마음에 드는데?"
+  ]
+ },
+ "ref": [
+  "refs/pstar7-s11-3112.wav",
+  "후! 고맙군, 꽤 마음에 드는데?"
+ ],
+ "laugh": true,
+ "lines": [
+  {
+   "slot": "introLineOne",
+   "line": "Ow!",
+   "situation": "조명이 켜지고 무대 등장",
+   "tone": "짧고 날카로운 추임새 한 번",
+   "script": "[휙 돌며 짧고 날카롭게] 아우!",
+   "alts": [
+    "[sharp rhythmic whoop on the beat] 아우!",
+    "[손가락을 튕기며 높게] 아우!!"
+   ],
+   "cry": true
+  },
+  {
+   "slot": "introLineTwo",
+   "line": "Ow!",
+   "situation": "발끝으로 서며 자세를 잡음",
+   "tone": "등장 1보다 장난스럽게",
+   "script": "[발끝으로 서며 장난스럽게] 아우!",
+   "alts": [
+    "[playful high yelp] 아우우!",
+    "[어깨를 튕기며 짧게] 아우!"
+   ],
+   "cry": true
+  },
+  {
+   "slot": "ABILITY",
+   "line": "호우!",
+   "situation": "스텝을 밟으며 훈련",
+   "tone": "리듬을 탄 환호",
+   "script": "[박자를 타며 신나게] 호우!",
+   "alts": [
+    "[energetic whoop while dancing] 호우!!",
+    "[발을 구르며 높게 끌어올려] 호오우!"
+   ],
+   "cry": true
+  },
+  {
+   "slot": "SWAP_IN",
+   "line": "이츠 태그 타임!",
+   "situation": "동료와 손을 마주치고 교체",
+   "tone": "쇼 진행자처럼 들떠서",
+   "script": "[손을 마주치고 뛰어들며 들떠서] 이츠 태그 타임!",
+   "alts": [
+    "[hyped showman] 이츠, 태그 타임!!",
+    "[마이크를 잡은 듯 신나게] 이츠 태그 타이임!"
+   ]
+  },
+  {
+   "slot": "HELLO",
+   "line": "좋은 밤이군.",
+   "situation": "밤거리에서 모자를 기울이며 인사",
+   "tone": "나긋하고 신비롭게",
+   "script": "[모자를 살짝 기울이며 나긋하게] 좋은 밤이군.",
+   "alts": [
+    "[smooth, light, mysterious smile] 좋은 밤이군.",
+    "[수줍게 웃으며 부드럽게] 좋은 밤이군."
+   ]
+  },
+  {
+   "slot": "THANKS",
+   "line": "Hoo! 고맙군. 꽤 마음에 드는데?",
+   "situation": "박수를 받고 신남",
+   "tone": "추임새 뒤에 수줍게",
+   "script": "[높은 미성의 젊은 남자, 신나게 박자를 타며] 후! 고맙군, [씩 웃으며 부드럽게] 꽤 마음에 드는데?",
+   "alts": [
+    "[cheerful and shy] 후! 고맙군. [soft laugh] 꽤 마음에 드는데?",
+    "[휙 돌아서며] 후! [활짝 웃으며] 고맙군! 꽤 마음에 드는데?"
+   ]
+  },
+  {
+   "slot": "WELL_PLAYED",
+   "line": "그래, 그렇게 움직이는 거야!",
+   "situation": "상대의 움직임이 마음에 듦",
+   "tone": "박수 치며 부추김",
+   "script": "[박수를 치며 신나서] 그래! [부추기듯] 그렇게 움직이는 거야!",
+   "alts": [
+    "[excited, clapping on the beat] 그래, 그렇게 움직이는 거야!",
+    "[손가락으로 가리키며 짜릿하게] 그래! 그렇게 움직이는 거야!!"
+   ]
+  },
+  {
+   "slot": "OOPS",
+   "line": "잠깐, 이건 좀 이상하잖아.",
+   "situation": "박자가 어긋남",
+   "tone": "춤을 멈추고 어리둥절",
+   "script": "[춤을 뚝 멈추고 어리둥절하게] 잠깐, [고개를 갸웃하며] 이건 좀 이상하잖아.",
+   "alts": [
+    "[confused, light] 잠깐! 이건 좀 이상하잖아?",
+    "[눈을 깜빡이며 헛웃음] 잠깐, 이건 좀 이상하잖아."
+   ]
+  },
+  {
+   "slot": "THREATEN",
+   "line": "Ow! 경고했어. 다음은 안 봐준다.",
+   "situation": "웃음을 거두고 경고",
+   "tone": "추임새 뒤에 갑자기 서늘하게",
+   "script": "[날카롭게] 아우! [웃음을 거두고 서늘하게] 경고했어. 다음은 안 봐준다.",
+   "alts": [
+    "[sharp yelp] 아우! [suddenly cold and low] 경고했어. 다음은 안 봐준다.",
+    "[손가락을 튕기고] 아우! [눈을 가늘게 뜨며] 경고했어, 다음은 안 봐준다."
+   ]
+  },
+  {
+   "slot": "VICTORY",
+   "line": "깔끔했군. 마치 Smooth Criminal같이",
+   "situation": "무대를 마치고 마무리 자세",
+   "tone": "만족스러운 미소, 여유롭게",
+   "script": "[마무리 자세를 잡고 만족스럽게] 깔끔했군. [장난스럽게] 마치 스무스 크리미널같이.",
+   "alts": [
+    "[pleased, smooth] 깔끔했군. 마치, 스무스 크리미널같이.",
+    "[옷깃을 바로 하며 씩 웃고] 깔끔했군! 마치 스무스 크리미널같이."
+   ]
+  },
+  {
+   "slot": "DEFEAT",
+   "line": "Ow… 다음엔 이렇게 안 끝날 거야....",
+   "situation": "쓰러져 모자를 떨어뜨림",
+   "tone": "아쉬움을 감추고 다짐",
+   "script": "[힘이 빠져 작게] 아우. [아쉬움을 삼키며] 다음엔 이렇게 안 끝날 거야.",
+   "alts": [
+    "[breathless, disappointed] 아우, 다음엔 이렇게 안 끝날 거야.",
+    "[비틀거리며 헛웃음] 아우! 다음엔, 이렇게 안 끝날 거야."
+   ]
+  }
+ ]
+}

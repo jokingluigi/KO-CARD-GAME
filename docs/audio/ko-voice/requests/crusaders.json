@@ -1,0 +1,129 @@
+{
+ "name": "크루세이더즈",
+ "slug": "crusaders",
+ "ownerKind": "CHAMPION",
+ "ownerId": "c52da37b-5e7a-4223-bcf3-73824c677534",
+ "sex": "",
+ "chosen": "s7-971 (2026-12-31 14:42 대표님)",
+ "request": "10대 후반에서 20대 초반의 남성 목소리. 밝고 청량한 중고음에 힘찬 발성. 낙천적이고 정의감이 강하며, 친근하고 활기찬 말투. 호기심과 모험심이 넘치고 감정 표현이 솔직하다. 전투 중에는 열정적이고 패기 넘치는 목소리로 변한다. 열혈 소년만화 주인공을 연상시키는 자연스러운 한국어 더빙 스타일.",
+ "want": {
+  "pitch": [
+   190,
+   350
+  ],
+  "range": [
+   8,
+   20
+  ]
+ },
+ "audition": {
+  "slot": "introLineOne",
+  "line": "다들 준비됐지? 그럼 출발하자!",
+  "scripts": [
+   "[열다섯 살 소년, 맑고 앳된 목소리] [친구들을 홱 돌아보며] 다들 준비됐지? [주먹을 번쩍 들고 뛰어나가며] 그럼 출발하자!",
+   "[teenage boy, bright and scratchy voice] [grinning, out of breath] 다들 준비됐지? [shouting, already running] 그럼 출발하자!!",
+   "[소년 용사, 신나서 들뜬 목소리] [숨을 크게 들이켜고] 다들 준비됐지?! [씩 웃으며] 그럼, [크게 외치며] 출발하자!",
+   "[cheeky teenage boy hero] [laughs] 하하, 다들 준비됐지? [fist in the air] 그럼 출발하자아!",
+   "[변성기가 막 시작된 소년] [어깨를 으쓱하며 장난스럽게] 다들 준비됐지? [목소리가 갈라질 만큼 신나서] 그럼 출발하자!",
+   "[young boy adventurer, clear voice] [bouncing on his toes, can't wait] 다들 준비됐지? [whooping] 그럼 출발하자! [laughs]",
+   "[열네 살 남자아이, 씩씩한 목소리] [두 손을 허리에 얹고 뽐내며] 다들 준비됐지? [못 참고 달려가며] 그럼 출발하자아!",
+   "[energetic teenage boy, voice full of excitement] [whispering, hyped up] 다들 준비됐지? [exploding into a battle cry] 그럼, 출발하자!!"
+  ]
+ },
+ "ref": [
+  "refs/crusaders-s7-971.wav",
+  "다들 준비됐지? 그럼 출발하자아!"
+ ],
+ "laugh": false,
+ "lines": [
+  {
+   "slot": "introLineOne",
+   "line": "다들 준비됐지? 그럼 출발하자!",
+   "situation": "동료들을 돌아보고 새 모험을 떠남",
+   "tone": "뽐내다가 못 참고 달려감",
+   "script": "[열네 살 남자아이, 씩씩한 목소리] [두 손을 허리에 얹고 뽐내며] 다들 준비됐지? [못 참고 달려가며] 그럼 출발하자아!",
+   "alts": [
+    "[grinning at his friends] 다들 준비됐지? [shouting, already running] 그럼 출발하자!!",
+    "[주먹을 번쩍 들고] 다들 준비됐지? 그럼, 출발하자!"
+   ]
+  },
+  {
+   "slot": "ABILITY",
+   "line": "에잇!",
+   "situation": "힘껏 응원하며 검을 휘두름",
+   "tone": "짧고 야무진 기합",
+   "script": "[검을 힘껏 휘두르며] 에잇!",
+   "alts": [
+    "[bright little battle cry] 에이잇!",
+    "[폴짝 뛰어오르며 야무지게] 에잇!!"
+   ],
+   "cry": true
+  },
+  {
+   "slot": "SWAP_IN",
+   "line": "내 도움이 필요하다구? 언제든지 환영이야!",
+   "situation": "부르자 신나서 달려옴",
+   "tone": "반가워서 목소리가 튐",
+   "script": "[반가워서 달려오며] 내 도움이 필요하다구? [활짝 웃으며] 언제든지 환영이야!",
+   "alts": [
+    "[delighted, bouncing in] 내 도움이 필요하다구? 언제든지 환영이야!",
+    "[가슴을 탁 치며 으스대듯] 내 도움이 필요하다구? [신나서] 언제든지 환영이야!"
+   ]
+  },
+  {
+   "slot": "HELLO",
+   "line": "안녕! 같이 가게 돼서 기뻐!",
+   "situation": "새 동료를 만남",
+   "tone": "손을 크게 흔들며 반김",
+   "script": "[손을 크게 흔들며] 안녕! [들떠서] 같이 가게 돼서 기뻐!",
+   "alts": [
+    "[cheerful, waving] 안녕! 같이 가게 돼서 기뻐!",
+    "[달려와 손을 덥석 잡으며] 안녕! 같이 가게 돼서 기뻐!!"
+   ]
+  },
+  {
+   "slot": "SORRY",
+   "line": "미안! 나쁜 뜻은 전혀 없었어.",
+   "situation": "장난이 지나쳐 상대가 상함",
+   "tone": "허둥지둥 두 손 모아 사과",
+   "script": "[허둥지둥 두 손을 모으고] 미안! [진심으로] 나쁜 뜻은 전혀 없었어.",
+   "alts": [
+    "[flustered, sincere] 미안! 나쁜 뜻은 전혀 없었어!",
+    "[머리를 긁적이며 풀이 죽어] 미안. 나쁜 뜻은 전혀 없었어."
+   ]
+  },
+  {
+   "slot": "VICTORY",
+   "line": "리온:해냈다! 다 같이 무사해서 다행이야!",
+   "situation": "다 같이 살아남아 이김",
+   "tone": "펄쩍 뛰며 환호하다 안심",
+   "script": "[펄쩍 뛰며 환호하고] 해냈다! [가슴을 쓸어내리며] 다 같이 무사해서 다행이야!",
+   "alts": [
+    "[cheering, out of breath] 해냈다아! 다 같이 무사해서 다행이야!",
+    "[울컥해서 웃으며] 해냈다! 다 같이, 무사해서 다행이야!"
+   ]
+  },
+  {
+   "slot": "DEFEAT",
+   "line": "리온:미안해… 그래도 다시 일어설 수 있어.",
+   "situation": "쓰러진 동료들 앞에서",
+   "tone": "울음을 삼키고 다시 다짐",
+   "script": "[울음을 삼키며] 미안해. [주먹을 꽉 쥐고] 그래도, 다시 일어설 수 있어.",
+   "alts": [
+    "[fighting back tears, then determined] 미안해. 그래도 다시 일어설 수 있어!",
+    "[비틀거리며 일어나] 미안해! 그래도, 다시 일어설 수 있어."
+   ]
+  },
+  {
+   "slot": "FINISHER:57a19ccf-d63d-422a-b30a-07739c28a952",
+   "line": "아직....여기서 쓰러질 수 없어....!!!!!",
+   "situation": "쓰러지기 직전 마지막 힘을 냄",
+   "tone": "이를 악물고 버티다 포효",
+   "script": "[이를 악물고 버티며] 아직, 여기서 [온 힘을 다해 포효하며] 쓰러질 수 없어!!!",
+   "alts": [
+    "[gritting his teeth, then roaring] 아직! 여기서 쓰러질 수 없어!!",
+    "[숨을 몰아쉬며 일어나] 아직, 여기서, [외치며] 쓰러질 수 없어!!!"
+   ]
+  }
+ ]
+}
