@@ -45,6 +45,7 @@ summary{padding:16px 0;font-size:20px;font-weight:700;color:var(--gold);cursor:p
 summary small{display:block;color:var(--dim);font-size:14px;font-weight:400}
 .line{padding:10px 0 14px;border-top:1px dashed var(--line)}
 .line b{color:var(--dim);font-size:14px;font-weight:400}
+.mood{color:#ffcf8a;font-size:14px}
 .three{display:grid;grid-template-columns:1fr 1fr .8fr;gap:8px;margin-top:8px}
 .three .play{min-height:48px;font-size:18px}
 .bad{font-size:14px;color:var(--dim)}
@@ -59,21 +60,21 @@ summary small{display:block;color:var(--dim);font-size:14px;font-weight:400}
 #msg{color:#ffb38a;font-size:14px}
 </style></head><body>
 <h1>캐릭터 목소리 듣고 고르기</h1>
-<p>▶ 를 누르면 소리가 납니다. 고르거나 "별로"를 누른 것은 아래에 모입니다. 다 들으시고 복사해서 채팅에 붙여 주세요.</p>
+<p>▶ 를 누르면 소리가 납니다. 이상하게 들리는 대사는 "별로"를 눌러 주세요. 누른 것은 아래에 모이니, 다 들으시고 복사해서 채팅에 붙여 주시면 됩니다.</p>
 <p id="msg" role="status"></p>
 <main id="all"></main>
-<div id="bar"><div><div id="list">아직 고른 것이 없습니다.</div><button id="copy" disabled>고른 것 복사하기</button></div></div>
+<div id="bar"><div><div id="list">아직 누른 것이 없습니다.</div><button id="copy" disabled>누른 것 복사하기</button></div></div>
 <script>{
 const [DATA,FULL]='''
 TAIL = ''';
 const $=id=>document.getElementById(id),esc=s=>s.replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
 const row=(c,i,cls,word)=>c.files.map((f,n)=>`<button class="${cls}" id="${cls[1]}${i}-${n}" data-i="${i}" data-n="${n}" aria-label="${esc(c.name)} ${n+1}번 ${word}">${cls==='play'?'▶ '+(n+1):'선택'}</button>`).join('');
-const part=(title,want,say='A가 제가 고른 것이고 B는 다른 연기입니다. 이름을 누르면 펼쳐집니다.',open='')=>{const L=FULL.map((w,i)=>[w,i]).filter(x=>want(x[0])).sort((a,b)=>(b[0].top||0)-(a[0].top||0));return L.length?`<h3>${title}</h3><p class="tone">${say}</p>`+L.map(([w,i])=>`<details ${open}><summary>${esc(w.name)}${w.fresh?` <span class="new">${esc(w.fresh)}</span>`:''}<small>${esc(w.note)}</small></summary>${w.lines.map((l,j)=>`<div class="line"><b>${esc(l.slot)}</b><p>${esc(l.line)}</p><div class="three">${l.files.map((f,n)=>`<button class="play" data-f="${f}" aria-label="${esc(w.name)} ${esc(l.slot)} ${'AB'[n]} 듣기">▶ ${'AB'[n]}</button>`).join('')}${l.files.length<2?'<span></span>':''}<button class="bad" data-w="${i}" data-l="${j}">별로</button></div></div>`).join('')}</details>`).join(''):''};
-$('all').innerHTML=part('말투를 고쳐 본 것',w=>w.cmp,'A가 고치기 전이고 B가 고친 뒤입니다. 번갈아 들어 보세요.','open')+(DATA.length?`<h3>목소리를 골라 주실 캐릭터 ${DATA.length}명</h3><p class="tone">번호마다 다른 목소리입니다. 마음에 드는 번호의 "선택"을 눌러 주세요.</p>`:'')+DATA.map((c,i)=>`<section><div class="who">${c.pic?`<img src="${c.pic}" alt="" width="76" height="95">`:''}<div><h2>${esc(c.name)}${c.fresh?` <span class="new">${esc(c.fresh)}</span>`:''}</h2><p>${esc(c.line)}</p><p class="tone">말투: ${esc(c.tone)}</p>${c.ask?`<p class="ask">${esc(c.ask)}</p>`:''}</div></div><div class="row" style="grid-template-columns:repeat(${c.files.length},minmax(0,1fr))">${row(c,i,'play','듣기')}${row(c,i,'pick','선택')}</div></section>`).join('')+part('새로 만든 대사',w=>w.fresh)+part('지난번에 들려드린 대사',w=>!w.fresh&&!w.cmp);
-let bads={};try{bads=JSON.parse(localStorage.getItem('ko-voice-bads-4')||'{}')}catch{}
+const part=(title,want,say='A가 제가 고른 것이고 B는 다른 연기입니다. 이름을 누르면 펼쳐집니다.',open='')=>{const L=FULL.map((w,i)=>[w,i]).filter(x=>want(x[0])).sort((a,b)=>(b[0].top||0)-(a[0].top||0));return L.length?`<h3>${title}</h3><p class="tone">${say}</p>`+L.map(([w,i])=>`<details ${open}><summary>${esc(w.name)}${w.fresh?` <span class="new">${esc(w.fresh)}</span>`:''}<small>${esc(w.note)}</small></summary>${w.lines.map((l,j)=>`<div class="line"><b>${esc(l.slot)}</b><p>${esc(l.line)}</p>${l.mood?`<p class="mood">속마음: ${esc(l.mood)}</p>`:''}<div class="three">${l.files.map((f,n)=>`<button class="play" data-f="${f}" aria-label="${esc(w.name)} ${esc(l.slot)} ${'AB'[n]} 듣기">▶ ${'AB'[n]}</button>`).join('')}${l.files.length<2?'<span></span>':''}<button class="bad" data-w="${i}" data-l="${j}">별로</button></div></div>`).join('')}</details>`).join(''):''};
+$('all').innerHTML=part('말투를 고쳐 본 것',w=>w.cmp,'A가 고치기 전이고 B가 고친 뒤입니다. 번갈아 들어 보세요.','open')+(DATA.length?`<h3>목소리를 골라 주실 캐릭터 ${DATA.length}명</h3><p class="tone">번호마다 다른 목소리입니다. 마음에 드는 번호의 "선택"을 눌러 주세요.</p>`:'')+DATA.map((c,i)=>`<section><div class="who">${c.pic?`<img src="${c.pic}" alt="" width="76" height="95">`:''}<div><h2>${esc(c.name)}${c.fresh?` <span class="new">${esc(c.fresh)}</span>`:''}</h2><p>${esc(c.line)}</p><p class="tone">말투: ${esc(c.tone)}</p>${c.ask?`<p class="ask">${esc(c.ask)}</p>`:''}</div></div><div class="row" style="grid-template-columns:repeat(${c.files.length},minmax(0,1fr))">${row(c,i,'play','듣기')}${row(c,i,'pick','선택')}</div></section>`).join('')+part('새로 만든 대사',w=>w.fresh,'A가 제가 고른 것이고 B는 다른 연기입니다. 이름을 누르면 펼쳐집니다. "속마음"은 그 대사에 제가 정한 감정입니다.')+part('지난번에 들려드린 대사',w=>!w.fresh&&!w.cmp);
+let bads={};try{bads=JSON.parse(localStorage.getItem('ko-voice-bads-5')||'{}')}catch{}
 let picks={};try{picks=JSON.parse(localStorage.getItem('ko-voice-picks-10')||'{}')}catch{}
 const text=()=>[DATA.flatMap((c,i)=>i in picks?[`${c.name} ${picks[i]+1}번`]:[]).join(', '),FULL.flatMap((w,i)=>{const b=w.lines.filter((l,j)=>bads[i+'-'+j]).map(l=>l.slot);return b.length?[`${w.name}: ${b.join('·')}`]:[]}).join(' / ')].map((t,n)=>t&&n?'별로인 대사 → '+t:t).filter(Boolean).join('\\n');
-const show=()=>{document.querySelectorAll('.pick').forEach(b=>{const on=picks[b.dataset.i]===+b.dataset.n;b.classList.toggle('on',on);b.textContent=on?'✓ 고름':'선택'});document.querySelectorAll('.bad').forEach(b=>{const on=!!bads[b.dataset.w+'-'+b.dataset.l];b.classList.toggle('on',on);b.textContent=on?'✓ 별로':'별로'});const t=text();$('list').textContent=t||'아직 고른 것이 없습니다.';$('copy').disabled=!t};
+const show=()=>{document.querySelectorAll('.pick').forEach(b=>{const on=picks[b.dataset.i]===+b.dataset.n;b.classList.toggle('on',on);b.textContent=on?'✓ 고름':'선택'});document.querySelectorAll('.bad').forEach(b=>{const on=!!bads[b.dataset.w+'-'+b.dataset.l];b.classList.toggle('on',on);b.textContent=on?'✓ 별로':'별로'});const t=text();$('list').textContent=t||'아직 누른 것이 없습니다.';$('copy').disabled=!t};
 const audio=new Audio();let ctx=null,src=null,cur=null,turn=0;
 const mark=b=>{if(cur){cur.classList.remove('on');cur.textContent=cur.textContent.replace('■','▶')}cur=b;if(b){b.classList.add('on');b.textContent=b.textContent.replace('▶','■')}};
 const stop=()=>{turn++;audio.pause();try{src?.stop()}catch{}src=null;mark(null)};
@@ -82,8 +83,8 @@ audio.onended=()=>mark(null);
 async function other(url,my){ctx??=new (window.AudioContext||window.webkitAudioContext)();await ctx.resume();const buf=await ctx.decodeAudioData(await (await fetch(url)).arrayBuffer());if(my!==turn)return;src=ctx.createBufferSource();src.buffer=buf;src.connect(ctx.destination);src.onended=()=>{if(my===turn)mark(null)};src.start()}
 async function play(b){const same=b===cur;stop();if(same)return;const my=turn,url=b.dataset.f||DATA[b.dataset.i].files[b.dataset.n];mark(b);$('msg').textContent='';
  try{audio.src=url;await audio.play()}catch(e){if(my!==turn)return;try{await other(url,my)}catch(e2){if(my===turn){mark(null);$('msg').textContent='이 폰에서 소리를 틀지 못했습니다. 채팅으로 "페이지도 안 돼"라고 알려 주세요.';$('msg').scrollIntoView({block:'center'})}}}}
-$('all').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.classList.contains('play'))return play(b);if(b.classList.contains('bad')){const k=b.dataset.w+'-'+b.dataset.l;if(bads[k])delete bads[k];else bads[k]=1;try{localStorage.setItem('ko-voice-bads-4',JSON.stringify(bads))}catch{}return show()}const i=b.dataset.i,n=+b.dataset.n;if(picks[i]===n)delete picks[i];else picks[i]=n;try{localStorage.setItem('ko-voice-picks-10',JSON.stringify(picks))}catch{}show()});
-$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(text());$('copy').textContent='복사했습니다. 채팅에 붙여 넣어 주세요'}catch{$('copy').textContent='복사가 막혔습니다. 위 글을 채팅에 적어 주세요'}setTimeout(()=>$('copy').textContent='고른 것 복사하기',3500)};
+$('all').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.classList.contains('play'))return play(b);if(b.classList.contains('bad')){const k=b.dataset.w+'-'+b.dataset.l;if(bads[k])delete bads[k];else bads[k]=1;try{localStorage.setItem('ko-voice-bads-5',JSON.stringify(bads))}catch{}return show()}const i=b.dataset.i,n=+b.dataset.n;if(picks[i]===n)delete picks[i];else picks[i]=n;try{localStorage.setItem('ko-voice-picks-10',JSON.stringify(picks))}catch{}show()});
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(text());$('copy').textContent='복사했습니다. 채팅에 붙여 넣어 주세요'}catch{$('copy').textContent='복사가 막혔습니다. 위 글을 채팅에 적어 주세요'}setTimeout(()=>$('copy').textContent='누른 것 복사하기',3500)};
 show();
 }</script></body></html>
 '''

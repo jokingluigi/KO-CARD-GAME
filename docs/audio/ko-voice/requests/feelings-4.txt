@@ -1,0 +1,7 @@
+@edelweiss edelweiss-s5-9050-a bold cheerful huntress woman
+introLineTwo | 기쁨 | 신나서 크게 웃으며 ^ happy, excited, laughing ^ 좋아! 냄새 맡았다! || 들떠서 소리치며 ^ joyful, thrilled shout ^ 가자!
+SWAP_IN | 기쁨 | 즐거워서 깔깔 웃으며 ^ happy, laughing out loud ^ 하하! 너 같은 사냥감을 || 신나서 ^ joyful, excited ^ 다른 녀석한테 양보할 순 없지!
+SORRY | 슬픔 | 미안해서 풀이 죽어 ^ sad, apologetic, quiet ^ 미안해. 다음엔 덜 거칠게 할게.
+OOPS | 놀람 | 깜짝 놀라 ^ surprised, startled ^ 이런?! || 놀라워하며 ^ amazed, surprised ^ 생각보다 머리 좀 쓰는데?!
+THREATEN | 화 | 화를 누르며 ^ angry, low ^ 살아서 잡는 게 좋긴 한데 || 분노를 터뜨리며 ^ furious, snarling ^ 꼭 그래야 하는 건 아니지!
+VICTORY | 기쁨 | 기뻐서 크게 웃으며 ^ happy, laughing heartily ^ 하하! 좋아! 오늘 밥값은 벌었어!
