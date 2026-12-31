@@ -14,28 +14,28 @@
   ],
   "want": {
    "pitch": [
-    195,
-    340
+    180,
+    330
    ],
    "range": [
-    7,
-    18
+    10,
+    22
    ]
   },
-  "dir": "edelweiss-r2",
+  "dir": "edelweiss-r3",
   "situation": "도끼를 메고 동료를 밀치며 나섬. 좋은 사냥감을 봐서 신남",
-  "tone": "여린 목소리의 현상금 사냥꾼. 가늘고 부드럽게, 그러면서도 물러서지 않게",
+  "tone": "맑은 여자 목소리로 시원시원하게. 크게 웃고, 거침없이 내지른다",
   "scripts": [
-   "[가늘고 여린 젊은 여자 목소리, 부드럽게] [수줍게 웃으며] 하, 너 같은 사냥감을, [조용하지만 단호하게] 다른 녀석한테 양보할 순 없지.",
-   "[delicate soft-spoken woman, gentle airy voice] [small breathy laugh] 하, 너 같은 사냥감을 [quietly determined] 다른 녀석한테 양보할 순 없지.",
-   "[여리고 맑은 이십대 후반 여자] [살포시 웃고] 하! 너 같은 사냥감을 다른 녀석한테 [떨리지만 물러서지 않고] 양보할 순 없지.",
-   "[fragile, tender female voice, slightly trembling] 하, 너 같은 사냥감을 다른 녀석한테, [gathering courage] 양보할 순 없지!",
-   "[나긋나긋하고 섬세한 여자, 따뜻한 목소리] [장난스럽게 미소 지으며] 하, 너 같은 사냥감을 다른 녀석한테 양보할 순 없지.",
-   "[gentle young woman with a light, silky voice] [sweetly teasing] 하! 너 같은 사냥감을, [soft but firm] 다른 녀석한테 양보할 순 없지.",
-   "[가냘픈 여자 목소리, 힘을 빼고 다정하게] [고개를 기울이며] 하, 너 같은 사냥감을 [나직하게 다짐하듯] 다른 녀석한테 양보할 순 없지.",
-   "[soft melancholic heroine, clear thin voice] [faint smile] 하, 너 같은 사냥감을 다른 녀석한테 양보할 순 없지."
+   "[맑고 시원한 여자 목소리, 호탕하게] [크게 웃음을 터뜨리고] 하하! 너 같은 사냥감을, [어깨를 으쓱하며 거침없이] 다른 녀석한테 양보할 순 없지!",
+   "[bold cheerful woman, bright clear voice, hearty laugh] 하! [grinning wide] 너 같은 사냥감을 [loud and proud] 다른 녀석한테 양보할 순 없지!",
+   "[호쾌한 여자 사냥꾼, 여성스럽고 탁 트인 목소리] [껄껄 웃으며] 하하하! 너 같은 사냥감을 다른 녀석한테 양보할 순 없지!",
+   "[swashbuckling heroine, warm ringing voice, laughing out loud] 하하! 너 같은 사냥감을, [thumping her chest] 다른 녀석한테 양보할 순 없지!",
+   "[화통하고 털털한 서른 살 여자, 목청 좋게] [신나서 외치며] 하! 너 같은 사냥감을 다른 녀석한테 [호탕하게 웃으며] 양보할 순 없지!",
+   "[boisterous huntress, feminine but powerful voice] [big laugh] 하하하! 너 같은 사냥감을 [teasing] 다른 녀석한테 양보할 순 없지!",
+   "[자신만만하고 유쾌한 누님, 밝고 힘찬 목소리] [손가락을 까딱이며] 하! 너 같은 사냥감을, [통쾌하게] 다른 녀석한테 양보할 순 없지!",
+   "[fearless jolly woman, smooth strong voice, full of life] 하! [laughing through the words] 너 같은 사냥감을 다른 녀석한테 양보할 순 없지!"
   ],
-  "request": "2026-12-31 21:19 대표님 \"에델바이스는 여리게\""
+  "request": "2026-12-31 21:19 대표님 \"에델바이스는 여리게\" / 22:48 \"에델바이스는 더 호탕하게\""
  },
  {
   "slug": "catbiker",
@@ -385,34 +385,28 @@
   ],
   "want": {
    "pitch": [
-    215,
-    340
+    235,
+    430
    ],
    "range": [
-    12,
-    26
+    11,
+    24
    ]
   },
-  "dir": "joking-r2",
+  "dir": "joking-r3",
   "situation": "지팡이를 짚고 식은땀을 흘리며 시간을 끔",
-  "tone": "괴짜 개그 악당. 높고 가늘고 걸걸한 소리로 정신없이 쏘아붙이다 목소리가 뒤집어진다",
+  "tone": "얍삽한 개그 악당. 가늘고 콧소리 나는 목소리로 눈치 보며 알랑거리다 삑사리가 난다",
   "scripts": [
-   "[높고 가늘고 걸걸한 남자 만화 악당, 신경질적으로 빠르게] [화들짝 놀라 목소리가 뒤집히며] 잠깐만! [안달이 나서] 우리 동료들이 올 때까지 말로 해결할 순 없을까?",
-   "[shrill raspy high-pitched male cartoon villain, irritable, fast talking] [yelping] 잠깐만! [whiny, scheming] 우리 동료들이 올 때까지 말로 해결할 순 없을까?",
-   "[쥐처럼 얄밉고 앙칼진 남자, 높은 목소리] [버럭 소리치고] 잠깐만! 우리 동료들이 올 때까지 [비굴하게 알랑대며] 말로 해결할 순 없을까?",
-   "[nasal screechy little villain man, high tenor, scratchy voice] [panicking] 잠깐만! 우리 동료들이 올 때까지, [oily and desperate] 말로 해결할 순 없을까!",
-   "[성질 급한 콧소리 남자 악당, 갈라지는 높은 목소리] [펄쩍 뛰며] 잠깐만! [다급하게 말을 쏟아 내며] 우리 동료들이 올 때까지 말로 해결할 순 없을까?",
-   "[comic relief villain, squeaky harsh male voice, tantrum] 잠깐만! [stamping his feet] 우리 동료들이 올 때까지 [sudden fake sweetness] 말로 해결할 순 없을까?",
-   "[얍삽하고 수다스러운 중년 남자, 가늘고 쇳소리 나는 높은 목소리] [손을 내저으며 빽 지르고] 잠깐만! 우리 동료들이 올 때까지 말로 해결할 순 없을까?",
-   "[cowardly loudmouth man, high gravelly voice cracking upward] [shrieking] 잠깐만! [wheedling fast] 우리 동료들이 올 때까지, 말로 해결할 순 없을까?",
-   "[괴짜 개그 캐릭터 남자, 높고 걸걸한 우스꽝스러운 목소리] [기겁하며 빽] 잠깐만! [갑자기 간사하게 히죽대며] 우리 동료들이 올 때까지 말로 해결할 순 없을까?",
-   "[eccentric goofy cartoon man, high raspy voice, manic energy] [screeching] 잠깐만! [babbling nervously] 우리 동료들이 올 때까지 말로 해결할 순 없을까아?",
-   "[정신없는 괴짜 악당, 가늘고 갈라지는 높은 목소리로 호들갑] [펄펄 뛰며] 잠깐만! 우리 동료들이 올 때까지, [울상으로 애원하며] 말로 해결할 순 없을까?",
-   "[wacky mad old schemer, squawking high voice, exaggerated comedy dub] [squawk] 잠깐만! [sly giggle] 히히, 우리 동료들이 올 때까지 말로 해결할 순 없을까?",
-   "[만화 개그 담당 악당, 앙칼지고 방정맞은 남자 목소리] [숨넘어가게 빠르게] 잠깐만! 우리 동료들이 올 때까지 말로 [목소리가 뒤집히며] 해결할 순 없을까!",
-   "[slapstick comedy villain, shrill cracking male voice, big mood swings] [furious yelp] 잠깐만! [instantly begging] 우리 동료들이 올 때까지 말로 해결할 순 없을까?"
+   "[얍삽하고 간사한 남자, 가늘고 높은 콧소리] [화들짝 놀라 삑사리를 내며] 잠깐만! [손을 비비며 알랑알랑] 우리 동료들이 올 때까지 말로 해결할 순 없을까?",
+   "[weaselly sneaky little man, thin nasal high voice] [squeak] 잠깐만! [sly, buttering up] 우리 동료들이 올 때까지 말로 해결할 순 없을까?",
+   "[쥐새끼처럼 약삭빠른 개그 악당, 가느다란 목소리] [움찔하며] 잠깐만! [간드러지게 비위를 맞추며] 우리 동료들이 올 때까지 말로 해결할 순 없을까아?",
+   "[slippery comic coward, thin whiny tenor, fast] [panicked squeal] 잠깐만! [nervous giggle] 헤헤, 우리 동료들이 올 때까지 말로 해결할 순 없을까?",
+   "[얄미운 만화 졸개, 앵앵대는 콧소리] [두 손을 휘저으며] 잠깐만! 우리 동료들이 올 때까지, [눈치를 살피며 살살] 말로 해결할 순 없을까?",
+   "[cunning trickster, pinched reedy male voice, comedy cartoon] [yelp] 잠깐만! 우리 동료들이 올 때까지 [sneaky sing-song] 말로 해결할 순 없을까?",
+   "[간신배 같은 남자, 얇고 뺀질뺀질한 목소리] [뒷걸음질 치며 다급하게] 잠깐만! [헤실헤실 웃으며] 우리 동료들이 올 때까지 말로 해결할 순 없을까?",
+   "[scrawny con artist, high thin squeaky voice, talking his way out] 잠깐만! [rapid, pleading] 우리 동료들이 올 때까지 말로 해결할 순 없을까? [weak laugh]"
   ],
-  "request": "2026-12-31 21:19 대표님이 보내신 만화 더빙 소리의 특징만: 높고(가운데 250~280Hz) 거칠고 가는 남자, 빠르고 신경질적, 위아래 폭이 큼. 그 성우의 목소리를 베끼지 않는다 / 21:26 \"괴짜 개그캐 같이\""
+  "request": "2026-12-31 21:19 대표님이 보내신 만화 더빙 소리의 특징만: 높고(가운데 250~280Hz) 거칠고 가는 남자, 빠르고 신경질적, 위아래 폭이 큼. 그 성우의 목소리를 베끼지 않는다 / 21:26 \"괴짜 개그캐 같이\" / 22:48 \"굵고 호탕한 목소리보다는 좀 얍샵한 개그 캐릭터 목소리로\""
  },
  {
   "slug": "question",

@@ -1,0 +1,194 @@
+{
+ "name": "관찰자",
+ "slug": "observer",
+ "ownerKind": "OBSERVER",
+ "ownerId": "battle-observer-config",
+ "sex": "여",
+ "chosen": "s5-950 + 기계음 0.45 (2026-12-31 22:48 대표님 \"해설자 2번\")",
+ "request": "2026-12-31 02:49 대표님 \"해설자 목소리도 만들어줘 해설자는 약간 너드 느낌나는 안드로이드야(여캐야 당연하지만)\" / 2026-12-31 21:19 \"해설자는 채팅대로인데 기계음 좀 섞이게\"",
+ "robot": 0.45,
+ "ref": [
+  "refs/observer-s5-950.wav",
+  "이건, 기록해 둬야겠어!"
+ ],
+ "want": {
+  "pitch": [
+   230,
+   430
+  ],
+  "range": [
+   6,
+   20
+  ]
+ },
+ "lines": [
+  {
+   "slot": "observe:0",
+   "line": "흐음… 조금 더 지켜볼까.",
+   "said": "흐음, 조금 더 지켜볼까.",
+   "scripts": [
+    "[턱을 괴고 흥미롭게] 흐음, [안경을 고쳐 쓰며 차분하게] 조금 더 지켜볼까.",
+    "[nerdy android girl, calmly analyzing] 흐음, [curious] 조금 더 지켜볼까?",
+    "[데이터를 훑어보며] 흐음, 조금 더 [살짝 기대하며] 지켜볼까."
+   ],
+   "picked": [
+    "observe_0-a3",
+    "observe_0-a2"
+   ]
+  },
+  {
+   "slot": "observe:1",
+   "line": "어디 한번 볼까?",
+   "said": "어디 한번 볼까?",
+   "scripts": [
+    "[수첩을 펼치며 들떠서] 어디, 한번 볼까?",
+    "[nerdy android girl, leaning in with interest] 어디 한번 볼까?",
+    "[의자를 당겨 앉으며 신나서] 어디 한번 볼까?"
+   ],
+   "picked": [
+    "observe_1-a3",
+    "observe_1-a4"
+   ]
+  },
+  {
+   "slot": "intrigued:0",
+   "line": "잠깐. 그게 이어진다고?",
+   "said": "잠깐, 그게 이어진다고?",
+   "scripts": [
+    "[놀라서 고개를 번쩍 들고] 잠깐, [흥분을 못 참고 빠르게] 그게 이어진다고?",
+    "[nerdy girl, eyes widening] 잠깐! [fascinated] 그게 이어진다고?",
+    "[계산이 안 맞아 당황하며] 잠깐, 그게 [신기해서] 이어진다고?"
+   ],
+   "picked": [
+    "intrigued_0-a2",
+    "intrigued_0-a4"
+   ]
+  },
+  {
+   "slot": "intrigued:1",
+   "line": "오, 분위기가 달라졌네.",
+   "said": "오, 분위기가 달라졌네.",
+   "scripts": [
+    "[눈을 반짝이며] 오! [흥미롭게] 분위기가 달라졌네.",
+    "[intrigued android girl] 오, [scribbling notes] 분위기가 달라졌네.",
+    "[씩 웃으며] 오, 분위기가 [신나서] 달라졌네!"
+   ],
+   "picked": [
+    "intrigued_1-a4",
+    "intrigued_1-a5"
+   ]
+  },
+  {
+   "slot": "skeptical:0",
+   "line": "어라… 막혔네.",
+   "said": "어라, 막혔네.",
+   "scripts": [
+    "[고개를 갸웃하며] 어라, [김이 새서] 막혔네.",
+    "[puzzled nerdy girl] 어라? [a little disappointed] 막혔네.",
+    "[예상이 빗나가 어리둥절하게] 어라, 막혔네."
+   ],
+   "picked": [
+    "skeptical_0-a2",
+    "skeptical_0-a6"
+   ]
+  },
+  {
+   "slot": "skeptical:1",
+   "line": "쉽게는 안 통하겠네.",
+   "said": "쉽게는 안 통하겠네.",
+   "scripts": [
+    "[팔짱을 끼고 분석하듯] 쉽게는, [고개를 끄덕이며] 안 통하겠네.",
+    "[analytical android girl, dry] 쉽게는 안 통하겠네.",
+    "[안경을 밀어 올리며 똑 부러지게] 쉽게는 안 통하겠네."
+   ],
+   "picked": [
+    "skeptical_1-a3",
+    "skeptical_1-a6"
+   ]
+  },
+  {
+   "slot": "startled:0",
+   "line": "잠깐, 진짜야?",
+   "said": "잠깐, 진짜야?",
+   "scripts": [
+    "[깜짝 놀라 펜을 떨어뜨리며] 잠깐, [목소리가 높아져서] 진짜야?",
+    "[shocked nerdy girl] 잠깐! [voice jumping] 진짜야?",
+    "[벌떡 일어나며] 잠깐, 진짜야?!"
+   ],
+   "picked": [
+    "startled_0-a6",
+    "startled_0-a2"
+   ]
+  },
+  {
+   "slot": "startled:1",
+   "line": "방금 건 좀 놀랐는데!",
+   "said": "방금 건 좀 놀랐는데!",
+   "scripts": [
+    "[가슴을 쓸어내리며 들떠서] 방금 건, [웃음을 터뜨리며] 좀 놀랐는데!",
+    "[amazed android girl, thrilled] 방금 건 좀 놀랐는데!",
+    "[눈이 휘둥그레져서] 방금 건 좀 [감탄하며] 놀랐는데!"
+   ],
+   "picked": [
+    "startled_1-a2",
+    "startled_1-a4"
+   ]
+  },
+  {
+   "slot": "relieved:0",
+   "line": "휴… 아직 끝난 게 아니었네.",
+   "said": "휴, 아직 끝난 게 아니었네.",
+   "scripts": [
+    "[안도의 숨을 내쉬고] 휴, [미소 지으며] 아직 끝난 게 아니었네.",
+    "[relieved nerdy girl, exhale] 휴! [brightening] 아직 끝난 게 아니었네.",
+    "[가슴을 쓸어내리며] 휴, 아직 끝난 게 [기뻐서] 아니었네."
+   ],
+   "picked": [
+    "relieved_0-a6",
+    "relieved_0-a4"
+   ]
+  },
+  {
+   "slot": "relieved:1",
+   "line": "아직 버틸 수 있겠어.",
+   "said": "아직 버틸 수 있겠어.",
+   "scripts": [
+    "[수치를 확인하고 자신 있게] 아직, [주먹을 쥐며] 버틸 수 있겠어.",
+    "[hopeful android girl, checking the numbers] 아직 버틸 수 있겠어.",
+    "[고개를 끄덕이며 밝게] 아직 버틸 수 있겠어!"
+   ],
+   "picked": [
+    "relieved_1-a3",
+    "relieved_1-a6"
+   ]
+  },
+  {
+   "slot": "impressed:0",
+   "line": "이건 기록해 둬야겠어!",
+   "said": "이건 기록해둬야겠어!",
+   "scripts": [
+    "[허겁지겁 수첩을 꺼내며] 이건, [들떠서] 기록해 둬야겠어!",
+    "[thrilled nerdy girl, scribbling fast] 이건 기록해 둬야겠어!",
+    "[감탄해서 숨을 들이쉬고] 이건 기록해 둬야겠어!"
+   ],
+   "picked": [
+    "s5-950",
+    "impressed_0-a6"
+   ]
+  },
+  {
+   "slot": "impressed:1",
+   "line": "이제부터가 진짜겠네.",
+   "said": "이제부터가 진짜겠네.",
+   "scripts": [
+    "[안경을 번뜩이며 기대에 차서] 이제부터가, [씩 웃으며] 진짜겠네.",
+    "[nerdy android girl, anticipation building] 이제부터가 진짜겠네!",
+    "[몸을 앞으로 기울이며 두근거려서] 이제부터가 진짜겠네."
+   ],
+   "picked": [
+    "impressed_1-a6",
+    "impressed_1-a3"
+   ]
+  }
+ ]
+}
