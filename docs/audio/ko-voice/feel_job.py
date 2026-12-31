@@ -23,7 +23,7 @@ def script(l, way):
 
 
 if __name__ == '__main__':
-    out, start, takes, only = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]), sys.argv[4:]; T = table(); n = 0
+    out, start, takes, only = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]), sys.argv[4:]; again = os.environ.get('AGAIN', ''); T = table(f'{HERE}/requests/{again}') if again else table(); n = 0; tag = (lambda w: w.upper()) if again else (lambda w: w)   # 다시 하는 것은 큰 글자 K·E·P
     for i, slug in enumerate(dict.fromkeys(l['slug'] for l in T)):
         if only and slug not in only: continue
         L = [l for l in T if l['slug'] == slug]; v = L[0]['voice']; rows = []
@@ -31,6 +31,6 @@ if __name__ == '__main__':
         rows.append(f'use\t{v}\tvoices/{v}.gguf')
         for t in range(takes):
             for way in 'kep':
-                for j, l in enumerate(L): n += 1; rows.append(say(f"out/feel/{l['key']}-{way}{t + 1}.wav", script(l, way), 50000 + i * 2000 + j * 40 + 'kep'.index(way) * 10 + t, v, 11))
-        open(f'{out}/rest-0{start + i}-feel-{slug}.txt', 'w').write('\n'.join(rows + ['end']) + '\n'); print(slug, len(L), len(rows))
+                for j, l in enumerate(L): n += 1; rows.append(say(f"out/feel/{l['key']}-{tag(way)}{t + 1}.wav", script(l, way), 50000 + i * 2000 + j * 40 + 'kep'.index(way) * 10 + t + (5 if again else 0), v, 11))
+        open(f'{out}/rest-0{start + i}-feel{2 if again else ''}-{slug}.txt', 'w').write('\n'.join(rows + ['end']) + '\n'); print(slug, len(L), len(rows))
     print(len(T), n)

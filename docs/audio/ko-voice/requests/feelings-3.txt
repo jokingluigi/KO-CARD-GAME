@@ -1,0 +1,19 @@
+# 1차에서 정한 감정이 들리지 않은 대사(뒤 네 명)
+@pandora pandora-s5-950-a shy insecure young woman
+VICTORY | 놀람,기쁨 | 어리둥절해서 놀라며 ^ surprised, confused ^ 아, 끝났네? || 안심해서 웃으며 ^ happy, relieved giggle ^ 생각보다 빨랐어!
+card-wolf-summon | 화 | 화가 폭발해 으르렁대며 ^ angry beastly growl ^ 크르르! || 격분해서 소리치며 ^ furious screaming ^ 더는 못 참아!!
+@pandora-rage pandora-rage-s4-940-a berserk manic young woman
+introLineOne | 화 | 격분해서 고함치며 ^ angry, furious yelling ^ 죽여 주마!
+introLineTwo | 화 | 화가 나서 소리쳐 ^ angry shout ^ 닥쳐!
+ABILITY | 화,기쁨 | 웃음을 터뜨리다 ^ laughing ^ 하하하! || 격분해서 고함치며 ^ angry yell ^ 죽어!
+VICTORY | 기쁨 | 기뻐서 크게 웃으며 ^ happy, laughing, ecstatic ^ 하아, 좋다! 진짜 존나게 좋다!
+card-retireLine | 화,놀람 | 격분해서 ^ angry, shocked yelling ^ 말도 안 돼! 이 내가!
+@crusaders crusaders-s7-971-a passionate brave boy hero
+VICTORY | 기쁨 | 신나서 환호하며 ^ happy cheering, excited ^ 해냈다! || 활짝 웃으며 ^ joyful laughter ^ 다 같이 무사해서 다행이야!
+DEFEAT | 슬픔 | 엉엉 울며 ^ sad, crying ^ 미안해. || 흐느끼며 ^ sobbing ^ 그래도 다시 일어설 수 있어.
+FINISHER:57a19ccf-d63d-422a-b30a-07739c28a952 | 화,슬픔 | 이를 악물고 분노해 ^ angry, gritted teeth ^ 아직, 여기서 || 격하게 고함치며 ^ furious shouting, battle rage ^ 쓰러질 수 없어!!
+card-leon-summon | 기쁨 | 환하게 웃으며 신나서 ^ happy, cheerful, excited ^ 걱정 마! 내가 왔어!
+@pstar7 pstar7-s11-3112-a playful shy pop star man, light high voice
+OOPS | 놀람 | 깜짝 놀라 ^ surprised, startled ^ 잠깐! || 어리둥절해서 놀라며 ^ confused, surprised ^ 이건 좀 이상하잖아?
+THREATEN | 화 | 화가 나서 ^ angry ^ Ow! 경고했어! || 분노해서 ^ furious ^ 다음은 안 봐준다!
+DEFEAT | 슬픔 | 슬퍼서 울먹이며 ^ sad, crying ^ Ow. 다음엔 이렇게 안 끝날 거야.

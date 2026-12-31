@@ -1,0 +1,30 @@
+# 1차에서 정한 감정이 들리지 않은 대사만. 속으로 삭이는 감정은 소리에 안 드러나서, 밖으로 터뜨리게 바꿨다
+@macaron boss-b weathered old mob boss, gravelly
+introLineOne | 화 | 분노가 폭발해 이를 악물고 고함치듯 ^ enraged, shouting through clenched teeth ^ 내 가족을 건드렸으면 || 화를 못 참고 소리치며 ^ yelling in fury ^ 살아서 돌아갈 생각 따윈 하지 마라!
+ABILITY | 화 | 화가 나서 버럭 ^ angry shout ^ 버릇을 좀 고쳐 주지!
+THREATEN | 화 | 화가 치밀어 언성을 높이며 ^ angry, raising his voice ^ 내 사람한테 손댔지?! || 격분해서 ^ furious ^ 그럼 이제 나랑 얘기해야겠군!
+card-summonLine | 화 | 격분해서 호통치며 ^ roaring with anger ^ 내 구역을 침범했다는 건 || 화를 터뜨리며 ^ exploding with rage ^ 각오했겠지?!
+SORRY | 슬픔 | 슬픔에 잠겨 목이 메어 ^ sad, choked up, voice breaking ^ 내 실수다. || 울음을 참으며 ^ fighting back tears ^ 변명 따윈 하지 않지.
+VICTORY | 기쁨 | 기분 좋게 껄껄 웃으며 ^ happy, laughing ^ 좋아! 이제 돌아가자고! || 환하게 ^ cheerful, warm ^ 기다리는 놈들이 있으니까.
+@natomato natomato-s1-911-a warm brave hero man
+WELL_PLAYED | 기쁨 | 신나서 활짝 웃으며 ^ happy, laughing, excited ^ 정말 잘했어! 네가 자랑스러워!
+SORRY | 슬픔,두려움,놀람 | 미안해서 울먹이며 ^ sad, tearful apology ^ 미안해.
+DEFEAT | 슬픔 | 울먹이며 힘없이 ^ crying softly, weak, in pain ^ 쓰러져도 괜찮아. || 울음 섞인 목소리로 ^ sad, tearful ^ 다시 일어나면 돼.
+@calavera calavera-s7-971-a dry raspy undead cowgirl
+introLineOne | 기쁨 | 신나게 웃으며 ^ laughing happily, gleeful ^ 하하, 잘 왔어! || 즐거워하며 ^ cheerful, playful ^ 술 한잔할지 총 한 발 받을지 골라!
+WELL_PLAYED | 놀람,기쁨 | 깜짝 놀라 웃으며 ^ surprised, delighted laugh ^ 살아 있는 놈 중엔 꽤 쓸 만하군!
+OOPS | 화,싫음,놀람 | 짜증 나서 버럭 ^ angry, annoyed ^ 이거 참! 예상보다 질긴 놈이군!
+@jaeger jaeger-s4-941-a disciplined soldier man, low voice
+introLineOne | 화 | 전의에 불타 힘차게 소리쳐 ^ fierce shouted order, angry intensity ^ 작전을 시작하겠다!
+SORRY | 슬픔 | 슬픔을 참지 못하고 목이 메어 ^ sad, grieving, voice breaking ^ 내 판단 착오다. 사과하지.
+THREATEN | 화 | 분노해서 소리치며 ^ angry shouting ^ 투항해라! || 화를 누르지 못하고 ^ furious ^ 경고는 한 번뿐이다!
+@yeoul yeoul-s6-961-a cocky rich young woman
+SORRY | 슬픔 | 울먹이며 시무룩하게 ^ sad, crying softly ^ 미안. 내가 좀 심했네.
+OOPS | 화,싫음 | 화가 나서 빽 소리치며 ^ angry, yelling ^ 하! 돈으로 해결 안 되는 문제는 정말 싫어!
+THREATEN | 화 | 분노해서 이를 갈며 ^ angry, furious ^ 내 사람 건드리는 건 || 화를 터뜨리며 ^ shouting in anger ^ 별로 안 좋아하거든!
+DEFEAT | 슬픔,두려움,화 | 분해서 울음을 터뜨리며 ^ sad, crying, humiliated ^ 하, 이건 비싼 수업료라고 생각하지 뭐.
+@purplane purplane-s9-990-a fanatic cult priest, deep voice
+SWAP_IN | 기쁨 | 기뻐서 크게 웃으며 ^ joyful laughter, excited ^ 당신에게 고통의 위대함을 알려 드리지요!
+HELLO | 기쁨 | 환하게 웃으며 따뜻하게 ^ warm, happy, joyful ^ 평안이 함께하기를! || 낮게 웃으며 ^ dark happy chuckle ^ 비록 잠시뿐일지라도.
+VICTORY | 기쁨 | 기쁨에 겨워 웃으며 ^ ecstatic, happy laughter ^ 아아, 이제야 조용해졌군요! || 신이 나서 ^ joyful, thrilled ^ 깨달음이 찾아온 모양입니다.
+card-summonLine | 기쁨 | 환희에 차 외치며 ^ joyful shouting, ecstatic ^ 고통이 여러분을 인도할 겁니다!
