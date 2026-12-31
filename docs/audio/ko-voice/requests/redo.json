@@ -1,0 +1,646 @@
+{
+ "rojiyang__introLineOne": {
+  "text": "저, 전 여기 있으면 안 될 거 같은데요?!",
+  "voice": "rojiyang-s4-940-b"
+ },
+ "rojiyang__introLineTwo": {
+  "text": "사, 살려 주세요! 전 여기가 어딘지도 모른다고요!",
+  "voice": "rojiyang-s4-940-b"
+ },
+ "rojiyang__ABILITY": {
+  "text": "아, 아무거나 나와라아!",
+  "voice": "rojiyang-s4-940-b"
+ },
+ "rojiyang__SWAP_IN": {
+  "text": "네에?! 가, 갑자기?!",
+  "voice": "rojiyang-s4-940-b"
+ },
+ "rojiyang__HELLO": {
+  "text": "아, 안녕하세요? 저 좀 내버려 두실래요?",
+  "voice": "rojiyang-s4-940-b"
+ },
+ "rojiyang__THANKS": {
+  "text": "지, 진짜 진짜 고마워요! 진짜로!!",
+  "voice": "rojiyang-s4-940-b"
+ },
+ "rojiyang__WELL_PLAYED": {
+  "text": "대, 대단해요! 진짜로! 이제 저 좀 보내 주실래요?",
+  "voice": "rojiyang-s4-940-b"
+ },
+ "rojiyang__SORRY": {
+  "text": "내가 지금 뭐 하는 거지?! 미, 미안해요!",
+  "voice": "rojiyang-s4-940-b"
+ },
+ "rojiyang__THREATEN": {
+  "text": "계, 계속 이러시면 제가 뭘 꺼낼지 감도 안 올 거예요.",
+  "voice": "rojiyang-s4-940-b"
+ },
+ "rojiyang__VICTORY": {
+  "text": "어, 어떻게 이긴 거야?!",
+  "voice": "rojiyang-s4-940-b"
+ },
+ "rojiyang__card-summonLine": {
+  "text": "젠장, 어떻게든 되라아아!",
+  "voice": "rojiyang-s4-940-b"
+ },
+ "macaron__introLineOne": {
+  "text": "내 가족을 건드렸으면, 살아서 돌아갈 생각 따윈 하지 마라.",
+  "voice": "macaron-s5-951-a"
+ },
+ "macaron__introLineTwo": {
+  "text": "겁줄 생각은 없다. 앞으로 벌어질 일을 얘기하는 거뿐이니까.",
+  "voice": "macaron-s5-951-a"
+ },
+ "macaron__ABILITY": {
+  "text": "버릇을 좀 고쳐 주지.",
+  "voice": "macaron-s5-951-a"
+ },
+ "macaron__SWAP_IN": {
+  "text": "너냐? 내 패밀리를 건드린 게?",
+  "voice": "macaron-s5-951-a"
+ },
+ "macaron__HELLO": {
+  "text": "내 구역에 온 걸 환영한다.",
+  "voice": "macaron-s5-951-a"
+ },
+ "macaron__THANKS": {
+  "text": "고맙다! 사내가 받은 은혜를 잊으면 끝장이야.",
+  "voice": "macaron-s5-951-a"
+ },
+ "macaron__WELL_PLAYED": {
+  "text": "좋은 주먹이군, 맘에 들어.",
+  "voice": "macaron-s5-951-a"
+ },
+ "macaron__SORRY": {
+  "text": "내 실수다. 변명 따윈 하지 않지.",
+  "voice": "macaron-s5-951-a"
+ },
+ "macaron__OOPS": {
+  "text": "젠장, 낭만 없는 상황이 됐어.",
+  "voice": "macaron-s5-951-a"
+ },
+ "macaron__THREATEN": {
+  "text": "내 사람한테 손댔지? 그럼 이제 나랑 얘기해야겠군.",
+  "voice": "macaron-s5-951-a"
+ },
+ "macaron__VICTORY": {
+  "text": "좋아, 이제 돌아가자고. 기다리는 놈들이 있으니까.",
+  "voice": "macaron-s5-951-a"
+ },
+ "macaron__DEFEAT": {
+  "text": "하, 아직 주먹이 덜 익었나 보군.",
+  "voice": "macaron-s5-951-a"
+ },
+ "natomato__introLineOne": {
+  "text": "두려워하지 마! 내가 여기 있으니까!",
+  "voice": "natomato-s1-911-a"
+ },
+ "natomato__introLineTwo": {
+  "text": "누군가 도움이 필요하다면, 나토마토가 항상 먼저 갈 테니까!",
+  "voice": "natomato-s1-911-a"
+ },
+ "natomato__ABILITY": {
+  "text": "걱정하지 마!",
+  "voice": "natomato-s1-911-a"
+ },
+ "natomato__SWAP_IN": {
+  "text": "내 친구를 괴롭히다니, 각오하는 게 좋아!",
+  "voice": "natomato-s1-911-a"
+ },
+ "natomato__HELLO": {
+  "text": "안녕! 만나서 반가워!",
+  "voice": "natomato-s1-911-a"
+ },
+ "natomato__THANKS": {
+  "text": "이런 도움은 절대 당연한 게 아니야. 정말 고마워.",
+  "voice": "natomato-s1-911-a"
+ },
+ "natomato__WELL_PLAYED": {
+  "text": "정말 잘했어! 네가 자랑스러워.",
+  "voice": "natomato-s1-911-a"
+ },
+ "natomato__SORRY": {
+  "text": "미안해!",
+  "voice": "natomato-s1-911-a"
+ },
+ "natomato__OOPS": {
+  "text": "이런, 상황이 생각보다 심각해.",
+  "voice": "natomato-s1-911-a"
+ },
+ "natomato__THREATEN": {
+  "text": "여기서 멈춰. 더는 아무도 다치게 두지 않을 거야.",
+  "voice": "natomato-s1-911-a"
+ },
+ "natomato__VICTORY": {
+  "text": "누군가 다시 웃을 수 있다면 그걸로 충분해.",
+  "voice": "natomato-s1-911-a"
+ },
+ "natomato__DEFEAT": {
+  "text": "쓰러져도 괜찮아, 다시 일어나면 돼.",
+  "voice": "natomato-s1-911-a"
+ },
+ "natomato__FINISHER_4b69fb92-c8f9-40f6-9df1-f3309d0bf91f": {
+  "text": "라 토마티나!",
+  "voice": "natomato-s1-911-a"
+ },
+ "calavera__introLineOne": {
+  "text": "하하, 잘 왔어. 술 한잔할지 총 한 발 받을지 골라.",
+  "voice": "calavera-s7-971-a"
+ },
+ "calavera__introLineTwo": {
+  "text": "어서 와, 친구. 관짝은 미리 골라 뒀나?",
+  "voice": "calavera-s7-971-a"
+ },
+ "calavera__ABILITY": {
+  "text": "일어나!",
+  "voice": "calavera-s7-971-a"
+ },
+ "calavera__SWAP_IN": {
+  "text": "뭐, 비용은 나중에 받겠어.",
+  "voice": "calavera-s7-971-a"
+ },
+ "calavera__HELLO": {
+  "text": "내 이름은 굳이 안 물어봐도 돼, 현상수배지에 적혀 있으니까.",
+  "voice": "calavera-s7-971-a"
+ },
+ "calavera__THANKS": {
+  "text": "좋아, 오늘은 네 관짝 값은 아껴 주마.",
+  "voice": "calavera-s7-971-a"
+ },
+ "calavera__WELL_PLAYED": {
+  "text": "살아 있는 놈 중엔 꽤 쓸 만하군.",
+  "voice": "calavera-s7-971-a"
+ },
+ "calavera__SORRY": {
+  "text": "이런, 손이 좀 빨랐군. 미안하게 됐어.",
+  "voice": "calavera-s7-971-a"
+ },
+ "calavera__OOPS": {
+  "text": "이거 참, 예상보다 질긴 놈이군.",
+  "voice": "calavera-s7-971-a"
+ },
+ "calavera__THREATEN": {
+  "text": "죽으면 끝이라고 생각하지 마. 내 동네에선 거기서부터 취직이야.",
+  "voice": "calavera-s7-971-a"
+ },
+ "calavera__VICTORY": {
+  "text": "자, 일어나. 죽었다고 일이 끝난 줄 알았나?",
+  "voice": "calavera-s7-971-a"
+ },
+ "calavera__DEFEAT": {
+  "text": "내 무덤에 흙 덮을 생각 마. 금방 다시 나올 테니까.",
+  "voice": "calavera-s7-971-a"
+ },
+ "calavera__FINISHER_2f47b929-7035-4bb9-abea-0af6a6f9c72d": {
+  "text": "슬슬 석양이 지는군.",
+  "voice": "calavera-s7-971-a"
+ },
+ "jaeger__introLineOne": {
+  "text": "작전을 시작하겠다.",
+  "voice": "jaeger-s4-941-a"
+ },
+ "jaeger__introLineTwo": {
+  "text": "알았다.",
+  "voice": "jaeger-s4-941-a"
+ },
+ "jaeger__ABILITY": {
+  "text": "지원 부탁한다.",
+  "voice": "jaeger-s4-941-a"
+ },
+ "jaeger__SWAP_IN": {
+  "text": "지원 왔다. 안심하도록.",
+  "voice": "jaeger-s4-941-a"
+ },
+ "jaeger__HELLO": {
+  "text": "소개는 생략하지.",
+  "voice": "jaeger-s4-941-a"
+ },
+ "jaeger__THANKS": {
+  "text": "훌륭한 협조였다.",
+  "voice": "jaeger-s4-941-a"
+ },
+ "jaeger__WELL_PLAYED": {
+  "text": "좋은 판단이다.",
+  "voice": "jaeger-s4-941-a"
+ },
+ "jaeger__SORRY": {
+  "text": "내 판단 착오다. 사과하지.",
+  "voice": "jaeger-s4-941-a"
+ },
+ "jaeger__OOPS": {
+  "text": "좋지 않군.",
+  "voice": "jaeger-s4-941-a"
+ },
+ "jaeger__THREATEN": {
+  "text": "투항해라. 경고는 한 번뿐이다.",
+  "voice": "jaeger-s4-941-a"
+ },
+ "jaeger__VICTORY": {
+  "text": "작전 종료. 목표 완수.",
+  "voice": "jaeger-s4-941-a"
+ },
+ "jaeger__DEFEAT": {
+  "text": "작전 실패. 원인을 분석하고 다시 온다.",
+  "voice": "jaeger-s4-941-a"
+ },
+ "jaeger__FINISHER_e44d337c-27ce-4f97-bc83-0ea7cde7d119": {
+  "text": "엘리트 부대, 작전 준비.",
+  "voice": "jaeger-s4-941-a"
+ },
+ "yeoul__introLineOne": {
+  "text": "역시 돈이 최고지.",
+  "voice": "yeoul-s6-961-a"
+ },
+ "yeoul__introLineTwo": {
+  "text": "돈으로 해결할 수 없는 건 없어.",
+  "voice": "yeoul-s6-961-a"
+ },
+ "yeoul__ABILITY": {
+  "text": "투자할 시간이야!",
+  "voice": "yeoul-s6-961-a"
+ },
+ "yeoul__SWAP_IN": {
+  "text": "하, 너희랑 싸울 시간 정도는 뭐.",
+  "voice": "yeoul-s6-961-a"
+ },
+ "yeoul__HELLO": {
+  "text": "반가워, 너무 긴장하진 말고.",
+  "voice": "yeoul-s6-961-a"
+ },
+ "yeoul__THANKS": {
+  "text": "좋아, 원하는 게 있으면 말해. 내가 가능한 선에서.",
+  "voice": "yeoul-s6-961-a"
+ },
+ "yeoul__WELL_PLAYED": {
+  "text": "칭찬해 줄게, 영광인 줄 알아.",
+  "voice": "yeoul-s6-961-a"
+ },
+ "yeoul__SORRY": {
+  "text": "미안, 내가 좀 심했네.",
+  "voice": "yeoul-s6-961-a"
+ },
+ "yeoul__OOPS": {
+  "text": "하, 돈으로 해결 안 되는 문제는 정말 싫어.",
+  "voice": "yeoul-s6-961-a"
+ },
+ "yeoul__THREATEN": {
+  "text": "내 사람 건드리는 건 별로 안 좋아하거든.",
+  "voice": "yeoul-s6-961-a"
+ },
+ "yeoul__VICTORY": {
+  "text": "돈이 전부는 아니지, 실력도 있어야 하니까.",
+  "voice": "yeoul-s6-961-a"
+ },
+ "yeoul__DEFEAT": {
+  "text": "하, 이건 비싼 수업료라고 생각하지 뭐.",
+  "voice": "yeoul-s6-961-a"
+ },
+ "yeoul__FINISHER_783685cc-6d45-4a96-a39d-3d02a899f49e": {
+  "text": "좋아! 김 비서를 불러야겠어!",
+  "voice": "yeoul-s6-961-a"
+ },
+ "purplane__introLineOne": {
+  "text": "두려워하지 마십시오. 고통은 그대를 해치러 온 것이 아닙니다.",
+  "voice": "purplane-s9-990-a"
+ },
+ "purplane__introLineTwo": {
+  "text": "아아, 또 하나의 영혼이 스스로 제단을 찾아왔군요.",
+  "voice": "purplane-s9-990-a"
+ },
+ "purplane__ABILITY": {
+  "text": "고통의 인도를 받으십시오.",
+  "voice": "purplane-s9-990-a"
+ },
+ "purplane__SWAP_IN": {
+  "text": "당신에게 고통의 위대함을 알려 드리지요.",
+  "voice": "purplane-s9-990-a"
+ },
+ "purplane__HELLO": {
+  "text": "평안이 함께하기를. 비록 잠시뿐일지라도.",
+  "voice": "purplane-s9-990-a"
+ },
+ "purplane__THANKS": {
+  "text": "이 은혜 잊지 않겠습니다. 고통 없는 감사라니, 참으로 드문 일이군요.",
+  "voice": "purplane-s9-990-a"
+ },
+ "purplane__WELL_PLAYED": {
+  "text": "흠, 아직 구원받을 가치가 있겠습니다.",
+  "voice": "purplane-s9-990-a"
+ },
+ "purplane__SORRY": {
+  "text": "미안합니다. 아직 그대가 견딜 준비가 되지 않았군요.",
+  "voice": "purplane-s9-990-a"
+ },
+ "purplane__OOPS": {
+  "text": "흠, 고통조차 그대를 깨우지 못했다니.",
+  "voice": "purplane-s9-990-a"
+ },
+ "purplane__THREATEN": {
+  "text": "비명을 참지 마십시오. 그것 또한 기도의 한 형태입니다.",
+  "voice": "purplane-s9-990-a"
+ },
+ "purplane__VICTORY": {
+  "text": "아아, 이제야 조용해졌군요. 깨달음이 찾아온 모양입니다.",
+  "voice": "purplane-s9-990-a"
+ },
+ "purplane__DEFEAT": {
+  "text": "후후, 좋습니다. 아픔은 언제나 배울 것이 많지요.",
+  "voice": "purplane-s9-990-a"
+ },
+ "purplane__FINISHER_d71f5f92-c6ab-42ef-8e90-ea9f533d29a0": {
+  "text": "드디어, 때가 왔습니다!",
+  "voice": "purplane-s9-990-a"
+ },
+ "belmort__introLineOne": {
+  "text": "솔직히 말씀드리죠. 전 이제 이 세계에 기대하는 게 없습니다.",
+  "voice": "belmort-s5-950-a"
+ },
+ "belmort__introLineTwo": {
+  "text": "이제 그만 보고 싶습니다. 사람도 전쟁도 변명도 전부.",
+  "voice": "belmort-s5-950-a"
+ },
+ "belmort__ABILITY": {
+  "text": "거슬리는군요.",
+  "voice": "belmort-s5-950-a"
+ },
+ "belmort__SWAP_IN": {
+  "text": "협력을 별로 좋아하진 않습니다만.",
+  "voice": "belmort-s5-950-a"
+ },
+ "belmort__HELLO": {
+  "text": "반갑습니다. 오래 볼 사이는 아닐 것 같지만요.",
+  "voice": "belmort-s5-950-a"
+ },
+ "belmort__THANKS": {
+  "text": "감사합니다. 덕분에 귀찮은 일이 하나 줄었군요.",
+  "voice": "belmort-s5-950-a"
+ },
+ "belmort__WELL_PLAYED": {
+  "text": "흥미롭네요. 아직 저를 지루하게 만들 정도는 아닙니다.",
+  "voice": "belmort-s5-950-a"
+ },
+ "belmort__SORRY": {
+  "text": "그건 제 실수였습니다. 인정하죠.",
+  "voice": "belmort-s5-950-a"
+ },
+ "belmort__OOPS": {
+  "text": "예상보다 질기십니다. 칭찬은 아닙니다.",
+  "voice": "belmort-s5-950-a"
+ },
+ "belmort__THREATEN": {
+  "text": "계속 서 계시면, 그냥 같이 없애 드리겠습니다.",
+  "voice": "belmort-s5-950-a"
+ },
+ "belmort__VICTORY": {
+  "text": "끝났군요. 역시 별것 없었습니다.",
+  "voice": "belmort-s5-950-a"
+ },
+ "belmort__DEFEAT": {
+  "text": "아직도 저를 붙잡을 힘이 남아 있었군요.",
+  "voice": "belmort-s5-950-a"
+ },
+ "belmort__FINISHER_7c3153f3-4dc6-4a8f-8148-c64e624576c3": {
+  "text": "으아아아악! 이제 내가 나서마!",
+  "voice": "belmort-s5-950-a"
+ },
+ "pandora__introLineOne": {
+  "text": "가, 가까이 오지 마.",
+  "voice": "pandora-s5-950-a"
+ },
+ "pandora__introLineTwo": {
+  "text": "아빠는, 어디 갔을까?",
+  "voice": "pandora-s5-950-a"
+ },
+ "pandora__SWAP_IN": {
+  "text": "너, 방해된다고.",
+  "voice": "pandora-s5-950-a"
+ },
+ "pandora__HELLO": {
+  "text": "아, 왔구나. 음, 너무 가까이 오진 말아 줄래.",
+  "voice": "pandora-s5-950-a"
+ },
+ "pandora__THANKS": {
+  "text": "그, 그렇게까지 해 줄 줄은 몰랐어. 정말 고마워.",
+  "voice": "pandora-s5-950-a"
+ },
+ "pandora__WELL_PLAYED": {
+  "text": "어, 대단하네. 생각보다 훨씬 강하구나.",
+  "voice": "pandora-s5-950-a"
+ },
+ "pandora__SORRY": {
+  "text": "미안, 다음엔 좀 더 얌전히 있을게. 아마도.",
+  "voice": "pandora-s5-950-a"
+ },
+ "pandora__OOPS": {
+  "text": "아, 안 돼! 지금은 그러면 안 되는데.",
+  "voice": "pandora-s5-950-a"
+ },
+ "pandora__THREATEN": {
+  "text": "도망가, 제발! 나, 너 죽이고 싶지는 않아.",
+  "voice": "pandora-s5-950-a"
+ },
+ "pandora__VICTORY": {
+  "text": "아, 끝났네? 생각보다 빨랐어.",
+  "voice": "pandora-s5-950-a"
+ },
+ "pandora__DEFEAT": {
+  "text": "아, 졌네. 내가 약해서.",
+  "voice": "pandora-s5-950-a"
+ },
+ "pandora-rage__SWAP_IN": {
+  "text": "하하하! 하하하하하! 피의 축제를 벌여 주마아!",
+  "voice": "pandora-rage-s4-940-a"
+ },
+ "pandora-rage__HELLO": {
+  "text": "왔냐? 좋아! 존나 잘 왔어!",
+  "voice": "pandora-rage-s4-940-a"
+ },
+ "pandora-rage__THANKS": {
+  "text": "고맙다, 시발! 제대로 날 깨워 줬네!",
+  "voice": "pandora-rage-s4-940-a"
+ },
+ "pandora-rage__WELL_PLAYED": {
+  "text": "야, 잘하네? 조금만 더 버텨 봐!",
+  "voice": "pandora-rage-s4-940-a"
+ },
+ "pandora-rage__SORRY": {
+  "text": "아하하! 미안 미안! 다음엔 더 세게 할게!",
+  "voice": "pandora-rage-s4-940-a"
+ },
+ "pandora-rage__OOPS": {
+  "text": "이런 시발, 더 재밌어졌잖아!",
+  "voice": "pandora-rage-s4-940-a"
+ },
+ "pandora-rage__THREATEN": {
+  "text": "시발, 그렇게 떨지 마! 아직 시작도 안 했어!",
+  "voice": "pandora-rage-s4-940-a"
+ },
+ "pandora-rage__VICTORY": {
+  "text": "하아, 좋다! 진짜 존나게 좋다!",
+  "voice": "pandora-rage-s4-940-a"
+ },
+ "pandora-rage__DEFEAT": {
+  "text": "시발, 나를 여기까지 몰아붙였다고?",
+  "voice": "pandora-rage-s4-940-a"
+ },
+ "crusaders__introLineOne": {
+  "text": "다들 준비됐지? 그럼 출발하자아!",
+  "voice": "crusaders-s7-971-a"
+ },
+ "crusaders__SWAP_IN": {
+  "text": "내 도움이 필요하다구? 언제든지 환영이야!",
+  "voice": "crusaders-s7-971-a"
+ },
+ "crusaders__HELLO": {
+  "text": "안녕! 같이 가게 돼서 기뻐!",
+  "voice": "crusaders-s7-971-a"
+ },
+ "crusaders__SORRY": {
+  "text": "미안! 나쁜 뜻은 전혀 없었어.",
+  "voice": "crusaders-s7-971-a"
+ },
+ "crusaders__VICTORY": {
+  "text": "해냈다! 다 같이 무사해서 다행이야!",
+  "voice": "crusaders-s7-971-a"
+ },
+ "crusaders__DEFEAT": {
+  "text": "미안해. 그래도, 다시 일어설 수 있어.",
+  "voice": "crusaders-s7-971-a"
+ },
+ "crusaders__FINISHER_57a19ccf-d63d-422a-b30a-07739c28a952": {
+  "text": "아직, 여기서 쓰러질 수 없어!!!",
+  "voice": "crusaders-s7-971-a"
+ },
+ "pstar7__HELLO": {
+  "text": "좋은 밤이군.",
+  "voice": "pstar7-s11-3112-a"
+ },
+ "pstar7__THANKS": {
+  "text": "후! 고맙군, 꽤 마음에 드는데?",
+  "voice": "pstar7-s11-3112-a"
+ },
+ "pstar7__WELL_PLAYED": {
+  "text": "그래! 그렇게 움직이는 거야!",
+  "voice": "pstar7-s11-3112-a"
+ },
+ "pstar7__OOPS": {
+  "text": "잠깐, 이건 좀 이상하잖아.",
+  "voice": "pstar7-s11-3112-a"
+ },
+ "observer__observe_0": {
+  "text": "흐음, 조금 더 지켜볼까.",
+  "voice": "observer-s5-950-a"
+ },
+ "observer__observe_1": {
+  "text": "어디, 한번 볼까?",
+  "voice": "observer-s5-950-a"
+ },
+ "observer__intrigued_0": {
+  "text": "잠깐, 그게 이어진다고?",
+  "voice": "observer-s5-950-a"
+ },
+ "observer__intrigued_1": {
+  "text": "오! 분위기가 달라졌네.",
+  "voice": "observer-s5-950-a"
+ },
+ "observer__skeptical_0": {
+  "text": "어라, 막혔네.",
+  "voice": "observer-s5-950-a"
+ },
+ "observer__skeptical_1": {
+  "text": "쉽게는, 안 통하겠네.",
+  "voice": "observer-s5-950-a"
+ },
+ "observer__startled_0": {
+  "text": "잠깐, 진짜야?",
+  "voice": "observer-s5-950-a"
+ },
+ "observer__startled_1": {
+  "text": "방금 건, 좀 놀랐는데!",
+  "voice": "observer-s5-950-a"
+ },
+ "observer__relieved_0": {
+  "text": "휴, 아직 끝난 게 아니었네.",
+  "voice": "observer-s5-950-a"
+ },
+ "observer__relieved_1": {
+  "text": "아직, 버틸 수 있겠어.",
+  "voice": "observer-s5-950-a"
+ },
+ "observer__impressed_0": {
+  "text": "이건, 기록해 둬야겠어!",
+  "voice": "observer-s5-950-a"
+ },
+ "observer__impressed_1": {
+  "text": "이제부터가, 진짜겠네.",
+  "voice": "observer-s5-950-a"
+ },
+ "card__belmort-summon": {
+  "text": "이 끔찍한 세상에, 아름다운 끝을.",
+  "voice": "belmort-s5-950-a"
+ },
+ "card__belmort-retire": {
+  "text": "이럴 수가! 세상의 끝이 눈앞에 있었는데!",
+  "voice": "belmort-s5-950-a"
+ },
+ "card__star-summon": {
+  "text": "새끼! 기열!",
+  "voice": "pstar7-s11-3112-a"
+ },
+ "card__roji-summon": {
+  "text": "젠장, 어떻게든 되라아아!",
+  "voice": "rojiyang-s4-940-b"
+ },
+ "card__santa-retire": {
+  "text": "나쁜 아이야!",
+  "voice": "rojiyang-s4-940-b"
+ },
+ "card__purple-summon": {
+  "text": "고통이, 여러분을 인도할 겁니다.",
+  "voice": "purplane-s9-990-a"
+ },
+ "card__purple-retire": {
+  "text": "하아, 좋아요.",
+  "voice": "purplane-s9-990-a"
+ },
+ "card__nato-summon": {
+  "text": "이제 안심해도 돼. 내가 왔으니까!",
+  "voice": "natomato-s1-911-a"
+ },
+ "card__maca-summon": {
+  "text": "내 구역을 침범했다는 건, 각오했겠지?",
+  "voice": "macaron-s5-951-a"
+ },
+ "card__maca-retire": {
+  "text": "제법이군, 애송이!",
+  "voice": "macaron-s5-951-a"
+ },
+ "card__rage-retire": {
+  "text": "말도 안 돼! 이 내가!",
+  "voice": "pandora-rage-s4-940-a"
+ },
+ "card__maid-summon": {
+  "text": "잘못했어요, 잘못했어요, 잘못했어요!",
+  "voice": "pandora-s5-950-a"
+ },
+ "card__maid-retire": {
+  "text": "어째서.",
+  "voice": "pandora-s5-950-a"
+ },
+ "card__wolf-summon": {
+  "text": "크르르! 더는 못 참아!",
+  "voice": "pandora-s5-950-a"
+ },
+ "card__leon-summon": {
+  "text": "걱정 마! 내가 왔어!",
+  "voice": "crusaders-s7-971-a"
+ },
+ "card__leon-retire": {
+  "text": "젠장! 모두를 지키지 못했어.",
+  "voice": "crusaders-s7-971-a"
+ },
+ "card__leonx-summon": {
+  "text": "모두들! 마지막으로 내게 힘을 줘!!",
+  "voice": "crusaders-s7-971-a"
+ }
+}
