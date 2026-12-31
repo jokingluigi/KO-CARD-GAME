@@ -1,0 +1,192 @@
+{
+  "capturedAt": "2026-12-31",
+  "source": "운영 읽기 전용 카드 기록",
+  "cards": [
+    {
+      "id": "8be831d2-6e56-4f77-985e-3860d6eaa2d3",
+      "name": "디 오리진",
+      "cardType": "WRESTLER",
+      "cost": 6,
+      "attack": 2,
+      "health": 6,
+      "text": "등장:자신의 묘지에 있는 선수 카드 2장당 1씩 공격력이 증가합니다.",
+      "keywords": [
+        "IMMUNE"
+      ],
+      "tags": [
+        "기계",
+        "KO"
+      ],
+      "isToken": false,
+      "isChampionToken": false,
+      "rarity": "LEGENDARY",
+      "effectId": null,
+      "effectConfig": {
+        "effectText": "등장:자신의 묘지에 있는 선수 카드 2장당 1 씩 공격력이 증가합니다."
+      },
+      "status": "PUBLISHED"
+    },
+    {
+      "id": "5db68144-fc58-448d-805f-b061af932783",
+      "name": "엄청난 현상수배서",
+      "cardType": "WRESTLER",
+      "cost": 5,
+      "attack": 0,
+      "health": 1,
+      "text": "퇴장:상대 필드의 모든 선수 카드에게 '수배'를 걸고, 상대 덱에 '스타 킬러'를 섞어 넣습니다.",
+      "keywords": [
+        "SURPRISE"
+      ],
+      "tags": [
+        "보물"
+      ],
+      "isToken": false,
+      "isChampionToken": false,
+      "rarity": "LEGENDARY",
+      "effectId": null,
+      "effectConfig": {},
+      "status": "PUBLISHED"
+    },
+    {
+      "id": "e9032485-6828-4f8f-a5dd-a189df4a2af0",
+      "name": "루돌프 판도라",
+      "cardType": "WRESTLER",
+      "cost": 3,
+      "attack": 2,
+      "health": 4,
+      "text": "이 카드가 상대 카드를 리타이어시킬 때마다 이 카드에게 +1/+1을 부여하고, 손패에 '선물 상자'를 추가합니다.",
+      "keywords": [
+        "RUSH"
+      ],
+      "tags": [
+        "실험체",
+        "디 어쏘리티",
+        "레이디"
+      ],
+      "isToken": false,
+      "isChampionToken": false,
+      "rarity": "EPIC",
+      "effectId": null,
+      "effectConfig": {},
+      "status": "PUBLISHED"
+    },
+    {
+      "id": "5960e58d-81d4-497b-bf10-f86402111ecb",
+      "name": "산타 퍼플레인",
+      "cardType": "WRESTLER",
+      "cost": 4,
+      "attack": 1,
+      "health": 6,
+      "text": "지속:아군이 데미지를 입을 때마다 33% 확률로 '석탄'을 상대 손패에 추가합니다.",
+      "keywords": [],
+      "tags": [
+        "빌런"
+      ],
+      "isToken": false,
+      "isChampionToken": false,
+      "rarity": "EPIC",
+      "effectId": null,
+      "effectConfig": {},
+      "status": "PUBLISHED"
+    },
+    {
+      "id": "374dea21-0d86-4a35-9300-06ec8e71ed7a",
+      "name": "석탄",
+      "cardType": "TECHNIQUE",
+      "cost": 1,
+      "attack": 0,
+      "health": 0,
+      "text": "넌 나쁜 아이구나!",
+      "keywords": [],
+      "tags": [],
+      "isToken": true,
+      "isChampionToken": false,
+      "rarity": "TOKEN",
+      "effectId": null,
+      "effectConfig": {},
+      "status": "DISABLED"
+    },
+    {
+      "id": "917c8661-99df-4c9d-8bf0-a61f12d24390",
+      "name": "선물 상자",
+      "cardType": "TECHNIQUE",
+      "cost": 1,
+      "attack": 0,
+      "health": 0,
+      "text": "다음 효과 중 하나를 무작위로 발동합니다.\n\n꽝 (20%)\n1. 내 챔피언에게 데미지 2를 줍니다.\n2. 무작위 아군 선수 1장에게 데미지 2를 줍니다.\n3. 손패의 무작위 카드 1장의 비용이 1 증가합니다.\n\n일반 선물 (50%)\n1. 내 챔피언의 체력을 4 회복합니다.\n2. 카드 1장을 뽑고 비용을 1 감소시킵니다.\n3. 무작위 아군 선수 1장에게 +2/+2를 부여합니다.\n4. 손패의 무작위 선수 1장에게 +2/+2를 부여합니다.\n\n고급 선물 (25%)\n1. 무작위 선수 또는 주문 카드 1장을 손패에 생성하고 비용을 2 감소시킵니다.\n2. 다음 턴에 골드를 2 획득합니다.\n3 무작위 상대 선수 1장에게 데미지 4를 줍니다.\n\n특별 선물 (5%)\n1. 무작위 레전더리 혹은 챔피언 등급 카드 1장을 손패에 생성하고 비용을 2 감소시킵니다.",
+      "keywords": [],
+      "tags": [],
+      "isToken": true,
+      "isChampionToken": false,
+      "rarity": "TOKEN",
+      "effectId": null,
+      "effectConfig": {},
+      "status": "DISABLED"
+    },
+    {
+      "id": "605bfc88-11aa-4f94-ac3a-1df5be3026e4",
+      "name": "산타 로지양",
+      "cardType": "WRESTLER",
+      "cost": 4,
+      "attack": 1,
+      "health": 1,
+      "text": "등장:양쪽의 손패를 전부 덱으로 돌려보내고, 양쪽의 손패에 '선물 상자' 5장씩 추가합니다.",
+      "keywords": [],
+      "tags": [],
+      "isToken": false,
+      "isChampionToken": false,
+      "rarity": "LEGENDARY",
+      "effectId": null,
+      "effectConfig": {},
+      "status": "PUBLISHED"
+    },
+    {
+      "id": "198d8746-11f7-48c0-8933-feb4f69e6c2e",
+      "name": "루나 MK. 카피캣",
+      "cardType": "WRESTLER",
+      "cost": 4,
+      "attack": 4,
+      "health": 4,
+      "text": "등장:필드에 있는 비용이 가장 낮은 상대 선수 카드의 텍스트를 복제합니다.(등장 효과일 경우 즉시 발동시킵니다.)",
+      "keywords": [],
+      "tags": [
+        "디 어쏘리티",
+        "기계",
+        "KO"
+      ],
+      "isToken": false,
+      "isChampionToken": false,
+      "rarity": "EPIC",
+      "effectId": null,
+      "effectConfig": {
+        "effectText": "등장:필드에 있는 비용이 가장 낮은 아군 선수 카드의 텍스트를 복제합니다.(등장 효과일 경우 즉시 발동시킵니다.)"
+      },
+      "status": "DRAFT"
+    },
+    {
+      "id": "58ffdf86-9375-4f41-82e1-3d7c43209542",
+      "name": "가람 바르케인",
+      "cardType": "WRESTLER",
+      "cost": 5,
+      "attack": 4,
+      "health": 5,
+      "text": "등장:모든 적에게 1 데미지를 가합니다.\n핀폴:이 카드의 비용을 1 감소시키고 손패로 돌려보냅니다.(비용 최소 1까지 감소)",
+      "keywords": [
+        "SURPRISE"
+      ],
+      "tags": [
+        "헌터",
+        "용병",
+        "슈퍼스타"
+      ],
+      "isToken": false,
+      "isChampionToken": false,
+      "rarity": "LEGENDARY",
+      "effectId": null,
+      "effectConfig": {
+        "effectText": "등장:모든 적에게 1 데미지를 가하고 상대 필드와 손패에 있는 무작위 선수 카드 한 장씩에게 각각 '수배'를 겁니다.\n핀폴:이 카드의 비용을 1 감소시키고 손패로 돌려보냅니다."
+      },
+      "status": "PUBLISHED"
+    }
+  ]
+}

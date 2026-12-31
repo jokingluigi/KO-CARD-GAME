@@ -83,6 +83,7 @@ try {
     "artifacts/api-server/src/lib/named-card-references.test.ts",
     "artifacts/ko-game/src/game/cards/card-resolution.test.ts",
     "artifacts/ko-game/src/game/engine/garam-20261220.test.ts",
+    "artifacts/ko-game/src/game/engine/card-effects-20261231.test.ts",
     "artifacts/ko-game/src/audio/audio-manager.test.ts",
     "artifacts/ko-game/src/lib/card-frame-windows-outer.test.ts",
     "artifacts/ko-game/src/lib/card-art-view.test.ts",
