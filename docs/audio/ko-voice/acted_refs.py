@@ -42,6 +42,9 @@ VOICES = {
     'star-g': (1.12, [(T, 'amused-369', 'Wer hat schon Lust, je zwei zueinander passende Strümpfe aus dem Wäscheberg herauszusuchen?'), (T, 'drunk-394', 'Kommen Sie heraus, aber dalli!'), (T, 'amused-342', 'Dass man so skrupellos unbedarfte Alte abzockt, ist eine Schweinerei!')]),
     'star-h': (1.2, [(T, 'amused-369', 'Wer hat schon Lust, je zwei zueinander passende Strümpfe aus dem Wäscheberg herauszusuchen?'), (T, 'drunk-394', 'Kommen Sie heraus, aber dalli!'), (T, 'amused-342', 'Dass man so skrupellos unbedarfte Alte abzockt, ist eine Schweinerei!')]),
     'star-i': (1.12, [(T, 'amused-369', 'Wer hat schon Lust, je zwei zueinander passende Strümpfe aus dem Wäscheberg herauszusuchen?'), (T, 'whisper-038', 'Bilde doch ein Trio mit Frau Gerloff und Herrn Schnuppe!'), (T, 'drunk-394', 'Kommen Sie heraus, aber dalli!')]),
+    # 소년(boy-f·g)에서 결이 가장 잘 살아난 '놀람' 녹음에 속삭임을 섞은 것
+    'star-j': (1.2, [(T, 'surprised-232', 'Notfalls wirf eine Münze.'), (T, 'whisper-042', 'Ist sie nicht hinreißend?'), (T, 'surprised-378', 'Okay, ich trage den schweren Rucksack, aber dafür trägst du mich.'), (T, 'surprised-229', 'Wie viel kommt zusammen an einem Tag des Pfandflaschensammelns?')]),
+    'star-k': (1.32, [(T, 'surprised-232', 'Notfalls wirf eine Münze.'), (T, 'surprised-387', 'Herr Kapitän, ich stehe Ihnen mit all meinen Kräften zu Diensten!'), (T, 'surprised-378', 'Okay, ich trage den schweren Rucksack, aber dafür trägst du mich.')]),
     'star-c': (1.15, [(T, 'whisper-042', 'Ist sie nicht hinreißend?'), (T, 'amused-276', 'Des Herstellers Produktpalette ist mittlerweile riesig.'), (T, 'drunk-206', 'Okay, ich warte im Wagen.'), (T, 'amused-127', 'Was bringt es, sich über diese Chaoten zu echauffieren?')]),
 }
 

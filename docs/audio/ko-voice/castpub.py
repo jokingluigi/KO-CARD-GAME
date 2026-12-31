@@ -29,7 +29,7 @@ def main(spec_path, root, out, *picks):
         files = []
         for n, p in enumerate(chosen, 1):
             y, sr = trimmed(p); sf.write('/tmp/cj.wav', y / np.abs(y).max() * .8, sr); src = mask('/tmp/cj.wav', '/tmp/cm.wav') if who.get('mask') else android('/tmp/cj.wav', '/tmp/cm.wav') if who.get('android') else '/tmp/cj.wav'; polish(src, '/tmp/cp.wav')
-            mp3 = f"{out}/{who['slug']}-{n}.mp3"; subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', '/tmp/cp.wav', '-af', 'loudnorm=I=-16:TP=-1.5', '-ar', '44100', '-ac', '1', '-b:a', '96k', mp3], check=True); files.append(mp3)
+            mp3 = f"{out}/{who['slug']}-{n}.mp3"; subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', '/tmp/cp.wav', '-af', 'loudnorm=I=-16:TP=-1.5', '-ar', '44100', '-ac', '1', '-b:a', '128k', mp3], check=True); files.append(mp3)
             m = marks[os.path.basename(p)]; print(who['name'], n, os.path.basename(p)[:-4], round(fit(m, who), 2), m['pitch'], m['range'], m['seconds'], m['heard'][:60])
         people.append((who, files))
     json.dump({w['slug']: [os.path.basename(f) for f in fs] for w, fs in people}, open(out + '/list.json', 'w'))
