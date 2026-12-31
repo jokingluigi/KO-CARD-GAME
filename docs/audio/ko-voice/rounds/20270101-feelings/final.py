@@ -28,7 +28,7 @@ for slug in dict.fromkeys(l['slug'] for l in T):
         R.sort(reverse=True); old=OLD.get(l['key']); oh=sum(old['feel'][w]*(.55 if w=='무덤덤' else 1) for w in l['want']) if old else 0
         pick=[r[1] for r in R[:1]]+[r[1] for r in R[1:] if r[3]>.4 and r[0]>R[0][0]-1.8][:1]; h=R[0][3] if R else 0
         P[l['key']]=dict(picks=pick,hit=h,old=round(oh,2),oldpath=old['path'] if old else None,text=l['text'],want=l['want'],heard=M[R[0][1]]['heard'] if R else '',fem=sx.get(R[0][1]) if R else None,sim=R[0][2] if R else 0,score=round(R[0][0],2) if R else -9)
-BY={'pstar7__SWAP_IN':['k1','e2'],'pstar7__VICTORY':['e2','p1'],'pandora-rage__ABILITY':['N9','N8'],'pandora-rage__SWAP_IN':['N8','N3'],'pandora__card-wolf-summon':['N10','N5'],'edelweiss__THREATEN':['P4','K3'],'calavera__FINISHER_2f47b929-7035-4bb9-abea-0af6a6f9c72d':['M8','e1'],'purplane__card-summonLine':['M6','P3'],'purplane__HELLO':['M7','k2']}   # 글로 받아 적은 것을 보고 직접 고친 것
+BY={'pstar7__SWAP_IN':['k1','e2'],'pstar7__VICTORY':['e2','p1'],'pandora-rage__ABILITY':['N9','N8'],'pandora-rage__SWAP_IN':['N8','N3'],'pandora__card-wolf-summon':['N10','N5'],'edelweiss__THREATEN':['P4','K3'],'calavera__FINISHER_2f47b929-7035-4bb9-abea-0af6a6f9c72d':['M8','e1'],'purplane__card-summonLine':['R7','M6'],'jaeger__THREATEN':['R2','R8'],'belmort__OOPS':['R4','R1'],'crusaders__VICTORY':['R8','R2'],'calavera__THANKS':['R8','R5'],'purplane__HELLO':['M7','k2']}   # 글로 받아 적은 것을 보고 직접 고친 것
 LT={l['key']:l for l in T}
 for k,v in BY.items(): P[k]['picks']=[f'{k}-{x}.wav' for x in v]; P[k]['hit']=round(hit(Q[P[k]['picks'][0]],LT[k]),2); P[k]['heard']=M[P[k]['picks'][0]]['heard']
 json.dump(P,open('/tmp/ko/final.json','w'),ensure_ascii=False,indent=1)
