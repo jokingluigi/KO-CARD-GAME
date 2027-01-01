@@ -1,0 +1,156 @@
+{
+  "cards": [
+    {
+      "id": "c99cc107-b244-4973-bfe8-e712c6d504c6",
+      "name": "제 3 군단장 헥사",
+      "cardType": "WRESTLER",
+      "cost": 4,
+      "attack": 4,
+      "health": 5,
+      "text": "턴 시작:완전히 무작위 주문을 0 비용으로 손패에 생성합니다. (해당 카드는 턴이 끝났을 때 손패에 남아있었다면 소멸시킵니다.)\n지속:주문을 사용할 때마다 이 카드에게 +1/+1을 부여하고, 이 카드가 상대방의 필드에서 체력이 가장 낮은 선수를 공격합니다.",
+      "keywords": [
+        "CANNOT_ATTACK",
+        "DEFENSE"
+      ],
+      "tags": [
+        "빌런",
+        "레이디",
+        "아르겐튬 제국"
+      ],
+      "isToken": false,
+      "isChampionToken": false,
+      "rarity": "LEGENDARY",
+      "effectId": null,
+      "effectConfig": {},
+      "status": "DISABLED",
+      "createdAt": "2026-12-31T17:16:33.222Z",
+      "updatedAt": "2026-12-31T17:20:51.941Z"
+    },
+    {
+      "id": "0577c01d-dc69-4b70-a6e0-e87589e754e5",
+      "name": "제 2 군단장 예거",
+      "cardType": "WRESTLER",
+      "cost": 5,
+      "attack": 3,
+      "health": 5,
+      "text": "등장 & 턴 시작:'솔져' 혹은 '용병' 태그가 붙어있는 에픽 등급 이하의 무작위 카드를 비용을 1 감소시켜서 손패에 추가합니다. 만약 아군 필드에 '군주' 태그가 있는 선수 카드가 있다면 해당 카드에게 +1/+1을 추가로 부여합니다.\n이 카드가 상대 선수 카드를 리타이어시킬 때마다 이 카드와 필드에 있는 아군 '솔져' 혹은 '용병' 태그가 붙어있는 카드에게 +1/+1을 부여합니다.",
+      "keywords": [
+        "SURPRISE",
+        "DODGE"
+      ],
+      "tags": [
+        "솔져",
+        "용병",
+        "아르겐튬 제국"
+      ],
+      "isToken": false,
+      "isChampionToken": false,
+      "rarity": "LEGENDARY",
+      "effectId": null,
+      "effectConfig": {},
+      "status": "DISABLED",
+      "createdAt": "2026-12-09T17:35:48.075Z",
+      "updatedAt": "2026-12-31T17:23:30.188Z"
+    },
+    {
+      "id": "7ded31c4-cdc6-4819-9d4b-6ded652b0238",
+      "name": "제 4 군단장 크로우",
+      "cardType": "WRESTLER",
+      "cost": 3,
+      "attack": 0,
+      "health": 6,
+      "text": "지속:'실험체' 태그가 있는 카드가 아군 필드에 소환되면 해당 카드의 체력을 1 감소시키고 공격력을 2 증가시킵니다.(체력 최소 감소치 1) 만약 아군 '실험체' 태그 카드가 리타이어하면 무작위 상대에게 1 데미지를 줍니다.",
+      "keywords": [
+        "REGEN"
+      ],
+      "tags": [
+        "빌런",
+        "아르겐튬 제국"
+      ],
+      "isToken": false,
+      "isChampionToken": false,
+      "rarity": "LEGENDARY",
+      "effectId": null,
+      "effectConfig": {},
+      "status": "DISABLED",
+      "createdAt": "2026-12-31T17:23:35.714Z",
+      "updatedAt": "2026-12-31T17:25:13.233Z"
+    },
+    {
+      "id": "f5f37521-b101-4b95-80b8-6f42fa584829",
+      "name": "잉그리드 콴트",
+      "cardType": "WRESTLER",
+      "cost": 3,
+      "attack": 1,
+      "health": 4,
+      "text": "지속:아군 필드에 '솔져' 혹은 '용병' 태그가 있는 카드가 소환되면, 해당 카드에게 +1/+1을 부여하고, 손패에 있는 무작위 '솔져' 혹은 '용병' 태그 카드 한 장의 비용을 1 감소시킵니다.",
+      "keywords": [
+        "DODGE"
+      ],
+      "tags": [
+        "솔져",
+        "레이디",
+        "아르겐튬 제국"
+      ],
+      "isToken": false,
+      "isChampionToken": false,
+      "rarity": "EPIC",
+      "effectId": null,
+      "effectConfig": {
+        "dodgeCharges": 1
+      },
+      "status": "DISABLED",
+      "createdAt": "2026-12-31T17:25:27.777Z",
+      "updatedAt": "2026-12-31T17:26:57.712Z"
+    },
+    {
+      "id": "latest-wrestler-5",
+      "name": "예거",
+      "cardType": "WRESTLER",
+      "cost": 4,
+      "attack": 3,
+      "health": 4,
+      "text": "이 카드가 필드에 있을 때 '솔져' 혹은 '용병' 태그를 가진 아군 선수 카드가 필드에 소환될 때마다 해당 카드에게+1/+1을 부여합니다.",
+      "keywords": [
+        "DODGE"
+      ],
+      "tags": [
+        "솔져",
+        "KO",
+        "용병"
+      ],
+      "isToken": false,
+      "isChampionToken": false,
+      "rarity": "EPIC",
+      "effectId": "STRUCTURED_EFFECTS_V1",
+      "effectConfig": {
+        "effects": [
+          {
+            "action": "BUFF",
+            "target": {
+              "zone": "BOARD",
+              "count": 1,
+              "owner": "SELF",
+              "filter": {
+                "tagsAny": [
+                  "솔져"
+                ]
+              },
+              "cardType": "WRESTLER",
+              "selection": "SAME_TARGET"
+            },
+            "values": {
+              "attack": 1,
+              "health": 1
+            },
+            "trigger": "CARD_ENTERED"
+          }
+        ],
+        "effectText": "회피. 이 카드가 필드에 있는 동안 '솔져' 태그가 있는 카드들이 등장 혹은 소환 될 때 +1/+1을 받습니다."
+      },
+      "status": "PUBLISHED",
+      "createdAt": "2026-09-16T20:30:59.255Z",
+      "updatedAt": "2026-12-12T03:56:01.328Z"
+    }
+  ]
+}

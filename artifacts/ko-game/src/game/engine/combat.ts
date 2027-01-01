@@ -18,6 +18,7 @@ import {
   resolvePendingEffects,
   resolveTriggeredAbilities,
   resolveRegisteredRuleListeners,
+  appendEffectContinuation,
 } from '../effects/effect-engine';
 import { processChampionQuestEvents } from '../champions/quests';
 import { checkpointAwakening, hasAwakeningInvulnerability, hasAwakeningPassive, prepareAwakeningCounter, resolveAwakeningCounter } from '../champions/awakening';
@@ -240,12 +241,27 @@ export function attack(state:GameState,attackingPlayerId:string,attackerInstance
   return attackInternal(state,attackingPlayerId,attackerInstanceId,target,false);
 }
 
+/** 효과가 명시한 강제 공격도 반격·방어·회피·면역 등 실제 전투 처리는 공유한다. */
+export function forceAttack(
+  state: GameState, playerId: string, attackerId: string,
+  target: AttackTarget, comboAlreadyResolved = false,
+): GameState {
+  const parent = state.targetingState;
+  const next = attackInternal(
+    {...state, targetingState: undefined}, playerId, attackerId, target, comboAlreadyResolved, true,
+  ).state;
+  return parent && next.status === 'IN_PROGRESS'
+    ? next.targetingState?.active ? appendEffectContinuation(next, parent) : {...next, targetingState: parent}
+    : next;
+}
+
 function attackInternal(
   state: GameState,
   attackingPlayerId: string,
   attackerInstanceId: CardInstanceId,
   target: AttackTarget,
   comboAlreadyResolved = false,
+  forced = false,
 ): ActionResult {
   const actionStartState = state;
   if (state.targetingState?.active) {
@@ -258,7 +274,7 @@ function attackInternal(
     const retired=applyEffect(next,attackingPlayerId,c,{type:'STRUCTURED',action:'RETIRE',target:{zone:'BOARD',owner:'SELF',selection:'SELF',count:1}});
     return retired.targetingState?.active ? resolvePendingEffects(retired) : retired;
   };
-  const turnFailure = validateCurrentPlayer(state, attackingPlayerId);
+  const turnFailure = forced ? null : validateCurrentPlayer(state, attackingPlayerId);
   if (turnFailure) {
     return turnFailure;
   }
@@ -293,15 +309,15 @@ function attackInternal(
   }
   let { card: attacker } = attackerEntry;
 
-  if (hasKeyword(attacker, "CANNOT_ATTACK")) return actionFailure(state, "CARD_CANNOT_ATTACK", "공격불가 키워드를 가진 선수는 공격을 선언할 수 없습니다.");
-  if (attacker.isStunned) {
+  if (!forced && hasKeyword(attacker, "CANNOT_ATTACK")) return actionFailure(state, "CARD_CANNOT_ATTACK", "공격불가 키워드를 가진 선수는 공격을 선언할 수 없습니다.");
+  if (!forced && attacker.isStunned) {
     return actionFailure(state, 'CARD_STUNNED', '기절한 선수는 공격할 수 없습니다.');
   }
 
   const canAttackOnEntry =
     hasKeyword(attacker, 'RUSH') ||
     (hasKeyword(attacker, 'SURPRISE') && target.type === 'WRESTLER');
-  if (!comboAlreadyResolved && attacker.enteredThisTurn && !canAttackOnEntry) {
+  if (!forced && !comboAlreadyResolved && attacker.enteredThisTurn && !canAttackOnEntry) {
     return actionFailure(
       state,
       'SUMMONED_THIS_TURN',
@@ -311,7 +327,7 @@ function attackInternal(
 
   const maximumAttacks = hasKeyword(attacker, 'MULTI_STRIKE') ? 2 : 1;
   const usingExtraWrestlerAttack=attacker.attacksUsedThisTurn>=maximumAttacks;
-  if (!comboAlreadyResolved && usingExtraWrestlerAttack && !((attacker.extraWrestlerAttacksThisTurn??0)>0 && target.type==='WRESTLER')) {
+  if (!forced && !comboAlreadyResolved && usingExtraWrestlerAttack && !((attacker.extraWrestlerAttacksThisTurn??0)>0 && target.type==='WRESTLER')) {
     return actionFailure(
       state,
       'ATTACK_ALREADY_USED',
@@ -325,7 +341,7 @@ function attackInternal(
   );
   if (target.type === 'WRESTLER') {
     const selected = defendingPlayer?.board.find(c => c?.instanceId === target.cardInstanceId);
-    if (selected && hasEntryDefense(selected, state.turn)) return actionFailure(state, 'INVALID_ATTACK_TARGET', '방어 중인 선수는 다음 자기 턴 시작까지 공격할 수 없습니다.');
+    if (!forced && selected && hasEntryDefense(selected, state.turn)) return actionFailure(state, 'INVALID_ATTACK_TARGET', '방어 중인 선수는 다음 자기 턴 시작까지 공격할 수 없습니다.');
   }
   const tauntCards =
     defendingPlayer?.board.filter(
@@ -333,7 +349,7 @@ function attackInternal(
         card !== null && hasKeyword(card, 'TAUNT') && !(hasEntryDefense(card, state.turn)),
     ) ?? [];
   if (
-    !comboAlreadyResolved && tauntCards.length > 0 &&
+    !forced && !comboAlreadyResolved && tauntCards.length > 0 &&
     !(target.type === 'PLAYER' && attacker.ignoreTauntToChampion && !attacker.isSilenced && !attacker.isAbilityDisabled) &&
     (target.type !== 'WRESTLER' ||
       !tauntCards.some(
@@ -350,20 +366,28 @@ function attackInternal(
   if (!defendingPlayer || (target.type==='WRESTLER' && !findBoardCard(state,target.playerId,target.cardInstanceId))) {
     return actionFailure(state,'INVALID_ATTACK_TARGET','해당 대상을 공격할 수 없습니다.');
   }
-  if(target.type==='PLAYER'&&!comboAlreadyResolved){
+  if(target.type==='PLAYER'&&!comboAlreadyResolved&&!forced){
     if(defendingPlayer.board.some(Boolean)&&!attacker.isAbilityDisabled&&getActiveCardAbilities(attacker).some(ability=>'cannotAttackChampionWhileEnemyBoardOccupied' in ability&&ability.cannotAttackChampionWhileEnemyBoardOccupied))return actionFailure(state,'INVALID_ATTACK_TARGET','상대 필드에 선수가 있는 동안에는 챔피언을 공격할 수 없습니다.');
     if(isChampionProtectedByToken(state,target.playerId))return actionFailure(state,'INVALID_ATTACK_TARGET','챔피언 토큰이 활성화된 동안 챔피언 본체를 공격할 수 없습니다.');
   }
   if(!comboAlreadyResolved){
     // Reserve exactly one accepted attack before automatic combo effects. A
     // removed target or a serialized effect choice cannot provide free repeats.
-    state={...state,players:state.players.map(player=>player.id!==attackingPlayerId?player:{...player,board:player.board.map(card=>card?.instanceId===attackerInstanceId?{...card,...attackUse(card)}:card) as typeof player.board})};
+    if(!forced)state={...state,players:state.players.map(player=>player.id!==attackingPlayerId?player:{...player,board:player.board.map(card=>card?.instanceId===attackerInstanceId?{...card,...attackUse(card)}:card) as typeof player.board})};
     state=resolveBoardListeners(state,attackingPlayerId,'OTHER_ALLY_ATTACK',{attackerInstanceId});
     if(state.status!=='IN_PROGRESS')return actionSuccess(processChampionQuestEvents(actionStartState,state));
-    if(state.targetingState?.active)return actionSuccess(processChampionQuestEvents(actionStartState,{...state,pendingComboAttack:{gameId:state.gameId,turn:state.turn,playerId:attackingPlayerId,attackerInstanceId,target}}));
+    if(state.targetingState?.active){
+      if(!forced)return actionSuccess(processChampionQuestEvents(actionStartState,{...state,pendingComboAttack:{gameId:state.gameId,turn:state.turn,playerId:attackingPlayerId,attackerInstanceId,target}}));
+      // 콤보의 대상 선택을 저장해도 강제 공격 → 원래 주문의 처리 순서를 유지한다.
+      return actionSuccess(appendEffectContinuation(state,{
+        active:true,playerId:attackingPlayerId,sourceInstanceId:attackerInstanceId,sourceCard:attacker,
+        effects:[{type:'STRUCTURED',action:'BUFF',values:{balance:{operation:'RESUME_FORCED_ATTACK',gameId:state.gameId,turn:state.turn,target}}}],
+        effectIndex:0,selectedTargetIds:[],lastTargetIds:[],validTargetIds:[],minTargets:0,maxTargets:0,mandatory:true,cancelable:false,
+      }));
+    }
   }
   const currentAttacker=findBoardCard(state,attackingPlayerId,attackerInstanceId)?.card;
-  if(state.status!=='IN_PROGRESS'||!currentAttacker||currentAttacker.currentHealth<=0||currentAttacker.isStunned||hasKeyword(currentAttacker,'CANNOT_ATTACK')||
+  if(state.status!=='IN_PROGRESS'||!currentAttacker||currentAttacker.currentHealth<=0||(!forced&&(currentAttacker.isStunned||hasKeyword(currentAttacker,'CANNOT_ATTACK')))||
     (target.type==='WRESTLER'&&!findBoardCard(state,target.playerId,target.cardInstanceId))||
     (target.type==='PLAYER'&&isChampionProtectedByToken(state,target.playerId)))return actionSuccess(processChampionQuestEvents(actionStartState,state));
   attacker=currentAttacker;

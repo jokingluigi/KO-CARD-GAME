@@ -1,4 +1,5 @@
 import {applyChristmasEffect} from './christmas-effects';
+import {applyLegionEffect} from './legion-effects';
 import {applyDecember16Effect} from './december16-effects';
 import {hasCardTag,matchesCardTagFilter} from '../cards/tags';
 import {hasVacantBoardSlot} from './board-capacity';
@@ -19,6 +20,8 @@ import { addCardsToHand } from "./hand-addition";
 import { createDeterministicRandom } from "../random/random";
 import { currentChampionAbility } from "../champions/types";
 export type BalanceOperation =
+  | "GENERATE_TEMPORARY_FREE_TECHNIQUE" | "ATTACK_LOWEST_HEALTH_ENEMY" | "RESUME_FORCED_ATTACK"
+  | "RESOLVE_TECHNIQUE_CAST_REACTION"
   | "CHANCE_EFFECTS" | "CHRISTMAS_GIFT" | "CHRISTMAS_HANDS"
   | "ERASE_OTHER_WRESTLERS" | "GENERATE_REMAINING_GOLD_COST" | "DESTROY_HAND_UPCOST" | "EMERGENCY_SUPPLIES" | "MARK_DUEL"
   | "BUFF_TAG_ATTACK_PAIR"
@@ -84,6 +87,7 @@ type Trigger = (
   state: GameState,
   card: CardInstance,
   trigger: CardAbility["trigger"],
+  context?: Context,
 ) => GameState;
 const self: StructuredTarget = {
   zone: "BOARD",
@@ -200,6 +204,13 @@ export function applyBalanceEffect(
 ): GameState | null {
   const c = effect.values?.balance;
   if (!c) return null;
+  if(c.operation==='RESOLVE_TECHNIQUE_CAST_REACTION') {
+    const live=state.players.find(player=>player.id===playerId)?.board.find(card=>card?.instanceId===source.instanceId);
+    return live && live.currentHealth>0 ? trigger(state,live,'TECHNIQUE_CAST',{
+      baseCost:typeof c.baseCost==='number'?c.baseCost:0,playedFromHand:c.playedFromHand===true,
+    }) : state;
+  }
+  const legion=applyLegionEffect(state,playerId,source,effect,context);if(legion!==null)return legion;
   const christmas=applyChristmasEffect(state,playerId,source,effect,context,run);if(christmas!==null)return christmas;
   const december16=applyDecember16Effect(state,playerId,source,effect,ids,context,run);if(december16!==null)return december16;
   const latest=applyDecember10Effect(state,playerId,source,effect,ids,context,run);if(latest!==null)return latest;
