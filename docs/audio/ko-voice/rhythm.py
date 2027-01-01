@@ -2,7 +2,7 @@
 import sys,re,numpy as np,librosa
 from scipy.signal import find_peaks
 def rhythm(path,text):
-    y=librosa.load(path,sr=16000)[0]; y=librosa.effects.trim(y,top_db=35)[0]; n=len(re.findall('[가-힣]',text)); h=80; e=librosa.feature.rms(y=y,frame_length=400,hop_length=h)[0]; d=20*np.log10(e/e.max()+1e-5); loud=d>-32
+    y=librosa.load(path,sr=16000)[0]; y=librosa.effects.trim(y,top_db=35)[0]; n=len(re.findall('[가-힣]',text))+len(re.findall('[aeiouyAEIOUY]+(?!$)',text))   ; h=80; e=librosa.feature.rms(y=y,frame_length=400,hop_length=h)[0]; d=20*np.log10(e/e.max()+1e-5); loud=d>-32
     # 0.12초 넘게 조용하면 쉼
     run=0; pause=0; k=0
     for v in list(loud)+[True]:
