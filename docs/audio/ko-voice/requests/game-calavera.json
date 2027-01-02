@@ -1,0 +1,74 @@
+{
+ "slug": "calavera",
+ "name": "라 칼라베라",
+ "ownerKind": "CHAMPION",
+ "ownerId": "5e4a5a52-ef2c-4e1a-9b76-a4edc9f79e2c",
+ "lines": [
+  {
+   "slot": "introLineOne",
+   "line": "하하, 잘 왔어. 술 한잔할지 총 한발 받을지 골라.",
+   "take": "고르신 소리"
+  },
+  {
+   "slot": "introLineTwo",
+   "line": "어서 와, 친구. 관짝은 미리 골라뒀나?",
+   "take": "e3"
+  },
+  {
+   "slot": "ABILITY",
+   "line": "일어나!",
+   "take": "고르신 소리"
+  },
+  {
+   "slot": "SWAP_IN",
+   "line": "뭐..... 비용은 나중에 받겠어.",
+   "take": "k2"
+  },
+  {
+   "slot": "HELLO",
+   "line": "내 이름은 굳이 안 물어봐도 돼. 현상수배지에 적혀 있으니까.",
+   "take": "k3"
+  },
+  {
+   "slot": "THANKS",
+   "line": "좋아. 오늘은 네 관짝 값은 아껴주마.",
+   "take": "e1"
+  },
+  {
+   "slot": "WELL_PLAYED",
+   "line": "살아 있는 놈 중엔 꽤 쓸 만하군.",
+   "take": "e1"
+  },
+  {
+   "slot": "SORRY",
+   "line": "이런, 손이 좀 빨랐군. 미안하게 됐어.",
+   "take": "k2"
+  },
+  {
+   "slot": "OOPS",
+   "line": "이거 참… 예상보다 질긴 놈이군",
+   "take": "e1"
+  },
+  {
+   "slot": "THREATEN",
+   "line": "죽으면 끝이라고 생각하지 마. 내 동네에선 거기서부터 취직이야.",
+   "take": "e3"
+  },
+  {
+   "slot": "VICTORY",
+   "line": "자, 일어나. 죽었다고 일이 끝난 줄 알았나?",
+   "take": "k1"
+  },
+  {
+   "slot": "DEFEAT",
+   "line": "내 무덤에 흙 덮을 생각 마. 금방 다시 나올 테니까.",
+   "take": "k1"
+  },
+  {
+   "slot": "FINISHER:2f47b929-7035-4bb9-abea-0af6a6f9c72d",
+   "line": "슬슬 석영이 지는군....!",
+   "take": "k2"
+  }
+ ],
+ "chosen": "act1-cal/s2-31024 (2027-01-02 대표님 둘다 1번)"
+}

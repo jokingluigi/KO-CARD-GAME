@@ -1,0 +1,95 @@
+{
+ "slug": "edelweiss",
+ "name": "에델바이스",
+ "ownerKind": "CHAMPION",
+ "ownerId": "b978632b-8845-45a1-8c36-860c15d7c9e3",
+ "lines": [
+  {
+   "slot": "introLineOne",
+   "line": "도망칠 거면 지금부터 뛰어.",
+   "take": "e1"
+  },
+  {
+   "slot": "introLineTwo",
+   "line": "좋아, 냄새 맡았다. 가자.",
+   "take": "k2"
+  },
+  {
+   "slot": "ABILITY",
+   "line": "사냥해주마!",
+   "take": "고르신 소리"
+  },
+  {
+   "slot": "SWAP_IN",
+   "line": "하! 너같은 사냥감을 다른 녀석한테 양보 할 순 없지.",
+   "take": "고르신 소리"
+  },
+  {
+   "slot": "HELLO",
+   "line": "어이, 처음 보네.",
+   "take": "k2"
+  },
+  {
+   "slot": "THANKS",
+   "line": "좋네. 이 빚은 나중에 갚아줄게.",
+   "take": "e1"
+  },
+  {
+   "slot": "WELL_PLAYED",
+   "line": "너 꽤 질긴데? 이런 놈 좋아해.",
+   "take": "k2"
+  },
+  {
+   "slot": "SORRY",
+   "line": "미안해. 다음엔 덜 거칠게 할게.",
+   "take": "e3"
+  },
+  {
+   "slot": "OOPS",
+   "line": "이런, 생각보다 머리 좀 쓰는데?",
+   "take": "k3"
+  },
+  {
+   "slot": "THREATEN",
+   "line": "살아서 잡는 게 좋긴 한데… 꼭 그래야 하는 건 아니지.",
+   "take": "k3"
+  },
+  {
+   "slot": "VICTORY",
+   "line": "좋아, 오늘 밥값은 벌었어.",
+   "take": "e3"
+  },
+  {
+   "slot": "DEFEAT",
+   "line": "다음엔 안 놓친다.",
+   "take": "e3"
+  },
+  {
+   "slot": "card-summonLine",
+   "line": "방해하지마!",
+   "take": "k2"
+  },
+  {
+   "slot": "MATCHUP:5e4a5a52-ef2c-4e1a-9b76-a4edc9f79e2c:VICTORY",
+   "line": "너 생각보다 거물이구나? 그녀석보다 내가 먼저 잡아서 다행이라고.",
+   "take": "k1"
+  },
+  {
+   "slot": "MATCHUP:c52da37b-5e7a-4223-bcf3-73824c677534:VICTORY",
+   "line": "저번의 복수다! 으하하하하!",
+   "take": "k2"
+  },
+  {
+   "slot": "MATCHUP:f7b087d8-3148-43d5-a634-a81d15c81721:VICTORY",
+   "line": "흠. 이런 녀석한테 다같이 죽어버리다니.....",
+   "take": "k1"
+  },
+  {
+   "slot": "card-retireLine",
+   "line": "크아아아아악",
+   "take": "k3"
+  }
+ ],
+ "chosen": "act1-ede/s5-32054 (2027-01-02 대표님 둘다 1번)",
+ "cardId": "0c41841a-94a2-47e8-875f-7db653828728"
+}

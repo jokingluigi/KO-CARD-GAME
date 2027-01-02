@@ -72,3 +72,10 @@ test("해설자 목소리는 카드·챔피언 목록에 섞이지 않고, 파�
   assert.ok(BUILT_IN_LINE_VOICES.every((voice) => isVoiceOwnerKind(voice.ownerKind)));
   for (const [line, url] of OBSERVER_VOICES) { assert.equal(line, lineKey(line)); assert.ok(existsSync(new URL(`../../../artifacts/ko-game/public${url}`, import.meta.url)), url); }
 });
+test("상대별 승리·패배 목소리는 그 상대 칸의 대사에만 나온다", () => {
+  const champion = { id: "c", presentationLines: { BEFORE_QUEST: { VICTORY: "이겼다" }, MATCHUPS: { rival: { BEFORE_QUEST: { VICTORY: "저번의 복수다!" } }, other: { BEFORE_QUEST: { DEFEAT: "또 너냐" } } } } };
+  assert.equal(championLineText(champion, "MATCHUP:rival:VICTORY"), "저번의 복수다!"); assert.equal(championLineText(champion, "MATCHUP:rival:DEFEAT"), ""); assert.equal(championLineText(champion, "MATCHUP:none:VICTORY"), "");
+  const own = (slot: "MATCHUP:rival:VICTORY" | "MATCHUP:other:DEFEAT", line: string) => ({ ownerKind: "CHAMPION" as const, ownerId: "c", slot, line, url: `/${slot}.mp3` });
+  assert.deepEqual(resolveChampionVoices([champion], [], [own("MATCHUP:rival:VICTORY", "저번의 복수다"), own("MATCHUP:other:DEFEAT", "옛 대사")]).map((voice) => voice.text), ["저번의 복수다!"]);
+  assert.ok(isChampionVoiceSlot("MATCHUP:rival:VICTORY")); assert.ok(!isChampionVoiceSlot("MATCHUP:rival:HELLO")); assert.ok(!isChampionVoiceSlot("MATCHUP:VICTORY"));
+});

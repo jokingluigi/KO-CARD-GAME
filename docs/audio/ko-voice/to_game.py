@@ -12,7 +12,7 @@ export const BUILT_IN_VOICE_FILES: readonly BuiltInVoiceOwner[] = """
 
 def main(spec_path, out):
     spec = json.load(open(spec_path)); slug = spec.get('slug') or os.path.splitext(os.path.basename(spec_path))[0]; folder = f'{PUBLIC}/{slug}'
-    owners = json.loads(re.search(r'= (\[.*\]);\s*$', open(LIST).read(), re.S).group(1)) if os.path.exists(LIST) else []
+    owners = json.loads(re.search(r'BuiltInVoiceOwner\[\] = (\[.*\]);\s*$', open(LIST).read(), re.S).group(1)) if os.path.exists(LIST) else []
     owners = [o for o in owners if o['folder'] != slug]; shutil.rmtree(folder, ignore_errors=True); os.makedirs(folder); mine = {}
     for l in spec['lines']:
         source = f"{out}/{l['slot'].replace(':', '_')}.mp3"
