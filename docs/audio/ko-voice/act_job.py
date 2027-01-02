@@ -14,6 +14,15 @@ def acting(path=H + '/requests/acting.txt'):
         else: k, t = [x.strip() for x in r.split('|', 1)]; A[s]['lines'][k] = t
     return A
 
+def wins(path=H + '/requests/acting-win.txt'):
+    W, s = {}, None
+    for r in open(path, encoding='utf-8'):
+        r = r.strip()
+        if not r or r[0] == '#': continue
+        if r[0] == '@': s = r[1:].strip(); W[s] = {}
+        else: k, t = [x.strip() for x in r.split('|', 1)]; W[s]['win-' + k] = t
+    return W
+
 def key(k): return 'FINISHER' if k.startswith('FINISHER') else k
 def plain(t): return re.sub(r'\s+', ' ', re.sub(r'\[[^\]]*\]', '', t)).strip()
 
@@ -25,6 +34,7 @@ def job(slug, voice, ref=None, seed=60000, ko=3, en=1):
         for n, (k, line) in enumerate(a['lines'].items()):
             if t < ko: out.append(say(f'out/act5-{slug}/{k}-k{t+1}.wav', f"[{a['ko']}] {line}", seed + n * 10 + t, voice, 10))
             if t < en: out.append(say(f'out/act5-{slug}/{k}-e{t+1}.wav', f"[{a['en']}, over-the-top theatrical acting] " + re.sub(r'\.(?=\s|$)', '!', script(T[k], 'e')), seed + 500 + n * 10 + t, voice, 10))
+        for n, (k, line) in enumerate(wins().get(slug, {}).items()): out.append(say(f'out/act5-{slug}/{k}-k{t+1}.wav', f"[{a['ko']}] {line}", seed + 900 + n * 10 + t, voice, 10))
     return out + ['end']
 
 if __name__ == '__main__':
